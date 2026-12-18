@@ -323,6 +323,7 @@ function WC3Poc_Init takes nothing returns nothing
     endif
     set WC3PocStarted = true
     call WC3Poc_PortsInit()
+    call WC3Poc_MarketInit()
     set chat = CreateTrigger()
     set deaths = CreateTrigger()
     // @HARBOR_CONTRACT_CATALOG@

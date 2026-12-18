@@ -1,0 +1,77 @@
+#!/usr/bin/env python3
+"""Read-only developer smoke: verify the exact private W3X, not native gameplay."""
+import argparse
+import hashlib
+import json
+import math
+from pathlib import Path
+import re
+import struct
+import sys
+
+HERE = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(HERE.parent / "_shared" / "tooling"))
+from warcraft_campaign import MpqReader
+
+
+def require(ok, reason):
+    if not ok:
+        raise ValueError(reason)
+
+
+def terrain(w3e, wpm):
+    require(w3e[:8] == b"W3E!" + struct.pack("<I", 11), "unsupported W3E header")
+    require(wpm[:8] == b"MP3W" + bytes(4), "unsupported WPM header")
+    ground, = struct.unpack_from("<I", w3e, 13)
+    require(1 <= ground <= 16, "invalid W3E ground palette")
+    offset = 17 + ground * 4
+    cliffs, = struct.unpack_from("<I", w3e, offset)
+    require(cliffs <= 16, "invalid W3E cliff palette")
+    offset += 4 + cliffs * 4
+    tw, th, ox, oy = struct.unpack_from("<IIff", w3e, offset)
+    pw, ph = struct.unpack_from("<II", wpm, 8)
+    require(tw >= 3 and th >= 3 and len(w3e) == offset + 16 + tw * th * 7,
+            "invalid W3E grid")
+    require(math.isfinite(ox) and math.isfinite(oy), "invalid W3E origin")
+    require((pw, ph) == ((tw - 1) * 4, (th - 1) * 4) and len(wpm) == 16 + pw * ph,
+            "WPM grid doesn't match W3E")
+    return pw, ph, ox, oy
+
+
+def verify(candidate, expected_sha, ports):
+    actual_sha = hashlib.sha256(candidate.read_bytes()).hexdigest()
+    require(actual_sha == expected_sha, "candidate SHA-256 mismatch")
+    mpq = MpqReader(candidate)
+    jass, w3e, wpm = (mpq.read(name) for name in
+                      ("war3map.j", "war3map.w3e", "war3map.wpm"))
+    pw, ph, ox, oy = terrain(w3e, wpm)
+    require(len(re.findall(rb"(?m)^\s*call WC3Poc_Init\(\)\s*$", jass)) == 1,
+            "JASS initializer call missing or duplicated")
+    points = set()
+    for port in ports:
+        index = port["id"]
+        x, y = port["x"], port["y"]
+        ix, iy = math.floor((x - ox) / 32), math.floor((y - oy) / 32)
+        require(0 <= ix < pw and 0 <= iy < ph, f"port {index}: outside pathing")
+        require((ix, iy) not in points, f"port {index}: duplicate pathing cell")
+        points.add((ix, iy))
+        require(not wpm[16 + iy * pw + ix] & 0x02, f"port {index}: static walk blocked")
+        for axis, value in (("X", x), ("Y", y)):
+            expr = fr"(?m)^\s*set\s+WC3PocPort{axis}\[{index}\]\s*=\s*{value}\.0\s*$"
+            require(re.search(expr.encode(), jass), f"port {index}: baked JASS {axis} differs")
+    require(points, "empty port catalogue")
+    return {"candidateSha256": actual_sha, "portPointsChecked": len(points),
+            "archiveJassTerrainPathing": "pass", "nativeReforged": "not_run"}
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("candidate", type=Path)
+    parser.add_argument("sha256", help="Expected exact artifact hash from the build receipt")
+    parser.add_argument("--ports", type=Path, default=HERE / "scenario" / "ports.json")
+    args = parser.parse_args()
+    try:
+        print(json.dumps(verify(args.candidate, args.sha256,
+                                json.loads(args.ports.read_text())["ports"])))
+    except (ValueError, RuntimeError, OSError, KeyError, struct.error) as error:
+        parser.exit(1, f"private candidate smoke failed: {error}\n")

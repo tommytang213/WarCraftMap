@@ -48,6 +48,18 @@ in-game routes and save/reload behavior still need independent validation.
 These systems are work in progress; this is not a full playtest handoff. See the
 [acceptance matrix](ACCEPTANCE.md) for remaining mechanics and evidence.
 
+## Development checkpoint: Coastal markets
+
+`-market` at a harbor lists 6 goods, port-specific buying/selling prices,
+and available lots. `-market buy <number>` / `-market sell <number>` trade one
+lot. The first purchase binds the 12-lot mixed cargo allotment to the unit
+visiting port; take that same unit to a new market. `-market cargo` shows its
+current manifest. Losing the carrier loses its cargo. Each port replenishes
+one lot per stock or demand slot every 150 game seconds, up to port-specific
+caps. Local trust of at least 8 unlocks a better price; poor standing raises
+buying prices. Static price validation rules out same-port buyback profit
+even at favorable standing. In-game sailing and economic balance are unverified.
+
 ## Build and verify
 
 Requires Python 3 and the original map supplied privately. Its SHA-256 must be

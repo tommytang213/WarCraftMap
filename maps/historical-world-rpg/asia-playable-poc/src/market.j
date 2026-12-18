@@ -1,0 +1,192 @@
+function WC3Poc_DropCargo takes player p returns nothing
+    local integer i = GetPlayerId(p)
+    local integer g = 1
+    if WC3PocCargoUsed[i] <= 0 then
+        return
+    endif
+    loop
+        exitwhen g > WC3PocMarketGoods
+        set WC3PocCargo[i * 16 + g] = 0
+        set g = g + 1
+    endloop
+    set WC3PocCargoUsed[i] = 0
+    set WC3PocCarrier[i] = null
+    call WC3Poc_Say(p, "Carrier lost. Its trading cargo is lost with it.")
+endfunction
+
+function WC3Poc_MarketPort takes player p returns integer
+    local integer i = GetPlayerId(p)
+    local unit u = WC3PocCarrier[i]
+    if WC3PocCargoUsed[i] > 0 and (u == null or GetUnitTypeId(u) == 0 or GetWidgetLife(u) <= 0.405 or GetOwningPlayer(u) != p) then
+        call WC3Poc_DropCargo(p)
+    endif
+    set u = null
+    return WC3Poc_FindPort(p, WC3PocCarrier[i])
+endfunction
+
+function WC3Poc_MarketDeath takes nothing returns nothing
+    local unit u = GetTriggerUnit()
+    local integer i = 0
+    loop
+        exitwhen i >= 12
+        if WC3PocCarrier[i] == u then
+            call WC3Poc_DropCargo(Player(i))
+            exitwhen true
+        endif
+        set i = i + 1
+    endloop
+    set u = null
+endfunction
+
+function WC3Poc_BuyPrice takes integer i, integer port, integer k returns integer
+    local integer base = WC3PocOfferPrice[k]
+    local integer rep = WC3PocPortRespect[i * 32 + port]
+    if rep >= 8 then
+        return base - 2
+    elseif rep <= -4 then
+        return base + 2
+    endif
+    return base
+endfunction
+
+function WC3Poc_Bid takes integer i, integer port, integer k returns integer
+    local integer base = WC3PocBidPrice[k]
+    if WC3PocPortRespect[i * 32 + port] >= 8 then
+        return base + 1
+    endif
+    return base
+endfunction
+
+function WC3Poc_Trade takes player p, integer port, integer good, boolean buy returns nothing
+    local integer i = GetPlayerId(p)
+    local integer k = port * 16 + good
+    local integer cargo = i * 16 + good
+    local integer price = 0
+    if port == 0 or good <= 0 or good > WC3PocMarketGoods then
+        call WC3Poc_Say(p, "Move a unit to a harbor and use -market to see the offers.")
+        return
+    endif
+    if buy then
+        set price = WC3Poc_BuyPrice(i, port, k)
+        if WC3PocMarketOffer[k] <= 0 then
+            call WC3Poc_Say(p, "Sold out for now. No charge.")
+        elseif WC3PocCargoUsed[i] >= 12 then
+            call WC3Poc_Say(p, "Your cargo allotment holds 12 lots total. Sell some before buying.")
+        elseif not WC3Poc_StoryCost(p, price, 0) then
+            call WC3Poc_Say(p, "Not enough gold. Nothing changed.")
+        else
+            if WC3PocCargoUsed[i] == 0 then
+                set WC3PocCarrier[i] = WC3PocPortVisitor[i]
+            endif
+            set WC3PocMarketOffer[k] = WC3PocMarketOffer[k] - 1
+            set WC3PocCargo[cargo] = WC3PocCargo[cargo] + 1
+            set WC3PocCargoUsed[i] = WC3PocCargoUsed[i] + 1
+            call WC3Poc_Say(p, "Bought 1 lot of " + WC3PocGoodName[good] + " for " + I2S(price) + " gold.")
+        endif
+    elseif WC3PocCargo[cargo] <= 0 then
+        call WC3Poc_Say(p, "You have no cargo of that kind.")
+    elseif WC3PocMarketDemand[k] <= 0 then
+        call WC3Poc_Say(p, "This market is not buying that good right now.")
+    else
+        set price = WC3Poc_Bid(i, port, k)
+        set WC3PocMarketDemand[k] = WC3PocMarketDemand[k] - 1
+        set WC3PocCargo[cargo] = WC3PocCargo[cargo] - 1
+        set WC3PocCargoUsed[i] = WC3PocCargoUsed[i] - 1
+        if WC3PocCargoUsed[i] == 0 then
+            set WC3PocCarrier[i] = null
+        endif
+        call WC3Poc_StoryCost(p, -price, 0)
+        call WC3Poc_Say(p, "Sold 1 lot of " + WC3PocGoodName[good] + " for " + I2S(price) + " gold.")
+    endif
+endfunction
+
+function WC3Poc_MarketChat takes nothing returns nothing
+    local player p = GetTriggerPlayer()
+    local integer i = GetPlayerId(p)
+    local string cmd = GetEventPlayerChatString()
+    local integer port = 0
+    local integer g = 0
+    local integer k = 0
+    if cmd == "-market cargo" then
+        set port = WC3Poc_MarketPort(p)
+        if WC3PocCarrier[i] != null then
+            call WC3Poc_Say(p, "Carrier: " + GetUnitName(WC3PocCarrier[i]) + ". Bring it to port to trade.")
+        endif
+        call WC3Poc_Say(p, "Cargo lots: " + I2S(WC3PocCargoUsed[i]) + "/12.")
+        set g = 1
+        loop
+            exitwhen g > WC3PocMarketGoods
+            if WC3PocCargo[i * 16 + g] > 0 then
+                call WC3Poc_Say(p, WC3PocGoodName[g] + " x" + I2S(WC3PocCargo[i * 16 + g]))
+            endif
+            set g = g + 1
+        endloop
+    elseif cmd == "-market" then
+        set port = WC3Poc_MarketPort(p)
+        if port == 0 then
+            call WC3Poc_Say(p, "No harbor market in range. -market cargo views your current cargo.")
+        else
+            call WC3Poc_Say(p, WC3PocPortName[port] + " market. -market buy <number> or -market sell <number> trades 1 lot.")
+            set g = 1
+            loop
+                exitwhen g > WC3PocMarketGoods
+                set k = port * 16 + g
+                call WC3Poc_Say(p, I2S(g) + ". " + WC3PocGoodName[g] + " | pay " + I2S(WC3Poc_BuyPrice(i, port, k)) + " (" + I2S(WC3PocMarketOffer[k]) + " lots), earn " + I2S(WC3Poc_Bid(i, port, k)) + " (" + I2S(WC3PocMarketDemand[k]) + " wanted).")
+                set g = g + 1
+            endloop
+        endif
+    elseif SubString(cmd, 0, 12) == "-market buy " then
+        set g = S2I(SubString(cmd, 12, StringLength(cmd)))
+        if g > 0 and cmd == "-market buy " + I2S(g) then
+            call WC3Poc_Trade(p, WC3Poc_MarketPort(p), g, true)
+        endif
+    elseif SubString(cmd, 0, 13) == "-market sell " then
+        set g = S2I(SubString(cmd, 13, StringLength(cmd)))
+        if g > 0 and cmd == "-market sell " + I2S(g) then
+            call WC3Poc_Trade(p, WC3Poc_MarketPort(p), g, false)
+        endif
+    endif
+    set p = null
+endfunction
+
+function WC3Poc_MarketRestock takes nothing returns nothing
+    local integer port = 1
+    local integer g = 0
+    local integer k = 0
+    loop
+        exitwhen port > WC3PocPortCount
+        set g = 1
+        loop
+            exitwhen g > WC3PocMarketGoods
+            set k = port * 16 + g
+            if WC3PocMarketOffer[k] < WC3PocOfferCap[k] then
+                set WC3PocMarketOffer[k] = WC3PocMarketOffer[k] + 1
+            endif
+            if WC3PocMarketDemand[k] < WC3PocDemandCap[k] then
+                set WC3PocMarketDemand[k] = WC3PocMarketDemand[k] + 1
+            endif
+            set g = g + 1
+        endloop
+        set port = port + 1
+    endloop
+endfunction
+
+function WC3Poc_MarketInit takes nothing returns nothing
+    local integer i = 0
+    local trigger chat = CreateTrigger()
+    local trigger deaths = CreateTrigger()
+    // @PORT_MARKET_CATALOG@
+    loop
+        exitwhen i >= 12
+        if GetPlayerController(Player(i)) == MAP_CONTROL_USER and GetPlayerSlotState(Player(i)) == PLAYER_SLOT_STATE_PLAYING then
+            call TriggerRegisterPlayerChatEvent(chat, Player(i), "-market", false)
+        endif
+        set i = i + 1
+    endloop
+    call TriggerAddAction(chat, function WC3Poc_MarketChat)
+    call TriggerRegisterAnyUnitEventBJ(deaths, EVENT_PLAYER_UNIT_DEATH)
+    call TriggerAddAction(deaths, function WC3Poc_MarketDeath)
+    call TimerStart(CreateTimer(), 150.0, true, function WC3Poc_MarketRestock)
+    set chat = null
+    set deaths = null
+endfunction

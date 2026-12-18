@@ -18,3 +18,4 @@
     integer array WC3PocPortRespect
     integer array WC3PocCurrentStory
     integer array WC3PocCurrentBranch
+    unit array WC3PocPortVisitor

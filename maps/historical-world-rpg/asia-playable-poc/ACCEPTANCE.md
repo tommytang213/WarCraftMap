@@ -1,9 +1,9 @@
 # Asia playable POC: acceptance coverage
 
-**Current disposition: integrated port-story checkpoint; not accepted for the expanded brief.**
+**Current disposition: integrated port-story and market checkpoint; not accepted for the expanded brief.**
 The supplied private Warcraft III base is not an implementation witness for a
-locked campaign mechanic. The new JASS implements the Harbor Ledger and optional localized branching
-stories, not the full Age of Sail campaign runtime. No native playthrough, save/reload, balance, or
+locked campaign mechanic. The new JASS implements the Harbor Ledger, optional localized branching stories, and a
+bounded coastal market with mixed cargo, not the full Age of Sail campaign runtime. No native playthrough, save/reload, balance, or
 multiplayer result is claimed here.
 
 Authority: [Design Lock](../age-of-sail-world/docs/DESIGN_LOCK.md),
@@ -29,7 +29,7 @@ their own runtime, not proof that a JASS map executes the mechanic.
 | Geography, world representation, regional traversal and discovery | 11 named harbor interaction approaches and authored port story itineraries; no discovery or native route evidence | Reuse East/Southeast Asia, India and Pacific geographic data as applicable; adapt physical waypoints and map guidance | Travel between named distinct ports over valid routes; discover route/chart/landmark, unlock map knowledge, reject invalid crossings, and preserve player state through any included transition. |
 | World hierarchy; settlements, political offices, administration, local defense, capture | Breakwater consumes lumber but no settlement simulation | Reuse regional settlement/polity IDs; adapt controllership, defense and admin UI | Civilians/authority/defenses respond consistently to governance, conflict and capture; capture changes controller and service permissions; remote orders respect authority. |
 | AI territorial warfare; controller traditions; religion and faith | No demonstrated behavior | Reuse doctrine/catalogue scenarios; adapt local AI/state effects | AI performs bounded autonomous warfare and persists outcomes; different controllers and faiths produce distinct specified effects, not merely display labels. |
-| Economy, playable markets, standing, trade, logistics and production | Story expenses and payouts, per-port standing and a bounded permit bonus; no playable markets yet | Reuse regional goods/markets and economic fixtures; adapt transactions/services | Buy/sell across markets with differentiated prices and stock, run mixed cargo and supply, demonstrate standing/service gates and real production effects without balance exploits. |
+| Economy, playable markets, standing, trade, logistics and production | 11 differentiated limited markets, 6 goods, unit-bound mixed cargo, per-port prices and supply/demand, and standing modifiers. Banking, wider logistics and production still open. | Reuse regional goods/markets and economic fixtures; adapt transactions/services | Buy/sell across markets with differentiated prices and stock, run mixed cargo and supply, demonstrate standing/service gates and real production effects without balance exploits. |
 | Technology, institutions and history | No authored research or dated outcomes | Reuse chronology, event bindings and costs; adapt unlock/effects | Prerequisite/eligibility/cost gating; research actually changes gameplay and survives reload; trigger distinct history outcomes on documented conditions. |
 | Diplomacy, negotiated peace, piracy/privateering/free polities | No demonstrated behavior | Adapt WarCraft country-interaction, piracy and settlement-war contracts | Assert positive and negative authority cases for peace, war, privateering and independent state changes; costs and consequences visible and persistent. |
 | Treasure, local random side quests, contributions, quest guidance | Five contracts plus 27 optional stories with 54 authored branches, one-time rewards, recorded outcomes and local trust. No hidden treasure, map guidance or random offers yet. | Reuse regional quest/treasure catalogue and fixture logic; adapt actor and journal integration | Find a clue and resolve treasure condition; intentionally seed repeatable tests for varied settlement offers, deterministic payout and no duplicate claim; update journal/map and grant concrete contribution reward. |

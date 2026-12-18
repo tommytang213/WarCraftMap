@@ -10,7 +10,7 @@ import struct
 import sys
 from pathlib import Path
 
-from port_catalog import compile_ports
+from port_catalog import compile_markets, compile_ports
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "_shared" / "tooling"))
@@ -157,10 +157,12 @@ def build(source: Path, output: Path, src: Path = HERE / "src") -> dict:
     before = MpqReader(source)
     catalog = json.loads((src.parent / "scenario" / "ports.json").read_text(encoding="utf-8"))
     ports = compile_ports(catalog, (src / "ports.j").read_bytes())
+    market_data = json.loads((src.parent / "scenario" / "markets.json").read_text(encoding="utf-8"))
+    markets = compile_markets(market_data, (src / "market.j").read_bytes(), len(catalog["ports"]))
     gameplay = compile_catalog(src.parent / "scenario" / "contracts.json", (src / "gameplay.j").read_bytes())
     anchor = b"function WC3Poc_Init takes nothing returns nothing"
-    gameplay = replace_once(gameplay, anchor, ports + b"\n\n" + anchor)
-    declarations = (src / "globals.j").read_bytes() + b"\n" + (src / "port_globals.j").read_bytes()
+    gameplay = replace_once(gameplay, anchor, ports + b"\n\n" + markets + b"\n\n" + anchor)
+    declarations = (src / "globals.j").read_bytes() + b"\n" + (src / "port_globals.j").read_bytes() + b"\n" + (src / "market_globals.j").read_bytes()
     replacements = {
         "war3map.j": inject_jass(before.read("war3map.j"),
                                declarations, gameplay),

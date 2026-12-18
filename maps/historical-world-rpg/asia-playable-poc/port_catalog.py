@@ -95,3 +95,42 @@ def compile_ports(document, template):
     if template.count(PORT_MARKER) != 1:
         raise ValueError("expected one port catalog marker")
     return template.replace(PORT_MARKER, "\n".join(rows).encode("ascii"), 1)
+
+
+def compile_markets(document, template, ports):
+    if set(document) != {"goods", "ports"}:
+        raise ValueError("unexpected market fields")
+    names, markets = document["goods"], document["ports"]
+    if not isinstance(names, list) or not 2 <= len(names) <= 15:
+        raise ValueError("invalid goods count")
+    if not isinstance(markets, list) or len(markets) != ports:
+        raise ValueError("market port count must match the story catalog")
+    rows = [f"    set WC3PocMarketGoods = {len(names)}"]
+    labels = [_text(n, 32) for n in names]
+    if len({n.lower() for n in labels}) != len(labels):
+        raise ValueError("duplicate good")
+    for g, label in enumerate(labels, 1):
+        rows.append(f"    set WC3PocGoodName[{g}] = {label}")
+    for p, market in enumerate(markets, 1):
+        if set(market) != {"port", "offer", "bid", "surplus", "demand"} or _number(market["port"], p, p) != p:
+            raise ValueError("market ports must be contiguous")
+        offers, bids = market["offer"], market["bid"]
+        if len(offers) != len(names) or len(bids) != len(names):
+            raise ValueError("market missing a buy or sell price")
+        surplus = {_number(g, 1, len(names)) for g in market["surplus"]}
+        demand = {_number(g, 1, len(names)) for g in market["demand"]}
+        if surplus & demand or not surplus or not demand:
+            raise ValueError("market specializations must be distinct and nonempty")
+        for g, (a, b) in enumerate(zip(offers, bids), 1):
+            k = p * 16 + g
+            a, b = _number(a, 5, 1000), _number(b, 1, 1000)
+            if a - 2 <= b + 1:
+                raise ValueError("market permits same-port arbitrage at favorable standing")
+            stock, wanted = (5 if g in surplus else 2), (4 if g in demand else 1)
+            for key, value in (("OfferPrice", a), ("BidPrice", b), ("MarketOffer", stock),
+                               ("MarketDemand", wanted), ("OfferCap", stock), ("DemandCap", wanted)):
+                rows.append(f"    set WC3Poc{key}[{k}] = {value}")
+    marker = b"    // @PORT_MARKET_CATALOG@"
+    if template.count(marker) != 1:
+        raise ValueError("expected one market marker")
+    return template.replace(marker, "\n".join(rows).encode("ascii"), 1)

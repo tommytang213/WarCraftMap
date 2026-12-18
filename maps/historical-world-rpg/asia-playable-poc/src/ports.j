@@ -1,4 +1,4 @@
-function WC3Poc_LocalPort takes player p returns integer
+function WC3Poc_FindPort takes player p, unit bound returns integer
     local group g = CreateGroup()
     local unit u = null
     local integer port = 0
@@ -7,7 +7,12 @@ function WC3Poc_LocalPort takes player p returns integer
     local real dy
     local real d
     local real best = 400.0 * 400.0
-    call GroupEnumUnitsOfPlayer(g, p, null)
+    set WC3PocPortVisitor[GetPlayerId(p)] = null
+    if bound == null then
+        call GroupEnumUnitsOfPlayer(g, p, null)
+    elseif GetOwningPlayer(bound) == p then
+        call GroupAddUnit(g, bound)
+    endif
     loop
         set u = FirstOfGroup(g)
         exitwhen u == null
@@ -21,6 +26,7 @@ function WC3Poc_LocalPort takes player p returns integer
                 set d = dx * dx + dy * dy
                 if d < best or (d == best and n < port) then
                     set port = n
+                    set WC3PocPortVisitor[GetPlayerId(p)] = u
                     set best = d
                 endif
                 set n = n + 1
@@ -30,6 +36,10 @@ function WC3Poc_LocalPort takes player p returns integer
     call DestroyGroup(g)
     set g = null
     return port
+endfunction
+
+function WC3Poc_LocalPort takes player p returns integer
+    return WC3Poc_FindPort(p, null)
 endfunction
 
 function WC3Poc_StoryCost takes player p, integer gold, integer lumber returns boolean
