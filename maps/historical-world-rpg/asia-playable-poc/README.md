@@ -80,6 +80,21 @@ Stock runtime rawcodes, hero recovery, balance and save/reload still need native
 evidence. These interactions are not a claim that all locked campaign mechanics
 or all ship categories are covered.
 
+## Development checkpoint: Charters and exploration
+
+At any of the 11 harbors, `-civic` opens the local council. Build trust through
+stories and patrols, commission a steward charter, and fund local works to
+increase supply of that harbor's specialty good. Collect bounded proceeds at
+the site. 3 research tiers taught at different local institutions unlock the
+3 works tiers. Local savings can be deposited and withdrawn only at the same
+port. The council charter does not transfer the inherited faction's units or
+ownership of the base map city.
+
+`-chart` tracks harbor discoveries. Record a landing with `-chart visit <number>`
+and check `-chart journal` for discoveries and recovered caches. 3 clue routes
+lead to 3 caches. Take a clue at its origin, then bring the same scout to the
+destination to search. Each treasure pays only once per player.
+
 ## Build and verify
 
 Requires Python 3 and the original map supplied privately. Its SHA-256 must be

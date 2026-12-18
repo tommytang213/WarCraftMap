@@ -178,3 +178,40 @@ def compile_crews(document, template, ports):
     if template.count(marker) != 1:
         raise ValueError("expected one crew marker")
     return template.replace(marker, "\n".join(rows).encode("ascii"), 1)
+
+
+def compile_civic(document, template, ports, goods):
+    if set(document) != {"ports", "research"} or len(document["ports"]) != ports:
+        raise ValueError("civic catalog must cover every port")
+    if len(document["research"]) != 3:
+        raise ValueError("civic works must have three study tiers")
+    rows = []
+    schools = set()
+    for i, entry in enumerate(document["ports"], 1):
+        if set(entry) != {"port", "council", "work", "good", "school"} or _number(entry["port"], i, i) != i:
+            raise ValueError("civic ports must be contiguous")
+        school = _number(entry["school"], 0, 3)
+        schools.add(school)
+        for sym, val in {
+            "CouncilName": _text(entry["council"], 64),
+            "CivicWorkName": _text(entry["work"], 64),
+            "CivicGood": _number(entry["good"], 1, goods),
+            "CivicSchool": school,
+        }.items():
+            rows.append(f"    set WC3Poc{sym}[{i}] = {val}")
+    if schools - {0} != {1, 2, 3}:
+        raise ValueError("every study tier needs a reachable institution")
+    for i, entry in enumerate(document["research"], 1):
+        if set(entry) != {"id", "title", "gold", "lumber", "trust", "requires"} or _number(entry["id"], i, i) != i:
+            raise ValueError("research IDs must be contiguous")
+        requires = _number(entry["requires"], i - 1, i - 1)
+        for sym, val in {
+            "Title": _text(entry["title"], 50), "Gold": _number(entry["gold"], 1, 1000),
+            "Lumber": _number(entry["lumber"], 0, 1000),
+            "Trust": _number(entry["trust"], 0, 12), "Requires": requires,
+        }.items():
+            rows.append(f"    set WC3PocTech{sym}[{i}] = {val}")
+    marker = b"    // @CIVIC_CATALOG@"
+    if template.count(marker) != 1:
+        raise ValueError("expected one civic marker")
+    return template.replace(marker, "\n".join(rows).encode("ascii"), 1)

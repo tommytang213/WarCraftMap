@@ -1,0 +1,20 @@
+{
+  "ports": [
+    {"port": 1, "council": "Pearl River Customs", "work": "Grain weighing house", "good": 1, "school": 1},
+    {"port": 2, "council": "Quanzhou Merchant Guild", "work": "Kiln and packing yard", "good": 2, "school": 0},
+    {"port": 3, "council": "Wenzhou Ropewalk Guild", "work": "Sailcloth loft", "good": 4, "school": 0},
+    {"port": 4, "council": "Hangzhou Canal Board", "work": "Silk inspection hall", "good": 3, "school": 1},
+    {"port": 5, "council": "Tainan Harbor Council", "work": "Timber sorting yard", "good": 6, "school": 0},
+    {"port": 6, "council": "Ryukyu Pilots Council", "work": "Channel rigging loft", "good": 4, "school": 2},
+    {"port": 7, "council": "Hue Ferry Wardens", "work": "River timber landing", "good": 6, "school": 0},
+    {"port": 8, "council": "Manila Quay Council", "work": "Coopers yard", "good": 6, "school": 3},
+    {"port": 9, "council": "Haojing Maritime Customs", "work": "Porcelain bonded store", "good": 2, "school": 3},
+    {"port": 10, "council": "Pasalun Anchorage Council", "work": "Spice drying house", "good": 5, "school": 0},
+    {"port": 11, "council": "Nagasaki Harbor Office", "work": "Sailmakers lane", "good": 4, "school": 2}
+  ],
+  "research": [
+    {"id": 1, "title": "Warehouse Accounts", "gold": 45, "lumber": 7, "trust": 2, "requires": 0},
+    {"id": 2, "title": "Coastal Pilotage", "gold": 85, "lumber": 12, "trust": 3, "requires": 1},
+    {"id": 3, "title": "Dockyard Logistics", "gold": 130, "lumber": 20, "trust": 4, "requires": 2}
+  ]
+}

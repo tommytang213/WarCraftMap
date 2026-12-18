@@ -1,0 +1,164 @@
+function WC3Poc_CivicClaim takes player p, integer port returns nothing
+    local integer i = GetPlayerId(p)
+    if WC3PocSteward[port] != 0 then
+        call WC3Poc_Say(p, "This charter is already held by " + GetPlayerName(Player(WC3PocSteward[port] - 1)) + ".")
+    elseif WC3PocPortRespect[i * 32 + port] < 6 then
+        call WC3Poc_Say(p, "A steward charter requires 6 local trust.")
+    elseif WC3Poc_StoryCost(p, 70, 15) then
+        set WC3PocSteward[port] = i + 1
+        call WC3Poc_Say(p, WC3PocCouncilName[port] + " appoints you harbor steward. This is a civic charter, not ownership of the base map settlement.")
+    else
+        call WC3Poc_Say(p, "A steward charter costs 70 gold and 15 lumber.")
+    endif
+endfunction
+
+function WC3Poc_CivicImprove takes player p, integer port returns nothing
+    local integer i = GetPlayerId(p)
+    local integer level = WC3PocCivicLevel[port]
+    local integer marketKey = port * 16 + WC3PocCivicGood[port]
+    if WC3PocSteward[port] != i + 1 then
+        call WC3Poc_Say(p, "Only the local steward can improve the works.")
+    elseif level >= 3 then
+        call WC3Poc_Say(p, "This site's production is fully improved.")
+    elseif WC3PocResearchStage[i] < level + 1 then
+        call WC3Poc_Say(p, "Fund " + WC3PocTechTitle[level + 1] + " first.")
+    elseif WC3Poc_StoryCost(p, 60 + 35 * level, 15 + 8 * level) then
+        set WC3PocCivicLevel[port] = level + 1
+        set WC3PocOfferCap[marketKey] = WC3PocOfferCap[marketKey] + 2
+        set WC3PocMarketOffer[marketKey] = WC3PocMarketOffer[marketKey] + 1
+        call WC3Poc_Say(p, WC3PocCivicWorkName[port] + " is now tier " + I2S(level + 1) + ". Larger "+ WC3PocGoodName[WC3PocCivicGood[port]] + " stocks and faster replenishment.")
+    else
+        call WC3Poc_Say(p, "Works require " + I2S(60 + 35 * level) + " gold and " + I2S(15 + 8 * level) + " lumber.")
+    endif
+endfunction
+
+function WC3Poc_CivicStudy takes player p, integer port returns nothing
+    local integer i = GetPlayerId(p)
+    local integer n = WC3PocCivicSchool[port]
+    if n == 0 then
+        call WC3Poc_Say(p, "This council does not host a research institution.")
+    elseif WC3PocResearchStage[i] >= n then
+        call WC3Poc_Say(p, WC3PocTechTitle[n] + " is already funded.")
+    elseif WC3PocResearchStage[i] < WC3PocTechRequires[n] then
+        call WC3Poc_Say(p, "Prerequisite: " + WC3PocTechTitle[WC3PocTechRequires[n]] + ".")
+    elseif WC3PocPortRespect[i * 32 + port] < WC3PocTechTrust[n] then
+        call WC3Poc_Say(p, "The school requires " + I2S(WC3PocTechTrust[n]) + " local trust.")
+    elseif WC3Poc_StoryCost(p, WC3PocTechGold[n], WC3PocTechLumber[n]) then
+        set WC3PocResearchStage[i] = n
+        call WC3Poc_Say(p, "Funded " + WC3PocTechTitle[n] + ". You can now commission tier " + I2S(n) + " port works.")
+    else
+        call WC3Poc_Say(p, "Research requires " + I2S(WC3PocTechGold[n]) + " gold and " + I2S(WC3PocTechLumber[n]) + " lumber.")
+    endif
+endfunction
+
+function WC3Poc_CivicBank takes player p, integer port, integer amount, boolean deposit returns nothing
+    local integer key = GetPlayerId(p) * 32 + port
+    if amount <= 0 or amount > 10000 then
+        call WC3Poc_Say(p, "Use an amount from 1 to 10000 gold.")
+    elseif deposit then
+        if WC3PocCivicSavings[key] + amount > 10000 then
+            call WC3Poc_Say(p, "This harbor ledger accepts no more than 10000 gold.")
+        elseif WC3Poc_StoryCost(p, amount, 0) then
+            set WC3PocCivicSavings[key] = WC3PocCivicSavings[key] + amount
+            call WC3Poc_Say(p, "Deposited " + I2S(amount) + " gold. Withdraw it at this harbor.")
+        else
+            call WC3Poc_Say(p, "Insufficient gold; nothing transferred.")
+        endif
+    elseif WC3PocCivicSavings[key] < amount then
+        call WC3Poc_Say(p, "Only " + I2S(WC3PocCivicSavings[key]) + " gold is on deposit here.")
+    else
+        set WC3PocCivicSavings[key] = WC3PocCivicSavings[key] - amount
+        call WC3Poc_StoryCost(p, -amount, 0)
+        call WC3Poc_Say(p, "Withdrew " + I2S(amount) + " gold.")
+    endif
+endfunction
+
+function WC3Poc_CivicMinute takes nothing returns nothing
+    local integer port = 1
+    local integer g = 0
+    local integer key = 0
+    local integer cap = 0
+    loop
+        exitwhen port > WC3PocPortCount
+        if WC3PocCivicLevel[port] > 0 then
+            set g = WC3PocCivicGood[port]
+            set key = port * 16 + g
+            set cap = WC3PocOfferCap[key]
+            if WC3PocMarketOffer[key] < cap then
+                set WC3PocMarketOffer[key] = IMinBJ(cap, WC3PocMarketOffer[key] + WC3PocCivicLevel[port])
+            endif
+            set WC3PocCivicCredits[port] = IMinBJ(60, WC3PocCivicCredits[port] + WC3PocCivicLevel[port] * 3)
+        endif
+        set port = port + 1
+    endloop
+endfunction
+
+function WC3Poc_CivicBoard takes player p, integer port returns nothing
+    local integer i = GetPlayerId(p)
+    local string held = "open"
+    local integer school = WC3PocCivicSchool[port]
+    if WC3PocSteward[port] > 0 then
+        set held = GetPlayerName(Player(WC3PocSteward[port] - 1))
+    endif
+    call WC3Poc_Say(p, WC3PocCouncilName[port] + " | steward: " + held + " | local trust " + I2S(WC3PocPortRespect[i * 32 + port]) + ".")
+    call WC3Poc_Say(p, WC3PocCivicWorkName[port] + " tier " + I2S(WC3PocCivicLevel[port]) + ". -civic charter / improve / collect.")
+    if school > 0 then
+        call WC3Poc_Say(p, "Institution: " + WC3PocTechTitle[school] + ". -civic study. Your researched tier: " + I2S(WC3PocResearchStage[i]) + ".")
+    endif
+    call WC3Poc_Say(p, "Local bank: " + I2S(WC3PocCivicSavings[i * 32 + port]) + " gold. -civic deposit <amount> / -civic withdraw <amount>.")
+endfunction
+
+function WC3Poc_CivicChat takes nothing returns nothing
+    local player p = GetTriggerPlayer()
+    local string cmd = GetEventPlayerChatString()
+    local integer i = GetPlayerId(p)
+    local integer port = WC3Poc_LocalPort(p)
+    local integer n = 0
+    if port == 0 then
+        call WC3Poc_Say(p, "Bring a unit to a harbor to use its council.")
+    elseif cmd == "-civic" then
+        call WC3Poc_CivicBoard(p, port)
+    elseif cmd == "-civic charter" then
+        call WC3Poc_CivicClaim(p, port)
+    elseif cmd == "-civic improve" then
+        call WC3Poc_CivicImprove(p, port)
+    elseif cmd == "-civic study" then
+        call WC3Poc_CivicStudy(p, port)
+    elseif cmd == "-civic collect" then
+        if WC3PocSteward[port] != i + 1 or WC3PocCivicCredits[port] == 0 then
+            call WC3Poc_Say(p, "No steward revenue is available to you at this port.")
+        else
+            set n = WC3PocCivicCredits[port]
+            set WC3PocCivicCredits[port] = 0
+            call WC3Poc_StoryCost(p, -n, 0)
+            call WC3Poc_Say(p, "Collected " + I2S(n) + " gold from local production.")
+        endif
+    elseif SubString(cmd, 0, 15) == "-civic deposit " then
+        set n = S2I(SubString(cmd, 15, StringLength(cmd)))
+        if cmd == "-civic deposit " + I2S(n) then
+            call WC3Poc_CivicBank(p, port, n, true)
+        endif
+    elseif SubString(cmd, 0, 16) == "-civic withdraw " then
+        set n = S2I(SubString(cmd, 16, StringLength(cmd)))
+        if cmd == "-civic withdraw " + I2S(n) then
+            call WC3Poc_CivicBank(p, port, n, false)
+        endif
+    endif
+    set p = null
+endfunction
+
+function WC3Poc_CivicInit takes nothing returns nothing
+    local trigger chat = CreateTrigger()
+    local integer i = 0
+    // @CIVIC_CATALOG@
+    loop
+        exitwhen i >= 12
+        if GetPlayerController(Player(i)) == MAP_CONTROL_USER and GetPlayerSlotState(Player(i)) == PLAYER_SLOT_STATE_PLAYING then
+            call TriggerRegisterPlayerChatEvent(chat, Player(i), "-civic", false)
+        endif
+        set i = i + 1
+    endloop
+    call TriggerAddAction(chat, function WC3Poc_CivicChat)
+    call TimerStart(CreateTimer(), 60.0, true, function WC3Poc_CivicMinute)
+    set chat = null
+endfunction
