@@ -307,7 +307,7 @@ function WC3Poc_Intro takes nothing returns nothing
     loop
         exitwhen i >= 12
         if GetPlayerController(Player(i)) == MAP_CONTROL_USER and GetPlayerSlotState(Player(i)) == PLAYER_SLOT_STATE_PLAYING then
-            call WC3Poc_Say(Player(i), "Optional maritime contracts are open. Type -hc in game chat to see the board.")
+            call WC3Poc_Say(Player(i), "Local harbor stories: -port near a port. The original Harbor Ledger contracts are under -hc.")
         endif
         set i = i + 1
     endloop
@@ -322,6 +322,7 @@ function WC3Poc_Init takes nothing returns nothing
         return
     endif
     set WC3PocStarted = true
+    call WC3Poc_PortsInit()
     set chat = CreateTrigger()
     set deaths = CreateTrigger()
     // @HARBOR_CONTRACT_CATALOG@

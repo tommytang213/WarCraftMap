@@ -1,0 +1,56 @@
+# Asia playable POC: acceptance coverage
+
+**Current disposition: integrated port-story checkpoint; not accepted for the expanded brief.**
+The supplied private Warcraft III base is not an implementation witness for a
+locked campaign mechanic. The new JASS implements the Harbor Ledger and optional localized branching
+stories, not the full Age of Sail campaign runtime. No native playthrough, save/reload, balance, or
+multiplayer result is claimed here.
+
+Authority: [Design Lock](../age-of-sail-world/docs/DESIGN_LOCK.md),
+[traceability contract](../age-of-sail-world/docs/REQUIREMENT_TRACEABILITY.md),
+and the [requirement inventory](../age-of-sail-world/scenario/traceability/requirements.json).
+The POC should demonstrate each gameplay family with Asia content. Global
+geographic completeness, world-scale density and full-world performance
+remain requirements of the world campaign, not substitutes for Asia acceptance.
+Keep the derivative separate from the campaign package and save format.
+
+**Reuse** means use verified repository-owned definitions/fixtures where their
+rights, schema and identifiers fit. **Adapt** means port behavior through the
+JASS adapter and prove equivalent observable behavior in the actual map.
+Wurst/Python conformance tests are specifications and regression evidence for
+their own runtime, not proof that a JASS map executes the mechanic.
+
+| Locked area | Current Harbor Trials | Reuse / adapt | Acceptance witness in Asia |
+| --- | --- | --- | --- |
+| Origin, allegiance, titles; historical characters | No authored origin/faction/character mechanics shown | Reuse character profiles and dated origin data; adapt creation and recruitment | Distinct starting roles alter access or resources; allegiance changes title/permissions; companions obey eligibility and persist. |
+| Hero allocation, growth, defeat/recovery; recovery and god-mode lifecycle | Tracks one living hero for routes; death voids route, not campaign recovery | Adapt hero progression and recovery from corresponding design docs/tests | Earn and spend points, reject invalid allocation, defeat and recover, exercise unstuck and access-restricted debugging, reload progression. |
+| Equipment, rarity, comparisons, sets, inventory | No authored equipment or inventory | Reuse Asia-Pacific item definitions; adapt inventory and equip UI | Collect, equip and compare contextual gear; set threshold changes stats; enforce slot/level constraints, consume or transfer items, persist ownership. |
+| Vessel progression/refits; ownership and roster; land/naval combat | Hostile non-structure kills only; no authored vessels | Reuse Asia-Pacific rosters, naval catalogue and effect bindings; adapt orders, experience and upgrade logic | Recruit contrasting units and ships, issue orders, exercise distinguishing combat effects; two same-class ships retain independent refits and progression. |
+| Geography, world representation, regional traversal and discovery | 11 named harbor interaction approaches and authored port story itineraries; no discovery or native route evidence | Reuse East/Southeast Asia, India and Pacific geographic data as applicable; adapt physical waypoints and map guidance | Travel between named distinct ports over valid routes; discover route/chart/landmark, unlock map knowledge, reject invalid crossings, and preserve player state through any included transition. |
+| World hierarchy; settlements, political offices, administration, local defense, capture | Breakwater consumes lumber but no settlement simulation | Reuse regional settlement/polity IDs; adapt controllership, defense and admin UI | Civilians/authority/defenses respond consistently to governance, conflict and capture; capture changes controller and service permissions; remote orders respect authority. |
+| AI territorial warfare; controller traditions; religion and faith | No demonstrated behavior | Reuse doctrine/catalogue scenarios; adapt local AI/state effects | AI performs bounded autonomous warfare and persists outcomes; different controllers and faiths produce distinct specified effects, not merely display labels. |
+| Economy, playable markets, standing, trade, logistics and production | Story expenses and payouts, per-port standing and a bounded permit bonus; no playable markets yet | Reuse regional goods/markets and economic fixtures; adapt transactions/services | Buy/sell across markets with differentiated prices and stock, run mixed cargo and supply, demonstrate standing/service gates and real production effects without balance exploits. |
+| Technology, institutions and history | No authored research or dated outcomes | Reuse chronology, event bindings and costs; adapt unlock/effects | Prerequisite/eligibility/cost gating; research actually changes gameplay and survives reload; trigger distinct history outcomes on documented conditions. |
+| Diplomacy, negotiated peace, piracy/privateering/free polities | No demonstrated behavior | Adapt WarCraft country-interaction, piracy and settlement-war contracts | Assert positive and negative authority cases for peace, war, privateering and independent state changes; costs and consequences visible and persistent. |
+| Treasure, local random side quests, contributions, quest guidance | Five contracts plus 27 optional stories with 54 authored branches, one-time rewards, recorded outcomes and local trust. No hidden treasure, map guidance or random offers yet. | Reuse regional quest/treasure catalogue and fixture logic; adapt actor and journal integration | Find a clue and resolve treasure condition; intentionally seed repeatable tests for varied settlement offers, deterministic payout and no duplicate claim; update journal/map and grant concrete contribution reward. |
+| Saving, commands, modal UI and recovery | Chat ledger and normal game memory; native persistence unverified | Reuse command/help and compatibility expectations; adapt only interfaces suitable for the POC save model | In Warcraft III Reforged, start and resume a nontrivial session and compare hero, gear, fleets, regional knowledge, quests and economy before/after. Commands discoverable inside game; management screens follow pause policy and resume safely. |
+| Presentation, density, performance and release workflow | Preserved base visuals; no authored density or native evidence | Use stock/cleared assets and approved Asia content; adapt physical presentation and fixture harness | Named regions and ports differ in terrain, goods, ships, people, quests and discoveries. Enumerate authored playable entries and play distinct connected routes; measure load, responsiveness and sustained AI activity against recorded targets. |
+| Reusable framework, integration and packaging | Separate package, custom source and archive validation; no equivalent system adapter proven | Reuse shared contracts and conformance fixtures; preserve separation | Trace requirements to actual adapters, fixture assertions and exact packaged artifact; validate private source hash, changed members/unchanged baseline, and exact native artifact. |
+
+## Evidence required before delivery
+
+1. Record the source commit and exact output SHA-256. Inventory what is reachable
+   in the map (locations, actors, ships, items, encounter/quest variants) and
+   note omissions explicitly. A placeholder, data row or inherited base
+   behavior without a verified match is not a pass.
+2. Run deterministic positive, negative and persistence tests, including
+   contract progress, duplicate claim prevention, transfer and reload. Keep
+   separate statuses for implementation, automated conformance, archive build,
+   native playthrough and multiplayer. Map install/load is not a playthrough.
+3. Run real-client start, ordinary gameplay, exploration, combat, economy,
+   character/ship progression, save and resume against the delivered bytes.
+   Record what was observed and any blocked step. Check multiplayer separately
+   if shipped as supported; do not infer it from solo.
+4. Treat any unfinished agreed mechanism as an open item. Provide players a
+   ready-to-play map and short starting guide only after validation; do not
+   assign the acceptance suite to them.

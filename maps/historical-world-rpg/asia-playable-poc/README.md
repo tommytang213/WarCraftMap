@@ -4,7 +4,7 @@ Standalone Warcraft III sandbox for testing small gameplay additions on a suppli
 classic JASS map. Separate from the Age of Sail: The World campaign; neither the
 campaign source nor its save format or build workflows are changed.
 
-## First playtest slice
+## Development checkpoint: Harbor Ledger
 
 The base factions, terrain, assets and game rules remain. The optional Harbor
 Ledger offers five small contracts and a warehouse permit:
@@ -28,10 +28,25 @@ Content and tuning live in `scenario/contracts.json`; the build compiles them in
 
 These contracts prove a small travel, combat, and resource loop, not the full
 campaign systems. They do not yet add authored settlement actors, ships, item
-sets, or persistent companion recruiting. Playtest rewards and route lengths
-before scaling up the content. Current state lives in ordinary Warcraft game
-memory; save/reload, release-client load, multiplayer and balance are not
-verified by the package build.
+sets, or persistent companion recruiting. Developer playthroughs must verify rewards and route lengths before handoff.
+Current state lives in ordinary Warcraft game memory; save/reload, multiplayer
+and balance are not verified by the package build.
+
+## Development checkpoint: Port stories
+
+The prototype adds 27 optional stories with 54 branches at 11 named harbors.
+At a harbor use `-port` for its board and `-port <number>` for the briefing.
+Choose `-port a` or `-port b` and pay listed costs at origin. At the listed
+destination, `-port finish` records the outcome and pays the reward. You can
+instead use `-port abandon` to close it without a payout and lose 1 local trust.
+`-port journal` reports the number of closed stories and `-port log <number>`
+rereads an outcome. Resources, local trust and recorded outcomes change in
+game state; descriptive events don't claim to alter inherited scenery.
+Harbor approach points are based on verified water approach cells. Native
+in-game routes and save/reload behavior still need independent validation.
+
+These systems are work in progress; this is not a full playtest handoff. See the
+[acceptance matrix](ACCEPTANCE.md) for remaining mechanics and evidence.
 
 ## Build and verify
 

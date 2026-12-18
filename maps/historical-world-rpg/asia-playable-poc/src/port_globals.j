@@ -1,0 +1,20 @@
+    integer WC3PocPortCount = 0
+    integer WC3PocStoryCount = 0
+    string array WC3PocPortName
+    real array WC3PocPortX
+    real array WC3PocPortY
+    integer array WC3PocStoryPort
+    string array WC3PocStoryTitle
+    string array WC3PocStoryBrief
+    integer array WC3PocStoryDestination
+    integer array WC3PocStoryCostGold
+    integer array WC3PocStoryCostLumber
+    integer array WC3PocStoryRewardGold
+    integer array WC3PocStoryRewardLumber
+    integer array WC3PocStoryRespect
+    string array WC3PocStoryLabel
+    string array WC3PocStoryOutcome
+    integer array WC3PocStoryResult
+    integer array WC3PocPortRespect
+    integer array WC3PocCurrentStory
+    integer array WC3PocCurrentBranch

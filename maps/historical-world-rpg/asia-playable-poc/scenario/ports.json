@@ -1,0 +1,828 @@
+{
+  "ports": [
+    {
+      "id": 1,
+      "name": "Guangzhou",
+      "x": -6000,
+      "y": -7440
+    },
+    {
+      "id": 2,
+      "name": "Quanzhou",
+      "x": -496,
+      "y": -7792
+    },
+    {
+      "id": 3,
+      "name": "Wenzhou",
+      "x": 1552,
+      "y": -4880
+    },
+    {
+      "id": 4,
+      "name": "Hangzhou",
+      "x": 784,
+      "y": -2576
+    },
+    {
+      "id": 5,
+      "name": "Tainan",
+      "x": 1392,
+      "y": -8848
+    },
+    {
+      "id": 6,
+      "name": "Ryukyu",
+      "x": 10192,
+      "y": -4720
+    },
+    {
+      "id": 7,
+      "name": "Hue",
+      "x": -9712,
+      "y": -17520
+    },
+    {
+      "id": 8,
+      "name": "Manila",
+      "x": 1520,
+      "y": -21520
+    },
+    {
+      "id": 9,
+      "name": "Haojing",
+      "x": -4464,
+      "y": -9872
+    },
+    {
+      "id": 10,
+      "name": "Pasalun",
+      "x": 3344,
+      "y": -16112
+    },
+    {
+      "id": 11,
+      "name": "Nagasaki",
+      "x": 13680,
+      "y": 432
+    }
+  ],
+  "stories": [
+    {
+      "id": 1,
+      "port": 1,
+      "title": "A Bell Below the Tide",
+      "brief": "Pilot Wen Shuo lost the low-tide bell just before the rice barges arrive.",
+      "routes": [
+        {
+          "destination": 1,
+          "costGold": 0,
+          "costLumber": 12,
+          "rewardGold": 26,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Donate a replacement bell frame",
+          "outcome": "Wen pays for the frame. The fishers run the bell themselves."
+        },
+        {
+          "destination": 9,
+          "costGold": 8,
+          "costLumber": 0,
+          "rewardGold": 38,
+          "rewardLumber": 5,
+          "reputation": 1,
+          "label": "Buy a spare from Haojing",
+          "outcome": "Wen rings the smaller bell twice at each turn because the sound does not carry."
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "port": 1,
+      "title": "A Narrow Stamp",
+      "brief": "Clerk Zhao Lin found a stained seal made two legitimate rice manifests look like one.",
+      "routes": [
+        {
+          "destination": 1,
+          "costGold": 15,
+          "costLumber": 0,
+          "rewardGold": 19,
+          "rewardLumber": 8,
+          "reputation": 4,
+          "label": "Pay for a public recheck",
+          "outcome": "The tally is read aloud and both owners are cleared."
+        },
+        {
+          "destination": 2,
+          "costGold": 0,
+          "costLumber": 0,
+          "rewardGold": 39,
+          "rewardLumber": 0,
+          "reputation": -2,
+          "label": "Sell the disputed claim",
+          "outcome": "The broker buys the claim as it stands. Zhao still has two owners and only one cleared slip."
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "port": 1,
+      "title": "Fire Buckets",
+      "brief": "Dock master Auntie Lo needs buckets before the warehouse watch changes.",
+      "routes": [
+        {
+          "destination": 1,
+          "costGold": 2,
+          "costLumber": 18,
+          "rewardGold": 43,
+          "rewardLumber": 0,
+          "reputation": 4,
+          "label": "Fit buckets on the public quay",
+          "outcome": "The watch crews rotate at the new line and the quay remains open to everyone."
+        },
+        {
+          "destination": 9,
+          "costGold": 0,
+          "costLumber": 6,
+          "rewardGold": 30,
+          "rewardLumber": 1,
+          "reputation": 0,
+          "label": "Reroute supplies through a private berth",
+          "outcome": "The warehouse owner pays but quay crews will still need to borrow his buckets."
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "port": 2,
+      "title": "Porcelain Under Oath",
+      "brief": "Packer Lin Zhi heard porcelain chime inside a sealed chest. A Manila buyer wants intact bowls.",
+      "routes": [
+        {
+          "destination": 8,
+          "costGold": 0,
+          "costLumber": 14,
+          "rewardGold": 48,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Repack and deliver an inspected chest",
+          "outcome": "The buyer counts the bowls and pays the honest total. Lin keeps a chipped bowl for his table."
+        },
+        {
+          "destination": 2,
+          "costGold": 0,
+          "costLumber": 0,
+          "rewardGold": 31,
+          "rewardLumber": 0,
+          "reputation": -2,
+          "label": "Sell the unopened chest locally",
+          "outcome": "The buyer pays without opening it. The foreman refuses to seal the sale."
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "port": 2,
+      "title": "The Unclaimed Cot",
+      "brief": "Temple steward Qiu Ren has a sailor who remembers Tainan but not his vessel.",
+      "routes": [
+        {
+          "destination": 5,
+          "costGold": 12,
+          "costLumber": 0,
+          "rewardGold": 30,
+          "rewardLumber": 4,
+          "reputation": 4,
+          "label": "Carry him to the Tainan landing",
+          "outcome": "A net mender recognizes him by his jacket. Qiu sends the promised fare."
+        },
+        {
+          "destination": 2,
+          "costGold": 0,
+          "costLumber": 10,
+          "rewardGold": 17,
+          "rewardLumber": 0,
+          "reputation": 2,
+          "label": "Fund a shore cot until he remembers",
+          "outcome": "The steward puts a shade up and pays for the wood. The man can stay by the water."
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "port": 2,
+      "title": "The Dry Stamp",
+      "brief": "Apprentice Ke Mei found a clean copy of a suspicious manifest under a cracked ink stone.",
+      "routes": [
+        {
+          "destination": 3,
+          "costGold": 9,
+          "costLumber": 0,
+          "rewardGold": 31,
+          "rewardLumber": 5,
+          "reputation": 3,
+          "label": "Have Wenzhou compare the sheets",
+          "outcome": "Ke gets a signed comparison. Neither version can vanish without a record."
+        },
+        {
+          "destination": 2,
+          "costGold": 0,
+          "costLumber": 0,
+          "rewardGold": 28,
+          "rewardLumber": 0,
+          "reputation": -2,
+          "label": "Return it quietly for the offered fee",
+          "outcome": "The supervisor pays before unfolding the sheet. Ke keeps her memory, not a copy."
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "port": 3,
+      "title": "The Net With No Owner",
+      "brief": "Net mender Shen Yu hauled up a good net whose identifying knot has rubbed away.",
+      "routes": [
+        {
+          "destination": 3,
+          "costGold": 7,
+          "costLumber": 0,
+          "rewardGold": 16,
+          "rewardLumber": 7,
+          "reputation": 3,
+          "label": "Sponsor an open claim before resale",
+          "outcome": "The rightful crew pays a finder share and takes the net home."
+        },
+        {
+          "destination": 4,
+          "costGold": 0,
+          "costLumber": 0,
+          "rewardGold": 33,
+          "rewardLumber": 0,
+          "reputation": -2,
+          "label": "Sell it as salvage in Hangzhou",
+          "outcome": "The buyer cuts it into rope. Nothing goes into the public finder box."
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "port": 3,
+      "title": "A Message Before the Rain",
+      "brief": "Courier Fen wants Hangzhou warned of a damaged towpath without sending her nephew into the storm.",
+      "routes": [
+        {
+          "destination": 4,
+          "costGold": 0,
+          "costLumber": 8,
+          "rewardGold": 37,
+          "rewardLumber": 0,
+          "reputation": 4,
+          "label": "Deliver a wrapped copy to Hangzhou",
+          "outcome": "The tow crews get the warning in time. Fen pays for keeping the letter dry."
+        },
+        {
+          "destination": 3,
+          "costGold": 0,
+          "costLumber": 0,
+          "rewardGold": 19,
+          "rewardLumber": 0,
+          "reputation": 1,
+          "label": "Warn the local crews only",
+          "outcome": "The local crews stop loading. Upstream crews receive no letter today."
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "port": 4,
+      "title": "Two Inches of Timber",
+      "brief": "Bridge keeper Gao Xi wants a public gangway, but the silk guild offers more for a private ramp.",
+      "routes": [
+        {
+          "destination": 4,
+          "costGold": 6,
+          "costLumber": 16,
+          "rewardGold": 43,
+          "rewardLumber": 0,
+          "reputation": 4,
+          "label": "Build the common gangway",
+          "outcome": "Both banks can cross. Gao posts the repair bill at the bridge."
+        },
+        {
+          "destination": 3,
+          "costGold": 0,
+          "costLumber": 9,
+          "rewardGold": 44,
+          "rewardLumber": 0,
+          "reputation": -2,
+          "label": "Supply a guild-only ramp",
+          "outcome": "The Wenzhou branch pays more. Public carriers still take the long way."
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "port": 4,
+      "title": "An Inkstone for the Ferry",
+      "brief": "Innkeeper Mu Ning disputes a deposit with a ferryman and needs both receipts compared.",
+      "routes": [
+        {
+          "destination": 2,
+          "costGold": 11,
+          "costLumber": 0,
+          "rewardGold": 32,
+          "rewardLumber": 4,
+          "reputation": 4,
+          "label": "Bring the two accounts to Quanzhou",
+          "outcome": "The ferryman reads both receipts aloud and pays the documented share."
+        },
+        {
+          "destination": 4,
+          "costGold": 0,
+          "costLumber": 0,
+          "rewardGold": 23,
+          "rewardLumber": 0,
+          "reputation": 0,
+          "label": "Broker a local cash settlement",
+          "outcome": "Both parties receive cash. Nobody establishes who should have kept the deposit."
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "port": 5,
+      "title": "After the Wind Fell",
+      "brief": "Fisher Tan Suyin found a broken mast on the outer bank. Merchants want the channel open now.",
+      "routes": [
+        {
+          "destination": 5,
+          "costGold": 0,
+          "costLumber": 15,
+          "rewardGold": 39,
+          "rewardLumber": 2,
+          "reputation": 4,
+          "label": "Pay for a public marker frame",
+          "outcome": "The frame marks the exposed bank. Crews can pass without buying directions."
+        },
+        {
+          "destination": 6,
+          "costGold": 7,
+          "costLumber": 0,
+          "rewardGold": 43,
+          "rewardLumber": 0,
+          "reputation": -1,
+          "label": "Sell exclusive soundings in Ryukyu",
+          "outcome": "A pilot pays for a private crossing report; others wait for the frame."
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "port": 5,
+      "title": "The Surplus Water Jar",
+      "brief": "Steward Liao Ji needs fresh water jars. A broker wants to sell the public allotment privately.",
+      "routes": [
+        {
+          "destination": 6,
+          "costGold": 9,
+          "costLumber": 8,
+          "rewardGold": 35,
+          "rewardLumber": 10,
+          "reputation": 4,
+          "label": "Deliver the public allotment",
+          "outcome": "Ryukyu receives a full delivery and sends back the good jars."
+        },
+        {
+          "destination": 5,
+          "costGold": 0,
+          "costLumber": 0,
+          "rewardGold": 29,
+          "rewardLumber": 0,
+          "reputation": -2,
+          "label": "Sell the spare jars at the quay",
+          "outcome": "The broker pays the dry-season price. Liao has to borrow jars to make up the shortfall."
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "port": 5,
+      "title": "Salt on the Letters",
+      "brief": "Apprentice Bao sent merchant letters out on the wrong salvage raft. They are wet but legible.",
+      "routes": [
+        {
+          "destination": 2,
+          "costGold": 0,
+          "costLumber": 7,
+          "rewardGold": 35,
+          "rewardLumber": 3,
+          "reputation": 3,
+          "label": "Dry and return the originals to Quanzhou",
+          "outcome": "The recipient confirms the handwriting and pays for the complete delivery."
+        },
+        {
+          "destination": 5,
+          "costGold": 0,
+          "costLumber": 0,
+          "rewardGold": 20,
+          "rewardLumber": 0,
+          "reputation": 0,
+          "label": "Deliver a copy to the local post",
+          "outcome": "The local post pays for a copy. The originals wait for their proper courier."
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "port": 6,
+      "title": "A Tide Table for Two Heirs",
+      "brief": "Pilot Nami inherited a tide book. Her brother refuses to put other names on the copy.",
+      "routes": [
+        {
+          "destination": 11,
+          "costGold": 10,
+          "costLumber": 0,
+          "rewardGold": 39,
+          "rewardLumber": 5,
+          "reputation": 3,
+          "label": "Exchange a shared copy at Nagasaki",
+          "outcome": "Two captains annotate uncertain turns in different ink and pay Nami for copying."
+        },
+        {
+          "destination": 6,
+          "costGold": 0,
+          "costLumber": 0,
+          "rewardGold": 31,
+          "rewardLumber": 0,
+          "reputation": -2,
+          "label": "Sell a private copy on the island",
+          "outcome": "The buyer locks it in his chest. Nami keeps the money but cannot lend his copy."
+        }
+      ]
+    },
+    {
+      "id": 15,
+      "port": 6,
+      "title": "Rope for a Wake",
+      "brief": "Oar maker Sada wants rope for a boatbuilder's wake before merchants buy the first lot.",
+      "routes": [
+        {
+          "destination": 6,
+          "costGold": 3,
+          "costLumber": 11,
+          "rewardGold": 27,
+          "rewardLumber": 0,
+          "reputation": 4,
+          "label": "Fund the public wake",
+          "outcome": "The village ties up its boats and walks the family home. Sada names every donor."
+        },
+        {
+          "destination": 11,
+          "costGold": 0,
+          "costLumber": 8,
+          "rewardGold": 37,
+          "rewardLumber": 0,
+          "reputation": 0,
+          "label": "Sell a share across the strait",
+          "outcome": "The sale funds a smaller wake. The family keeps the last polished oar."
+        }
+      ]
+    },
+    {
+      "id": 16,
+      "port": 7,
+      "title": "The Copper Pipe",
+      "brief": "Dyer Mai Quyen needs a pipe to keep dye water off the landing. The guild does not want to pay.",
+      "routes": [
+        {
+          "destination": 7,
+          "costGold": 11,
+          "costLumber": 13,
+          "rewardGold": 44,
+          "rewardLumber": 4,
+          "reputation": 4,
+          "label": "Pay for public drain fittings",
+          "outcome": "The landing can be cleaned without halting the loading crews."
+        },
+        {
+          "destination": 9,
+          "costGold": 0,
+          "costLumber": 9,
+          "rewardGold": 40,
+          "rewardLumber": 0,
+          "reputation": -1,
+          "label": "Sell the fittings to a Macao agent",
+          "outcome": "Mai blocks off the wet stretch and can only reopen the dry side."
+        }
+      ]
+    },
+    {
+      "id": 17,
+      "port": 7,
+      "title": "Borrowed Hands",
+      "brief": "Ferryman Pham Son owes labor on a bond that cleared his vessel, not the vanished cargo.",
+      "routes": [
+        {
+          "destination": 7,
+          "costGold": 14,
+          "costLumber": 0,
+          "rewardGold": 29,
+          "rewardLumber": 7,
+          "reputation": 4,
+          "label": "Buy out the bond in the open",
+          "outcome": "The ferry keeps its operator and the record names the vessel, not the cargo."
+        },
+        {
+          "destination": 10,
+          "costGold": 0,
+          "costLumber": 0,
+          "rewardGold": 34,
+          "rewardLumber": 0,
+          "reputation": -2,
+          "label": "Transfer the bond to a Pasalun factor",
+          "outcome": "The factor buys the rights. Son does not get to choose the collection day."
+        }
+      ]
+    },
+    {
+      "id": 18,
+      "port": 8,
+      "title": "Sweepings at the Weigh House",
+      "brief": "Tomas Reyes found saleable cloves in sweepings after the exporter already charged the crew.",
+      "routes": [
+        {
+          "destination": 8,
+          "costGold": 9,
+          "costLumber": 0,
+          "rewardGold": 20,
+          "rewardLumber": 9,
+          "reputation": 4,
+          "label": "Post the proceeds as crew wages",
+          "outcome": "The crew receives wages in public; you take the stated handling fee."
+        },
+        {
+          "destination": 10,
+          "costGold": 0,
+          "costLumber": 0,
+          "rewardGold": 35,
+          "rewardLumber": 0,
+          "reputation": -2,
+          "label": "Sell the sweepings through Pasalun",
+          "outcome": "The foreign factor pays promptly. The crew reimbursement stays blank."
+        }
+      ]
+    },
+    {
+      "id": 19,
+      "port": 8,
+      "title": "A Letter in Three Hands",
+      "brief": "Isabel Cruz needs a damaged cargo letter read without guessing the words that settle a debt.",
+      "routes": [
+        {
+          "destination": 9,
+          "costGold": 12,
+          "costLumber": 0,
+          "rewardGold": 40,
+          "rewardLumber": 6,
+          "reputation": 4,
+          "label": "Commission a second reading in Haojing",
+          "outcome": "The two readings sit side by side and the claimant receives the established part."
+        },
+        {
+          "destination": 8,
+          "costGold": 0,
+          "costLumber": 0,
+          "rewardGold": 27,
+          "rewardLumber": 0,
+          "reputation": 0,
+          "label": "Carry only the agreed wording",
+          "outcome": "The disputed amount is held rather than silently dismissed."
+        }
+      ]
+    },
+    {
+      "id": 20,
+      "port": 8,
+      "title": "A Space for the Unloaded",
+      "brief": "Stevedore Mila Dizon needs a dry barrel platform. The private factor only rents to crews on his list.",
+      "routes": [
+        {
+          "destination": 8,
+          "costGold": 10,
+          "costLumber": 14,
+          "rewardGold": 45,
+          "rewardLumber": 5,
+          "reputation": 4,
+          "label": "Build a shared loading platform",
+          "outcome": "Mila paints a public rotation. The factor himself pays a turn of the wood bill."
+        },
+        {
+          "destination": 10,
+          "costGold": 0,
+          "costLumber": 8,
+          "rewardGold": 43,
+          "rewardLumber": 0,
+          "reputation": -1,
+          "label": "Reroute the waiting cargo",
+          "outcome": "The factor pays for using his own berth. The Manila list remains in force."
+        }
+      ]
+    },
+    {
+      "id": 21,
+      "port": 9,
+      "title": "When the Bell Rings Red",
+      "brief": "Warden Rui da Costa has papers saying two powder stores are dry but no fresh inspection.",
+      "routes": [
+        {
+          "destination": 9,
+          "costGold": 7,
+          "costLumber": 12,
+          "rewardGold": 42,
+          "rewardLumber": 0,
+          "reputation": 4,
+          "label": "Pay for a joint inspection",
+          "outcome": "The dry store stays open and the damp one closes in front of both keepers."
+        },
+        {
+          "destination": 1,
+          "costGold": 0,
+          "costLumber": 0,
+          "rewardGold": 34,
+          "rewardLumber": 0,
+          "reputation": -2,
+          "label": "Sell the old assurance in Guangzhou",
+          "outcome": "A trader buys the paper. Rui still keeps both warehouses under watch."
+        }
+      ]
+    },
+    {
+      "id": 22,
+      "port": 9,
+      "title": "The Inn Bill",
+      "brief": "Beatriz Lau sheltered a detained crew; her bill has more names than the constable has beds.",
+      "routes": [
+        {
+          "destination": 1,
+          "costGold": 14,
+          "costLumber": 0,
+          "rewardGold": 38,
+          "rewardLumber": 7,
+          "reputation": 4,
+          "label": "Take the names to the reviewing clerk",
+          "outcome": "The clerk matches the permit to the names and pays the documented shelter debt."
+        },
+        {
+          "destination": 9,
+          "costGold": 0,
+          "costLumber": 7,
+          "rewardGold": 26,
+          "rewardLumber": 0,
+          "reputation": 1,
+          "label": "Trade bedding for partial settlement",
+          "outcome": "The constable pays what he can see on his own ledger. Beatriz covers the rest."
+        }
+      ]
+    },
+    {
+      "id": 23,
+      "port": 10,
+      "title": "The Last Sound Barrel",
+      "brief": "Cooper Nordin hears a dull note in a barrel full of Manila's drinking water.",
+      "routes": [
+        {
+          "destination": 8,
+          "costGold": 0,
+          "costLumber": 14,
+          "rewardGold": 43,
+          "rewardLumber": 0,
+          "reputation": 4,
+          "label": "Rebuild the barrel and deliver it",
+          "outcome": "The buyer inspects the seam on the ramp; Nordin keeps the damaged hoops for scrap."
+        },
+        {
+          "destination": 10,
+          "costGold": 0,
+          "costLumber": 0,
+          "rewardGold": 24,
+          "rewardLumber": 0,
+          "reputation": 0,
+          "label": "Sell the staves locally",
+          "outcome": "The buyer knows he is paying for scrap. Manila delays its water collection."
+        }
+      ]
+    },
+    {
+      "id": 24,
+      "port": 10,
+      "title": "Red Marks on the Tide Gate",
+      "brief": "Boat owner Suri Ahmad found two marks for the harbor width limit, and only one clears his boat.",
+      "routes": [
+        {
+          "destination": 10,
+          "costGold": 10,
+          "costLumber": 9,
+          "rewardGold": 34,
+          "rewardLumber": 6,
+          "reputation": 4,
+          "label": "Pay for a witnessed remeasure",
+          "outcome": "The warden leaves one line and records Suri's clearance."
+        },
+        {
+          "destination": 8,
+          "costGold": 0,
+          "costLumber": 0,
+          "rewardGold": 35,
+          "rewardLumber": 0,
+          "reputation": -2,
+          "label": "Sell the older certificate abroad",
+          "outcome": "A Manila buyer pays for the easier marks. Suri still cannot count on being cleared."
+        }
+      ]
+    },
+    {
+      "id": 25,
+      "port": 11,
+      "title": "A Broken Abacus",
+      "brief": "Mori Asa has to redo a cargo count on an abacus with a lost bead. The broker likes the higher figure.",
+      "routes": [
+        {
+          "destination": 11,
+          "costGold": 11,
+          "costLumber": 0,
+          "rewardGold": 25,
+          "rewardLumber": 9,
+          "reputation": 4,
+          "label": "Recheck the cargo in public",
+          "outcome": "Mori pays the fee. The broker keeps the lawful margin and loses the extra claim."
+        },
+        {
+          "destination": 6,
+          "costGold": 0,
+          "costLumber": 0,
+          "rewardGold": 38,
+          "rewardLumber": 0,
+          "reputation": -2,
+          "label": "Carry the old bill to Ryukyu",
+          "outcome": "A factor pays on the original sum, but Mori refuses to authenticate it."
+        }
+      ]
+    },
+    {
+      "id": 26,
+      "port": 11,
+      "title": "Slats for a Shutter",
+      "brief": "Carpenter Aki Noma has one bundle of slats for either the harbor watch or a visiting buyer.",
+      "routes": [
+        {
+          "destination": 11,
+          "costGold": 0,
+          "costLumber": 17,
+          "rewardGold": 40,
+          "rewardLumber": 2,
+          "reputation": 4,
+          "label": "Finish the watch hut shutters",
+          "outcome": "The watch logs stay dry. Aki pays without waiting for the port steward."
+        },
+        {
+          "destination": 6,
+          "costGold": 0,
+          "costLumber": 8,
+          "rewardGold": 42,
+          "rewardLumber": 0,
+          "reputation": -1,
+          "label": "Protect the export sale",
+          "outcome": "The visiting buyer accepts the trimmed cargo. The watch crews hang mats over the window."
+        }
+      ]
+    },
+    {
+      "id": 27,
+      "port": 11,
+      "title": "The Polished Stone",
+      "brief": "Chiyo found an unmarked stone whose chipped edge matches the old gate a Ryukyu crew once visited.",
+      "routes": [
+        {
+          "destination": 6,
+          "costGold": 7,
+          "costLumber": 0,
+          "rewardGold": 30,
+          "rewardLumber": 5,
+          "reputation": 4,
+          "label": "Ask the crews to identify the chip",
+          "outcome": "One crew recognizes the edge. Chiyo arranges for the stone to be returned."
+        },
+        {
+          "destination": 11,
+          "costGold": 0,
+          "costLumber": 0,
+          "rewardGold": 22,
+          "rewardLumber": 0,
+          "reputation": 1,
+          "label": "Show it at a local gathering",
+          "outcome": "The stone is shown and labeled as found rather than being passed off as local."
+        }
+      ]
+    }
+  ]
+}

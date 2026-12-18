@@ -10,6 +10,8 @@ import struct
 import sys
 from pathlib import Path
 
+from port_catalog import compile_ports
+
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "_shared" / "tooling"))
 from warcraft_campaign import (  # noqa: E402
@@ -153,11 +155,15 @@ def build(source: Path, output: Path, src: Path = HERE / "src") -> dict:
     if digest(original) != BASE_SHA:
         raise ValueError("base SHA-256 differs from the verified 1.16 input")
     before = MpqReader(source)
+    catalog = json.loads((src.parent / "scenario" / "ports.json").read_text(encoding="utf-8"))
+    ports = compile_ports(catalog, (src / "ports.j").read_bytes())
+    gameplay = compile_catalog(src.parent / "scenario" / "contracts.json", (src / "gameplay.j").read_bytes())
+    anchor = b"function WC3Poc_Init takes nothing returns nothing"
+    gameplay = replace_once(gameplay, anchor, ports + b"\n\n" + anchor)
+    declarations = (src / "globals.j").read_bytes() + b"\n" + (src / "port_globals.j").read_bytes()
     replacements = {
         "war3map.j": inject_jass(before.read("war3map.j"),
-                               (src / "globals.j").read_bytes(),
-                               compile_catalog(src.parent / "scenario" / "contracts.json",
-                                               (src / "gameplay.j").read_bytes())),
+                               declarations, gameplay),
         "war3map.w3i": map_info_name(before.read("war3map.w3i")),
     }
     payload = replace_members(before, replacements)

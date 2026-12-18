@@ -1,0 +1,200 @@
+function WC3Poc_LocalPort takes player p returns integer
+    local group g = CreateGroup()
+    local unit u = null
+    local integer port = 0
+    local integer n = 0
+    local real dx
+    local real dy
+    local real d
+    local real best = 400.0 * 400.0
+    call GroupEnumUnitsOfPlayer(g, p, null)
+    loop
+        set u = FirstOfGroup(g)
+        exitwhen u == null
+        call GroupRemoveUnit(g, u)
+        if GetWidgetLife(u) > 0.405 and not IsUnitHidden(u) and not IsUnitLoaded(u) and not IsUnitIllusion(u) and not IsUnitType(u, UNIT_TYPE_STRUCTURE) and not IsUnitType(u, UNIT_TYPE_FLYING) then
+            set n = 1
+            loop
+                exitwhen n > WC3PocPortCount
+                set dx = GetUnitX(u) - WC3PocPortX[n]
+                set dy = GetUnitY(u) - WC3PocPortY[n]
+                set d = dx * dx + dy * dy
+                if d < best or (d == best and n < port) then
+                    set port = n
+                    set best = d
+                endif
+                set n = n + 1
+            endloop
+        endif
+    endloop
+    call DestroyGroup(g)
+    set g = null
+    return port
+endfunction
+
+function WC3Poc_StoryCost takes player p, integer gold, integer lumber returns boolean
+    local integer onGold = GetPlayerState(p, PLAYER_STATE_RESOURCE_GOLD)
+    local integer onLumber = GetPlayerState(p, PLAYER_STATE_RESOURCE_LUMBER)
+    if onGold < gold or onLumber < lumber then
+        return false
+    endif
+    if gold != 0 then
+        call SetPlayerState(p, PLAYER_STATE_RESOURCE_GOLD, onGold - gold)
+    endif
+    if lumber != 0 then
+        call SetPlayerState(p, PLAYER_STATE_RESOURCE_LUMBER, onLumber - lumber)
+    endif
+    return true
+endfunction
+
+function WC3Poc_StoryStory takes player p, integer i, integer n returns nothing
+    local integer a = n * 2
+    local integer z = a + 1
+    if n < 1 or n > WC3PocStoryCount then
+        call WC3Poc_Say(p, "Unknown local story. Type -port for the local board.")
+    elseif WC3PocStoryPort[n] != WC3Poc_LocalPort(p) then
+        call WC3Poc_Say(p, "Visit " + WC3PocPortName[WC3PocStoryPort[n]] + " to hear this story.")
+    elseif WC3PocStoryResult[i * 256 + n] != 0 then
+        call WC3Poc_Say(p, "This story is already closed. See -port journal.")
+    elseif WC3PocCurrentStory[i] != 0 and WC3PocCurrentBranch[i] != 0 then
+        call WC3Poc_Say(p, "Finish or abandon your active story before taking another.")
+    else
+        set WC3PocCurrentStory[i] = n
+        call WC3Poc_Say(p, WC3PocStoryTitle[n] + ": " + WC3PocStoryBrief[n])
+        call WC3Poc_Say(p, "-port a: " + WC3PocStoryLabel[a] + " at " + WC3PocPortName[WC3PocStoryDestination[a]] + ". Cost " + I2S(WC3PocStoryCostGold[a]) + " gold / " + I2S(WC3PocStoryCostLumber[a]) + " lumber.")
+        call WC3Poc_Say(p, "-port b: " + WC3PocStoryLabel[z] + " at " + WC3PocPortName[WC3PocStoryDestination[z]] + ". Cost " + I2S(WC3PocStoryCostGold[z]) + " gold / " + I2S(WC3PocStoryCostLumber[z]) + " lumber.")
+    endif
+endfunction
+
+function WC3Poc_StoryPick takes player p, integer i, integer side returns nothing
+    local integer n = WC3PocCurrentStory[i]
+    local integer b = n * 2 + side
+    if n == 0 or WC3PocCurrentBranch[i] != 0 or WC3Poc_LocalPort(p) != WC3PocStoryPort[n] then
+        call WC3Poc_Say(p, "Open an uncommitted story at its home port before choosing.")
+    elseif not WC3Poc_StoryCost(p, WC3PocStoryCostGold[b], WC3PocStoryCostLumber[b]) then
+        call WC3Poc_Say(p, "Your reserves cannot fund that choice. Nothing charged.")
+    else
+        set WC3PocCurrentBranch[i] = b
+        call WC3Poc_Say(p, "Committed: " + WC3PocStoryLabel[b] + ". Reach " + WC3PocPortName[WC3PocStoryDestination[b]] + " and type -port finish. Abandoning forfeits expenses and local trust.")
+    endif
+endfunction
+
+function WC3Poc_StoryClose takes player p, integer i, boolean finish returns nothing
+    local integer n = WC3PocCurrentStory[i]
+    local integer b = WC3PocCurrentBranch[i]
+    local integer key = i * 32 + WC3PocStoryPort[n]
+    if n == 0 or b == 0 then
+        call WC3Poc_Say(p, "No committed story.")
+    elseif finish and WC3Poc_LocalPort(p) != WC3PocStoryDestination[b] then
+        call WC3Poc_Say(p, "You have not reached " + WC3PocPortName[WC3PocStoryDestination[b]] + ".")
+    else
+        set WC3PocCurrentStory[i] = 0
+        set WC3PocCurrentBranch[i] = 0
+        if finish then
+            set WC3PocStoryResult[i * 256 + n] = b
+            set WC3PocPortRespect[key] = WC3PocPortRespect[key] + WC3PocStoryRespect[b]
+            call WC3Poc_StoryCost(p, -WC3PocStoryRewardGold[b], -WC3PocStoryRewardLumber[b])
+            call WC3Poc_Say(p, WC3PocStoryOutcome[b])
+            call WC3Poc_Say(p, "Payout: " + I2S(WC3PocStoryRewardGold[b]) + " gold / " + I2S(WC3PocStoryRewardLumber[b]) + " lumber. Local trust is now " + I2S(WC3PocPortRespect[key]) + ".")
+        else
+            set WC3PocStoryResult[i * 256 + n] = -1
+            set WC3PocPortRespect[key] = WC3PocPortRespect[key] - 1
+            call WC3Poc_Say(p, "Closed without settlement: " + WC3PocStoryTitle[n] + ". The sponsor keeps the sunk costs on record and local trust falls by 1.")
+        endif
+    endif
+endfunction
+
+function WC3Poc_PortBoard takes player p, integer i returns nothing
+    local integer port = WC3Poc_LocalPort(p)
+    local integer n = 1
+    local integer b = WC3PocCurrentBranch[i]
+    local integer offers = 0
+    if b != 0 then
+        call WC3Poc_Say(p, "Ongoing: " + WC3PocStoryTitle[WC3PocCurrentStory[i]] + " -> " + WC3PocPortName[WC3PocStoryDestination[b]] + ". -port finish / -port abandon.")
+    endif
+    if port == 0 then
+        call WC3Poc_Say(p, "Move a unit close to a harbor landing to see local stories. -port journal records closed stories.")
+        return
+    endif
+    call WC3Poc_Say(p, WC3PocPortName[port] + " | local trust " + I2S(WC3PocPortRespect[i * 32 + port]) + ".")
+    loop
+        exitwhen n > WC3PocStoryCount
+        if WC3PocStoryPort[n] == port and WC3PocStoryResult[i * 256 + n] == 0 then
+            set offers = offers + 1
+            call WC3Poc_Say(p, "-port " + I2S(n) + " | " + WC3PocStoryTitle[n])
+        endif
+        set n = n + 1
+    endloop
+    if offers == 0 then
+        call WC3Poc_Say(p, "All current local stories have closed.")
+    endif
+endfunction
+
+function WC3Poc_PortJournal takes player p, integer i returns nothing
+    local integer n = 1
+    local integer b = 0
+    local integer closed = 0
+    loop
+        exitwhen n > WC3PocStoryCount
+        set b = WC3PocStoryResult[i * 256 + n]
+        if b != 0 then
+            set closed = closed + 1
+        endif
+        set n = n + 1
+    endloop
+    call WC3Poc_Say(p, I2S(closed) + " local stories closed. Use -port log <story number> to reread a specific result.")
+endfunction
+
+function WC3Poc_PortChat takes nothing returns nothing
+    local player p = GetTriggerPlayer()
+    local integer i = GetPlayerId(p)
+    local string cmd = GetEventPlayerChatString()
+    local integer n = 0
+    local integer b = 0
+    if cmd == "-port" then
+        call WC3Poc_PortBoard(p, i)
+    elseif cmd == "-port a" then
+        call WC3Poc_StoryPick(p, i, 0)
+    elseif cmd == "-port b" then
+        call WC3Poc_StoryPick(p, i, 1)
+    elseif cmd == "-port finish" then
+        call WC3Poc_StoryClose(p, i, true)
+    elseif cmd == "-port abandon" then
+        call WC3Poc_StoryClose(p, i, false)
+    elseif cmd == "-port journal" then
+        call WC3Poc_PortJournal(p, i)
+    elseif SubString(cmd, 0, 10) == "-port log " then
+        set n = S2I(SubString(cmd, 10, StringLength(cmd)))
+        if n > 0 and n <= WC3PocStoryCount and cmd == "-port log " + I2S(n) then
+            set b = WC3PocStoryResult[i * 256 + n]
+            if b > 0 then
+                call WC3Poc_Say(p, WC3PocStoryTitle[n] + ": " + WC3PocStoryOutcome[b])
+            elseif b == -1 then
+                call WC3Poc_Say(p, WC3PocStoryTitle[n] + " was abandoned.")
+            else
+                call WC3Poc_Say(p, "This story has no recorded result.")
+            endif
+        endif
+    elseif SubString(cmd, 0, 6) == "-port " then
+        set n = S2I(SubString(cmd, 6, StringLength(cmd)))
+        if n > 0 and cmd == "-port " + I2S(n) then
+            call WC3Poc_StoryStory(p, i, n)
+        endif
+    endif
+    set p = null
+endfunction
+
+function WC3Poc_PortsInit takes nothing returns nothing
+    local trigger chat = CreateTrigger()
+    local integer i = 0
+    // @PORT_STORY_CATALOG@
+    loop
+        exitwhen i >= 12
+        if GetPlayerController(Player(i)) == MAP_CONTROL_USER and GetPlayerSlotState(Player(i)) == PLAYER_SLOT_STATE_PLAYING then
+            call TriggerRegisterPlayerChatEvent(chat, Player(i), "-port", false)
+        endif
+        set i = i + 1
+    endloop
+    call TriggerAddAction(chat, function WC3Poc_PortChat)
+    set chat = null
+endfunction

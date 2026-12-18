@@ -1,0 +1,97 @@
+"""Validate authored port content and compile it as data, never executable text."""
+import json
+import re
+
+
+PORT_MARKER = b"    // @PORT_STORY_CATALOG@"
+
+
+def _number(value, minimum, maximum):
+    if type(value) is not int or not minimum <= value <= maximum:
+        raise ValueError(f"port catalog value outside {minimum}..{maximum}")
+    return value
+
+
+def _text(value, limit=190):
+    if not isinstance(value, str) or len(value) > limit or not re.fullmatch(r"[ -!#-\[\]-{}~-]+", value):
+        raise ValueError("port catalog text must be printable ASCII and omit quote, backslash and pipe")
+    return json.dumps(value, ensure_ascii=True)
+
+
+def compile_ports(document, template):
+    if set(document) != {"ports", "stories"}:
+        raise ValueError("unexpected port catalog fields")
+    ports, stories = document["ports"], document["stories"]
+    if not isinstance(ports, list) or not 1 <= len(ports) <= 31:
+        raise ValueError("invalid port count")
+    if not isinstance(stories, list) or not 1 <= len(stories) <= 255:
+        raise ValueError("invalid story count")
+    rows = [f"    set WC3PocPortCount = {len(ports)}",
+            f"    set WC3PocStoryCount = {len(stories)}"]
+
+    def emit(name, index, value):
+        rows.append(f"    set WC3Poc{name}[{index}] = {value}")
+
+    seen_locations, seen_names, populated = set(), set(), set()
+    for i, port in enumerate(ports, 1):
+        if set(port) != {"id", "name", "x", "y"} or _number(port["id"], i, i) != i:
+            raise ValueError("ports must have contiguous IDs")
+        name = _text(port["name"], 40)
+        x = _number(port["x"], -32768, 32767)
+        y = _number(port["y"], -32768, 32767)
+        if name.lower() in seen_names or (x, y) in seen_locations:
+            raise ValueError("duplicate port")
+        seen_locations.add((x, y))
+        seen_names.add(name.lower())
+        emit("PortName", i, name)
+        emit("PortX", i, f"{x}.0")
+        emit("PortY", i, f"{y}.0")
+    titles, outcomes = set(), set()
+    numbers = {"destination": ("Destination", 1, len(ports)),
+               "costGold": ("CostGold", 0, 1000),
+               "costLumber": ("CostLumber", 0, 1000),
+               "rewardGold": ("RewardGold", 0, 1000),
+               "rewardLumber": ("RewardLumber", 0, 1000),
+               "reputation": ("Respect", -10, 10)}
+    for i, story in enumerate(stories, 1):
+        if set(story) != {"id", "port", "title", "brief", "routes"} or _number(story["id"], i, i) != i:
+            raise ValueError("stories must have contiguous IDs")
+        port = _number(story["port"], 1, len(ports))
+        populated.add(port)
+        title = _text(story["title"], 60)
+        if title.lower() in titles:
+            raise ValueError("duplicate local story title")
+        titles.add(title.lower())
+        emit("StoryPort", i, port)
+        emit("StoryTitle", i, title)
+        emit("StoryBrief", i, _text(story["brief"]))
+        routes = story["routes"]
+        if not isinstance(routes, list) or len(routes) != 2:
+            raise ValueError("each story must offer two choices")
+        terms = []
+        labels = set()
+        for side, route in enumerate(routes):
+            if set(route) != set(numbers) | {"label", "outcome"}:
+                raise ValueError("unexpected route fields")
+            j = i * 2 + side
+            values = []
+            for k, (name, lo, hi) in numbers.items():
+                value = _number(route[k], lo, hi)
+                emit("Story" + name, j, value)
+                values.append(value)
+            terms.append(values)
+            label = _text(route["label"], 70)
+            outcome = _text(route["outcome"])
+            if label.lower() in labels or outcome.lower() in outcomes:
+                raise ValueError("duplicate route label or outcome")
+            labels.add(label.lower())
+            outcomes.add(outcome.lower())
+            emit("StoryLabel", j, label)
+            emit("StoryOutcome", j, outcome)
+        if terms[0] == terms[1]:
+            raise ValueError("choices must have materially distinct terms")
+    if len(populated) != len(ports):
+        raise ValueError("each port must offer a story")
+    if template.count(PORT_MARKER) != 1:
+        raise ValueError("expected one port catalog marker")
+    return template.replace(PORT_MARKER, "\n".join(rows).encode("ascii"), 1)
