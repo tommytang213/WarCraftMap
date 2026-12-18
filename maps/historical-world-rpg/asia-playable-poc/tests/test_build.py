@@ -1,0 +1,79 @@
+import json
+import struct
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import build
+from warcraft_campaign import write_mpq
+
+
+class BuildTests(unittest.TestCase):
+    def test_script_hook_is_after_original_startup(self):
+        text = (b'globals\ninteger x\nendglobals\n' + build.MAIN + b'\ncall Setup()\nendfunction\n'
+                + build.CONFIG + b'\ncall SetMapName("old")\nendfunction\n')
+        src = b'function WC3Poc_Init takes nothing returns nothing\nendfunction\n'
+        out = build.inject_jass(text, b'integer WC3Poc_X', src)
+        self.assertIn(b'integer x\ninteger WC3Poc_X\nendglobals', out)
+        self.assertIn(b'call Setup()\ncall WC3Poc_Init()\nendfunction', out)
+        self.assertIn(b'call SetMapName("' + build.MAP_NAME + b'")', out)
+        with self.assertRaises(ValueError):
+            build.inject_jass(out, b'integer WC3Poc_X', src)
+
+    def test_map_info_title_preserves_author_and_tail(self):
+        header = struct.pack('<III', 25, 1, 1)
+        self.assertEqual(build.map_info_name(header + b'old\0author\0tail'),
+                         header + build.MAP_NAME + b'\0author\0tail')
+        with self.assertRaises(ValueError):
+            build.map_info_name(bytes(20))
+
+    def test_lossless_archive_member_replacement(self):
+        with tempfile.TemporaryDirectory() as td:
+            src, dst = Path(td) / "original.w3x", Path(td) / "copy.w3x"
+            write_mpq(src, {'war3map.j': b'oldscript', 'war3map.w3i': b'oldinfo',
+                            'unknown.bin': b'\x01\x02\x03'})
+            wrapper = (b'HM3W' + bytes(4) + b'old title\0\xaa\xbb').ljust(512, b'\0')
+            src.write_bytes(wrapper + src.read_bytes())
+            before = build.MpqReader(src)
+            result = build.replace_members(before, {'war3map.j': b'new script',
+                                                     'war3map.w3i': b'new info'})
+            dst.write_bytes(result)
+            after = build.MpqReader(dst)
+            self.assertEqual(after.hashes, before.hashes)
+            self.assertEqual(after.read('unknown.bin'), before.read('unknown.bin'))
+            self.assertEqual(after.read('war3map.j'), b'new script')
+            self.assertEqual(after.read('war3map.w3i'), b'new info')
+            self.assertEqual(result[544:len(before.data)], before.data[544:])
+
+    def test_contract_content_is_generated_from_scenario_data(self):
+        p = build.HERE / "scenario" / "contracts.json"
+        runtime = (build.HERE / "src" / "gameplay.j").read_bytes()
+        generated = build.compile_catalog(p, runtime)
+        self.assertNotIn(b"@HARBOR_CONTRACT_CATALOG@", generated)
+        self.assertIn(b'set WC3PocTitle[3] = "Planks for the Breakwater"', generated)
+        self.assertIn(b'set WC3PocLumberPay[3] = 0', generated)
+        self.assertIn(b'set WC3PocTarget[3] = 20', generated)
+        with tempfile.TemporaryDirectory() as td:
+            bad = Path(td) / "bad.json"
+            doc = json.loads(p.read_text())
+            doc["contracts"][2]["kind"] = "travel"
+            bad.write_text(json.dumps(doc))
+            with self.assertRaisesRegex(ValueError, "mechanic"):
+                build.compile_catalog(bad, runtime)
+
+    def test_requires_exact_baseline_and_new_output(self):
+        with tempfile.TemporaryDirectory() as td:
+            src, dst = Path(td) / "original.w3x", Path(td) / "copy.w3x"
+            src.write_bytes(b"not the requested map")
+            with self.assertRaisesRegex(ValueError, "SHA-256"):
+                build.build(src, dst)
+            self.assertFalse(dst.exists())
+            with self.assertRaisesRegex(ValueError, "new output"):
+                build.build(src, src)
+            self.assertEqual(src.read_bytes(), b"not the requested map")
+
+
+if __name__ == '__main__':
+    unittest.main()

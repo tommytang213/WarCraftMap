@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "contracts": [
+    {
+      "id": 1,
+      "kind": "travel",
+      "target": 2200,
+      "title": "The Soundings Book",
+      "brief": "A harbor pilot pays you to chart 2,200 units of captain travel.",
+      "gold": 38,
+      "lumber": 6
+    },
+    {
+      "id": 2,
+      "kind": "hostile_kills",
+      "target": 3,
+      "title": "Night Watch in the Roads",
+      "brief": "The harbor watch needs help. Defeat 3 hostile non-structure units.",
+      "gold": 46,
+      "lumber": 10
+    },
+    {
+      "id": 3,
+      "kind": "repair_lumber",
+      "target": 20,
+      "title": "Planks for the Breakwater",
+      "brief": "Supply 20 lumber to repair a breached wall. Materials are deducted on claim.",
+      "gold": 58,
+      "lumber": 0
+    },
+    {
+      "id": 4,
+      "kind": "round_trip",
+      "target": 1400,
+      "title": "Beacon and Back",
+      "brief": "Carry a beacon report 1,400 units out and return near your starting point.",
+      "gold": 52,
+      "lumber": 12
+    },
+    {
+      "id": 5,
+      "kind": "net_lumber",
+      "target": 25,
+      "title": "Provision the Storm Reserve",
+      "brief": "Build a net surplus of 25 lumber without spending it before the inspector pays.",
+      "gold": 36,
+      "lumber": 7
+    }
+  ]
+}

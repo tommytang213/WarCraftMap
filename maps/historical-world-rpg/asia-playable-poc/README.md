@@ -1,0 +1,51 @@
+# Age of Sail Asia: Harbor Trials
+
+Standalone Warcraft III sandbox for testing small gameplay additions on a supplied
+classic JASS map. Separate from the Age of Sail: The World campaign; neither the
+campaign source nor its save format or build workflows are changed.
+
+## First playtest slice
+
+The base factions, terrain, assets and game rules remain. The optional Harbor
+Ledger offers five small contracts and a warehouse permit:
+
+| Command | Objective | Outcome |
+| --- | --- | --- |
+| `-hc1` | Chart 2,200 units of travel with a living hero. | 38 gold, 6 lumber. |
+| `-hc2` | Defeat three hostile non-structure units. | 46 gold, 10 lumber. |
+| `-hc3` | Put 20 lumber into breakwater repairs. | 58 gold; materials are consumed. |
+| `-hc4` | Reach 1,400 units out with a hero and return near the start. | 52 gold, 12 lumber. |
+| `-hc5` | Add 25 lumber to your reserves after accepting. | 36 gold, 7 lumber; reserve stays with you. |
+| `-hc charter` | Put 35 gold and 15 lumber toward a warehouse permit. | +8 lumber on each of up to three subsequent payouts. |
+
+`-hc` shows the board. Use `-hc status`, `-hc claim`, or `-hc cancel`. Only one
+contract may be active per player, each can be paid once, and none ends the map.
+The route contracts track the lowest-handle living hero owned at acceptance and
+discard large instant positional jumps. Losing the tracked hero voids the route.
+The charter must be purchased with three eligible contracts still unpaid.
+Ledger text is English; third-party base localization is unchanged.
+Content and tuning live in `scenario/contracts.json`; the build compiles them into the map.
+
+These contracts prove a small travel, combat, and resource loop, not the full
+campaign systems. They do not yet add authored settlement actors, ships, item
+sets, or persistent companion recruiting. Playtest rewards and route lengths
+before scaling up the content. Current state lives in ordinary Warcraft game
+memory; save/reload, release-client load, multiplayer and balance are not
+verified by the package build.
+
+## Build and verify
+
+Requires Python 3 and the original map supplied privately. Its SHA-256 must be
+`9b0ef14cf0f10ce23790d7fefb5dffe8c704ba76efaf792dcaf2c42121370904`.
+
+```sh
+python3 -m unittest discover -s tests -v
+python3 build.py /path/to/private-base.w3x ./_private/AgeOfSailAsia-HarborTrials.w3x
+```
+
+The build writes a new archive, never in place. It patches two members, reloads
+them, compares every archive block record, and verifies unchanged source, terrain,
+units, abilities, doodads and pathing. Third-party base and derivative packages
+must stay outside public Git tracking. The source hierarchy is intentionally
+limited to new implementation, verification and documentation. The receipt's
+`nativeReforged` remains `not_run` until a separate client run is observed.

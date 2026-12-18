@@ -1,0 +1,196 @@
+#!/usr/bin/env python3
+"""Build a private standalone W3X without extracting or copying its assets into Git."""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import re
+import struct
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent / "_shared" / "tooling"))
+from warcraft_campaign import (  # noqa: E402
+    FILE_EXISTS, FILE_SINGLE_UNIT, MpqReader, _encrypt, _hash,
+)
+
+BASE_SHA = "9b0ef14cf0f10ce23790d7fefb5dffe8c704ba76efaf792dcaf2c42121370904"
+MAP_NAME = b"Age of Sail Asia - Harbor Trials"
+MAIN = b"function main takes nothing returns nothing"
+CONFIG = b"function config takes nothing returns nothing"
+INIT = b"call WC3Poc_Init()"
+MEMBERS = ("war3map.j", "war3map.w3i")
+
+
+def digest(b: bytes) -> str:
+    return hashlib.sha256(b).hexdigest()
+
+
+def replace_once(b: bytes, old: bytes, new: bytes) -> bytes:
+    if b.count(old) != 1:
+        raise ValueError(f"expected one exact insertion marker, got {b.count(old)}")
+    return b.replace(old, new, 1)
+
+
+def compile_catalog(path: Path, jass: bytes) -> bytes:
+    doc = json.loads(path.read_text(encoding="utf-8"))
+    kinds = ("travel", "hostile_kills", "repair_lumber", "round_trip", "net_lumber")
+    rows = doc.get("contracts", [])
+    if doc.get("schema") != 1 or len(rows) != len(kinds):
+        raise ValueError("unexpected contract catalog schema or count")
+    fields = {"title": "Title", "brief": "Brief", "gold": "GoldPay",
+              "lumber": "LumberPay", "target": "Target"}
+    lines = []
+    for i, (kind, row) in enumerate(zip(kinds, rows), 1):
+        if row.get("id") != i or row.get("kind") != kind or set(row) != set(fields) | {"id", "kind"}:
+            raise ValueError("contract IDs and mechanic types must match the runtime")
+        for key, name in fields.items():
+            value = row[key]
+            if key in ("title", "brief"):
+                if not isinstance(value, str) or not re.fullmatch(r"[ -!#-\[\]-~]{1,160}", value):
+                    raise ValueError("contract text must be safe printable ASCII")
+                expr = json.dumps(value, ensure_ascii=True)
+            else:
+                minimum = 301 if kind == "round_trip" and key == "target" else int(key == "target")
+                if type(value) is not int or not minimum <= value <= 10000:
+                    raise ValueError("contract amount is out of range")
+                expr = str(value)
+            lines.append(f"    set WC3Poc{name}[{i}] = {expr}")
+    return replace_once(jass, b"    // @HARBOR_CONTRACT_CATALOG@", "\n".join(lines).encode("ascii"))
+
+
+def inject_jass(base: bytes, declarations: bytes, gameplay: bytes) -> bytes:
+    if b"WC3Poc_" in base:
+        raise ValueError("prototype already present in source map")
+    if not re.search(rb"(?m)^function WC3Poc_Init takes nothing returns nothing\s*$", gameplay):
+        raise ValueError("prototype initializer is missing")
+    if re.search(rb"(?m)^\s*(?:end)?globals\s*$", declarations + b"\n" + gameplay):
+        raise ValueError("prototype must use the original map's globals block")
+    declarations.decode("ascii")
+    gameplay.decode("ascii")
+    out = replace_once(base, b"\nendglobals\n", b"\n" + declarations.strip() + b"\nendglobals\n")
+    out = replace_once(out, b"\n" + MAIN + b"\n", b"\n" + gameplay.strip() + b"\n\n" + MAIN + b"\n")
+    out = replace_once(out, b"\nendfunction\n" + CONFIG, b"\n" + INIT + b"\nendfunction\n" + CONFIG)
+    if out.count(INIT) != 1:
+        raise ValueError("initializer was not inserted exactly once")
+    p = out.index(CONFIG)
+    out2, n = re.subn(rb'(?m)^call SetMapName\("[^"\r\n]*"\)$',
+                      b'call SetMapName("' + MAP_NAME + b'")', out[p:], count=1)
+    if n != 1:
+        raise ValueError("map name was not found in config")
+    return out[:p] + out2
+
+
+def map_info_name(info: bytes) -> bytes:
+    # This exact baseline uses the classic W3I 25 layout. Preserve author, description,
+    # recommended player text, camera, slots, and every subsequent byte verbatim.
+    if len(info) < 16 or struct.unpack_from("<I", info)[0] != 25:
+        raise ValueError("unexpected classic map-info version")
+    end = info.index(0, 12)
+    return info[:12] + MAP_NAME + info[end:]
+
+
+def _member_index(archive: MpqReader, name: str) -> int:
+    match = (_hash(name, 1), _hash(name, 2))
+    rows = [r for r in archive.hashes if r[:2] == match and r[4] < len(archive.blocks)]
+    if len(rows) != 1 or rows[0][2:4] != (0, 0):
+        raise ValueError(f"missing or ambiguous neutral archive member: {name}")
+    idx = rows[0][4]
+    if sum(row[4] == idx for row in archive.hashes) != 1:
+        raise ValueError(f"shared MPQ block not safe to replace: {name}")
+    return idx
+
+
+def replace_members(archive: MpqReader, replacements: dict[str, bytes]) -> bytes:
+    if set(replacements) != set(MEMBERS):
+        raise ValueError("prototype may replace only script and map info")
+    base, data = archive.base, archive.data
+    if base != 512 or data[:4] != b"HM3W":
+        raise ValueError("expected the classic 512-byte Warcraft map wrapper")
+    _, header, length, version, _, hash_at, block_at, hn, bn = struct.unpack_from("<4sIIHHIIII", data, base)
+    if (header != 32 or version or base + length != len(data) or
+            hash_at + hn * 16 > length or block_at + bn * 16 > length):
+        raise ValueError("unsupported archive layout, trailing signature, or truncated tables")
+    for name in ("(attributes)", "(signature)"):
+        try:
+            archive.read(name)
+        except KeyError:
+            continue
+        raise ValueError(f"cannot safely replace files while {name} is present")
+    old_title_end = data.index(0, 8, base)
+    wrapper_tail = data[old_title_end + 1:base].rstrip(b"\0")
+    wrapper = data[:8] + MAP_NAME + b"\0" + wrapper_tail
+    if len(wrapper) > base:
+        raise ValueError("new title does not fit in the map wrapper")
+    out = bytearray(data)
+    out[:base] = wrapper.ljust(base, b"\0")
+    blocks = list(archive.blocks)
+    for name in MEMBERS:
+        payload = replacements[name]
+        idx = _member_index(archive, name)
+        if not payload or not blocks[idx][3] & FILE_EXISTS:
+            raise ValueError(f"invalid replacement: {name}")
+        blocks[idx] = (len(out) - base, len(payload), len(payload), FILE_EXISTS | FILE_SINGLE_UNIT)
+        out.extend(payload)
+    table_at = len(out) - base
+    table = b"".join(struct.pack("<IIII", *row) for row in blocks)
+    out.extend(_encrypt(table, _hash("(block table)", 3)))
+    struct.pack_into("<I", out, base + 8, len(out) - base)
+    struct.pack_into("<I", out, base + 20, table_at)
+    # Every byte of the original MPQ after its 32-byte header remains exactly
+    # where it was. Unnamed assets and offset-encrypted members stay intact.
+    if out[base + 32:len(data)] != data[base + 32:]:
+        raise ValueError("original map payload unexpectedly changed")
+    return bytes(out)
+
+
+def build(source: Path, output: Path, src: Path = HERE / "src") -> dict:
+    if source.resolve() == output.resolve() or output.exists():
+        raise ValueError("choose a new output; the base map is never modified")
+    original = source.read_bytes()
+    if digest(original) != BASE_SHA:
+        raise ValueError("base SHA-256 differs from the verified 1.16 input")
+    before = MpqReader(source)
+    replacements = {
+        "war3map.j": inject_jass(before.read("war3map.j"),
+                               (src / "globals.j").read_bytes(),
+                               compile_catalog(src.parent / "scenario" / "contracts.json",
+                                               (src / "gameplay.j").read_bytes())),
+        "war3map.w3i": map_info_name(before.read("war3map.w3i")),
+    }
+    payload = replace_members(before, replacements)
+    output.parent.mkdir(parents=True, exist_ok=True)
+    with output.open("xb") as f:
+        f.write(payload)
+    try:
+        after = MpqReader(output)
+        if before.hashes != after.hashes or len(before.blocks) != len(after.blocks):
+            raise ValueError("archive member lookup changed")
+        expected = {_member_index(before, name) for name in MEMBERS}
+        changed = {i for i, (a, b) in enumerate(zip(before.blocks, after.blocks)) if a != b}
+        if expected != changed:
+            raise ValueError("unexpected archive blocks changed")
+        for name, value in replacements.items():
+            if after.read(name) != value:
+                raise ValueError(f"verified readback failed: {name}")
+        for name in ("war3map.w3e", "war3map.w3u", "war3map.w3a", "war3map.doo", "war3map.wpm"):
+            if after.read(name) != before.read(name):
+                raise ValueError(f"unrelated map content changed: {name}")
+        if source.read_bytes() != original:
+            raise ValueError("source changed")
+    except Exception:
+        output.unlink()
+        raise
+    return {"baseSha256": BASE_SHA, "mapSha256": digest(payload), "bytes": len(payload),
+            "changedMembers": list(MEMBERS), "preservedArchiveBlockRecords": len(after.blocks) - len(changed),
+            "nativeReforged": "not_run"}
+
+
+if __name__ == "__main__":
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("base", type=Path)
+    p.add_argument("output", type=Path)
+    a = p.parse_args()
+    print(json.dumps(build(a.base, a.output), indent=2))
