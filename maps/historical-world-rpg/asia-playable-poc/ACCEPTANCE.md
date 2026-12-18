@@ -54,3 +54,14 @@ their own runtime, not proof that a JASS map executes the mechanic.
 4. Treat any unfinished agreed mechanism as an open item. Provide players a
    ready-to-play map and short starting guide only after validation; do not
    assign the acceptance suite to them.
+
+### Integrated story-to-market playthrough
+
+At Guangzhou, finish the local A choices of its 3 starting stories. This earns
+11 trust and should reduce the buy price by 2 gold and increase the bid by 1.
+Purchase 2 different goods, then take the actual carrier to Quanzhou. Leave a
+second unit parked at the destination before continuing a cross-port story: it
+must not clear the story or sell the first unit's cargo. Check partial sale,
+stock/demand, and single-payment behavior, then save, reload and repeat the
+observable checks before and after completing the route. Compare trust, both
+units, market stocks, cargo and journal outcomes. Native evidence: pending.

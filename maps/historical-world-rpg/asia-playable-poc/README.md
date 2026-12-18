@@ -37,7 +37,9 @@ and balance are not verified by the package build.
 The prototype adds 27 optional stories with 54 branches at 11 named harbors.
 At a harbor use `-port` for its board and `-port <number>` for the briefing.
 Choose `-port a` or `-port b` and pay listed costs at origin. At the listed
-destination, `-port finish` records the outcome and pays the reward. You can
+destination, bring the exact unit named when you accepted. `-port finish`
+records the outcome and pays the reward. Another unit cannot complete the
+route; losing the traveler closes the story without reward. You can
 instead use `-port abandon` to close it without a payout and lose 1 local trust.
 `-port journal` reports the number of closed stories and `-port log <number>`
 rereads an outcome. Resources, local trust and recorded outcomes change in

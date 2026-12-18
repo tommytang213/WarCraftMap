@@ -1,13 +1,14 @@
-function WC3Poc_FindPort takes player p, unit bound returns integer
+function WC3Poc_FindPortMatching takes player p, unit bound, integer target returns integer
     local group g = CreateGroup()
     local unit u = null
+    local integer i = GetPlayerId(p)
     local integer port = 0
     local integer n = 0
     local real dx
     local real dy
     local real d
     local real best = 400.0 * 400.0
-    set WC3PocPortVisitor[GetPlayerId(p)] = null
+    set WC3PocPortVisitor[i] = null
     if bound == null then
         call GroupEnumUnitsOfPlayer(g, p, null)
     elseif GetOwningPlayer(bound) == p then
@@ -24,9 +25,9 @@ function WC3Poc_FindPort takes player p, unit bound returns integer
                 set dx = GetUnitX(u) - WC3PocPortX[n]
                 set dy = GetUnitY(u) - WC3PocPortY[n]
                 set d = dx * dx + dy * dy
-                if d < best or (d == best and n < port) then
+                if (target == 0 or n == target) and (d < best or (d == best and (port == 0 or n < port or (n == port and GetHandleId(u) < GetHandleId(WC3PocPortVisitor[i]))))) then
                     set port = n
-                    set WC3PocPortVisitor[GetPlayerId(p)] = u
+                    set WC3PocPortVisitor[i] = u
                     set best = d
                 endif
                 set n = n + 1
@@ -36,6 +37,10 @@ function WC3Poc_FindPort takes player p, unit bound returns integer
     call DestroyGroup(g)
     set g = null
     return port
+endfunction
+
+function WC3Poc_FindPort takes player p, unit bound returns integer
+    return WC3Poc_FindPortMatching(p, bound, 0)
 endfunction
 
 function WC3Poc_LocalPort takes player p returns integer
@@ -62,7 +67,7 @@ function WC3Poc_StoryStory takes player p, integer i, integer n returns nothing
     local integer z = a + 1
     if n < 1 or n > WC3PocStoryCount then
         call WC3Poc_Say(p, "Unknown local story. Type -port for the local board.")
-    elseif WC3PocStoryPort[n] != WC3Poc_LocalPort(p) then
+    elseif WC3Poc_FindPortMatching(p, null, WC3PocStoryPort[n]) == 0 then
         call WC3Poc_Say(p, "Visit " + WC3PocPortName[WC3PocStoryPort[n]] + " to hear this story.")
     elseif WC3PocStoryResult[i * 256 + n] != 0 then
         call WC3Poc_Say(p, "This story is already closed. See -port journal.")
@@ -79,13 +84,14 @@ endfunction
 function WC3Poc_StoryPick takes player p, integer i, integer side returns nothing
     local integer n = WC3PocCurrentStory[i]
     local integer b = n * 2 + side
-    if n == 0 or WC3PocCurrentBranch[i] != 0 or WC3Poc_LocalPort(p) != WC3PocStoryPort[n] then
+    if n == 0 or WC3PocCurrentBranch[i] != 0 or WC3Poc_FindPortMatching(p, null, WC3PocStoryPort[n]) == 0 then
         call WC3Poc_Say(p, "Open an uncommitted story at its home port before choosing.")
     elseif not WC3Poc_StoryCost(p, WC3PocStoryCostGold[b], WC3PocStoryCostLumber[b]) then
         call WC3Poc_Say(p, "Your reserves cannot fund that choice. Nothing charged.")
     else
         set WC3PocCurrentBranch[i] = b
-        call WC3Poc_Say(p, "Committed: " + WC3PocStoryLabel[b] + ". Reach " + WC3PocPortName[WC3PocStoryDestination[b]] + " and type -port finish. Abandoning forfeits expenses and local trust.")
+        set WC3PocStoryTraveler[i] = WC3PocPortVisitor[i]
+        call WC3Poc_Say(p, "Committed: " + WC3PocStoryLabel[b] + ". Bring " + GetUnitName(WC3PocStoryTraveler[i]) + " to " + WC3PocPortName[WC3PocStoryDestination[b]] + " and type -port finish. Abandoning forfeits expenses and local trust.")
     endif
 endfunction
 
@@ -93,13 +99,17 @@ function WC3Poc_StoryClose takes player p, integer i, boolean finish returns not
     local integer n = WC3PocCurrentStory[i]
     local integer b = WC3PocCurrentBranch[i]
     local integer key = i * 32 + WC3PocStoryPort[n]
+    local unit traveler = WC3PocStoryTraveler[i]
     if n == 0 or b == 0 then
         call WC3Poc_Say(p, "No committed story.")
-    elseif finish and WC3Poc_LocalPort(p) != WC3PocStoryDestination[b] then
-        call WC3Poc_Say(p, "You have not reached " + WC3PocPortName[WC3PocStoryDestination[b]] + ".")
+    elseif finish and (traveler == null or GetUnitTypeId(traveler) == 0 or GetWidgetLife(traveler) <= 0.405 or GetOwningPlayer(traveler) != p) then
+        call WC3Poc_Say(p, "The committed traveler is lost. Use -port abandon to close the story.")
+    elseif finish and WC3Poc_FindPortMatching(p, traveler, WC3PocStoryDestination[b]) == 0 then
+        call WC3Poc_Say(p, "Your committed traveler has not reached " + WC3PocPortName[WC3PocStoryDestination[b]] + ".")
     else
         set WC3PocCurrentStory[i] = 0
         set WC3PocCurrentBranch[i] = 0
+        set WC3PocStoryTraveler[i] = null
         if finish then
             set WC3PocStoryResult[i * 256 + n] = b
             set WC3PocPortRespect[key] = WC3PocPortRespect[key] + WC3PocStoryRespect[b]
@@ -112,6 +122,7 @@ function WC3Poc_StoryClose takes player p, integer i, boolean finish returns not
             call WC3Poc_Say(p, "Closed without settlement: " + WC3PocStoryTitle[n] + ". The sponsor keeps the sunk costs on record and local trust falls by 1.")
         endif
     endif
+    set traveler = null
 endfunction
 
 function WC3Poc_PortBoard takes player p, integer i returns nothing
@@ -194,8 +205,23 @@ function WC3Poc_PortChat takes nothing returns nothing
     set p = null
 endfunction
 
+function WC3Poc_StoryDeath takes nothing returns nothing
+    local unit u = GetTriggerUnit()
+    local integer i = 0
+    loop
+        exitwhen i >= 12
+        if WC3PocStoryTraveler[i] == u then
+            call WC3Poc_StoryClose(Player(i), i, false)
+            exitwhen true
+        endif
+        set i = i + 1
+    endloop
+    set u = null
+endfunction
+
 function WC3Poc_PortsInit takes nothing returns nothing
     local trigger chat = CreateTrigger()
+    local trigger deaths = CreateTrigger()
     local integer i = 0
     // @PORT_STORY_CATALOG@
     loop
@@ -206,5 +232,8 @@ function WC3Poc_PortsInit takes nothing returns nothing
         set i = i + 1
     endloop
     call TriggerAddAction(chat, function WC3Poc_PortChat)
+    call TriggerRegisterAnyUnitEventBJ(deaths, EVENT_PLAYER_UNIT_DEATH)
+    call TriggerAddAction(deaths, function WC3Poc_StoryDeath)
     set chat = null
+    set deaths = null
 endfunction

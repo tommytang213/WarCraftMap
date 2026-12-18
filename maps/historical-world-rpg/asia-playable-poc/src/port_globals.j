@@ -19,3 +19,4 @@
     integer array WC3PocCurrentStory
     integer array WC3PocCurrentBranch
     unit array WC3PocPortVisitor
+    unit array WC3PocStoryTraveler
