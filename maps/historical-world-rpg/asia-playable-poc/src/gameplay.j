@@ -324,6 +324,8 @@ function WC3Poc_Init takes nothing returns nothing
     set WC3PocStarted = true
     call WC3Poc_PortsInit()
     call WC3Poc_MarketInit()
+    call WC3Poc_NavalInit()
+    call WC3Poc_CrewInit()
     set chat = CreateTrigger()
     set deaths = CreateTrigger()
     // @HARBOR_CONTRACT_CATALOG@

@@ -1,9 +1,10 @@
 # Asia playable POC: acceptance coverage
 
-**Current disposition: integrated port-story and market checkpoint; not accepted for the expanded brief.**
+**Current disposition: integrated port stories, coastal markets, fleet and crew checkpoint; not accepted for the expanded brief.**
 The supplied private Warcraft III base is not an implementation witness for a
 locked campaign mechanic. The new JASS implements the Harbor Ledger, optional localized branching stories, and a
-bounded coastal market with mixed cargo, not the full Age of Sail campaign runtime. No native playthrough, save/reload, balance, or
+bounded coastal market with mixed cargo, ship commissioning/refits, patrols,
+companions and basic equipment sets, not the full Age of Sail campaign runtime. No native playthrough, save/reload, balance, or
 multiplayer result is claimed here.
 
 Authority: [Design Lock](../age-of-sail-world/docs/DESIGN_LOCK.md),
@@ -22,10 +23,10 @@ their own runtime, not proof that a JASS map executes the mechanic.
 
 | Locked area | Current Harbor Trials | Reuse / adapt | Acceptance witness in Asia |
 | --- | --- | --- | --- |
-| Origin, allegiance, titles; historical characters | No authored origin/faction/character mechanics shown | Reuse character profiles and dated origin data; adapt creation and recruitment | Distinct starting roles alter access or resources; allegiance changes title/permissions; companions obey eligibility and persist. |
+| Origin, allegiance, titles; historical characters | 4 distinct recruits with port, standing and cost gates; no authored origin or faction transition yet | Reuse character profiles and dated origin data; adapt creation and recruitment | Distinct starting roles alter access or resources; allegiance changes title/permissions; companions obey eligibility and persist. |
 | Hero allocation, growth, defeat/recovery; recovery and god-mode lifecycle | Tracks one living hero for routes; death voids route, not campaign recovery | Adapt hero progression and recovery from corresponding design docs/tests | Earn and spend points, reject invalid allocation, defeat and recover, exercise unstuck and access-restricted debugging, reload progression. |
-| Equipment, rarity, comparisons, sets, inventory | No authored equipment or inventory | Reuse Asia-Pacific item definitions; adapt inventory and equip UI | Collect, equip and compare contextual gear; set threshold changes stats; enforce slot/level constraints, consume or transfer items, persist ownership. |
-| Vessel progression/refits; ownership and roster; land/naval combat | Hostile non-structure kills only; no authored vessels | Reuse Asia-Pacific rosters, naval catalogue and effect bindings; adapt orders, experience and upgrade logic | Recruit contrasting units and ships, issue orders, exercise distinguishing combat effects; two same-class ships retain independent refits and progression. |
+| Equipment, rarity, comparisons, sets, inventory | 2 replaceable slots and 2 functional stat sets; no broader inventory, transfer, rarity, or loot rules yet | Reuse Asia-Pacific item definitions; adapt inventory and equip UI | Collect, equip and compare contextual gear; set threshold changes stats; enforce slot/level constraints, consume or transfer items, persist ownership. |
+| Vessel progression/refits; ownership and roster; land/naval combat | 2 commissionable vessels, individual hull/rigging/drill, repairs, and bounded escort patrol combat. Wider progression, composition and independent native proof pending. | Reuse Asia-Pacific rosters, naval catalogue and effect bindings; adapt orders, experience and upgrade logic | Recruit contrasting units and ships, issue orders, exercise distinguishing combat effects; two same-class ships retain independent refits and progression. |
 | Geography, world representation, regional traversal and discovery | 11 named harbor interaction approaches and authored port story itineraries; no discovery or native route evidence | Reuse East/Southeast Asia, India and Pacific geographic data as applicable; adapt physical waypoints and map guidance | Travel between named distinct ports over valid routes; discover route/chart/landmark, unlock map knowledge, reject invalid crossings, and preserve player state through any included transition. |
 | World hierarchy; settlements, political offices, administration, local defense, capture | Breakwater consumes lumber but no settlement simulation | Reuse regional settlement/polity IDs; adapt controllership, defense and admin UI | Civilians/authority/defenses respond consistently to governance, conflict and capture; capture changes controller and service permissions; remote orders respect authority. |
 | AI territorial warfare; controller traditions; religion and faith | No demonstrated behavior | Reuse doctrine/catalogue scenarios; adapt local AI/state effects | AI performs bounded autonomous warfare and persists outcomes; different controllers and faiths produce distinct specified effects, not merely display labels. |
@@ -65,3 +66,16 @@ must not clear the story or sell the first unit's cargo. Check partial sale,
 stock/demand, and single-payment behavior, then save, reload and repeat the
 observable checks before and after completing the route. Compare trust, both
 units, market stocks, cargo and journal outcomes. Native evidence: pending.
+
+### Developer fleet and crew playthrough
+
+Commission 2 Escorts of the same class, pay to refit only 1, select each in turn,
+and compare max health, armor, and speed. Damage and repair only the selected
+hull. Win a patrol with the other Escort and check only it receives ship
+experience; try a kill by the wrong unit and a second payout at the same port.
+Confirm escorts can actually engage with the stock unit on the real client.
+Recruit 2 different companions. Fit a mixed coat and kit, then a matched pair,
+and verify the correct attribute increase, removal of the opposite attributes
+and rejection of repeat purchase. Compare ship and quest state after a reload.
+Check decline cases for insufficient funds, standing, hero level and wrong yard.
+Native evidence: pending.

@@ -1,0 +1,75 @@
+{
+  "recruits": [
+    {
+      "id": 1,
+      "name": "Lin Shouyi, Pearl River captain",
+      "port": 1,
+      "unit": "Hpal",
+      "gold": 80,
+      "lumber": 16,
+      "standing": 1,
+      "landX": -6000,
+      "landY": -7600
+    },
+    {
+      "id": 2,
+      "name": "Zheng Suyun, Quanzhou surveyor",
+      "port": 2,
+      "unit": "Hamg",
+      "gold": 90,
+      "lumber": 14,
+      "standing": 2,
+      "landX": -336,
+      "landY": -7760
+    },
+    {
+      "id": 3,
+      "name": "Chinen Matsu, Ryukyu quartermaster",
+      "port": 6,
+      "unit": "Hmkg",
+      "gold": 100,
+      "lumber": 18,
+      "standing": 2,
+      "landX": 10192,
+      "landY": -4560
+    },
+    {
+      "id": 4,
+      "name": "Felisa Santos, Manila pilot",
+      "port": 8,
+      "unit": "Hblm",
+      "gold": 110,
+      "lumber": 12,
+      "standing": 2,
+      "landX": 1488,
+      "landY": -21680
+    }
+  ],
+  "equipment": {
+    "slots": [
+      "coat",
+      "kit"
+    ],
+    "minimumLevel": 2,
+    "sets": [
+      {
+        "id": 1,
+        "name": "Marine",
+        "attribute": "strength",
+        "pieceBonus": 2,
+        "pairBonus": 3,
+        "gold": 40,
+        "lumber": 6
+      },
+      {
+        "id": 2,
+        "name": "Pilot",
+        "attribute": "agility",
+        "pieceBonus": 2,
+        "pairBonus": 3,
+        "gold": 50,
+        "lumber": 6
+      }
+    ]
+  }
+}

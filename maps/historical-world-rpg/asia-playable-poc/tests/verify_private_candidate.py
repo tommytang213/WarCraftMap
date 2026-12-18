@@ -38,7 +38,7 @@ def terrain(w3e, wpm):
     return pw, ph, ox, oy
 
 
-def verify(candidate, expected_sha, ports):
+def verify(candidate, expected_sha, ports, recruits=()):
     actual_sha = hashlib.sha256(candidate.read_bytes()).hexdigest()
     require(actual_sha == expected_sha, "candidate SHA-256 mismatch")
     mpq = MpqReader(candidate)
@@ -59,8 +59,19 @@ def verify(candidate, expected_sha, ports):
         for axis, value in (("X", x), ("Y", y)):
             expr = fr"(?m)^\s*set\s+WC3PocPort{axis}\[{index}\]\s*=\s*{value}\.0\s*$"
             require(re.search(expr.encode(), jass), f"port {index}: baked JASS {axis} differs")
+    for recruit in recruits:
+        index = recruit["id"]
+        for axis, value in (("X", recruit["landX"]), ("Y", recruit["landY"])):
+            expr = fr"(?m)^\s*set\s+WC3PocCrewLand{axis}\[{index}\]\s*=\s*{value}\.0\s*$"
+            require(re.search(expr.encode(), jass), f"recruit {index}: baked JASS {axis} differs")
+        ix = math.floor((recruit["landX"] - ox) / 32)
+        iy = math.floor((recruit["landY"] - oy) / 32)
+        require(1 <= ix < pw - 1 and 1 <= iy < ph - 1, f"recruit {index}: outside pathing")
+        require(all(not wpm[16 + (iy + dy) * pw + ix + dx] & 0x42
+                    for dx in (-1, 0, 1) for dy in (-1, 0, 1)),
+                f"recruit {index}: no clear 3 by 3 land landing")
     require(points, "empty port catalogue")
-    return {"candidateSha256": actual_sha, "portPointsChecked": len(points),
+    return {"candidateSha256": actual_sha, "portPointsChecked": len(points), "recruitSpawnsChecked": len(recruits),
             "archiveJassTerrainPathing": "pass", "nativeReforged": "not_run"}
 
 
@@ -69,9 +80,11 @@ if __name__ == "__main__":
     parser.add_argument("candidate", type=Path)
     parser.add_argument("sha256", help="Expected exact artifact hash from the build receipt")
     parser.add_argument("--ports", type=Path, default=HERE / "scenario" / "ports.json")
+    parser.add_argument("--crews", type=Path, default=HERE / "scenario" / "crew.json")
     args = parser.parse_args()
     try:
         print(json.dumps(verify(args.candidate, args.sha256,
-                                json.loads(args.ports.read_text())["ports"])))
+                                json.loads(args.ports.read_text())["ports"],
+                                json.loads(args.crews.read_text())["recruits"])))
     except (ValueError, RuntimeError, OSError, KeyError, struct.error) as error:
         parser.exit(1, f"private candidate smoke failed: {error}\n")

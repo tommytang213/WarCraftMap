@@ -1,0 +1,313 @@
+function WC3Poc_ShipName takes integer class returns string
+    if class == 1 then
+        return "Coastal Packet"
+    endif
+    return "Harbor Escort"
+endfunction
+
+function WC3Poc_Shipyard takes integer port, integer class returns boolean
+    if class == 1 then
+        return port == 1 or port == 2 or port == 4 or port == 5 or port == 7 or port == 8 or port == 9 or port == 10
+    endif
+    return port == 1 or port == 4 or port == 6 or port == 8 or port == 9 or port == 11
+endfunction
+
+function WC3Poc_FindFreeShip takes player p returns integer
+    local integer i = GetPlayerId(p) * 8
+    local integer s = 1
+    local unit u = null
+    loop
+        exitwhen s > 6
+        set u = WC3PocShip[i + s]
+        if u == null or GetUnitTypeId(u) == 0 or GetWidgetLife(u) <= 0.405 or GetOwningPlayer(u) != p then
+            set u = null
+            return i + s
+        endif
+        set s = s + 1
+    endloop
+    set u = null
+    return 0
+endfunction
+
+function WC3Poc_ShipCommission takes player p, integer class returns nothing
+    local integer i = GetPlayerId(p)
+    local integer port = WC3Poc_LocalPort(p)
+    local integer key = WC3Poc_FindFreeShip(p)
+    local integer raw = 'hbot'
+    local integer g = 180
+    local integer l = 24
+    local unit ship = null
+    if port == 0 or not WC3Poc_Shipyard(port, class) then
+        call WC3Poc_Say(p, "The current harbor cannot commission that class.")
+        return
+    endif
+    if key == 0 then
+        call WC3Poc_Say(p, "Your registry is full. Limit: 6 commissioned ships.")
+        return
+    endif
+    if class == 2 then
+        set raw = 'hbsh'
+        set g = 360
+        set l = 46
+        if WC3PocPortRespect[i * 32 + port] < 3 then
+            call WC3Poc_Say(p, "An escort commission requires at least 3 local trust.")
+            return
+        endif
+    endif
+    if not WC3Poc_StoryCost(p, g, l) then
+        call WC3Poc_Say(p, "The yard needs " + I2S(g) + " gold and " + I2S(l) + " lumber. Nothing charged.")
+        return
+    endif
+    set ship = CreateUnit(p, raw, WC3PocPortX[port], WC3PocPortY[port], 270.0)
+    if ship == null then
+        call WC3Poc_StoryCost(p, -g, -l)
+        call WC3Poc_Say(p, "The ship could not be launched. The yard refunded the order.")
+        return
+    endif
+    set WC3PocShip[key] = ship
+    set WC3PocShipClass[key] = class
+    set WC3PocShipXP[key] = 0
+    set WC3PocShipBraced[key] = false
+    set WC3PocShipRigged[key] = false
+    set WC3PocShipDrilled[key] = false
+    set WC3PocShipSelected[i] = key
+    call BlzSetUnitName(ship, WC3Poc_ShipName(class) + " " + I2S(key - i * 8))
+    call WC3Poc_Say(p, "Launched " + GetUnitName(ship) + ". Use -ship for the registry.")
+    set ship = null
+endfunction
+
+function WC3Poc_Refit takes player p, integer kind returns nothing
+    local integer i = GetPlayerId(p)
+    local integer key = WC3PocShipSelected[i]
+    local unit u = WC3PocShip[key]
+    local integer port = 0
+    local integer missing = 0
+    if key == 0 or u == null or GetWidgetLife(u) <= 0.405 or GetOwningPlayer(u) != p then
+        call WC3Poc_Say(p, "Choose a living ship from your registry.")
+        set u = null
+        return
+    endif
+    set port = WC3Poc_FindPort(p, u)
+    if port == 0 or not WC3Poc_Shipyard(port, WC3PocShipClass[key]) then
+        call WC3Poc_Say(p, "Bring your selected ship to a yard that supports this class.")
+    elseif kind == 1 and not WC3PocShipBraced[key] then
+        if WC3Poc_StoryCost(p, 95, 18) then
+            set WC3PocShipBraced[key] = true
+            call BlzSetUnitMaxHP(u, BlzGetUnitMaxHP(u) + 150)
+            call BlzSetUnitArmor(u, BlzGetUnitArmor(u) + 1.5)
+            call WC3Poc_Say(p, "Hull braced: +150 max health and +1.5 armor. Repairs are separate.")
+        else
+            call WC3Poc_Say(p, "Hull bracing requires 95 gold and 18 lumber.")
+        endif
+    elseif kind == 2 and not WC3PocShipRigged[key] then
+        if WC3Poc_StoryCost(p, 65, 9) then
+            set WC3PocShipRigged[key] = true
+            call SetUnitMoveSpeed(u, RMinBJ(522.0, GetUnitMoveSpeed(u) + 35.0))
+            call WC3Poc_Say(p, "New rig set: +35 movement speed, up to the game cap.")
+        else
+            call WC3Poc_Say(p, "Rigging requires 65 gold and 9 lumber.")
+        endif
+    elseif kind == 3 and not WC3PocShipDrilled[key] then
+        if WC3PocShipClass[key] != 2 or WC3PocShipXP[key] < 1 then
+            call WC3Poc_Say(p, "Broadside drill requires an Escort that has defeated a harbor raider.")
+        elseif WC3Poc_StoryCost(p, 110, 12) then
+            set WC3PocShipDrilled[key] = true
+            call BlzSetUnitAttackCooldown(u, RMaxBJ(0.7, BlzGetUnitAttackCooldown(u, 0) * 0.85), 0)
+            call BlzSetUnitBaseDamage(u, BlzGetUnitBaseDamage(u, 0) + 8, 0)
+            call WC3Poc_Say(p, "Crew drilled: +8 base attack damage and up to 15 percent faster reload.")
+        else
+            call WC3Poc_Say(p, "Broadside drill requires 110 gold and 12 lumber.")
+        endif
+    elseif kind == 4 then
+        set missing = BlzGetUnitMaxHP(u) - R2I(GetWidgetLife(u))
+        if missing <= 1 then
+            call WC3Poc_Say(p, "Your selected ship is already sound.")
+        elseif WC3Poc_StoryCost(p, 8 + (missing + 19) / 20, 2 + missing / 150) then
+            call SetWidgetLife(u, I2R(BlzGetUnitMaxHP(u)))
+            call WC3Poc_Say(p, "Repairs completed.")
+        else
+            call WC3Poc_Say(p, "Insufficient funds for repair.")
+        endif
+    else
+        call WC3Poc_Say(p, "That fitting is already installed.")
+    endif
+    set u = null
+endfunction
+
+function WC3Poc_EndPatrol takes integer i returns nothing
+    local unit raider = WC3PocPatrolRaider[i]
+    set WC3PocPatrolRaider[i] = null
+    set WC3PocPatrolShip[i] = 0
+    set WC3PocPatrolPort[i] = 0
+    set WC3PocPatrolSeconds[i] = 0
+    if raider != null and GetWidgetLife(raider) > 0.405 then
+        call RemoveUnit(raider)
+    endif
+    set raider = null
+endfunction
+
+function WC3Poc_ShipPatrol takes player p returns nothing
+    local integer i = GetPlayerId(p)
+    local integer key = WC3PocShipSelected[i]
+    local unit ship = WC3PocShip[key]
+    local unit raider = null
+    local integer port = 0
+    if key != 0 and WC3PocShipClass[key] == 2 and ship != null and GetWidgetLife(ship) > 0.405 then
+        set port = WC3Poc_FindPort(p, ship)
+    endif
+    if port == 0 or not WC3Poc_Shipyard(port, 2) then
+        call WC3Poc_Say(p, "Bring your selected Harbor Escort to a supporting shipyard.")
+    elseif WC3PocPatrolPort[i] != 0 or WC3PocPatrolCleared[i * 32 + port] then
+        call WC3Poc_Say(p, "One patrol per port, one sortie at a time.")
+    elseif not IsPlayerEnemy(Player(PLAYER_NEUTRAL_AGGRESSIVE), p) then
+        call WC3Poc_Say(p, "The raider faction cannot engage under the current diplomacy.")
+    else
+        set raider = CreateUnit(Player(PLAYER_NEUTRAL_AGGRESSIVE), 'hbsh', WC3PocPortX[port] + 96.0, WC3PocPortY[port], 90.0)
+        if raider != null then
+            call BlzSetUnitName(raider, "Port Raider")
+            call BlzSetUnitMaxHP(raider, 480)
+            call SetWidgetLife(raider, 480.0)
+            call BlzSetUnitBaseDamage(raider, 16, 0)
+            set WC3PocPatrolPort[i] = port
+            set WC3PocPatrolRaider[i] = raider
+            set WC3PocPatrolShip[i] = key
+            set WC3PocPatrolSeconds[i] = 120
+            call IssueTargetOrder(raider, "attack", ship)
+            call WC3Poc_Say(p, "Raider sighted. Land the finishing blow with the commissioned escort within 120 seconds. +85 gold, +3 local trust and ship experience.")
+        endif
+    endif
+    set ship = null
+    set raider = null
+endfunction
+
+function WC3Poc_ShipDeath takes nothing returns nothing
+    local integer i = 0
+    local integer key = 0
+    local integer port = 0
+    local unit dead = GetTriggerUnit()
+    local unit killer = GetKillingUnit()
+    loop
+        exitwhen i >= 12
+        set key = WC3PocPatrolShip[i]
+        set port = WC3PocPatrolPort[i]
+        if port != 0 then
+            if dead == WC3PocPatrolRaider[i] then
+                if killer != null and killer == WC3PocShip[key] and GetOwningPlayer(killer) == Player(i) then
+                    set WC3PocPatrolCleared[i * 32 + port] = true
+                    set WC3PocShipXP[key] = WC3PocShipXP[key] + 1
+                    set WC3PocPortRespect[i * 32 + port] = WC3PocPortRespect[i * 32 + port] + 3
+                    call WC3Poc_StoryCost(Player(i), -85, 0)
+                    call WC3Poc_Say(Player(i), "Patrol paid. Your escort gained experience and the port gained trust in you.")
+                else
+                    call WC3Poc_Say(Player(i), "Raid cleared by someone else. No escort experience or reward.")
+                endif
+                call WC3Poc_EndPatrol(i)
+            elseif dead == WC3PocShip[key] then
+                call WC3Poc_Say(Player(i), "The assigned escort was lost. Patrol failed.")
+                call WC3Poc_EndPatrol(i)
+            endif
+        endif
+        set i = i + 1
+    endloop
+    set dead = null
+    set killer = null
+endfunction
+
+function WC3Poc_ShipTimer takes nothing returns nothing
+    local integer i = 0
+    local unit u = null
+    loop
+        exitwhen i >= 12
+        if WC3PocPatrolPort[i] != 0 then
+            set WC3PocPatrolSeconds[i] = WC3PocPatrolSeconds[i] - 1
+            set u = WC3PocShip[WC3PocPatrolShip[i]]
+            if WC3PocPatrolSeconds[i] <= 0 or u == null or GetUnitTypeId(u) == 0 or GetOwningPlayer(u) != Player(i) then
+                call WC3Poc_EndPatrol(i)
+                call WC3Poc_Say(Player(i), "Patrol ended without settlement.")
+            endif
+        endif
+        set i = i + 1
+    endloop
+    set u = null
+endfunction
+
+function WC3Poc_ShipChat takes nothing returns nothing
+    local player p = GetTriggerPlayer()
+    local integer i = GetPlayerId(p)
+    local string cmd = GetEventPlayerChatString()
+    local integer s = 1
+    local integer key = 0
+    local integer port = 0
+    local unit u = null
+    local string badge = ""
+    if cmd == "-ship" then
+        set port = WC3Poc_LocalPort(p)
+        call WC3Poc_Say(p, "-ship use <number> selects a commissioned ship. Refit at its yard: -ship hull / rig / drill / repair. -ship patrol starts an escort fight.")
+        if WC3Poc_Shipyard(port, 1) then
+            call WC3Poc_Say(p, "Coastal Packet: transport, 180 gold / 24 lumber. -ship packet.")
+        endif
+        if WC3Poc_Shipyard(port, 2) then
+            call WC3Poc_Say(p, "Harbor Escort: cannon ship, 360 gold / 46 lumber; requires 3 local trust. -ship escort.")
+        endif
+        loop
+            exitwhen s > 6
+            set key = i * 8 + s
+            set u = WC3PocShip[key]
+            if u != null and GetWidgetLife(u) > 0.405 and GetOwningPlayer(u) == p then
+                set badge = ""
+                if WC3PocShipSelected[i] == key then
+                    set badge = " [selected]"
+                endif
+                call WC3Poc_Say(p, I2S(s) + ". " + GetUnitName(u) + badge + " | patrol victories " + I2S(WC3PocShipXP[key]) + ".")
+            endif
+            set s = s + 1
+        endloop
+    elseif cmd == "-ship packet" then
+        call WC3Poc_ShipCommission(p, 1)
+    elseif cmd == "-ship escort" then
+        call WC3Poc_ShipCommission(p, 2)
+    elseif cmd == "-ship hull" then
+        call WC3Poc_Refit(p, 1)
+    elseif cmd == "-ship rig" then
+        call WC3Poc_Refit(p, 2)
+    elseif cmd == "-ship drill" then
+        call WC3Poc_Refit(p, 3)
+    elseif cmd == "-ship repair" then
+        call WC3Poc_Refit(p, 4)
+    elseif cmd == "-ship patrol" then
+        call WC3Poc_ShipPatrol(p)
+    elseif SubString(cmd, 0, 10) == "-ship use " then
+        set s = S2I(SubString(cmd, 10, StringLength(cmd)))
+        if s > 0 and s <= 6 and cmd == "-ship use " + I2S(s) then
+            set key = i * 8 + s
+            set u = WC3PocShip[key]
+            if u != null and GetWidgetLife(u) > 0.405 and GetOwningPlayer(u) == p then
+                set WC3PocShipSelected[i] = key
+                call WC3Poc_Say(p, "Selected " + GetUnitName(u) + " for dock work.")
+            else
+                call WC3Poc_Say(p, "No living ship under your control at that registry number.")
+            endif
+        endif
+    endif
+    set u = null
+    set p = null
+endfunction
+
+function WC3Poc_NavalInit takes nothing returns nothing
+    local trigger chat = CreateTrigger()
+    local trigger deaths = CreateTrigger()
+    local integer i = 0
+    loop
+        exitwhen i >= 12
+        if GetPlayerController(Player(i)) == MAP_CONTROL_USER and GetPlayerSlotState(Player(i)) == PLAYER_SLOT_STATE_PLAYING then
+            call TriggerRegisterPlayerChatEvent(chat, Player(i), "-ship", false)
+        endif
+        set i = i + 1
+    endloop
+    call TriggerAddAction(chat, function WC3Poc_ShipChat)
+    call TriggerRegisterAnyUnitEventBJ(deaths, EVENT_PLAYER_UNIT_DEATH)
+    call TriggerAddAction(deaths, function WC3Poc_ShipDeath)
+    call TimerStart(CreateTimer(), 1.0, true, function WC3Poc_ShipTimer)
+    set chat = null
+    set deaths = null
+endfunction

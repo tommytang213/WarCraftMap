@@ -134,3 +134,47 @@ def compile_markets(document, template, ports):
     if template.count(marker) != 1:
         raise ValueError("expected one market marker")
     return template.replace(marker, "\n".join(rows).encode("ascii"), 1)
+
+
+def compile_crews(document, template, ports):
+    if set(document) != {"recruits", "equipment"}:
+        raise ValueError("unexpected recruitment fields")
+    recruits, equipment = document["recruits"], document["equipment"]
+    if not isinstance(recruits, list) or not 1 <= len(recruits) <= 7:
+        raise ValueError("invalid recruit count")
+    if set(equipment) != {"slots", "minimumLevel", "sets"} or equipment["slots"] != ["coat", "kit"]:
+        raise ValueError("unsupported equipment schema")
+    rows = [f"    set WC3PocCrewCount = {len(recruits)}",
+            f'    set WC3PocCrewMinLevel = {_number(equipment["minimumLevel"], 1, 10)}']
+    seen = set()
+    stock_heroes = {"Hpal", "Hamg", "Hmkg", "Hblm"}
+    for n, recruit in enumerate(recruits, 1):
+        if set(recruit) != {"id", "name", "unit", "port", "gold", "lumber", "standing", "landX", "landY"} or _number(recruit["id"], n, n) != n:
+            raise ValueError("unexpected recruit fields")
+        name = _text(recruit["name"], 60)
+        if name.lower() in seen or recruit["unit"] not in stock_heroes:
+            raise ValueError("duplicate recruit or unsupported unit template")
+        seen.add(name.lower())
+        port = _number(recruit["port"], 1, len(ports))
+        x = _number(recruit["landX"], -32768, 32767)
+        y = _number(recruit["landY"], -32768, 32767)
+        origin = ports[port - 1]
+        if (x - origin["x"]) ** 2 + (y - origin["y"]) ** 2 > 375 ** 2:
+            raise ValueError("recruit would spawn outside the servicing harbor")
+        values = {"Name": name, "Type": f"'{recruit['unit']}'", "Port": port,
+                  "LandX": f"{x}.0", "LandY": f"{y}.0"}
+        for k, sym, lo, hi in (("gold", "Gold", 1, 1000), ("lumber", "Lumber", 0, 1000), ("standing", "Respect", 0, 12)):
+            values[sym] = _number(recruit[k], lo, hi)
+        for k, v in values.items():
+            rows.append(f"    set WC3PocCrew{k}[{n}] = {v}")
+    if len(equipment["sets"]) != 2:
+        raise ValueError("unsupported equipment set count")
+    for n, (item, name, attr) in enumerate(zip(equipment["sets"], ("Marine", "Pilot"), ("strength", "agility")), 1):
+        if set(item) != {"id", "name", "attribute", "pieceBonus", "pairBonus", "gold", "lumber"} or item["name"] != name or item["attribute"] != attr or _number(item["id"], n, n) != n:
+            raise ValueError("unsupported equipment set")
+        for k, sym, lo, hi in (("gold", "Gold", 1, 1000), ("lumber", "Lumber", 0, 1000), ("pieceBonus", "Piece", 1, 4), ("pairBonus", "Pair", 1, 5)):
+            rows.append(f"    set WC3PocEquipment{sym}[{n}] = {_number(item[k], lo, hi)}")
+    marker = b"    // @CREW_CATALOG@"
+    if template.count(marker) != 1:
+        raise ValueError("expected one crew marker")
+    return template.replace(marker, "\n".join(rows).encode("ascii"), 1)

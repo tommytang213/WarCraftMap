@@ -62,6 +62,24 @@ caps. Local trust of at least 8 unlocks a better price; poor standing raises
 buying prices. Static price validation rules out same-port buyback profit
 even at favorable standing. In-game sailing and economic balance are unverified.
 
+## Development checkpoint: Fleet and companions
+
+`-ship` lists shipyard offers and your own registry. Commission a Coastal
+Packet transport or Harbor Escort (requires local trust), select a specific
+ship number, repair it, and buy non-stacking hull or rigging refits. A victorious
+Escort can buy broadside drill. Optional harbor patrols pit the selected Escort
+against a bounded raider encounter: only that ship earns progress for a victory,
+and each player can claim each yard's patrol once.
+
+`-crew` lists 4 named heroes recruitable at Guangzhou, Quanzhou, Ryukyu, and
+Manila. Each can be recruited once per player and commanded alongside the
+others. At the companion's home port, buy Marine or Pilot pieces for 2 gear
+slots; matching pieces grant a set bonus. Replacing a piece removes the old
+effect rather than stacking it. The map uses stock hero and ship visuals.
+Stock runtime rawcodes, hero recovery, balance and save/reload still need native
+evidence. These interactions are not a claim that all locked campaign mechanics
+or all ship categories are covered.
+
 ## Build and verify
 
 Requires Python 3 and the original map supplied privately. Its SHA-256 must be
