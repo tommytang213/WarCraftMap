@@ -118,6 +118,8 @@ function WC3Poc_CivicChat takes nothing returns nothing
         call WC3Poc_Say(p, "Bring a unit to a harbor to use its council.")
     elseif cmd == "-civic" then
         call WC3Poc_CivicBoard(p, port)
+    elseif (cmd == "-civic charter" or cmd == "-civic collect" or cmd == "-civic improve" or cmd == "-civic study") and not WC3Poc_PoliticalTradeOpen(p, port) then
+        call WC3Poc_Say(p, "Political services are suspended for rival commissions. Your deposits remain accessible.")
     elseif cmd == "-civic charter" then
         call WC3Poc_CivicClaim(p, port)
     elseif cmd == "-civic improve" then

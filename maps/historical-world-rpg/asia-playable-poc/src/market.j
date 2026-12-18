@@ -66,6 +66,10 @@ function WC3Poc_Trade takes player p, integer port, integer good, boolean buy re
         call WC3Poc_Say(p, "Move a unit to a harbor and use -market to see the offers.")
         return
     endif
+    if not WC3Poc_PoliticalTradeOpen(p, port) then
+        call WC3Poc_Say(p, "This market is closed to enemy commissions until peace.")
+        return
+    endif
     if buy then
         set price = WC3Poc_BuyPrice(i, port, k)
         if WC3PocMarketOffer[k] <= 0 then
@@ -125,6 +129,8 @@ function WC3Poc_MarketChat takes nothing returns nothing
         set port = WC3Poc_MarketPort(p)
         if port == 0 then
             call WC3Poc_Say(p, "No harbor market in range. -market cargo views your current cargo.")
+        elseif not WC3Poc_PoliticalTradeOpen(p, port) then
+            call WC3Poc_Say(p, "This market is closed to your commission until peace.")
         else
             call WC3Poc_Say(p, WC3PocPortName[port] + " market. -market buy <number> or -market sell <number> trades 1 lot.")
             set g = 1

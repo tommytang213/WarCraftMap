@@ -9,7 +9,7 @@ function WC3Poc_Shipyard takes integer port, integer class returns boolean
     if class == 1 then
         return port == 1 or port == 2 or port == 4 or port == 5 or port == 7 or port == 8 or port == 9 or port == 10
     endif
-    return port == 1 or port == 4 or port == 6 or port == 8 or port == 9 or port == 11
+    return port == 1 or port == 2 or port == 4 or port == 6 or port == 8 or port == 9 or port == 11
 endfunction
 
 function WC3Poc_FindFreeShip takes player p returns integer
@@ -197,6 +197,11 @@ function WC3Poc_ShipDeath takes nothing returns nothing
                     set WC3PocShipXP[key] = WC3PocShipXP[key] + 1
                     set WC3PocPortRespect[i * 32 + port] = WC3PocPortRespect[i * 32 + port] + 3
                     call WC3Poc_StoryCost(Player(i), -85, 0)
+                    if WC3PocPrivateer[i] == 1 and WC3PocCoastalWar[WC3PocAllegiance[i]] == WC3PocPoliticalOwner[port] then
+                        set WC3PocPrivateer[i] = 2
+                        call WC3Poc_StoryCost(Player(i), -60, 0)
+                        call WC3Poc_Say(Player(i), "Wartime bounty redeemed. Your letter is spent.")
+                    endif
                     call WC3Poc_Say(Player(i), "Patrol paid. Your escort gained experience and the port gained trust in you.")
                 else
                     call WC3Poc_Say(Player(i), "Raid cleared by someone else. No escort experience or reward.")

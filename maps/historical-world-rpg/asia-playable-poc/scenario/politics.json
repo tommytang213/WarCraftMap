@@ -1,0 +1,22 @@
+{
+  "factions": [
+    {"id": 1, "name": "Pearl and Canal Guilds", "seat": 1, "rival": 2, "strength": 4, "title": "Customs Factor"},
+    {"id": 2, "name": "Fujian Shipping League", "seat": 2, "rival": 1, "strength": 4, "title": "Convoy Broker"},
+    {"id": 3, "name": "Eastern Pilots Compact", "seat": 6, "rival": 4, "strength": 3, "title": "Licensed Sea Pilot"},
+    {"id": 4, "name": "South China Sea Consortium", "seat": 8, "rival": 3, "strength": 4, "title": "Harbor Envoy"},
+    {"id": 5, "name": "Southern River Wardens", "seat": 7, "rival": 0, "strength": 3, "title": "River Deputy"}
+  ],
+  "ports": [
+    {"id": 1, "faction": 1, "defense": 4},
+    {"id": 2, "faction": 2, "defense": 4},
+    {"id": 3, "faction": 2, "defense": 2},
+    {"id": 4, "faction": 1, "defense": 4},
+    {"id": 5, "faction": 2, "defense": 1},
+    {"id": 6, "faction": 3, "defense": 4},
+    {"id": 7, "faction": 5, "defense": 4},
+    {"id": 8, "faction": 4, "defense": 4},
+    {"id": 9, "faction": 1, "defense": 2},
+    {"id": 10, "faction": 4, "defense": 1},
+    {"id": 11, "faction": 3, "defense": 3}
+  ]
+}

@@ -215,3 +215,36 @@ def compile_civic(document, template, ports, goods):
     if template.count(marker) != 1:
         raise ValueError("expected one civic marker")
     return template.replace(marker, "\n".join(rows).encode("ascii"), 1)
+
+
+def compile_politics(document, template, port_count):
+    if set(document) != {"factions", "ports"} or len(document["ports"]) != port_count:
+        raise ValueError("unexpected politics catalog")
+    factions = document["factions"]
+    if not isinstance(factions, list) or not 2 <= len(factions) <= 15:
+        raise ValueError("invalid faction count")
+    rows = [f"    set WC3PocFactionCount = {len(factions)}"]
+    seats = set()
+    for i, faction in enumerate(factions, 1):
+        if set(faction) != {"id", "name", "seat", "rival", "strength", "title"} or _number(faction["id"], i, i) != i:
+            raise ValueError("faction IDs must be contiguous")
+        seat = _number(faction["seat"], 1, port_count)
+        rival = _number(faction["rival"], 0, len(factions))
+        if seat in seats or rival == i or (rival and factions[rival - 1]["rival"] != i):
+            raise ValueError("duplicate seat, self-war or asymmetric rivalry")
+        seats.add(seat)
+        if document["ports"][seat - 1]["faction"] != i:
+            raise ValueError("each faction must control its own seat")
+        for sym, val in {"Name": _text(faction["name"], 60), "Title": _text(faction["title"], 40),
+                         "Seat": seat, "Rival": rival, "Power": _number(faction["strength"], 1, 6)}.items():
+            rows.append(f"    set WC3PocFaction{sym}[{i}] = {val}")
+        rows.append(f'    set WC3PocCoastalBulletin[{i}] = "At peace."')
+    for i, port in enumerate(document["ports"], 1):
+        if set(port) != {"id", "faction", "defense"} or _number(port["id"], i, i) != i:
+            raise ValueError("political ports must be contiguous")
+        rows.append(f'    set WC3PocPoliticalOwner[{i}] = {_number(port["faction"], 1, len(factions))}')
+        rows.append(f'    set WC3PocPoliticalDefense[{i}] = {_number(port["defense"], 1, 6)}')
+    marker = b"    // @POLITIC_CATALOG@"
+    if template.count(marker) != 1:
+        raise ValueError("expected one politics marker")
+    return template.replace(marker, "\n".join(rows).encode("ascii"), 1)

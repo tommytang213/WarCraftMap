@@ -1,11 +1,12 @@
 # Asia playable POC: acceptance coverage
 
-**Current disposition: integrated port stories, markets, fleet, crew, civic and exploration checkpoint; not accepted for the expanded brief.**
+**Current disposition: integrated stories, markets, fleet, crew, civic, exploration and factions checkpoint; not accepted for the expanded brief.**
 The supplied private Warcraft III base is not an implementation witness for a
 locked campaign mechanic. The new JASS implements the Harbor Ledger, optional localized branching stories, and a
 bounded coastal market with mixed cargo, ship commissioning/refits, patrols,
 companions, basic equipment sets, civic charters, local banks and trade works,
-and 3 cache routes, not the full Age of Sail campaign runtime. No native playthrough, save/reload, balance, or
+3 cache routes, political trade jurisdictions and earned hero growth, not
+the full Age of Sail campaign runtime. No native playthrough, save/reload, balance, or
 multiplayer result is claimed here.
 
 Authority: [Design Lock](../age-of-sail-world/docs/DESIGN_LOCK.md),
@@ -24,16 +25,16 @@ their own runtime, not proof that a JASS map executes the mechanic.
 
 | Locked area | Current Harbor Trials | Reuse / adapt | Acceptance witness in Asia |
 | --- | --- | --- | --- |
-| Origin, allegiance, titles; historical characters | 4 distinct recruits with port, standing and cost gates; no authored origin or faction transition yet | Reuse character profiles and dated origin data; adapt creation and recruitment | Distinct starting roles alter access or resources; allegiance changes title/permissions; companions obey eligibility and persist. |
-| Hero allocation, growth, defeat/recovery; recovery and god-mode lifecycle | Tracks one living hero for routes; death voids route, not campaign recovery | Adapt hero progression and recovery from corresponding design docs/tests | Earn and spend points, reject invalid allocation, defeat and recover, exercise unstuck and access-restricted debugging, reload progression. |
+| Origin, allegiance, titles; historical characters | 3 selectable backgrounds, 5 allegiance/title paths, and 4 named recruits with port/standing/cost gates | Reuse character profiles and dated origin data; adapt creation and recruitment | Distinct starting roles alter access or resources; allegiance changes title/permissions; companions obey eligibility and persist. |
+| Hero allocation, growth, defeat/recovery; recovery and god-mode lifecycle | Level-earned bounded allocation and paid same-handle hero revival; unstuck and recovery tools not shipped | Adapt hero progression and recovery from corresponding design docs/tests | Earn and spend points, reject invalid allocation, defeat and recover, exercise unstuck and access-restricted debugging, reload progression. |
 | Equipment, rarity, comparisons, sets, inventory | 2 replaceable slots and 2 functional stat sets; no broader inventory, transfer, rarity, or loot rules yet | Reuse Asia-Pacific item definitions; adapt inventory and equip UI | Collect, equip and compare contextual gear; set threshold changes stats; enforce slot/level constraints, consume or transfer items, persist ownership. |
 | Vessel progression/refits; ownership and roster; land/naval combat | 2 commissionable vessels, individual hull/rigging/drill, repairs, and bounded escort patrol combat. Wider progression, composition and independent native proof pending. | Reuse Asia-Pacific rosters, naval catalogue and effect bindings; adapt orders, experience and upgrade logic | Recruit contrasting units and ships, issue orders, exercise distinguishing combat effects; two same-class ships retain independent refits and progression. |
 | Geography, world representation, regional traversal and discovery | 11 named approaches with discoverable chart records and authored itineraries; no native route evidence | Reuse East/Southeast Asia, India and Pacific geographic data as applicable; adapt physical waypoints and map guidance | Travel between named distinct ports over valid routes; discover route/chart/landmark, unlock map knowledge, reject invalid crossings, and preserve player state through any included transition. |
-| World hierarchy; settlements, political offices, administration, local defense, capture | 11 council steward charters, permission gates and 3 tiers of works; no base political capture or autonomous territorial warfare yet | Reuse regional settlement/polity IDs; adapt controllership, defense and admin UI | Civilians/authority/defenses respond consistently to governance, conflict and capture; capture changes controller and service permissions; remote orders respect authority. |
-| AI territorial warfare; controller traditions; religion and faith | No demonstrated behavior | Reuse doctrine/catalogue scenarios; adapt local AI/state effects | AI performs bounded autonomous warfare and persists outcomes; different controllers and faiths produce distinct specified effects, not merely display labels. |
+| World hierarchy; settlements, political offices, administration, local defense, capture | 11 steward charters, permission gates and 3 tiers of works; political capture affects trade jurisdiction, not inherited city units | Reuse regional settlement/polity IDs; adapt controllership, defense and admin UI | Civilians/authority/defenses respond consistently to governance, conflict and capture; capture changes controller and service permissions; remote orders respect authority. |
+| AI territorial warfare; controller traditions; religion and faith | AI war pressure, capture and truces affect local services. World campaign army AI, traditions and faith effects remain open. | Reuse doctrine/catalogue scenarios; adapt local AI/state effects | AI performs bounded autonomous warfare and persists outcomes; different controllers and faiths produce distinct specified effects, not merely display labels. |
 | Economy, playable markets, standing, trade, logistics and production | 11 differentiated limited markets, 6 goods, unit-bound mixed cargo, per-port prices and supply/demand, standing modifiers, same-port banking, works output and bounded local revenue. Wider logistics still open. | Reuse regional goods/markets and economic fixtures; adapt transactions/services | Buy/sell across markets with differentiated prices and stock, run mixed cargo and supply, demonstrate standing/service gates and real production effects without balance exploits. |
 | Technology, institutions and history | 3 sequential institution-based research tiers gate industry improvements; no dated world-history outcomes yet | Reuse chronology, event bindings and costs; adapt unlock/effects | Prerequisite/eligibility/cost gating; research actually changes gameplay and survives reload; trigger distinct history outcomes on documented conditions. |
-| Diplomacy, negotiated peace, piracy/privateering/free polities | No demonstrated behavior | Adapt WarCraft country-interaction, piracy and settlement-war contracts | Assert positive and negative authority cases for peace, war, privateering and independent state changes; costs and consequences visible and persistent. |
+| Diplomacy, negotiated peace, piracy/privateering/free polities | Wartime diplomacy, trade embargoes, paid truces and privateering bounties implemented. Open: deeper free-polity administration and piracy systems. | Adapt WarCraft country-interaction, piracy and settlement-war contracts | Assert positive and negative authority cases for peace, war, privateering and independent state changes; costs and consequences visible and persistent. |
 | Treasure, local random side quests, contributions, quest guidance | Five contracts plus 27 optional stories with 54 authored branches, one-time rewards, recorded outcomes and local trust. 3 exact-scout cache routes and chart records. Random offers and wider map guidance still open. | Reuse regional quest/treasure catalogue and fixture logic; adapt actor and journal integration | Find a clue and resolve treasure condition; intentionally seed repeatable tests for varied settlement offers, deterministic payout and no duplicate claim; update journal/map and grant concrete contribution reward. |
 | Saving, commands, modal UI and recovery | Chat ledger and normal game memory; native persistence unverified | Reuse command/help and compatibility expectations; adapt only interfaces suitable for the POC save model | In Warcraft III Reforged, start and resume a nontrivial session and compare hero, gear, fleets, regional knowledge, quests and economy before/after. Commands discoverable inside game; management screens follow pause policy and resume safely. |
 | Presentation, density, performance and release workflow | Preserved base visuals; no authored density or native evidence | Use stock/cleared assets and approved Asia content; adapt physical presentation and fixture harness | Named regions and ports differ in terrain, goods, ships, people, quests and discoveries. Enumerate authored playable entries and play distinct connected routes; measure load, responsiveness and sustained AI activity against recorded targets. |
@@ -92,3 +93,14 @@ research ahead of prerequisites. Recover a clue with the exact scout and check
 that an idle unit at its destination neither completes the clue nor triggers a
 payout. Compare the charts, works, cash, savings, trust and journal after a
 native save/reload. None of these native checks are yet recorded.
+
+### Political and hero progression playthrough
+
+Choose a background, then earn standing at a faction's seat and take a
+commission. Confirm a hostile port blocks that captain without deducting gold
+or inventory; compare a neutral captain. Leave a weak peripheral port under
+pressure and verify jurisdiction switches while protected seats do not. Then
+fund a truce and check trade opens, privateer letters clear and pressure
+resets. Separately level a recruit, spend 1 point, attempt a second spend with
+no points, and revive the fallen recruit at the correct harbor. Compare saved
+before/after combat and gear effects. Native evidence: pending.

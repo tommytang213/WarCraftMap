@@ -95,6 +95,24 @@ and check `-chart journal` for discoveries and recovered caches. 3 clue routes
 lead to 3 caches. Take a clue at its origin, then bring the same scout to the
 destination to search. Each treasure pays only once per player.
 
+## Development checkpoint: Factions and hero careers
+
+Choose a Merchant, Pilot, or Factor background with `-pact` during the first
+3 minutes. 5 local associations hold authority over harbor trade. A commission
+awards a faction title; enemy markets bar commissioned rivals but remain
+available to neutral captains. Rival authorities independently go to war,
+pressure exposed ports and declare truces. Local stewards can fund defenses.
+Negotiating a truce reopens both markets; a wartime letter pays a one-time
+bounty for an eligible escort victory before peace. Those are Harbor Trials
+trade jurisdictions, not a transfer of the inherited Warcraft factions or
+units, and not a claim that these fictional associations were sovereign states.
+
+`-hero status` lists earned points for each companion. Allocate with
+`-hero str <id>`, `-hero agi <id>`, or `-hero int <id>`. Points come from normal
+hero levels, with a bounded per-stat cap. `-hero revive <id>` is a paid service
+at that companion's home port and attempts to revive the original hero handle.
+The exact client must still verify that revival preserves gear and stats.
+
 ## Build and verify
 
 Requires Python 3 and the original map supplied privately. Its SHA-256 must be

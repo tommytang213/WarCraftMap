@@ -1,0 +1,227 @@
+function WC3Poc_PoliticalTradeOpen takes player p, integer port returns boolean
+    local integer f = WC3PocAllegiance[GetPlayerId(p)]
+    local integer owner = WC3PocPoliticalOwner[port]
+    return f == 0 or owner == f or WC3PocCoastalWar[f] != owner or owner == 0
+endfunction
+
+function WC3Poc_WorldAnnounce takes string msg returns nothing
+    local integer i = 0
+    loop
+        exitwhen i >= 12
+        if GetPlayerController(Player(i)) == MAP_CONTROL_USER and GetPlayerSlotState(Player(i)) == PLAYER_SLOT_STATE_PLAYING then
+            call WC3Poc_Say(Player(i), msg)
+        endif
+        set i = i + 1
+    endloop
+endfunction
+
+function WC3Poc_FactionWar takes integer f, integer rival returns nothing
+    if f == 0 or rival == 0 or WC3PocCoastalWar[f] != 0 or WC3PocCoastalWar[rival] != 0 then
+        return
+    endif
+    set WC3PocCoastalWar[f] = rival
+    set WC3PocCoastalWar[rival] = f
+    set WC3PocCoastalBulletin[f] = "War with " + WC3PocFactionName[rival] + ". Rival markets bar commissioned members."
+    set WC3PocCoastalBulletin[rival] = "War with " + WC3PocFactionName[f] + ". Rival markets bar commissioned members."
+    call WC3Poc_WorldAnnounce(WC3PocFactionName[f] + " and " + WC3PocFactionName[rival] + " are in a coastal war. Neutral captains may still trade.")
+endfunction
+
+function WC3Poc_FactionPeace takes integer f, integer rival returns nothing
+    local integer port = 1
+    local integer i = 0
+    if f == 0 or rival == 0 or WC3PocCoastalWar[f] != rival then
+        return
+    endif
+    set WC3PocCoastalWar[f] = 0
+    set WC3PocCoastalWar[rival] = 0
+    set WC3PocCoastalTruce[f] = WC3PocCouncilRounds + 8
+    set WC3PocCoastalTruce[rival] = WC3PocCouncilRounds + 8
+    set WC3PocCoastalBulletin[f] = "Truce with " + WC3PocFactionName[rival] + "."
+    set WC3PocCoastalBulletin[rival] = "Truce with " + WC3PocFactionName[f] + "."
+    loop
+        exitwhen port > WC3PocPortCount
+        if WC3PocPoliticalOwner[port] == f or WC3PocPoliticalOwner[port] == rival then
+            set WC3PocPoliticalPressure[port] = 0
+        endif
+        set port = port + 1
+    endloop
+    loop
+        exitwhen i >= 12
+        if WC3PocAllegiance[i] == f or WC3PocAllegiance[i] == rival then
+            set WC3PocPrivateer[i] = 0
+        endif
+        set i = i + 1
+    endloop
+    call WC3Poc_WorldAnnounce("A truce reopens " + WC3PocFactionName[f] + " and " + WC3PocFactionName[rival] + " markets.")
+endfunction
+
+function WC3Poc_PoliticalMinute takes nothing returns nothing
+    local integer f = 1
+    local integer rival = 0
+    local integer port = 1
+    local integer holder = 0
+    local integer pressure = 0
+    set WC3PocCouncilRounds = WC3PocCouncilRounds + 1
+    if WC3PocCouncilRounds >= 4 then
+        loop
+            exitwhen f > WC3PocFactionCount
+            set rival = WC3PocFactionRival[f]
+            if rival > f then
+                if WC3PocCoastalWar[f] == rival then
+                    if ModuloInteger(WC3PocCouncilRounds + f, 9) == 0 then
+                        call WC3Poc_FactionPeace(f, rival)
+                    endif
+                elseif WC3PocCouncilRounds > WC3PocCoastalTruce[f] and WC3PocCouncilRounds > WC3PocCoastalTruce[rival] and ModuloInteger(WC3PocCouncilRounds + f, 5) == 0 then
+                    call WC3Poc_FactionWar(f, rival)
+                endif
+            endif
+            set f = f + 1
+        endloop
+    endif
+    loop
+        exitwhen port > WC3PocPortCount
+        set holder = WC3PocPoliticalOwner[port]
+        set rival = WC3PocCoastalWar[holder]
+        if rival != 0 and port != WC3PocFactionSeat[holder] and port != WC3PocFactionSeat[rival] then
+            set pressure = WC3PocFactionPower[rival] - WC3PocPoliticalDefense[port]
+            if pressure > 0 then
+                set WC3PocPoliticalPressure[port] = WC3PocPoliticalPressure[port] + pressure
+                if WC3PocPoliticalPressure[port] >= 9 then
+                    set WC3PocPoliticalOwner[port] = rival
+                    set WC3PocPoliticalPressure[port] = 0
+                    set WC3PocPoliticalDefense[port] = 3
+                    call WC3Poc_WorldAnnounce(WC3PocFactionName[rival] + " took over trade administration in " + WC3PocPortName[port] + ". Its wartime trade terms now apply.")
+                endif
+            elseif WC3PocPoliticalPressure[port] > 0 then
+                set WC3PocPoliticalPressure[port] = WC3PocPoliticalPressure[port] - 1
+            endif
+        endif
+        set port = port + 1
+    endloop
+endfunction
+
+function WC3Poc_ChooseOrigin takes player p, integer kind returns nothing
+    local integer i = GetPlayerId(p)
+    if WC3PocBackground[i] != 0 then
+        call WC3Poc_Say(p, "Your starting background is already recorded.")
+    elseif WC3PocCouncilRounds >= 3 then
+        call WC3Poc_Say(p, "Backgrounds must be selected in the first 3 minutes.")
+    else
+        set WC3PocBackground[i] = kind
+        if kind == 1 then
+            call WC3Poc_StoryCost(p, -50, -5)
+            call WC3Poc_Say(p, "Merchant background: 50 gold and 5 lumber as startup capital.")
+        elseif kind == 2 then
+            call WC3Poc_StoryCost(p, -18, -15)
+            set WC3PocPortRespect[i * 32 + 6] = WC3PocPortRespect[i * 32 + 6] + 2
+            call WC3Poc_Say(p, "Pilot background: 18 gold, 15 lumber and 2 trust in Ryukyu.")
+        else
+            call WC3Poc_StoryCost(p, -25, -10)
+            set WC3PocPortRespect[i * 32 + 1] = WC3PocPortRespect[i * 32 + 1] + 3
+            call WC3Poc_Say(p, "Factor background: 25 gold, 10 lumber and 3 trust in Guangzhou.")
+        endif
+    endif
+endfunction
+
+function WC3Poc_PoliticsBoard takes player p, integer port returns nothing
+    local integer i = GetPlayerId(p)
+    local integer f = WC3PocAllegiance[i]
+    local integer office = WC3PocPoliticalOwner[port]
+    if WC3PocBackground[i] == 0 and WC3PocCouncilRounds < 3 then
+        call WC3Poc_Say(p, "Pick 1 background during the first 3 minutes: -pact merchant (capital), pilot (Ryukyu standing), or factor (Guangzhou standing).")
+    endif
+    if f == 0 then
+        call WC3Poc_Say(p, "No political commission. Remain neutral, or use -pact join at a faction seat with 5 local trust.")
+    else
+        call WC3Poc_Say(p, "Commission: " + WC3PocFactionTitle[f] + " for " + WC3PocFactionName[f] + ". " + WC3PocCoastalBulletin[f])
+    endif
+    if port != 0 then
+        call WC3Poc_Say(p, WC3PocPortName[port] + ": " + WC3PocFactionName[office] + ", defense " + I2S(WC3PocPoliticalDefense[port]) + ", pressure " + I2S(WC3PocPoliticalPressure[port]) + "/9.")
+        call WC3Poc_Say(p, "-pact fortify (stewards), -pact truce (commission at seat), -pact letter (wartime).")
+    endif
+endfunction
+
+function WC3Poc_PoliticsChat takes nothing returns nothing
+    local player p = GetTriggerPlayer()
+    local integer i = GetPlayerId(p)
+    local string cmd = GetEventPlayerChatString()
+    local integer port = WC3Poc_LocalPort(p)
+    local integer f = WC3PocAllegiance[i]
+    local integer office = WC3PocPoliticalOwner[port]
+    local integer rival = WC3PocCoastalWar[f]
+    if cmd == "-pact" then
+        call WC3Poc_PoliticsBoard(p, port)
+    elseif cmd == "-pact merchant" then
+        call WC3Poc_ChooseOrigin(p, 1)
+    elseif cmd == "-pact pilot" then
+        call WC3Poc_ChooseOrigin(p, 2)
+    elseif cmd == "-pact factor" then
+        call WC3Poc_ChooseOrigin(p, 3)
+    elseif cmd == "-pact join" then
+        if f != 0 or port == 0 or port != WC3PocFactionSeat[office] or WC3PocPortRespect[i * 32 + port] < 5 then
+            call WC3Poc_Say(p, "Join only at a faction seat, with 5 local trust and no current commission.")
+        elseif WC3Poc_StoryCost(p, 35, 0) then
+            set WC3PocAllegiance[i] = office
+            call WC3Poc_Say(p, "Appointed " + WC3PocFactionTitle[office] + ". Enemy ports may now deny trade.")
+        else
+            call WC3Poc_Say(p, "A commission costs 35 gold.")
+        endif
+    elseif cmd == "-pact resign" then
+        if f == 0 or port != WC3PocFactionSeat[f] or WC3PocCoastalWar[f] != 0 then
+            call WC3Poc_Say(p, "Resign at your faction seat when it is at peace.")
+        else
+            set WC3PocAllegiance[i] = 0
+            set WC3PocPrivateer[i] = 0
+            call WC3Poc_Say(p, "Returned to neutral status.")
+        endif
+    elseif cmd == "-pact truce" then
+        if rival == 0 or port != WC3PocFactionSeat[f] or WC3PocPortRespect[i * 32 + port] < 8 then
+            call WC3Poc_Say(p, "Negotiate a truce from your faction seat during war, with 8 local trust.")
+        elseif WC3Poc_StoryCost(p, 95, 10) then
+            call WC3Poc_FactionPeace(f, rival)
+        else
+            call WC3Poc_Say(p, "The peace bond costs 95 gold and 10 lumber.")
+        endif
+    elseif cmd == "-pact letter" then
+        if rival == 0 or port != WC3PocFactionSeat[f] or WC3PocPrivateer[i] != 0 then
+            call WC3Poc_Say(p, "A letter is available only once per war at your faction seat.")
+        elseif WC3Poc_StoryCost(p, 35, 0) then
+            set WC3PocPrivateer[i] = 1
+            call WC3Poc_Say(p, "Letter acquired. Win a patrol at a rival port before peace to redeem a 60 gold bounty once.")
+        else
+            call WC3Poc_Say(p, "A letter costs 35 gold.")
+        endif
+    elseif cmd == "-pact fortify" then
+        if port == 0 or not WC3Poc_PoliticalTradeOpen(p, port) or WC3PocSteward[port] != i + 1 or WC3PocPoliticalDefense[port] >= 6 then
+            call WC3Poc_Say(p, "A local steward can raise existing defenses up to 6.")
+        elseif WC3Poc_StoryCost(p, 40, 16) then
+            set WC3PocPoliticalDefense[port] = WC3PocPoliticalDefense[port] + 1
+            call WC3Poc_Say(p, "Port defenses raised to " + I2S(WC3PocPoliticalDefense[port]) + ".")
+        else
+            call WC3Poc_Say(p, "Fortification costs 40 gold and 16 lumber.")
+        endif
+    endif
+    set p = null
+endfunction
+
+function WC3Poc_PoliticsIntro takes nothing returns nothing
+    call WC3Poc_WorldAnnounce("Choose a starting background during the first 3 minutes. Type -pact for Merchant, Pilot, or Factor.")
+    call DestroyTimer(GetExpiredTimer())
+endfunction
+
+function WC3Poc_PoliticsInit takes nothing returns nothing
+    local trigger chat = CreateTrigger()
+    local integer i = 0
+    // @POLITIC_CATALOG@
+    loop
+        exitwhen i >= 12
+        if GetPlayerController(Player(i)) == MAP_CONTROL_USER and GetPlayerSlotState(Player(i)) == PLAYER_SLOT_STATE_PLAYING then
+            call TriggerRegisterPlayerChatEvent(chat, Player(i), "-pact", false)
+        endif
+        set i = i + 1
+    endloop
+    call TriggerAddAction(chat, function WC3Poc_PoliticsChat)
+    call TimerStart(CreateTimer(), 12.0, false, function WC3Poc_PoliticsIntro)
+    call TimerStart(CreateTimer(), 60.0, true, function WC3Poc_PoliticalMinute)
+    set chat = null
+endfunction
