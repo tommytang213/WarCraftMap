@@ -31,6 +31,7 @@ function WC3Poc_DispatchClose takes player p, integer i, boolean deliver returns
                 set WC3PocCarrier[i] = null
             endif
             call WC3Poc_StoryCost(p, -WC3PocDispatchPay[n] - 10, 0)
+            call WC3Poc_VeteranFreight(p, u)
             set WC3PocPortRespect[i * 32 + port] = WC3PocPortRespect[i * 32 + port] + 2
             call WC3Poc_Say(p, "Delivered: " + WC3PocDispatchTitle[n] + ". Paid " + I2S(WC3PocDispatchPay[n]) + " gold plus your 10 gold bond, and gained 2 local trust.")
         else

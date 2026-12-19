@@ -67,6 +67,9 @@ function WC3Poc_ShipCommission takes player p, integer class returns nothing
     set WC3PocShip[key] = ship
     set WC3PocShipClass[key] = class
     set WC3PocShipXP[key] = 0
+    set WC3PocShipFreight[key] = 0
+    set WC3PocShipLaunchDamage[key] = BlzGetUnitBaseDamage(ship, 0)
+    set WC3PocShipLaunchSpeed[key] = GetUnitMoveSpeed(ship)
     set WC3PocShipBraced[key] = false
     set WC3PocShipRigged[key] = false
     set WC3PocShipDrilled[key] = false
@@ -74,6 +77,48 @@ function WC3Poc_ShipCommission takes player p, integer class returns nothing
     call BlzSetUnitName(ship, WC3Poc_ShipName(class) + " " + I2S(key - i * 8))
     call WC3Poc_Say(p, "Launched " + GetUnitName(ship) + ". Use -ship for the registry.")
     set ship = null
+endfunction
+
+function WC3Poc_VeteranBonus takes integer service returns integer
+    if service <= 4 then
+        return 3 * service
+    endif
+    return IMinBJ(18, 8 + service)
+endfunction
+
+function WC3Poc_VeteranUpdate takes integer key returns nothing
+    local unit u = WC3PocShip[key]
+    local real speed = WC3PocShipLaunchSpeed[key]
+    local integer damage = WC3PocShipLaunchDamage[key]
+    if WC3PocShipClass[key] == 1 then
+        set speed = speed * (1.0 + 0.01 * I2R(WC3Poc_VeteranBonus(WC3PocShipFreight[key])))
+    else
+        set damage = damage + damage * WC3Poc_VeteranBonus(WC3PocShipXP[key]) / 100
+        if WC3PocShipDrilled[key] then
+            set damage = damage + 8
+        endif
+        call BlzSetUnitBaseDamage(u, damage, 0)
+    endif
+    if WC3PocShipRigged[key] then
+        set speed = speed + 35.0
+    endif
+    call SetUnitMoveSpeed(u, RMinBJ(522.0, speed))
+    set u = null
+endfunction
+
+function WC3Poc_VeteranFreight takes player p, unit u returns nothing
+    local integer base = GetPlayerId(p) * 8
+    local integer key = base + 1
+    loop
+        exitwhen key > base + 6
+        if WC3PocShip[key] == u and WC3PocShipClass[key] == 1 and GetOwningPlayer(u) == p then
+            set WC3PocShipFreight[key] = WC3PocShipFreight[key] + 1
+            call WC3Poc_VeteranUpdate(key)
+            call WC3Poc_Say(p, GetUnitName(u) + " gained navigation experience.")
+            return
+        endif
+        set key = key + 1
+    endloop
 endfunction
 
 function WC3Poc_Refit takes player p, integer kind returns nothing
@@ -102,7 +147,7 @@ function WC3Poc_Refit takes player p, integer kind returns nothing
     elseif kind == 2 and not WC3PocShipRigged[key] then
         if WC3Poc_StoryCost(p, 65, 9) then
             set WC3PocShipRigged[key] = true
-            call SetUnitMoveSpeed(u, RMinBJ(522.0, GetUnitMoveSpeed(u) + 35.0))
+            call WC3Poc_VeteranUpdate(key)
             call WC3Poc_Say(p, "New rig set: +35 movement speed, up to the game cap.")
         else
             call WC3Poc_Say(p, "Rigging requires 65 gold and 9 lumber.")
@@ -113,7 +158,7 @@ function WC3Poc_Refit takes player p, integer kind returns nothing
         elseif WC3Poc_StoryCost(p, 110, 12) then
             set WC3PocShipDrilled[key] = true
             call BlzSetUnitAttackCooldown(u, RMaxBJ(0.7, BlzGetUnitAttackCooldown(u, 0) * 0.85), 0)
-            call BlzSetUnitBaseDamage(u, BlzGetUnitBaseDamage(u, 0) + 8, 0)
+            call WC3Poc_VeteranUpdate(key)
             call WC3Poc_Say(p, "Crew drilled: +8 base attack damage and up to 15 percent faster reload.")
         else
             call WC3Poc_Say(p, "Broadside drill requires 110 gold and 12 lumber.")
@@ -195,6 +240,7 @@ function WC3Poc_ShipDeath takes nothing returns nothing
                 if killer != null and killer == WC3PocShip[key] and GetOwningPlayer(killer) == Player(i) then
                     set WC3PocPatrolCleared[i * 32 + port] = true
                     set WC3PocShipXP[key] = WC3PocShipXP[key] + 1
+                    call WC3Poc_VeteranUpdate(key)
                     set WC3PocPortRespect[i * 32 + port] = WC3PocPortRespect[i * 32 + port] + 3
                     call WC3Poc_StoryCost(Player(i), -85, 0)
                     if WC3PocPrivateer[i] == 1 and WC3PocCoastalWar[WC3PocAllegiance[i]] == WC3PocPoliticalOwner[port] then
@@ -263,7 +309,11 @@ function WC3Poc_ShipChat takes nothing returns nothing
                 if WC3PocShipSelected[i] == key then
                     set badge = " [selected]"
                 endif
-                call WC3Poc_Say(p, I2S(s) + ". " + GetUnitName(u) + badge + " | patrol victories " + I2S(WC3PocShipXP[key]) + ".")
+                if WC3PocShipClass[key] == 1 then
+                    call WC3Poc_Say(p, I2S(s) + ". " + GetUnitName(u) + badge + " | freight " + I2S(WC3PocShipFreight[key]) + " | navigation +" + I2S(WC3Poc_VeteranBonus(WC3PocShipFreight[key])) + "% base speed.")
+                else
+                    call WC3Poc_Say(p, I2S(s) + ". " + GetUnitName(u) + badge + " | patrol victories " + I2S(WC3PocShipXP[key]) + " | gunnery +" + I2S(WC3Poc_VeteranBonus(WC3PocShipXP[key])) + "% base damage before rounding.")
+                endif
             endif
             set s = s + 1
         endloop

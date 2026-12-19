@@ -153,3 +153,8 @@ Buddhist monastic schools offer research relief; Mazu shrine networks offer
 recruit recovery relief. `-faith join` at a host requires 5 local trust.
 `-faith support` funds either of 2 optional support tiers. `-faith leave`
 ends benefits without a refund. No affiliation is required to play.
+
+Commissioned Coastal Packets earn navigation bonuses by completing freight
+with that exact ship; Harbor Escorts earn gunnery bonuses through their own
+patrol victories. Service bonuses start at 3% and taper to a cap of 18%.
+The `-ship` registry shows the service record and bonus for each vessel.
