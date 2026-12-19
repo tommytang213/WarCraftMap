@@ -19,13 +19,13 @@ class PortCatalogTests(unittest.TestCase):
         result = compile_ports(self.data, self.src, self.milestones)
         self.assertNotIn(PORT_MARKER, result)
         self.assertIn(b"set WC3PocPortCount = 11", result)
-        self.assertIn(b"set WC3PocStoryCount = 86", result)
+        self.assertIn(b"set WC3PocStoryCount = 89", result)
         for row in self.data["stories"]:
             for side, route in enumerate(row["routes"]):
                 b = row["id"] * 2 + side
                 for k, val in (("Destination", route["destination"]), ("Respect", route["reputation"])):
                     self.assertEqual(result.count(f"set WC3PocStory{k}[{b}] = {val}\n".encode()), 1)
-        self.assertEqual(result.count(b"set WC3PocStoryOutcome["), 172)
+        self.assertEqual(result.count(b"set WC3PocStoryOutcome["), 178)
 
     def test_bad_data_rejected(self):
         def mutation(change):
@@ -196,20 +196,27 @@ class PortCatalogTests(unittest.TestCase):
         compiled = compile_ports(self.data,self.src,self.milestones)
         self.assertIn(b"set WC3PocStoryGateKind[78] = 11",compiled)
         self.assertIn(b"set WC3PocStoryPort[78] = 1",compiled)
-        s = dict(WC3PocStoryGateKind={64: 11, 78: 11}, WC3PocStoryPort={64: 5, 78: 1},
-                 WC3PocStoryGateValue={64: 0, 78: 0}, WC3PocPoliticalOwner={5: 1, 1: 2},
+        for witness in (b"set WC3PocStoryGateKind[87] = 11", b"set WC3PocStoryPort[87] = 8",
+                        b"set WC3PocStoryGateValue[88] = 174", b"set WC3PocStoryGateValue[89] = 175"):
+            self.assertIn(witness, compiled)
+        s = dict(WC3PocStoryGateKind={64: 11, 78: 11, 87: 11}, WC3PocStoryPort={64: 5, 78: 1, 87: 8},
+                 WC3PocStoryGateValue={64: 0, 78: 0, 87: 0}, WC3PocPoliticalOwner={5: 1, 1: 2, 8: 4},
                  WC3PocPortRepairUntil=defaultdict(int), WC3PocCouncilRounds=7,
                  GetUnitTypeId=lambda u: 1, GetWidgetLife=lambda u: 50.0,
                  GetOwningPlayer=lambda u: 0, Player=int, IMinBJ=min, IMaxBJ=max)
         run_functions(s, [(HERE / "src/ports.j", "WC3Poc_StoryGateOpen")])
         gate = s["WC3Poc_StoryGateOpen"]
         self.assertFalse(gate(64))
+        self.assertFalse(gate(87))
         s["WC3PocPortRepairUntil"][5] = 9
         self.assertTrue(gate(64))
         self.assertFalse(gate(78))
         s["WC3PocPortRepairUntil"][1] = 10
+        s["WC3PocPortRepairUntil"][8] = 9
+        self.assertTrue(gate(87))
         self.assertTrue(gate(78))
         s["WC3PocCouncilRounds"] = 9
+        self.assertFalse(gate(87))
         self.assertFalse(gate(64))
         self.assertTrue(gate(78))
         s["WC3PocCouncilRounds"] = 10

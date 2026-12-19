@@ -3218,6 +3218,132 @@
           }
         }
       ]
+    },
+    {
+      "id": 87,
+      "port": 8,
+      "gate": {
+        "kind": "reconstruction",
+        "value": 0
+      },
+      "title": "The Quay Without a Ledger",
+      "brief": "After the change of hands the pier is open, but the porters cannot prove what they unloaded. A new clerk offers to rebuild the local record or honor the cargo copies kept at Haojing.",
+      "routes": [
+        {
+          "destination": 8,
+          "costGold": 13,
+          "costLumber": 3,
+          "rewardGold": 45,
+          "rewardLumber": 0,
+          "reputation": 5,
+          "label": "Fund a public register under the quay watch",
+          "outcome": "The porters name the cargo and read back its weight with a witness present. The watch keeps both accounts, not just the new clerk's.",
+          "impact": {
+            "kind": "defense",
+            "good": 0
+          }
+        },
+        {
+          "destination": 9,
+          "costGold": 18,
+          "costLumber": 0,
+          "rewardGold": 55,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Take the verified cargo copies to a Haojing timber broker",
+          "outcome": "Haojing posts a paid order for replacement timbers without making the porters give up their old receipts.",
+          "impact": {
+            "kind": "demand",
+            "good": 6
+          }
+        }
+      ]
+    },
+    {
+      "id": 88,
+      "port": 8,
+      "gate": {
+        "kind": "priorStory",
+        "value": {
+          "story": 87,
+          "side": 0
+        }
+      },
+      "title": "The Porters' Second Key",
+      "brief": "The watch has a register but controls the only locked shed. Porters ask to put their records somewhere they can reach without going through the watch.",
+      "routes": [
+        {
+          "destination": 8,
+          "costGold": 10,
+          "costLumber": 3,
+          "rewardGold": 39,
+          "rewardLumber": 0,
+          "reputation": 5,
+          "label": "Give the porters their own copy and an open shelf",
+          "outcome": "The shelf stays open at shift change. A confirmed timber surplus reaches the common market instead of remaining locked up.",
+          "impact": {
+            "kind": "offer",
+            "good": 6
+          }
+        },
+        {
+          "destination": 10,
+          "costGold": 15,
+          "costLumber": 0,
+          "rewardGold": 47,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Have Pasalun host an independent copy and open order",
+          "outcome": "Pasalun posts the matching weights before asking its mills to fill the order. The Manila watch is no longer the only record keeper.",
+          "impact": {
+            "kind": "demand",
+            "good": 6
+          }
+        }
+      ]
+    },
+    {
+      "id": 89,
+      "port": 9,
+      "gate": {
+        "kind": "priorStory",
+        "value": {
+          "story": 87,
+          "side": 1
+        }
+      },
+      "title": "Wood That Has Already Been Paid For",
+      "brief": "The Haojing order is funded, yet a factor wants a second deposit before marking the beams. The porters already paid once through the new clerk.",
+      "routes": [
+        {
+          "destination": 9,
+          "costGold": 12,
+          "costLumber": 2,
+          "rewardGold": 43,
+          "rewardLumber": 0,
+          "reputation": 4,
+          "label": "Release the checked allotment under the existing receipt",
+          "outcome": "The checked lot goes on the public tally. The porters keep a single signed bill, not a new debt.",
+          "impact": {
+            "kind": "offer",
+            "good": 6
+          }
+        },
+        {
+          "destination": 8,
+          "costGold": 18,
+          "costLumber": 0,
+          "rewardGold": 54,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Bring the disputed stamp back for a witnessed ruling",
+          "outcome": "The watch rules out a second deposit in public and leaves a verified copy with the original claimants.",
+          "impact": {
+            "kind": "defense",
+            "good": 0
+          }
+        }
+      ]
     }
   ]
 }

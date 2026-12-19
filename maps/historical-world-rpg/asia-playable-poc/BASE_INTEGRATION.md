@@ -166,3 +166,9 @@ event, capture condition, and Manila-rect award bind the same seat. A valid
 transfer opens Manila's own reconstruction window without moving customs,
 repeating the original award, or touching the other ports' timers. The
 observer does not assign any actual holder or award. Native evidence pending.
+
+The Manila disruption also opens a new 2-choice recovery story. Repairing
+before acceptance removes the open listing; an already committed trip
+remains settleable. Auditing the records in Manila or funding timber from
+Haojing opens a different follow-up only for the captain who finished that
+route. Neither outcome pays the inherited siege bounty again.
