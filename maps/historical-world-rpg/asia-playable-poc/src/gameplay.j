@@ -352,6 +352,7 @@ function WC3Poc_Init takes nothing returns nothing
     call WC3Poc_DoctrineInit()
     call WC3Poc_GazetteInit()
     call WC3Poc_RoutesInit()
+    call WC3Poc_RecoveryInit()
     set chat = CreateTrigger()
     set guide = CreateTrigger()
     set deaths = CreateTrigger()

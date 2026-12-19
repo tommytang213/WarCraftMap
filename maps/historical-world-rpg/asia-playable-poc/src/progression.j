@@ -60,7 +60,7 @@ function WC3Poc_ProgressCommand takes nothing returns nothing
     local integer key
     local unit u = null
     if s == "-hero" then
-        call WC3Poc_Say(p, "-hero status | -hero str N | -hero agi N | -hero int N | -hero revive N. One point per native level 2-10; max four into any stat.")
+        call WC3Poc_Say(p, "-hero status | -hero str N | -hero agi N | -hero int N | -hero revive N | -hero unstuck N. One point per native level 2-10; max four into any stat.")
     else
         loop
             exitwhen n > WC3PocCrewCount

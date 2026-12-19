@@ -1,0 +1,82 @@
+function WC3Poc_RecoveryClockTick takes nothing returns nothing
+    set WC3PocRecoveryClock = WC3PocRecoveryClock + 1
+endfunction
+
+function WC3Poc_RecoveryCombat takes nothing returns nothing
+    local unit target = BlzGetEventDamageTarget()
+    local unit source = GetEventDamageSource()
+    if GetEventDamage() > 0.0 then
+        if target != null and IsUnitType(target, UNIT_TYPE_HERO) then
+            call SaveInteger(WC3PocRecentCombat, GetHandleId(target), 0, WC3PocRecoveryClock + 15)
+        endif
+        if source != null and IsUnitType(source, UNIT_TYPE_HERO) then
+            call SaveInteger(WC3PocRecentCombat, GetHandleId(source), 0, WC3PocRecoveryClock + 15)
+        endif
+    endif
+    set target = null
+    set source = null
+endfunction
+
+function WC3Poc_RecoveryUnstuck takes player p, integer i, integer n returns nothing
+    local unit u = WC3PocCrewUnit[i * 8 + n]
+    local real x = WC3PocCrewLandX[n]
+    local real y = WC3PocCrewLandY[n]
+    local real dx = 0.0
+    local real dy = 0.0
+    if not WC3Poc_CrewAlive(u, p) or IsUnitHidden(u) or IsUnitLoaded(u) or IsUnitType(u, UNIT_TYPE_FLYING) then
+        call WC3Poc_Say(p, "Only a living, untransported named companion can use unstuck.")
+    elseif GetUnitCurrentOrder(u) != 0 or LoadInteger(WC3PocRecentCombat, GetHandleId(u), 0) > WC3PocRecoveryClock then
+        call WC3Poc_Say(p, "Stop the companion and wait until out of combat before using unstuck.")
+    elseif WC3PocUnstuckAgain[i] > WC3PocRecoveryClock or u == WC3PocStoryTraveler[i] or u == WC3PocExploreScout[i] or u == WC3PocCarrier[i] or WC3PocCrewPersonal[i * 8 + n] == 1 then
+        call WC3Poc_Say(p, "Unstuck is cooling down or the companion is on an active objective.")
+    else
+        set dx = GetUnitX(u) - x
+        set dy = GetUnitY(u) - y
+        if dx * dx + dy * dy > 9216.0 or not IsTerrainPathable(GetUnitX(u), GetUnitY(u), PATHING_TYPE_WALKABILITY) or IsTerrainPathable(x, y, PATHING_TYPE_WALKABILITY) then
+            call WC3Poc_Say(p, "No verified stuck tile within 96 of this companion's home landing. No one was moved.")
+        else
+            set dx = GetUnitX(u)
+            set dy = GetUnitY(u)
+            call SetUnitPosition(u, x, y)
+            if (GetUnitX(u) - x)*(GetUnitX(u) - x) + (GetUnitY(u) - y)*(GetUnitY(u) - y) <= 2304.0 and not IsTerrainPathable(GetUnitX(u), GetUnitY(u), PATHING_TYPE_WALKABILITY) then
+                set WC3PocUnstuckAgain[i] = WC3PocRecoveryClock + 120
+                call WC3Poc_Say(p, "Moved locally onto the safe home landing. No healing or objective progress granted.")
+            else
+                call SetUnitX(u, dx)
+                call SetUnitY(u, dy)
+                call WC3Poc_Say(p, "Safe placement wasn't possible. Restored the original position.")
+            endif
+        endif
+    endif
+    set u = null
+endfunction
+
+function WC3Poc_RecoveryChat takes nothing returns nothing
+    local player p = GetTriggerPlayer()
+    local string cmd = GetEventPlayerChatString()
+    local integer n = S2I(SubString(cmd, 14, StringLength(cmd)))
+    if n >= 1 and n <= WC3PocCrewCount and cmd == "-hero unstuck " + I2S(n) then
+        call WC3Poc_RecoveryUnstuck(p, GetPlayerId(p), n)
+    endif
+    set p = null
+endfunction
+
+function WC3Poc_RecoveryInit takes nothing returns nothing
+    local trigger chat = CreateTrigger()
+    local trigger damage = CreateTrigger()
+    local integer i = 0
+    set WC3PocRecentCombat = InitHashtable()
+    loop
+        exitwhen i >= 12
+        if GetPlayerController(Player(i)) == MAP_CONTROL_USER and GetPlayerSlotState(Player(i)) == PLAYER_SLOT_STATE_PLAYING then
+            call TriggerRegisterPlayerChatEvent(chat, Player(i), "-hero unstuck ", false)
+        endif
+        set i = i + 1
+    endloop
+    call TriggerAddAction(chat, function WC3Poc_RecoveryChat)
+    call TriggerRegisterAnyUnitEventBJ(damage, EVENT_PLAYER_UNIT_DAMAGED)
+    call TriggerAddAction(damage, function WC3Poc_RecoveryCombat)
+    call TimerStart(CreateTimer(), 1.0, true, function WC3Poc_RecoveryClockTick)
+    set chat = null
+    set damage = null
+endfunction

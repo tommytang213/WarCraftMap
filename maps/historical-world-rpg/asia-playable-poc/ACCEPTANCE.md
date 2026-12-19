@@ -254,3 +254,12 @@ lands at the intended approach without moving or rebinding the actor.
 Attempt to pin an uncharted harbor by number; it must not reveal a pin.
 Verify the hidden cache itself is not marked and a second native player
 does not see these private markers. Native evidence: pending.
+
+### Bounded unstuck recovery
+
+Using a developer-only test fixture, place a named companion on a blocked
+tile near the known home landing, outside combat. Verify successful
+relocation and no change to health, rewards, resources or gear. Reject
+walkable tiles, remote coordinates, loaded units, active story or freight
+actors, and attack order/recent damage. Verify failure restores the original
+position and success enforces cooldown. Native evidence: pending.

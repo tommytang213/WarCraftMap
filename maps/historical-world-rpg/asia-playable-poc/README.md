@@ -218,3 +218,7 @@ Use `-route` for active objectives and `-route story`, `freight`,
 `clue`, or `crew N` for a private minimap pin. `-route N` pins a
 harbor previously recorded through `-chart visit N`. Pins do not move
 units, uncover fog, or change the assigned traveler.
+
+`-hero unstuck N` can recover a named companion from a blocked tile
+within 96 units of their home landing. Stop the hero and wait for combat
+to clear first. It cannot move active objective actors or heal anyone.
