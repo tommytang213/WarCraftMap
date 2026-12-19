@@ -19,13 +19,13 @@ class PortCatalogTests(unittest.TestCase):
         result = compile_ports(self.data, self.src, self.milestones)
         self.assertNotIn(PORT_MARKER, result)
         self.assertIn(b"set WC3PocPortCount = 11", result)
-        self.assertIn(b"set WC3PocStoryCount = 74", result)
+        self.assertIn(b"set WC3PocStoryCount = 77", result)
         for row in self.data["stories"]:
             for side, route in enumerate(row["routes"]):
                 b = row["id"] * 2 + side
                 for k, val in (("Destination", route["destination"]), ("Respect", route["reputation"])):
                     self.assertEqual(result.count(f"set WC3PocStory{k}[{b}] = {val}\n".encode()), 1)
-        self.assertEqual(result.count(b"set WC3PocStoryOutcome["), 148)
+        self.assertEqual(result.count(b"set WC3PocStoryOutcome["), 154)
 
     def test_bad_data_rejected(self):
         def mutation(change):
@@ -159,7 +159,7 @@ class PortCatalogTests(unittest.TestCase):
         self.assertEqual(self.data["stories"][48]["gate"]["value"],"sakoku_edicts")
         expected = compile_ports(self.data,self.src,self.milestones)
         with_insert = compile_ports(self.data,self.src,["earlier_test_event",*self.milestones])
-        for story, event in ((49, "sakoku_edicts"), (66, "imjin_war_pressure"), (67, "imjin_war_pressure")):
+        for story, event in ((49, "sakoku_edicts"), (66, "imjin_war_pressure"), (67, "imjin_war_pressure"), (75, "dutch_voc_founded")):
             index = self.milestones.index(event) + 1
             self.assertIn(f"set WC3PocStoryGateValue[{story}] = {index}\n".encode(), expected)
             self.assertIn(f"set WC3PocStoryGateValue[{story}] = {index+1}\n".encode(), with_insert)
@@ -266,3 +266,29 @@ class PortCatalogTests(unittest.TestCase):
         self.assertFalse(gate(70,1))
         record(3)
         self.assertTrue(gate(70,3))
+
+    def test_manila_charter_gates_both_exact_personal_sequels(self):
+        from collections import defaultdict
+        from jass_subset import run_functions
+        result = compile_ports(self.data, self.src, self.milestones)
+        idx = self.milestones.index("dutch_voc_founded") + 1
+        for n, kind, value in ((75, 4, idx), (76, 12, 150), (77, 12, 151)):
+            self.assertIn(f"set WC3PocStoryGateKind[{n}] = {kind}\n".encode(), result)
+            self.assertIn(f"set WC3PocStoryGateValue[{n}] = {value}\n".encode(), result)
+        s = dict(WC3PocStoryGateKind={75:4,76:12,77:12},
+                 WC3PocStoryGateValue={75:idx,76:150,77:151}, WC3PocStoryPort={75:8},
+                 WC3PocPoliticalOwner=defaultdict(int), WC3PocHistoryOutcome=defaultdict(int),
+                 WC3PocStoryResult=defaultdict(int), IMinBJ=min, IMaxBJ=max, Player=int,
+                 GetUnitTypeId=lambda _:0, GetWidgetLife=lambda _:0.0, GetOwningPlayer=lambda _:0)
+        run_functions(s, [(HERE / "src/ports.j", f"WC3Poc_{name}") for name in
+                          ("StoryGateOpen", "StoryPlayerGateOpen")])
+        gate = s["WC3Poc_StoryPlayerGateOpen"]
+        self.assertFalse(gate(75,0))
+        for outcome in (1,2):
+            s["WC3PocHistoryOutcome"][idx] = outcome
+            self.assertTrue(gate(75,0))
+        for n in (76,77):
+            self.assertFalse(gate(n,0))
+        s["WC3PocStoryResult"].update({75:150,256+75:151})
+        self.assertEqual([gate(n,i) for i in (0,1,2) for n in (76,77)],
+                         [True,False,False,True,False,False])

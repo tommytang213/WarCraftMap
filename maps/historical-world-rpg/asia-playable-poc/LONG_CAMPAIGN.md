@@ -66,3 +66,10 @@ themselves are grounded in the [Gifu Sekigahara Battlefield Memorial Museum](htt
 and the [Palace Museum](https://intl.dpm.org.cn/about_us/126.html). Their local
 port consequences are explicitly fictional. Outcomes use actual port state
 and the precise completed choices, not a different ending or new save.
+
+The [1602 Dutch charter](https://www.nationaalarchief.nl/beleven/onderwijs/bronnenbox/octrooi-voor-de-voc-1602)
+now opens a fictional Manila spice contract. Keeping stock on the public
+market opens a dry-store or alternative-supplier decision. Financing a second
+buyer opens an independent settlement dispute in Haojing. Only the captain
+who completed the corresponding branch sees that sequel. These choices
+change local supply, demand or defense; they do not rewrite the charter.

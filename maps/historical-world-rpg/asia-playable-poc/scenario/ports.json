@@ -2726,6 +2726,132 @@
           }
         }
       ]
+    },
+    {
+      "id": 75,
+      "port": 8,
+      "gate": {
+        "kind": "milestone",
+        "value": "dutch_voc_founded"
+      },
+      "title": "Before the Ink Dries",
+      "brief": "Word of the Dutch charter reaches Manila. A spice broker wants to tie up the next clove shipment before the smaller shops can place orders.",
+      "routes": [
+        {
+          "destination": 8,
+          "costGold": 12,
+          "costLumber": 2,
+          "rewardGold": 46,
+          "rewardLumber": 0,
+          "reputation": 4,
+          "label": "Lease a public stall for small buyers",
+          "outcome": "The broker must leave one lot on public sale. Shopkeepers can buy without pledging next season's stock.",
+          "impact": {
+            "kind": "offer",
+            "good": 5
+          }
+        },
+        {
+          "destination": 9,
+          "costGold": 19,
+          "costLumber": 0,
+          "rewardGold": 61,
+          "rewardLumber": 0,
+          "reputation": 2,
+          "label": "Take the deposit to a second buyer in Haojing",
+          "outcome": "The competing buyer posts a paid order in Haojing. The Manila broker no longer sets the only terms.",
+          "impact": {
+            "kind": "demand",
+            "good": 5
+          }
+        }
+      ]
+    },
+    {
+      "id": 76,
+      "port": 8,
+      "gate": {
+        "kind": "priorStory",
+        "value": {
+          "story": 75,
+          "side": 0
+        }
+      },
+      "title": "The Stall at Low Tide",
+      "brief": "The public stall is open, but its baskets arrive damp. The shopkeepers disagree on whether to pay for a dry store or bring in other stock.",
+      "routes": [
+        {
+          "destination": 8,
+          "costGold": 12,
+          "costLumber": 3,
+          "rewardGold": 44,
+          "rewardLumber": 0,
+          "reputation": 5,
+          "label": "Keep the dry store next to the stall",
+          "outcome": "A storage lease puts the stall on the hardwood market and keeps the small-buyer arrangement in Manila.",
+          "impact": {
+            "kind": "demand",
+            "good": 6
+          }
+        },
+        {
+          "destination": 10,
+          "costGold": 18,
+          "costLumber": 0,
+          "rewardGold": 56,
+          "rewardLumber": 0,
+          "reputation": 2,
+          "label": "Secure a replacement lot through Pasalun",
+          "outcome": "Pasalun puts replacement cloves on sale under its own weights and terms.",
+          "impact": {
+            "kind": "offer",
+            "good": 5
+          }
+        }
+      ]
+    },
+    {
+      "id": 77,
+      "port": 9,
+      "gate": {
+        "kind": "priorStory",
+        "value": {
+          "story": 75,
+          "side": 1
+        }
+      },
+      "title": "A Deposit with Two Witnesses",
+      "brief": "Haojing's competing order is signed, but each merchant suspects the other will change the settlement weight on delivery.",
+      "routes": [
+        {
+          "destination": 9,
+          "costGold": 13,
+          "costLumber": 2,
+          "rewardGold": 47,
+          "rewardLumber": 0,
+          "reputation": 4,
+          "label": "Pay the quay watch to witness delivery",
+          "outcome": "The contract is settled on the quay in front of two witnesses, and the watch keeps a copy for later disputes.",
+          "impact": {
+            "kind": "defense",
+            "good": 0
+          }
+        },
+        {
+          "destination": 8,
+          "costGold": 18,
+          "costLumber": 0,
+          "rewardGold": 58,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Take the agreed weights back to the Manila exchange",
+          "outcome": "The exchange posts a paid clove order under the agreed weight instead of reverting to the old monopoly.",
+          "impact": {
+            "kind": "demand",
+            "good": 5
+          }
+        }
+      ]
     }
   ]
 }
