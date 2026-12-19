@@ -71,8 +71,20 @@ function WC3Poc_DeedChat takes nothing returns nothing
     set p = null
 endfunction
 
+function WC3Poc_RankRead takes nothing returns nothing
+    local player p = GetTriggerPlayer()
+    local integer i = GetPlayerId(p)
+    if WC3PocOriginalRank[i] > 0 then
+        call WC3Poc_Say(p, "Original country promotion: tier " + I2S(WC3PocOriginalRank[i]) + "/5. The original country issues this rank.")
+    else
+        call WC3Poc_Say(p, "No standard original country promotion recorded. Starting titles are separate.")
+    endif
+    set p = null
+endfunction
+
 function WC3Poc_DeedsInit takes nothing returns nothing
     local trigger chat = CreateTrigger()
+    local trigger rank = CreateTrigger()
     local integer i = 0
     // Retain the base events and their conditions, changing only the three goal actions.
     call TriggerClearActions(gg_trg_SHENGLITIAOJIAN1)
@@ -87,9 +99,12 @@ function WC3Poc_DeedsInit takes nothing returns nothing
         exitwhen i >= 16
         if GetPlayerController(Player(i)) == MAP_CONTROL_USER and GetPlayerSlotState(Player(i)) == PLAYER_SLOT_STATE_PLAYING then
             call TriggerRegisterPlayerChatEvent(chat, Player(i), "-milestones", true)
+            call TriggerRegisterPlayerChatEvent(rank, Player(i), "-country rank", true)
         endif
         set i = i + 1
     endloop
     call TriggerAddAction(chat, function WC3Poc_DeedChat)
+    call TriggerAddAction(rank, function WC3Poc_RankRead)
+    set rank = null
     set chat = null
 endfunction

@@ -22,6 +22,24 @@ class BuildTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             build.inject_jass(out, b'integer WC3Poc_X', src)
 
+    def test_original_rank_bridge_records_all_commits_without_removing_base_behavior(self):
+        import re
+        baseline = b"".join(
+            f"function Trig_WANJIA{slot}_{step}Actions takes nothing returns nothing\n".encode()
+            + b"if qualifies then\ncall SetPlayerName(p, title)\ncall DeliverBaseReward()\n"
+              b"call DestroyTrigger(GetTriggeringTrigger())\nendif\nendfunction\n"
+            for slot in range(1, 7) for step in build.RANK_STEPS
+        )
+        candidate = build.record_original_promotions(baseline)
+        self.assertEqual(candidate.count(b"set WC3PocOriginalRank["), 30)
+        self.assertEqual(re.sub(rb"(?m)^set WC3PocOriginalRank.*\n", b"", candidate), baseline)
+        self.assertIn(b"call DeliverBaseReward()\nset WC3PocOriginalRank[0] = IMaxBJ(WC3PocOriginalRank[0], 1)\ncall DestroyTrigger", candidate)
+        self.assertIn(b"set WC3PocOriginalRank[5] = IMaxBJ(WC3PocOriginalRank[5], 5)", candidate)
+        with self.assertRaises(ValueError):
+            build.record_original_promotions(candidate)
+        with self.assertRaises(ValueError):
+            build.record_original_promotions(baseline.replace(b"call SetPlayerName(p, title)", b"call Test()", 1))
+
     def test_map_info_title_preserves_author_and_tail(self):
         header = struct.pack('<III', 25, 1, 1)
         self.assertEqual(build.map_info_name(header + b'old\0author\0tail'),

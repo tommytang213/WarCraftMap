@@ -54,3 +54,14 @@ controller credit. Compare an ordinary player and strong AI controller.
 Reject free repeatable conversion, double settlement, or a single easy loop
 that makes the original economy irrelevant. Distinguish scripted balance
 assertions from native playability and observed pacing.
+
+### Original-country rank proof
+
+The build checks all 30 original committed promotion actions and adds a
+monotonic rank observation immediately after each original reward and
+before that action destroys its trigger. `-country rank` reads this
+state. It cannot promote a hero or grant rewards itself, and does not
+infer rank from a mutable player name, score, or an inherited title.
+Country rewards must be derived from this earned rank and the current
+original sponsor relationship, rather than dispense a second copy of
+the legacy rank package.

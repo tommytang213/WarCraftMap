@@ -21,3 +21,4 @@
     integer WC3PocAuditRows = 0
     boolean array WC3PocDeedDone
     integer array WC3PocDeedRound
+    integer array WC3PocOriginalRank

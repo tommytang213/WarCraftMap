@@ -81,6 +81,31 @@ def compile_doctrine(doc: dict, jass: bytes) -> bytes:
     return replace_once(jass, b"    // @DOCTRINE_COEFFICIENTS@", "\n".join(lines).encode("ascii"))
 
 
+RANK_STEPS = ("NANJUE", "ZIJUE", "BOJUE", "HOUJUE", "GONGJUE")
+
+
+def record_original_promotions(script: bytes) -> bytes:
+    """Observe the original one-shot committed rank actions, not mutable player names."""
+    if b"set WC3PocOriginalRank[" in script:
+        raise ValueError("original rank bridge already present")
+    anchor = b"call DestroyTrigger(GetTriggeringTrigger())"
+    out = script
+    for slot in range(6):
+        for tier, suffix in enumerate(RANK_STEPS, 1):
+            name = f"Trig_WANJIA{slot + 1}_{suffix}Actions".encode("ascii")
+            pattern = rb"(?ms)^function " + name + rb" takes nothing returns nothing\n(.*?)^endfunction$"
+            matches = list(re.finditer(pattern, out))
+            if len(matches) != 1:
+                raise ValueError("expected exactly one original rank action")
+            start, end = matches[0].span(1)
+            body = out[start:end]
+            if body.count(anchor) != 1 or body.count(b"call SetPlayerName(") != 1 or body.index(b"call SetPlayerName(") > body.index(anchor):
+                raise ValueError("original rank commit witness changed")
+            capture = f"set WC3PocOriginalRank[{slot}] = IMaxBJ(WC3PocOriginalRank[{slot}], {tier})".encode("ascii")
+            out = out[:start] + body.replace(anchor, capture + b"\n" + anchor, 1) + out[end:]
+    return out
+
+
 def inject_jass(base: bytes, declarations: bytes, gameplay: bytes) -> bytes:
     if b"WC3Poc_" in base:
         raise ValueError("prototype already present in source map")
@@ -219,8 +244,8 @@ def build(source: Path, output: Path, src: Path = HERE / "src") -> dict:
         "politic_globals.j", "office_globals.j", "dispatch_globals.j", "faith_globals.j", "company_globals.j", "landwatch_globals.j", "gazette_globals.j", "history_globals.j", "prize_globals.j", "merchant_globals.j", "doctrine_globals.j", "recovery_globals.j", "relic_globals.j",
     ))
     replacements = {
-        "war3map.j": inject_jass(before.read("war3map.j"),
-                               declarations, gameplay),
+        "war3map.j": record_original_promotions(inject_jass(before.read("war3map.j"),
+                               declarations, gameplay)),
         "war3map.w3i": map_info_name(before.read("war3map.w3i")),
     }
     payload = replace_members(before, replacements)
