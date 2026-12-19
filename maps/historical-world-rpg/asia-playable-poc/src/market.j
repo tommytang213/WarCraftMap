@@ -326,6 +326,34 @@ function WC3Poc_MarketSelectHull takes player p returns nothing
     set ship = null
 endfunction
 
+// Report only that captain's past observations, not live remote prices.
+function WC3Poc_MarketNotes takes player p, integer good returns nothing
+    local integer i = GetPlayerId(p)
+    local integer port = 1
+    local integer key = 0
+    local integer shown = 0
+    if good < 1 or good > WC3PocMarketGoods then
+        return
+    endif
+    if WC3PocMerchantScore[i] < 6 then
+        call WC3Poc_Say(p, "Price notes need 6 merchant standing.")
+        return
+    endif
+    call WC3Poc_Say(p, "Recorded bids, not live quotes: " + WC3PocGoodName[good] + ".")
+    loop
+        exitwhen port > WC3PocPortCount
+        set key = WC3Poc_QuoteKey(i, port, good)
+        if WC3PocMerchantLastPrice[key] > 0 then
+            set shown = shown + 1
+            call WC3Poc_Say(p, WC3PocPortName[port] + " | recorded bid " + I2S(WC3PocMerchantLastPrice[key]) + " | rounds ago: " + I2S(IMaxBJ(0, WC3PocCouncilRounds - WC3PocMerchantLastRound[key])) + ".")
+        endif
+        set port = port + 1
+    endloop
+    if shown == 0 then
+        call WC3Poc_Say(p, "No past quotes for that good. Visit an open market and use -market.")
+    endif
+endfunction
+
 function WC3Poc_MarketChat takes nothing returns nothing
     local player p = GetTriggerPlayer()
     local integer i = GetPlayerId(p)
@@ -370,6 +398,9 @@ function WC3Poc_MarketChat takes nothing returns nothing
         else
             call WC3Poc_Say(p, WC3PocPortName[port] + " market. -market buy <number> or -market sell <number> trades 1 lot.")
             call WC3Poc_Say(p, "Thin stock and siege pressure raise quotes; filled demand lowers quotes. Prices are recalculated for every lot.")
+            if WC3PocMerchantScore[i] >= 6 then
+                call WC3Poc_Say(p, "Use -market notes N to compare your recorded bids for good N.")
+            endif
             set g = 1
             loop
                 exitwhen g > WC3PocMarketGoods
@@ -382,6 +413,7 @@ function WC3Poc_MarketChat takes nothing returns nothing
                     set trend = " Last seen bid " + I2S(observed) + "."
                 endif
                 set WC3PocMerchantLastPrice[note] = bid
+                set WC3PocMerchantLastRound[note] = WC3PocCouncilRounds
                 call WC3Poc_Say(p, I2S(g) + ". " + WC3PocGoodName[g] + " | pay " + I2S(WC3Poc_BuyPrice(i, port, k)) + " (" + I2S(WC3PocMarketOffer[k]) + " lots), earn " + I2S(bid) + " (" + I2S(WC3PocMarketDemand[k]) + " wanted)." + trend)
                 set g = g + 1
             endloop
@@ -390,6 +422,11 @@ function WC3Poc_MarketChat takes nothing returns nothing
         call WC3Poc_FenceSale(p, i, WC3Poc_MarketPort(p))
     elseif cmd == "-market standing" then
         call WC3Poc_Say(p, "Merchant standing: " + I2S(WC3PocMerchantScore[i]) + " | Realized chosen sales: " + I2S(WC3PocMerchantProfit[i]) + " gold net on purchased lots. Repeating the same good between the same two ports earns less standing.")
+    elseif SubString(cmd, 0, 14) == "-market notes " then
+        set g = S2I(SubString(cmd, 14, StringLength(cmd)))
+        if g > 0 and cmd == "-market notes " + I2S(g) then
+            call WC3Poc_MarketNotes(p, g)
+        endif
     elseif SubString(cmd, 0, 12) == "-market buy " then
         set g = S2I(SubString(cmd, 12, StringLength(cmd)))
         if g > 0 and cmd == "-market buy " + I2S(g) then

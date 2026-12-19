@@ -2321,5 +2321,11 @@
   "Bring the verified record back to Haojing": "把核實的紀錄帶回濠鏡",
   "Haojing brokers can quote a new price without claiming the portion already delivered to Manila.": "濠鏡商戶可以重新報價，不追討已交往馬尼拉的部分。",
   "The Receipt Manila Can Keep": "馬尼拉可以留下的收據",
-  "Manila bought under its own bond, but the insurer now wants the original receipt sent away. Local unloading records could be lost.": "馬尼拉用自己的貨押買貨，但承保人想把收據正本帶走，本地的卸貨紀錄可能因此遺失。"
+  "Manila bought under its own bond, but the insurer now wants the original receipt sent away. Local unloading records could be lost.": "馬尼拉用自己的貨押買貨，但承保人想把收據正本帶走，本地的卸貨紀錄可能因此遺失。",
+  "Price notes need 6 merchant standing.": "查看報價筆記需要 6 點商人聲望。",
+  "Recorded bids, not live quotes: ": "曾記下的買價，並非即時報價：",
+  " | recorded bid ": " | 曾記錄的買價 ",
+  " | rounds ago: ": " | 相隔輪數：",
+  "No past quotes for that good. Visit an open market and use -market.": "這種貨物未有報價紀錄。請前往開放的市集並輸入 -market。",
+  "Use -market notes N to compare your recorded bids for good N.": "輸入 -market notes N，可比較你曾記錄的第 N 種貨物買價。"
 }

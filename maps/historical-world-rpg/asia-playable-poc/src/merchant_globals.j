@@ -3,5 +3,6 @@
     integer array WC3PocMerchantScore
     integer array WC3PocMerchantProfit
     hashtable WC3PocMerchantRoutes = null
+    integer array WC3PocMerchantLastRound
     integer array WC3PocMerchantLastPrice
     boolean array WC3PocLotIllicit

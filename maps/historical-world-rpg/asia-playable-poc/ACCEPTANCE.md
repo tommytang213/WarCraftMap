@@ -1282,3 +1282,9 @@ Native audit schema 24 additionally records all 5 factions' stored ally,
 deadline and spent relief, plus the effective partner. This can detect
 a one-sided deadline or a replenished aid allowance across save/reload.
 Its offline fixture is not evidence that a native save was taken.
+
+`-market notes N` at 6 merchant standing compares the captain's own
+recorded bids for one good at previously observed open markets. It shows
+age in council rounds so a stale bid is not mistaken for a live remote
+quote or a guarantee of demand. Viewing notes does not refresh the
+quotes, record a visit, affect stock, or grant trade access.
