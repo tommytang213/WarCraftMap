@@ -28,7 +28,7 @@ class CommonwealthTests(unittest.TestCase):
                       WC3Poc_StoryCost=lambda *args: self.charges.append(args) or True)
         self.s["WC3Poc_OfficeVacate"] = lambda *_: None
         run_functions(self.s, [(SRC, f"WC3Poc_Commonwealth{name}") for name in
-                              ("Capital", "Governs", "Federate", "Secede", "Close", "Found", "Levy", "Relief", "RiceTransfer")] + [(SRC, "WC3Poc_"+n) for n in ("RecognitionLeft", "RecognitionTariff", "RecognitionSign")])
+                              ("Capital", "Governs", "Federate", "Secede", "Close", "Found", "Amend", "Levy", "Relief", "RiceTransfer")] + [(SRC, "WC3Poc_"+n) for n in ("RecognitionLeft", "RecognitionTariff", "RecognitionSign")])
         self.found = lambda p,i,port: self.s["WC3Poc_CommonwealthFound"](p,i,port,1,False)
         self.levy = self.s["WC3Poc_CommonwealthLevy"]
         self.relief = self.s["WC3Poc_CommonwealthRelief"]
@@ -205,3 +205,34 @@ class CommonwealthTests(unittest.TestCase):
         s["WC3PocCouncilRounds"]=11
         transfer(0,0,3)
         self.assertEqual((s["WC3PocMarketOffer"][49],s["WC3PocMarketOffer"][65],self.cash[0]),(3,2,8))
+
+    def test_charter_amendment_preserves_funds_deadlines_and_recognition(self):
+        s=self.s
+        self.found(0,0,4)
+        self.cash[0]=15
+        s["WC3PocCommonwealthMember"][0]=3
+        s["WC3PocSteward"][3]=1
+        s["WC3PocFreeFormerFaction"][3]=2
+        s["WC3PocCommonwealthReliefRound"][0]=11
+        s["WC3PocRecognitionUntil"][2]=21
+        amend=s["WC3Poc_CommonwealthAmend"]
+        self.assertFalse(amend(0,0,3,3))
+        self.assertFalse(amend(0,0,4,1))
+        self.assertFalse(amend(0,0,4,4))
+        self.assertFalse(amend(0,0,4,2))  # No dropping gold to fit the new cap.
+        s["WC3PocPoliticalPressure"][4]=5
+        self.assertFalse(amend(0,0,4,3))
+        s["WC3PocPoliticalPressure"][4]=0
+        self.assertEqual(len(self.charges),1)
+        self.assertTrue(amend(0,0,4,3))
+        self.assertEqual(self.charges,[(0,185,40),(0,70,12)])
+        self.assertEqual(s["WC3PocCommonwealthMember"][0],3)
+        self.assertEqual(s["WC3PocCommonwealthForm"][0],3)
+        self.assertEqual(s["WC3PocCommonwealthReliefRound"][0],11)
+        self.assertEqual(s["WC3PocRecognitionUntil"][2],21)
+        self.relief(0,0,4)
+        self.assertEqual(self.cash[0],15)
+        self.assertEqual(self.levy(4,9),6)
+        self.assertEqual(self.cash[0],18)
+        self.assertFalse(amend(0,0,4,3))
+        self.assertFalse(s["WC3PocPirateCharter"][0])

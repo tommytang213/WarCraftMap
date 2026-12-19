@@ -584,6 +584,11 @@ function WC3Poc_PoliticsChat takes nothing returns nothing
         if cmd == "-pact found " + I2S(form) then
             call WC3Poc_CommonwealthFound(p, i, port, form, false)
         endif
+    elseif SubString(cmd, 0, 12) == "-pact amend " then
+        set form = S2I(SubString(cmd, 12, StringLength(cmd)))
+        if cmd == "-pact amend " + I2S(form) then
+            call WC3Poc_CommonwealthAmend(p, i, port, form)
+        endif
     elseif SubString(cmd, 0, 18) == "-pact piratefound " then
         set form = S2I(SubString(cmd, 18, StringLength(cmd)))
         if cmd == "-pact piratefound " + I2S(form) then

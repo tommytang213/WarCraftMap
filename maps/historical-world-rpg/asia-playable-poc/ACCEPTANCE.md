@@ -1198,3 +1198,11 @@ patrol, and freight closure flags, plus active clue stage and known actor
 slot. Missing or truncated lists cannot falsely prove a good reload.
 An uncatalogued native scout still reports -1 rather than a fabricated
 registry ID. This is a verification aid, not native save evidence.
+
+A commonwealth can revise its government form at the qualified capital for
+70 personal gold and 12 lumber. It keeps the same treasury, membership,
+recognition, pirate-charter status, and relief timer. A smaller treasury
+cap cannot silently delete or pay out gold: fund ordinary relief first.
+On the next production pass the installed constitution sets the levy;
+this never grants an extra batch of revenue. Native witness: change forms
+with a member port, an active relief cooldown and a live recognition deal.

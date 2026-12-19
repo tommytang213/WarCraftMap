@@ -95,6 +95,27 @@ function WC3Poc_CommonwealthFound takes player p, integer i, integer port, integ
     endif
 endfunction
 
+function WC3Poc_CommonwealthAmend takes player p, integer i, integer port, integer form returns boolean
+    local integer trust = 16
+    if WC3PocPirateCharter[i] then
+        set trust = 14
+    endif
+    if form <= 0 or form > WC3PocPolityFormCount or form == WC3PocCommonwealthForm[i] then
+        call WC3Poc_Say(p, "Choose a different listed government form.")
+    elseif not WC3Poc_CommonwealthGoverns(i, port) or WC3PocFreePort[i] != port or not WC3Poc_PoliticalTradeOpen(p, port) or WC3PocPoliticalPressure[port] >= 5 or WC3PocCivicLevel[port] < 3 or WC3PocPortRespect[i * 32 + port] < trust then
+        call WC3Poc_Say(p, "Amend the charter only at your open, unblocked capital with tier 3 works and founding trust.")
+    elseif WC3PocCommonwealthTreasury[i] > WC3PocPolityFormCap[form] then
+        call WC3Poc_Say(p, "The new charter holds less public gold. Spend down the treasury through normal relief before amending it.")
+    elseif not WC3Poc_StoryCost(p, 70, 12) then
+        call WC3Poc_Say(p, "A charter amendment costs 70 personal gold and 12 lumber. Public gold cannot pay the fee.")
+    else
+        set WC3PocCommonwealthForm[i] = form
+        call WC3Poc_Say(p, "Charter amended: " + WC3PocPolityFormName[form] + ". Treasury, treaties and existing relief deadlines remain unchanged.")
+        return true
+    endif
+    return false
+endfunction
+
 function WC3Poc_CommonwealthLevy takes integer port, integer credits returns integer
     local integer i = WC3PocSteward[port] - 1
     local integer levy = 0
@@ -211,6 +232,9 @@ function WC3Poc_CommonwealthStatus takes player p, integer i, integer port retur
     local integer form = WC3PocCommonwealthForm[i]
     if WC3Poc_CommonwealthGoverns(i, WC3PocFreePort[i]) then
         call WC3Poc_Say(p, "Seek commercial recognition with -pact recognize (28 gold, 4 lumber) at a foreign seat.")
+        if port == WC3PocFreePort[i] then
+            call WC3Poc_Say(p, "At the capital use -pact amend N to change the government form for 70 personal gold and 12 lumber.")
+        endif
         loop
             exitwhen f > WC3PocFactionCount
             if WC3PocRecognitionUntil[i * 16 + f] > WC3PocCouncilRounds then
@@ -239,6 +263,8 @@ function WC3Poc_CommonwealthStatus takes player p, integer i, integer port retur
     elseif WC3Poc_CommonwealthCapital(i, port) then
         call WC3Poc_Say(p, "Use -pact found N to choose a charter (185 gold, 40 lumber; tier 3 works and 16 trust).")
         call WC3Poc_Say(p, "With a qualified pirate record use -pact piratefound N instead (14 local trust; stricter foreign recognition).")
+    endif
+    if WC3Poc_CommonwealthCapital(i, port) then
         set form = 1
         loop
             exitwhen form > WC3PocPolityFormCount
