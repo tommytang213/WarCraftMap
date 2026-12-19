@@ -21,11 +21,13 @@ function WC3Poc_RoutesChat takes nothing returns nothing
     local integer choice = WC3PocCurrentBranch[i]
     local integer freight = WC3PocDispatchActive[i]
     local integer clue = WC3PocExploreActive[i]
+    local integer convoy = WC3PocEscortAssignment[i]
+    local unit ship = null
     local integer port = 0
     local integer c = 0
     local string cmd = GetEventPlayerChatString()
     if cmd == "-route" then
-        call WC3Poc_Say(p, "Use -route story / freight / clue / war / front / captive, -route crew N, or -route N for a charted harbor.")
+        call WC3Poc_Say(p, "Use -route story / freight / convoy / clue / war / front / captive, -route crew N, or -route N for a charted harbor.")
         if choice > 0 then
             call WC3Poc_Say(p, "Story: " + WC3PocStoryTitle[WC3PocCurrentStory[i]] + " -> " + WC3PocPortName[WC3PocStoryDestination[choice]] + ".")
         endif
@@ -45,6 +47,17 @@ function WC3Poc_RoutesChat takes nothing returns nothing
         call WC3Poc_RoutePing(p, WC3PocStoryDestination[choice], "Story", WC3PocStoryTraveler[i])
     elseif cmd == "-route freight" then
         call WC3Poc_RoutePing(p, WC3PocDispatchTo[freight], "Freight", WC3PocDispatchCarrier[i])
+    elseif cmd == "-route convoy" then
+        if convoy != 0 and WC3PocImportEscortCaptain[convoy] == i + 1 then
+            set ship = WC3PocImportShip[convoy]
+        endif
+        if WC3Poc_ImportLive(ship) and WC3Poc_ImportEscortValid(convoy) then
+            call PingMinimapForPlayer(p, GetUnitX(ship), GetUnitY(ship), 5.0)
+            call WC3Poc_Say(p, "Your assigned convoy is marked at its current position.")
+        else
+            call WC3Poc_Say(p, "You do not have a valid sailing convoy to mark.")
+        endif
+        set ship = null
     elseif cmd == "-route war" then
         set port = WC3Poc_WarObjective(WC3PocAllegiance[i])
         if port != 0 then
@@ -110,8 +123,12 @@ function WC3Poc_NextAction takes player p, integer port returns nothing
     local integer story = WC3PocCurrentStory[i]
     local integer branch = WC3PocCurrentBranch[i]
     local integer clue = WC3PocExploreActive[i]
+    local integer convoy = WC3PocEscortAssignment[i]
     local integer count = 0
     local integer n = 1
+    if convoy > 0 then
+        call WC3Poc_Say(p, "Escort in progress toward " + WC3PocPortName[WC3PocImportTarget[convoy]] + ". Use -route convoy to mark the ship itself.")
+    endif
     if freight > 0 then
         call WC3Poc_Say(p, "Freight in progress: " + WC3PocDispatchTitle[freight] + " | rounds left: " + I2S(IMaxBJ(0, WC3PocDispatchDeadline[i] - WC3PocCouncilRounds)) + ". Mark -route freight; finish with -dispatch deliver.")
     endif
@@ -123,7 +140,7 @@ function WC3Poc_NextAction takes player p, integer port returns nothing
     if clue > 0 then
         call WC3Poc_Say(p, "Clue in progress: " + WC3PocExploreTitle[clue] + ". Mark the next coast with -route clue.")
     endif
-    if freight > 0 or (story > 0 and branch > 0) or clue > 0 then
+    if convoy > 0 or freight > 0 or (story > 0 and branch > 0) or clue > 0 then
         return
     endif
     if port == 0 then
@@ -145,7 +162,7 @@ function WC3Poc_NextAction takes player p, integer port returns nothing
         call WC3Poc_Say(p, "Record this harbor: -chart visit " + I2S(port) + ".")
     endif
     if WC3Poc_PoliticalTradeOpen(p, port) then
-        call WC3Poc_Say(p, "Browse current prices with -market or local freight offers with -dispatch.")
+        call WC3Poc_Say(p, "Browse -market for prices, -dispatch for freight, or -convoy for live escort routes.")
     else
         call WC3Poc_Say(p, "This market is closed to you. Local stories and charting remain available.")
     endif

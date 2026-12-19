@@ -14,6 +14,10 @@ class RouteTests(unittest.TestCase):
         self.cmd, self.war, self.captive = "-route front", 3, True
         self.s = {
             "WC3PocCurrentBranch": defaultdict(int), "WC3PocDispatchActive": defaultdict(int),
+            "WC3PocEscortAssignment": defaultdict(int), "WC3PocImportEscortCaptain": defaultdict(int),
+            "WC3PocImportShip": {2:"convoy"}, "WC3Poc_ImportLive": lambda u:u=="convoy",
+            "WC3Poc_ImportEscortValid": lambda n:n==2,
+            "GetUnitX": lambda _: -4890.0, "GetUnitY": lambda _: -7100.0,
             "WC3PocExploreActive": defaultdict(int), "WC3PocAllegiance": {0: 1}, "WC3PocPortCount": 11,
             "WC3PocFrontPostX": {3: 1232.0}, "WC3PocFrontPostY": {3: -4880.0},
             "WC3PocPortName": {1: "Guangzhou", 3: "Wenzhou", 9: "Haojing"},
@@ -56,3 +60,16 @@ class RouteTests(unittest.TestCase):
         self.s["WC3Poc_RoutesChat"]()
         self.assertEqual(self.pings, [(0,-6000.0,-7440.0,5.0),(0,-6000.0,-7600.0,5.0)])
         self.assertEqual(dict(self.s["WC3PocExploreCharted"]), {})
+
+    def test_convoy_pin_requires_your_exact_live_assignment(self):
+        self.cmd="-route convoy"
+        self.s["WC3PocEscortAssignment"][0]=2
+        self.s["WC3PocImportEscortCaptain"][2]=2
+        self.s["WC3Poc_RoutesChat"]()
+        self.assertEqual(self.pings,[])
+        self.s["WC3PocImportEscortCaptain"][2]=1
+        self.s["WC3Poc_RoutesChat"]()
+        self.assertEqual(self.pings,[(0,-4890.0,-7100.0,5.0)])
+        self.s["WC3PocImportShip"][2]=None
+        self.s["WC3Poc_RoutesChat"]()
+        self.assertEqual(len(self.pings),1)

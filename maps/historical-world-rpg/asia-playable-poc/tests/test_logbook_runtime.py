@@ -48,7 +48,7 @@ class LogbookTests(unittest.TestCase):
 
     def test_next_actions_show_current_scope_and_do_not_mutate_progress(self):
         fields = ("DispatchActive DispatchTitle DispatchDeadline CurrentStory CurrentBranch StoryTitle StoryDestination "
-                  "StoryPort StoryResult ExploreActive ExploreTitle ExploreCharted PortName")
+                  "StoryPort StoryResult ExploreActive ExploreTitle ExploreCharted PortName EscortAssignment ImportTarget")
         s = {f"WC3Poc{k}": defaultdict(int) for k in fields.split()}
         s["WC3PocStoryPort"].update({1: 3, 2: 3, 3: 4, 4: 3})
         s["WC3PocStoryResult"][4] = 9  # Completed story at current harbor.

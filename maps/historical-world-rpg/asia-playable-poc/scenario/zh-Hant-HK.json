@@ -583,7 +583,6 @@
   ": take ": "：請帶",
   " to ": "前往",
   ". Approach marked on your minimap.": "。小地圖已標示前往位置。",
-  "Use -route story / freight / clue / war / front / captive, -route crew N, or -route N for a charted harbor.": "路線可用 -route story / freight / clue / war / front / captive；也可用 -route crew N，或輸入 -route N 標記已記入海圖的港口。",
   "Story: ": "故事：",
   "Freight: ": "貨運：",
   " minutes left.": " 分鐘。",
@@ -1279,7 +1278,6 @@
   "At ": "所在港口：",
   " open local stories. Use -port to see the board.": " 則本地故事可接。輸入 -port 查看告示板。",
   "Record this harbor: -chart visit ": "把此港記入航圖：-chart visit ",
-  "Browse current prices with -market or local freight offers with -dispatch.": "用 -market 查看市價，或用 -dispatch 查看當地運單。",
   "This market is closed to you. Local stories and charting remain available.": "此市集暫不對你開放，仍可查看本地故事及記錄航圖。",
   "What can I do here?": "在這裡可以做甚麼？",
   " | rounds left: ": " | 餘下輪次：",
@@ -1397,5 +1395,11 @@
   "Take an idle, living Escort to the route's open departure harbor before the unassigned convoy sails away.": "請派可用且無任務的護航艦到開放的出發港，趁未有護航的船隊尚未離港時加入。",
   "Convoy raider": "襲擊船隊的海盜",
   "A raider is pursuing your Escort. Drive it off before the convoy unloads to claim the escort reward.": "海盜正追擊你的護航艦。請在船隊卸貨前擊退海盜，方可領取護航賞金。",
-  "Escort ended without a reward. The assigned hull must be close at unloading and any pursuing raider must be defeated.": "護航結束，未有賞金。卸貨時，指定護航船須在附近，並已擊退追兵。"
+  "Escort ended without a reward. The assigned hull must be close at unloading and any pursuing raider must be defeated.": "護航結束，未有賞金。卸貨時，指定護航船須在附近，並已擊退追兵。",
+  "Use -route story / freight / convoy / clue / war / front / captive, -route crew N, or -route N for a charted harbor.": "用 -route 配合 story、freight、convoy、clue、war、front 或 captive 標示目的地；-route crew N 標示同伴航程，-route N 標示已繪入海圖的港口。",
+  "Your assigned convoy is marked at its current position.": "小地圖已標示你護航的船隊目前位置。",
+  "You do not have a valid sailing convoy to mark.": "你沒有可標示的有效護航船隊。",
+  "Escort in progress toward ": "正在護航前往",
+  ". Use -route convoy to mark the ship itself.": "。用 -route convoy 標示船隊位置。",
+  "Browse -market for prices, -dispatch for freight, or -convoy for live escort routes.": "輸入 -market 看市價、-dispatch 看貨運合約，或用 -convoy 查護航航線。"
 }
