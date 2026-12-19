@@ -219,3 +219,20 @@ class NativeReceiptTests(unittest.TestCase):
             with self.subTest(broken=broken.splitlines()[-1]):
                 with self.assertRaises(ValueError):
                     last_snapshot(broken)
+
+    def test_alliance_receipt_preserves_both_end_dates_and_relief(self):
+        ports = "".join(f"[#40] 37:{n}:0,0\n" for n in range(1, 12))
+        allies = ("[#40] 38:1:3,35,1,3\n[#40] 38:2:0,0,0,0\n"
+                  "[#40] 38:3:1,35,4,1\n[#40] 38:4:0,0,0,0\n[#40] 38:5:0,0,0,0\n")
+        snapshot = self.finance_snapshot().replace("[#40] 99:0:22,54",
+            "[#40] 36:0:0,0,0,0,0\n" + ports + allies + "[#40] 99:0:24,71")
+        reset = snapshot.replace("38:3:1,35,4,1", "38:3:1,35,0,1")
+        self.assertEqual(compare(snapshot, reset), [((38, 3), "1,35,4,1", "1,35,0,1")])
+        for damaged in (
+            snapshot.replace("38:3:1,35,4,1", "38:3:1,35,5,1"),
+            snapshot.replace("38:3:1,35,4,1", "38:3:3,35,4,3"),
+            snapshot.replace("[#40] 38:5:0,0,0,0\n", "").replace("24,71", "24,70"),
+            snapshot.replace("24,71", "23,71"),
+        ):
+            with self.assertRaises(ValueError):
+                last_snapshot(damaged)

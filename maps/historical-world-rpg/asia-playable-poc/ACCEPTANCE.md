@@ -1277,3 +1277,8 @@ both sides at peace, both original seats still held by their factions
 and open to the captain, and 8 home / 5 partner-seat trust. It does
 not reset either side's spent relief allowance or alter unrelated
 treaties. Expired alliances must be negotiated normally.
+
+Native audit schema 24 additionally records all 5 factions' stored ally,
+deadline and spent relief, plus the effective partner. This can detect
+a one-sided deadline or a replenished aid allowance across save/reload.
+Its offline fixture is not evidence that a native save was taken.

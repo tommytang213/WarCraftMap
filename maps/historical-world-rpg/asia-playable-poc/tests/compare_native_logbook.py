@@ -16,6 +16,7 @@ PERSONAL_ROWS = {(32, 0), (33, 0)}
 STANDING_FREIGHT_ROWS = {(34, 0)}
 ORIGINAL_BANK_ROWS = {(35, 0)}
 HARBOR_WATCH_ROWS = {(36, 0)} | {(37, port) for port in range(1, 12)}
+ALLIANCE_ROWS = {(38, faction) for faction in range(1, 6)}
 VERSION_ROWS = {
     16: TRADE_AUTHORITY_ROWS,
     17: MERCHANT_ROWS,
@@ -25,6 +26,7 @@ VERSION_ROWS = {
     21: STANDING_FREIGHT_ROWS,
     22: ORIGINAL_BANK_ROWS,
     23: HARBOR_WATCH_ROWS,
+    24: ALLIANCE_ROWS,
 }
 
 
@@ -104,10 +106,19 @@ def last_snapshot(text):
         if label[0] == 37 and (label not in HARBOR_WATCH_ROWS or len(parts) != 2
                 or not all(v.isdigit() for v in parts)):
             raise ValueError(f"invalid harbor watch deadline: {label}")
+        if label[0] == 38:
+            if label not in ALLIANCE_ROWS or len(parts) != 4 or not all(v.isdigit() for v in parts):
+                raise ValueError(f"invalid alliance fields: {label}")
+            partner, expiry, spent, current = map(int, parts)
+            if (partner not in set(range(6)) - {label[1]} or not 0 <= spent <= 4
+                    or current not in {0, partner}
+                    or (partner == 0 and (expiry > 0 or spent > 0))
+                    or (partner > 0 and expiry == 0)):
+                raise ValueError(f"invalid alliance state: {label}")
         active[label] = data
         if label == (99, 0):
             version = parts[0]
-            if version not in {str(n) for n in range(15, 24)}:
+            if version not in {str(n) for n in range(15, 25)}:
                 raise ValueError("incomplete native audit output")
             mandatory = MANDATORY.copy()
             unexpected = set()

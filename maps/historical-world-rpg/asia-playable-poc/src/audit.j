@@ -146,6 +146,15 @@ function WC3Poc_AuditHarborWatch takes player p, integer i returns nothing
     set u = null
 endfunction
 
+function WC3Poc_AuditAlliances takes player p returns nothing
+    local integer f = 1
+    loop
+        exitwhen f > WC3PocFactionCount
+        call WC3Poc_AuditRow(p, 38, f, I2S(WC3PocFactionAlly[f]) + "," + I2S(WC3PocFactionAllyUntil[f]) + "," + I2S(WC3PocFactionAidSpent[f]) + "," + I2S(WC3Poc_AllyOf(f)))
+        set f = f + 1
+    endloop
+endfunction
+
 function WC3Poc_Audit takes player p returns nothing
     local integer i = GetPlayerId(p)
     local integer n = 1
@@ -327,6 +336,7 @@ function WC3Poc_Audit takes player p returns nothing
     call WC3Poc_AuditStandingFreight(p, i)
     call WC3Poc_AuditRow(p, 35, 0, I2S(WC3Poc_BoolAsInt(WC3Poc_OriginalBankPlayer(i))) + "," + I2S(WC3Poc_OriginalBalance(i)))
     call WC3Poc_AuditHarborWatch(p, i)
-    call WC3Poc_AuditRow(p, 99, 0, "23," + I2S(WC3PocAuditRows))
+    call WC3Poc_AuditAlliances(p)
+    call WC3Poc_AuditRow(p, 99, 0, "24," + I2S(WC3PocAuditRows))
     set u = null
 endfunction
