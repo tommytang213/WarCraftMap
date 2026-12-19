@@ -167,3 +167,30 @@ class StoryIntegrationTests(unittest.TestCase):
         s["WC3Poc_StoryPick"](0,0,1)
         self.assertEqual(self.costs,[(0,0,1)])
         self.assertEqual(s["WC3PocStoryTraveler"][0],"p0b")
+
+    def test_dense_port_board_pages_only_current_open_local_stories(self):
+        s = self.s
+        row = s["WC3PocStoryPort"]
+        row.update({n:3 for n in range(1,14)})
+        row[4] = 4
+        s["WC3PocStoryTitle"].update({n:f"Title {n}" for n in range(1,14)})
+        s["WC3PocStoryResult"].update({1:2,2:-1,256+5:10})
+        s.update(WC3PocStoryCount=13, WC3Poc_LocalPort=lambda _:3,
+                 WC3Poc_StoryIsOffered=lambda n,i:n != 3)
+        run_functions(s, [(SRC / "ports.j", "WC3Poc_PortBoardPage"), (SRC / "ports.j", "WC3Poc_PortBoard")])
+        s["WC3Poc_PortBoard"](0,0)
+        def ids():
+            return [int(msg.split()[1]) for _,msg in self.messages if msg.startswith("-port ")]
+        self.assertEqual(ids(), [5,6,7,8,9])
+        self.assertIn((0,"Next page: -port board 2"), self.messages)
+        self.messages.clear()
+        s["WC3Poc_PortBoardPage"](0,0,2)
+        self.assertEqual(ids(), [10,11,12,13])
+        self.messages.clear()
+        s["WC3Poc_PortBoardPage"](1,1,1)
+        self.assertEqual(ids(), [1,2,6,7,8])
+        self.messages.clear()
+        s["WC3Poc_PortBoardPage"](0,0,3)
+        self.assertEqual(ids(), [])
+        self.assertIn((0,"No such board page. The last current page is 2."),self.messages)
+        self.assertEqual(self.costs, [])

@@ -291,11 +291,16 @@ function WC3Poc_StoryClose takes player p, integer i, boolean finish returns not
     set traveler = null
 endfunction
 
-function WC3Poc_PortBoard takes player p, integer i returns nothing
+function WC3Poc_PortBoardPage takes player p, integer i, integer page returns nothing
     local integer port = WC3Poc_LocalPort(p)
     local integer n = 1
     local integer b = WC3PocCurrentBranch[i]
     local integer offers = 0
+    local integer pages = 0
+    local integer skip = (page - 1) * 5
+    if page < 1 or page > 51 then
+        return
+    endif
     if b != 0 then
         call WC3Poc_Say(p, "Ongoing: " + WC3PocStoryTitle[WC3PocCurrentStory[i]] + " -> " + WC3PocPortName[WC3PocStoryDestination[b]] + ". -port finish / -port abandon.")
     endif
@@ -308,13 +313,27 @@ function WC3Poc_PortBoard takes player p, integer i returns nothing
         exitwhen n > WC3PocStoryCount
         if WC3PocStoryPort[n] == port and WC3PocStoryResult[i * 256 + n] == 0 and WC3Poc_StoryIsOffered(n, i) then
             set offers = offers + 1
-            call WC3Poc_Say(p, "-port " + I2S(n) + " | " + WC3PocStoryTitle[n])
+            if offers > skip and offers <= skip + 5 then
+                call WC3Poc_Say(p, "-port " + I2S(n) + " | " + WC3PocStoryTitle[n])
+            endif
         endif
         set n = n + 1
     endloop
+    set pages = (offers + 4) / 5
     if offers == 0 then
         call WC3Poc_Say(p, "No local stories are open right now. Check the board again after the next 3-round refresh.")
+    elseif page > pages then
+        call WC3Poc_Say(p, "No such board page. The last current page is " + I2S(pages) + ".")
+    elseif pages > 1 then
+        call WC3Poc_Say(p, "Story board page " + I2S(page) + "/" + I2S(pages) + " | available: " + I2S(offers))
+        if page < pages then
+            call WC3Poc_Say(p, "Next page: -port board " + I2S(page + 1))
+        endif
     endif
+endfunction
+
+function WC3Poc_PortBoard takes player p, integer i returns nothing
+    call WC3Poc_PortBoardPage(p, i, 1)
 endfunction
 
 function WC3Poc_PortJournal takes player p, integer i, integer page returns nothing
@@ -362,8 +381,13 @@ function WC3Poc_PortChat takes nothing returns nothing
     local string cmd = GetEventPlayerChatString()
     local integer n = 0
     local integer b = 0
-    if cmd == "-port" then
+    if cmd == "-port" or cmd == "-port board" then
         call WC3Poc_PortBoard(p, i)
+    elseif SubString(cmd, 0, 12) == "-port board " then
+        set n = S2I(SubString(cmd, 12, StringLength(cmd)))
+        if n >= 1 and n <= 51 and cmd == "-port board " + I2S(n) then
+            call WC3Poc_PortBoardPage(p, i, n)
+        endif
     elseif cmd == "-port owner" then
         call WC3Poc_SovereigntyRead(p, WC3Poc_LocalPort(p))
     elseif cmd == "-port a" then

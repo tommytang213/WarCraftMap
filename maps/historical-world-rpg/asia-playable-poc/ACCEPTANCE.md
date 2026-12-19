@@ -1093,3 +1093,9 @@ ready: missing hull, blocked port, pursuing raider, insufficient distance
 or not enough checks together. It distinguishes following range from the
 closer unloading range. Refreshing the board neither moves the ship nor
 adds samples or pays rewards. A ready report is only a current snapshot.
+
+The expanding local story board shows 5 current offers at a time. Use
+`-port board 2` for the next page when shown. Each page filters by your
+location, resolved stories, rotation and unlock state. Stable story
+commands still recheck eligibility; a page is neither a reservation nor
+an advance in the story. Existing modal and chat entry points open page 1.
