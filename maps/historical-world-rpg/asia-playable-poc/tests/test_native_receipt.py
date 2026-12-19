@@ -111,3 +111,16 @@ class NativeReceiptTests(unittest.TestCase):
                         old.replace("[#40] 30:0:11\n","").replace("18,49","18,48")):
             with self.assertRaises(ValueError):
                 compare(damaged,damaged)
+
+    def test_open_ended_goal_audit_keeps_round_zero_distinct_from_never_achieved(self):
+        authorities = "[#40] 26:1:7,2,0,0\n[#40] 26:5:-1,3,0,0\n[#40] 26:8:11,4,0,0\n"
+        routes = "".join(f"[#40] 27:{origin}:" + "0" * 66 + "\n" for origin in range(1, 12))
+        food = "".join(f"[#40] 29:{p}:0,3,3\n" for p in range(1,12))
+        rows = authorities + routes + "[#40] 28:0:18\n" + food + "[#40] 30:0:11\n"
+        old = self.snapshot().replace("[#40] 99:0:15,22",rows + "[#40] 31:0:1,0,1,9,0,0\n[#40] 99:0:19,50")
+        changed = old.replace("31:0:1,0,1,9,0,0","31:0:0,0,1,9,0,0")
+        self.assertEqual([key for key,_,_ in compare(old,changed)],[(31,0)])
+        for damaged in (old.replace("31:0:1,0,1,9,0,0","31:0:0,3,1,9,0,0"),
+                        old.replace("[#40] 31:0:1,0,1,9,0,0\n","").replace("19,50","19,49")):
+            with self.assertRaises(ValueError):
+                compare(damaged,damaged)

@@ -253,6 +253,8 @@ function WC3Poc_Audit takes player p returns nothing
         set n = n + 1
     endloop
     call WC3Poc_AuditRow(p, 30, 0, I2S(WC3PocCommonwealthReliefRound[i]))
-    call WC3Poc_AuditRow(p, 99, 0, "18," + I2S(WC3PocAuditRows))
+    set n = i * 4
+    call WC3Poc_AuditRow(p, 31, 0, I2S(WC3Poc_BoolAsInt(WC3PocDeedDone[n + 1])) + "," + I2S(WC3PocDeedRound[n + 1]) + "," + I2S(WC3Poc_BoolAsInt(WC3PocDeedDone[n + 2])) + "," + I2S(WC3PocDeedRound[n + 2]) + "," + I2S(WC3Poc_BoolAsInt(WC3PocDeedDone[n + 3])) + "," + I2S(WC3PocDeedRound[n + 3]))
+    call WC3Poc_AuditRow(p, 99, 0, "19," + I2S(WC3PocAuditRows))
     set u = null
 endfunction

@@ -1135,3 +1135,9 @@ open harbor. This consumes the exact first unreserved rice lot, preserves
 the bonded prefix, and restores 5 rations without changing local stock
 or awarding trade credit. A full company or closed harbor refuses it.
 Native cross-berth transfer and save/reload still need a witness.
+
+Audit schema 19 adds an explicit per-captain row for the three original
+victory goals converted to milestones. Each has a distinct completion
+flag and its original achieved round. Earning one in round 0 is not the
+same as losing its saved state. Continuing, saving and reloading after
+each goal remains a native acceptance step.

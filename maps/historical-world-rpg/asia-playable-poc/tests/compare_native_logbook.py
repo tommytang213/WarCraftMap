@@ -11,6 +11,7 @@ MANDATORY = {(k, 0) for k in (0, 1, 2, 3, 4, 9, 10, 11, 12, 19, 20, 21, 22, 23, 
 TRADE_AUTHORITY_ROWS = {(26, port) for port in (1, 5, 8)}
 MERCHANT_ROWS = {(27, port) for port in range(1, 12)} | {(28, 0)}
 FOOD_ROWS = {(29, port) for port in range(1, 12)} | {(30, 0)}
+DEED_ROWS = {(31, 0)}
 
 
 def last_snapshot(text):
@@ -53,16 +54,24 @@ def last_snapshot(text):
             raise ValueError(f"invalid rice reserve row: {label}")
         if label[0] == 30 and (label != (30, 0) or not data.isdigit()):
             raise ValueError(f"invalid relief deadline row: {label}")
+        if label[0] == 31:
+            if (label not in DEED_ROWS or len(parts) != 6 or not all(p.isdigit() for p in parts)
+                    or any(parts[n] not in {"0", "1"} or (parts[n] == "0" and parts[n+1] != "0")
+                           for n in (0, 2, 4))):
+                raise ValueError(f"invalid original milestone row: {label}")
         active[label] = data
         if label == (99, 0):
             version = parts[0]
-            mandatory = MANDATORY | (TRADE_AUTHORITY_ROWS if version in {"16", "17", "18"} else set())
-            if version in {"17", "18"}:
+            mandatory = MANDATORY | (TRADE_AUTHORITY_ROWS if version in {"16", "17", "18", "19"} else set())
+            if version in {"17", "18", "19"}:
                 mandatory |= MERCHANT_ROWS
-            if version == "18":
+            if version in {"18", "19"}:
                 mandatory |= FOOD_ROWS
-            if (version not in {"15", "16", "17", "18"} or not mandatory.issubset(active)
-                    or (version != "18" and FOOD_ROWS.intersection(active))
+            if version == "19":
+                mandatory |= DEED_ROWS
+            if (version not in {"15", "16", "17", "18", "19"} or not mandatory.issubset(active)
+                    or (version != "19" and DEED_ROWS.intersection(active))
+                    or (version not in {"18", "19"} and FOOD_ROWS.intersection(active))
                     or (version in {"15", "16"} and MERCHANT_ROWS.intersection(active))
                     or (version == "15" and TRADE_AUTHORITY_ROWS.intersection(active))
                     or data != f"{version},{len(active)-1}"):
