@@ -19,13 +19,13 @@ class PortCatalogTests(unittest.TestCase):
         result = compile_ports(self.data, self.src, self.milestones)
         self.assertNotIn(PORT_MARKER, result)
         self.assertIn(b"set WC3PocPortCount = 11", result)
-        self.assertIn(b"set WC3PocStoryCount = 105", result)
+        self.assertIn(b"set WC3PocStoryCount = 108", result)
         for row in self.data["stories"]:
             for side, route in enumerate(row["routes"]):
                 b = row["id"] * 2 + side
                 for k, val in (("Destination", route["destination"]), ("Respect", route["reputation"])):
                     self.assertEqual(result.count(f"set WC3PocStory{k}[{b}] = {val}\n".encode()), 1)
-        self.assertEqual(result.count(b"set WC3PocStoryOutcome["), 210)
+        self.assertEqual(result.count(b"set WC3PocStoryOutcome["), 216)
 
     def test_bad_data_rejected(self):
         def mutation(change):

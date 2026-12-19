@@ -140,3 +140,12 @@ captain can seek a new buyer for the same supplier's cargo and earn
 standing again; returning to a saturated route does not reset its own
 record. Actual gold and per-port market limits are unchanged. Native
 save/reload still needs to verify persistence of the per-route record.
+
+The [1641 change of control at Malacca](https://www.kln.gov.my/pbp-icj/images/about_the_cases/chronology_event.pdf#page=5)
+now reaches Haojing as news on the original calendar. The Malacca outcome
+itself does not change with play. In the fictional local response, a
+prepared Haojing quay that completed the older timber dispute without
+charging twice keeps the returning crews' supplies moving. The new choice
+changes either the public repair berth at Haojing or a separate timber
+order in Tainan, with a different sequel at each port. The player never
+travels to an off-map Malacca.

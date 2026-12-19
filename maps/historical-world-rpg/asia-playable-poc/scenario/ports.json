@@ -4014,6 +4014,132 @@
           }
         }
       ]
+    },
+    {
+      "id": 106,
+      "port": 9,
+      "gate": {
+        "kind": "milestone",
+        "value": "malacca_strait_competition"
+      },
+      "title": "Clearance at a Different Quay",
+      "brief": "After news from Malacca, coastal crews ask where their old docking notes are still honored. One safe berth cannot serve every returning ship.",
+      "routes": [
+        {
+          "destination": 9,
+          "costGold": 19,
+          "costLumber": 4,
+          "rewardGold": 51,
+          "rewardLumber": 0,
+          "reputation": 5,
+          "label": "Staff a public repair berth in Haojing",
+          "outcome": "The watch opens the repair berth to crews regardless of who signed their old docking notes.",
+          "impact": {
+            "kind": "defense",
+            "good": 0
+          }
+        },
+        {
+          "destination": 5,
+          "costGold": 26,
+          "costLumber": 0,
+          "rewardGold": 62,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Fund an independent yard order in Tainan",
+          "outcome": "Tainan posts its own paid timber order. Crews can take work there without renewing the old docking notes.",
+          "impact": {
+            "kind": "demand",
+            "good": 6
+          }
+        }
+      ]
+    },
+    {
+      "id": 107,
+      "port": 9,
+      "gate": {
+        "kind": "priorStory",
+        "value": {
+          "story": 106,
+          "side": 0
+        }
+      },
+      "title": "The Berth Belongs to the Queue",
+      "brief": "The new berth has drawn more repair crews than it can serve. A broker offers private priority, but the watch has already promised a public queue.",
+      "routes": [
+        {
+          "destination": 9,
+          "costGold": 14,
+          "costLumber": 2,
+          "rewardGold": 44,
+          "rewardLumber": 0,
+          "reputation": 5,
+          "label": "Lease a dry timber stall beside the public queue",
+          "outcome": "Crews keep their place and purchase spare timber separately. The public queue stays in force.",
+          "impact": {
+            "kind": "offer",
+            "good": 6
+          }
+        },
+        {
+          "destination": 1,
+          "costGold": 21,
+          "costLumber": 0,
+          "rewardGold": 56,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Send the long repairs to Guangzhou under one price",
+          "outcome": "Guangzhou places a timber order for the jobs it accepts. Small repairs still use the original public berth.",
+          "impact": {
+            "kind": "demand",
+            "good": 6
+          }
+        }
+      ]
+    },
+    {
+      "id": 108,
+      "port": 5,
+      "gate": {
+        "kind": "priorStory",
+        "value": {
+          "story": 106,
+          "side": 1
+        }
+      },
+      "title": "Timber Paid Before the Tide",
+      "brief": "The Tainan yard has its new order, but a storm leaves cottages and hulls bidding for the same dry wood. The yard offers to share its consignment if you can cover transport.",
+      "routes": [
+        {
+          "destination": 5,
+          "costGold": 14,
+          "costLumber": 3,
+          "rewardGold": 47,
+          "rewardLumber": 0,
+          "reputation": 5,
+          "label": "Release the spare wood to Tainan households",
+          "outcome": "The yard keeps enough for contracted repairs. Families can buy the remainder at the local market.",
+          "impact": {
+            "kind": "offer",
+            "good": 6
+          }
+        },
+        {
+          "destination": 2,
+          "costGold": 20,
+          "costLumber": 0,
+          "rewardGold": 55,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Pay Quanzhou for a separate repair shipment",
+          "outcome": "Quanzhou fills a second contract. The damaged homes no longer bid against returning ships for the same load.",
+          "impact": {
+            "kind": "demand",
+            "good": 6
+          }
+        }
+      ]
     }
   ]
 }
