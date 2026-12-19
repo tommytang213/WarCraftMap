@@ -24,6 +24,7 @@ class AccordRuntimeTests(unittest.TestCase):
         self.s.update(IMinBJ=min, IMaxBJ=max, WC3PocCouncilRounds=6,
                       WC3Poc_StoryCost=self.pay, WC3Poc_PoliticalTradeOpen=lambda *_: self.open,
                       WC3Poc_ChooseWarGoal=lambda f, r: 3,
+                      WC3PocMarchCount=defaultdict(int), WC3Poc_MarchKey=lambda f, port: (f - 1) * 32 + port,
                       WC3Poc_FlotillaDispatch=lambda *_: None, WC3Poc_WorldAnnounce=lambda *_: None)
         routines = {"accords": ("AccordKey", "AccordLeft", "AccordSign", "AccordTariff", "AccordTradeEnd"),
                     "politics": ("FactionWar",)}

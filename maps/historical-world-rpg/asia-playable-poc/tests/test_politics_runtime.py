@@ -10,7 +10,7 @@ SRC = Path(__file__).resolve().parents[1] / "src" / "politics.j"
 class PoliticsRuntimeTests(unittest.TestCase):
     def setup_war(self, defense=0, funds=12):
         fields = (
-            "Allegiance PoliticalOwner CoastalWar FactionSeat FactionPower PoliticalDefense "
+            "Allegiance PoliticalOwner CoastalWar FactionSeat FactionPower PoliticalDefense MarchCount "
             "FactionWarChest FactionCampaignGoal FactionExhaustion CoastalBulletin "
             "PortName FactionName CoastalTruce PoliticalPressure PortRepairUntil Privateer FactionRival MarketOffer FactionSupplyReserve FactionTributeTo FactionTributeUntil PortRespect PirateBanUntil"
         )
@@ -22,6 +22,7 @@ class PoliticsRuntimeTests(unittest.TestCase):
         notes = []
         s["WC3Poc_WorldAnnounce"] = notes.append
         s["WC3Poc_FlotillaBonus"] = lambda *_: 0
+        s["WC3Poc_MarchKey"] = lambda f, port: (f - 1) * 32 + port
         s["WC3Poc_FlotillaDispatch"] = lambda *_: None
         s["WC3Poc_FlotillaClear"] = lambda *_: None
         s["WC3PocFactionLandService"] = defaultdict(int)
@@ -248,3 +249,26 @@ class PoliticsRuntimeTests(unittest.TestCase):
         self.assertEqual((s["WC3PocCoastalWar"][1], s["WC3PocCoastalWar"][2]), (2, 1))
         self.assertEqual(s["WC3PocFactionCampaignGoal"][1], 3)
         self.assertEqual(s["WC3PocPoliticalOwner"][3], 2)
+
+    def test_equal_target_prefers_road_and_no_flotilla_aid_is_credited(self):
+        s, _, _ = self.setup_war()
+        s["WC3PocPortCount"] = 4
+        s["WC3PocPoliticalOwner"][4] = 2
+        s["WC3PocPoliticalDefense"][4] = 3
+        s["WC3PocPortName"][4] = "Road port"
+        calls = []
+        s["WC3Poc_FlotillaDispatch"] = lambda f, port: calls.append(("dispatch", f, port))
+        s["WC3Poc_FlotillaBonus"] = lambda f, port: calls.append(("bonus", f, port)) or 1
+        choose = s["WC3Poc_ChooseWarGoal"]
+        self.assertEqual(choose(1, 2), 3)
+        s["WC3PocMarchCount"][4] = 5
+        self.assertEqual(choose(1, 2), 4)
+        s["WC3PocPoliticalDefense"][4] = 4
+        self.assertEqual(choose(1, 2), 3)
+        s["WC3PocPoliticalDefense"][4] = 3
+        s["WC3Poc_FactionWar"](1, 2)
+        self.assertEqual(s["WC3PocFactionCampaignGoal"][1], 4)
+        s["WC3Poc_PoliticalMinute"]()
+        self.assertEqual(calls, [])
+        self.assertEqual(s["WC3PocPoliticalPressure"][4], 3)
+        self.assertEqual(s["WC3PocPoliticalOwner"][4], 2)

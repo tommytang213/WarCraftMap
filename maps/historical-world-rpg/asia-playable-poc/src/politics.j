@@ -32,13 +32,17 @@ function WC3Poc_ChooseWarGoal takes integer f, integer rival returns integer
     local integer goal = 0
     local integer score = 0
     local integer best = 0
+    local boolean land = false
+    local boolean bestLand = false
     loop
         exitwhen port > WC3PocPortCount
         if WC3PocPoliticalOwner[port] == rival and port != WC3PocFactionSeat[rival] and port != WC3PocFactionSeat[f] then
             set score = WC3PocFactionPower[f] - WC3PocPoliticalDefense[port] - WC3Poc_GarrisonStrength(port, rival)
-            if score > best then
+            set land = WC3PocMarchCount[WC3Poc_MarchKey(f, port)] > 0
+            if score > best or (score > 0 and score == best and land and not bestLand) then
                 set goal = port
                 set best = score
+                set bestLand = land
             endif
         endif
         set port = port + 1
@@ -115,7 +119,9 @@ function WC3Poc_FactionWar takes integer f, integer rival returns nothing
     set WC3PocCoastalWar[rival] = f
     set WC3PocCoastalBulletin[f] = "War aim: take the trade administration of " + WC3PocPortName[goal] + "."
     set WC3PocCoastalBulletin[rival] = "War with " + WC3PocFactionName[f] + ". Rival markets bar commissioned members."
-    call WC3Poc_FlotillaDispatch(f, goal)
+    if WC3PocMarchCount[WC3Poc_MarchKey(f, goal)] == 0 then
+        call WC3Poc_FlotillaDispatch(f, goal)
+    endif
     call WC3Poc_WorldAnnounce(WC3PocFactionName[f] + " and " + WC3PocFactionName[rival] + " are in a coastal war. Neutral captains may still trade.")
 endfunction
 
@@ -283,7 +289,10 @@ function WC3Poc_PoliticalMinute takes nothing returns nothing
                 set WC3PocFactionWarChest[f] = WC3PocFactionWarChest[f] - 2
                 set WC3PocFactionExhaustion[f] = WC3PocFactionExhaustion[f] + 1
                 set supplied = WC3Poc_CampaignSupply(f)
-                set landed = WC3Poc_FlotillaBonus(f, port)
+                set landed = 0
+                if WC3PocMarchCount[WC3Poc_MarchKey(f, port)] == 0 then
+                    set landed = WC3Poc_FlotillaBonus(f, port)
+                endif
                 set occupies = WC3Poc_FrontRound(f, rival, port, supplied, landed)
                 if supplied then
                     set pressure = WC3PocFactionPower[f] - WC3PocPoliticalDefense[port] - WC3Poc_GarrisonStrength(port, rival) + landed

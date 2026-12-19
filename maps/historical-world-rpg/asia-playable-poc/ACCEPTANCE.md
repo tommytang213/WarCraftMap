@@ -712,6 +712,10 @@ private in multiplayer, and verify that it still works after a save/reload.
 3 authored campaigns can now muster a supplied column at the faction seat
 and march to the target: Quanzhou to Wenzhou or Hangzhou, and Manila to
 Pasalun. Other campaigns still need their flotilla to land the company.
+For equally vulnerable objectives, planners prefer a verified land route.
+An overland campaign does not simultaneously launch or receive a pressure
+bonus from a supply flotilla; a more vulnerable coastal objective can
+still be chosen and must land its fleet.
 Overland columns progress through ordered waypoints; simply being near the
 post before the itinerary completes is insufficient. The candidate verifies
 each leg has a continuous dry 3-cell-wide static path. Native Reforged
