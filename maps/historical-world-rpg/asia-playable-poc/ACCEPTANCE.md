@@ -835,3 +835,12 @@ steward can wait or pay 35 gold and 8 lumber once for early reopening, only
 after pressure drops and civic services are open. Check capture, loss of
 companion office, unchanged balances, and restored output. Native evidence:
 pending.
+
+### Dockside transfer between ships
+
+Select the receiving hull then use `-ship transfer` with both living ships
+at the same open harbor. The entire lawful hold moves only if it fits;
+freight bonds, active patrols, contraband and foreign hulls reject the move.
+No lot is recreated, repriced or credited. Verify that selling at a later
+port uses original provenance, and that loss of the old empty ship no longer
+drops cargo on the new hull. Native evidence: pending.

@@ -229,7 +229,11 @@ function WC3Poc_MarketChat takes nothing returns nothing
         if WC3PocCarrier[i] != null then
             call WC3Poc_Say(p, "Carrier: " + GetUnitName(WC3PocCarrier[i]) + ". Bring it to port to trade.")
         endif
-        call WC3Poc_Say(p, "Cargo lots: " + I2S(WC3PocCargoUsed[i]) + " | hold limit " + I2S(WC3Poc_HoldCapacity(i, WC3PocPortVisitor[i])) + ".")
+        if WC3PocCargoUsed[i] > 0 then
+            call WC3Poc_Say(p, "Cargo lots: " + I2S(WC3PocCargoUsed[i]) + " | hold limit " + I2S(WC3Poc_HoldCapacity(i, WC3PocCarrier[i])) + ".")
+        else
+            call WC3Poc_Say(p, "Cargo lots: " + I2S(WC3PocCargoUsed[i]) + " | hold limit " + I2S(WC3Poc_HoldCapacity(i, WC3PocPortVisitor[i])) + ".")
+        endif
         set g = 1
         loop
             exitwhen g > WC3PocMarketGoods

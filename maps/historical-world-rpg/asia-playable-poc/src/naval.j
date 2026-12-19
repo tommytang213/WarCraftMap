@@ -470,6 +470,39 @@ function WC3Poc_ShipTimer takes nothing returns nothing
     set u = null
 endfunction
 
+function WC3Poc_ShipTransfer takes player p, integer i returns boolean
+    local integer key = WC3PocShipSelected[i]
+    local unit src = WC3PocCarrier[i]
+    local unit dst = WC3PocShip[key]
+    local integer port = 0
+    local integer good = 1
+    local boolean legal = true
+    if key <= i * 8 or key > i * 8 + 6 or src == null or dst == null or src == dst or WC3PocCargoUsed[i] <= 0 or WC3PocDispatchActive[i] != 0 or WC3PocPatrolPort[i] != 0 or GetOwningPlayer(src) != p or GetOwningPlayer(dst) != p or not WC3Poc_UsesBerth(src) or not WC3Poc_UsesBerth(dst) or GetWidgetLife(src) <= 0.405 or GetWidgetLife(dst) <= 0.405 or GetUnitTypeId(src) == 0 or GetUnitTypeId(dst) == 0 or WC3PocCargoUsed[i] > WC3Poc_HoldCapacity(i, dst) then
+        set src = null
+        set dst = null
+        return false
+    endif
+    set port = WC3Poc_FindPort(p, src)
+    if port == 0 or WC3Poc_FindPortMatching(p, dst, port) != port or not WC3Poc_PoliticalTradeOpen(p, port) then
+        set src = null
+        set dst = null
+        return false
+    endif
+    loop
+        exitwhen good > WC3PocMarketGoods or not legal
+        set legal = not WC3Poc_HasIllicitPrefix(i, good, WC3PocCargo[i * 16 + good])
+        set good = good + 1
+    endloop
+    if legal then
+        // The lot ledger is already captain-scoped; replace only its carrier.
+        set WC3PocCarrier[i] = dst
+        set WC3PocPreferredCarrier[i] = dst
+    endif
+    set src = null
+    set dst = null
+    return legal
+endfunction
+
 function WC3Poc_ShipChat takes nothing returns nothing
     local player p = GetTriggerPlayer()
     local integer i = GetPlayerId(p)
@@ -491,7 +524,7 @@ function WC3Poc_ShipChat takes nothing returns nothing
         if WC3Poc_Shipyard(port, 3) then
             call WC3Poc_Say(p, "Ocean Merchant Junk: 16 lots, stronger but slower, 290 gold / 35 lumber. -ship junk.")
         endif
-        call WC3Poc_Say(p, "Choose an empty hold's next carrier with -ship bind. Use -ship unbind for automatic selection.")
+        call WC3Poc_Say(p, "Use -ship bind for the next empty hold, -ship unbind for automatic selection, or -ship transfer to move lawful cargo at an open harbor.")
         loop
             exitwhen s > 6
             set key = i * 8 + s
@@ -520,9 +553,15 @@ function WC3Poc_ShipChat takes nothing returns nothing
         set u = WC3PocShip[key]
         if WC3PocCargoUsed[i] == 0 and key > 0 and u != null and GetOwningPlayer(u) == p and GetUnitTypeId(u) != 0 and GetWidgetLife(u) > 0.405 then
             set WC3PocPreferredCarrier[i] = u
-            call WC3Poc_Say(p, "Future cargo reserved for " + GetUnitName(u) + ". Existing cargo cannot be reassigned.")
+            call WC3Poc_Say(p, "Future cargo reserved for " + GetUnitName(u) + ". Binding does not move existing cargo.")
         else
             call WC3Poc_Say(p, "Select your own living ship and empty the current cargo before changing carriers.")
+        endif
+    elseif cmd == "-ship transfer" then
+        if WC3Poc_ShipTransfer(p, i) then
+            call WC3Poc_Say(p, "Cargo moved onto your selected ship. Lot quantities and purchase records are unchanged.")
+        else
+            call WC3Poc_Say(p, "Transfer needs both living ships at the same open harbor, a large enough hold, lawful cargo, and no active freight or patrol.")
         endif
     elseif cmd == "-ship unbind" then
         set WC3PocPreferredCarrier[i] = null

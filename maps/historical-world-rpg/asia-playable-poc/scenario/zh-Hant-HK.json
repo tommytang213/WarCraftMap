@@ -1218,9 +1218,9 @@
   "Ocean Merchant Junk": "遠洋商船",
   "A Merchant Junk needs open yard services, Coastal Pilotage and 6 local trust.": "建造遠洋商船須有開放的船廠、沿岸引航技術及 6 點當地信任。",
   "Ocean Merchant Junk: 16 lots, stronger but slower, 290 gold / 35 lumber. -ship junk.": "遠洋商船：載貨 16 批，船身更堅固但航速較慢，290 金、35 木材。輸入 -ship junk。",
-  "Choose an empty hold's next carrier with -ship bind. Use -ship unbind for automatic selection.": "用 -ship bind 指定下一次裝貨的船隻，或用 -ship unbind 恢復自動選擇。",
+  "Use -ship bind for the next empty hold, -ship unbind for automatic selection, or -ship transfer to move lawful cargo at an open harbor.": "用 -ship bind 指定下次裝貨的空艙，-ship unbind 恢復自動選擇，或在開放港口用 -ship transfer 轉運合法貨物。",
   "Future cargo reserved for ": "之後的貨物會裝上",
-  ". Existing cargo cannot be reassigned.": "。已有貨物不能改掛到另一船隻。",
+  ". Binding does not move existing cargo.": "。指定貨船不會轉移現有貨物。",
   "Select your own living ship and empty the current cargo before changing carriers.": "請選擇你麾下狀況正常的船隻，並先清空現有貨物才可改選。",
   "Automatic carrier selection restored for future cargo only.": "已恢復自動選擇運輸單位，只影響之後裝載的貨物。",
   "This carrier is full. Sell or store some cargo before buying.": "運輸已滿，請先出售或入倉再買入。",
@@ -1353,5 +1353,7 @@
   ". Stewards may use -civic rebuild (35 gold, 8 lumber).": "。管事可用 -civic rebuild 提前修復（35 金、8 木材）。",
   "Starting harbor": "起步港口",
   "Arrive by land and type -port. For a ship berth use -route start sea.": "徒步到埗後輸入 -port；要標示船隻泊位，用 -route start sea。",
-  "Guangzhou's ship berth is marked. Arrive aboard and type -port.": "小地圖已標示廣州泊位。乘船到埗後輸入 -port。"
+  "Guangzhou's ship berth is marked. Arrive aboard and type -port.": "小地圖已標示廣州泊位。乘船到埗後輸入 -port。",
+  "Cargo moved onto your selected ship. Lot quantities and purchase records are unchanged.": "貨物已轉到選定船隻，批數及買入紀錄不變。",
+  "Transfer needs both living ships at the same open harbor, a large enough hold, lawful cargo, and no active freight or patrol.": "兩艘船須仍可用並同泊可通商的港口，貨艙要夠大、貨物須合法，而且不能有進行中的貨運合約或巡邏。"
 }
