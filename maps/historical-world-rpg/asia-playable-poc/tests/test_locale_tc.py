@@ -33,3 +33,17 @@ endfunction
                 with self.subTest(content=content), self.assertRaises(ValueError):
                     p.write_text(content)
                     read_catalog(p)
+
+    def test_every_harbor_story_setup_choice_and_outcome_has_traditional_text(self):
+        import json
+        here = Path(__file__).resolve().parents[1]
+        scenario = here / "scenario"
+        translations = read_catalog(scenario / "zh-Hant-HK.json")
+        data = json.loads((scenario / "ports.json").read_text())
+        for story in data["stories"]:
+            with self.subTest(story=story["id"]):
+                self.assertIn(story["title"], translations)
+                self.assertIn(story["brief"], translations)
+                for route in story["routes"]:
+                    self.assertIn(route["label"], translations)
+                    self.assertIn(route["outcome"], translations)
