@@ -530,3 +530,12 @@ works, peace, or defense. `-chronicle` retains that outcome once the market
 modifier expires. Verify both prepared and disrupted conditions, independent
 expiration alongside ordinary gazettes, and save/reload without replaying
 the same event.
+
+### Native logbook menu
+
+`-harbor menu` opens a per-player Warcraft dialog with overview, fleet,
+territory and companion pages, and an explicit close action. The same pages
+remain available by command. A click never commits game actions, accesses
+another player's data, calls Save Game or pauses the match. In the native
+client, open and close the picker with mouse and hotkeys, verify it is
+private in multiplayer, and verify that it still works after a save/reload.

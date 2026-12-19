@@ -200,7 +200,7 @@ function WC3Poc_HarborGuide takes nothing returns nothing
         call WC3Poc_Say(p, "Companions and gear: -crew. Rare accessories: -relic. Hero points and revival: -hero.")
         call WC3Poc_Say(p, "Charters, research, and banks: -civic. Factions and free ports: -pact. Optional affiliation: -faith.")
         call WC3Poc_Say(p, "For story journeys choose -port hero N or -port ship N before A/B, or let the nearest eligible unit travel.")
-        call WC3Poc_Say(p, "View progress with -logbook. This does not save or change the map.")
+        call WC3Poc_Say(p, "View progress with -logbook or open the native menu with -harbor menu. The menu does not pause or save the map.")
     endif
     set p = null
 endfunction

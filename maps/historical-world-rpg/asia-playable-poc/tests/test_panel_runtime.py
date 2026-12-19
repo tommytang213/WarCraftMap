@@ -1,0 +1,33 @@
+from collections import defaultdict
+from pathlib import Path
+import unittest
+
+from jass_subset import run_functions
+
+SRC = Path(__file__).resolve().parents[1] / "src/panel.j"
+
+
+class PanelTests(unittest.TestCase):
+    def test_opens_exact_player_panel_and_dispatches_owned_choices_only(self):
+        clicks, shows, pages = [], [], []
+        active = {"player": 0, "dialog": "p0", "button": "fleet"}
+        s = dict(WC3PocHarborPanel=defaultdict(lambda: None, {0: "p0", 1: "p1"}),
+                 WC3PocHarborPanelOption=defaultdict(lambda: None, {1: "fleet", 4: "close", 10: "their ports"}),
+                 GetPlayerId=lambda p: p, GetTriggerPlayer=lambda: active["player"],
+                 GetClickedDialog=lambda: active["dialog"], GetClickedButton=lambda: active["button"],
+                 DialogDisplay=lambda *args: shows.append(args),
+                 WC3Poc_Logbook=lambda *args: pages.append(args))
+        run_functions(s, [(SRC, "WC3Poc_Panel" + name) for name in ("Mode", "Open", "Click")])
+        s["WC3Poc_PanelOpen"]()
+        self.assertEqual(shows, [(0, "p0", True)])
+        s["WC3Poc_PanelClick"]()
+        self.assertEqual(pages, [(0, 1)])
+        self.assertEqual(shows[-1], (0, "p0", False))
+        for case in ({"player": 0, "dialog": "p1", "button": "their ports"},
+                     {"player": 0, "dialog": "p0", "button": "their ports"},
+                     {"player": 0, "dialog": "p0", "button": "close"},
+                     {"player": 0, "dialog": "p0", "button": None}):
+            active.update(case)
+            s["WC3Poc_PanelClick"]()
+        self.assertEqual(pages, [(0, 1)])
+        self.assertEqual(shows.count((0, "p0", False)), 2)

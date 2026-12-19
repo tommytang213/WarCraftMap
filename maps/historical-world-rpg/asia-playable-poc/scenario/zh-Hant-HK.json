@@ -23,7 +23,6 @@
   "Companions and gear: -crew. Rare accessories: -relic. Hero points and revival: -hero.": "同伴與裝備：-crew。珍稀飾物：-relic。英雄配點與復活：-hero。",
   "Charters, research, and banks: -civic. Factions and free ports: -pact. Optional affiliation: -faith.": "港務特許、研究和銀行：-civic。勢力與自由港：-pact。信仰結社：-faith。",
   "For story journeys choose -port hero N or -port ship N before A/B, or let the nearest eligible unit travel.": "選擇 A 或 B 前，可用 -port hero N 或 -port ship N 指定同行的英雄或船隻；不指定時，由最近的合資格單位出發。",
-  "View progress with -logbook. This does not save or change the map.": "用 -logbook 查看進度。此指令不會儲存遊戲，也不會改動地圖。",
   "A Bell Below the Tide": "潮下之鐘",
   "Pilot Wen Shuo lost the low-tide bell just before the rice barges arrive.": "領航員溫朔在運米駁船抵埗前，弄丟了報退潮的鐘。",
   "Donate a replacement bell frame": "出資重造鐘架",
@@ -1063,5 +1062,12 @@
   ". Use -chronicle to see what happened.": "。輸入 -chronicle 查看結果。",
   "HARBOR CHRONICLE | historical years with alternate outcomes. Council rounds compress time.": "港灣編年史 | 歷史年份及架空結果。議會輪數已壓縮時間。",
   " | Active buy/sell price change: ": " | 生效中的買入／賣出價格變動：",
-  "No dated milestones have resolved yet.": "尚未有歷史節點結算。"
+  "No dated milestones have resolved yet.": "尚未有歷史節點結算。",
+  "View progress with -logbook or open the native menu with -harbor menu. The menu does not pause or save the map.": "用 -logbook 查看進度，或輸入 -harbor menu 開啟遊戲選單。選單不會暫停或儲存遊戲。",
+  "Harbor Trials | Read-only logbook": "港灣試煉 | 航海日誌（只讀）",
+  "Harbor overview": "港灣概覽",
+  "Fleet and companies": "船隊及陸軍",
+  "Ports and charters": "港口及特許",
+  "Companions and gear": "同伴及裝備",
+  "Back to the map": "返回地圖"
 }

@@ -182,13 +182,13 @@ def build(source: Path, output: Path, src: Path = HERE / "src") -> dict:
     gameplay = compile_catalog(src.parent / "scenario" / "contracts.json", (src / "gameplay.j").read_bytes())
     anchor = b"function WC3Poc_Init takes nothing returns nothing"
     extensions = [(src / "loyalty.j").read_bytes(), ports, (src / "garrison.j").read_bytes(), (src / "front.j").read_bytes(), (src / "alliances.j").read_bytes(), (src / "commonwealth.j").read_bytes(), politics, faith, gazette, history, (src / "merchant.j").read_bytes(), (src / "haven.j").read_bytes(), markets, (src / "doctrine.j").read_bytes(), (src / "naval.j").read_bytes(), (src / "captives.j").read_bytes(), (src / "prize.j").read_bytes(),
-                  crews, personal, (src / "company.j").read_bytes(), (src / "landwatch.j").read_bytes(), (src / "progression.j").read_bytes(), civic, (src / "explore.j").read_bytes(), dispatches, (src / "routes.j").read_bytes(), (src / "recovery.j").read_bytes(), relics]
+                  crews, personal, (src / "company.j").read_bytes(), (src / "landwatch.j").read_bytes(), (src / "progression.j").read_bytes(), civic, (src / "explore.j").read_bytes(), dispatches, (src / "routes.j").read_bytes(), (src / "panel.j").read_bytes(), (src / "recovery.j").read_bytes(), relics]
     gameplay = replace_once(gameplay, anchor, b"\n\n".join([*extensions, anchor]))
     gameplay, untranslated = localize(gameplay, read_catalog(src.parent / "scenario" / "zh-Hant-HK.json"))
     if untranslated:
         raise ValueError(f"Traditional Chinese text missing for {len(untranslated)} authored strings: {untranslated[:5]}")
     declarations = b"\n".join((src / name).read_bytes() for name in (
-        "globals.j", "port_globals.j", "market_globals.j", "naval_globals.j",
+        "globals.j", "port_globals.j", "market_globals.j", "naval_globals.j", "panel_globals.j",
         "crew_globals.j", "progression_globals.j", "civic_globals.j", "explore_globals.j",
         "politic_globals.j", "dispatch_globals.j", "faith_globals.j", "company_globals.j", "landwatch_globals.j", "gazette_globals.j", "history_globals.j", "prize_globals.j", "merchant_globals.j", "doctrine_globals.j", "recovery_globals.j", "relic_globals.j",
     ))

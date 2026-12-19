@@ -341,6 +341,7 @@ function WC3Poc_Init takes nothing returns nothing
     call WC3Poc_DoctrineInit()
     call WC3Poc_GazetteInit()
     call WC3Poc_RoutesInit()
+    call WC3Poc_PanelInit()
     call WC3Poc_RecoveryInit()
     call WC3Poc_RelicInit()
     set chat = CreateTrigger()
