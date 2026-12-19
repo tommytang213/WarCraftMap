@@ -39,22 +39,22 @@ function WC3Poc_MarketDeath takes nothing returns nothing
 endfunction
 
 function WC3Poc_BuyPrice takes integer i, integer port, integer k returns integer
-    local integer base = WC3PocOfferPrice[k]
+    local integer base = WC3PocOfferPrice[k] + WC3PocGazetteAskNow[k]
     local integer rep = WC3PocPortRespect[i * 32 + port]
     if rep >= 8 then
-        return base - 2
+        return IMaxBJ(1, base - 2)
     elseif rep <= -4 then
-        return base + 2
+        return IMaxBJ(1, base + 2)
     endif
-    return base
+    return IMaxBJ(1, base)
 endfunction
 
 function WC3Poc_Bid takes integer i, integer port, integer k returns integer
-    local integer base = WC3PocBidPrice[k]
+    local integer base = WC3PocBidPrice[k] + WC3PocGazetteBidNow[k]
     if WC3PocPortRespect[i * 32 + port] >= 8 then
-        return base + 1
+        return IMaxBJ(1, base + 1)
     endif
-    return base
+    return IMaxBJ(1, base)
 endfunction
 
 function WC3Poc_Trade takes player p, integer port, integer good, boolean buy returns nothing

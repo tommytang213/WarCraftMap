@@ -331,3 +331,28 @@ def compile_personal_stories(rows, template, crews, ports):
         for field, name in (("title", "Title"), ("brief", "Brief"), ("outcome", "End")):
             out.append(f"    set WC3PocCrewPersonal{name}[{key}] = {_text(row[field], 200)}")
     return template.replace(marker, "\n".join(out).encode("ascii"))
+
+
+def compile_gazette(rows, template, port_count, goods_count):
+    marker = b"    // @GAZETTE_CATALOG@"
+    fields = {"port", "good", "minute", "condition", "duration", "askDelta", "bidDelta", "title", "body"}
+    if not isinstance(rows, list) or not 1 <= len(rows) <= 16 or template.count(marker) != 1:
+        raise ValueError("invalid gazette count or marker")
+    seen = set()
+    out = [f"    set WC3PocGazetteCount = {len(rows)}"]
+    for i, row in enumerate(rows, 1):
+        if set(row) != fields:
+            raise ValueError("unexpected gazette fields")
+        port, good = _number(row["port"], 1, port_count), _number(row["good"], 1, goods_count)
+        if (port, good) in seen:
+            raise ValueError("duplicate gazette event market")
+        seen.add((port, good))
+        kinds = {"works": 1, "peace": 2, "war": 3, "free": 4}
+        if row["condition"] not in kinds:
+            raise ValueError("unknown gazette trigger")
+        v = {"Port": port, "Good": good, "Earliest": _number(row["minute"], 1, 120),
+             "Duration": _number(row["duration"], 1, 15), "Condition": kinds[row["condition"]],
+             "Ask": _number(row["askDelta"], -4, 4), "Bid": _number(row["bidDelta"], -4, 4),
+             "Title": _text(row["title"], 70), "Body": _text(row["body"], 190)}
+        out.extend(f"    set WC3PocGazette{k}[{i}] = {val}" for k, val in v.items())
+    return template.replace(marker, "\n".join(out).encode("ascii"))

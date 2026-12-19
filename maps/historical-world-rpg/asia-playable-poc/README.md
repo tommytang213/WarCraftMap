@@ -188,3 +188,7 @@ A neutral steward with tier 2 works and 12 local trust can negotiate
 independently. `-pact reserve` converts 2 production credits into 1
 extra specialty lot when there is room; `-pact open` ends the reserve,
 and `-pact return` renounces the compact in peacetime.
+
+The `-gazette` board explains local market events. Events require actual
+conditions such as wartime disruption, a new free port, or better works,
+and their price effects end when the window closes or the condition ends.
