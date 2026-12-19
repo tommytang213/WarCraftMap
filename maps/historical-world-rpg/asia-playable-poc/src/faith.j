@@ -1,10 +1,70 @@
-function WC3Poc_FaithRelief takes integer i, integer kind, integer price returns integer
+function WC3Poc_FaithInfluence takes integer belief returns integer
+    local integer port = 1
+    local integer f = 1
+    local integer total = 0
+    loop
+        exitwhen port > WC3PocPortCount
+        set total = total + WC3PocFaithShare[port * 4 + belief]
+        if WC3PocFaithHost[port] == belief then
+            set total = total + 18 + 7 * WC3PocCivicLevel[port]
+            if WC3PocPoliticalPressure[port] >= 5 then
+                set total = total - 16
+            endif
+        endif
+        set port = port + 1
+    endloop
+    loop
+        exitwhen f > WC3PocFactionCount
+        if WC3PocFaithPatron[f * 4 + belief] and WC3PocPoliticalOwner[WC3PocFactionSeat[f]] == f then
+            set total = total + 55
+        endif
+        set f = f + 1
+    endloop
+    return total
+endfunction
+
+function WC3Poc_FaithPercent takes integer i, integer belief returns integer
     local integer support = WC3PocFaithSupport[i]
-    if WC3PocFaith[i] == kind and support > 0 then
-        // 5% at the first tier, 8% at the second, and never below 1 gold.
-        return IMaxBJ(1, price - price * (2 + 3 * support) / 100)
+    local integer influence = 0
+    if belief == 0 or WC3PocFaith[i] != belief or support == 0 then
+        return 0
     endif
-    return price
+    set influence = WC3Poc_FaithInfluence(belief)
+    return IMinBJ(WC3PocFaithCap[belief], 12 * support / (support + 2) + 9 * influence / (influence + 480))
+endfunction
+
+function WC3Poc_FaithRelief takes integer i, integer kind, integer price returns integer
+    return IMaxBJ(1, price - price * WC3Poc_FaithPercent(i, WC3PocFaithReliefProfile[kind]) / 100)
+endfunction
+
+// Keep the 8 most recent conversions per captain, including location, costs and prior/new affiliation.
+function WC3Poc_FaithChange takes integer i, integer belief, integer port, integer price, integer trust returns nothing
+    local integer n = WC3PocFaithChanges[i] + 1
+    local integer slot = (i * 8 + ModuloInteger(n - 1, 8)) * 8
+    set WC3PocFaithHistory[slot] = n
+    set WC3PocFaithHistory[slot + 1] = WC3PocCouncilRounds
+    set WC3PocFaithHistory[slot + 2] = WC3PocFaith[i]
+    set WC3PocFaithHistory[slot + 3] = belief
+    set WC3PocFaithHistory[slot + 4] = port
+    set WC3PocFaithHistory[slot + 5] = price
+    set WC3PocFaithHistory[slot + 6] = trust
+    set WC3PocFaithChanges[i] = n
+    set WC3PocFaithChangedAt[i] = WC3PocCouncilRounds
+    set WC3PocFaith[i] = belief
+    set WC3PocFaithSupport[i] = 0
+endfunction
+
+function WC3Poc_FaithSponsor takes player p, integer i, integer port, integer belief returns boolean
+    local integer f = WC3PocAllegiance[i]
+    local integer k = f * 4 + belief
+    if f == 0 or port == 0 or port != WC3PocFactionSeat[f] or WC3PocPoliticalOwner[port] != f or WC3PocCoastalWar[f] != 0 or WC3PocPortRespect[i * 32 + port] < 12 or WC3PocFaithPatron[k] then
+        return false
+    endif
+    if not WC3Poc_StoryCost(p, 45, 0) then
+        return false
+    endif
+    set WC3PocFaithPatron[k] = true
+    return true
 endfunction
 
 function WC3Poc_FaithChat takes nothing returns nothing
@@ -15,37 +75,76 @@ function WC3Poc_FaithChat takes nothing returns nothing
     local integer host = WC3PocFaithHost[port]
     local integer supported = WC3PocFaithSupport[i]
     local string cmd = GetEventPlayerChatString()
+    local integer f = WC3PocAllegiance[i]
+    local integer n = 1
+    local integer slot = 0
     if cmd == "-faith" then
         if current == 0 then
             call WC3Poc_Say(p, "You are unaffiliated. Affiliation is voluntary and does not gate trade or research.")
         else
             call WC3Poc_Say(p, "Affiliation: " + WC3PocFaithName[current] + ". Support tier " + I2S(supported) + "/2.")
         endif
+        loop
+            exitwhen n > 2
+            call WC3Poc_Say(p, WC3PocFaithName[n] + " | local community: " + I2S(WC3PocFaithShare[port * 4 + n]) + "% | influence: " + I2S(WC3Poc_FaithInfluence(n)) + " | your relief: " + I2S(WC3Poc_FaithPercent(i, n)) + "% | cap: " + I2S(WC3PocFaithCap[n]) + "%")
+            if f != 0 and WC3PocFaithPatron[f * 4 + n] then
+                call WC3Poc_Say(p, WC3PocFaithName[n] + " has a grant from " + WC3PocFactionName[f] + ".")
+            endif
+            set n = n + 1
+        endloop
         if host != 0 then
-            call WC3Poc_Say(p, WC3PocFaithName[host] + " meets here. Type -faith join, support, or leave. Enroll or support with 5 local trust.")
+            call WC3Poc_Say(p, WC3PocFaithName[host] + " meets here. Enroll or support with 5 local trust. -faith join / switch / support / leave.")
         endif
+        call WC3Poc_Say(p, "At your faction seat: -faith sponsor 1 (schools) or -faith sponsor 2 (shrines). Recent changes: -faith history.")
         // @FAITH_HELP@
-    elseif cmd == "-faith leave" then
-        if current != 0 then
-            set WC3PocFaith[i] = 0
-            set WC3PocFaithSupport[i] = 0
-            call WC3Poc_Say(p, "You are unaffiliated. Former support is not transferable or refundable.")
+    elseif cmd == "-faith history" then
+        set n = IMaxBJ(1, WC3PocFaithChanges[i] - 7)
+        loop
+            exitwhen n > WC3PocFaithChanges[i]
+            set slot = (i * 8 + ModuloInteger(n - 1, 8)) * 8
+            call WC3Poc_Say(p, "Affiliation record " + I2S(n) + " | council round " + I2S(WC3PocFaithHistory[slot + 1]) + " | " + WC3PocFaithName[WC3PocFaithHistory[slot + 2]] + " -> " + WC3PocFaithName[WC3PocFaithHistory[slot + 3]])
+            set n = n + 1
+        endloop
+    elseif cmd == "-faith sponsor 1" or cmd == "-faith sponsor 2" then
+        if cmd == "-faith sponsor 2" then
+            set n = 2
         endif
-    elseif cmd == "-faith join" or cmd == "-faith support" then
+        if WC3Poc_FaithSponsor(p, i, port, n) then
+            call WC3Poc_Say(p, "Faction grant recorded. Influence increases without changing anyone's affiliation.")
+        else
+            call WC3Poc_Say(p, "A new grant requires your own faction seat at peace, 12 local trust and 45 gold.")
+        endif
+    elseif cmd == "-faith leave" or cmd == "-faith join" or cmd == "-faith switch" then
+        if WC3PocFaithChanges[i] != 0 and WC3PocCouncilRounds < WC3PocFaithChangedAt[i] + 3 then
+            call WC3Poc_Say(p, "Wait 3 council rounds between affiliation changes.")
+        elseif cmd == "-faith leave" then
+            if current != 0 then
+                call WC3Poc_FaithChange(i, 0, port, 0, 0)
+                call WC3Poc_Say(p, "You are unaffiliated. Former support is not transferable or refundable.")
+            endif
+        elseif host == 0 or not WC3Poc_PoliticalTradeOpen(p, port) or WC3PocPortRespect[i * 32 + port] < 5 then
+            call WC3Poc_Say(p, "You need access to a host port and 5 local trust.")
+        elseif current == host or (current != 0 and cmd == "-faith join") or (current == 0 and cmd == "-faith switch") then
+            call WC3Poc_Say(p, "Use join if unaffiliated or switch at a different network's host.")
+        elseif not WC3Poc_StoryCost(p, 10, 0) then
+            call WC3Poc_Say(p, "Joining or switching costs 10 gold.")
+        else
+            if current != 0 then
+                set WC3PocPortRespect[i * 32 + port] = WC3PocPortRespect[i * 32 + port] - 1
+                call WC3Poc_FaithChange(i, host, port, 10, 1)
+            else
+                call WC3Poc_FaithChange(i, host, port, 10, 0)
+            endif
+            call WC3Poc_Say(p, "Joined " + WC3PocFaithName[host] + ". Support is optional.")
+        endif
+    elseif cmd == "-faith support" then
         if host == 0 or not WC3Poc_PoliticalTradeOpen(p, port) or WC3PocPortRespect[i * 32 + port] < 5 then
             call WC3Poc_Say(p, "You need access to a host port and 5 local trust.")
-        elseif cmd == "-faith join" then
-            if current == 0 then
-                set WC3PocFaith[i] = host
-                call WC3Poc_Say(p, "Joined " + WC3PocFaithName[host] + ". Support is optional.")
-            else
-                call WC3Poc_Say(p, "Already affiliated. Leave before joining a different network.")
-            endif
         elseif current != host or supported >= 2 then
             call WC3Poc_Say(p, "Support only your own network, up to tier 2.")
         elseif WC3Poc_StoryCost(p, 5 + 5 * supported, 0) then
             set WC3PocFaithSupport[i] = supported + 1
-            call WC3Poc_Say(p, "Support recorded. Relief " + I2S(5 + 3 * supported) + "% on eligible gold costs.")
+            call WC3Poc_Say(p, "Support recorded. Relief " + I2S(WC3Poc_FaithPercent(i, current)) + "% on eligible gold costs.")
         else
             call WC3Poc_Say(p, "Support costs " + I2S(5 + 5 * supported) + " gold.")
         endif
@@ -56,6 +155,7 @@ endfunction
 function WC3Poc_FaithInit takes nothing returns nothing
     local trigger chat = CreateTrigger()
     local integer i = 0
+    set WC3PocFaithName[0] = "Unaffiliated"
     // @FAITH_CATALOG@
     loop
         exitwhen i >= 12

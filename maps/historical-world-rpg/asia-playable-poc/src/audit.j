@@ -106,6 +106,21 @@ function WC3Poc_Audit takes player p returns nothing
         set n = n + 1
     endloop
     call WC3Poc_AuditRow(p, 9, 0, chunk + "0")
-    call WC3Poc_AuditRow(p, 99, 0, "2")
+    call WC3Poc_AuditRow(p, 11, 0, I2S(WC3PocFaith[i]) + "," + I2S(WC3PocFaithSupport[i]) + "," + I2S(WC3PocFaithChanges[i]) + "," + I2S(WC3PocFaithChangedAt[i]))
+    set n = 1
+    loop
+        exitwhen n > WC3PocFactionCount
+        call WC3Poc_AuditRow(p, 12, n, I2S(WC3Poc_BoolAsInt(WC3PocFaithPatron[n * 4 + 1])) + "," + I2S(WC3Poc_BoolAsInt(WC3PocFaithPatron[n * 4 + 2])))
+        set n = n + 1
+    endloop
+    call WC3Poc_AuditRow(p, 12, 0, I2S(WC3Poc_FaithInfluence(1)) + "," + I2S(WC3Poc_FaithInfluence(2)))
+    set n = IMaxBJ(1, WC3PocFaithChanges[i] - 7)
+    loop
+        exitwhen n > WC3PocFaithChanges[i]
+        set key = (i * 8 + ModuloInteger(n - 1, 8)) * 8
+        call WC3Poc_AuditRow(p, 13, n, I2S(WC3PocFaithHistory[key + 1]) + "," + I2S(WC3PocFaithHistory[key + 2]) + "," + I2S(WC3PocFaithHistory[key + 3]) + "," + I2S(WC3PocFaithHistory[key + 4]) + "," + I2S(WC3PocFaithHistory[key + 5]) + "," + I2S(WC3PocFaithHistory[key + 6]))
+        set n = n + 1
+    endloop
+    call WC3Poc_AuditRow(p, 99, 0, "3")
     set u = null
 endfunction

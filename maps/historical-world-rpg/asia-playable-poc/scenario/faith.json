@@ -1,6 +1,52 @@
 {
   "networks": [
-    {"id": 1, "name": "Buddhist monastic schools", "ports": [2, 6, 11]},
-    {"id": 2, "name": "Mazu shrine networks", "ports": [1, 5, 9]}
+    {
+      "id": 1,
+      "name": "Buddhist monastic schools",
+      "ports": [
+        2,
+        6,
+        11
+      ],
+      "benefit": "research",
+      "cap": 12,
+      "shares": [
+        20,
+        55,
+        30,
+        45,
+        18,
+        48,
+        28,
+        17,
+        15,
+        24,
+        50
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Mazu shrine networks",
+      "ports": [
+        1,
+        5,
+        9
+      ],
+      "benefit": "recovery",
+      "cap": 12,
+      "shares": [
+        52,
+        22,
+        20,
+        25,
+        50,
+        18,
+        12,
+        16,
+        53,
+        27,
+        13
+      ]
+    }
   ]
 }

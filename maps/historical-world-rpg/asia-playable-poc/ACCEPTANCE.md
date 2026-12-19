@@ -31,7 +31,7 @@ their own runtime, not proof that a JASS map executes the mechanic.
 | Vessel progression/refits; ownership and roster; land/naval combat | 2 commissionable vessels, individual hull/rigging/drill, repairs, and bounded escort patrol combat. Exact-vessel freight and patrol service advance bounded navigation or gunnery bonuses. 2 recruitable melee/ranged land companies have individually tracked rations bought from local markets. Command traditions are separate from personal and vessel progression. Independent native proof pending. | Reuse Asia-Pacific rosters, naval catalogue and effect bindings; adapt orders, experience and upgrade logic | Recruit contrasting units and ships, issue orders, exercise distinguishing combat effects; two same-class ships retain independent refits and progression. |
 | Geography, world representation, regional traversal and discovery | 11 named approaches with discoverable chart records and authored itineraries; no native route evidence | Reuse East/Southeast Asia, India and Pacific geographic data as applicable; adapt physical waypoints and map guidance | Travel between named distinct ports over valid routes; discover route/chart/landmark, unlock map knowledge, reject invalid crossings, and preserve player state through any included transition. |
 | World hierarchy; settlements, political offices, administration, local defense, capture | 11 steward charters, permission gates and 3 tiers of works; political capture affects trade jurisdiction, not inherited city units | Reuse regional settlement/polity IDs; adapt controllership, defense and admin UI | Civilians/authority/defenses respond consistently to governance, conflict and capture; capture changes controller and service permissions; remote orders respect authority. |
-| AI territorial warfare; controller traditions; religion and faith | Autonomous wars require funded inland occupation, reached on 3 verified overland routes or after a flotilla lands. Camps use scripted opposition and end on capture, truce, or exhaustion. Up to 2 nearby supplied companies defend when commissioned by the current controller. Capture affects local services. 2 optional regional faith networks give bounded research or recovery gold relief. Player land and naval training increase with every qualifying victory. Faction land experience raises future post resistance or supplied assault damage; faction naval experience from war screening improves newly spawned guards and flotillas. Full world army AI and faith policy remain open. | Reuse doctrine/catalogue scenarios; adapt local AI/state effects | AI performs bounded autonomous warfare and persists outcomes; different controllers and faiths produce distinct specified effects, not merely display labels. |
+| AI territorial warfare; controller traditions; religion and faith | Autonomous wars require funded inland occupation, reached on 3 verified overland routes or after a flotilla lands. Camps use scripted opposition and end on capture, truce, or exhaustion. Up to 2 nearby supplied companies defend when commissioned by the current controller. Capture affects local services. 2 optional networks have mixed local communities and dynamic influence, with narrow, bounded gold relief, grants and recorded conversions. Player land and naval training increase with every qualifying victory. Faction land experience raises future post resistance or supplied assault damage; faction naval experience from war screening improves newly spawned guards and flotillas. Full world army AI and faith policy remain open. | Reuse doctrine/catalogue scenarios; adapt local AI/state effects | AI performs bounded autonomous warfare and persists outcomes; different controllers and faiths produce distinct specified effects, not merely display labels. |
 | Economy, playable markets, standing, trade, logistics and production | 11 differentiated limited markets, 6 goods, unit-bound mixed cargo, per-port prices and supply/demand, standing modifiers, same-port banking, works output and bounded local revenue. 22 rotating freight dispatches reserve mixed cargo and settle only with the exact carrier; individual land company rice supply is wired to market stock. Wider army logistics remain open. | Reuse regional goods/markets and economic fixtures; adapt transactions/services | Buy/sell across markets with differentiated prices and stock, run mixed cargo and supply, demonstrate standing/service gates and real production effects without balance exploits. |
 | Technology, institutions and history | 3 sequential institution-based research tiers gate industry improvements; 6 reactive local gazettes and 5 dated regional milestones can modify prices; each milestone records its resolved branch | Reuse chronology, event bindings and costs; adapt unlock/effects | Prerequisite/eligibility/cost gating; research actually changes gameplay and survives reload; trigger distinct history outcomes on documented conditions. |
 | Diplomacy, negotiated peace, piracy/privateering/free polities | Truces, tribute, alliances, embargoes, exact hull capture, captives and ransoms, pirate-haven services, and a 2-port commonwealth with shared treasury are implemented. Full multilateral treaties are not claimed. | Adapt WarCraft country-interaction, piracy and settlement-war contracts | Assert positive and negative authority cases for peace, war, privateering and independent state changes; costs and consequences visible and persistent. |
@@ -118,12 +118,22 @@ save/reload. Native evidence: pending.
 ### Faith-network playthrough
 
 With a neutral captain, compare full research and revival costs before
-affiliating. Join from an open host with 5 local trust, contribute twice,
-and verify that only the stated gold cost falls, capped at 8%. Reject
-support at a rival network, an embargoed seat, or after tier 2. Leave the
-network and verify full prices immediately, no refund, and no retained
-benefit. Compare the affiliation and tier after native save/reload.
-Native evidence: pending.
+affiliating. At a mixed harbor, verify both communities are visible, and
+the board distinguishes personal support from current local composition
+and regional influence. Join from an open host with 5 local trust and
+10 gold, contribute twice, and verify the themed discount changes with
+personal support and influence but stays under its data-defined cap.
+Working host institutions, pressure and faction grants change influence
+without automatically converting inhabitants. Each network affects only
+its own gold price. A qualified envoy may sponsor one of either network
+from the faction's seat at peace; duplicate grants must not charge.
+Check insufficient funds, embargo, and a switch at a different host after
+3 council rounds: 10 gold, 1 trust, previous support cleared, and 1 entry
+showing the old/new faith, port, round and costs. Confirm that leaving
+restores full prices. Compare recent history and grant/affiliation state
+across a native save/reload. Shares in this scenario are illustrative; the
+standalone map does not simulate demographic migration, schism or global
+reform. Native evidence: pending.
 
 ### Ship service playthrough
 

@@ -170,11 +170,16 @@ must stay outside public Git tracking. The source hierarchy is intentionally
 limited to new implementation, verification and documentation. The receipt's
 `nativeReforged` remains `not_run` until a separate client run is observed.
 
-The optional `-faith` board shows regional affiliations and host harbors.
-Buddhist monastic schools offer research relief; Mazu shrine networks offer
-recruit recovery relief. `-faith join` at a host requires 5 local trust.
-`-faith support` funds either of 2 optional support tiers. `-faith leave`
-ends benefits without a refund. No affiliation is required to play.
+The optional `-faith` board shows both regional communities, host harbors,
+influence and your current discount. Schools offer research relief and
+shrine networks offer companion recovery relief. Join at a host for 10
+gold and 5 local trust, or switch there for the same cost and 1 trust.
+`-faith support` funds up to 2 optional tiers; `-faith leave` ends benefits
+without a refund. From your faction seat at peace with 12 local trust,
+`-faith sponsor 1` or `-faith sponsor 2` pays 45 gold for that faction's
+grant to one network. Grants do not change individual affiliation. See
+changes with `-faith history`. Regional shares are scenario values, not
+claims about historical demography.
 
 Commissioned Coastal Packets earn navigation bonuses by completing freight
 with that exact ship; Harbor Escorts earn gunnery bonuses through their own

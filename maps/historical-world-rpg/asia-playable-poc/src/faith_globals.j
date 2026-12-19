@@ -2,3 +2,10 @@ integer array WC3PocFaith
 integer array WC3PocFaithSupport
 integer array WC3PocFaithHost
 string array WC3PocFaithName
+integer array WC3PocFaithShare
+integer array WC3PocFaithCap
+integer array WC3PocFaithReliefProfile
+boolean array WC3PocFaithPatron
+integer array WC3PocFaithChangedAt
+integer array WC3PocFaithChanges
+integer array WC3PocFaithHistory
