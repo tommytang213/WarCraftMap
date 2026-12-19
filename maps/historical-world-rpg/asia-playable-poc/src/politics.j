@@ -156,6 +156,63 @@ function WC3Poc_CampaignSupply takes integer faction returns boolean
     return true
 endfunction
 
+function WC3Poc_TreatyPaymentRound takes nothing returns nothing
+    local integer f = 1
+    local integer receiver = 0
+    loop
+        exitwhen f > WC3PocFactionCount
+        set receiver = WC3PocFactionTributeTo[f]
+        if receiver != 0 then
+            if WC3PocCouncilRounds > WC3PocFactionTributeUntil[f] then
+                set WC3PocFactionTributeTo[f] = 0
+                set WC3PocFactionTributeUntil[f] = 0
+            elseif WC3PocFactionWarChest[f] > 0 and WC3PocFactionWarChest[receiver] < 20 then
+                set WC3PocFactionWarChest[f] = WC3PocFactionWarChest[f] - 1
+                set WC3PocFactionWarChest[receiver] = WC3PocFactionWarChest[receiver] + 1
+            endif
+        endif
+        set f = f + 1
+    endloop
+endfunction
+
+function WC3Poc_PeaceTerms takes player p, integer i, integer port, integer term returns nothing
+    local integer f = WC3PocAllegiance[i]
+    local integer rival = WC3PocCoastalWar[f]
+    local integer g = 95
+    local integer l = 10
+    if f == 0 or rival == 0 or WC3PocCoastalWar[rival] != f or port == 0 or port != WC3PocFactionSeat[f] or WC3PocPoliticalOwner[port] != f or WC3PocPortRespect[i * 32 + port] < 8 then
+        call WC3Poc_Say(p, "Negotiate from your own faction seat during war with 8 local trust.")
+        return
+    endif
+    if term == 2 then
+        set g = 145
+        set l = 18
+    elseif term == 3 then
+        if WC3PocFactionCampaignGoal[rival] == 0 or WC3PocFactionExhaustion[rival] < 2 or WC3PocFactionTributeTo[f] != 0 then
+            call WC3Poc_Say(p, "Tribute is offered only by the defending faction after 2 attack rounds and cannot overlap an existing tribute.")
+            return
+        endif
+        set g = 55
+        set l = 6
+    elseif term != 1 then
+        return
+    endif
+    if not WC3Poc_StoryCost(p, g, l) then
+        call WC3Poc_Say(p, "That peace bond costs " + I2S(g) + " gold and " + I2S(l) + " lumber.")
+        return
+    endif
+    call WC3Poc_FactionPeace(f, rival)
+    if term == 2 then
+        set WC3PocCoastalTruce[f] = WC3PocCouncilRounds + 16
+        set WC3PocCoastalTruce[rival] = WC3PocCouncilRounds + 16
+        call WC3Poc_Say(p, "Extended armistice signed for 16 council rounds.")
+    elseif term == 3 then
+        set WC3PocFactionTributeTo[f] = rival
+        set WC3PocFactionTributeUntil[f] = WC3PocCouncilRounds + 6
+        call WC3Poc_Say(p, "Tribute peace signed: 1 treasury credit per round for 6 rounds, if available.")
+    endif
+endfunction
+
 function WC3Poc_PoliticalMinute takes nothing returns nothing
     local integer f = 1
     local integer rival = 0
@@ -169,6 +226,7 @@ function WC3Poc_PoliticalMinute takes nothing returns nothing
         endif
         set f = f + 1
     endloop
+    call WC3Poc_TreatyPaymentRound()
     set f = 1
     loop
         exitwhen f > WC3PocFactionCount
@@ -278,6 +336,12 @@ function WC3Poc_PoliticsBoard takes player p, integer port returns nothing
     else
         call WC3Poc_Say(p, "Commission: " + WC3PocFactionTitle[f] + " for " + WC3PocFactionName[f] + ". " + WC3PocCoastalBulletin[f])
         call WC3Poc_WarBrief(p, f)
+        if WC3PocCoastalWar[f] != 0 and port == WC3PocFactionSeat[f] then
+            call WC3Poc_Say(p, "Peace terms: -pact truce (95 gold/10 lumber, 8 rounds) or -pact armistice (145/18, 16 rounds). A pressured defender can use -pact tribute (55/6 plus faction payments).")
+        endif
+        if WC3PocFactionTributeTo[f] != 0 then
+            call WC3Poc_Say(p, "Your faction owes temporary tribute to " + WC3PocFactionName[WC3PocFactionTributeTo[f]] + ".")
+        endif
     endif
     if port != 0 then
         call WC3Poc_Say(p, WC3PocPortName[port] + ": " + WC3PocFactionName[office] + ", defense " + I2S(WC3PocPoliticalDefense[port]) + ", company defense +" + I2S(WC3Poc_GarrisonStrength(port, office)) + ", pressure " + I2S(WC3PocPoliticalPressure[port]) + "/9.")
@@ -376,13 +440,11 @@ function WC3Poc_PoliticsChat takes nothing returns nothing
             call WC3Poc_Say(p, "Returned to neutral status.")
         endif
     elseif cmd == "-pact truce" then
-        if rival == 0 or port != WC3PocFactionSeat[f] or WC3PocPortRespect[i * 32 + port] < 8 then
-            call WC3Poc_Say(p, "Negotiate a truce from your faction seat during war, with 8 local trust.")
-        elseif WC3Poc_StoryCost(p, 95, 10) then
-            call WC3Poc_FactionPeace(f, rival)
-        else
-            call WC3Poc_Say(p, "The peace bond costs 95 gold and 10 lumber.")
-        endif
+        call WC3Poc_PeaceTerms(p, i, port, 1)
+    elseif cmd == "-pact armistice" then
+        call WC3Poc_PeaceTerms(p, i, port, 2)
+    elseif cmd == "-pact tribute" then
+        call WC3Poc_PeaceTerms(p, i, port, 3)
     elseif cmd == "-pact letter" then
         if rival == 0 or port != WC3PocFactionSeat[f] or WC3PocPrivateer[i] != 0 then
             call WC3Poc_Say(p, "A letter is available only once per war at your faction seat.")

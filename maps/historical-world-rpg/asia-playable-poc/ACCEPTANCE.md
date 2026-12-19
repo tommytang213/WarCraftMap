@@ -352,3 +352,13 @@ the harbor during the same war disperses the flotilla, drops pressure by
 2 and earns 2 trust. No loot, ordinary patrol payout, or privateering letter
 redemption applies. Other units, lost escorts, treaties, and duplicate
 resolution cannot collect it. Native combat and load verification remain open.
+
+### Negotiated terms
+
+A trusted representative at their own seat can end an active war with the
+ordinary 8-round truce, pay a larger bond for 16 rounds, or offer the cheaper
+tribute peace when their defending faction has endured 2 attacking rounds.
+Tribute transfers 1 available faction treasury credit per round for 6 rounds
+(no payment if the source is empty or the destination is full); it doesn't
+pay the player or create credits. The isolated suite verifies the distinct
+fees, expiry and repeat prevention. Native save/load remains open.

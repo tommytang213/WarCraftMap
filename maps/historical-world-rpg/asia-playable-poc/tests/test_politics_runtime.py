@@ -12,12 +12,13 @@ class PoliticsRuntimeTests(unittest.TestCase):
         fields = (
             "Allegiance PoliticalOwner CoastalWar FactionSeat FactionPower PoliticalDefense "
             "FactionWarChest FactionCampaignGoal FactionExhaustion CoastalBulletin "
-            "PortName FactionName CoastalTruce PoliticalPressure Privateer FactionRival MarketOffer FactionSupplyReserve"
+            "PortName FactionName CoastalTruce PoliticalPressure Privateer FactionRival MarketOffer FactionSupplyReserve FactionTributeTo FactionTributeUntil PortRespect"
         )
         s = {f"WC3Poc{name}": defaultdict(int) for name in fields.split()}
         s.update(WC3PocPortCount=3, WC3PocFactionCount=2, WC3PocCouncilRounds=3,
                  GetPlayerId=lambda p: p, IMinBJ=min, IMaxBJ=max,
-                 ModuloInteger=lambda a, b: a % b)
+                 ModuloInteger=lambda a, b: a % b, I2S=str, WC3Poc_Say=lambda *_: None,
+                 WC3Poc_StoryCost=lambda *_: True)
         notes = []
         s["WC3Poc_WorldAnnounce"] = notes.append
         s["WC3Poc_FlotillaBonus"] = lambda *_: 0
@@ -39,7 +40,7 @@ class PoliticsRuntimeTests(unittest.TestCase):
         }.items():
             s[f"WC3Poc{name}"].update(values)
         names = ("PoliticalTradeOpen", "ChooseWarGoal", "FactionWar",
-                 "FactionPeace", "CampaignSupply", "PoliticalMinute", "WarObjective")
+                 "FactionPeace", "CampaignSupply", "TreatyPaymentRound", "PeaceTerms", "PoliticalMinute", "WarObjective")
         run_functions(s, [(SRC, f"WC3Poc_{name}") for name in names])
         return s, notes, garrison
 
@@ -143,3 +144,38 @@ class PoliticsRuntimeTests(unittest.TestCase):
         s["WC3Poc_FlotillaClear"](1)
         s["WC3Poc_FlotillaClear"](1)
         self.assertEqual(removed, [flotilla])
+
+    def test_peace_options_have_distinct_costs_terms_and_no_duplicate_debit(self):
+        for term, expected_cost, duration in ((1, (95, 10), 8), (2, (145, 18), 16), (3, (55, 6), 8)):
+            with self.subTest(term=term):
+                s, _, _ = self.setup_war()
+                payments = []
+                s["WC3Poc_StoryCost"] = lambda p, g, l: payments.append((g, l)) or True
+                tick = s["WC3Poc_PoliticalMinute"]
+                tick()
+                tick()
+                s["WC3PocPortRespect"][34] = 8
+                peace = s["WC3Poc_PeaceTerms"]
+                peace(1, 1, 3, term)  # Wrong port.
+                if term == 3:
+                    peace(1, 1, 2, term)  # Still too early.
+                    self.assertFalse(payments)
+                tick()
+                peace(1, 1, 2, term)
+                peace(1, 1, 2, term)
+                self.assertEqual(payments, [expected_cost])
+                self.assertEqual(s["WC3PocCoastalTruce"][1], s["WC3PocCouncilRounds"] + duration)
+                self.assertEqual(s["WC3PocFactionTributeTo"][2], 1 if term == 3 else 0)
+
+    def test_tribute_only_transfers_existing_budget_for_six_rounds(self):
+        s, _, _ = self.setup_war()
+        s["WC3PocFactionTributeTo"][2] = 1
+        s["WC3PocFactionTributeUntil"][2] = 9
+        s["WC3PocFactionWarChest"].update({1: 12, 2: 9})
+        transfer = s["WC3Poc_TreatyPaymentRound"]
+        for round_no in range(4, 11):
+            s["WC3PocCouncilRounds"] = round_no
+            transfer()
+        self.assertEqual(s["WC3PocFactionWarChest"][1], 18)
+        self.assertEqual(s["WC3PocFactionWarChest"][2], 3)
+        self.assertEqual(s["WC3PocFactionTributeTo"][2], 0)
