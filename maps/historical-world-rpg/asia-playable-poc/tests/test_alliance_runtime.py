@@ -22,7 +22,7 @@ class AllianceTests(unittest.TestCase):
         self.closed = set()
         self.s.update(WC3PocCouncilRounds=7, WC3Poc_PoliticalTradeOpen=lambda p,port:port not in self.closed, WC3Poc_Say=lambda *_: None,
                       WC3Poc_StoryCost=lambda *args: self.charges.append(args) or True)
-        funcs = ("AllyOf", "AllianceClear", "AllianceSign", "AlliedRelief")
+        funcs = ("AllyOf", "AllianceClear", "AllianceSign", "AlliedRelief", "AllianceWithdraw")
         run_functions(self.s, [(SRC, f"WC3Poc_{f}") for f in funcs])
         self.sign = self.s["WC3Poc_AllianceSign"]
         self.relief = self.s["WC3Poc_AlliedRelief"]
@@ -81,3 +81,32 @@ class AllianceTests(unittest.TestCase):
         self.closed.clear()
         self.sign(0,0,3)
         self.assertEqual(len(self.charges),1)
+
+    def test_withdrawal_requires_an_open_home_seat_and_neither_partner_at_war(self):
+        self.sign(0,0,3)
+        end = self.s["WC3Poc_AllianceWithdraw"]
+        self.s["WC3PocFactionAidSpent"][3] = 2
+        self.s["WC3PocAccordEnd"] = {4:25, 7:26}
+        self.s["WC3PocFactionPeaceUntil"] = {1:14, 3:16}
+        end(0,0,3)
+        self.closed.add(1)
+        end(0,0,1)
+        self.closed.clear()
+        self.s["WC3PocPoliticalOwner"][1] = 2
+        end(0,0,1)
+        self.s["WC3PocPoliticalOwner"][1] = 1
+        self.s["WC3PocPortRespect"][1] = 7
+        end(0,0,1)
+        self.s["WC3PocPortRespect"][1] = 8
+        self.s["WC3PocCoastalWar"][3] = 2
+        end(0,0,1)
+        self.assertEqual((self.ally(1),self.ally(3)), (3,1))
+        self.assertEqual(self.s["WC3PocFactionAidSpent"][3], 2)
+        self.s["WC3PocCoastalWar"][3] = 0
+        end(0,0,1)
+        end(0,0,1)
+        self.assertEqual((self.ally(1),self.ally(3)), (0,0))
+        self.assertEqual(self.s["WC3PocFactionAidSpent"][3], 0)
+        self.assertEqual(self.s["WC3PocAccordEnd"], {4:25, 7:26})
+        self.assertEqual(self.s["WC3PocFactionPeaceUntil"], {1:14, 3:16})
+        self.assertEqual(self.charges, [(0,105,15)])

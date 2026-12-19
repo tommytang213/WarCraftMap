@@ -1072,3 +1072,10 @@ goods on one route and 1 of those goods on another route; save and reload
 without transacting between audits. Confirm the route rows survive, then
 resume each route and verify that only the repeated route's standing gain
 tapers. Matching receipt fixtures are not evidence of a native run.
+
+Defensive alliances have a non-hostile exit. A qualifying envoy can
+withdraw with `-pact endalliance` at their open home seat only while both
+sides are at peace. This removes mutual relief without canceling a trade
+accord or truce; it is not available during a siege to deny promised aid.
+For the native witness, compare both faction boards before and after the
+withdrawal, then through save/reload. Native evidence pending.

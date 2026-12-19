@@ -67,10 +67,30 @@ function WC3Poc_AlliedRelief takes integer defending, integer attacking, integer
     return 1
 endfunction
 
+function WC3Poc_AllianceWithdraw takes player p, integer i, integer seat returns nothing
+    local integer f = WC3PocAllegiance[i]
+    local integer partner = WC3Poc_AllyOf(f)
+    if partner <= 0 then
+        call WC3Poc_Say(p, "No defensive alliance can be ended here.")
+        return
+    endif
+    if seat <= 0 or seat != WC3PocFactionSeat[f] or WC3PocPoliticalOwner[seat] != f or WC3PocPortRespect[i * 32 + seat] < 8 or not WC3Poc_PoliticalTradeOpen(p, seat) then
+        call WC3Poc_Say(p, "Only a trusted envoy at their own open seat can withdraw from a defensive alliance.")
+        return
+    endif
+    if WC3PocCoastalWar[f] != 0 or WC3PocCoastalWar[partner] != 0 then
+        call WC3Poc_Say(p, "An alliance cannot be dissolved while either side is at war.")
+        return
+    endif
+    call WC3Poc_AllianceClear(f)
+    call WC3Poc_Say(p, "Defensive alliance ended on both sides. Independent trade accords and truces are unchanged.")
+endfunction
+
 function WC3Poc_AllianceStatus takes player p, integer f returns nothing
     local integer partner = WC3Poc_AllyOf(f)
     if partner != 0 then
         call WC3Poc_Say(p, "Defensive ally: " + WC3PocFactionName[partner] + " | Rounds left: " + I2S(WC3PocFactionAllyUntil[f] - WC3PocCouncilRounds) + " | Relief still available from ally: " + I2S(4 - WC3PocFactionAidSpent[partner]) + ".")
+        call WC3Poc_Say(p, "At your own seat in peacetime: -pact endalliance. Withdrawal ends relief in both directions.")
     else
         call WC3Poc_Say(p, "No defensive ally. Visit a non-rival faction seat and use -pact ally to sign for 105 gold and 15 lumber.")
     endif
