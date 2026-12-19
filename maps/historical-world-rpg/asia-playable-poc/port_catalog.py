@@ -18,7 +18,7 @@ def _text(value, limit=190):
     return json.dumps(value, ensure_ascii=True)
 
 
-def compile_ports(document, template):
+def compile_ports(document, template, history_count=0):
     if set(document) != {"ports", "stories"}:
         raise ValueError("unexpected port catalog fields")
     ports, stories = document["ports"], document["stories"]
@@ -62,7 +62,7 @@ def compile_ports(document, template):
                "rewardLumber": ("RewardLumber", 0, 1000),
                "reputation": ("Respect", -10, 10)}
     for i, story in enumerate(stories, 1):
-        if set(story) - {"rotation"} != {"id", "port", "title", "brief", "routes"} or _number(story["id"], i, i) != i:
+        if set(story) - {"rotation", "gate"} != {"id", "port", "title", "brief", "routes"} or _number(story["id"], i, i) != i:
             raise ValueError("stories must have contiguous IDs")
         port = _number(story["port"], 1, len(ports))
         populated.add(port)
@@ -72,6 +72,15 @@ def compile_ports(document, template):
         titles.add(title.lower())
         emit("StoryPort", i, port)
         emit("StoryRotation", i, _number(story.get("rotation", 0), 0, 3))
+        if "gate" in story:
+            gate = story["gate"]
+            if not isinstance(gate, dict) or set(gate) != {"kind", "value"} or gate["kind"] not in ("works", "war", "independent", "milestone"):
+                raise ValueError("invalid harbor story gate")
+            kinds = {"works": (1, 1, 3), "war": (2, 0, 0),
+                     "independent": (3, 0, 0), "milestone": (4, 1, history_count)}
+            kind, lo, hi = kinds[gate["kind"]]
+            emit("StoryGateKind", i, kind)
+            emit("StoryGateValue", i, _number(gate["value"], lo, hi))
         emit("StoryTitle", i, title)
         emit("StoryBrief", i, _text(story["brief"]))
         routes = story["routes"]

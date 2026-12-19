@@ -74,8 +74,24 @@ function WC3Poc_StoryCost takes player p, integer gold, integer lumber returns b
     return true
 endfunction
 
+function WC3Poc_StoryGateOpen takes integer n returns boolean
+    local integer kind = WC3PocStoryGateKind[n]
+    local integer port = WC3PocStoryPort[n]
+    local integer owner = WC3PocPoliticalOwner[port]
+    if kind == 1 then
+        return WC3PocCivicLevel[port] >= WC3PocStoryGateValue[n]
+    elseif kind == 2 then
+        return owner > 0 and WC3PocCoastalWar[owner] != 0
+    elseif kind == 3 then
+        return owner == 0 and WC3PocFreeFormerFaction[port] > 0
+    elseif kind == 4 then
+        return WC3PocHistoryOutcome[WC3PocStoryGateValue[n]] != 0
+    endif
+    return kind == 0
+endfunction
+
 function WC3Poc_StoryIsOffered takes integer n returns boolean
-    return WC3PocStoryRotation[n] == 0 or WC3PocStoryRotation[n] == 1 + ModuloInteger(WC3PocCouncilRounds / 3 + WC3PocStorySeed + WC3PocStoryPort[n] / 3, 3)
+    return WC3Poc_StoryGateOpen(n) and (WC3PocStoryRotation[n] == 0 or WC3PocStoryRotation[n] == 1 + ModuloInteger(WC3PocCouncilRounds / 3 + WC3PocStorySeed + WC3PocStoryPort[n] / 3, 3))
 endfunction
 
 function WC3Poc_StoryImpactText takes integer b returns string
@@ -145,6 +161,8 @@ function WC3Poc_StoryPick takes player p, integer i, integer side returns nothin
         else
             call WC3Poc_Say(p, "The named traveler isn't eligible at the origin. Move them there or choose another before committing.")
         endif
+    elseif not WC3Poc_StoryGateOpen(n) then
+        call WC3Poc_Say(p, "Harbor conditions changed before you committed. Nothing charged.")
     elseif not WC3Poc_StoryCost(p, WC3PocStoryCostGold[b], WC3PocStoryCostLumber[b]) then
         call WC3Poc_Say(p, "Your reserves cannot fund that choice. Nothing charged.")
     else

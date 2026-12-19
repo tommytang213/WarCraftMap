@@ -30,3 +30,5 @@
     integer array WC3PocStoryImpactType
     integer array WC3PocStoryImpactGood
     boolean array WC3PocStoryImpactSettled
+    integer array WC3PocStoryGateKind
+    integer array WC3PocStoryGateValue

@@ -15,23 +15,23 @@ class PortCatalogTests(unittest.TestCase):
         self.src = (HERE / "src/ports.j").read_bytes()
 
     def test_all_authored_branches_are_emitted_with_distinct_indices(self):
-        result = compile_ports(self.data, self.src)
+        result = compile_ports(self.data, self.src, 5)
         self.assertNotIn(PORT_MARKER, result)
         self.assertIn(b"set WC3PocPortCount = 11", result)
-        self.assertIn(b"set WC3PocStoryCount = 38", result)
+        self.assertIn(b"set WC3PocStoryCount = 49", result)
         for row in self.data["stories"]:
             for side, route in enumerate(row["routes"]):
                 b = row["id"] * 2 + side
                 for k, val in (("Destination", route["destination"]), ("Respect", route["reputation"])):
                     self.assertEqual(result.count(f"set WC3PocStory{k}[{b}] = {val}\n".encode()), 1)
-        self.assertEqual(result.count(b"set WC3PocStoryOutcome["), 76)
+        self.assertEqual(result.count(b"set WC3PocStoryOutcome["), 98)
 
     def test_bad_data_rejected(self):
         def mutation(change):
             altered = copy.deepcopy(self.data)
             change(altered)
             with self.assertRaises(ValueError):
-                compile_ports(altered, self.src)
+                compile_ports(altered, self.src, 5)
         mutation(lambda d: d["ports"][0].update(x=True))
         mutation(lambda d: d["ports"][0].update(berthX=True))
         mutation(lambda d: d["ports"][0].update(roadsteadX=d["ports"][0]["berthX"],
@@ -48,7 +48,7 @@ class PortCatalogTests(unittest.TestCase):
         mutation(lambda d: d["stories"][0]["routes"][1].update(
             {k: v for k, v in d["stories"][0]["routes"][0].items() if type(v) is int}))
         with self.assertRaises(ValueError):
-            compile_ports(self.data, self.src + PORT_MARKER)
+            compile_ports(self.data, self.src + PORT_MARKER, 5)
 
     def test_story_notices_rotate_and_standard_stories_never_disappear(self):
         from jass_subset import run_functions
@@ -56,7 +56,7 @@ class PortCatalogTests(unittest.TestCase):
             "WC3PocStoryRotation": {1: 0, 28: 2},
             "WC3PocStoryPort": {1: 1, 28: 1},
             "WC3PocStorySeed": 1, "WC3PocCouncilRounds": 0,
-            "ModuloInteger": lambda x, n: x % n,
+            "ModuloInteger": lambda x, n: x % n, "WC3Poc_StoryGateOpen": lambda story: True,
         }
         run_functions(s, [(HERE / "src/ports.j", "WC3Poc_StoryIsOffered")])
         offered = s["WC3Poc_StoryIsOffered"]
@@ -93,3 +93,27 @@ class PortCatalogTests(unittest.TestCase):
         self.assertEqual(s["WC3PocMarketOffer"][33], 6)
         self.assertEqual(s["WC3PocDemandCap"][52], 0)
         self.assertEqual(s["WC3PocPoliticalDefense"][4], 6)
+
+
+    def test_content_unlocks_from_current_world_state(self):
+        from collections import defaultdict
+        from jass_subset import run_functions
+        def a(values=()):
+            return defaultdict(int, values)
+        s = dict(WC3PocStoryGateKind=a({39: 1, 41: 2, 47: 3, 49: 4}),
+                 WC3PocStoryGateValue=a({39: 2, 49: 5}), WC3PocStoryPort=a({39: 1, 41: 3, 47: 9, 49: 11}),
+                 WC3PocCivicLevel=a(), WC3PocPoliticalOwner=a({3: 2, 9: 1}), WC3PocCoastalWar=a(),
+                 WC3PocFreeFormerFaction=a(), WC3PocHistoryOutcome=a())
+        run_functions(s, [(HERE / "src/ports.j", "WC3Poc_StoryGateOpen")])
+        gate = s["WC3Poc_StoryGateOpen"]
+        for story in (39, 41, 47, 49):
+            self.assertFalse(gate(story))
+        s["WC3PocCivicLevel"][1] = 2
+        s["WC3PocCoastalWar"][2] = 1
+        s["WC3PocPoliticalOwner"][9] = 0
+        s["WC3PocFreeFormerFaction"][9] = 1
+        s["WC3PocHistoryOutcome"][5] = 2
+        for story in (39, 41, 47, 49):
+            self.assertTrue(gate(story))
+        s["WC3PocCoastalWar"][2] = 0
+        self.assertFalse(gate(41))

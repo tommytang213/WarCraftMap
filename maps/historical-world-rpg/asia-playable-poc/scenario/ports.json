@@ -1274,6 +1274,446 @@
           }
         }
       ]
+    },
+    {
+      "id": 39,
+      "port": 1,
+      "title": "The Second Grain Scale",
+      "brief": "The rebuilt grain office has one certified scale. Public carriers and guild barges both need the same morning slot.",
+      "gate": {
+        "kind": "works",
+        "value": 2
+      },
+      "routes": [
+        {
+          "destination": 1,
+          "costGold": 17,
+          "costLumber": 3,
+          "rewardGold": 48,
+          "rewardLumber": 4,
+          "reputation": 5,
+          "label": "Pay for an open second scale",
+          "outcome": "The night watch opens both scales before dawn. Smaller barges no longer have to pay for a guild slot.",
+          "impact": {
+            "kind": "offer",
+            "good": 1
+          }
+        },
+        {
+          "destination": 4,
+          "costGold": 3,
+          "costLumber": 0,
+          "rewardGold": 46,
+          "rewardLumber": 5,
+          "reputation": 1,
+          "label": "Have Hangzhou cover the morning queue",
+          "outcome": "Canal brokers clear the backlog, but guild barges keep the first morning slot.",
+          "impact": {
+            "kind": "demand",
+            "good": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": 40,
+      "port": 2,
+      "title": "Porcelain for the Corner Stall",
+      "brief": "A kiln inspector offers his rejected but sound bowls to a public market. A private buyer wants the full lot.",
+      "gate": {
+        "kind": "works",
+        "value": 2
+      },
+      "routes": [
+        {
+          "destination": 2,
+          "costGold": 12,
+          "costLumber": 6,
+          "rewardGold": 46,
+          "rewardLumber": 8,
+          "reputation": 5,
+          "label": "Sponsor a separate plain-ware stall",
+          "outcome": "The inspector makes the defects public and stalls can sell the sound bowls at a new price.",
+          "impact": {
+            "kind": "offer",
+            "good": 2
+          }
+        },
+        {
+          "destination": 9,
+          "costGold": 2,
+          "costLumber": 0,
+          "rewardGold": 53,
+          "rewardLumber": 3,
+          "reputation": 0,
+          "label": "Take the private bid in Haojing",
+          "outcome": "The bowls are sold in bulk, and the open-market stall has only broken test pieces left.",
+          "impact": {
+            "kind": "demand",
+            "good": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": 41,
+      "port": 3,
+      "title": "An Inventory Behind Shutters",
+      "brief": "The ropewalk needs proof that grain was stored before the embargo. The only ledger is inside a shut tollhouse.",
+      "gate": {
+        "kind": "war",
+        "value": 0
+      },
+      "routes": [
+        {
+          "destination": 3,
+          "costGold": 13,
+          "costLumber": 2,
+          "rewardGold": 44,
+          "rewardLumber": 3,
+          "reputation": 5,
+          "label": "Buy a witness and open the tally",
+          "outcome": "The sealed inventory is witnessed at the harbor. Public rations are released before the next patrol.",
+          "impact": {
+            "kind": "offer",
+            "good": 1
+          }
+        },
+        {
+          "destination": 4,
+          "costGold": 0,
+          "costLumber": 1,
+          "rewardGold": 51,
+          "rewardLumber": 4,
+          "reputation": 0,
+          "label": "Send the dispute to the canal office",
+          "outcome": "The canal office validates the invoices, but the original store stays shut until the patrol leaves.",
+          "impact": {
+            "kind": "demand",
+            "good": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": 42,
+      "port": 4,
+      "title": "The Tollhouse Without a Roof",
+      "brief": "The seasonal accounts curl in the damp. The canal board can shelter the clerks or the public copy shelf, but not both.",
+      "gate": {
+        "kind": "works",
+        "value": 2
+      },
+      "routes": [
+        {
+          "destination": 4,
+          "costGold": 10,
+          "costLumber": 9,
+          "rewardGold": 45,
+          "rewardLumber": 6,
+          "reputation": 5,
+          "label": "Protect the public ledger shelf",
+          "outcome": "Workers cover the public copies. Small carriers can challenge wrong charges without hiring a clerk.",
+          "impact": {
+            "kind": "defense",
+            "good": 0
+          }
+        },
+        {
+          "destination": 1,
+          "costGold": 6,
+          "costLumber": 0,
+          "rewardGold": 52,
+          "rewardLumber": 6,
+          "reputation": 1,
+          "label": "Order hardwood tiles from Guangzhou",
+          "outcome": "The clerks can work through the rain. Public copies still close when the sky darkens.",
+          "impact": {
+            "kind": "demand",
+            "good": 6
+          }
+        }
+      ]
+    },
+    {
+      "id": 43,
+      "port": 5,
+      "title": "A Bargeman's Safe Conduct",
+      "brief": "A barge stays anchored through two tides. Both rival officers say the other one invalidated its permit.",
+      "gate": {
+        "kind": "war",
+        "value": 0
+      },
+      "routes": [
+        {
+          "destination": 5,
+          "costGold": 13,
+          "costLumber": 3,
+          "rewardGold": 46,
+          "rewardLumber": 4,
+          "reputation": 5,
+          "label": "Record both officers at the landing",
+          "outcome": "Both marks are read aloud. The permit applies to rice only and the landing reopens under supervision.",
+          "impact": {
+            "kind": "offer",
+            "good": 1
+          }
+        },
+        {
+          "destination": 10,
+          "costGold": 0,
+          "costLumber": 1,
+          "rewardGold": 53,
+          "rewardLumber": 2,
+          "reputation": 0,
+          "label": "Negotiate an alternate launch with Pasalun",
+          "outcome": "Pasalun agrees to accept the barge. The broken permit is never repaired.",
+          "impact": {
+            "kind": "demand",
+            "good": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": 44,
+      "port": 6,
+      "title": "The Apprentices Keep a Spare Mast",
+      "brief": "New inspections threatened the rigging yard's spare mast. The apprentices want it to stay available to rescue crews.",
+      "gate": {
+        "kind": "milestone",
+        "value": 4
+      },
+      "routes": [
+        {
+          "destination": 6,
+          "costGold": 15,
+          "costLumber": 6,
+          "rewardGold": 52,
+          "rewardLumber": 5,
+          "reputation": 5,
+          "label": "Register the mast as common rescue stock",
+          "outcome": "The mast is counted publicly and stays on the island. Rescue crews can draw fresh rigging from the yard.",
+          "impact": {
+            "kind": "offer",
+            "good": 4
+          }
+        },
+        {
+          "destination": 11,
+          "costGold": 2,
+          "costLumber": 0,
+          "rewardGold": 57,
+          "rewardLumber": 4,
+          "reputation": 1,
+          "label": "Send it to Nagasaki under a merchant seal",
+          "outcome": "A merchant pays promptly. The island has to borrow a mast for the next rescue launch.",
+          "impact": {
+            "kind": "demand",
+            "good": 6
+          }
+        }
+      ]
+    },
+    {
+      "id": 45,
+      "port": 7,
+      "title": "Tide Marks on the New Ferry Steps",
+      "brief": "The rebuilt steps end above low water. Caretakers must choose between a long public extension and a private staging crew.",
+      "gate": {
+        "kind": "works",
+        "value": 2
+      },
+      "routes": [
+        {
+          "destination": 7,
+          "costGold": 12,
+          "costLumber": 10,
+          "rewardGold": 51,
+          "rewardLumber": 5,
+          "reputation": 5,
+          "label": "Commission a longer public stair",
+          "outcome": "The ferryman keeps the same fare at all tides. Carpenters publish the wood account next to the steps.",
+          "impact": {
+            "kind": "offer",
+            "good": 6
+          }
+        },
+        {
+          "destination": 8,
+          "costGold": 6,
+          "costLumber": 0,
+          "rewardGold": 52,
+          "rewardLumber": 4,
+          "reputation": 1,
+          "label": "Hire an extra staging crew in Manila",
+          "outcome": "The ferry takes passengers today. The crew's new landing fee becomes a separate charge by nightfall.",
+          "impact": {
+            "kind": "demand",
+            "good": 6
+          }
+        }
+      ]
+    },
+    {
+      "id": 46,
+      "port": 8,
+      "title": "A Convoy List in Two Inks",
+      "brief": "Two port factors drafted different priorities for the convoy. A group of small traders is absent from both copies.",
+      "gate": {
+        "kind": "milestone",
+        "value": 3
+      },
+      "routes": [
+        {
+          "destination": 8,
+          "costGold": 15,
+          "costLumber": 3,
+          "rewardGold": 53,
+          "rewardLumber": 5,
+          "reputation": 5,
+          "label": "Post a witnessed combined manifest",
+          "outcome": "The first hold includes smaller traders. The dock clerk posts prices on the same public sheet.",
+          "impact": {
+            "kind": "offer",
+            "good": 5
+          }
+        },
+        {
+          "destination": 9,
+          "costGold": 1,
+          "costLumber": 0,
+          "rewardGold": 58,
+          "rewardLumber": 2,
+          "reputation": 0,
+          "label": "Sell a consolidated order through Haojing",
+          "outcome": "The factors agree on their own lots. Small traders wait for the next sailing.",
+          "impact": {
+            "kind": "demand",
+            "good": 5
+          }
+        }
+      ]
+    },
+    {
+      "id": 47,
+      "port": 9,
+      "title": "Who Owns the Fee Table?",
+      "brief": "After the free-port compact, the same handling fee has three posted prices. A timber syndicate offers to print a single private table.",
+      "gate": {
+        "kind": "independent",
+        "value": 0
+      },
+      "routes": [
+        {
+          "destination": 9,
+          "costGold": 17,
+          "costLumber": 2,
+          "rewardGold": 49,
+          "rewardLumber": 6,
+          "reputation": 5,
+          "label": "Publish an independent fee table",
+          "outcome": "The new table lists waiting time and fees for every berth. Public timber loading returns to normal.",
+          "impact": {
+            "kind": "offer",
+            "good": 6
+          }
+        },
+        {
+          "destination": 1,
+          "costGold": 0,
+          "costLumber": 0,
+          "rewardGold": 55,
+          "rewardLumber": 3,
+          "reputation": -1,
+          "label": "Sell the syndicate a preferred lane",
+          "outcome": "Timber moves through the lane first, but travelers cannot see the charges on the old steps.",
+          "impact": {
+            "kind": "demand",
+            "good": 6
+          }
+        }
+      ]
+    },
+    {
+      "id": 48,
+      "port": 10,
+      "title": "The Quiet Side of the Anchorage",
+      "brief": "An early convoy claims both marker boats, leaving fishing crews without a safe signal as the tide turns.",
+      "gate": {
+        "kind": "war",
+        "value": 0
+      },
+      "routes": [
+        {
+          "destination": 10,
+          "costGold": 16,
+          "costLumber": 4,
+          "rewardGold": 49,
+          "rewardLumber": 6,
+          "reputation": 5,
+          "label": "Hire a third marker boat locally",
+          "outcome": "The smaller crews get a marked channel. The convoy leaves later, but without a collision.",
+          "impact": {
+            "kind": "defense",
+            "good": 0
+          }
+        },
+        {
+          "destination": 7,
+          "costGold": 3,
+          "costLumber": 0,
+          "rewardGold": 55,
+          "rewardLumber": 3,
+          "reputation": 1,
+          "label": "Send the fishers to Hue under escort",
+          "outcome": "The fish can still reach market. Home boats lose the use of their own landing for the season.",
+          "impact": {
+            "kind": "demand",
+            "good": 5
+          }
+        }
+      ]
+    },
+    {
+      "id": 49,
+      "port": 11,
+      "title": "A Stamp at the Outer Berth",
+      "brief": "A new inspection stamp creates two queues. The outside boats cannot tell whether their timber has been cleared.",
+      "gate": {
+        "kind": "milestone",
+        "value": 5
+      },
+      "routes": [
+        {
+          "destination": 11,
+          "costGold": 14,
+          "costLumber": 4,
+          "rewardGold": 52,
+          "rewardLumber": 5,
+          "reputation": 5,
+          "label": "Establish a numbered public queue",
+          "outcome": "The waiting boats see their own place on the ledger. Timber can be bought without paying a second clerk.",
+          "impact": {
+            "kind": "offer",
+            "good": 6
+          }
+        },
+        {
+          "destination": 6,
+          "costGold": 2,
+          "costLumber": 0,
+          "rewardGold": 56,
+          "rewardLumber": 3,
+          "reputation": 1,
+          "label": "Move part of the shipment to Ryukyu",
+          "outcome": "The alternate buyers make good on their order. The unresolved queue stays outside the harbor.",
+          "impact": {
+            "kind": "demand",
+            "good": 6
+          }
+        }
+      ]
     }
   ]
 }
