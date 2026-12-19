@@ -297,19 +297,43 @@ function WC3Poc_PortBoard takes player p, integer i returns nothing
     endif
 endfunction
 
-function WC3Poc_PortJournal takes player p, integer i returns nothing
+function WC3Poc_PortJournal takes player p, integer i, integer page returns nothing
     local integer n = 1
     local integer b = 0
     local integer closed = 0
+    local integer shown = 0
+    local integer skip = (page - 1) * 6
+    local integer pages = 0
+    if page < 1 or page > 43 then
+        return
+    endif
     loop
         exitwhen n > WC3PocStoryCount
         set b = WC3PocStoryResult[i * 256 + n]
         if b != 0 then
             set closed = closed + 1
+            if closed > skip and shown < 6 then
+                set shown = shown + 1
+                if b == -1 then
+                    call WC3Poc_Say(p, "-port log " + I2S(n) + " | " + WC3PocStoryTitle[n] + " [abandoned]")
+                else
+                    call WC3Poc_Say(p, "-port log " + I2S(n) + " | " + WC3PocStoryTitle[n] + " [settled]")
+                endif
+            endif
         endif
         set n = n + 1
     endloop
-    call WC3Poc_Say(p, I2S(closed) + " local stories closed. Use -port log <story number> to reread a specific result.")
+    set pages = IMaxBJ(1, (closed + 5) / 6)
+    if closed == 0 then
+        call WC3Poc_Say(p, "No closed local stories yet.")
+    elseif page > pages then
+        call WC3Poc_Say(p, "No such journal page. Last page: " + I2S(pages) + ".")
+    else
+        call WC3Poc_Say(p, "Journal page " + I2S(page) + "/" + I2S(pages) + " | closed stories: " + I2S(closed))
+        if page < pages then
+            call WC3Poc_Say(p, "Next page: -port journal " + I2S(page + 1))
+        endif
+    endif
 endfunction
 
 function WC3Poc_PortChat takes nothing returns nothing
@@ -348,7 +372,12 @@ function WC3Poc_PortChat takes nothing returns nothing
             call WC3Poc_StoryTravelerChoose(p, i, WC3PocShip[i * 8 + n])
         endif
     elseif cmd == "-port journal" then
-        call WC3Poc_PortJournal(p, i)
+        call WC3Poc_PortJournal(p, i, 1)
+    elseif SubString(cmd, 0, 14) == "-port journal " then
+        set n = S2I(SubString(cmd, 14, StringLength(cmd)))
+        if n >= 1 and n <= 43 and cmd == "-port journal " + I2S(n) then
+            call WC3Poc_PortJournal(p, i, n)
+        endif
     elseif SubString(cmd, 0, 10) == "-port log " then
         set n = S2I(SubString(cmd, 10, StringLength(cmd)))
         if n > 0 and n <= WC3PocStoryCount and cmd == "-port log " + I2S(n) then

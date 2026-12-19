@@ -118,3 +118,28 @@ class StoryIntegrationTests(unittest.TestCase):
         g["WC3PocCouncilRounds"] = 29
         g["WC3Poc_StoryClose"](0,0,True)
         self.assertEqual(self.costs, [(0,13,2),(0,-44,-3)])
+
+    def test_journal_pages_list_only_the_requesting_captains_closed_stories(self):
+        g = self.s
+        run_functions(g, [(SRC / "ports.j", "WC3Poc_PortJournal")])
+        g["WC3PocStoryCount"] = 86
+        g["WC3PocStoryTitle"].update({n:f"title {n}" for n in range(1,87)})
+        g["WC3PocStoryResult"].update({2:4, 4:8, 7:14, 10:20, 22:44, 28:56, 86:-1, 256+6:12})
+        before = dict(g["WC3PocStoryResult"])
+        g["WC3Poc_PortJournal"](0,0,1)
+        self.assertEqual([m.split(" |")[0] for _,m in self.messages if m.startswith("-port log ")],
+                         ["-port log 2","-port log 4","-port log 7","-port log 10","-port log 22","-port log 28"])
+        self.assertIn((0,"Next page: -port journal 2"),self.messages)
+        self.messages.clear()
+        g["WC3Poc_PortJournal"](0,0,2)
+        self.assertEqual(self.messages,[(0,"-port log 86 | title 86 [abandoned]"),
+                                        (0,"Journal page 2/2 | closed stories: 7")])
+        self.messages.clear()
+        g["WC3Poc_PortJournal"](0,0,3)
+        self.assertEqual(self.messages,[(0,"No such journal page. Last page: 2.")])
+        self.messages.clear()
+        g["WC3Poc_PortJournal"](1,1,1)
+        self.assertEqual(self.messages[0],(1,"-port log 6 | title 6 [settled]"))
+        for key,val in before.items():
+            self.assertEqual(g["WC3PocStoryResult"][key],val)
+        self.assertEqual(self.costs,[])

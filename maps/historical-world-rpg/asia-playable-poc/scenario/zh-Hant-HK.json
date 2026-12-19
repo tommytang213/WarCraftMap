@@ -724,7 +724,6 @@
   "Move a unit close to a harbor landing to see local stories. -port journal records closed stories.": "請把單位移近港口登岸點查看故事。-port journal 可查閱已結束的故事。",
   " | local trust ": " | 當地信任 ",
   "No local stories are open right now. Check the board again after the next 3-round refresh.": "暫時沒有開放的故事。請在下一次 3 輪刷新後查看告示。",
-  " local stories closed. Use -port log <story number> to reread a specific result.": " 個本地故事已結束。使用 -port log <故事編號> 重看結果。",
   "The committed traveler cannot be changed.": "不可更換已指定的同行者。",
   "The next journey will use your nearest eligible unit at the origin.": "下次旅程將使用起始港口最近的合資格單位。",
   " was abandoned.": " 已放棄。",
@@ -1671,5 +1670,12 @@
   "Ask a Haojing buyer to guarantee the voluntary contracts": "請濠鏡買家擔保自願簽下的新約",
   "Haojing offers to pay for a new lot. Each crew can refuse the next trip and still collect its old wages.": "濠鏡出錢收購新一批木料。船員即使拒絕再出海，也照樣可以領回舊工錢。",
   "A Wage Kept in Manila": "留在馬尼拉的工錢",
-  "The foreign settlement can pay, but the factor proposes advances against future work. The crews ask whether their old wages must be tied to another voyage.": "海外帳款已足夠支薪，商行卻想把工錢算作下次出海的預支。船員問：舊工錢是否非得押在下一趟航程上？"
+  "The foreign settlement can pay, but the factor proposes advances against future work. The crews ask whether their old wages must be tied to another voyage.": "海外帳款已足夠支薪，商行卻想把工錢算作下次出海的預支。船員問：舊工錢是否非得押在下一趟航程上？",
+  " [abandoned]": "【已放棄】",
+  " [settled]": "【已結算】",
+  "No closed local stories yet.": "尚無已結束的港口故事。",
+  "No such journal page. Last page: ": "沒有這一頁。最後一頁：",
+  "Journal page ": "日誌頁次 ",
+  " | closed stories: ": " | 已結束故事：",
+  "Next page: -port journal ": "下一頁：-port journal "
 }
