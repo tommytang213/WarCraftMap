@@ -19,13 +19,13 @@ class PortCatalogTests(unittest.TestCase):
         result = compile_ports(self.data, self.src, self.milestones)
         self.assertNotIn(PORT_MARKER, result)
         self.assertIn(b"set WC3PocPortCount = 11", result)
-        self.assertIn(b"set WC3PocStoryCount = 63", result)
+        self.assertIn(b"set WC3PocStoryCount = 65", result)
         for row in self.data["stories"]:
             for side, route in enumerate(row["routes"]):
                 b = row["id"] * 2 + side
                 for k, val in (("Destination", route["destination"]), ("Respect", route["reputation"])):
                     self.assertEqual(result.count(f"set WC3PocStory{k}[{b}] = {val}\n".encode()), 1)
-        self.assertEqual(result.count(b"set WC3PocStoryOutcome["), 126)
+        self.assertEqual(result.count(b"set WC3PocStoryOutcome["), 130)
 
     def test_bad_data_rejected(self):
         def mutation(change):
@@ -187,3 +187,19 @@ class PortCatalogTests(unittest.TestCase):
         s["WC3PocPoliticalPressure"][4] = 0
         s["WC3PocPoliticalOwner"][4] = 1
         self.assertFalse(gate(62))
+
+    def test_rebuilding_story_closes_at_exact_end_of_disruption(self):
+        from collections import defaultdict
+        from jass_subset import run_functions
+        s = dict(WC3PocStoryGateKind={64: 11}, WC3PocStoryPort={64: 5},
+                 WC3PocStoryGateValue={64: 0}, WC3PocPoliticalOwner={5: 1},
+                 WC3PocPortRepairUntil=defaultdict(int), WC3PocCouncilRounds=7,
+                 GetUnitTypeId=lambda u: 1, GetWidgetLife=lambda u: 50.0,
+                 GetOwningPlayer=lambda u: 0, Player=int, IMinBJ=min, IMaxBJ=max)
+        run_functions(s, [(HERE / "src/ports.j", "WC3Poc_StoryGateOpen")])
+        gate = s["WC3Poc_StoryGateOpen"]
+        self.assertFalse(gate(64))
+        s["WC3PocPortRepairUntil"][5] = 9
+        self.assertTrue(gate(64))
+        s["WC3PocCouncilRounds"] = 9
+        self.assertFalse(gate(64))

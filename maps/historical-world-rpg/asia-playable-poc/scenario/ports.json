@@ -2274,6 +2274,86 @@
           }
         }
       ]
+    },
+    {
+      "id": 64,
+      "port": 5,
+      "gate": {
+        "kind": "reconstruction",
+        "value": 0
+      },
+      "title": "The Rice Left on the Pier",
+      "brief": "The new port office has reopened a landing, but the damaged storeroom cannot take the rice lying under sailcloth. The evening tide is coming in.",
+      "routes": [
+        {
+          "destination": 5,
+          "costGold": 0,
+          "costLumber": 5,
+          "rewardGold": 39,
+          "rewardLumber": 1,
+          "reputation": 4,
+          "label": "Build a raised platform with local hands",
+          "outcome": "A dry platform saves the first sacks. Tainan adds the recovered rice to its public market before the tide comes in.",
+          "impact": {
+            "kind": "offer",
+            "good": 1
+          }
+        },
+        {
+          "destination": 2,
+          "costGold": 12,
+          "costLumber": 0,
+          "rewardGold": 48,
+          "rewardLumber": 1,
+          "reputation": 2,
+          "label": "Carry a request for replacement rice to Quanzhou",
+          "outcome": "The buyers post a paid request for rice at Quanzhou. Farmers can commit without guessing whether the quay at Tainan will reopen.",
+          "impact": {
+            "kind": "demand",
+            "good": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": 65,
+      "port": 9,
+      "gate": {
+        "kind": "reconstruction",
+        "value": 0
+      },
+      "title": "A Stair the Tide Cannot Take",
+      "brief": "The occupation left the small public stair broken. Larger ships can dock again, but residents landing from rowboats have nowhere to climb out.",
+      "routes": [
+        {
+          "destination": 9,
+          "costGold": 0,
+          "costLumber": 6,
+          "rewardGold": 43,
+          "rewardLumber": 1,
+          "reputation": 4,
+          "label": "Repair the small public landing before the big quay",
+          "outcome": "Fishers can land again at low tide while the larger quay waits. The repair crew leaves the public landing in its own care.",
+          "impact": {
+            "kind": "defense",
+            "good": 0
+          }
+        },
+        {
+          "destination": 1,
+          "costGold": 16,
+          "costLumber": 0,
+          "rewardGold": 53,
+          "rewardLumber": 2,
+          "reputation": 2,
+          "label": "Bring a paid hardwood order upriver to Guangzhou",
+          "outcome": "The mill posts a guaranteed hardwood order in Guangzhou for the next small craft to carry back. The old stair remains closed until the planks come.",
+          "impact": {
+            "kind": "demand",
+            "good": 6
+          }
+        }
+      ]
     }
   ]
 }
