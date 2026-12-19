@@ -81,6 +81,18 @@ or provenance. Restock and price are separate from refresh/UI state. Do
 not treat the total profit across multiple lots as a static quoted
 price. Native evidence: pending.
 
+### Physical merchant imports
+
+The 6 configured neutral convoys move actual inventory. A successful
+departure reserves exactly 1 lot from the source market. Arrival at the
+verified water berth adds it only when the same ship survives, both
+jurisdictions still match and the destination has room. Wait offshore
+if the destination fills; war, blockading pressure, jurisdiction change,
+loss or timeout cancel without creating a sale or refund. Verify no
+double unload across save/reload and watch the engine navigate at least
+one short and one long route. Static berth connectivity is not native
+route evidence.
+
 ### Private harbor warehouse
 
 With a qualifying merchant or captain who funded Warehouse Accounts,

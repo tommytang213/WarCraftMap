@@ -369,6 +369,27 @@ def compile_faith(document, template, ports):
     return template
 
 
+def compile_imports(rows, template, market):
+    marker = b"    // @IMPORT_CATALOG@"
+    if not isinstance(rows, list) or not 1 <= len(rows) <= 12 or template.count(marker) != 1:
+        raise ValueError("invalid market import routes or insertion marker")
+    output = [f"    set WC3PocImportCount = {len(rows)}"]
+    seen = set()
+    for i, entry in enumerate(rows, 1):
+        if set(entry) != {"id", "source", "target", "good", "interval"} or _number(entry["id"], i, i) != i:
+            raise ValueError("invalid import fields")
+        src = _number(entry["source"], 1, len(market["ports"]))
+        dst = _number(entry["target"], 1, len(market["ports"]))
+        good = _number(entry["good"], 1, len(market["goods"]))
+        if src == dst or (src, dst, good) in seen or good not in market["ports"][src - 1]["surplus"] or good in market["ports"][dst - 1]["surplus"]:
+            raise ValueError("import requires a unique route from a real surplus")
+        seen.add((src, dst, good))
+        interval = _number(entry["interval"], 6, 15)
+        for field, value in (("Source", src), ("Target", dst), ("Good", good), ("Interval", interval)):
+            output.append(f"    set WC3PocImport{field}[{i}] = {value}")
+    return template.replace(marker, "\n".join(output).encode("ascii"))
+
+
 def compile_offices(doc, template, port_count, crews):
     marker = b"    // @OFFICE_CATALOG@"
     if set(doc) != {"schema", "officials", "governance", "specialties"} or _number(doc["schema"], 1, 1) != 1:

@@ -166,6 +166,12 @@ function WC3Poc_Audit takes player p returns nothing
         endif
         set n = n + 1
     endloop
-    call WC3Poc_AuditRow(p, 99, 0, "10")
+    set n = 1
+    loop
+        exitwhen n > WC3PocImportCount
+        call WC3Poc_AuditRow(p, 18, n, I2S(WC3PocImportDelivered[n]) + "," + I2S(WC3PocImportLost[n]) + "," + I2S(WC3PocImportLastDispatch[n]) + "," + I2S(WC3PocImportExpires[n]) + "," + I2S(WC3PocImportFromFaction[n]) + "," + I2S(WC3PocImportToFaction[n]))
+        set n = n + 1
+    endloop
+    call WC3Poc_AuditRow(p, 99, 0, "11")
     set u = null
 endfunction

@@ -170,6 +170,11 @@ must stay outside public Git tracking. The source hierarchy is intentionally
 limited to new implementation, verification and documentation. The receipt's
 `nativeReforged` remains `not_run` until a separate client run is observed.
 
+Between 6 harbor pairs, neutral merchant ships carry actual surplus lots
+to an importing harbor. Loading debits the source, and only the exact
+ship reaching the destination with space in its market credits that lot.
+Siege, hostile trade or a change of jurisdiction can interrupt delivery.
+
 Prices respond to stock, unmet demand, siege pressure, events and trust.
 Each lot uses a fresh quote. Buying the last few lots gets more expensive,
 while repeatedly selling into a nearly filled market lowers its offer.
