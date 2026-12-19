@@ -18,3 +18,4 @@
     integer array WC3PocGoldPay
     integer array WC3PocLumberPay
     integer array WC3PocTarget
+    integer WC3PocAuditRows = 0

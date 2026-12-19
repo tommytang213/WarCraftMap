@@ -6,6 +6,7 @@ function WC3Poc_BoolAsInt takes boolean flag returns integer
 endfunction
 
 function WC3Poc_AuditRow takes player p, integer kind, integer key, string payload returns nothing
+    set WC3PocAuditRows = WC3PocAuditRows + 1
     call WC3Poc_Say(p, "[#40] " + I2S(kind) + ":" + I2S(key) + ":" + payload)
 endfunction
 
@@ -50,6 +51,7 @@ function WC3Poc_Audit takes player p returns nothing
     local integer row = 0
     local string chunk = ""
     local unit u = null
+    set WC3PocAuditRows = 0
     call WC3Poc_AuditRow(p, 0, 0, I2S(i) + "," + I2S(WC3PocCouncilRounds))
     call WC3Poc_AuditRow(p, 1, 0, I2S(WC3PocCurrentStory[i]) + "," + I2S(WC3PocCurrentBranch[i]) + "," + I2S(WC3Poc_AuditActor(i, WC3PocStoryTraveler[i])))
     call WC3Poc_AuditRow(p, 2, 0, I2S(WC3PocDispatchActive[i]) + "," + I2S(WC3Poc_AuditActor(i, WC3PocDispatchCarrier[i])) + "," + I2S(WC3PocDispatchDeadline[i]) + "," + I2S(WC3PocCargoUsed[i]) + "," + I2S(WC3Poc_AuditActor(i, WC3PocCarrier[i])) + "," + I2S(WC3Poc_AuditActor(i, WC3PocPreferredCarrier[i])) + "," + I2S(WC3Poc_HoldCapacity(i, WC3PocCarrier[i])))
@@ -126,7 +128,7 @@ function WC3Poc_Audit takes player p returns nothing
     set n = 1
     loop
         exitwhen n > WC3PocPortCount
-        call WC3Poc_AuditRow(p, 14, n, I2S(WC3PocSteward[n]) + "," + I2S(WC3PocOfficeCaptain[n]) + "," + I2S(WC3PocOfficeCompanion[n]) + "," + I2S(WC3PocOfficeTurnover[n]) + "," + I2S(WC3PocOfficeSince[n]) + "," + I2S(WC3PocLocalReserve[n]) + "," + I2S(WC3PocReserveLosses[n]) + "," + I2S(WC3PocReserveLastWave[n]))
+        call WC3Poc_AuditRow(p, 14, n, I2S(WC3PocSteward[n]) + "," + I2S(WC3PocOfficeCaptain[n]) + "," + I2S(WC3PocOfficeCompanion[n]) + "," + I2S(WC3PocOfficeTurnover[n]) + "," + I2S(WC3PocOfficeSince[n]) + "," + I2S(WC3PocLocalReserve[n]) + "," + I2S(WC3PocReserveLosses[n]) + "," + I2S(WC3PocReserveLastWave[n]) + "," + I2S(WC3PocPortRepairUntil[n]) + "," + I2S(WC3PocPiracyRiskUntil[n]) + "," + I2S(WC3PocPortRespect[i * 32 + n]) + "," + I2S(WC3PocCivicSavings[i * 32 + n]))
         set n = n + 1
     endloop
     set n = 1
@@ -184,6 +186,23 @@ function WC3Poc_Audit takes player p returns nothing
         set n = n + 1
     endloop
     call WC3Poc_AuditRow(p, 20, 0, chunk + "0")
-    call WC3Poc_AuditRow(p, 99, 0, "12")
+    call WC3Poc_AuditRow(p, 21, 0, I2S(GetPlayerState(p, PLAYER_STATE_RESOURCE_GOLD)) + "," + I2S(GetPlayerState(p, PLAYER_STATE_RESOURCE_LUMBER)))
+    set n = WC3PocEscortAssignment[i]
+    if n > 0 and WC3PocImportEscortCaptain[n] == i + 1 then
+        call WC3Poc_AuditRow(p, 22, 0, I2S(n) + "," + I2S(WC3Poc_AuditShipSlot(i, WC3PocImportEscortHull[n])) + "," + I2S(WC3PocImportEscortSamples[n]) + "," + I2S(WC3PocImportEscortMiss[n]) + "," + I2S(WC3Poc_BoolAsInt(WC3PocImportThreatTried[n])) + "," + I2S(WC3Poc_BoolAsInt(WC3Poc_ImportThreatBeaten(n))))
+    else
+        call WC3Poc_AuditRow(p, 22, 0, "0,0,0,0,0,0")
+    endif
+    set n = 1
+    set chunk = ""
+    loop
+        exitwhen n > WC3PocFactionCount
+        if WC3PocRecognitionUntil[i * 16 + n] != 0 then
+            set chunk = chunk + I2S(n) + "=" + I2S(WC3PocRecognitionUntil[i * 16 + n]) + ","
+        endif
+        set n = n + 1
+    endloop
+    call WC3Poc_AuditRow(p, 23, 0, chunk + "0")
+    call WC3Poc_AuditRow(p, 99, 0, "13," + I2S(WC3PocAuditRows))
     set u = null
 endfunction

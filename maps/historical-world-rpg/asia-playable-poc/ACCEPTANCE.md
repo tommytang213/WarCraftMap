@@ -765,8 +765,10 @@ Record snapshots immediately before saving and after loading the same native
 game without advancing its council tick. Save the 2 transcriptions privately
 and compare with `python3 tests/compare_native_logbook.py before.txt after.txt`.
 Record the native client version, exact map SHA-256, and actual actions
-and results alongside the comparison. A matching transcript is useful
-but does not prove which client or artifact produced it, and synthetic
+and results alongside the comparison. The footer counts every emitted pre-footer row, so matching transcripts can
+no longer silently omit the same optional row. The expanded snapshot covers
+player money, private balances, naval escort continuity and reconstruction.
+A matching transcript is useful but does not prove which client or artifact produced it, and synthetic
 fixtures are never native evidence.
 
 ### Wartime letters of marque
