@@ -1296,3 +1296,10 @@ before/after readback detects either a ledger rollback or a lost native
 attribute after reload. Verify a fallen companion's same-handle recovery
 and an accessory transfer in the native witness; fixtures do not
 substitute for an actual save.
+
+The linked 1613–1616 fixture executes the compiled story catalog and
+actual choice, travel settlement and dated milestone functions. It
+compares both receipt choices, verifies the market does not change
+before the authored date, checks that 1616 applies once, and watches
+only that temporary adjustment expire. This checks the authored
+cause-and-effect in the script, not native pacing.

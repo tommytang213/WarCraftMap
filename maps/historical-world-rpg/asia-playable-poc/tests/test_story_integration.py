@@ -212,3 +212,68 @@ class StoryIntegrationTests(unittest.TestCase):
         s["WC3PocLocalReserve"][1]=3
         self.assertTrue(open_gate(109,0))
         self.assertEqual(self.costs,[])
+
+    def test_1613_committed_cargo_receipt_changes_1616_market_only_in_its_branch(self):
+        from port_catalog import compile_history, compile_ports
+
+        catalog = json.loads((HERE / "scenario/ports.json").read_text())
+        events = json.loads((HERE / "scenario/chronicle.json").read_text())
+        regions = json.loads((HERE.parent / "age-of-sail-world/scenario/historical-events.json").read_text())
+        ids = [row["id"] for row in events]
+        ports = compile_ports(catalog, (SRC / "ports.j").read_bytes(), ids).decode("ascii")
+        history = compile_history(events, (SRC / "history.j").read_bytes(), regions, 11, 6, catalog["stories"]).decode("ascii")
+        city = 11
+        silk = city * 16 + 3
+        prior = ids.index("poc_hirado_vermilion_pass") + 1
+        later = ids.index("poc_hirado_trade_limits") + 1
+
+        def apply_catalog(src, prefixes, state):
+            # Load the exact compiled catalog instructions as fixture data.
+            import re
+            for kind, index, literal in re.findall(r"set (WC3Poc\w+)\[(\d+)\] = (.+)", src):
+                if any(kind.startswith("WC3Poc" + prefix) for prefix in prefixes):
+                    state.setdefault(kind, defaultdict(int))[int(index)] = json.loads(literal)
+
+        for side, expected_result, expected_ask in ((0, 3, -1), (1, 1, 0)):
+            with self.subTest(side=side):
+                self.setUp()
+                g = self.s
+                apply_catalog(ports, ("Story",), g)
+                apply_catalog(history, ("History",), g)
+                for name in ("HistoryAsk", "HistoryBid", "HistoryUntil", "HistoryOccurredOn",
+                             "GazetteAskNow", "GazetteBidNow"):
+                    g["WC3Poc" + name] = defaultdict(int)
+                g["WC3PocHistoryCount"] = len(ids)
+                g["WC3Poc_GarrisonStrength"] = lambda *_: 0
+                g["WC3Poc_WorldAnnounce"] = lambda msg: self.messages.append((None, msg))
+                g["WC3PocCivicLevel"][city] = 2
+                g["WC3PocCouncilRounds"] = 100
+                g["udg_Date"] = [1613, 11, 1]
+                g["WC3PocGoodName"][3] = "Silk"
+                run_functions(g, [(SRC / "history.j", "WC3Poc_History" + suffix)
+                                  for suffix in ("Prepared", "LegacyReady", "Date", "Tick")])
+                tick = g["WC3Poc_HistoryTick"]
+                tick()
+                self.assertGreater(g["WC3PocHistoryOutcome"][prior], 0)
+                self.assertEqual(g["WC3PocHistoryOutcome"][later], 0)
+                self.positions["p0a"] = city
+                g["WC3PocCurrentStory"][0] = 149
+                g["WC3Poc_StoryPick"](0, 0, side)
+                expected_branch = 298 + side
+                self.assertEqual(g["WC3PocStoryWorldBranch"][149], 0)
+                self.positions["p0a"] = g["WC3PocStoryDestination"][expected_branch]
+                g["WC3Poc_StoryClose"](0, 0, True)
+                self.assertEqual(g["WC3PocStoryWorldBranch"][149], expected_branch)
+                g["WC3PocCouncilRounds"] = 1000
+                g["udg_Date"] = [1616, 10, 30]
+                tick()
+                self.assertEqual(g["WC3PocHistoryOutcome"][later], 0)
+                before = g["WC3PocGazetteAskNow"][silk]
+                g["udg_Date"] = [1616, 11, 1]
+                tick()
+                tick()
+                self.assertEqual(g["WC3PocHistoryOutcome"][later], expected_result)
+                self.assertEqual(g["WC3PocGazetteAskNow"][silk] - before, expected_ask)
+                g["WC3PocCouncilRounds"] += 7
+                tick()
+                self.assertEqual(g["WC3PocGazetteAskNow"][silk], before)
