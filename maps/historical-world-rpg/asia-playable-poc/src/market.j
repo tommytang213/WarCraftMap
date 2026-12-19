@@ -213,6 +213,51 @@ function WC3Poc_FenceSale takes player p, integer i, integer port returns nothin
     set carrier = null
 endfunction
 
+function WC3Poc_Manifest takes player p returns nothing
+    local integer i = GetPlayerId(p)
+    local integer freight = WC3PocDispatchActive[i]
+    local integer reserved = 0
+    local integer good = 1
+    local integer n = 0
+    local integer base = 0
+    local integer origin = 0
+    local string where = ""
+    local string note = ""
+    local unit carrier = WC3PocCarrier[i]
+    if carrier == null or WC3PocCargoUsed[i] <= 0 or GetOwningPlayer(carrier) != p or GetUnitTypeId(carrier) == 0 or GetWidgetLife(carrier) <= 0.405 then
+        call WC3Poc_Say(p, "No living carrier with cargo to inspect.")
+    else
+        call WC3Poc_Say(p, "Cargo manifest for " + GetUnitName(carrier) + " (" + I2S(WC3PocCargoUsed[i]) + " lots).")
+        loop
+            exitwhen good > WC3PocMarketGoods
+            set base = WC3Poc_LotBase(i, good)
+            set n = 0
+            set reserved = 0
+            if freight != 0 and WC3PocDispatchGood[freight] == good then
+                set reserved = WC3PocDispatchLots[freight]
+            endif
+            loop
+                exitwhen n >= WC3PocCargo[i * 16 + good]
+                set origin = WC3PocLotOrigin[base + n]
+                set where = "not purchased at a recorded market"
+                if origin > 0 and origin <= WC3PocPortCount then
+                    set where = WC3PocPortName[origin]
+                endif
+                set note = ""
+                if WC3PocLotIllicit[base + n] then
+                    set note = " [contraband]"
+                elseif n < reserved then
+                    set note = " [freight bond]"
+                endif
+                call WC3Poc_Say(p, WC3PocGoodName[good] + " " + I2S(n + 1) + ": " + where + " | purchase cost: " + I2S(WC3PocLotBasis[base + n]) + note)
+                set n = n + 1
+            endloop
+            set good = good + 1
+        endloop
+    endif
+    set carrier = null
+endfunction
+
 function WC3Poc_MarketChat takes nothing returns nothing
     local player p = GetTriggerPlayer()
     local integer i = GetPlayerId(p)
@@ -224,7 +269,9 @@ function WC3Poc_MarketChat takes nothing returns nothing
     local integer bid = 0
     local integer note = 0
     local string trend = ""
-    if cmd == "-market cargo" then
+    if cmd == "-market manifest" then
+        call WC3Poc_Manifest(p)
+    elseif cmd == "-market cargo" then
         set port = WC3Poc_MarketPort(p)
         if WC3PocCarrier[i] != null then
             call WC3Poc_Say(p, "Carrier: " + GetUnitName(WC3PocCarrier[i]) + ". Bring it to port to trade.")
@@ -245,7 +292,7 @@ function WC3Poc_MarketChat takes nothing returns nothing
     elseif cmd == "-market" then
         set port = WC3Poc_MarketPort(p)
         if port == 0 then
-            call WC3Poc_Say(p, "No harbor market in range. -market cargo views your current cargo.")
+            call WC3Poc_Say(p, "No harbor market in range. Use -market cargo for totals or -market manifest for lot records.")
         elseif not WC3Poc_PoliticalTradeOpen(p, port) then
             call WC3Poc_Say(p, "This market is closed to your commission until peace.")
         else

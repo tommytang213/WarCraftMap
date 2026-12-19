@@ -651,7 +651,6 @@
   ". Bring it to port to trade.": "。請駛到港口交易。",
   "Cargo lots: ": "貨物批數：",
   " x": " 數量：",
-  "No harbor market in range. -market cargo views your current cargo.": "附近沒有港口市場。可用 -market cargo 查看現有貨物。",
   "This market is closed to your commission until peace.": "停戰前，本市場不向你所屬的勢力開放。",
   " market. -market buy <number> or -market sell <number> trades 1 lot.": "市場：-market buy <編號> 或 -market sell <編號>，每次交易 1 批。",
   " Last seen bid ": " 上次所見收購價 ",
@@ -1358,5 +1357,13 @@
   "This harbor has closed its shipyard to you. Nothing charged.": "本港船廠不對你開放，沒有扣款。",
   "The assigned Escort cannot refit or repair until its sortie ends.": "執行戰務的護航艦須等任務結束，才可改裝或修理。",
   "This patrol needs an open harbor or a valid letter against its wartime controller. Personal bans still apply.": "巡邏須在開放港口進行，或持有針對戰時管治方的有效私掠許可；個別禁令仍然生效。",
-  "The assigned Escort must win at the harbor under the original authority. No experience or reward paid.": "指定護航艦須在本港依原有許可取得勝利。沒有發放經驗或賞金。"
+  "The assigned Escort must win at the harbor under the original authority. No experience or reward paid.": "指定護航艦須在本港依原有許可取得勝利。沒有發放經驗或賞金。",
+  "No harbor market in range. Use -market cargo for totals or -market manifest for lot records.": "附近沒有市集。用 -market cargo 查貨物總量，或用 -market manifest 看逐批紀錄。",
+  "No living carrier with cargo to inspect.": "沒有仍可用且載有貨物的運輸單位。",
+  "Cargo manifest for ": "貨單：",
+  " lots).": " 批）。",
+  "not purchased at a recorded market": "無市集買入紀錄",
+  " [contraband]": "［違禁品］",
+  " [freight bond]": "［合約保留］",
+  " | purchase cost: ": " | 買入成本："
 }
