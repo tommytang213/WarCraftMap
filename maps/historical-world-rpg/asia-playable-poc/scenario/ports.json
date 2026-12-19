@@ -2560,6 +2560,172 @@
           }
         }
       ]
+    },
+    {
+      "id": 71,
+      "port": 11,
+      "gate": {
+        "kind": "milestone",
+        "value": "tokugawa_settlement_pressure"
+      },
+      "title": "The Old Silk Contract",
+      "brief": "Nagasaki brokers disagree over whether orders signed before the news still bind them.",
+      "routes": [
+        {
+          "destination": 11,
+          "costGold": 14,
+          "costLumber": 0,
+          "rewardGold": 48,
+          "rewardLumber": 0,
+          "reputation": 4,
+          "label": "Guarantee the smaller local silk orders",
+          "outcome": "Small buyers keep the old terms and can still buy silk at Nagasaki.",
+          "impact": {
+            "kind": "demand",
+            "good": 3
+          }
+        },
+        {
+          "destination": 6,
+          "costGold": 18,
+          "costLumber": 0,
+          "rewardGold": 58,
+          "rewardLumber": 1,
+          "reputation": 2,
+          "label": "Move the uncommitted silk to a Ryukyu sale",
+          "outcome": "Ryukyu receives the spare silk without taking over the old deposits.",
+          "impact": {
+            "kind": "offer",
+            "good": 3
+          }
+        }
+      ]
+    },
+    {
+      "id": 72,
+      "port": 6,
+      "gate": {
+        "kind": "priorStory",
+        "value": {
+          "story": 71,
+          "side": 1
+        }
+      },
+      "title": "Whose Weight Counts",
+      "brief": "The consignment reached Ryukyu, but the two brokers are using different weights and neither wants to release payment.",
+      "routes": [
+        {
+          "destination": 6,
+          "costGold": 8,
+          "costLumber": 3,
+          "rewardGold": 36,
+          "rewardLumber": 0,
+          "reputation": 4,
+          "label": "Set up a supervised weighing stall in Ryukyu",
+          "outcome": "The harbor watch supervises a common scale; disputes no longer block the main landing.",
+          "impact": {
+            "kind": "defense",
+            "good": 0
+          }
+        },
+        {
+          "destination": 11,
+          "costGold": 17,
+          "costLumber": 0,
+          "rewardGold": 54,
+          "rewardLumber": 1,
+          "reputation": 2,
+          "label": "Bring a replacement contract back to Nagasaki",
+          "outcome": "The merchants agree to buy on a single stated weight and post the terms at Nagasaki.",
+          "impact": {
+            "kind": "demand",
+            "good": 3
+          }
+        }
+      ]
+    },
+    {
+      "id": 73,
+      "port": 4,
+      "gate": {
+        "kind": "milestone",
+        "value": "qing_transition_pressure"
+      },
+      "title": "The Open Granary Ledger",
+      "brief": "The news from the capital has unsettled grain credit. Your decision determines who can rely on the next shipment.",
+      "routes": [
+        {
+          "destination": 4,
+          "costGold": 20,
+          "costLumber": 0,
+          "rewardGold": 51,
+          "rewardLumber": 0,
+          "reputation": 4,
+          "label": "Keep the emergency rice in the public market",
+          "outcome": "The books name the public buyers and a reserve enters the Hangzhou market.",
+          "impact": {
+            "kind": "offer",
+            "good": 1
+          }
+        },
+        {
+          "destination": 2,
+          "costGold": 14,
+          "costLumber": 2,
+          "rewardGold": 56,
+          "rewardLumber": 1,
+          "reputation": 3,
+          "label": "Open a paid relief order through Quanzhou",
+          "outcome": "Quanzhou growers get a guaranteed order, while Hangzhou still has to wait for the ship.",
+          "impact": {
+            "kind": "demand",
+            "good": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": 74,
+      "port": 4,
+      "gate": {
+        "kind": "priorStory",
+        "value": {
+          "story": 73,
+          "side": 0
+        }
+      },
+      "title": "Receipts for the Displaced",
+      "brief": "The public sale succeeded, but newcomers have no names in the old register. The granary keeper asks how to identify eligible households.",
+      "routes": [
+        {
+          "destination": 4,
+          "costGold": 10,
+          "costLumber": 3,
+          "rewardGold": 42,
+          "rewardLumber": 0,
+          "reputation": 5,
+          "label": "Fund a guarded registry at the public granary",
+          "outcome": "Families can register without surrendering their papers to brokers, and the watch takes responsibility for the granary.",
+          "impact": {
+            "kind": "defense",
+            "good": 0
+          }
+        },
+        {
+          "destination": 3,
+          "costGold": 14,
+          "costLumber": 0,
+          "rewardGold": 48,
+          "rewardLumber": 1,
+          "reputation": 2,
+          "label": "Share the verified register with a Wenzhou relief quay",
+          "outcome": "Wenzhou sets aside rice for the households named in the register.",
+          "impact": {
+            "kind": "offer",
+            "good": 1
+          }
+        }
+      ]
     }
   ]
 }

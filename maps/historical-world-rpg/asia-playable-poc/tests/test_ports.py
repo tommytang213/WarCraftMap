@@ -19,13 +19,13 @@ class PortCatalogTests(unittest.TestCase):
         result = compile_ports(self.data, self.src, self.milestones)
         self.assertNotIn(PORT_MARKER, result)
         self.assertIn(b"set WC3PocPortCount = 11", result)
-        self.assertIn(b"set WC3PocStoryCount = 70", result)
+        self.assertIn(b"set WC3PocStoryCount = 74", result)
         for row in self.data["stories"]:
             for side, route in enumerate(row["routes"]):
                 b = row["id"] * 2 + side
                 for k, val in (("Destination", route["destination"]), ("Respect", route["reputation"])):
                     self.assertEqual(result.count(f"set WC3PocStory{k}[{b}] = {val}\n".encode()), 1)
-        self.assertEqual(result.count(b"set WC3PocStoryOutcome["), 140)
+        self.assertEqual(result.count(b"set WC3PocStoryOutcome["), 148)
 
     def test_bad_data_rejected(self):
         def mutation(change):
@@ -164,7 +164,7 @@ class PortCatalogTests(unittest.TestCase):
             self.assertIn(f"set WC3PocStoryGateValue[{story}] = {index}\n".encode(), expected)
             self.assertIn(f"set WC3PocStoryGateValue[{story}] = {index+1}\n".encode(), with_insert)
         with self.assertRaisesRegex(ValueError,"existing historical milestone ID"):
-            compile_ports(self.data,self.src,self.milestones[:-1])
+            compile_ports(self.data,self.src,[k for k in self.milestones if k != "sakoku_edicts"])
         with self.assertRaisesRegex(ValueError,"invalid milestone references"):
             compile_ports(self.data,self.src,[*self.milestones,self.milestones[0]])
 

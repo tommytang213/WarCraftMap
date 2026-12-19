@@ -38,8 +38,8 @@ native tests explain its interaction with timed original missions and saves.
   and a later consequence. Gate publication claims on observed play, not year
   arithmetic, raw quest count, or automated-only checks.
 
-Current authored calendar milestones after the start are in 1592, 1602, 1609,
-and 1635. The later rows above are roadmap scope, not implemented milestones.
+Current authored calendar milestones after the start are in 1592, 1600, 1602,
+1609, 1635, and 1644. The planned farther horizon is not an implemented chapter.
 
 First authored follow-up chain: the 1592 Imjin War news opens the fictional
 port relief story, and its exact completed branch opens a different sequel in
@@ -58,3 +58,11 @@ takes a different path. The outcome is recorded once and not retroactively
 changed when the quest is completed later. Every authored quest must have a
 distinct destination or world effect, not just a different sum of gold or trust;
 this is a baseline, not proof that the tradeoffs feel good in play.
+
+Two more filed chapters: 1600 news from Sekigahara opens silk-contract
+choices and a Ryukyu follow-up; the 1644 Ming–Qing transition opens a
+Hangzhou granary decision, with a later refugee-registry sequel. The events
+themselves are grounded in the [Gifu Sekigahara Battlefield Memorial Museum](https://sekigahara.pref.gifu.lg.jp/en/about/)
+and the [Palace Museum](https://intl.dpm.org.cn/about_us/126.html). Their local
+port consequences are explicitly fictional. Outcomes use actual port state
+and the precise completed choices, not a different ending or new save.
