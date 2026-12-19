@@ -180,8 +180,10 @@ Native evidence: pending.
 ### Local land watch playthrough
 
 At a muster port send the specific supplied company on watch. Defeat the
-threat with that company within 90 seconds and inside the port radius.
-Confirm the 50 gold and 2 trust bounty pays once, but no bounty is paid
+local threat with that company and inside the port radius. Compare
+Guangzhou (90 seconds, 50 gold, 2 trust), Quanzhou (75, 65, 2), Ryukyu
+(45, 75, 3) and Manila (110, 95, 3), including the advertised time and
+the spawn-specific HP/armor. The local bounty pays once and never pays
 for a different company, dragged-outside-port kills, expired pursuit, or
 a company lost during the encounter. Check the 3-attempt cap and the active
 encounter after a client restart. Native evidence: pending.

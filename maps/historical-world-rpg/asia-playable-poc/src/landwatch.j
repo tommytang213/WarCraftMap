@@ -1,3 +1,82 @@
+function WC3Poc_WatchTitle takes integer port returns string
+    if port == 1 then
+        return "Pearl River Embankment"
+    elseif port == 2 then
+        return "Quanzhou Customs Road"
+    elseif port == 6 then
+        return "Ryukyu Beacon Track"
+    elseif port == 8 then
+        return "Manila Storehouse Lane"
+    endif
+    return ""
+endfunction
+
+function WC3Poc_WatchName takes integer port returns string
+    if port == 1 then
+        return "Levee Extortionist"
+    elseif port == 2 then
+        return "Customs Road Breaker"
+    elseif port == 6 then
+        return "Beacon Saboteur"
+    elseif port == 8 then
+        return "Warehouse Enforcer"
+    endif
+    return ""
+endfunction
+
+function WC3Poc_WatchTime takes integer port returns integer
+    if port == 1 then
+        return 90
+    elseif port == 2 then
+        return 75
+    elseif port == 6 then
+        return 45
+    elseif port == 8 then
+        return 110
+    endif
+    return 0
+endfunction
+
+function WC3Poc_WatchGold takes integer port returns integer
+    if port == 1 then
+        return 50
+    elseif port == 2 then
+        return 65
+    elseif port == 6 then
+        return 75
+    elseif port == 8 then
+        return 95
+    endif
+    return 0
+endfunction
+
+function WC3Poc_WatchTrust takes integer port returns integer
+    if port == 1 then
+        return 2
+    elseif port == 2 then
+        return 2
+    elseif port == 6 then
+        return 3
+    elseif port == 8 then
+        return 3
+    endif
+    return 0
+endfunction
+
+function WC3Poc_WatchTune takes unit threat, integer port returns nothing
+    if port == 2 then
+        call BlzSetUnitMaxHP(threat, BlzGetUnitMaxHP(threat) + 40)
+    elseif port == 8 then
+        call BlzSetUnitMaxHP(threat, BlzGetUnitMaxHP(threat) + 80)
+    endif
+    call SetWidgetLife(threat, I2R(BlzGetUnitMaxHP(threat)))
+    if port == 6 then
+        call BlzSetUnitArmor(threat, BlzGetUnitArmor(threat) + 1.0)
+    elseif port == 8 then
+        call BlzSetUnitArmor(threat, BlzGetUnitArmor(threat) + 2.0)
+    endif
+endfunction
+
 function WC3Poc_WatchEnd takes integer i returns nothing
     local unit threat = WC3PocWatchThreat[i]
     set WC3PocWatchThreat[i] = null
@@ -33,7 +112,7 @@ function WC3Poc_WatchStart takes player p, integer i, integer n returns nothing
             exitwhen site > WC3PocCrewCount or WC3PocCrewPort[site] == port
             set site = site + 1
         endloop
-        if site > WC3PocCrewCount then
+        if site > WC3PocCrewCount or WC3Poc_WatchTime(port) == 0 then
             call WC3Poc_Say(p, "The open land watch boards are at Guangzhou, Quanzhou, Ryukyu and Manila.")
         else
             set x = WC3PocCrewLandX[site]
@@ -42,13 +121,14 @@ function WC3Poc_WatchStart takes player p, integer i, integer n returns nothing
                 set threat = CreateUnit(Player(PLAYER_NEUTRAL_AGGRESSIVE), 'nban', x, y, 270.0)
             endif
             if threat != null and IssueTargetOrder(threat, "attack", captain) then
-                call BlzSetUnitName(threat, "Road Extortionist")
+                call BlzSetUnitName(threat, WC3Poc_WatchName(port))
+                call WC3Poc_WatchTune(threat, port)
                 set WC3PocWatchAttempts[i * 32 + port] = WC3PocWatchAttempts[i * 32 + port] + 1
                 set WC3PocWatchCaptain[i] = captain
                 set WC3PocWatchThreat[i] = threat
-                set WC3PocWatchSeconds[i] = 90
+                set WC3PocWatchSeconds[i] = WC3Poc_WatchTime(port)
                 set WC3PocWatchPort[i] = port
-                call WC3Poc_Say(p, WC3PocPortName[port] + " watch posted: defeat the road extortionist with the named company. Bounty 50 gold and 2 local trust.")
+                call WC3Poc_Say(p, WC3Poc_WatchTitle(port) + ": defeat the " + WC3Poc_WatchName(port) + " with the assigned company in " + I2S(WC3Poc_WatchTime(port)) + " seconds. Bounty " + I2S(WC3Poc_WatchGold(port)) + " gold and " + I2S(WC3Poc_WatchTrust(port)) + " local trust.")
             else
                 if threat != null then
                     call RemoveUnit(threat)
@@ -74,9 +154,9 @@ function WC3Poc_WatchDeath takes nothing returns nothing
             if killer == WC3PocWatchCaptain[i] and WC3Poc_CrewAlive(killer, Player(i)) and WC3Poc_FindPortMatching(Player(i), killer, port) == port then
                 set WC3PocWatchPaid[i * 32 + port] = true
                 call WC3Poc_DoctrineLandAward(Player(i))
-                set WC3PocPortRespect[i * 32 + port] = WC3PocPortRespect[i * 32 + port] + 2
-                call WC3Poc_StoryCost(Player(i), -50, 0)
-                call WC3Poc_Say(Player(i), "Land watch paid: 50 gold and 2 local trust.")
+                set WC3PocPortRespect[i * 32 + port] = WC3PocPortRespect[i * 32 + port] + WC3Poc_WatchTrust(port)
+                call WC3Poc_StoryCost(Player(i), 0 - WC3Poc_WatchGold(port), 0)
+                call WC3Poc_Say(Player(i), WC3Poc_WatchTitle(port) + " paid: " + I2S(WC3Poc_WatchGold(port)) + " gold and " + I2S(WC3Poc_WatchTrust(port)) + " local trust.")
             else
                 call WC3Poc_Say(Player(i), "The assigned company did not clear the threat locally. No bounty.")
             endif

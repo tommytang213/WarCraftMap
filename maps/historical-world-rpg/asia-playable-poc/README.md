@@ -180,7 +180,10 @@ removing owned pieces at the companion's home port do not discard them.
 
 `-watch N` opens a timed land encounter at a muster port for the supplied
 company numbered N. Defeat the threat locally with that company to earn a
-single bounty, with at most 3 attempts per harbor.
+single bounty, with at most 3 attempts per harbor. Guangzhou has a
+90-second starter watch, Quanzhou a tougher foe in 75 seconds, Ryukyu a
+45-second interception, and Manila an armored enforcer with 110 seconds
+to win. The contract announces its exact payout and time limit.
 
 A neutral steward with tier 2 works and 12 local trust can negotiate
 1 peripheral free-port compact with `-pact free`, for 160 gold and
