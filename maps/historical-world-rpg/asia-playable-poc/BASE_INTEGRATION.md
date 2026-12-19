@@ -204,3 +204,12 @@ existing ledger cargo or the original physical inventory; an active
 freight bond or loaded hold rejects the selection. Ambiguous selection,
 foreign units and closed berths also reject. Native selection event sync
 and physical boarding/unloading still need a client witness.
+
+A steward who has pre-positioned ordinary lawful hardwood in the local
+private warehouse can repair disrupted works using `-civic rebuild store`.
+This consumes 1 warehouse lot instead of the physical item, with the
+same 35 gold and 6 lumber cost as the original item option. The common
+steward, disruption, service, and blockade checks still apply. All
+variants settle the same repair timer once; they do not consume freight
+reservations, original quest items, or another warehouse's stock. Native
+audit must see the exact paid lot removed and production resume.

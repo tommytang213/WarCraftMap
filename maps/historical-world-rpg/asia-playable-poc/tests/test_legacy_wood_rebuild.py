@@ -70,3 +70,55 @@ class TimberRebuildTests(unittest.TestCase):
         self.assertEqual(items,["quest","stack",None,"other-timber"])
         self.assertEqual(g["WC3PocPortRepairUntil"][5],10)
         self.assertEqual(ledger,{6:4})
+
+    def test_warehouse_alternative_does_not_consume_base_timber_or_bonded_cargo(self):
+        from collections import defaultdict
+        fields = dict(Steward={5:1},PortRepairUntil={5:14},CivicLevel={5:2},
+                      PoliticalPressure={5:0},WarehouseCount={5:2,6:1,21:1},
+                      WarehouseGood={40:4,41:6,48:6,168:6},
+                      WarehouseBasis={40:12,41:9},WarehouseOrigin={40:4,41:6},
+                      MerchantScore={0:6},ResearchStage={},PortRespect={},
+                      Cargo={6:1}, DispatchActive={0:3})
+        g = {"WC3Poc"+k:defaultdict(int,v) for k,v in fields.items()}
+        charged = []
+        funds = [False]
+        allowed = [True]
+        def charge(*args):
+            charged.append(args)
+            return funds[0]
+        g.update(WC3PocPortCount=11,WC3PocCouncilRounds=10,
+                 GetPlayerId=int,WC3Poc_StoryCost=charge,
+                 WC3Poc_PoliticalTradeOpen=lambda *_:allowed[0],WC3Poc_Say=lambda *_:None)
+        wh = CIVIC.with_name("warehouse.j")
+        run_functions(g,[(wh,"WC3Poc_Warehouse"+name) for name in ("Row","Access","Remove","Spend","KindCount")]+
+                      [(CIVIC,"WC3Poc_"+name) for name in ("CivicCanRebuild","CivicRebuildStore","CivicRebuild")])
+        repair = g["WC3Poc_CivicRebuildStore"]
+        repair(1,5)
+        repair(0,6)
+        allowed[0] = False
+        repair(0,5)
+        allowed[0] = True
+        g["WC3PocPoliticalPressure"][5] = 5
+        repair(0,5)
+        g["WC3PocPoliticalPressure"][5] = 0
+        g["WC3PocMerchantScore"][0] = 0
+        repair(0,5)
+        self.assertEqual(charged,[])
+        g["WC3PocMerchantScore"][0] = 6
+        repair(0,5)
+        self.assertEqual(g["WC3PocWarehouseCount"][5],2)
+        self.assertEqual(g["WC3PocPortRepairUntil"][5],14)
+        funds[0] = True
+        repair(0,5)
+        repair(0,5)
+        g["WC3Poc_CivicRebuild"](0,5)  # Cannot also settle under the cash-only option.
+        self.assertEqual(charged,[(0,35,6),(0,35,6)])
+        self.assertEqual(g["WC3PocPortRepairUntil"][5],10)
+        self.assertEqual(g["WC3PocWarehouseCount"][5],1)
+        self.assertEqual(g["WC3PocWarehouseGood"][40],4)
+        self.assertEqual(g["WC3PocWarehouseBasis"][40],12)
+        self.assertEqual(g["WC3PocWarehouseOrigin"][40],4)
+        self.assertEqual(g["WC3PocWarehouseGood"][41],0)
+        self.assertEqual([g["WC3PocWarehouseCount"][n] for n in (6,21)],[1,1])
+        self.assertEqual(g["WC3PocCargo"][6],1)
+        self.assertEqual(g["WC3PocDispatchActive"][0],3)
