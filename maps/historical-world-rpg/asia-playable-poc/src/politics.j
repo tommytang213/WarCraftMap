@@ -486,10 +486,16 @@ function WC3Poc_PoliticsChat takes nothing returns nothing
     local integer port = WC3Poc_LocalPort(p)
     local integer f = WC3PocAllegiance[i]
     local integer office = WC3PocPoliticalOwner[port]
+    local integer form = 0
     if cmd == "-pact" then
         call WC3Poc_PoliticsBoard(p, port)
     elseif cmd == "-pact found" then
-        call WC3Poc_CommonwealthFound(p, i, port)
+        call WC3Poc_CommonwealthFound(p, i, port, 1)
+    elseif SubString(cmd, 0, 12) == "-pact found " then
+        set form = S2I(SubString(cmd, 12, StringLength(cmd)))
+        if cmd == "-pact found " + I2S(form) then
+            call WC3Poc_CommonwealthFound(p, i, port, form)
+        endif
     elseif cmd == "-pact recognize" then
         call WC3Poc_RecognitionSign(p, i, port)
     elseif cmd == "-pact federate" then
@@ -576,6 +582,7 @@ endfunction
 function WC3Poc_PoliticsInit takes nothing returns nothing
     local trigger chat = CreateTrigger()
     local integer i = 0
+    call WC3Poc_PolityFormsInit()
     // @POLITIC_CATALOG@
     loop
         exitwhen i > WC3PocPortCount

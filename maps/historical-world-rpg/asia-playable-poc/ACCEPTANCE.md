@@ -879,3 +879,16 @@ The merchant still unloads at most once. Leaving ends the encounter and
 does not permit another boss spawn on the same sailing. Verify that neutral
 diplomacy and the stock attack command work natively; mock orders are not
 combat evidence.
+
+### Three economic charters
+
+At a qualified free-port capital, `-pact found N` selects 1 permanent
+economic charter. The default Harbor Council preserves the prior terms.
+Merchant League takes only 1 gold per production cycle with a smaller
+treasury and cheaper rice; Public Granary Compact diverts 3 gold to a
+larger treasury and can release 3 lots instead of 2. No charter changes
+private savings, eligibility, recognition rules or control of base-map
+units. Founding again cannot switch forms or reset the public balance.
+Compare equal works in each form and its exact cap after reload; the
+audit exposes the form separately from sovereign recognition. Native
+evidence: pending.

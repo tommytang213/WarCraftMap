@@ -63,3 +63,10 @@
     integer array WC3PocFrontReserveWaves
     integer array WC3PocReserveLosses
     integer array WC3PocAccordEnd
+    integer WC3PocPolityFormCount = 0
+    string array WC3PocPolityFormName
+    integer array WC3PocPolityFormLevy
+    integer array WC3PocPolityFormCap
+    integer array WC3PocPolityFormRice
+    integer array WC3PocPolityFormRiceCost
+    integer array WC3PocCommonwealthForm

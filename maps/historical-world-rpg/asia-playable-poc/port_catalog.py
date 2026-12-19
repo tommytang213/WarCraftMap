@@ -568,3 +568,26 @@ def compile_marches(rows, template, politics):
             out.append(f"    set WC3PocMarchX[{key*16+n}] = {x}.0")
             out.append(f"    set WC3PocMarchY[{key*16+n}] = {y}.0")
     return template.replace(marker, "\n".join(out).encode("ascii"))
+
+
+def compile_polity_forms(rows, template):
+    marker = b"    // @POLITY_FORM_CATALOG@"
+    fields = {"id","name","levy","cap","rice","riceCost"}
+    if not isinstance(rows,list) or not 1 <= len(rows) <= 8 or template.count(marker) != 1:
+        raise ValueError("invalid polity form catalog")
+    out = [f"    set WC3PocPolityFormCount = {len(rows)}"]
+    used=set()
+    for n,row in enumerate(rows,1):
+        if set(row) != fields or _number(row["id"],n,n) != n:
+            raise ValueError("polity forms need contiguous IDs")
+        name = _text(row["name"],44)
+        if name.lower() in used:
+            raise ValueError("duplicate polity form")
+        used.add(name.lower())
+        levy,cap,rice,charge=(_number(row[k],low,hi) for k,low,hi in
+                              (("levy",1,4),("cap",8,36),("rice",1,4),("riceCost",2,6)))
+        if cap < rice*charge:
+            raise ValueError("relief policy may exceed its treasury")
+        for k,value in (("Name",name),("Levy",levy),("Cap",cap),("Rice",rice),("RiceCost",charge)):
+            out.append(f"    set WC3PocPolityForm{k}[{n}] = {value}")
+    return template.replace(marker,"\n".join(out).encode("ascii"))

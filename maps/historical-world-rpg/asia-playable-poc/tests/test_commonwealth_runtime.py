@@ -1,4 +1,6 @@
 from collections import defaultdict
+import json
+from port_catalog import compile_polity_forms
 from pathlib import Path
 import unittest
 
@@ -12,19 +14,22 @@ class CommonwealthTests(unittest.TestCase):
         self.s = {f"WC3Poc{k}": defaultdict(int, d) for k, d in {
             "FreePort": {0: 4}, "FreeFormerFaction": {4: 1}, "PoliticalOwner": {},
             "Steward": {4: 1}, "Allegiance": {}, "Commonwealth": {}, "CommonwealthTreasury": {},
-            "CommonwealthReliefRound": {}, "CommonwealthMember": {},
+            "CommonwealthReliefRound": {}, "CommonwealthMember": {}, "CommonwealthForm": {},
+            "PolityFormName": {1: "Harbor Council",2:"Merchant League",3:"Public Granary Compact"},
+            "PolityFormLevy": {1:2,2:1,3:3}, "PolityFormCap": {1:18,2:14,3:24},
+            "PolityFormRice": {1:2,2:2,3:3}, "PolityFormRiceCost": {1:3,2:2,3:3},
             "FactionSeat": {2: 8}, "RecognitionUntil": {}, "CoastalWar": {}, "PoliticalPressure": {}, "FreeReserve": {},
             "PortName": {3: "Wenzhou", 4: "Hangzhou", 8: "Manila"}, "PirateBanUntil": {}, "CivicLevel": {4: 3}, "PortRespect": {4: 16},
             "OfferCap": {65: 5}, "MarketOffer": {65: 2},
         }.items()}
         self.charges = []
-        self.s.update(WC3PocFactionCount=4, WC3PocCouncilRounds=10, WC3Poc_Say=lambda *_: None,
+        self.s.update(WC3PocFactionCount=4, WC3PocPolityFormCount=3, WC3PocCouncilRounds=10, WC3Poc_Say=lambda *_: None,
                       I2S=str, IMaxBJ=max, IMinBJ=min, WC3Poc_PoliticalTradeOpen=lambda *_: True,
                       WC3Poc_StoryCost=lambda *args: self.charges.append(args) or True)
         self.s["WC3Poc_OfficeVacate"] = lambda *_: None
         run_functions(self.s, [(SRC, f"WC3Poc_Commonwealth{name}") for name in
                               ("Capital", "Governs", "Federate", "Secede", "Close", "Found", "Levy", "Relief")] + [(SRC, "WC3Poc_"+n) for n in ("RecognitionLeft", "RecognitionTariff", "RecognitionSign")])
-        self.found = self.s["WC3Poc_CommonwealthFound"]
+        self.found = lambda p,i,port: self.s["WC3Poc_CommonwealthFound"](p,i,port,1)
         self.levy = self.s["WC3Poc_CommonwealthLevy"]
         self.relief = self.s["WC3Poc_CommonwealthRelief"]
         self.cash = self.s["WC3PocCommonwealthTreasury"]
@@ -129,3 +134,25 @@ class CommonwealthTests(unittest.TestCase):
         g["WC3Poc_CommonwealthClose"](0)
         self.found(0, 0, 4)
         self.assertEqual(tariff(0,9),0)
+
+    def test_form_catalog_and_shared_charter_economic_choices(self):
+        doc=json.loads((SRC.parents[1]/"scenario/polity-forms.json").read_text())
+        self.assertIn(b"WC3PocPolityFormCap[3] = 24",compile_polity_forms(doc,SRC.read_bytes()))
+        with self.assertRaises(ValueError):
+            compile_polity_forms([*doc[:2],dict(doc[-1],cap=8)],SRC.read_bytes())
+        for form,outcome in ((1,(7,2,6)),(2,(8,2,4)),(3,(6,3,9))):
+            with self.subTest(form=form):
+                self.setUp()
+                g=self.s
+                f=g["WC3Poc_CommonwealthFound"]
+                f(0,0,4,0)
+                self.assertEqual(self.charges,[])
+                f(0,0,4,form)
+                f(0,0,4,1)
+                self.assertEqual(self.charges,[(0,185,40)])
+                self.assertEqual(g["WC3PocCommonwealthForm"][0],form)
+                self.assertEqual(self.levy(4,9),outcome[0])
+                self.cash[0]=12
+                self.relief(0,0,4)
+                self.assertEqual(g["WC3PocMarketOffer"][65],2+outcome[1])
+                self.assertEqual(self.cash[0],12-outcome[2])

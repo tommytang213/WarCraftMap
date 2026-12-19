@@ -1,3 +1,7 @@
+function WC3Poc_PolityFormsInit takes nothing returns nothing
+    // @POLITY_FORM_CATALOG@
+endfunction
+
 function WC3Poc_CommonwealthCapital takes integer i, integer port returns boolean
     return port != 0 and WC3PocFreePort[i] == port and WC3PocFreeFormerFaction[port] > 0 and WC3PocPoliticalOwner[port] == 0 and WC3PocSteward[port] == i + 1 and WC3PocAllegiance[i] == 0
 endfunction
@@ -52,6 +56,7 @@ endfunction
 function WC3Poc_CommonwealthClose takes integer i returns nothing
     local integer f = 1
     set WC3PocCommonwealth[i] = false
+    set WC3PocCommonwealthForm[i] = 0
     set WC3PocCommonwealthTreasury[i] = 0
     loop
         exitwhen f > WC3PocFactionCount
@@ -60,8 +65,10 @@ function WC3Poc_CommonwealthClose takes integer i returns nothing
     endloop
 endfunction
 
-function WC3Poc_CommonwealthFound takes player p, integer i, integer port returns nothing
-    if not WC3Poc_CommonwealthCapital(i, port) then
+function WC3Poc_CommonwealthFound takes player p, integer i, integer port, integer form returns nothing
+    if form <= 0 or form > WC3PocPolityFormCount then
+        call WC3Poc_Say(p, "Choose a listed government form.")
+    elseif not WC3Poc_CommonwealthCapital(i, port) then
         call WC3Poc_Say(p, "Found a commonwealth only as the neutral steward present at your own free port.")
     elseif WC3PocCommonwealth[i] then
         call WC3Poc_Say(p, "This free port already has a commonwealth government.")
@@ -69,8 +76,9 @@ function WC3Poc_CommonwealthFound takes player p, integer i, integer port return
         call WC3Poc_Say(p, "Founding requires tier 3 works and 16 local trust.")
     elseif WC3Poc_StoryCost(p, 185, 40) then
         set WC3PocCommonwealth[i] = true
+        set WC3PocCommonwealthForm[i] = form
         set WC3PocCommonwealthTreasury[i] = 0
-        call WC3Poc_Say(p, "Commonwealth founded. Up to 2 gold per local production tick now goes to its public treasury instead of steward income.")
+        call WC3Poc_Say(p, "Commonwealth founded under this charter: " + WC3PocPolityFormName[form] + ". The public levy comes from local production, not personal bank deposits.")
     else
         call WC3Poc_Say(p, "A commonwealth charter costs 185 gold and 40 lumber.")
     endif
@@ -79,10 +87,12 @@ endfunction
 function WC3Poc_CommonwealthLevy takes integer port, integer credits returns integer
     local integer i = WC3PocSteward[port] - 1
     local integer levy = 0
+    local integer form = 0
     if i < 0 or i >= 12 or credits <= 0 or not WC3Poc_CommonwealthGoverns(i, port) then
         return credits
     endif
-    set levy = IMaxBJ(0, IMinBJ(IMinBJ(2, credits), 18 - WC3PocCommonwealthTreasury[i]))
+    set form = WC3PocCommonwealthForm[i]
+    set levy = IMaxBJ(0, IMinBJ(IMinBJ(WC3PocPolityFormLevy[form], credits), WC3PocPolityFormCap[form] - WC3PocCommonwealthTreasury[i]))
     set WC3PocCommonwealthTreasury[i] = WC3PocCommonwealthTreasury[i] + levy
     return credits - levy
 endfunction
@@ -90,6 +100,8 @@ endfunction
 function WC3Poc_CommonwealthRelief takes player p, integer i, integer port returns nothing
     local integer k = port * 16 + 1
     local integer added = 0
+    local integer form = WC3PocCommonwealthForm[i]
+    local integer charge = WC3PocPolityFormRiceCost[form]
     if not WC3Poc_CommonwealthGoverns(i, port) or WC3PocPirateBanUntil[i * 32 + port] > WC3PocCouncilRounds then
         call WC3Poc_Say(p, "Proclaim rice relief in a port governed by your commonwealth and open to you.")
         return
@@ -98,13 +110,13 @@ function WC3Poc_CommonwealthRelief takes player p, integer i, integer port retur
         call WC3Poc_Say(p, "The relief store will not reopen before the next council review.")
         return
     endif
-    set added = IMinBJ(2, WC3PocOfferCap[k] - WC3PocMarketOffer[k])
+    set added = IMinBJ(WC3PocPolityFormRice[form], WC3PocOfferCap[k] - WC3PocMarketOffer[k])
     if added <= 0 then
         call WC3Poc_Say(p, "Rice stores already meet their capacity. No treasury funds were used.")
-    elseif WC3PocCommonwealthTreasury[i] < added * 3 then
-        call WC3Poc_Say(p, "The treasury needs 3 gold for each rice lot released.")
+    elseif WC3PocCommonwealthTreasury[i] < added * charge then
+        call WC3Poc_Say(p, "The treasury needs more gold for this batch of rice.")
     else
-        set WC3PocCommonwealthTreasury[i] = WC3PocCommonwealthTreasury[i] - added * 3
+        set WC3PocCommonwealthTreasury[i] = WC3PocCommonwealthTreasury[i] - added * charge
         set WC3PocMarketOffer[k] = WC3PocMarketOffer[k] + added
         set WC3PocCommonwealthReliefRound[i] = WC3PocCouncilRounds + 1
         call WC3Poc_Say(p, "Released public rice lots: " + I2S(added) + ".")
@@ -148,6 +160,7 @@ endfunction
 function WC3Poc_CommonwealthStatus takes player p, integer i, integer port returns nothing
     local integer f = 1
     local integer left = 0
+    local integer form = WC3PocCommonwealthForm[i]
     if WC3Poc_CommonwealthGoverns(i, WC3PocFreePort[i]) then
         call WC3Poc_Say(p, "Seek commercial recognition with -pact recognize (28 gold, 4 lumber) at a foreign seat.")
         loop
@@ -164,13 +177,20 @@ function WC3Poc_CommonwealthStatus takes player p, integer i, integer port retur
         endloop
     endif
     if WC3Poc_CommonwealthGoverns(i, port) then
-        call WC3Poc_Say(p, "Commonwealth treasury: " + I2S(WC3PocCommonwealthTreasury[i]) + "/18. Use -pact granary for up to 2 lots of rice at 3 treasury gold each.")
+        call WC3Poc_Say(p, WC3PocPolityFormName[form] + " | treasury: " + I2S(WC3PocCommonwealthTreasury[i]) + "/" + I2S(WC3PocPolityFormCap[form]) + ".")
+        call WC3Poc_Say(p, "-pact granary: maximum " + I2S(WC3PocPolityFormRice[form]) + " lots of rice at " + I2S(WC3PocPolityFormRiceCost[form]) + " treasury gold each.")
         if WC3PocCommonwealthMember[i] != 0 then
             call WC3Poc_Say(p, "Commonwealth member: " + WC3PocPortName[WC3PocCommonwealthMember[i]] + ". Use -pact secede while there to return it.")
         else
             call WC3Poc_Say(p, "Use -pact federate at a second chartered peripheral port to admit it.")
         endif
     elseif WC3Poc_CommonwealthCapital(i, port) then
-        call WC3Poc_Say(p, "Use -pact found to found a commonwealth (185 gold and 40 lumber; tier 3 works and 16 trust).")
+        call WC3Poc_Say(p, "Use -pact found N to choose a charter (185 gold, 40 lumber; tier 3 works and 16 trust).")
+        set form = 1
+        loop
+            exitwhen form > WC3PocPolityFormCount
+            call WC3Poc_Say(p, I2S(form) + ". " + WC3PocPolityFormName[form] + " | levy " + I2S(WC3PocPolityFormLevy[form]) + " | treasury cap " + I2S(WC3PocPolityFormCap[form]) + " | rice limit and unit cost " + I2S(WC3PocPolityFormRice[form]) + "/" + I2S(WC3PocPolityFormRiceCost[form]))
+            set form = form + 1
+        endloop
     endif
 endfunction
