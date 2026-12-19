@@ -15,16 +15,25 @@ endfunction
 function WC3Poc_GazetteMinute takes nothing returns nothing
     local integer n = 1
     local integer k = 0
+    local integer episode = 0
+    local boolean eligible = false
     loop
         exitwhen n > WC3PocGazetteCount
         set k = WC3PocGazettePort[n] * 16 + WC3PocGazetteGood[n]
+        set eligible = WC3Poc_GazetteEligible(n)
+        set episode = 0
+        if eligible and WC3PocGazettePerWar[n] then
+            set episode = WC3PocWarEpisode[WC3PocPoliticalOwner[WC3PocGazettePort[n]]]
+        endif
         if WC3PocGazetteUntil[n] > 0 then
-            if WC3PocCouncilRounds >= WC3PocGazetteUntil[n] or not WC3Poc_GazetteEligible(n) then
+            if WC3PocCouncilRounds >= WC3PocGazetteUntil[n] or not eligible or (WC3PocGazettePerWar[n] and episode != WC3PocGazetteLastWar[n]) then
                 set WC3PocGazetteUntil[n] = 0
                 set WC3PocGazetteAskNow[k] = WC3PocGazetteAskNow[k] - WC3PocGazetteAsk[n]
                 set WC3PocGazetteBidNow[k] = WC3PocGazetteBidNow[k] - WC3PocGazetteBid[n]
             endif
-        elseif not WC3PocGazetteSeen[n] and WC3PocCouncilRounds >= WC3PocGazetteEarliest[n] and WC3Poc_GazetteEligible(n) then
+        endif
+        if WC3PocGazetteUntil[n] == 0 and eligible and WC3PocCouncilRounds >= WC3PocGazetteEarliest[n] and ((WC3PocGazettePerWar[n] and episode > WC3PocGazetteLastWar[n]) or (not WC3PocGazettePerWar[n] and not WC3PocGazetteSeen[n])) then
+            set WC3PocGazetteLastWar[n] = episode
             set WC3PocGazetteSeen[n] = true
             set WC3PocGazetteUntil[n] = WC3PocCouncilRounds + WC3PocGazetteDuration[n]
             set WC3PocGazetteAskNow[k] = WC3PocGazetteAskNow[k] + WC3PocGazetteAsk[n]

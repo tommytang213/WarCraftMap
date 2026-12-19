@@ -17,7 +17,7 @@ class GazetteCatalogTests(unittest.TestCase):
 
     def test_event_markets_and_best_standing_spreads(self):
         built = compile_gazette(self.rows, self.src, 11, 6)
-        self.assertEqual(built.count(b"    set WC3PocGazettePort["), 6)
+        self.assertEqual(built.count(b"    set WC3PocGazettePort["), 8)
         for event in self.rows:
             quote = self.markets["ports"][event["port"] - 1]
             k = event["good"] - 1
@@ -26,7 +26,7 @@ class GazetteCatalogTests(unittest.TestCase):
             self.assertGreaterEqual(ask, bid, event["title"])
 
     def test_invalid_conditions_and_duplicate_market_rejected(self):
-        for patch in ({"condition": "always"}, {"duration": 0}, {"port": 12}, {"good": 7}):
+        for patch in ({"perWar": True}, {"perWar": "true"}, {"condition": "always"}, {"duration": 0}, {"port": 12}, {"good": 7}):
             with self.subTest(patch=patch):
                 rows = copy.deepcopy(self.rows)
                 rows[0].update(patch)

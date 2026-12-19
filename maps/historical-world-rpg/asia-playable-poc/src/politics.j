@@ -138,6 +138,9 @@ function WC3Poc_FactionWar takes integer f, integer rival returns nothing
     set WC3PocFactionExhaustion[f] = 0
     set WC3PocFactionSeaWinRecorded[f] = false
     set WC3PocFactionExhaustion[rival] = 0
+    set WC3PocWarSequence = WC3PocWarSequence + 1
+    set WC3PocWarEpisode[f] = WC3PocWarSequence
+    set WC3PocWarEpisode[rival] = WC3PocWarSequence
     set WC3PocCoastalWar[f] = rival
     set WC3PocCoastalWar[rival] = f
     set WC3PocCoastalBulletin[f] = "War aim: take the trade administration of " + WC3PocPortName[goal] + "."

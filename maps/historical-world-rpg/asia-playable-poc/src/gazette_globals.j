@@ -7,6 +7,8 @@
     integer array WC3PocGazetteAsk
     integer array WC3PocGazetteBid
     integer array WC3PocGazetteUntil
+    boolean array WC3PocGazettePerWar
+    integer array WC3PocGazetteLastWar
     boolean array WC3PocGazetteSeen
     integer array WC3PocGazetteAskNow
     integer array WC3PocGazetteBidNow

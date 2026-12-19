@@ -468,7 +468,7 @@ def compile_gazette(rows, template, port_count, goods_count):
     seen = set()
     out = [f"    set WC3PocGazetteCount = {len(rows)}"]
     for i, row in enumerate(rows, 1):
-        if set(row) != fields:
+        if set(row) - {"perWar"} != fields:
             raise ValueError("unexpected gazette fields")
         port, good = _number(row["port"], 1, port_count), _number(row["good"], 1, goods_count)
         if (port, good) in seen:
@@ -477,7 +477,10 @@ def compile_gazette(rows, template, port_count, goods_count):
         kinds = {"works": 1, "peace": 2, "war": 3, "free": 4}
         if row["condition"] not in kinds:
             raise ValueError("unknown gazette trigger")
-        v = {"Port": port, "Good": good, "Earliest": _number(row["minute"], 1, 120),
+        repeat = row.get("perWar", False)
+        if type(repeat) is not bool or (repeat and row["condition"] != "war"):
+            raise ValueError("recurring gazette alerts require a declared war")
+        v = {"PerWar": str(repeat).lower(), "Port": port, "Good": good, "Earliest": _number(row["minute"], 1, 120),
              "Duration": _number(row["duration"], 1, 15), "Condition": kinds[row["condition"]],
              "Ask": _number(row["askDelta"], -4, 4), "Bid": _number(row["bidDelta"], -4, 4),
              "Title": _text(row["title"], 70), "Body": _text(row["body"], 190)}

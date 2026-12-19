@@ -54,6 +54,8 @@ class PoliticsRuntimeTests(unittest.TestCase):
                  "FactionPeace", "PetitionWar", "CampaignSupply", "TreatyPaymentRound", "PeaceTerms", "PoliticalMinute", "WarObjective")
         s["WC3Poc_OfficeVacate"] = lambda *_: None
         s["WC3Poc_OriginalTradeRestricted"] = lambda *_: False
+        s["WC3PocWarSequence"] = 0
+        s["WC3PocWarEpisode"] = defaultdict(int)
         run_functions(s, [(SRC.parent / "trade_access.j" if name in ("TradeRestriction","PoliticalTradeOpen") else SRC, f"WC3Poc_{name}") for name in names])
         return s, notes, garrison
 

@@ -10,6 +10,8 @@
     integer array WC3PocPoliticalDefense
     integer array WC3PocPoliticalPressure
     integer array WC3PocPortRepairUntil
+    integer WC3PocWarSequence = 0
+    integer array WC3PocWarEpisode
     integer array WC3PocCoastalWar
     integer array WC3PocCoastalTruce
     integer array WC3PocAllegiance
