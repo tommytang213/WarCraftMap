@@ -19,13 +19,13 @@ class PortCatalogTests(unittest.TestCase):
         result = compile_ports(self.data, self.src, self.milestones)
         self.assertNotIn(PORT_MARKER, result)
         self.assertIn(b"set WC3PocPortCount = 11", result)
-        self.assertIn(b"set WC3PocStoryCount = 67", result)
+        self.assertIn(b"set WC3PocStoryCount = 69", result)
         for row in self.data["stories"]:
             for side, route in enumerate(row["routes"]):
                 b = row["id"] * 2 + side
                 for k, val in (("Destination", route["destination"]), ("Respect", route["reputation"])):
                     self.assertEqual(result.count(f"set WC3PocStory{k}[{b}] = {val}\n".encode()), 1)
-        self.assertEqual(result.count(b"set WC3PocStoryOutcome["), 134)
+        self.assertEqual(result.count(b"set WC3PocStoryOutcome["), 138)
 
     def test_bad_data_rejected(self):
         def mutation(change):
@@ -57,17 +57,17 @@ class PortCatalogTests(unittest.TestCase):
             "WC3PocStoryRotation": {1: 0, 28: 2},
             "WC3PocStoryPort": {1: 1, 28: 1},
             "WC3PocStorySeed": 1, "WC3PocCouncilRounds": 0,
-            "ModuloInteger": lambda x, n: x % n, "WC3Poc_StoryGateOpen": lambda story: True,
+            "ModuloInteger": lambda x, n: x % n, "WC3Poc_StoryPlayerGateOpen": lambda story,i: True,
         }
         run_functions(s, [(HERE / "src/ports.j", "WC3Poc_StoryIsOffered")])
         offered = s["WC3Poc_StoryIsOffered"]
         for round_no in range(18):
             s["WC3PocCouncilRounds"] = round_no
-            self.assertTrue(offered(1))
-            self.assertEqual(offered(28), round_no % 9 < 3)
+            self.assertTrue(offered(1,0))
+            self.assertEqual(offered(28,0), round_no % 9 < 3)
         s["WC3PocStorySeed"] = 2
         s["WC3PocCouncilRounds"] = 0
-        self.assertFalse(offered(28))
+        self.assertFalse(offered(28,0))
 
     def test_shared_story_impact_applies_at_destination_once_across_players(self):
         from collections import defaultdict
@@ -205,3 +205,32 @@ class PortCatalogTests(unittest.TestCase):
         self.assertTrue(gate(64))
         s["WC3PocCouncilRounds"] = 9
         self.assertFalse(gate(64))
+
+    def test_follow_up_requires_exact_personal_completed_branch(self):
+        from collections import defaultdict
+        from jass_subset import run_functions
+        choices = defaultdict(int)
+        s = dict(WC3PocStoryGateKind={68:12,69:12,70:2},
+                 WC3PocStoryGateValue={68:132,69:133,70:0},
+                 WC3PocStoryResult=choices, WC3Poc_StoryGateOpen=lambda n: n == 70)
+        run_functions(s, [(HERE / "src/ports.j", "WC3Poc_StoryPlayerGateOpen")])
+        gate = s["WC3Poc_StoryPlayerGateOpen"]
+        for not_done in (0,-1,130):
+            choices[66] = not_done
+            self.assertFalse(gate(68,0))
+            self.assertFalse(gate(69,0))
+        choices[66], choices[256+66] = 132, 133
+        self.assertTrue(gate(68,0))
+        self.assertFalse(gate(69,0))
+        self.assertFalse(gate(68,1))
+        self.assertTrue(gate(69,1))
+        self.assertTrue(gate(70,1))
+        self.assertFalse(gate(68,12))
+
+    def test_follow_up_rejects_future_references_and_wrong_starting_port(self):
+        import copy
+        for field,value in (("story",69),("story",68),("side",-1),("side",1)):
+            altered=copy.deepcopy(self.data)
+            altered["stories"][67]["gate"]["value"][field]=value
+            with self.assertRaises(ValueError):
+                compile_ports(altered,self.src,self.milestones)

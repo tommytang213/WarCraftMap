@@ -51,7 +51,7 @@ class StoryIntegrationTests(unittest.TestCase):
             self.s["WC3PocStoryImpactGood"][b] = impact["good"]
             self.s["WC3PocStoryImpactType"][b] = {"offer":1,"demand":2,"defense":3}[impact["kind"]]
         run_functions(self.s, [(SRC / "ports.j", f"WC3Poc_{name}") for name in
-                              ("StoryGateOpen","StoryImpactText","StoryApplyImpact","StoryPick","StoryClose")])
+                              ("StoryGateOpen","StoryPlayerGateOpen","StoryImpactText","StoryApplyImpact","StoryPick","StoryClose")])
 
     def find(self,p,bound,port):
         self.s["WC3PocPortVisitor"][p] = None

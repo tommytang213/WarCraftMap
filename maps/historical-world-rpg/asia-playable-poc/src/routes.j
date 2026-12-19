@@ -134,7 +134,7 @@ function WC3Poc_NextAction takes player p, integer port returns nothing
     endif
     if story > 0 and branch > 0 then
         call WC3Poc_Say(p, "Story in progress: " + WC3PocStoryTitle[story] + " -> " + WC3PocPortName[WC3PocStoryDestination[branch]] + ". Mark -route story; finish with -port finish.")
-    elseif story > 0 and WC3PocStoryPort[story] == port and WC3Poc_StoryGateOpen(story) then
+    elseif story > 0 and WC3PocStoryPort[story] == port and WC3Poc_StoryPlayerGateOpen(story, i) then
         call WC3Poc_Say(p, "Open story: " + WC3PocStoryTitle[story] + ". Review it, then choose -port a or -port b.")
     endif
     if clue > 0 then
@@ -150,7 +150,7 @@ function WC3Poc_NextAction takes player p, integer port returns nothing
     call WC3Poc_Say(p, "At " + WC3PocPortName[port] + ":")
     loop
         exitwhen n > WC3PocStoryCount
-        if WC3PocStoryPort[n] == port and WC3PocStoryResult[i * 256 + n] == 0 and WC3Poc_StoryIsOffered(n) then
+        if WC3PocStoryPort[n] == port and WC3PocStoryResult[i * 256 + n] == 0 and WC3Poc_StoryIsOffered(n, i) then
             set count = count + 1
         endif
         set n = n + 1

@@ -128,8 +128,19 @@ function WC3Poc_StoryGateOpen takes integer n returns boolean
     return kind == 0
 endfunction
 
-function WC3Poc_StoryIsOffered takes integer n returns boolean
-    return WC3Poc_StoryGateOpen(n) and (WC3PocStoryRotation[n] == 0 or WC3PocStoryRotation[n] == 1 + ModuloInteger(WC3PocCouncilRounds / 3 + WC3PocStorySeed + WC3PocStoryPort[n] / 3, 3))
+function WC3Poc_StoryPlayerGateOpen takes integer n, integer i returns boolean
+    local integer branch = WC3PocStoryGateValue[n]
+    if i < 0 or i >= 12 then
+        return false
+    endif
+    if WC3PocStoryGateKind[n] == 12 then
+        return branch >= 2 and WC3PocStoryResult[i * 256 + branch / 2] == branch
+    endif
+    return WC3Poc_StoryGateOpen(n)
+endfunction
+
+function WC3Poc_StoryIsOffered takes integer n, integer i returns boolean
+    return WC3Poc_StoryPlayerGateOpen(n, i) and (WC3PocStoryRotation[n] == 0 or WC3PocStoryRotation[n] == 1 + ModuloInteger(WC3PocCouncilRounds / 3 + WC3PocStorySeed + WC3PocStoryPort[n] / 3, 3))
 endfunction
 
 function WC3Poc_StoryImpactText takes integer b returns string
@@ -174,7 +185,7 @@ function WC3Poc_StoryStory takes player p, integer i, integer n returns nothing
         call WC3Poc_Say(p, "Visit " + WC3PocPortName[WC3PocStoryPort[n]] + " to hear this story.")
     elseif WC3PocStoryResult[i * 256 + n] != 0 then
         call WC3Poc_Say(p, "This story is already closed. See -port journal.")
-    elseif not WC3Poc_StoryIsOffered(n) and WC3PocCurrentStory[i] != n then
+    elseif not WC3Poc_StoryIsOffered(n, i) and WC3PocCurrentStory[i] != n then
         call WC3Poc_Say(p, "That notice is not posted right now. The rotating harbor board refreshes every 3 council rounds.")
     elseif WC3PocCurrentStory[i] != 0 and WC3PocCurrentBranch[i] != 0 then
         call WC3Poc_Say(p, "Finish or abandon your active story before taking another.")
@@ -199,7 +210,7 @@ function WC3Poc_StoryPick takes player p, integer i, integer side returns nothin
         else
             call WC3Poc_Say(p, "The named traveler isn't eligible at the origin. Move them there or choose another before committing.")
         endif
-    elseif not WC3Poc_StoryGateOpen(n) then
+    elseif not WC3Poc_StoryPlayerGateOpen(n, i) then
         call WC3Poc_Say(p, "Harbor conditions changed before you committed. Nothing charged.")
     elseif not WC3Poc_StoryCost(p, WC3PocStoryCostGold[b], WC3PocStoryCostLumber[b]) then
         call WC3Poc_Say(p, "Your reserves cannot fund that choice. Nothing charged.")
@@ -270,7 +281,7 @@ function WC3Poc_PortBoard takes player p, integer i returns nothing
     call WC3Poc_Say(p, WC3PocPortName[port] + " | local trust " + I2S(WC3PocPortRespect[i * 32 + port]) + ".")
     loop
         exitwhen n > WC3PocStoryCount
-        if WC3PocStoryPort[n] == port and WC3PocStoryResult[i * 256 + n] == 0 and WC3Poc_StoryIsOffered(n) then
+        if WC3PocStoryPort[n] == port and WC3PocStoryResult[i * 256 + n] == 0 and WC3Poc_StoryIsOffered(n, i) then
             set offers = offers + 1
             call WC3Poc_Say(p, "-port " + I2S(n) + " | " + WC3PocStoryTitle[n])
         endif

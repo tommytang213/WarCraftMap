@@ -2434,6 +2434,92 @@
           }
         }
       ]
+    },
+    {
+      "id": 68,
+      "port": 11,
+      "gate": {
+        "kind": "priorStory",
+        "value": {
+          "story": 66,
+          "side": 0
+        }
+      },
+      "title": "A Receipt for Every Bowl",
+      "brief": "The ration shelf you opened is popular. A clerk offers to warn the harbor about shortages if the families can read the ledger too.",
+      "routes": [
+        {
+          "destination": 11,
+          "costGold": 7,
+          "costLumber": 3,
+          "rewardGold": 37,
+          "rewardLumber": 0,
+          "reputation": 4,
+          "label": "Move the public ledger into the protected store",
+          "outcome": "The harbor watch takes responsibility for the public books. Families can check their ration receipts at the new counter.",
+          "impact": {
+            "kind": "defense",
+            "good": 0
+          }
+        },
+        {
+          "destination": 4,
+          "costGold": 14,
+          "costLumber": 0,
+          "rewardGold": 47,
+          "rewardLumber": 1,
+          "reputation": 3,
+          "label": "Take the published deficit to a Hangzhou buyer",
+          "outcome": "The buyer agrees to pay for additional rice, but only against the public ledger you brought. Hangzhou demand increases.",
+          "impact": {
+            "kind": "demand",
+            "good": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": 69,
+      "port": 6,
+      "gate": {
+        "kind": "priorStory",
+        "value": {
+          "story": 66,
+          "side": 1
+        }
+      },
+      "title": "The Ryukyu Deposit",
+      "brief": "The buyers you brought to Ryukyu deposited silver for rice. A shortage makes it tempting to divert the deposit to whoever bids most.",
+      "routes": [
+        {
+          "destination": 6,
+          "costGold": 12,
+          "costLumber": 1,
+          "rewardGold": 43,
+          "rewardLumber": 0,
+          "reputation": 4,
+          "label": "Keep the deposit and reserve rice for the named families",
+          "outcome": "The warehouse honors the original receipts and releases surplus rice to the local market.",
+          "impact": {
+            "kind": "offer",
+            "good": 1
+          }
+        },
+        {
+          "destination": 11,
+          "costGold": 15,
+          "costLumber": 0,
+          "rewardGold": 54,
+          "rewardLumber": 0,
+          "reputation": 2,
+          "label": "Bring the returned funds and a replacement order to Nagasaki",
+          "outcome": "The creditors keep their original balance and Nagasaki receives a new paid order. No family loses its claim.",
+          "impact": {
+            "kind": "demand",
+            "good": 1
+          }
+        }
+      ]
     }
   ]
 }

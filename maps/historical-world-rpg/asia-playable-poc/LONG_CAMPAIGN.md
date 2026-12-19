@@ -40,3 +40,11 @@ native tests explain its interaction with timed original missions and saves.
 
 Current authored calendar milestones after the start are in 1592, 1602, 1609,
 and 1635. The later rows above are roadmap scope, not implemented milestones.
+
+First authored follow-up chain: the 1592 Imjin War news opens the fictional
+port relief story, and its exact completed branch opens a different sequel in
+Nagasaki or Ryukyu. A different player's choice, an uncommitted branch, or
+abandonment does not unlock the sequel. The historic anchor is the
+[Jinju National Museum's Imjin War gallery](https://jinju.museum.go.kr/eng/html/sub02/020101.html);
+the relief merchants, receipts and local consequences are original fiction,
+not claims about the historical record. Use this separation for future arcs.

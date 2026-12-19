@@ -57,7 +57,7 @@ class LogbookTests(unittest.TestCase):
         s["WC3PocDispatchDeadline"][0] = 16
         lines = []
         s.update(GetPlayerId=int, IMaxBJ=max, I2S=str, WC3PocCouncilRounds=13, WC3PocStoryCount=4,
-                 WC3Poc_StoryGateOpen=lambda _: True, WC3Poc_StoryIsOffered=lambda n: n != 2,
+                 WC3Poc_StoryPlayerGateOpen=lambda n,i: True, WC3Poc_StoryIsOffered=lambda n,i: n != 2,
                  WC3Poc_Say=lambda p, msg: lines.append((p, msg)),
                  WC3Poc_PoliticalTradeOpen=lambda *_: False)
         run_functions(s, [(SRC, "WC3Poc_NextAction")])

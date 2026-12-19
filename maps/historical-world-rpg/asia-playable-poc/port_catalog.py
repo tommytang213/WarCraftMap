@@ -80,11 +80,11 @@ def compile_ports(document, template, history_ids=()):
         emit("StoryRotation", i, _number(story.get("rotation", 0), 0, 3))
         if "gate" in story:
             gate = story["gate"]
-            if not isinstance(gate, dict) or set(gate) != {"kind", "value"} or gate["kind"] not in ("works", "war", "independent", "milestone", "reserve", "office", "faith", "accord", "shippingRisk", "civicGrant", "reconstruction"):
+            if not isinstance(gate, dict) or set(gate) != {"kind", "value"} or gate["kind"] not in ("works", "war", "independent", "milestone", "reserve", "office", "faith", "accord", "shippingRisk", "civicGrant", "reconstruction", "priorStory"):
                 raise ValueError("invalid harbor story gate")
             kinds = {"works": (1, 1, 3), "war": (2, 0, 0),
                      "independent": (3, 0, 0), "milestone": (4, 1, len(history_ids)),
-                     "reserve": (5, 1, 3), "office": (6, 0, 0), "faith": (7, 1, 2), "accord": (8, 1, 2), "shippingRisk": (9, 1, 10), "civicGrant": (10, 0, 0), "reconstruction": (11, 0, 0)}
+                     "reserve": (5, 1, 3), "office": (6, 0, 0), "faith": (7, 1, 2), "accord": (8, 1, 2), "shippingRisk": (9, 1, 10), "civicGrant": (10, 0, 0), "reconstruction": (11, 0, 0), "priorStory": (12, 2, 511)}
             kind, lo, hi = kinds[gate["kind"]]
             emit("StoryGateKind", i, kind)
             value = gate["value"]
@@ -92,6 +92,14 @@ def compile_ports(document, template, history_ids=()):
                 if not isinstance(value, str) or value not in history_index:
                     raise ValueError("story must name an existing historical milestone ID")
                 value = history_index[value]
+            elif kind == 12:
+                if not isinstance(value, dict) or set(value) != {"story", "side"}:
+                    raise ValueError("follow-up must name a prior story and exact branch")
+                parent = _number(value["story"], 1, i - 1)
+                side = _number(value["side"], 0, 1)
+                if stories[parent - 1]["routes"][side]["destination"] != port:
+                    raise ValueError("follow-up must begin at the prior branch destination")
+                value = 2 * parent + side
             emit("StoryGateValue", i, _number(value, lo, hi))
         emit("StoryTitle", i, title)
         emit("StoryBrief", i, _text(story["brief"]))
