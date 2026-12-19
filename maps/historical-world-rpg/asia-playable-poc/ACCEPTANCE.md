@@ -1192,3 +1192,9 @@ equipment, original-bag, cargo, or attribute change. This also corrects
 the cache reward lookup to the exact explorer’s 16-slot receipt row so
 another captain cannot claim a recovered treasure accessory. Native
 evidence needs 2 captains completing different caches and a real swap.
+
+Audit schema 20 includes exact per-captain chart, treasure cache, land watch,
+patrol, and freight closure flags, plus active clue stage and known actor
+slot. Missing or truncated lists cannot falsely prove a good reload.
+An uncatalogued native scout still reports -1 rather than a fabricated
+registry ID. This is a verification aid, not native save evidence.

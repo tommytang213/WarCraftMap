@@ -12,6 +12,7 @@ TRADE_AUTHORITY_ROWS = {(26, port) for port in (1, 5, 8)}
 MERCHANT_ROWS = {(27, port) for port in range(1, 12)} | {(28, 0)}
 FOOD_ROWS = {(29, port) for port in range(1, 12)} | {(30, 0)}
 DEED_ROWS = {(31, 0)}
+PERSONAL_ROWS = {(32, 0), (33, 0)}
 
 
 def last_snapshot(text):
@@ -59,19 +60,34 @@ def last_snapshot(text):
                     or any(parts[n] not in {"0", "1"} or (parts[n] == "0" and parts[n+1] != "0")
                            for n in (0, 2, 4))):
                 raise ValueError(f"invalid original milestone row: {label}")
+        if label[0] == 32 and (label != (32, 0) or not re.fullmatch(
+                r"[01]{11},[01]{6},[01]{11},[01]{11},[01]{22}", data)):
+            raise ValueError(f"invalid personal completion row: {label}")
+        if label[0] == 33:
+            if (label != (33, 0) or len(parts) != 3 or parts[1] not in {"0", "1"}
+                    or not parts[0].isdigit() or not parts[2].lstrip("-").isdigit()):
+                raise ValueError(f"invalid clue fields: {label}")
+            clue, waypoint, actor = map(int, parts)
+            if (not 0 <= clue <= 6 or actor not in {-1, 0, *range(1, 7), *range(11, 15)}
+                    or (clue == 0 and (waypoint != 0 or actor != 0))
+                    or (clue > 0 and (actor == 0 or (waypoint == 1 and clue < 4)))):
+                raise ValueError(f"invalid active clue row: {label}")
         active[label] = data
         if label == (99, 0):
             version = parts[0]
-            mandatory = MANDATORY | (TRADE_AUTHORITY_ROWS if version in {"16", "17", "18", "19"} else set())
-            if version in {"17", "18", "19"}:
+            mandatory = MANDATORY | (TRADE_AUTHORITY_ROWS if version in {"16", "17", "18", "19", "20"} else set())
+            if version in {"17", "18", "19", "20"}:
                 mandatory |= MERCHANT_ROWS
-            if version in {"18", "19"}:
+            if version in {"18", "19", "20"}:
                 mandatory |= FOOD_ROWS
-            if version == "19":
+            if version in {"19", "20"}:
                 mandatory |= DEED_ROWS
-            if (version not in {"15", "16", "17", "18", "19"} or not mandatory.issubset(active)
-                    or (version != "19" and DEED_ROWS.intersection(active))
-                    or (version not in {"18", "19"} and FOOD_ROWS.intersection(active))
+            if version == "20":
+                mandatory |= PERSONAL_ROWS
+            if (version not in {"15", "16", "17", "18", "19", "20"} or not mandatory.issubset(active)
+                    or (version not in {"19", "20"} and DEED_ROWS.intersection(active))
+                    or (version != "20" and PERSONAL_ROWS.intersection(active))
+                    or (version not in {"18", "19", "20"} and FOOD_ROWS.intersection(active))
                     or (version in {"15", "16"} and MERCHANT_ROWS.intersection(active))
                     or (version == "15" and TRADE_AUTHORITY_ROWS.intersection(active))
                     or data != f"{version},{len(active)-1}"):

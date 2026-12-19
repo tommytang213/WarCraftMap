@@ -124,3 +124,43 @@ class NativeReceiptTests(unittest.TestCase):
                         old.replace("[#40] 31:0:1,0,1,9,0,0\n","").replace("19,50","19,49")):
             with self.assertRaises(ValueError):
                 compare(damaged,damaged)
+
+    def test_personal_receipts_are_required_and_report_replay_guard_loss(self):
+        authorities = "[#40] 26:1:7,2,0,0\n[#40] 26:5:-1,3,0,0\n[#40] 26:8:11,4,0,0\n"
+        routes = "".join(f"[#40] 27:{origin}:" + "0" * 66 + "\n" for origin in range(1, 12))
+        food = "".join(f"[#40] 29:{p}:0,3,3\n" for p in range(1,12))
+        progression = ",".join(["1"+"0"*10,"0"*5+"1","0"*10+"1","0"*11,"1"+"0"*21])
+        prefix = authorities + routes + "[#40] 28:0:18\n" + food + "[#40] 30:0:11\n[#40] 31:0:1,0,1,9,0,0\n"
+        snapshot = self.snapshot().replace("[#40] 99:0:15,22",
+                                           prefix + f"[#40] 32:0:{progression}\n[#40] 33:0:5,1,11\n[#40] 99:0:20,52")
+        self.assertEqual(compare(snapshot,snapshot),[])
+        changed = snapshot.replace("0"*5+"1,","0"*6+",").replace("33:0:5,1,11","33:0:5,0,11")
+        self.assertEqual([key for key,_,_ in compare(snapshot,changed)],[(32,0),(33,0)])
+        for invalid in (snapshot.replace("[#40] 33:0:5,1,11\n","").replace("20,52","20,51"),
+                        snapshot.replace("33:0:5,1,11","33:0:0,1,11"),
+                        snapshot.replace(f"32:0:{progression}",f"32:0:{progression[:-1]}"),
+                        snapshot.replace("33:0:5,1,11","33:0:2,1,11"),
+                        snapshot.replace("33:0:5,1,11","33:0:5,1,9")):
+            with self.assertRaises(ValueError):
+                compare(invalid,invalid)
+
+    def test_runtime_personal_bits_use_exact_private_progress_rows(self):
+        from pathlib import Path
+        from collections import defaultdict
+        from jass_subset import run_functions
+
+        src = Path(__file__).resolve().parents[1] / "src/audit.j"
+        arrays = dict(ExploreCharted={33:True,65:True}, WatchPaid={66:True},
+                      PatrolCleared={65:True}, ExploreFound={21:True,38:True},
+                      DispatchClosed={130:True,69:True}, ExploreScout={2:"Scout"},
+                      ExploreActive={2:5}, ExploreWaypointSeen={2:True})
+        s = {"WC3Poc"+k:defaultdict(int,v) for k,v in arrays.items()}
+        rows = {}
+        s.update(WC3PocPortCount=11, WC3PocExploreCount=6, WC3PocDispatchCount=22,I2S=str,
+                 WC3Poc_AuditRow=lambda p,k,n,data:rows.update({(p,k,n):data}),
+                 WC3Poc_AuditActor=lambda i,u:13 if i==2 and u=="Scout" else 0)
+        run_functions(s,[(src,"WC3Poc_BoolAsInt"),(src,"WC3Poc_AuditPersonalProgress")])
+        s["WC3Poc_AuditPersonalProgress"](2,2)
+        self.assertEqual(rows[2,32,0],",".join(["1"+"0"*10,"0"*5+"1","01"+"0"*9,"1"+"0"*10,"01"+"0"*20]))
+        self.assertEqual(rows[2,33,0],"5,1,13")
+        self.assertEqual(set(rows),{(2,32,0),(2,33,0)})

@@ -78,6 +78,39 @@ function WC3Poc_AuditMerchantRoutes takes player p, integer i returns nothing
     call WC3Poc_AuditRow(p, 28, 0, I2S(WC3PocMerchantProfit[i]))
 endfunction
 
+// Match the authoritative index for each replay or completion receipt.
+function WC3Poc_AuditPersonalProgress takes player p, integer i returns nothing
+    local integer n = 1
+    local integer key = 0
+    local string charts = ""
+    local string watches = ""
+    local string patrols = ""
+    local string caches = ""
+    local string bonds = ""
+    loop
+        exitwhen n > WC3PocPortCount
+        set key = i * 32 + n
+        set charts = charts + I2S(WC3Poc_BoolAsInt(WC3PocExploreCharted[key]))
+        set watches = watches + I2S(WC3Poc_BoolAsInt(WC3PocWatchPaid[key]))
+        set patrols = patrols + I2S(WC3Poc_BoolAsInt(WC3PocPatrolCleared[key]))
+        set n = n + 1
+    endloop
+    set n = 1
+    loop
+        exitwhen n > WC3PocExploreCount
+        set caches = caches + I2S(WC3Poc_BoolAsInt(WC3PocExploreFound[i * 16 + n]))
+        set n = n + 1
+    endloop
+    set n = 1
+    loop
+        exitwhen n > WC3PocDispatchCount
+        set bonds = bonds + I2S(WC3Poc_BoolAsInt(WC3PocDispatchClosed[i * 64 + n]))
+        set n = n + 1
+    endloop
+    call WC3Poc_AuditRow(p, 32, 0, charts + "," + caches + "," + watches + "," + patrols + "," + bonds)
+    call WC3Poc_AuditRow(p, 33, 0, I2S(WC3PocExploreActive[i]) + "," + I2S(WC3Poc_BoolAsInt(WC3PocExploreWaypointSeen[i])) + "," + I2S(WC3Poc_AuditActor(i, WC3PocExploreScout[i])))
+endfunction
+
 function WC3Poc_Audit takes player p returns nothing
     local integer i = GetPlayerId(p)
     local integer n = 1
@@ -255,6 +288,7 @@ function WC3Poc_Audit takes player p returns nothing
     call WC3Poc_AuditRow(p, 30, 0, I2S(WC3PocCommonwealthReliefRound[i]))
     set n = i * 4
     call WC3Poc_AuditRow(p, 31, 0, I2S(WC3Poc_BoolAsInt(WC3PocDeedDone[n + 1])) + "," + I2S(WC3PocDeedRound[n + 1]) + "," + I2S(WC3Poc_BoolAsInt(WC3PocDeedDone[n + 2])) + "," + I2S(WC3PocDeedRound[n + 2]) + "," + I2S(WC3Poc_BoolAsInt(WC3PocDeedDone[n + 3])) + "," + I2S(WC3PocDeedRound[n + 3]))
-    call WC3Poc_AuditRow(p, 99, 0, "19," + I2S(WC3PocAuditRows))
+    call WC3Poc_AuditPersonalProgress(p, i)
+    call WC3Poc_AuditRow(p, 99, 0, "20," + I2S(WC3PocAuditRows))
     set u = null
 endfunction
