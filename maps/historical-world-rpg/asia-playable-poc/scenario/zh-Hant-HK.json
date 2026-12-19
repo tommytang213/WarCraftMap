@@ -862,7 +862,6 @@
   "A steward charter requires 6 local trust.": "港務特許須有 6 點當地信任。",
   "A storm-delayed shipment finally brings in extra canvas. Sailmakers clear their stocks ahead of the next convoy.": "受風暴延誤的貨船終於運到額外帆布。帆匠趕在下趟船隊出發前清理存貨。",
   "AGI": "敏捷",
-  "Accessories: -relic claim N, or -relic equip N C (companion C). Each companion wears 1 accessory in addition to coat and kit.": "飾物：-relic claim N 領取，或 -relic equip N C 為 C 號同伴裝上 N 號飾物。外衣、裝備之外，每名同伴可再佩戴 1 件飾物。",
   "Affiliation: ": "所屬結社：",
   "Allocations cap at four points per stat.": "每項屬性最多分配 4 點。",
   "Already recruited. A fallen companion cannot be bought twice.": "這名同伴已招募，陣亡後不可重複購買。",
@@ -1307,5 +1306,13 @@
   "Your previous letter is no longer valid.": "你上次取得的私掠許可已失效。",
   "The local patrol cut 3 rounds of shipping risk. Personal trade bans are unchanged.": "本地巡邏令航運警戒期縮短 3 輪；個別船長的交易禁令不受影響。",
   "Shipping risk at this harbor: ": "本港航運警戒尚餘 ",
-  " rounds left. New convoys wait while at least 6 remain.": " 輪；尚餘 6 輪或以上時，新船隊會暫緩出發。"
+  " rounds left. New convoys wait while at least 6 remain.": " 輪；尚餘 6 輪或以上時，新船隊會暫緩出發。",
+  "Accessories: -relic claim N, -relic equip N C (companion C), -relic store N, or -relic refine N. Each companion wears 1 accessory.": "配飾指令：-relic claim N 領取、-relic equip N C 裝備給同伴 C、-relic store N 收起、-relic refine N 精製。每位同伴只可佩戴 1 件配飾。",
+  "Bring the living wearer to an open harbor to store the accessory.": "要收起配飾，請讓仍在生的佩戴者到可通商的港口。",
+  "Accessory stored. It remains in your collection.": "配飾已收起，仍在你的收藏中。",
+  "Only an owned, unrefined accessory can be refined.": "只可精製已擁有且未精製過的配飾。",
+  "Refinement requires research tier 2 and an open tier 2 workshop at the original claim port.": "精製需要第 2 級研究，並在原領取港口使用可通商的第 2 級工坊。",
+  "Bring the living wearer to the original workshop, or store the accessory first.": "請讓仍在生的佩戴者到原工坊，或先收起配飾。",
+  " gained +1 to its existing attribute. Its hero level requirement has not changed.": "的原有屬性加成增加 1，英雄等級要求不變。",
+  "Refinement costs 65 gold and 10 lumber.": "精製需付 65 金及 10 木材。"
 }

@@ -791,3 +791,13 @@ risk by 3 rounds without modifying any offender's trade ban. Check
 two separate captains increasing risk, a route waiting while local stock is
 unchanged, and departures resuming after decay or lawful suppression.
 Native evidence: pending.
+
+### Accessory refinement and storage
+
+With tier 2 research, visit an open tier 2 workshop at the item's original
+claim harbor. Pay 65 gold and 10 lumber to add 1 to the existing attribute
+once; no level, rarity, or slot bypass. A worn piece requires its registered
+living wearer to be present. Store it only at an open harbor, then refit it
+or transfer it and confirm the old wearer keeps no bonus. Compare the
+private refinement row before/after native save/reload. Native evidence:
+pending.

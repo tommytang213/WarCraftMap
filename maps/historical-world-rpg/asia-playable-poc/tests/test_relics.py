@@ -21,7 +21,7 @@ class RelicTests(unittest.TestCase):
             compile_relics(rows + rows[:2], SOURCE.read_bytes(), 11, 4, 49)
 
     def test_exact_transfer_conserves_single_bonus_and_rejects_wrong_port(self):
-        fields = "RelicWearer RelicOwned RelicAtCrew CrewUnit RelicLevel CrewName RelicName RelicValue RelicStat"
+        fields = "RelicWearer RelicOwned RelicAtCrew CrewUnit RelicLevel CrewName RelicName RelicValue RelicStat RelicRefined RelicPort CivicLevel ResearchStage"
         s = {f"WC3Poc{name}": defaultdict(int) for name in fields.split()}
         s["WC3PocCrewUnit"].update({1:"a", 2:"b"})
         s["WC3PocRelicOwned"][1] = True
@@ -32,10 +32,14 @@ class RelicTests(unittest.TestCase):
         s["WC3PocCrewName"].update({1:"A", 2:"B"})
         intellect = {"a": 10, "b": 8}
         port = {"a": 1, "b": 4}
+        costs = []
+        s["WC3PocRelicPort"][1] = 1
+        s["WC3PocCivicLevel"][1] = 2
         s.update(
             WC3Poc_CrewAlive=lambda u, p: u in intellect,
             WC3Poc_FindPort=lambda p, u: port[u],
-            WC3Poc_FindPortMatching=lambda p, u, n: port[u] if port[u] == n else 0,
+            WC3Poc_FindPortMatching=lambda p, u, n: n if u is None or port[u] == n else 0,
+            WC3Poc_StoryCost=lambda p, g, w: costs.append((p,g,w)) is None,
             WC3Poc_PoliticalTradeOpen=lambda p, n: True,
             GetHeroLevel=lambda u: 2, WC3Poc_Say=lambda p, msg: None,
             I2S=str, GetHeroInt=lambda u, bonus: intellect[u],
@@ -43,7 +47,7 @@ class RelicTests(unittest.TestCase):
             SetHeroStr=lambda *a: None, GetHeroStr=lambda *a: 0,
             SetHeroAgi=lambda *a: None, GetHeroAgi=lambda *a: 0,
         )
-        run_functions(s, [(SOURCE, "WC3Poc_RelicEffect"), (SOURCE, "WC3Poc_RelicEquip")])
+        run_functions(s, [(SOURCE, "WC3Poc_Relic"+name) for name in ("Effect", "Equip", "Refine", "Unequip")])
         equip = s["WC3Poc_RelicEquip"]
         equip(0, 0, 1, 1)
         equip(0, 0, 1, 2)
@@ -53,6 +57,28 @@ class RelicTests(unittest.TestCase):
         equip(0, 0, 1, 2)
         self.assertEqual(intellect, {"a": 10, "b": 11})
         self.assertEqual(s["WC3PocRelicWearer"][1], 2)
+        refine = s["WC3Poc_RelicRefine"]
+        store = s["WC3Poc_RelicUnequip"]
+        refine(0, 0, 1)
+        self.assertEqual(costs, [])  # Not enough research.
+        s["WC3PocResearchStage"][0] = 2
+        port["b"] = 4
+        refine(0, 0, 1)
+        self.assertEqual(costs, [])  # Wearer must be present.
+        port["b"] = 1
+        refine(0, 0, 1)
+        refine(0, 0, 1)
+        self.assertEqual(costs, [(0,65,10)])
+        self.assertEqual(intellect, {"a": 10, "b": 12})
+        equip(0, 0, 1, 1)
+        self.assertEqual(intellect, {"a": 14, "b": 8})
+        store(0, 0, 1)
+        store(0, 0, 1)
+        self.assertEqual(intellect, {"a": 10, "b": 8})
+        self.assertTrue(s["WC3PocRelicOwned"][1])
+        self.assertEqual(s["WC3PocRelicRefined"][1], 1)
+        equip(0, 0, 1, 2)
+        self.assertEqual(intellect, {"a": 10, "b": 12})
 
 
     def test_higher_relic_indices_are_private_and_branch_unlock_is_exact(self):

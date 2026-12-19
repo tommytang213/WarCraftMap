@@ -34,8 +34,7 @@ function WC3Poc_RelicStatLabel takes integer n returns string
     return "INT"
 endfunction
 
-function WC3Poc_RelicEffect takes unit u, integer n, integer sign returns nothing
-    local integer delta = WC3PocRelicValue[n] * sign
+function WC3Poc_RelicEffect takes unit u, integer n, integer delta returns nothing
     if WC3PocRelicStat[n] == 1 then
         call SetHeroStr(u, GetHeroStr(u, false) + delta, true)
     elseif WC3PocRelicStat[n] == 2 then
@@ -78,20 +77,64 @@ function WC3Poc_RelicEquip takes player p, integer i, integer n, integer c retur
         call WC3Poc_Say(p, "Both living companions must meet at the same open port for a transfer.")
     else
         if old != 0 then
-            call WC3Poc_RelicEffect(prior, n, -1)
+            call WC3Poc_RelicEffect(prior, n, 0 - WC3PocRelicValue[n] - WC3PocRelicRefined[slot])
             set WC3PocRelicAtCrew[i * 8 + old] = 0
         endif
         if previous != 0 then
-            call WC3Poc_RelicEffect(u, previous, -1)
+            call WC3Poc_RelicEffect(u, previous, 0 - WC3PocRelicValue[previous] - WC3PocRelicRefined[i * 16 + previous])
             set WC3PocRelicWearer[i * 16 + previous] = 0
         endif
         set WC3PocRelicAtCrew[key] = n
         set WC3PocRelicWearer[slot] = c
-        call WC3Poc_RelicEffect(u, n, 1)
+        call WC3Poc_RelicEffect(u, n, WC3PocRelicValue[n] + WC3PocRelicRefined[slot])
         call WC3Poc_Say(p, WC3PocCrewName[c] + " now wears " + WC3PocRelicName[n] + ". Replaced pieces remain in your collection.")
     endif
     set u = null
     set prior = null
+endfunction
+
+function WC3Poc_RelicUnequip takes player p, integer i, integer n returns nothing
+    local integer slot = i * 16 + n
+    local integer c = WC3PocRelicWearer[slot]
+    local integer key = i * 8 + c
+    local unit u = WC3PocCrewUnit[key]
+    local integer port = 0
+    if c != 0 and WC3Poc_CrewAlive(u, p) then
+        set port = WC3Poc_FindPort(p, u)
+    endif
+    if c == 0 or not WC3PocRelicOwned[slot] or WC3PocRelicAtCrew[key] != n or port == 0 or not WC3Poc_PoliticalTradeOpen(p, port) then
+        call WC3Poc_Say(p, "Bring the living wearer to an open harbor to store the accessory.")
+    else
+        call WC3Poc_RelicEffect(u, n, 0 - WC3PocRelicValue[n] - WC3PocRelicRefined[slot])
+        set WC3PocRelicAtCrew[key] = 0
+        set WC3PocRelicWearer[slot] = 0
+        call WC3Poc_Say(p, "Accessory stored. It remains in your collection.")
+    endif
+    set u = null
+endfunction
+
+function WC3Poc_RelicRefine takes player p, integer i, integer n returns nothing
+    local integer slot = i * 16 + n
+    local integer port = WC3PocRelicPort[n]
+    local integer c = WC3PocRelicWearer[slot]
+    local integer key = i * 8 + c
+    local unit u = WC3PocCrewUnit[key]
+    if not WC3PocRelicOwned[slot] or WC3PocRelicRefined[slot] != 0 then
+        call WC3Poc_Say(p, "Only an owned, unrefined accessory can be refined.")
+    elseif WC3PocResearchStage[i] < 2 or WC3PocCivicLevel[port] < 2 or WC3Poc_FindPortMatching(p, null, port) != port or not WC3Poc_PoliticalTradeOpen(p, port) then
+        call WC3Poc_Say(p, "Refinement requires research tier 2 and an open tier 2 workshop at the original claim port.")
+    elseif c != 0 and (not WC3Poc_CrewAlive(u, p) or WC3PocRelicAtCrew[key] != n or WC3Poc_FindPortMatching(p, u, port) != port) then
+        call WC3Poc_Say(p, "Bring the living wearer to the original workshop, or store the accessory first.")
+    elseif WC3Poc_StoryCost(p, 65, 10) then
+        set WC3PocRelicRefined[slot] = 1
+        if c != 0 then
+            call WC3Poc_RelicEffect(u, n, 1)
+        endif
+        call WC3Poc_Say(p, WC3PocRelicName[n] + " gained +1 to its existing attribute. Its hero level requirement has not changed.")
+    else
+        call WC3Poc_Say(p, "Refinement costs 65 gold and 10 lumber.")
+    endif
+    set u = null
 endfunction
 
 function WC3Poc_RelicChat takes nothing returns nothing
@@ -102,7 +145,7 @@ function WC3Poc_RelicChat takes nothing returns nothing
     local string state = ""
     local string cmd = GetEventPlayerChatString()
     if cmd == "-relic" then
-        call WC3Poc_Say(p, "Accessories: -relic claim N, or -relic equip N C (companion C). Each companion wears 1 accessory in addition to coat and kit.")
+        call WC3Poc_Say(p, "Accessories: -relic claim N, -relic equip N C (companion C), -relic store N, or -relic refine N. Each companion wears 1 accessory.")
     endif
     loop
         exitwhen n > WC3PocRelicCount
@@ -116,9 +159,13 @@ function WC3Poc_RelicChat takes nothing returns nothing
             elseif WC3Poc_RelicAvailable(i, n) then
                 set state = "Collect at " + WC3PocPortName[WC3PocRelicPort[n]] + "."
             endif
-            call WC3Poc_Say(p, I2S(n) + ". " + WC3PocRelicName[n] + " (" + WC3PocRelicGrade[n] + ") | hero level " + I2S(WC3PocRelicLevel[n]) + " | +" + I2S(WC3PocRelicValue[n]) + " " + WC3Poc_RelicStatLabel(n) + ". " + state)
+            call WC3Poc_Say(p, I2S(n) + ". " + WC3PocRelicName[n] + " (" + WC3PocRelicGrade[n] + ") | hero level " + I2S(WC3PocRelicLevel[n]) + " | +" + I2S(WC3PocRelicValue[n] + WC3PocRelicRefined[i * 16 + n]) + " " + WC3Poc_RelicStatLabel(n) + ". " + state)
         elseif cmd == "-relic claim " + I2S(n) then
             call WC3Poc_RelicClaim(p, i, n)
+        elseif cmd == "-relic store " + I2S(n) then
+            call WC3Poc_RelicUnequip(p, i, n)
+        elseif cmd == "-relic refine " + I2S(n) then
+            call WC3Poc_RelicRefine(p, i, n)
         else
             set c = 1
             loop

@@ -172,6 +172,18 @@ function WC3Poc_Audit takes player p returns nothing
         call WC3Poc_AuditRow(p, 18, n, I2S(WC3PocImportDelivered[n]) + "," + I2S(WC3PocImportLost[n]) + "," + I2S(WC3PocImportLastDispatch[n]) + "," + I2S(WC3PocImportExpires[n]) + "," + I2S(WC3PocImportFromFaction[n]) + "," + I2S(WC3PocImportToFaction[n]))
         set n = n + 1
     endloop
-    call WC3Poc_AuditRow(p, 99, 0, "11")
+    call WC3Poc_AuditRow(p, 19, 0, I2S(WC3PocPrivateer[i]) + "," + I2S(WC3PocLetterIssuer[i]) + "," + I2S(WC3PocLetterTarget[i]) + "," + I2S(WC3PocLetterExpires[i]) + "," + I2S(WC3PocLetterSerial[i]))
+    set n = 1
+    set chunk = ""
+    loop
+        exitwhen n > WC3PocRelicCount
+        set key = i * 16 + n
+        if WC3PocRelicOwned[key] then
+            set chunk = chunk + I2S(n) + "=" + I2S(WC3PocRelicRefined[key]) + ","
+        endif
+        set n = n + 1
+    endloop
+    call WC3Poc_AuditRow(p, 20, 0, chunk + "0")
+    call WC3Poc_AuditRow(p, 99, 0, "12")
     set u = null
 endfunction

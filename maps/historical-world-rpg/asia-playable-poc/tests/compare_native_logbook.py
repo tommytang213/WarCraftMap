@@ -5,7 +5,7 @@ import re
 import sys
 
 ROW = re.compile(r"(?:^|\s)\[#40\] (\d+):(\d+):(-?\d+(?:[=,]-?\d+)*)(?:\s|$)")
-MANDATORY = {(k, 0) for k in (0, 1, 2, 3, 4, 9, 10, 11, 12, 99)}
+MANDATORY = {(k, 0) for k in (0, 1, 2, 3, 4, 9, 10, 11, 12, 19, 20, 99)}
 
 
 def last_snapshot(text):
@@ -24,7 +24,7 @@ def last_snapshot(text):
             raise ValueError(f"duplicate audit row: {label}")
         active[label] = data
         if label == (99, 0):
-            if not MANDATORY.issubset(active) or data != "11":
+            if not MANDATORY.issubset(active) or data != "12":
                 raise ValueError("incomplete native audit output")
             result = active.copy()
             active = {}

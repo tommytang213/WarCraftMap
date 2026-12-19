@@ -6,6 +6,7 @@
     integer array WC3PocRelicValue
     integer array WC3PocRelicPort
     boolean array WC3PocRelicOwned
+    integer array WC3PocRelicRefined
     integer array WC3PocRelicWearer
     integer array WC3PocRelicAtCrew
     integer WC3PocRelicCount = 0
