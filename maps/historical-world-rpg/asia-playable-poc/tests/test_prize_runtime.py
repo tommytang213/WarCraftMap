@@ -11,7 +11,7 @@ SRC = Path(__file__).resolve().parents[1] / "src"
 class PrizeRuntimeTests(unittest.TestCase):
     def setUp(self):
         fields = (
-            "Allegiance PoliticalOwner CoastalWar Privateer PatrolShip PatrolPort Ship "
+            "Allegiance PoliticalOwner CoastalWar Privateer LetterIssuer LetterTarget LetterExpires LetterSerial PrizePreviewLetter FactionSeat FactionName PatrolShip PatrolPort Ship "
             "PatrolRaider PrizeObservedTarget PrizeLastHit CargoUsed Carrier PrizePreviewAction "
             "PrizePreviewTarget PrizePreviewOwner PrizePreviewFaction PrizePreviewCommission "
             "PatrolCleared PatrolCampaign Cargo PortRespect PrizePreviewShip PrizePreviewCarrier PrizePreviewRegistry PrizePreviewBroker CaptiveEscort CaptiveSource CaptiveBroker CaptivePayer CaptiveUntil CaptiveAuthority FactionWarChest PortName "
@@ -55,7 +55,7 @@ class PrizeRuntimeTests(unittest.TestCase):
                       [(SRC / "captives.j", f"WC3Poc_Captive{name}") for name in
                        ("Clear", "Aboard", "Tick", "Resolve", "Status")] +
                       [(SRC / "naval.j", "WC3Poc_RaidEligible"),
-                       (SRC / "politics.j", "WC3Poc_PiracyRecord")])
+                       (SRC / "politics.j", "WC3Poc_LetterValid"), (SRC / "politics.j", "WC3Poc_LetterIssue"), (SRC / "politics.j", "WC3Poc_PiracyRecord")])
         self.s["WC3PocPatrolPort"][0] = 1
         self.s["WC3PocPatrolShip"][0] = 1
         self.s["WC3PocShip"][1] = "escort"
@@ -64,6 +64,11 @@ class PrizeRuntimeTests(unittest.TestCase):
         self.s["WC3PocPrizeLastHit"][0] = "escort"
         self.s["WC3PocAllegiance"][0] = 1
         self.s["WC3PocCoastalWar"][1] = 2
+        self.s["WC3PocCoastalWar"][2] = 1
+        self.s["WC3PocLetterIssuer"][0] = 1
+        self.s["WC3PocLetterTarget"][0] = 2
+        self.s["WC3PocLetterExpires"][0] = 12
+        self.s["WC3PocLetterSerial"][0] = 1
         self.s["WC3PocPoliticalOwner"][1] = 2
         self.s["WC3PocPrivateer"][0] = 1
         self.s["WC3PocPortName"][3] = "Broker Harbor"
@@ -107,6 +112,47 @@ class PrizeRuntimeTests(unittest.TestCase):
         self.assertEqual(self.awards, [])
         self.assertEqual(self.s["WC3PocPatrolPort"][0], 1)
         self.assertFalse(self.s["WC3PocPatrolCleared"][1])
+
+    def test_expired_or_reissued_letter_invalidates_existing_preview(self):
+        for field, value in (("expiry", 12), ("serial", 2)):
+            with self.subTest(field=field):
+                self.setUp()
+                self.preview()
+                if field == "expiry":
+                    self.s["WC3PocCouncilRounds"] = value
+                else:
+                    self.s["WC3PocLetterSerial"][0] = value
+                self.commit()
+                self.assertFalse(self.lots)
+                self.assertFalse(self.costs)
+                self.assertEqual(self.s["WC3PocPrivateer"][0], 1)
+                self.assertEqual(self.s["WC3PocPatrolPort"][0], 1)
+
+    def test_letter_issue_binds_target_once_only_and_respects_expiry(self):
+        issue, valid = self.s["WC3Poc_LetterIssue"], self.s["WC3Poc_LetterValid"]
+        g = self.s
+        g["WC3PocPrivateer"][0] = 0
+        g["WC3PocFactionSeat"][1] = 5
+        g["WC3PocFactionName"][2] = "Rival"
+        issue(0, 0, 5)
+        self.assertFalse(self.costs)
+        g["WC3PocPoliticalOwner"][5] = 1
+        issue(0, 0, 5)
+        self.assertEqual(self.costs, [(0, 35, 0)])
+        self.assertEqual(g["WC3PocLetterSerial"][0], 2)
+        self.assertEqual(g["WC3PocLetterExpires"][0], 12)
+        self.assertTrue(valid(0, 2))
+        g["WC3PocCouncilRounds"] = 12
+        self.assertFalse(valid(0, 2))
+        issue(0, 0, 5)
+        self.assertEqual(len(self.costs), 1)
+
+    def test_named_target_and_mutual_war_required_at_execution(self):
+        valid = self.s["WC3Poc_LetterValid"]
+        self.assertTrue(valid(0, 2))
+        self.assertFalse(valid(0, 3))
+        self.s["WC3PocCoastalWar"][2] = 0
+        self.assertFalse(valid(0, 2))
 
     def test_changed_capacity_and_target_distance_reject(self):
         self.preview()

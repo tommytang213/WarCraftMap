@@ -14,6 +14,10 @@
     integer array WC3PocAllegiance
     integer array WC3PocBackground
     integer array WC3PocPrivateer
+    integer array WC3PocLetterIssuer
+    integer array WC3PocLetterTarget
+    integer array WC3PocLetterExpires
+    integer array WC3PocLetterSerial
     integer array WC3PocFactionWarChest
     integer array WC3PocFactionCampaignGoal
     integer array WC3PocFactionExhaustion

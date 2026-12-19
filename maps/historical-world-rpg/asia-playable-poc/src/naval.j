@@ -422,7 +422,7 @@ function WC3Poc_ShipDeath takes nothing returns nothing
                     call WC3Poc_DoctrineSeaAward(Player(i), key)
                     set WC3PocPortRespect[i * 32 + port] = WC3PocPortRespect[i * 32 + port] + 3
                     call WC3Poc_StoryCost(Player(i), -85, 0)
-                    if WC3PocPrivateer[i] == 1 and WC3PocCoastalWar[WC3PocAllegiance[i]] == WC3PocPoliticalOwner[port] then
+                    if WC3Poc_LetterValid(i, WC3PocPoliticalOwner[port]) and WC3Poc_FindPortMatching(Player(i), killer, port) == port then
                         set WC3PocPrivateer[i] = 2
                         call WC3Poc_StoryCost(Player(i), -60, 0)
                         call WC3Poc_Say(Player(i), "Wartime bounty redeemed. Your letter is spent.")

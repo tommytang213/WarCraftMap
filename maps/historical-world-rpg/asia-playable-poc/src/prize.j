@@ -11,7 +11,7 @@ function WC3Poc_PrizeCommission takes integer i, integer port returns integer
     local integer f = WC3PocAllegiance[i]
     local integer owner = WC3PocPoliticalOwner[port]
     if f != 0 and owner != 0 and WC3PocCoastalWar[f] == owner then
-        if WC3PocPrivateer[i] == 1 then
+        if WC3Poc_LetterValid(i, owner) then
             return 2
         endif
         return 0
@@ -123,6 +123,7 @@ function WC3Poc_PrizePreview takes player p, integer i, integer action returns n
         call WC3Poc_Say(p, "Preview: release the disabled raider, end the sortie and earn 2 local trust. No prize cargo or sink bounty. Type -prize confirm.")
     endif
     if WC3PocPrizePreviewCommission[i] == 2 then
+        set WC3PocPrizePreviewLetter[i] = WC3PocLetterSerial[i]
         call WC3Poc_Say(p, "Either resolution spends your letter of marque. If it expires, reconfirm a new valid preview; nothing converts to piracy automatically.")
     endif
 endfunction
@@ -189,6 +190,9 @@ function WC3Poc_PrizeConfirm takes player p, integer i returns nothing
     endif
     if valid then
         set valid = GetWidgetLife(target) == WC3PocPrizePreviewTargetHP[i] and BlzGetUnitMaxHP(target) == WC3PocPrizePreviewTargetMaxHP[i]
+    endif
+    if valid and commission == 2 then
+        set valid = WC3PocPrizePreviewLetter[i] == WC3PocLetterSerial[i]
     endif
     if valid and action == 1 then
         set valid = WC3PocCarrier[i] == WC3PocPrizePreviewCarrier[i] and WC3PocCargoUsed[i] == WC3PocPrizePreviewUsed[i]

@@ -370,7 +370,7 @@ function WC3Poc_PoliticsBoard takes player p, integer port returns nothing
     if port != 0 then
         call WC3Poc_Say(p, WC3PocPortName[port] + ": " + WC3PocFactionName[office] + ", defense " + I2S(WC3PocPoliticalDefense[port]) + ", company defense +" + I2S(WC3Poc_GarrisonStrength(port, office)) + ", pressure " + I2S(WC3PocPoliticalPressure[port]) + "/9.")
         call WC3Poc_Say(p, "Local reserve: " + I2S(WC3PocLocalReserve[port]) + "/" + I2S(WC3Poc_ReserveCap(port)) + " | campaign losses: " + I2S(WC3PocReserveLosses[port]))
-        call WC3Poc_Say(p, "-pact fortify (stewards), -pact truce (commission at seat), -pact letter (wartime).")
+        call WC3Poc_Say(p, "-pact fortify (stewards), -pact truce (commission at seat), -pact letter (issue), -pact letters (status).")
         if WC3PocFreeFormerFaction[port] != 0 then
             call WC3Poc_CommonwealthStatus(p, i, port)
             call WC3Poc_Say(p, "Independent trade administration. Steward options: -pact reserve / open / return.")
@@ -430,6 +430,43 @@ function WC3Poc_FreePortAction takes player p, integer i, integer port, integer 
     endif
 endfunction
 
+function WC3Poc_LetterValid takes integer i, integer owner returns boolean
+    local integer f = WC3PocAllegiance[i]
+    return f > 0 and owner > 0 and WC3PocPrivateer[i] == 1 and WC3PocLetterIssuer[i] == f and WC3PocLetterTarget[i] == owner and WC3PocCoastalWar[f] == owner and WC3PocCoastalWar[owner] == f and WC3PocCouncilRounds < WC3PocLetterExpires[i]
+endfunction
+
+function WC3Poc_LetterIssue takes player p, integer i, integer port returns nothing
+    local integer f = WC3PocAllegiance[i]
+    local integer rival = WC3PocCoastalWar[f]
+    if f == 0 or rival == 0 or WC3PocCoastalWar[rival] != f or port == 0 or port != WC3PocFactionSeat[f] or WC3PocPoliticalOwner[port] != f or WC3PocPrivateer[i] != 0 then
+        call WC3Poc_Say(p, "A letter is available only once per war at your faction seat.")
+    elseif WC3Poc_StoryCost(p, 35, 0) then
+        set WC3PocPrivateer[i] = 1
+        set WC3PocLetterIssuer[i] = f
+        set WC3PocLetterTarget[i] = rival
+        set WC3PocLetterExpires[i] = WC3PocCouncilRounds + 8
+        set WC3PocLetterSerial[i] = WC3PocLetterSerial[i] + 1
+        call WC3Poc_Say(p, "Letter acquired. Target faction: " + WC3PocFactionName[rival] + ". Expires at council round " + I2S(WC3PocLetterExpires[i]) + ". Win a qualifying patrol for one 60 gold bounty, or spend the letter on boarding.")
+    else
+        call WC3Poc_Say(p, "A letter costs 35 gold.")
+    endif
+endfunction
+
+function WC3Poc_LetterStatus takes player p, integer i returns nothing
+    local integer rival = WC3PocLetterTarget[i]
+    if WC3Poc_LetterValid(i, rival) then
+        call WC3Poc_Say(p, "Active letter against " + WC3PocFactionName[rival] + " until council round " + I2S(WC3PocLetterExpires[i]) + " (exclusive).")
+    elseif WC3PocPrivateer[i] == 2 then
+        call WC3Poc_Say(p, "Your letter of marque has been spent.")
+    elseif WC3PocPrivateer[i] == 1 and WC3PocCouncilRounds >= WC3PocLetterExpires[i] then
+        call WC3Poc_Say(p, "Your letter of marque expired. No replacement during this war.")
+    elseif WC3PocLetterSerial[i] > 0 then
+        call WC3Poc_Say(p, "Your previous letter is no longer valid.")
+    else
+        call WC3Poc_Say(p, "No letter of marque.")
+    endif
+endfunction
+
 function WC3Poc_PoliticsChat takes nothing returns nothing
     local player p = GetTriggerPlayer()
     local integer i = GetPlayerId(p)
@@ -437,7 +474,6 @@ function WC3Poc_PoliticsChat takes nothing returns nothing
     local integer port = WC3Poc_LocalPort(p)
     local integer f = WC3PocAllegiance[i]
     local integer office = WC3PocPoliticalOwner[port]
-    local integer rival = WC3PocCoastalWar[f]
     if cmd == "-pact" then
         call WC3Poc_PoliticsBoard(p, port)
     elseif cmd == "-pact found" then
@@ -502,14 +538,9 @@ function WC3Poc_PoliticsChat takes nothing returns nothing
     elseif cmd == "-pact tribute" then
         call WC3Poc_PeaceTerms(p, i, port, 3)
     elseif cmd == "-pact letter" then
-        if rival == 0 or port != WC3PocFactionSeat[f] or WC3PocPrivateer[i] != 0 then
-            call WC3Poc_Say(p, "A letter is available only once per war at your faction seat.")
-        elseif WC3Poc_StoryCost(p, 35, 0) then
-            set WC3PocPrivateer[i] = 1
-            call WC3Poc_Say(p, "Letter acquired. Win a patrol at a rival port before peace to redeem a 60 gold bounty once.")
-        else
-            call WC3Poc_Say(p, "A letter costs 35 gold.")
-        endif
+        call WC3Poc_LetterIssue(p, i, port)
+    elseif cmd == "-pact letters" then
+        call WC3Poc_LetterStatus(p, i)
     elseif cmd == "-pact fortify" then
         if port == 0 or not WC3Poc_PoliticalTradeOpen(p, port) or WC3PocSteward[port] != i + 1 or WC3PocPoliticalDefense[port] >= 6 then
             call WC3Poc_Say(p, "A local steward can raise existing defenses up to 6.")

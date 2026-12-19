@@ -124,8 +124,9 @@ Choose a Merchant, Pilot, or Factor background with `-pact` during the first
 awards a faction title; enemy markets bar commissioned rivals but remain
 available to neutral captains. Rival authorities independently go to war,
 pressure exposed ports and declare truces. Local stewards can fund defenses.
-Negotiating a truce reopens both markets; a wartime letter pays a one-time
-bounty for an eligible escort victory before peace. Those are Harbor Trials
+Negotiating a truce reopens both markets. A wartime letter names the opposing
+faction, expires after 8 council rounds, and can be spent once on boarding or
+an eligible local escort victory. Use `-pact letters` to inspect it. Those are Harbor Trials
 trade jurisdictions, not a transfer of the inherited Warcraft factions or
 units, and not a claim that these fictional associations were sovereign states.
 

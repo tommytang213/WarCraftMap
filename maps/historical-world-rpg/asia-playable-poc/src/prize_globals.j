@@ -4,6 +4,7 @@
     integer array WC3PocPrizePreviewAction
     integer array WC3PocPrizePreviewOwner
     integer array WC3PocPrizePreviewCommission
+    integer array WC3PocPrizePreviewLetter
     integer array WC3PocPrizePreviewFaction
     unit array WC3PocPrizePreviewShip
     unit array WC3PocPrizePreviewCarrier
