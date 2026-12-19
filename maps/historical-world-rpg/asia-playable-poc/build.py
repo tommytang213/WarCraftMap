@@ -108,6 +108,17 @@ def verify_original_sovereign_witness(script: bytes) -> None:
     if any(script.count(witness) != 1 for witness in guards):
         raise ValueError("Guangzhou original ownership witness changed")
 
+    # Manila's named original capture condition and award both bind this seat.
+    guards = (
+        b"set gg_unit_h00T_0616=CreateUnit(p,'h00T',",
+        b"gg_trg_H_N_CHONTU1NHS,gg_unit_h00T_0616,EVENT_UNIT_CHANGE_OWNER",
+        b"function Trig_HNZZ_JIESHU2Conditions takes nothing returns boolean\n"
+        b"return(((GetTriggerUnit()==gg_unit_h00T_0616)and(GetOwningPlayer(GetTriggerUnit())==Player(9))))",
+    )
+    award = re.search(rb"function Trig_HNZZ_JIESHU2Actions takes nothing returns nothing\n(.*?)\nendfunction", script, re.S)
+    if any(script.count(witness) != 1 for witness in guards) or not award or b"GetRandomLocInRect(gg_rct_MANILA)" not in award[1]:
+        raise ValueError("Manila original ownership witness changed")
+
 
 def record_original_promotions(script: bytes) -> bytes:
     """Observe the original one-shot committed rank actions, not mutable player names."""

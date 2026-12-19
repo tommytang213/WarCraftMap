@@ -160,3 +160,9 @@ Advance freight boards now mark destinations that are already closed by the
 same expansion trade policy used at delivery. Such a booking cannot take a
 bond. A closure after booking is shown separately and does not rewrite the
 deadline or add a refund.
+
+Manila is the third verified original residence. Its original siege ownership
+event, capture condition, and Manila-rect award bind the same seat. A valid
+transfer opens Manila's own reconstruction window without moving customs,
+repeating the original award, or touching the other ports' timers. The
+observer does not assign any actual holder or award. Native evidence pending.

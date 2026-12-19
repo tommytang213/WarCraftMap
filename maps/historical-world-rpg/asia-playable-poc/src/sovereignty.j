@@ -4,6 +4,8 @@ function WC3Poc_OriginalResidence takes integer port returns unit
         return gg_unit_h00T_0359
     elseif port == 5 then
         return gg_unit_h00T_0043
+    elseif port == 8 then
+        return gg_unit_h00T_0616
     endif
     return null
 endfunction
@@ -44,14 +46,15 @@ function WC3Poc_OriginalSeatChanged takes nothing returns nothing
     local integer port = 0
     local unit seat = GetTriggerUnit()
     local player owner = null
-    if seat != null then
-        if seat == WC3Poc_OriginalResidence(1) then
-            set port = 1
-        elseif seat == WC3Poc_OriginalResidence(5) then
-            set port = 5
-        endif
+    if seat == null then
+        return
     endif
-    if port == 0 then
+    set port = 1
+    loop
+        exitwhen port > WC3PocPortCount or seat == WC3Poc_OriginalResidence(port)
+        set port = port + 1
+    endloop
+    if port > WC3PocPortCount then
         set seat = null
         return
     endif
