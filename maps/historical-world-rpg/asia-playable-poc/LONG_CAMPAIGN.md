@@ -14,7 +14,7 @@ of place, and Traditional Chinese throughout the player-facing expansion.
 | 1651–1708+ | Target substantial late voyages into the early 1700s. Use project regional chronology only where its effect genuinely reaches the playable harbors. Treat off-map developments as news, envoys or economic pressure; do not pretend an off-map city is playable. |
 | Beyond the last authored chapter | Keep ports, factions and succession playing. No total victory screen or fresh save required. Give repeatable events changing opponents, consequences, and winners; do not reissue one-time rewards. |
 
-1708 is a **planning horizon, not coverage or a cutoff**. The base clock runs
+1708 is the latest authored opening, **not a cutoff or a promise of even coverage**. The base clock runs
 at about 48 minutes of unpaused gameplay per year, so reaching distant dates
 isn't a substitute for interesting play in the first sessions. Give useful early
 hooks; separate setup, world responses and delayed consequences; don't rely on
@@ -39,7 +39,7 @@ native tests explain its interaction with timed original missions and saves.
   arithmetic, raw quest count, or automated-only checks.
 
 Current authored calendar milestones after the start are in 1592, 1600, 1602,
-1609, 1635, 1644, and 1666. The planned farther horizon is not an implemented chapter.
+1609, 1635, 1644, 1666, and 1708. Several gaps between these dates still need substantial content.
 
 First authored follow-up chain: the 1592 Imjin War news opens the fictional
 port relief story, and its exact completed branch opens a different sequel in
@@ -81,3 +81,12 @@ anchor the conflict period. A prepared port that previously honored the
 alternate Manila replacement-supply route now retains cheaper clove stocks.
 The local price response and the new choice between Pasalun stallholders and
 a guaranteed Manila order are fictional consequences.
+
+
+In 1708, word of the **start** of the survey later used for the Kangxi atlas
+reaches Guangzhou. The [Library of Congress atlas record](https://www.loc.gov/item/74650033/)
+dates the underlying fieldwork beginning in 1708. Local pilots, the market
+response, and the chart desk or Hangzhou commission are fiction. A durable
+prepared quay that had honored the earlier bell-post rebuild can protect
+public sailcloth stocks. The new encounter does not end or reset the save,
+and the atlas is not portrayed as already completed.

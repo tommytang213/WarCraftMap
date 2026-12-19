@@ -2932,6 +2932,46 @@
           }
         }
       ]
+    },
+    {
+      "id": 80,
+      "port": 1,
+      "gate": {
+        "kind": "milestone",
+        "value": "kangxi_atlas"
+      },
+      "title": "The Copy Under Glass",
+      "brief": "The survey has only just begun. Local pilots offer their own tide notes. A clerk can set up a public chart desk now or pay a second harbor to cross-check the notes.",
+      "routes": [
+        {
+          "destination": 1,
+          "costGold": 14,
+          "costLumber": 3,
+          "rewardGold": 46,
+          "rewardLumber": 0,
+          "reputation": 5,
+          "label": "Open a chart desk staffed by pilots at Guangzhou",
+          "outcome": "Pilots keep tide notes beside the watch register; common captains can consult them before setting out.",
+          "impact": {
+            "kind": "defense",
+            "good": 0
+          }
+        },
+        {
+          "destination": 4,
+          "costGold": 21,
+          "costLumber": 0,
+          "rewardGold": 57,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Commission a second set of observations through Hangzhou",
+          "outcome": "Hangzhou outfits sounding boats against a paid order, and the two sets of notes remain separately dated.",
+          "impact": {
+            "kind": "demand",
+            "good": 4
+          }
+        }
+      ]
     }
   ]
 }
