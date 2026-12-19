@@ -17,3 +17,6 @@
     integer array WC3PocFactionWarChest
     integer array WC3PocFactionCampaignGoal
     integer array WC3PocFactionExhaustion
+    integer array WC3PocFreePort
+    integer array WC3PocFreeFormerFaction
+    boolean array WC3PocFreeReserve

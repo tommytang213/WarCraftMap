@@ -181,3 +181,10 @@ removing owned pieces at the companion's home port do not discard them.
 `-watch N` opens a timed land encounter at a muster port for the supplied
 company numbered N. Defeat the threat locally with that company to earn a
 single bounty, with at most 3 attempts per harbor.
+
+A neutral steward with tier 2 works and 12 local trust can negotiate
+1 peripheral free-port compact with `-pact free`, for 160 gold and
+30 lumber while the parent faction is at peace. Free ports trade
+independently. `-pact reserve` converts 2 production credits into 1
+extra specialty lot when there is room; `-pact open` ends the reserve,
+and `-pact return` renounces the compact in peacetime.

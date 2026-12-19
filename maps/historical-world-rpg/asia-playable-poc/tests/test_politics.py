@@ -16,7 +16,8 @@ class PoliticsCatalogTests(unittest.TestCase):
     def test_paired_rivalries_and_every_port_has_controller(self):
         result = compile_politics(self.catalog, self.src, 11)
         self.assertIn(b"set WC3PocFactionCount = 5", result)
-        self.assertEqual(result.count(b"set WC3PocPoliticalOwner["), 12)
+        for port in range(1, 12):
+            self.assertEqual(result.count(f"set WC3PocPoliticalOwner[{port}]".encode()), 1)
         self.assertIn(b"set WC3PocFactionRival[3] = 4", result)
 
     def test_asymmetric_war_self_war_and_wrong_seat_rejected(self):

@@ -169,6 +169,53 @@ function WC3Poc_PoliticsBoard takes player p, integer port returns nothing
     if port != 0 then
         call WC3Poc_Say(p, WC3PocPortName[port] + ": " + WC3PocFactionName[office] + ", defense " + I2S(WC3PocPoliticalDefense[port]) + ", company defense +" + I2S(WC3Poc_GarrisonStrength(port, office)) + ", pressure " + I2S(WC3PocPoliticalPressure[port]) + "/9.")
         call WC3Poc_Say(p, "-pact fortify (stewards), -pact truce (commission at seat), -pact letter (wartime).")
+        if WC3PocFreeFormerFaction[port] != 0 then
+            call WC3Poc_Say(p, "Independent trade administration. Steward options: -pact reserve / open / return.")
+        else
+            call WC3Poc_Say(p, "-pact free negotiates a compact (160 gold, 30 lumber; tier 2 works, 12 trust, neutral steward).")
+        endif
+    endif
+endfunction
+
+function WC3Poc_FreePortAction takes player p, integer i, integer port, integer action returns nothing
+    local integer owner = WC3PocPoliticalOwner[port]
+    if port == 0 or WC3PocSteward[port] != i + 1 then
+        call WC3Poc_Say(p, "Only the steward present at the harbor may act.")
+    elseif action == 1 then
+        if WC3PocFreePort[i] != 0 or WC3PocAllegiance[i] != 0 or owner == 0 or port == WC3PocFactionSeat[owner] or WC3PocCoastalWar[owner] != 0 then
+            call WC3Poc_Say(p, "An unaffiliated steward can negotiate 1 free port, only at a non-seat of a faction at peace.")
+        elseif WC3PocCivicLevel[port] < 2 or WC3PocPortRespect[i * 32 + port] < 12 then
+            call WC3Poc_Say(p, "Independence requires tier 2 works and 12 local trust.")
+        elseif WC3Poc_StoryCost(p, 160, 30) then
+            set WC3PocFreePort[i] = port
+            set WC3PocFreeFormerFaction[port] = owner
+            set WC3PocFreeReserve[port] = false
+            set WC3PocPoliticalOwner[port] = 0
+            set WC3PocPoliticalPressure[port] = 0
+            call WC3Poc_WorldAnnounce(WC3PocPortName[port] + " signed a free-port compact and now trades independently of coastal factions.")
+        else
+            call WC3Poc_Say(p, "The compact requires 160 gold and 30 lumber.")
+        endif
+    elseif WC3PocFreePort[i] != port or WC3PocFreeFormerFaction[port] == 0 then
+        call WC3Poc_Say(p, "You don't govern a free port here.")
+    elseif action == 2 then
+        set owner = WC3PocFreeFormerFaction[port]
+        if WC3PocCoastalWar[owner] != 0 then
+            call WC3Poc_Say(p, "The former controller will not accept a return during a war.")
+        else
+            set WC3PocPoliticalOwner[port] = owner
+            set WC3PocFreePort[i] = 0
+            set WC3PocFreeFormerFaction[port] = 0
+            set WC3PocFreeReserve[port] = false
+            call WC3Poc_WorldAnnounce(WC3PocPortName[port] + " returned to " + WC3PocFactionName[owner] + ". The compact fee is not refunded.")
+        endif
+    else
+        set WC3PocFreeReserve[port] = action == 3
+        if action == 3 then
+            call WC3Poc_Say(p, "Market reserve enabled: 1 extra lot of the local specialty per production tick for 2 gold less steward revenue.")
+        else
+            call WC3Poc_Say(p, "Market reserve ended: restore ordinary supplies and steward revenue.")
+        endif
     endif
 endfunction
 
@@ -188,8 +235,18 @@ function WC3Poc_PoliticsChat takes nothing returns nothing
         call WC3Poc_ChooseOrigin(p, 2)
     elseif cmd == "-pact factor" then
         call WC3Poc_ChooseOrigin(p, 3)
+    elseif cmd == "-pact free" then
+        call WC3Poc_FreePortAction(p, i, port, 1)
+    elseif cmd == "-pact return" then
+        call WC3Poc_FreePortAction(p, i, port, 2)
+    elseif cmd == "-pact reserve" then
+        call WC3Poc_FreePortAction(p, i, port, 3)
+    elseif cmd == "-pact open" then
+        call WC3Poc_FreePortAction(p, i, port, 4)
     elseif cmd == "-pact join" then
-        if f != 0 or port == 0 or port != WC3PocFactionSeat[office] or WC3PocPortRespect[i * 32 + port] < 5 then
+        if WC3PocFreePort[i] != 0 then
+            call WC3Poc_Say(p, "Return your free port before accepting a faction commission.")
+        elseif f != 0 or port == 0 or port != WC3PocFactionSeat[office] or WC3PocPortRespect[i * 32 + port] < 5 then
             call WC3Poc_Say(p, "Join only at a faction seat, with 5 local trust and no current commission.")
         elseif WC3Poc_StoryCost(p, 35, 0) then
             set WC3PocAllegiance[i] = office
@@ -244,6 +301,7 @@ function WC3Poc_PoliticsInit takes nothing returns nothing
     local trigger chat = CreateTrigger()
     local integer i = 0
     // @POLITIC_CATALOG@
+    set WC3PocFactionName[0] = "Independent"
     loop
         exitwhen i > WC3PocFactionCount
         set WC3PocFactionWarChest[i] = 8 + WC3PocFactionPower[i]

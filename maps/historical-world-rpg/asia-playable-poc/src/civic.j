@@ -79,16 +79,24 @@ function WC3Poc_CivicMinute takes nothing returns nothing
     local integer g = 0
     local integer key = 0
     local integer cap = 0
+    local integer yield = 0
+    local integer credits = 0
     loop
         exitwhen port > WC3PocPortCount
         if WC3PocCivicLevel[port] > 0 then
             set g = WC3PocCivicGood[port]
             set key = port * 16 + g
             set cap = WC3PocOfferCap[key]
-            if WC3PocMarketOffer[key] < cap then
-                set WC3PocMarketOffer[key] = IMinBJ(cap, WC3PocMarketOffer[key] + WC3PocCivicLevel[port])
+            set yield = WC3PocCivicLevel[port]
+            set credits = yield * 3
+            if WC3PocFreeReserve[port] and WC3PocMarketOffer[key] + yield < cap then
+                set yield = yield + 1
+                set credits = credits - 2
             endif
-            set WC3PocCivicCredits[port] = IMinBJ(60, WC3PocCivicCredits[port] + WC3PocCivicLevel[port] * 3)
+            if WC3PocMarketOffer[key] < cap then
+                set WC3PocMarketOffer[key] = IMinBJ(cap, WC3PocMarketOffer[key] + yield)
+            endif
+            set WC3PocCivicCredits[port] = IMinBJ(60, WC3PocCivicCredits[port] + credits)
         endif
         set port = port + 1
     endloop
