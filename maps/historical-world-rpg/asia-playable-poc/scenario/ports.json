@@ -6368,6 +6368,132 @@
           }
         }
       ]
+    },
+    {
+      "id": 162,
+      "port": 11,
+      "gate": {
+        "kind": "milestone",
+        "value": "poc_genroku_relief_orders"
+      },
+      "title": "Replacement Bowls and Dry Wood",
+      "brief": "New relief orders reach Nagasaki. A dealer asks to combine ordinary household bowls with goods promised to a distant buyer. The potters want a separate account.",
+      "routes": [
+        {
+          "destination": 11,
+          "costGold": 15,
+          "costLumber": 0,
+          "rewardGold": 45,
+          "rewardLumber": 0,
+          "reputation": 4,
+          "label": "Keep a public ceramics shelf and separate relief account",
+          "outcome": "Families can still buy single bowls while the broker assembles a different shipment.",
+          "impact": {
+            "kind": "offer",
+            "good": 2
+          }
+        },
+        {
+          "destination": 6,
+          "costGold": 20,
+          "costLumber": 0,
+          "rewardGold": 56,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Fund an independent Ryukyu order for repair wood",
+          "outcome": "Ryukyu brokers buy repair wood on new terms without pledging the Nagasaki bowls.",
+          "impact": {
+            "kind": "demand",
+            "good": 6
+          }
+        }
+      ]
+    },
+    {
+      "id": 163,
+      "port": 11,
+      "gate": {
+        "kind": "priorStory",
+        "value": {
+          "story": 162,
+          "side": 0
+        }
+      },
+      "title": "A Place for the Uncrated Bowls",
+      "brief": "Families still use the small shelf, but carts from the relief buyer now crowd its loading area. The market keeper can mark separate hours.",
+      "routes": [
+        {
+          "destination": 11,
+          "costGold": 15,
+          "costLumber": 3,
+          "rewardGold": 45,
+          "rewardLumber": 0,
+          "reputation": 4,
+          "label": "Keep a separate lane for the small baskets",
+          "outcome": "The watch keeps the small market open during the scheduled relief loading hours.",
+          "impact": {
+            "kind": "defense",
+            "good": 0
+          }
+        },
+        {
+          "destination": 2,
+          "costGold": 20,
+          "costLumber": 0,
+          "rewardGold": 56,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Ask Quanzhou for a matched ceramics order",
+          "outcome": "Quanzhou requests new stock on a separate order rather than drawing down the Nagasaki shelf.",
+          "impact": {
+            "kind": "demand",
+            "good": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": 164,
+      "port": 6,
+      "gate": {
+        "kind": "priorStory",
+        "value": {
+          "story": 162,
+          "side": 1
+        }
+      },
+      "title": "Timber on the Far Side of the Shed",
+      "brief": "The repair wood is paid for. The last disputed question is whether local repair crews may buy small offcuts without weakening the paid shipment.",
+      "routes": [
+        {
+          "destination": 6,
+          "costGold": 15,
+          "costLumber": 0,
+          "rewardGold": 45,
+          "rewardLumber": 0,
+          "reputation": 4,
+          "label": "Release verified offcuts to the local yard",
+          "outcome": "Local buyers get spare wood, and the paid consignment keeps its full tally.",
+          "impact": {
+            "kind": "offer",
+            "good": 6
+          }
+        },
+        {
+          "destination": 11,
+          "costGold": 20,
+          "costLumber": 0,
+          "rewardGold": 56,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Return the separate repair order to Nagasaki",
+          "outcome": "The Nagasaki yard places a new wood order without accepting the other buyer's debt.",
+          "impact": {
+            "kind": "demand",
+            "good": 6
+          }
+        }
+      ]
     }
   ]
 }

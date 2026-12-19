@@ -298,3 +298,14 @@ Hangzhou, each with a distinct follow-up and market or civic consequence.
 It does not replay the historical battle or change native ownership.
 
 Current largest dated gap: 1699–1708, about 6.66 unpaused clock hours.
+
+The [University of Tokyo Earthquake Research Institute's digitized
+chronicle](https://da.dl.itc.u-tokyo.ac.jp/portal/en/assets/2ca82c70-6861-23e7-7fe0-08366b250a3c)
+anchors the December 1703 Genroku earthquake. The February 1704 arrival
+of news, Nagasaki relief purchases, and playable contracts are fictional.
+The verified receipts from the 1698 porcelain chapter change later local
+buying terms. Keeping ordinary household ceramics available or backing a
+Ryukyu repair-timber order produces a distinct follow-up; no earthquake
+is simulated on the map.
+
+Current largest dated gap: 1648–1656, about 6.2 unpaused clock hours.
