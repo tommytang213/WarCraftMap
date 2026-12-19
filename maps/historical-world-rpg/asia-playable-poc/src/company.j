@@ -1,6 +1,8 @@
 function WC3Poc_CompanyName takes integer role returns string
     if role == 1 then
         return "Harbor Guard"
+    elseif role == 3 then
+        return "Road Lancers"
     endif
     return "Coastal Bowman"
 endfunction
@@ -13,6 +15,7 @@ function WC3Poc_CompanyHire takes player p, integer role returns nothing
     local integer gold = 45
     local integer lumber = 9
     local integer raw = 'hfoo'
+    local integer initialRations = 5
     local unit u = null
     if port == 0 or not WC3Poc_PoliticalTradeOpen(p, port) or WC3PocPortRespect[i * 32 + port] < 2 then
         call WC3Poc_Say(p, "Recruit from a friendly or neutral harbor with 2 local trust.")
@@ -42,6 +45,20 @@ function WC3Poc_CompanyHire takes player p, integer role returns nothing
         set gold = 60
         set lumber = 12
     endif
+    if role == 3 then
+        set raw = 'hkni'
+        set gold = 105
+        set lumber = 18
+        set initialRations = 8
+        if (port != 1 and port != 8) or WC3PocResearchStage[i] < 2 or WC3PocPortRespect[i * 32 + port] < 5 then
+            call WC3Poc_Say(p, "Road Lancers muster at Guangzhou or Manila with Coastal Pilotage and 5 local trust.")
+            return
+        endif
+    endif
+    if IsTerrainPathable(WC3PocCrewLandX[n], WC3PocCrewLandY[n], PATHING_TYPE_WALKABILITY) then
+        call WC3Poc_Say(p, "The muster point is not walkable. Nothing charged.")
+        return
+    endif
     if not WC3Poc_StoryCost(p, gold, lumber) then
         call WC3Poc_Say(p, "Muster needs " + I2S(gold) + " gold and " + I2S(lumber) + " lumber.")
         return
@@ -62,10 +79,14 @@ function WC3Poc_CompanyHire takes player p, integer role returns nothing
         set WC3PocCompanySpeed[key] = GetUnitMoveSpeed(u)
         set WC3PocCompanyLaunchArmor[key] = BlzGetUnitArmor(u)
         set WC3PocCompanyLaunchDamage[key] = BlzGetUnitBaseDamage(u, 0)
-        set WC3PocCompanyRations[key] = 5
+        set WC3PocCompanyRations[key] = initialRations
         call WC3Poc_DoctrineLandApply(i, key)
         call BlzSetUnitName(u, WC3Poc_CompanyName(role) + " " + I2S(key - i * 8))
-        call WC3Poc_Say(p, "Mustered " + GetUnitName(u) + " with 5 rations. The company consumes 1 ration each minute.")
+        if role == 3 then
+            call WC3Poc_Say(p, "Mustered " + GetUnitName(u) + " with 8 rations. Mounted troops consume 2 rations each minute.")
+        else
+            call WC3Poc_Say(p, "Mustered " + GetUnitName(u) + " with 5 rations. The company consumes 1 ration each minute.")
+        endif
     endif
     set u = null
 endfunction
@@ -99,6 +120,13 @@ function WC3Poc_CompanySupply takes player p, integer key returns nothing
     set u = null
 endfunction
 
+function WC3Poc_RationBurn takes integer role returns integer
+    if role == 3 then
+        return 2
+    endif
+    return 1
+endfunction
+
 function WC3Poc_CompanyMinute takes nothing returns nothing
     local integer i = 0
     local integer n = 0
@@ -121,7 +149,7 @@ function WC3Poc_CompanyMinute takes nothing returns nothing
                     set WC3PocCompanyUnit[key] = null
                     set WC3PocCompanyRations[key] = 0
                 elseif WC3PocCompanyRations[key] > 0 then
-                    set WC3PocCompanyRations[key] = WC3PocCompanyRations[key] - 1
+                    set WC3PocCompanyRations[key] = IMaxBJ(0, WC3PocCompanyRations[key] - WC3Poc_RationBurn(WC3PocCompanyRole[key]))
                     if WC3PocCompanyRations[key] == 0 then
                         call SetUnitMoveSpeed(u, WC3PocCompanySpeed[key] * 0.80)
                         call WC3Poc_DoctrineLandApply(i, key)
@@ -179,14 +207,15 @@ function WC3Poc_CompanyFrontSupport takes player p, integer key returns boolean
     local integer port = WC3PocFactionCampaignGoal[f]
     local integer round = WC3PocCouncilRounds + 1
     local unit u = WC3PocCompanyUnit[key]
-    if key / 8 != i or f == 0 or rival == 0 or port == 0 or WC3PocCoastalWar[rival] != f or WC3PocPoliticalOwner[port] != rival or WC3PocFrontStage[f] != 2 or WC3PocFrontSupportRound[f] == round or WC3PocPoliticalSortieRound[port] == round or WC3PocCompanyRations[key] < 4 or not WC3Poc_OperatingCompany(key, u, f, port) then
+    local integer cost = WC3Poc_RationBurn(WC3PocCompanyRole[key]) + 1
+    if key / 8 != i or f == 0 or rival == 0 or port == 0 or WC3PocCoastalWar[rival] != f or WC3PocPoliticalOwner[port] != rival or WC3PocFrontStage[f] != 2 or WC3PocFrontSupportRound[f] == round or WC3PocPoliticalSortieRound[port] == round or WC3PocCompanyRations[key] < 2 * cost or not WC3Poc_OperatingCompany(key, u, f, port) then
         set u = null
         return false
     endif
     set WC3PocFrontSupportKey[f] = key
     set WC3PocFrontSupportUnit[f] = u
     set WC3PocFrontSupportRound[f] = round
-    set WC3PocCompanyRations[key] = WC3PocCompanyRations[key] - 2
+    set WC3PocCompanyRations[key] = WC3PocCompanyRations[key] - cost
     set u = null
     return true
 endfunction
@@ -236,11 +265,14 @@ function WC3Poc_CompanyChat takes nothing returns nothing
             endif
             set n = n + 1
         endloop
-        call WC3Poc_Say(p, "Contested inland post: -company reinforce N (4 rations required; spends 2). -route front marks the target.")
+        call WC3Poc_Say(p, "Contested inland post: -company reinforce N (infantry 4 rations, spends 2; lancers 6, spend 3). -route front marks the target.")
+        call WC3Poc_Say(p, "-company lancer: fast mounted company, 105 gold / 18 lumber, double ration use.")
     elseif cmd == "-company guard" then
         call WC3Poc_CompanyHire(p, 1)
     elseif cmd == "-company bow" then
         call WC3Poc_CompanyHire(p, 2)
+    elseif cmd == "-company lancer" then
+        call WC3Poc_CompanyHire(p, 3)
     elseif cmd == "-company convoy" then
         call WC3Poc_CompanyConvoy(p, i)
     else
@@ -254,9 +286,9 @@ function WC3Poc_CompanyChat takes nothing returns nothing
                 exitwhen true
             elseif cmd == "-company reinforce " + I2S(n) then
                 if WC3Poc_CompanyFrontSupport(p, i * 8 + n) then
-                    call WC3Poc_Say(p, "Reinforcements pledged for 2 rations. Keep that company at the contested inland post until the next council review.")
+                    call WC3Poc_Say(p, "Reinforcements pledged. Keep that company at the contested inland post until the next council review.")
                 else
-                    call WC3Poc_Say(p, "Reinforcements require your active offensive front, the exact company at the post and 4 rations. Only one order per review.")
+                    call WC3Poc_Say(p, "Reinforcements require an active offensive front, the exact company at the post and enough rations. Only one order per review.")
                 endif
                 exitwhen true
             elseif cmd == "-company relief " + I2S(n) then

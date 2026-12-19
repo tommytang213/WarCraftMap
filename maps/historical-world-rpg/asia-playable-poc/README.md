@@ -277,6 +277,11 @@ tracks. Land bonuses apply while supplied. Escort doctrine is shared across
 your Escorts, unlike individual veterancy. Faction capture and defense
 experience changes future inland battles without bypassing occupation.
 Wartime screens can train either faction's future flotillas and guards.
+With Coastal Pilotage and 5 trust at Guangzhou or Manila, muster Road
+Lancers for 105 gold and 18 lumber. They move faster than foot companies,
+consume twice the rations, and offer stronger inland reinforcement for
+3 rations instead of 2. No extra campaign unit is created on reinforcement.
+
 A port under siege can spend a finite local reserve and 2 Rice lots to hold
 for another round. Peace replenishes reserves slowly from real supplies
 and treasury credits, rather than resetting them when a war ends.

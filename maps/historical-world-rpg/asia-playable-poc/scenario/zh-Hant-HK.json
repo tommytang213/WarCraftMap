@@ -1149,7 +1149,7 @@
   "Land service: ": "陸軍戰績：",
   ". Supplied Guards gain ": "。軍糧充足時，衛兵護甲 +",
   " armor; Bowmen gain ": "，弓兵傷害 +",
-  " base damage for Bowmen.": "（基礎傷害）。",
+  " base damage for Bowmen. Lancers use half the Guard armor bonus.": "（基礎傷害）。槍騎兵獲得衛兵護甲加成的一半。",
   "Sea service: ": "海軍戰績：",
   ". All your Escorts gain ": "。所有護航艦傷害 +",
   " damage, separate from individual veterancy.": "，不含各艦自身的歷練加成。",
@@ -1204,9 +1204,6 @@
   "Appointment needs your charter, open services, 20 gold and your unassigned local companion with 3 trust.": "委任需要你的港務特許、開放的港務、20 金，以及身在港內、未有官職且有 3 點信任的同伴。",
   "Local reserve: ": "地方後備：",
   " | campaign losses: ": " | 戰事損失：",
-  "Contested inland post: -company reinforce N (4 rations required; spends 2). -route front marks the target.": "內陸據點爭奪中：-company reinforce N（須有 4 份軍糧，消耗 2 份）。可用 -route front 標示目的地。",
-  "Reinforcements pledged for 2 rations. Keep that company at the contested inland post until the next council review.": "已消耗 2 份軍糧承諾增援。請把原部隊留在爭奪中的內陸據點，直至下次議事結算。",
-  "Reinforcements require your active offensive front, the exact company at the post and 4 rations. Only one order per review.": "增援需要己方正在進攻、指定部隊身處據點及 4 份軍糧。每輪議事只接納一道命令。",
   "Warehouses require an open local market and merchant standing 6, or Warehouse Accounts and local trust 4.": "需要本地市集開放，並有 6 點商譽，或已研究倉務帳冊且有 4 點當地信任。",
   " private warehouse: ": "私人貨倉：",
   "/8. -warehouse store N / take N, 1 lot.": "/8。輸入 -warehouse store N / take N，每次存入或取出 1 批。",
@@ -1230,5 +1227,13 @@
   "Select your own living ship and empty the current cargo before changing carriers.": "請選擇你麾下狀況正常的船隻，並先清空現有貨物才可改選。",
   "Automatic carrier selection restored for future cargo only.": "已恢復自動選擇運輸單位，只影響之後裝載的貨物。",
   "This carrier is full. Sell or store some cargo before buying.": "運輸已滿，請先出售或入倉再買入。",
-  " | hold limit ": " | 貨艙上限 "
+  " | hold limit ": " | 貨艙上限 ",
+  "Road Lancers": "驛路槍騎兵",
+  "Road Lancers muster at Guangzhou or Manila with Coastal Pilotage and 5 local trust.": "須先研究沿岸引航並獲 5 點當地信任，才可在廣州或馬尼拉招募驛路槍騎兵。",
+  "The muster point is not walkable. Nothing charged.": "集結點無法步行到達，未有收費。",
+  " with 8 rations. Mounted troops consume 2 rations each minute.": "，配發 8 份軍糧。騎兵每分鐘消耗 2 份。",
+  "Contested inland post: -company reinforce N (infantry 4 rations, spends 2; lancers 6, spend 3). -route front marks the target.": "內陸據點爭奪中：-company reinforce N（步兵須有 4 份軍糧，消耗 2 份；騎兵須有 6 份，消耗 3 份）。-route front 可標示目的地。",
+  "-company lancer: fast mounted company, 105 gold / 18 lumber, double ration use.": "-company lancer：高速騎兵，105 金、18 木材，軍糧消耗為步兵的 2 倍。",
+  "Reinforcements pledged. Keep that company at the contested inland post until the next council review.": "已承諾增援。請把原部隊留在爭奪中的據點，直至下次議事結算。",
+  "Reinforcements require an active offensive front, the exact company at the post and enough rations. Only one order per review.": "增援需要有己方正在進攻的戰線、指定部隊身處據點及足夠軍糧。每輪議事只接納一道命令。"
 }

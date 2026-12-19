@@ -110,5 +110,8 @@ function WC3Poc_FrontSupportBonus takes integer attacker, integer port returns r
     if WC3PocFrontSupportRound[attacker] != WC3PocCouncilRounds or not WC3Poc_OperatingCompany(key, WC3PocFrontSupportUnit[attacker], attacker, port) then
         return 0.0
     endif
+    if WC3PocCompanyRole[key] == 3 then
+        return 2.0
+    endif
     return 1.25
 endfunction

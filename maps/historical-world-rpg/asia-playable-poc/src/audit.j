@@ -156,6 +156,16 @@ function WC3Poc_Audit takes player p returns nothing
         endloop
         set n = n + 1
     endloop
-    call WC3Poc_AuditRow(p, 99, 0, "9")
+    set n = 1
+    loop
+        exitwhen n > 4
+        set key = i * 8 + n
+        set u = WC3PocCompanyUnit[key]
+        if u != null and GetOwningPlayer(u) == p and GetWidgetLife(u) > 0.405 then
+            call WC3Poc_AuditRow(p, 17, n, I2S(WC3PocCompanyRole[key]) + "," + I2S(WC3PocCompanyRations[key]) + "," + I2S(R2I(GetUnitMoveSpeed(u))))
+        endif
+        set n = n + 1
+    endloop
+    call WC3Poc_AuditRow(p, 99, 0, "10")
     set u = null
 endfunction

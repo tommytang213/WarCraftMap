@@ -85,7 +85,7 @@ class CompanyWarRuntimeTests(unittest.TestCase):
         fields = (
             "Allegiance CoastalWar CompanyUnit CompanyRations FactionCampaignGoal "
             "PoliticalOwner PoliticalSortieRound FrontSupportRound FrontSupportKey FrontSupportUnit "
-            "FrontPostX FrontPostY FrontStage"
+            "FrontPostX FrontPostY FrontStage CompanyRole"
         )
         s = {f"WC3Poc{field}": defaultdict(int) for field in fields.split()}
         for field, values in {
@@ -102,7 +102,7 @@ class CompanyWarRuntimeTests(unittest.TestCase):
                  GetWidgetLife=lambda _: 75.0, IsUnitHidden=lambda _: False,
                  IsUnitLoaded=lambda _: False, WC3PocCouncilRounds=4)
         garrison = SRC.parent / "garrison.j"
-        run_functions(s, [(SRC, "WC3Poc_CompanyFrontSupport"),
+        run_functions(s, [(SRC, "WC3Poc_RationBurn"), (SRC, "WC3Poc_CompanyFrontSupport"),
                           (garrison, "WC3Poc_OperatingCompany"), (garrison, "WC3Poc_FrontSupportBonus")])
         order, bonus = s["WC3Poc_CompanyFrontSupport"], s["WC3Poc_FrontSupportBonus"]
         self.assertFalse(order(0, 9))  # Another captain's company.
@@ -125,3 +125,31 @@ class CompanyWarRuntimeTests(unittest.TestCase):
         s["WC3PocCompanyUnit"][1] = "attacker"
         s["WC3PocCouncilRounds"] = 6
         self.assertEqual(bonus(1, 3), 0.0)
+
+    def test_mounted_reinforcement_burns_three_rations_and_adds_two_resistance_damage(self):
+        fields = ("Allegiance CoastalWar CompanyUnit CompanyRations FactionCampaignGoal PoliticalOwner "
+                  "PoliticalSortieRound FrontSupportRound FrontSupportKey FrontSupportUnit "
+                  "FrontPostX FrontPostY FrontStage CompanyRole")
+        s = {f"WC3Poc{field}": defaultdict(int) for field in fields.split()}
+        for field, values in {
+            "Allegiance": {0: 1}, "CoastalWar": {1: 2, 2: 1}, "CompanyUnit": {1: "horse"},
+            "CompanyRations": {1: 5}, "FactionCampaignGoal": {1: 3}, "PoliticalOwner": {3: 2},
+            "FrontPostX": {3: 500}, "FrontStage": {1: 2}, "CompanyRole": {1: 3},
+        }.items():
+            s[f"WC3Poc{field}"].update(values)
+        s.update(GetPlayerId=int, Player=int, GetUnitTypeId=lambda _: 1,
+                 GetUnitX=lambda _: 500, GetUnitY=lambda _: 0, GetOwningPlayer=lambda _: 0,
+                 GetWidgetLife=lambda _: 100.0, IsUnitHidden=lambda _: False,
+                 IsUnitLoaded=lambda _: False, WC3PocCouncilRounds=4)
+        garrison = SRC.parent / "garrison.j"
+        run_functions(s, [(SRC, "WC3Poc_RationBurn"), (SRC, "WC3Poc_CompanyFrontSupport"),
+                          (garrison, "WC3Poc_OperatingCompany"), (garrison, "WC3Poc_FrontSupportBonus")])
+        order, bonus = s["WC3Poc_CompanyFrontSupport"], s["WC3Poc_FrontSupportBonus"]
+        self.assertFalse(order(0, 1))
+        s["WC3PocCompanyRations"][1] = 6
+        self.assertTrue(order(0, 1))
+        self.assertEqual(s["WC3PocCompanyRations"][1], 3)
+        self.assertEqual(s["WC3Poc_RationBurn"](3), 2)
+        self.assertEqual(s["WC3Poc_RationBurn"](2), 1)
+        s["WC3PocCouncilRounds"] = 5
+        self.assertEqual(bonus(1, 3), 2.0)
