@@ -19,7 +19,7 @@ class MerchantRuntimeTests(unittest.TestCase):
         self.cash = 100
         self.open = True
         self.s.update(
-            IMaxBJ=max, IMinBJ=min, I2S=str, GetPlayerId=lambda p: p,
+            WC3Poc_HoldCapacity=lambda *_: 12, IMaxBJ=max, IMinBJ=min, I2S=str, GetPlayerId=lambda p: p,
             WC3Poc_Say=lambda p, message: None,
             WC3Poc_AccordTariff=lambda *_: 0, WC3Poc_HavenSite=lambda port: port in (3, 7), WC3Poc_HavenMemberAt=lambda *_: False,
             WC3Poc_StoryCost=self.cost, WC3Poc_FindPortMatching=lambda p, u, n: n,
@@ -192,3 +192,14 @@ class MerchantRuntimeTests(unittest.TestCase):
                         paid = buy(0, 1, key)
                         s["WC3PocMarketOffer"][key] -= 1
                         self.assertGreater(paid, bid(0, 1, key), (cap, stock, need, demand))
+
+    def test_max_hold_has_no_per_good_ledger_overlap(self):
+        self.prices(1, ask=5, bid=3)
+        s = self.s
+        s["WC3Poc_HoldCapacity"] = lambda i, unit: 16 if unit == "carrier" else 12
+        s["WC3PocLotBasis"][80] = 44  # Next commodity's entry.
+        for _ in range(17):
+            self.trade(1, True)
+        self.assertEqual(s["WC3PocCargoUsed"][0], 16)
+        self.assertEqual(s["WC3PocCargo"][4], 16)
+        self.assertEqual(s["WC3PocLotBasis"][80], 44)

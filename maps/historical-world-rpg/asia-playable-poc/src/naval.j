@@ -1,13 +1,17 @@
-function WC3Poc_ShipName takes integer class returns string
-    if class == 1 then
+function WC3Poc_ShipName takes integer hullClass returns string
+    if hullClass == 1 then
         return "Coastal Packet"
+    elseif hullClass == 3 then
+        return "Ocean Merchant Junk"
     endif
     return "Harbor Escort"
 endfunction
 
-function WC3Poc_Shipyard takes integer port, integer class returns boolean
-    if class == 1 then
+function WC3Poc_Shipyard takes integer port, integer hullClass returns boolean
+    if hullClass == 1 then
         return port == 1 or port == 2 or port == 4 or port == 5 or port == 7 or port == 8 or port == 9 or port == 10
+    elseif hullClass == 3 then
+        return port == 2 or port == 8 or port == 9
     endif
     return port == 1 or port == 2 or port == 4 or port == 6 or port == 8 or port == 9 or port == 11
 endfunction
@@ -40,7 +44,7 @@ function WC3Poc_VeteranUpdate takes integer key returns nothing
     local unit u = WC3PocShip[key]
     local real speed = WC3PocShipLaunchSpeed[key]
     local integer damage = WC3PocShipLaunchDamage[key]
-    if WC3PocShipClass[key] == 1 then
+    if WC3PocShipClass[key] == 1 or WC3PocShipClass[key] == 3 then
         set speed = speed * (1.0 + 0.01 * I2R(WC3Poc_VeteranBonus(WC3PocShipFreight[key])))
     else
         set damage = damage + damage * WC3Poc_VeteranBonus(WC3PocShipXP[key]) / 100 + R2I(I2R(WC3PocSeaDrills[GetPlayerId(GetOwningPlayer(u))]) * WC3PocEscortDamagePerService)
@@ -74,10 +78,10 @@ function WC3Poc_DoctrineSeaAward takes player p, integer winning returns nothing
 endfunction
 
 // Register an already owned, eligible vessel. Callers validate capacity and authorization.
-function WC3Poc_RegisterShip takes player p, integer key, unit ship, integer class returns nothing
+function WC3Poc_RegisterShip takes player p, integer key, unit ship, integer hullClass returns nothing
     local integer i = GetPlayerId(p)
     set WC3PocShip[key] = ship
-    set WC3PocShipClass[key] = class
+    set WC3PocShipClass[key] = hullClass
     set WC3PocShipXP[key] = 0
     set WC3PocShipFreight[key] = 0
     set WC3PocShipLaunchDamage[key] = BlzGetUnitBaseDamage(ship, 0)
@@ -87,10 +91,10 @@ function WC3Poc_RegisterShip takes player p, integer key, unit ship, integer cla
     set WC3PocShipDrilled[key] = false
     set WC3PocShipSelected[i] = key
     call WC3Poc_VeteranUpdate(key)
-    call BlzSetUnitName(ship, WC3Poc_ShipName(class) + " " + I2S(key - i * 8))
+    call BlzSetUnitName(ship, WC3Poc_ShipName(hullClass) + " " + I2S(key - i * 8))
 endfunction
 
-function WC3Poc_ShipCommission takes player p, integer class returns nothing
+function WC3Poc_ShipCommission takes player p, integer hullClass returns nothing
     local integer i = GetPlayerId(p)
     local integer port = WC3Poc_LocalPort(p)
     local integer key = WC3Poc_FindFreeShip(p)
@@ -98,7 +102,7 @@ function WC3Poc_ShipCommission takes player p, integer class returns nothing
     local integer g = 180
     local integer l = 24
     local unit ship = null
-    if port == 0 or not WC3Poc_Shipyard(port, class) then
+    if port == 0 or not WC3Poc_Shipyard(port, hullClass) then
         call WC3Poc_Say(p, "The current harbor cannot commission that class.")
         return
     endif
@@ -106,12 +110,19 @@ function WC3Poc_ShipCommission takes player p, integer class returns nothing
         call WC3Poc_Say(p, "Your registry is full. Limit: 6 commissioned ships.")
         return
     endif
-    if class == 2 then
+    if hullClass == 2 then
         set raw = 'hbsh'
         set g = 360
         set l = 46
         if WC3PocPortRespect[i * 32 + port] < 3 then
             call WC3Poc_Say(p, "An escort commission requires at least 3 local trust.")
+            return
+        endif
+    elseif hullClass == 3 then
+        set g = 290
+        set l = 35
+        if WC3PocPortRespect[i * 32 + port] < 6 or WC3PocResearchStage[i] < 2 or not WC3Poc_PoliticalTradeOpen(p, port) then
+            call WC3Poc_Say(p, "A Merchant Junk needs open yard services, Coastal Pilotage and 6 local trust.")
             return
         endif
     endif
@@ -129,7 +140,12 @@ function WC3Poc_ShipCommission takes player p, integer class returns nothing
         call WC3Poc_Say(p, "The ship could not be launched. The yard refunded the order.")
         return
     endif
-    call WC3Poc_RegisterShip(p, key, ship, class)
+    if hullClass == 3 then
+        call BlzSetUnitMaxHP(ship, BlzGetUnitMaxHP(ship) + 120)
+        call SetWidgetLife(ship, I2R(BlzGetUnitMaxHP(ship)))
+        call SetUnitMoveSpeed(ship, GetUnitMoveSpeed(ship) * 0.80)
+    endif
+    call WC3Poc_RegisterShip(p, key, ship, hullClass)
     call WC3Poc_Say(p, "Launched " + GetUnitName(ship) + ". Use -ship for the registry.")
     set ship = null
 endfunction
@@ -139,7 +155,7 @@ function WC3Poc_VeteranFreight takes player p, unit u returns nothing
     local integer key = base + 1
     loop
         exitwhen key > base + 6
-        if WC3PocShip[key] == u and WC3PocShipClass[key] == 1 and GetOwningPlayer(u) == p then
+        if WC3PocShip[key] == u and (WC3PocShipClass[key] == 1 or WC3PocShipClass[key] == 3) and GetOwningPlayer(u) == p then
             set WC3PocShipFreight[key] = WC3PocShipFreight[key] + 1
             call WC3Poc_VeteranUpdate(key)
             call WC3Poc_Say(p, GetUnitName(u) + " gained navigation experience.")
@@ -469,6 +485,10 @@ function WC3Poc_ShipChat takes nothing returns nothing
         if WC3Poc_Shipyard(port, 2) then
             call WC3Poc_Say(p, "Harbor Escort: cannon ship, 360 gold / 46 lumber; requires 3 local trust. -ship escort.")
         endif
+        if WC3Poc_Shipyard(port, 3) then
+            call WC3Poc_Say(p, "Ocean Merchant Junk: 16 lots, stronger but slower, 290 gold / 35 lumber. -ship junk.")
+        endif
+        call WC3Poc_Say(p, "Choose an empty hold's next carrier with -ship bind. Use -ship unbind for automatic selection.")
         loop
             exitwhen s > 6
             set key = i * 8 + s
@@ -478,7 +498,7 @@ function WC3Poc_ShipChat takes nothing returns nothing
                 if WC3PocShipSelected[i] == key then
                     set badge = " [selected]"
                 endif
-                if WC3PocShipClass[key] == 1 then
+                if WC3PocShipClass[key] == 1 or WC3PocShipClass[key] == 3 then
                     call WC3Poc_Say(p, I2S(s) + ". " + GetUnitName(u) + badge + " | freight " + I2S(WC3PocShipFreight[key]) + " | navigation +" + I2S(WC3Poc_VeteranBonus(WC3PocShipFreight[key])) + "% base speed.")
                 else
                     call WC3Poc_Say(p, I2S(s) + ". " + GetUnitName(u) + badge + " | patrol victories " + I2S(WC3PocShipXP[key]) + " | gunnery +" + I2S(WC3Poc_VeteranBonus(WC3PocShipXP[key])) + "% base damage before rounding.")
@@ -490,6 +510,20 @@ function WC3Poc_ShipChat takes nothing returns nothing
         call WC3Poc_ShipCommission(p, 1)
     elseif cmd == "-ship escort" then
         call WC3Poc_ShipCommission(p, 2)
+    elseif cmd == "-ship junk" then
+        call WC3Poc_ShipCommission(p, 3)
+    elseif cmd == "-ship bind" then
+        set key = WC3PocShipSelected[i]
+        set u = WC3PocShip[key]
+        if WC3PocCargoUsed[i] == 0 and key > 0 and u != null and GetOwningPlayer(u) == p and GetUnitTypeId(u) != 0 and GetWidgetLife(u) > 0.405 then
+            set WC3PocPreferredCarrier[i] = u
+            call WC3Poc_Say(p, "Future cargo reserved for " + GetUnitName(u) + ". Existing cargo cannot be reassigned.")
+        else
+            call WC3Poc_Say(p, "Select your own living ship and empty the current cargo before changing carriers.")
+        endif
+    elseif cmd == "-ship unbind" then
+        set WC3PocPreferredCarrier[i] = null
+        call WC3Poc_Say(p, "Automatic carrier selection restored for future cargo only.")
     elseif cmd == "-ship hull" then
         call WC3Poc_Refit(p, 1)
     elseif cmd == "-ship rig" then

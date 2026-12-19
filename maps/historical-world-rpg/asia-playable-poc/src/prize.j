@@ -53,7 +53,7 @@ function WC3Poc_PrizeReady takes player p, integer i, integer action returns boo
         elseif action == 2 then
             set ok = true
         elseif action == 1 then
-            set ok = WC3PocCargoUsed[i] < 12 and (WC3PocCargoUsed[i] == 0 or WC3PocCarrier[i] == ship)
+            set ok = WC3PocCargoUsed[i] < WC3Poc_HoldCapacity(i, ship) and (WC3PocCargoUsed[i] == 0 or WC3PocCarrier[i] == ship)
             if WC3PocPatrolRaid[i] and WC3PocMarketOffer[port * 16 + 4] <= 0 then
                 set ok = false
             endif

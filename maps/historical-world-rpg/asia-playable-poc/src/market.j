@@ -17,14 +17,35 @@ function WC3Poc_DropCargo takes player p returns nothing
     call WC3Poc_Say(p, "Carrier lost. Its trading cargo is lost with it.")
 endfunction
 
+function WC3Poc_HoldCapacity takes integer i, unit carrier returns integer
+    local integer n = i * 8 + 1
+    if carrier != null and GetOwningPlayer(carrier) == Player(i) and GetUnitTypeId(carrier) != 0 and GetWidgetLife(carrier) > 0.405 then
+        loop
+            exitwhen n > i * 8 + 6
+            if WC3PocShip[n] == carrier and WC3PocShipClass[n] == 3 then
+                return 16
+            endif
+            set n = n + 1
+        endloop
+    endif
+    return 12
+endfunction
+
 function WC3Poc_MarketPort takes player p returns integer
     local integer i = GetPlayerId(p)
     local unit u = WC3PocCarrier[i]
     if WC3PocCargoUsed[i] > 0 and (u == null or GetUnitTypeId(u) == 0 or GetWidgetLife(u) <= 0.405 or GetOwningPlayer(u) != p) then
         call WC3Poc_DropCargo(p)
     endif
+    set u = WC3PocPreferredCarrier[i]
+    if u != null and (GetOwningPlayer(u) != p or GetUnitTypeId(u) == 0 or GetWidgetLife(u) <= 0.405) then
+        set WC3PocPreferredCarrier[i] = null
+    endif
     set u = null
-    return WC3Poc_FindPort(p, WC3PocCarrier[i])
+    if WC3PocCargoUsed[i] > 0 then
+        return WC3Poc_FindPort(p, WC3PocCarrier[i])
+    endif
+    return WC3Poc_FindPort(p, WC3PocPreferredCarrier[i])
 endfunction
 
 function WC3Poc_MarketDeath takes nothing returns nothing
@@ -96,23 +117,29 @@ function WC3Poc_Trade takes player p, integer port, integer good, boolean buy re
     local integer price = 0
     local integer dispatch = WC3PocDispatchActive[i]
     local integer reserved = 0
+    local unit carrier = WC3PocCarrier[i]
     if dispatch != 0 and WC3PocDispatchGood[dispatch] == good then
         set reserved = WC3PocDispatchLots[dispatch]
     endif
     if port == 0 or good <= 0 or good > WC3PocMarketGoods then
         call WC3Poc_Say(p, "Move a unit to a harbor and use -market to see the offers.")
+        set carrier = null
         return
     endif
     if not WC3Poc_PoliticalTradeOpen(p, port) then
         call WC3Poc_Say(p, "This market is closed to your captain because of faction war or a piracy ban.")
+        set carrier = null
         return
     endif
     if buy then
+        if WC3PocCargoUsed[i] == 0 then
+            set carrier = WC3PocPortVisitor[i]
+        endif
         set price = WC3Poc_BuyPrice(i, port, k)
         if WC3PocMarketOffer[k] <= 0 then
             call WC3Poc_Say(p, "Sold out for now. No charge.")
-        elseif WC3PocCargoUsed[i] >= 12 then
-            call WC3Poc_Say(p, "Your cargo allotment holds 12 lots total. Sell some before buying.")
+        elseif WC3PocCargoUsed[i] >= WC3Poc_HoldCapacity(i, carrier) then
+            call WC3Poc_Say(p, "This carrier is full. Sell or store some cargo before buying.")
         elseif not WC3Poc_StoryCost(p, price, 0) then
             call WC3Poc_Say(p, "Not enough gold. Nothing changed.")
         else
@@ -145,6 +172,7 @@ function WC3Poc_Trade takes player p, integer port, integer good, boolean buy re
         call WC3Poc_StoryCost(p, -price, 0)
         call WC3Poc_Say(p, "Sold 1 lot of " + WC3PocGoodName[good] + " for " + I2S(price) + " gold.")
     endif
+    set carrier = null
 endfunction
 
 function WC3Poc_FenceSale takes player p, integer i, integer port returns nothing
@@ -201,7 +229,7 @@ function WC3Poc_MarketChat takes nothing returns nothing
         if WC3PocCarrier[i] != null then
             call WC3Poc_Say(p, "Carrier: " + GetUnitName(WC3PocCarrier[i]) + ". Bring it to port to trade.")
         endif
-        call WC3Poc_Say(p, "Cargo lots: " + I2S(WC3PocCargoUsed[i]) + "/12.")
+        call WC3Poc_Say(p, "Cargo lots: " + I2S(WC3PocCargoUsed[i]) + " | hold limit " + I2S(WC3Poc_HoldCapacity(i, WC3PocPortVisitor[i])) + ".")
         set g = 1
         loop
             exitwhen g > WC3PocMarketGoods

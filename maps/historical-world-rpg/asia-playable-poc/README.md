@@ -206,6 +206,12 @@ grant to one network. Grants do not change individual affiliation. See
 changes with `-faith history`. Regional shares are scenario values, not
 claims about historical demography.
 
+Quanzhou, Manila and Haojing can commission a slower, sturdier Ocean
+Merchant Junk with a 16-lot hold once you fund Coastal Pilotage and earn
+6 local trust. Other carriers hold 12. Select the ship and use
+`-ship bind` while cargo is empty to choose the next carrier explicitly.
+`-ship unbind` restores automatic selection without moving existing cargo.
+
 Commissioned Coastal Packets earn navigation bonuses by completing freight
 with that exact ship; Harbor Escorts earn gunnery bonuses through their own
 patrol victories. Service bonuses start at 3% and taper to a cap of 18%.

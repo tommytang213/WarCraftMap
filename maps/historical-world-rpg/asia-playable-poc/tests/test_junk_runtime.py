@@ -1,0 +1,61 @@
+from collections import defaultdict
+from pathlib import Path
+import unittest
+
+from jass_subset import run_functions
+
+SRC = Path(__file__).resolve().parents[1] / "src"
+
+
+class MerchantJunkTests(unittest.TestCase):
+    def setUp(self):
+        keys = ("Ship ShipClass PortRespect ResearchStage PortBerthX PortBerthY ShipXP ShipFreight "
+                "ShipLaunchDamage ShipLaunchSpeed ShipBraced ShipRigged ShipDrilled ShipSelected SeaDrills")
+        self.s = {f"WC3Poc{k}": defaultdict(int) for k in keys.split()}
+        self.s["WC3PocPortRespect"][2] = 6
+        self.gold, self.lumber, self.near, self.disallow = 500, 60, 2, False
+        self.hp, self.life, self.speed, self.name = 450, 450.0, 300.0, ""
+        self.s.update(
+            GetPlayerId=int, Player=int, GetOwningPlayer=lambda u: 0, GetUnitTypeId=lambda u: 1,
+            GetWidgetLife=lambda u: self.life, WC3Poc_LocalPort=lambda p: self.near,
+            WC3Poc_FindFreeShip=lambda p: 1, WC3Poc_PoliticalTradeOpen=lambda *_: True,
+            IsTerrainPathable=lambda *_: self.disallow, PATHING_TYPE_FLOATABILITY=1,
+            WC3Poc_StoryCost=self.pay, WC3Poc_Say=lambda *_: None,
+            BlzGetUnitMaxHP=lambda _: self.hp, BlzSetUnitMaxHP=lambda u, n: setattr(self, "hp", n),
+            SetWidgetLife=lambda u, n: setattr(self, "life", n),
+            CreateUnit=lambda *_: "junk", GetUnitName=lambda u: self.name,
+            BlzGetUnitBaseDamage=lambda u, attack: 0, BlzSetUnitBaseDamage=lambda *_: None,
+            GetUnitMoveSpeed=lambda _: self.speed, SetUnitMoveSpeed=lambda u, n: setattr(self, "speed", n),
+            BlzSetUnitName=lambda u, name: setattr(self, "name", name),
+            I2R=float, R2I=int, I2S=str, IMinBJ=min, RMinBJ=min, WC3PocEscortDamagePerService=1.25,
+        )
+        names = ("ShipName", "Shipyard", "ShipCommission", "RegisterShip", "VeteranBonus", "VeteranUpdate", "VeteranFreight")
+        run_functions(self.s, [(SRC / "naval.j", "WC3Poc_" + n) for n in names] +
+                      [(SRC / "market.j", "WC3Poc_HoldCapacity")])
+
+    def pay(self, p, gold, lumber):
+        if self.gold < gold or self.lumber < lumber:
+            return False
+        self.gold -= gold
+        self.lumber -= lumber
+        return True
+
+    def test_requirements_then_exact_junk_gets_increased_capacity_and_navigation(self):
+        s = self.s
+        launch = s["WC3Poc_ShipCommission"]
+        launch(0, 3)
+        self.assertEqual(self.gold, 500)
+        s["WC3PocResearchStage"][0] = 2
+        self.disallow = True
+        launch(0, 3)
+        self.assertEqual(self.gold, 500)
+        self.disallow = False
+        launch(0, 3)
+        self.assertEqual((self.gold, self.lumber, self.hp), (210, 25, 570))
+        self.assertEqual(self.speed, 240.0)
+        self.assertEqual(self.name, "Ocean Merchant Junk 1")
+        hold = s["WC3Poc_HoldCapacity"]
+        self.assertEqual([hold(0, "junk"), hold(0, "other"), hold(1, "junk")], [16, 12, 12])
+        s["WC3Poc_VeteranFreight"](0, "junk")
+        self.assertAlmostEqual(self.speed, 247.2)
+        self.assertEqual(s["WC3PocSeaDrills"][0], 0)

@@ -51,14 +51,14 @@ function WC3Poc_WarehouseWithdraw takes player p, integer port, integer good ret
     local integer box = row * 8
     local integer count = WC3PocWarehouseCount[row]
     local unit carrier = WC3PocCarrier[i]
-    if not WC3Poc_WarehouseAccess(p, i, port) or good <= 0 or good > WC3PocMarketGoods or count == 0 or WC3PocCargoUsed[i] >= 12 then
+    if not WC3Poc_WarehouseAccess(p, i, port) or good <= 0 or good > WC3PocMarketGoods or count == 0 then
         set carrier = null
         return false
     endif
     if WC3PocCargoUsed[i] == 0 then
         set carrier = WC3PocPortVisitor[i]
     endif
-    if carrier == null or WC3Poc_FindPortMatching(p, carrier, port) != port then
+    if carrier == null or WC3PocCargoUsed[i] >= WC3Poc_HoldCapacity(i, carrier) or WC3Poc_FindPortMatching(p, carrier, port) != port then
         set carrier = null
         return false
     endif

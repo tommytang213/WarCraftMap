@@ -164,7 +164,7 @@ function WC3Poc_Logbook takes player p, integer mode returns nothing
         endif
     else
         call WC3Poc_Say(p, "HARBOR LOGBOOK | council round " + I2S(WC3PocCouncilRounds))
-        call WC3Poc_Say(p, "Gold " + I2S(GetPlayerState(p, PLAYER_STATE_RESOURCE_GOLD)) + " | lumber " + I2S(GetPlayerState(p, PLAYER_STATE_RESOURCE_LUMBER)) + " | cargo " + I2S(WC3PocCargoUsed[i]) + "/12.")
+        call WC3Poc_Say(p, "Gold " + I2S(GetPlayerState(p, PLAYER_STATE_RESOURCE_GOLD)) + " | lumber " + I2S(GetPlayerState(p, PLAYER_STATE_RESOURCE_LUMBER)) + " | cargo " + I2S(WC3PocCargoUsed[i]) + " | hold limit " + I2S(WC3Poc_HoldCapacity(i, WC3PocCarrier[i])) + ".")
         call WC3Poc_Say(p, WC3PocFactionName[WC3PocAllegiance[i]] + " | research tier " + I2S(WC3PocResearchStage[i]) + " | merchant standing " + I2S(WC3PocMerchantScore[i]) + " | pirate infamy " + I2S(WC3PocPirateInfamy[i]) + ".")
         set s = WC3PocCurrentStory[i]
         set b = WC3PocCurrentBranch[i]

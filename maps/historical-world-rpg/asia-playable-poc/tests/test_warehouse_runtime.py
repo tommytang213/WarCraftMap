@@ -22,7 +22,7 @@ class WarehouseRuntimeTests(unittest.TestCase):
             self.s[f"WC3Poc{key}"].update(value)
         self.locations = {"original": (0, 1), "replacement": (0, 1), "other": (1, 1)}
         self.access = True
-        self.s.update(GetPlayerId=int, WC3PocPortCount=11, WC3PocMarketGoods=6,
+        self.s.update(GetPlayerId=int, WC3Poc_HoldCapacity=lambda *_: 12, WC3PocPortCount=11, WC3PocMarketGoods=6,
                       IMinBJ=min, IMaxBJ=max, I2S=str, WC3Poc_Say=lambda *_: None,
                       WC3Poc_PoliticalTradeOpen=lambda *_: self.access,
                       WC3Poc_FindPortMatching=lambda p, u, port: port if self.locations.get(u) == (p, port) else 0)

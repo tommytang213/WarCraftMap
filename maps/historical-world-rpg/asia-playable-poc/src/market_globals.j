@@ -13,3 +13,4 @@
     integer array WC3PocWarehouseGood
     integer array WC3PocWarehouseBasis
     integer array WC3PocWarehouseOrigin
+    unit array WC3PocPreferredCarrier

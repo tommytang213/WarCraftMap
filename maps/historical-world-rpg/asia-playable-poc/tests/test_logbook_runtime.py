@@ -25,6 +25,7 @@ class LogbookTests(unittest.TestCase):
         for field, mapping in values.items():
             s[f"WC3Poc{field}"].update(mapping)
         s.update(
+            WC3Poc_HoldCapacity=lambda *_: 12, WC3PocCarrier=defaultdict(int),
             GetPlayerId=lambda p: p, I2S=str, R2I=int, WC3PocCrewCount=1,
             WC3PocPortCount=1, WC3PocCouncilRounds=11, PLAYER_STATE_RESOURCE_GOLD=1,
             PLAYER_STATE_RESOURCE_LUMBER=2, GetPlayerState=lambda p, g: {1: 180, 2: 24}[g],
@@ -39,7 +40,7 @@ class LogbookTests(unittest.TestCase):
         s["WC3Poc_Logbook"](1, 3)
         self.assertTrue(all(p == 1 for p, _ in messages))
         body = "\n".join(m for _, m in messages)
-        self.assertIn("Gold 180 | lumber 24 | cargo 7/12", body)
+        self.assertIn("Gold 180 | lumber 24 | cargo 7 | hold limit 12", body)
         self.assertIn("Mine | level 2 | loyalty 3 | coat 1 | kit 2 | accessory #5", body)
         self.assertNotIn("Other", body)
         self.assertEqual(s["WC3PocCargoUsed"][1], 7)

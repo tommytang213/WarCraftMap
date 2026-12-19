@@ -638,7 +638,6 @@
   "Move a unit to a harbor and use -market to see the offers.": "請把單位移到港口，再輸入 -market 查看報價。",
   "This market is closed to your captain because of faction war or a piracy ban.": "受勢力戰事或劫掠禁令影響，這個市場不向你的船長開放。",
   "Sold out for now. No charge.": "暫時售罄，沒有扣款。",
-  "Your cargo allotment holds 12 lots total. Sell some before buying.": "貨艙總共只可載 12 批貨物。請先出售部分貨物。",
   "Not enough gold. Nothing changed.": "金幣不足，交易未有進行。",
   "Bought 1 lot of ": "已購入 1 批",
   " for ": "，成交價 ",
@@ -1221,5 +1220,15 @@
   "Visit another seat in peacetime: -pact trade (70 gold, 10 lumber) or -pact nonaggression (85 gold, 12 lumber).": "和平時可前往另一勢力的首府：-pact trade（70 金、10 木材）或 -pact nonaggression（85 金、12 木材）。",
   "Trade accord signed: members save 1 gold per purchased lot at each other's open markets for 12 rounds.": "已簽通商協定：12 輪內，雙方成員可在對方開放的市集每買 1 批貨節省 1 金。",
   "New accords require a commission, an open foreign seat, peace, 8 home trust, 6 trust here and the posted fee.": "簽訂新協定須有委任、身處開放的外方首府、雙方處於和平，並有 8 點本方信任、6 點當地信任及足夠費用。",
-  "Non-aggression signed for 14 rounds. Neither faction can start a war against the other while it holds.": "已簽訂 14 輪互不侵犯協定。生效期間雙方均不得向對方開戰。"
+  "Non-aggression signed for 14 rounds. Neither faction can start a war against the other while it holds.": "已簽訂 14 輪互不侵犯協定。生效期間雙方均不得向對方開戰。",
+  "Ocean Merchant Junk": "遠洋商船",
+  "A Merchant Junk needs open yard services, Coastal Pilotage and 6 local trust.": "建造遠洋商船須有開放的船廠、沿岸引航技術及 6 點當地信任。",
+  "Ocean Merchant Junk: 16 lots, stronger but slower, 290 gold / 35 lumber. -ship junk.": "遠洋商船：載貨 16 批，船身更堅固但航速較慢，290 金、35 木材。輸入 -ship junk。",
+  "Choose an empty hold's next carrier with -ship bind. Use -ship unbind for automatic selection.": "用 -ship bind 指定下一次裝貨的船隻，或用 -ship unbind 恢復自動選擇。",
+  "Future cargo reserved for ": "之後的貨物會裝上",
+  ". Existing cargo cannot be reassigned.": "。已有貨物不能改掛到另一船隻。",
+  "Select your own living ship and empty the current cargo before changing carriers.": "請選擇你麾下狀況正常的船隻，並先清空現有貨物才可改選。",
+  "Automatic carrier selection restored for future cargo only.": "已恢復自動選擇運輸單位，只影響之後裝載的貨物。",
+  "This carrier is full. Sell or store some cargo before buying.": "運輸已滿，請先出售或入倉再買入。",
+  " | hold limit ": " | 貨艙上限 "
 }

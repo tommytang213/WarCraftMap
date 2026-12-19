@@ -52,7 +52,7 @@ function WC3Poc_Audit takes player p returns nothing
     local unit u = null
     call WC3Poc_AuditRow(p, 0, 0, I2S(i) + "," + I2S(WC3PocCouncilRounds))
     call WC3Poc_AuditRow(p, 1, 0, I2S(WC3PocCurrentStory[i]) + "," + I2S(WC3PocCurrentBranch[i]) + "," + I2S(WC3Poc_AuditActor(i, WC3PocStoryTraveler[i])))
-    call WC3Poc_AuditRow(p, 2, 0, I2S(WC3PocDispatchActive[i]) + "," + I2S(WC3Poc_AuditActor(i, WC3PocDispatchCarrier[i])) + "," + I2S(WC3PocDispatchDeadline[i]) + "," + I2S(WC3PocCargoUsed[i]) + "," + I2S(WC3Poc_AuditActor(i, WC3PocCarrier[i])))
+    call WC3Poc_AuditRow(p, 2, 0, I2S(WC3PocDispatchActive[i]) + "," + I2S(WC3Poc_AuditActor(i, WC3PocDispatchCarrier[i])) + "," + I2S(WC3PocDispatchDeadline[i]) + "," + I2S(WC3PocCargoUsed[i]) + "," + I2S(WC3Poc_AuditActor(i, WC3PocCarrier[i])) + "," + I2S(WC3Poc_AuditActor(i, WC3PocPreferredCarrier[i])) + "," + I2S(WC3Poc_HoldCapacity(i, WC3PocCarrier[i])))
     call WC3Poc_AuditRow(p, 3, 0, I2S(WC3PocAllegiance[i]) + "," + I2S(WC3PocResearchStage[i]) + "," + I2S(WC3PocFreePort[i]) + "," + I2S(WC3PocCommonwealthMember[i]) + "," + I2S(WC3PocCommonwealthTreasury[i]) + "," + I2S(WC3PocMerchantScore[i]) + "," + I2S(WC3PocPirateInfamy[i]) + "," + I2S(WC3PocHavenPort[i]))
     call WC3Poc_AuditRow(p, 4, 0, I2S(WC3PocCaptiveBroker[i]) + "," + I2S(WC3Poc_AuditShipSlot(i, WC3PocCaptiveEscort[i])) + "," + I2S(WC3PocCaptiveUntil[i]))
     loop
@@ -156,6 +156,6 @@ function WC3Poc_Audit takes player p returns nothing
         endloop
         set n = n + 1
     endloop
-    call WC3Poc_AuditRow(p, 99, 0, "8")
+    call WC3Poc_AuditRow(p, 99, 0, "9")
     set u = null
 endfunction
