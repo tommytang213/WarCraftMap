@@ -184,5 +184,13 @@ Guangzhou remains defended, that exact prior choice keeps rice available at
 a better price. Other captains can fund an independent order in Quanzhou
 instead, with a different sequel. This local relief story does not change
 the historical outbreak of the conflict.
-With this chapter, the largest remaining dated gap is now 1619–1635,
+After adding 1673, the largest dated gap was 1619–1635,
 about 12.5 unpaused hours. That is calendar spacing, not measured playtime.
+
+The [1623 Ambon crisis](https://dutchrevolt.library.universiteitleiden.nl/nederlands/geografie/a/dutch_geografie_a_ambon/)
+now reaches Pasalun as trade news, not a replayable attack. The fictional
+story is about whether small crews can keep ownership of separate cargo
+lots or finance their own repairs in Hue. An earlier public-weighing
+choice can keep more small cargo viable in the Pasalun market.
+The largest dated gap is now from the 1673 board to the 1688 chapter,
+about 11.5 hours on the unchanged clock.

@@ -4644,6 +4644,132 @@
           }
         }
       ]
+    },
+    {
+      "id": 121,
+      "port": 10,
+      "gate": {
+        "kind": "milestone",
+        "value": "amboyna_crisis"
+      },
+      "title": "No Captain Owns the Whole Cargo",
+      "brief": "After the news from Ambon, a lender demands that one skipper promise the entire mixed load. Several small crews can instead pool separate lots or seek their own rigging contracts.",
+      "routes": [
+        {
+          "destination": 10,
+          "costGold": 15,
+          "costLumber": 3,
+          "rewardGold": 47,
+          "rewardLumber": 0,
+          "reputation": 5,
+          "label": "Book separate clove lots at the common landing",
+          "outcome": "Crews keep title to their own sacks. The smallest consignments can reach public sale without a joint debt.",
+          "impact": {
+            "kind": "offer",
+            "good": 5
+          }
+        },
+        {
+          "destination": 7,
+          "costGold": 23,
+          "costLumber": 0,
+          "rewardGold": 57,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Keep the crews independent and buy repair canvas in Hue",
+          "outcome": "Hue sailmakers receive a paid order. The captains can sail their own routes instead of pledging the whole hold.",
+          "impact": {
+            "kind": "demand",
+            "good": 4
+          }
+        }
+      ]
+    },
+    {
+      "id": 122,
+      "port": 10,
+      "gate": {
+        "kind": "priorStory",
+        "value": {
+          "story": 121,
+          "side": 0
+        }
+      },
+      "title": "One Return Trip, Several Owners",
+      "brief": "The pooled voyage returns with an unused repair allowance. The crews want different uses for their shares; the lender offers to hold all of it as next season's guarantee.",
+      "routes": [
+        {
+          "destination": 10,
+          "costGold": 13,
+          "costLumber": 3,
+          "rewardGold": 42,
+          "rewardLumber": 0,
+          "reputation": 5,
+          "label": "Post each owner's share with the quay watch",
+          "outcome": "Each crew can claim its own balance. No one is committed to the next voyage without choosing it.",
+          "impact": {
+            "kind": "defense",
+            "good": 0
+          }
+        },
+        {
+          "destination": 8,
+          "costGold": 18,
+          "costLumber": 0,
+          "rewardGold": 51,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Offer Manila only separately authorized consignments",
+          "outcome": "Manila pays separately for each verified lot. The other crews do not guarantee the contract.",
+          "impact": {
+            "kind": "demand",
+            "good": 5
+          }
+        }
+      ]
+    },
+    {
+      "id": 123,
+      "port": 7,
+      "gate": {
+        "kind": "priorStory",
+        "value": {
+          "story": 121,
+          "side": 1
+        }
+      },
+      "title": "The Sailmaker's Pattern Board",
+      "brief": "The independent craft arrive with different rigs. The workshop can build an adjustable pattern board or send the larger orders to another buyer.",
+      "routes": [
+        {
+          "destination": 7,
+          "costGold": 12,
+          "costLumber": 3,
+          "rewardGold": 40,
+          "rewardLumber": 0,
+          "reputation": 5,
+          "label": "Buy an adjustable pattern board for Hue's sailmakers",
+          "outcome": "Hue releases standard repair panels for small boats without asking them to replace the entire rig.",
+          "impact": {
+            "kind": "offer",
+            "good": 4
+          }
+        },
+        {
+          "destination": 6,
+          "costGold": 19,
+          "costLumber": 0,
+          "rewardGold": 53,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Send the larger repair orders to Ryukyu",
+          "outcome": "Ryukyu posts an independent canvas order, leaving Hue's benches for the small crews.",
+          "impact": {
+            "kind": "demand",
+            "good": 4
+          }
+        }
+      ]
     }
   ]
 }
