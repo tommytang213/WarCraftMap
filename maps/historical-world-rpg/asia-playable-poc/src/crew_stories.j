@@ -35,6 +35,9 @@ function WC3Poc_CrewPersonalAction takes player p, integer n, integer key, integ
         set WC3PocCrewOath[key] = true
         call WC3Poc_CrewBondApply(u, key)
         call WC3Poc_Say(p, GetHeroProperName(u) + " swore a lasting oath. Total affinity bonus is now +3 to each attribute.")
+        if n <= 2 then
+            call WC3Poc_Say(p, "This companion can now take a special commission from the home harbor board.")
+        endif
     endif
     set u = null
 endfunction

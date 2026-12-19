@@ -3596,6 +3596,86 @@
           }
         }
       ]
+    },
+    {
+      "id": 96,
+      "port": 1,
+      "gate": {
+        "kind": "crewOath",
+        "value": 1
+      },
+      "title": "The Storm List Under the Bell",
+      "brief": "Lin kept the storm ledger. A pilot wants missing names added before the guild closes the list. Lin can witness it or return it to the Haojing families.",
+      "routes": [
+        {
+          "destination": 1,
+          "costGold": 11,
+          "costLumber": 3,
+          "rewardGold": 45,
+          "rewardLumber": 0,
+          "reputation": 5,
+          "label": "Let Lin witness the public list beside the watch bell",
+          "outcome": "The watch keeps a public copy of the list and lets families add verified corrections. The pilots volunteer for the next watch.",
+          "impact": {
+            "kind": "defense",
+            "good": 0
+          }
+        },
+        {
+          "destination": 9,
+          "costGold": 17,
+          "costLumber": 0,
+          "rewardGold": 53,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Bring the original ledger back to the families at Haojing",
+          "outcome": "The families commission a new wooden board under their own names and keep the pages Lin returned.",
+          "impact": {
+            "kind": "demand",
+            "good": 6
+          }
+        }
+      ]
+    },
+    {
+      "id": 97,
+      "port": 2,
+      "gate": {
+        "kind": "crewOath",
+        "value": 2
+      },
+      "title": "Depth in a Second Hand",
+      "brief": "Zheng finds an apprentice copying her soundings without the tide date. She can teach at Quanzhou or sign a new Hangzhou chart.",
+      "routes": [
+        {
+          "destination": 2,
+          "costGold": 12,
+          "costLumber": 3,
+          "rewardGold": 46,
+          "rewardLumber": 0,
+          "reputation": 5,
+          "label": "Give a public chart-reading lesson at Quanzhou",
+          "outcome": "The next watch can read the date beside every depth and sets a separate cue for low tide.",
+          "impact": {
+            "kind": "defense",
+            "good": 0
+          }
+        },
+        {
+          "destination": 4,
+          "costGold": 18,
+          "costLumber": 0,
+          "rewardGold": 55,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Have Hangzhou fund a second signed survey",
+          "outcome": "Hangzhou outfits its sounding boat against an open rigging order. Both sets of tide notes remain available for comparison.",
+          "impact": {
+            "kind": "demand",
+            "good": 4
+          }
+        }
+      ]
     }
   ]
 }

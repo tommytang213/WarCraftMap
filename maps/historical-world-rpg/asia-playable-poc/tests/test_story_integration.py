@@ -144,3 +144,26 @@ class StoryIntegrationTests(unittest.TestCase):
         for key,val in before.items():
             self.assertEqual(g["WC3PocStoryResult"][key],val)
         self.assertEqual(self.costs,[])
+
+    def test_oath_commission_checks_actual_companion_and_locks_exact_traveler(self):
+        s=self.s
+        s.update(WC3PocCrewCount=2, WC3PocCrewUnit={1:"p0b",9:"p1a"},
+                 WC3PocCrewOath={1:True,9:False})
+        s["WC3PocStoryGateKind"][self.n]=15
+        s["WC3PocStoryGateValue"][self.n]=1
+        gate=s["WC3Poc_StoryPlayerGateOpen"]
+        self.assertTrue(gate(self.n,0))
+        self.assertFalse(gate(self.n,1))
+        s["WC3PocCurrentStory"][0]=self.n
+        s["WC3PocStoryPreferredTraveler"][0]="p0a"
+        self.positions["p0b"]=4
+        s["WC3Poc_StoryPick"](0,0,1)
+        self.assertEqual(self.costs,[])
+        self.positions["p0b"]=3
+        self.owners["p0b"]=1
+        s["WC3Poc_StoryPick"](0,0,1)
+        self.assertEqual(self.costs,[])
+        self.owners["p0b"]=0
+        s["WC3Poc_StoryPick"](0,0,1)
+        self.assertEqual(self.costs,[(0,0,1)])
+        self.assertEqual(s["WC3PocStoryTraveler"][0],"p0b")

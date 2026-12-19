@@ -130,10 +130,20 @@ endfunction
 
 function WC3Poc_StoryPlayerGateOpen takes integer n, integer i returns boolean
     local integer branch = WC3PocStoryGateValue[n]
+    local unit companion = null
+    local boolean qualified = false
     if i < 0 or i >= 12 then
         return false
     endif
-    if WC3PocStoryGateKind[n] == 13 then
+    if WC3PocStoryGateKind[n] == 15 then
+        if branch < 1 or branch > WC3PocCrewCount then
+            return false
+        endif
+        set companion = WC3PocCrewUnit[i * 8 + branch]
+        set qualified = companion != null and GetOwningPlayer(companion) == Player(i) and GetWidgetLife(companion) > 0.405 and WC3PocCrewOath[i * 8 + branch]
+        set companion = null
+        return qualified
+    elseif WC3PocStoryGateKind[n] == 13 then
         return WC3PocLegacyWoodDelivered[i]
     elseif WC3PocStoryGateKind[n] == 14 then
         return WC3Poc_SponsorAudience(i, branch)
@@ -197,7 +207,11 @@ function WC3Poc_StoryStory takes player p, integer i, integer n returns nothing
     else
         set WC3PocCurrentStory[i] = n
         call WC3Poc_Say(p, WC3PocStoryTitle[n] + ": " + WC3PocStoryBrief[n])
-        call WC3Poc_Say(p, "Optional traveler: -port hero N / -port ship N, or -port nearest.")
+        if WC3PocStoryGateKind[n] == 15 then
+            call WC3Poc_Say(p, "Required companion: " + WC3PocCrewName[WC3PocStoryGateValue[n]] + ".")
+        else
+            call WC3Poc_Say(p, "Optional traveler: -port hero N / -port ship N, or -port nearest.")
+        endif
         call WC3Poc_Say(p, "-port a: " + WC3PocStoryLabel[a] + " at " + WC3PocPortName[WC3PocStoryDestination[a]] + ". Cost " + I2S(WC3PocStoryCostGold[a]) + " gold / " + I2S(WC3PocStoryCostLumber[a]) + " lumber." + WC3Poc_StoryImpactText(a))
         call WC3Poc_Say(p, "-port b: " + WC3PocStoryLabel[z] + " at " + WC3PocPortName[WC3PocStoryDestination[z]] + ". Cost " + I2S(WC3PocStoryCostGold[z]) + " gold / " + I2S(WC3PocStoryCostLumber[z]) + " lumber." + WC3Poc_StoryImpactText(z))
     endif
@@ -207,8 +221,13 @@ function WC3Poc_StoryPick takes player p, integer i, integer side returns nothin
     local integer n = WC3PocCurrentStory[i]
     local integer b = n * 2 + side
     local unit preferred = WC3PocStoryPreferredTraveler[i]
+    if n > 0 and WC3PocStoryGateKind[n] == 15 then
+        set preferred = WC3PocCrewUnit[i * 8 + WC3PocStoryGateValue[n]]
+    endif
     if n == 0 or WC3PocCurrentBranch[i] != 0 then
         call WC3Poc_Say(p, "Open an uncommitted story at its home port before choosing.")
+    elseif WC3PocStoryGateKind[n] == 15 and (preferred == null or not WC3Poc_StoryPlayerGateOpen(n, i) or WC3Poc_FindPortMatching(p, preferred, WC3PocStoryPort[n]) == 0) then
+        call WC3Poc_Say(p, "Bring the living oathbound companion to accept and travel. No substitute may take this commission.")
     elseif WC3Poc_FindPortMatching(p, preferred, WC3PocStoryPort[n]) == 0 then
         if preferred == null then
             call WC3Poc_Say(p, "Bring an eligible traveler to " + WC3PocPortName[WC3PocStoryPort[n]] + ".")

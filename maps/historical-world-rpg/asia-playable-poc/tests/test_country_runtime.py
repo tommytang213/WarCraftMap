@@ -142,6 +142,7 @@ class CountryWritTests(unittest.TestCase):
         self.s.update(WC3PocStoryGateKind={81:14,82:14,83:14},
                       WC3PocStoryGateValue={81:7,82:10,83:11},
                       WC3Poc_StoryGateOpen=lambda _:False)
+        self.s.update(Player=int,GetOwningPlayer=lambda _:0,GetWidgetLife=lambda _:50.)
         run_functions(self.s, [(SRC.with_name("country_identity.j"),"WC3Poc_SponsorAudience"),(ports,"WC3Poc_StoryPlayerGateOpen")])
         gate = self.s["WC3Poc_StoryPlayerGateOpen"]
         for i,sponsor,story in ((0,7,81),(2,10,82),(4,11,83)):
