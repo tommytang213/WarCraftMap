@@ -82,3 +82,10 @@ outcome is fictional and depends on its actual in-game defenses, not a historica
 claim about rice prices. It opens original-calendar-gated relief and dockwork
 choices in Nagasaki and Hangzhou, using the same demand, offer, and defense
 paths as other port stories. No parallel story clock or legacy event rewrite.
+
+`-relic slots C` reports the engine's actual bag size and occupied slots for
+one living owned companion, alongside separately named set gear and accessory
+slots. It reads, never creates, moves, consumes, or reserves base items.
+The native test should take the same readings before and after bag changes,
+an accessory transfer, and save/reload. This is not a replacement for the
+original bag UI and does not yet unify original cargo and expansion freight.

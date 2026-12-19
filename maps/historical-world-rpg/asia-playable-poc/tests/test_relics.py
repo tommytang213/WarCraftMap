@@ -101,3 +101,35 @@ class RelicTests(unittest.TestCase):
         claim(1, 1, 14)
         claim(1, 1, 14)
         self.assertEqual(dict(s["WC3PocRelicOwned"]), {14: 0, 30: True})
+
+    def test_companion_inventory_reads_native_bag_and_separate_slots_privately(self):
+        s = {f"WC3Poc{name}": defaultdict(int) for name in (
+             "RelicAtCrew", "RelicWearer", "RelicRefined", "RelicValue", "RelicName",
+             "RelicStat", "CrewUnit", "CrewCoat", "CrewKit", "CrewName")}
+        s["WC3PocCrewUnit"][1] = "hero"
+        s["WC3PocCrewName"][1] = "Pilot"
+        s["WC3PocCrewCoat"][1] = 2
+        s["WC3PocRelicAtCrew"][1] = 1
+        s["WC3PocRelicWearer"][1] = 1
+        s["WC3PocRelicValue"][1] = 3
+        s["WC3PocRelicRefined"][1] = 1
+        s["WC3PocRelicName"][1] = "Chart"
+        calls = []
+        bag = ["Quest letter", None, "Map"]
+        s.update(WC3PocCrewCount=4, GetPlayerId=int, I2S=str, GetItemName=str,
+                 WC3Poc_Say=lambda p,m: calls.append((p,m)),
+                 WC3Poc_CrewAlive=lambda u,p: u == "hero" and p == 0,
+                 WC3Poc_GearStat=lambda coat,kit,n: 2 if n == coat else 0,
+                 UnitInventorySize=lambda u: len(bag), UnitItemInSlot=lambda u,n:bag[n])
+        run_functions(s, [(SOURCE, "WC3Poc_Relic"+name) for name in ("StatLabel","Slots")])
+        report = s["WC3Poc_RelicSlots"]
+        report(0,1)
+        self.assertIn((0,"Bag slot 1: Quest letter"),calls)
+        self.assertIn((0,"Bag slot 3: Map"),calls)
+        self.assertIn((0,"Pilot | Native bag used: 2/3."),calls)
+        self.assertIn((0,"Separate accessory slot: Chart | +4 INT"),calls)
+        calls.clear()
+        report(1,1)
+        report(0,5)
+        self.assertEqual(calls, [(1,"Inventory is available for your own living companion.")])
+        self.assertEqual(bag, ["Quest letter",None,"Map"])
