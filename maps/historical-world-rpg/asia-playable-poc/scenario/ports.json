@@ -3676,6 +3676,86 @@
           }
         }
       ]
+    },
+    {
+      "id": 98,
+      "port": 6,
+      "gate": {
+        "kind": "crewOath",
+        "value": 3
+      },
+      "title": "A Sail with Two Signatures",
+      "brief": "Matsu learns the apprentices repaired a sail a merchant had already claimed. He can back their repair guild or let a new buyer place a witnessed order.",
+      "routes": [
+        {
+          "destination": 6,
+          "costGold": 13,
+          "costLumber": 3,
+          "rewardGold": 48,
+          "rewardLumber": 0,
+          "reputation": 5,
+          "label": "Back the apprentices and put their surplus canvas on local sale",
+          "outcome": "The small repair guild keeps its own seal and releases spare canvas. The old claim is recorded separately.",
+          "impact": {
+            "kind": "offer",
+            "good": 4
+          }
+        },
+        {
+          "destination": 11,
+          "costGold": 20,
+          "costLumber": 0,
+          "rewardGold": 57,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Have Matsu witness a second order at Nagasaki",
+          "outcome": "The Nagasaki buyer pays for a separately measured lot. The apprentices do not owe the first merchant a second sail.",
+          "impact": {
+            "kind": "demand",
+            "good": 4
+          }
+        }
+      ]
+    },
+    {
+      "id": 99,
+      "port": 8,
+      "gate": {
+        "kind": "crewOath",
+        "value": 4
+      },
+      "title": "A Lantern No One Owns",
+      "brief": "Santos wants an open signal at Manila after the Tainan watch. A factor offers to fund it only if his crews can decide when it is lit.",
+      "routes": [
+        {
+          "destination": 8,
+          "costGold": 15,
+          "costLumber": 3,
+          "rewardGold": 48,
+          "rewardLumber": 0,
+          "reputation": 5,
+          "label": "Fund a signal operated by the public watch",
+          "outcome": "The duty rotates between harbor crews, and any vessel may use the signal. The quay keeps a posted watch schedule.",
+          "impact": {
+            "kind": "defense",
+            "good": 0
+          }
+        },
+        {
+          "destination": 5,
+          "costGold": 19,
+          "costLumber": 0,
+          "rewardGold": 54,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Ask the Tainan watch to build a publicly owned lantern frame",
+          "outcome": "Tainan posts a paid hardwood order and records the frame as common property before it leaves the yard.",
+          "impact": {
+            "kind": "demand",
+            "good": 6
+          }
+        }
+      ]
     }
   ]
 }

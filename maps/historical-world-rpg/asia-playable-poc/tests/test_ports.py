@@ -19,13 +19,13 @@ class PortCatalogTests(unittest.TestCase):
         result = compile_ports(self.data, self.src, self.milestones)
         self.assertNotIn(PORT_MARKER, result)
         self.assertIn(b"set WC3PocPortCount = 11", result)
-        self.assertIn(b"set WC3PocStoryCount = 97", result)
+        self.assertIn(b"set WC3PocStoryCount = 99", result)
         for row in self.data["stories"]:
             for side, route in enumerate(row["routes"]):
                 b = row["id"] * 2 + side
                 for k, val in (("Destination", route["destination"]), ("Respect", route["reputation"])):
                     self.assertEqual(result.count(f"set WC3PocStory{k}[{b}] = {val}\n".encode()), 1)
-        self.assertEqual(result.count(b"set WC3PocStoryOutcome["), 194)
+        self.assertEqual(result.count(b"set WC3PocStoryOutcome["), 198)
 
     def test_bad_data_rejected(self):
         def mutation(change):
@@ -316,3 +316,16 @@ class PortCatalogTests(unittest.TestCase):
         s["WC3PocStoryResult"].update({75:150,256+75:151})
         self.assertEqual([gate(n,i) for i in (0,1,2) for n in (76,77)],
                          [True,False,False,True,False,False])
+
+
+    def test_each_oathbound_companion_has_one_home_commission(self):
+        crews = json.loads((HERE/"scenario/crew.json").read_text())["recruits"]
+        stories = [s for s in self.data["stories"] if s.get("gate",{}).get("kind")=="crewOath"]
+        self.assertEqual({s["gate"]["value"]:s["port"] for s in stories},
+                         {c["id"]:c["port"] for c in crews})
+        self.assertEqual(len(stories),len(crews))
+        compiled=compile_ports(self.data,self.src,self.milestones,len(crews))
+        for row in stories:
+            self.assertIn(f"set WC3PocStoryGateValue[{row['id']}] = {row['gate']['value']}".encode(),compiled)
+        with self.assertRaises(ValueError):
+            compile_ports(self.data,self.src,self.milestones,len(crews)-1)
