@@ -38,7 +38,8 @@ class MerchantJunkTests(unittest.TestCase):
         names = ("ShipName", "Shipyard", "ShipCommission", "Refit", "InstallRig", "RegisterShip", "VeteranBonus", "VeteranUpdate", "VeteranFreight")
         run_functions(self.s, [(SRC / "naval.j", "WC3Poc_" + n) for n in names] +
                       [(SRC / "market.j", "WC3Poc_HoldCapacity")] +
-                      [(SRC / "country.j", "WC3Poc_" + n) for n in ("OriginalSponsor", "SponsorWritKind", "SponsorRefitCost")])
+                      [(SRC / "country_identity.j", "WC3Poc_OriginalSponsor")] +
+                      [(SRC / "country.j", "WC3Poc_" + n) for n in ("SponsorWritKind", "SponsorRefitCost")])
 
     def pay(self, p, gold, lumber):
         if self.gold < gold or self.lumber < lumber:

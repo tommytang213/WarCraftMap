@@ -135,6 +135,8 @@ function WC3Poc_StoryPlayerGateOpen takes integer n, integer i returns boolean
     endif
     if WC3PocStoryGateKind[n] == 13 then
         return WC3PocLegacyWoodDelivered[i]
+    elseif WC3PocStoryGateKind[n] == 14 then
+        return WC3Poc_SponsorAudience(i, branch)
     elseif WC3PocStoryGateKind[n] == 12 then
         return branch >= 2 and WC3PocStoryResult[i * 256 + branch / 2] == branch
     endif

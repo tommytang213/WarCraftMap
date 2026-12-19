@@ -132,3 +132,9 @@ porcelain according to the allied sponsor. It takes 20 gold off one
 qualified production upgrade, with no change to lumber, local office,
 research, level limit, or access checks. Refused transactions leave
 the warrant intact, and a later promotion does not refill it.
+
+Original tier 5 opens one exclusive country commission per original sponsor.
+Look for it in Guangzhou, Nagasaki, or Haojing. The actual rank and bilateral
+alliance are checked when listing or choosing it, not inferred from a title.
+The choices affect different local goods, trading partners, or the watch.
+Already committed contracts retain their normal settlement terms.

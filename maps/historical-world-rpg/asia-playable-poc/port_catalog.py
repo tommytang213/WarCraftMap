@@ -80,11 +80,11 @@ def compile_ports(document, template, history_ids=()):
         emit("StoryRotation", i, _number(story.get("rotation", 0), 0, 3))
         if "gate" in story:
             gate = story["gate"]
-            if not isinstance(gate, dict) or set(gate) != {"kind", "value"} or gate["kind"] not in ("works", "war", "independent", "milestone", "reserve", "office", "faith", "accord", "shippingRisk", "civicGrant", "reconstruction", "priorStory", "legacyWood"):
+            if not isinstance(gate, dict) or set(gate) != {"kind", "value"} or gate["kind"] not in ("works", "war", "independent", "milestone", "reserve", "office", "faith", "accord", "shippingRisk", "civicGrant", "reconstruction", "priorStory", "legacyWood", "countryAudience"):
                 raise ValueError("invalid harbor story gate")
             kinds = {"works": (1, 1, 3), "war": (2, 0, 0),
                      "independent": (3, 0, 0), "milestone": (4, 1, len(history_ids)),
-                     "reserve": (5, 1, 3), "office": (6, 0, 0), "faith": (7, 1, 2), "accord": (8, 1, 2), "shippingRisk": (9, 1, 10), "civicGrant": (10, 0, 0), "reconstruction": (11, 0, 0), "priorStory": (12, 2, 511), "legacyWood": (13, 0, 0)}
+                     "reserve": (5, 1, 3), "office": (6, 0, 0), "faith": (7, 1, 2), "accord": (8, 1, 2), "shippingRisk": (9, 1, 10), "civicGrant": (10, 0, 0), "reconstruction": (11, 0, 0), "priorStory": (12, 2, 511), "legacyWood": (13, 0, 0), "countryAudience": (14, 7, 11)}
             kind, lo, hi = kinds[gate["kind"]]
             emit("StoryGateKind", i, kind)
             value = gate["value"]
@@ -100,6 +100,8 @@ def compile_ports(document, template, history_ids=()):
                 if stories[parent - 1]["routes"][side]["destination"] != port:
                     raise ValueError("follow-up must begin at the prior branch destination")
                 value = 2 * parent + side
+            if kind == 14 and value not in (7, 10, 11):
+                raise ValueError("country audience must name an original sponsor slot")
             emit("StoryGateValue", i, _number(value, lo, hi))
         emit("StoryTitle", i, title)
         emit("StoryBrief", i, _text(story["brief"]))

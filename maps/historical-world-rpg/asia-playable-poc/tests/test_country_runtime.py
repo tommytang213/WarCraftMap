@@ -16,7 +16,8 @@ class CountryWritTests(unittest.TestCase):
                       WC3PocSponsorWritSpent=self.spent,
                       IsPlayerAlly=lambda a,b:(a,b) in self.allies,
                       WC3Poc_Say=lambda p,m:self.messages.append((p,m)), WC3Poc_StoryCost=self.cost)
-        run_functions(self.s, [(SRC, "WC3Poc_"+n) for n in ("OriginalSponsor","SponsorWritKind","SponsorRefitCost")])
+        run_functions(self.s, [(SRC.with_name("country_identity.j"), "WC3Poc_OriginalSponsor"),
+                              *((SRC, "WC3Poc_"+n) for n in ("SponsorWritKind","SponsorRefitCost"))])
 
     def cost(self, p, gold, lumber):
         if gold > self.accounts[p] or lumber > 18:
@@ -128,3 +129,22 @@ class CountryWritTests(unittest.TestCase):
             self.assertEqual(self.s["WC3PocOfferCap"][16*port+good],2)
             self.ranks[p] = 5
             self.assertEqual(self.s["WC3Poc_SponsorWorksPrice"](p,good,95),95)
+
+    def test_rank_five_audience_is_personal_and_sponsor_specific(self):
+        ports = SRC.with_name("ports.j")
+        self.s.update(WC3PocStoryGateKind={81:14,82:14,83:14},
+                      WC3PocStoryGateValue={81:7,82:10,83:11},
+                      WC3Poc_StoryGateOpen=lambda _:False)
+        run_functions(self.s, [(SRC.with_name("country_identity.j"),"WC3Poc_SponsorAudience"),(ports,"WC3Poc_StoryPlayerGateOpen")])
+        gate = self.s["WC3Poc_StoryPlayerGateOpen"]
+        for i,sponsor,story in ((0,7,81),(2,10,82),(4,11,83)):
+            self.ranks[i] = 4
+            self.allies.update({(i,sponsor),(sponsor,i)})
+            self.assertFalse(gate(story,i))
+            self.ranks[i] = 5
+            self.assertTrue(gate(story,i))
+            self.assertFalse(gate(story,i+1))
+            self.assertFalse(gate(81+(story-80)%3,i))
+            self.allies.remove((sponsor,i))
+            self.assertFalse(gate(story,i))
+        self.assertFalse(gate(83,12))

@@ -77,6 +77,8 @@ function WC3Poc_RankRead takes nothing returns nothing
     local integer writ = WC3Poc_SponsorWritKind(p)
     local integer freight = WC3Poc_SponsorDispatchKind(p)
     local integer works = WC3Poc_SponsorWorksKind(p)
+    local integer sponsor = WC3Poc_OriginalSponsor(i)
+    local integer hall = 1
     if WC3PocOriginalRank[i] > 0 then
         call WC3Poc_Say(p, "Original country promotion: tier " + I2S(WC3PocOriginalRank[i]) + "/5. The original country issues this rank.")
     else
@@ -104,6 +106,14 @@ function WC3Poc_RankRead takes nothing returns nothing
         call WC3Poc_Say(p, "Country works warrant: 20 gold off one eligible works upgrade for " + WC3PocGoodName[works] + ".")
     else
         call WC3Poc_Say(p, "Country works warrant requires rank 4 and a current alliance with your original sponsor.")
+    endif
+    if WC3Poc_SponsorAudience(i, sponsor) then
+        if sponsor == 10 then
+            set hall = 11
+        elseif sponsor == 11 then
+            set hall = 9
+        endif
+        call WC3Poc_Say(p, "Rank 5 commission available at the harbor board in " + WC3PocPortName[hall] + ".")
     endif
     set p = null
 endfunction

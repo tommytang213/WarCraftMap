@@ -2972,6 +2972,126 @@
           }
         }
       ]
+    },
+    {
+      "id": 81,
+      "port": 1,
+      "gate": {
+        "kind": "countryAudience",
+        "value": 7
+      },
+      "title": "The Unsealed Granary Accounts",
+      "brief": "Your country has sent a disputed granary account for your signature. Decide who supervises the reserve, or send the purchasing authority to a second harbor.",
+      "routes": [
+        {
+          "destination": 1,
+          "costGold": 22,
+          "costLumber": 4,
+          "rewardGold": 57,
+          "rewardLumber": 0,
+          "reputation": 5,
+          "label": "Fund a shopkeepers' reserve under a public ledger",
+          "outcome": "The ledger is open at the market desk, and the reserve enters Guangzhou's regular sale.",
+          "impact": {
+            "kind": "offer",
+            "good": 1
+          }
+        },
+        {
+          "destination": 2,
+          "costGold": 28,
+          "costLumber": 0,
+          "rewardGold": 67,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Pay Quanzhou to buy independently instead",
+          "outcome": "Quanzhou receives a paid order and the old tally is kept for inspection rather than quietly discarded.",
+          "impact": {
+            "kind": "demand",
+            "good": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": 82,
+      "port": 11,
+      "gate": {
+        "kind": "countryAudience",
+        "value": 10
+      },
+      "title": "Two Signatures for the Pilots",
+      "brief": "Your country asks you to settle a quarrel between local pilots and visiting captains. One group trusts the watch; the other trusts its own sailmakers.",
+      "routes": [
+        {
+          "destination": 11,
+          "costGold": 20,
+          "costLumber": 4,
+          "rewardGold": 54,
+          "rewardLumber": 0,
+          "reputation": 5,
+          "label": "Let the watch witness the local pilots' fees",
+          "outcome": "The watch posts a single fee and hears appeals. Captains no longer have to settle disputes at the landing.",
+          "impact": {
+            "kind": "defense",
+            "good": 0
+          }
+        },
+        {
+          "destination": 6,
+          "costGold": 27,
+          "costLumber": 0,
+          "rewardGold": 66,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Fund jointly inspected canvas through Ryukyu",
+          "outcome": "The pilots keep their own fee schedule; Ryukyu receives a canvas order that both sides can inspect.",
+          "impact": {
+            "kind": "demand",
+            "good": 4
+          }
+        }
+      ]
+    },
+    {
+      "id": 83,
+      "port": 9,
+      "gate": {
+        "kind": "countryAudience",
+        "value": 11
+      },
+      "title": "A Charter with Room to Bargain",
+      "brief": "Your country offers to back a spice contract. The envoy will accept a smaller open sale or a secured order abroad, but will not sign both.",
+      "routes": [
+        {
+          "destination": 9,
+          "costGold": 20,
+          "costLumber": 3,
+          "rewardGold": 56,
+          "rewardLumber": 0,
+          "reputation": 5,
+          "label": "Keep the open spice sale in Haojing",
+          "outcome": "Small vendors get their first public allotment, rather than having to borrow against the next ship.",
+          "impact": {
+            "kind": "offer",
+            "good": 5
+          }
+        },
+        {
+          "destination": 8,
+          "costGold": 28,
+          "costLumber": 0,
+          "rewardGold": 69,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Guarantee a separate order in Manila",
+          "outcome": "Manila accepts a secured order in its own ledger; no coin is issued for holding the rank itself.",
+          "impact": {
+            "kind": "demand",
+            "good": 5
+          }
+        }
+      ]
     }
   ]
 }

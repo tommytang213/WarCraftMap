@@ -1,15 +1,3 @@
-// Sponsor slots are checked against every original promotion condition by build.py.
-function WC3Poc_OriginalSponsor takes integer i returns integer
-    if i < 0 or i > 5 then
-        return -1
-    elseif i <= 1 then
-        return 7
-    elseif i <= 3 then
-        return 10
-    endif
-    return 11
-endfunction
-
 function WC3Poc_SponsorWritKind takes player p returns integer
     local integer i = GetPlayerId(p)
     local integer sponsor = WC3Poc_OriginalSponsor(i)
