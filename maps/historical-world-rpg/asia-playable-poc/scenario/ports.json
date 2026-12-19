@@ -883,7 +883,11 @@
           "rewardLumber": 0,
           "reputation": 4,
           "label": "Buy a copper lantern for the ferry",
-          "outcome": "The ferry hangs the lantern. Late workers no longer wait at the wrong steps."
+          "outcome": "The ferry hangs the lantern. Late workers no longer wait at the wrong steps.",
+          "impact": {
+            "kind": "offer",
+            "good": 1
+          }
         },
         {
           "destination": 9,
@@ -893,7 +897,11 @@
           "rewardLumber": 5,
           "reputation": 1,
           "label": "Borrow a festival lantern from Haojing",
-          "outcome": "The guild loans a lantern after the festival. The ferry keeps its old schedule until then."
+          "outcome": "The guild loans a lantern after the festival. The ferry keeps its old schedule until then.",
+          "impact": {
+            "kind": "demand",
+            "good": 4
+          }
         }
       ]
     },
@@ -912,7 +920,11 @@
           "rewardLumber": 2,
           "reputation": 4,
           "label": "Pay to reopen the warehouse ledger",
-          "outcome": "Mei recovers her claim and can use her own mark next season."
+          "outcome": "Mei recovers her claim and can use her own mark next season.",
+          "impact": {
+            "kind": "demand",
+            "good": 4
+          }
         },
         {
           "destination": 3,
@@ -922,7 +934,11 @@
           "rewardLumber": 0,
           "reputation": 0,
           "label": "Sell the disputed bale under a new mark",
-          "outcome": "The Wenzhou broker buys the cloth. The old double entry stays on the books."
+          "outcome": "The Wenzhou broker buys the cloth. The old double entry stays on the books.",
+          "impact": {
+            "kind": "demand",
+            "good": 4
+          }
         }
       ]
     },
@@ -941,7 +957,11 @@
           "rewardLumber": 4,
           "reputation": 5,
           "label": "Build a tide-resistant footbridge",
-          "outcome": "The bridge opens before dawn and the fishers can carry their baskets dry."
+          "outcome": "The bridge opens before dawn and the fishers can carry their baskets dry.",
+          "impact": {
+            "kind": "offer",
+            "good": 1
+          }
         },
         {
           "destination": 4,
@@ -951,7 +971,11 @@
           "rewardLumber": 0,
           "reputation": 1,
           "label": "Hire a Hangzhou punt for market days",
-          "outcome": "The punt solves market day. The footbridge still waits for its timber."
+          "outcome": "The punt solves market day. The footbridge still waits for its timber.",
+          "impact": {
+            "kind": "demand",
+            "good": 6
+          }
         }
       ]
     },
@@ -970,7 +994,11 @@
           "rewardLumber": 4,
           "reputation": 4,
           "label": "Copy the petitions in public",
-          "outcome": "The applicants check their own entries. The judge can hear every unsettled claim."
+          "outcome": "The applicants check their own entries. The judge can hear every unsettled claim.",
+          "impact": {
+            "kind": "defense",
+            "good": 0
+          }
         },
         {
           "destination": 3,
@@ -980,7 +1008,11 @@
           "rewardLumber": 1,
           "reputation": -1,
           "label": "Have a warehouse clerk reconstruct the docket",
-          "outcome": "The clerk works quickly. Names without merchant seals are left off the reconstruction."
+          "outcome": "The clerk works quickly. Names without merchant seals are left off the reconstruction.",
+          "impact": {
+            "kind": "demand",
+            "good": 3
+          }
         }
       ]
     },
@@ -999,7 +1031,11 @@
           "rewardLumber": 4,
           "reputation": 4,
           "label": "Cover the seed reserve first",
-          "outcome": "The public seed stays dry and growers sign up for autumn allotments."
+          "outcome": "The public seed stays dry and growers sign up for autumn allotments.",
+          "impact": {
+            "kind": "offer",
+            "good": 1
+          }
         },
         {
           "destination": 10,
@@ -1009,7 +1045,11 @@
           "rewardLumber": 0,
           "reputation": -1,
           "label": "Arrange a buyer before the rain",
-          "outcome": "Pasalun takes the harvest while it is still dry. The uncovered seed bins are moved by hand."
+          "outcome": "Pasalun takes the harvest while it is still dry. The uncovered seed bins are moved by hand.",
+          "impact": {
+            "kind": "demand",
+            "good": 1
+          }
         }
       ]
     },
@@ -1028,7 +1068,11 @@
           "rewardLumber": 4,
           "reputation": 5,
           "label": "Pay for a witnessed chart trial",
-          "outcome": "The trial succeeds and both pilots sign the chart before the harbor council."
+          "outcome": "The trial succeeds and both pilots sign the chart before the harbor council.",
+          "impact": {
+            "kind": "defense",
+            "good": 0
+          }
         },
         {
           "destination": 11,
@@ -1038,7 +1082,11 @@
           "rewardLumber": 0,
           "reputation": 1,
           "label": "Sell a clean tracing at Nagasaki",
-          "outcome": "The receiving pilots buy the tracing and note that its authorship is disputed."
+          "outcome": "The receiving pilots buy the tracing and note that its authorship is disputed.",
+          "impact": {
+            "kind": "demand",
+            "good": 4
+          }
         }
       ]
     },
@@ -1057,7 +1105,11 @@
           "rewardLumber": 2,
           "reputation": 5,
           "label": "Fund passage for the ferryman",
-          "outcome": "He gets home before dark and the crew keeps the boat on its usual schedule."
+          "outcome": "He gets home before dark and the crew keeps the boat on its usual schedule.",
+          "impact": {
+            "kind": "offer",
+            "good": 1
+          }
         },
         {
           "destination": 8,
@@ -1067,7 +1119,11 @@
           "rewardLumber": 4,
           "reputation": 1,
           "label": "Send for a passenger sponsor in Manila",
-          "outcome": "A sponsor pays for the morning crossing. The ferryman waits safely at the ferry inn."
+          "outcome": "A sponsor pays for the morning crossing. The ferryman waits safely at the ferry inn.",
+          "impact": {
+            "kind": "demand",
+            "good": 1
+          }
         }
       ]
     },
@@ -1086,7 +1142,11 @@
           "rewardLumber": 3,
           "reputation": 4,
           "label": "Pay for a louder bell mounting",
-          "outcome": "The divers hear the new bell beneath the wharf and agree to the new signal."
+          "outcome": "The divers hear the new bell beneath the wharf and agree to the new signal.",
+          "impact": {
+            "kind": "defense",
+            "good": 0
+          }
         },
         {
           "destination": 10,
@@ -1096,7 +1156,11 @@
           "rewardLumber": 2,
           "reputation": 0,
           "label": "Take spare signal flags from Pasalun",
-          "outcome": "The crew uses flags in daylight. Night divers keep the old signals."
+          "outcome": "The crew uses flags in daylight. Night divers keep the old signals.",
+          "impact": {
+            "kind": "offer",
+            "good": 4
+          }
         }
       ]
     },
@@ -1115,7 +1179,11 @@
           "rewardLumber": 4,
           "reputation": 4,
           "label": "Reconcile the coins in front of the crew",
-          "outcome": "The dockhand's sister receives the collection. The guard posts a signed total."
+          "outcome": "The dockhand's sister receives the collection. The guard posts a signed total.",
+          "impact": {
+            "kind": "offer",
+            "good": 1
+          }
         },
         {
           "destination": 1,
@@ -1125,7 +1193,11 @@
           "rewardLumber": 0,
           "reputation": -1,
           "label": "File the unattended coins as salvage",
-          "outcome": "The Pearl River clerk pays the ordinary fee. The dockhands receive nothing from the bowl."
+          "outcome": "The Pearl River clerk pays the ordinary fee. The dockhands receive nothing from the bowl.",
+          "impact": {
+            "kind": "demand",
+            "good": 2
+          }
         }
       ]
     },
@@ -1144,7 +1216,11 @@
           "rewardLumber": 3,
           "reputation": 5,
           "label": "Measure the channel on both tides",
-          "outcome": "Two depths go on the board. Loaded boats wait for the safe tide instead of guessing."
+          "outcome": "Two depths go on the board. Loaded boats wait for the safe tide instead of guessing.",
+          "impact": {
+            "kind": "defense",
+            "good": 0
+          }
         },
         {
           "destination": 5,
@@ -1154,7 +1230,11 @@
           "rewardLumber": 2,
           "reputation": 0,
           "label": "Order a copy of Tainan's sounding schedule",
-          "outcome": "The two harbors now compare schedules. Local pilots still insist on their own depth marks."
+          "outcome": "The two harbors now compare schedules. Local pilots still insist on their own depth marks.",
+          "impact": {
+            "kind": "demand",
+            "good": 6
+          }
         }
       ]
     },
@@ -1173,7 +1253,11 @@
           "rewardLumber": 4,
           "reputation": 5,
           "label": "Arrange a public examination",
-          "outcome": "The harbor clerk compares the founder's seal and pays for the castaway's lodging."
+          "outcome": "The harbor clerk compares the founder's seal and pays for the castaway's lodging.",
+          "impact": {
+            "kind": "offer",
+            "good": 4
+          }
         },
         {
           "destination": 6,
@@ -1183,7 +1267,11 @@
           "rewardLumber": 0,
           "reputation": 0,
           "label": "Carry the anchor back to the registry",
-          "outcome": "The Ryukyu family recognizes the casting and the registry records the crew as missing, not deserters."
+          "outcome": "The Ryukyu family recognizes the casting and the registry records the crew as missing, not deserters.",
+          "impact": {
+            "kind": "demand",
+            "good": 4
+          }
         }
       ]
     }

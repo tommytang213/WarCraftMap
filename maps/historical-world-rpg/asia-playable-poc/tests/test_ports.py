@@ -39,6 +39,8 @@ class PortCatalogTests(unittest.TestCase):
         mutation(lambda d: d["stories"][0]["routes"][0].update(destination=12))
         mutation(lambda d: d["stories"][0]["routes"][0].update(rewardGold=-1))
         mutation(lambda d: d["stories"][0].update(rotation=4))
+        mutation(lambda d: d["stories"][27]["routes"][0].update(impact={"kind": "offer", "good": 7}))
+        mutation(lambda d: d["stories"][27]["routes"][0].update(impact={"kind": [], "good": 1}))
         mutation(lambda d: d["stories"][0].update(brief='injected"'))
         mutation(lambda d: d["stories"][0].update(brief='injected|r'))
         mutation(lambda d: d["stories"][0].update(brief='injected\\'))
@@ -65,3 +67,29 @@ class PortCatalogTests(unittest.TestCase):
         s["WC3PocStorySeed"] = 2
         s["WC3PocCouncilRounds"] = 0
         self.assertFalse(offered(28))
+
+    def test_shared_story_impact_applies_at_destination_once_across_players(self):
+        from collections import defaultdict
+        from jass_subset import run_functions
+        fields = ("StoryImpactType StoryImpactGood StoryDestination StoryImpactSettled "
+                  "OfferCap DemandCap MarketOffer MarketDemand PoliticalDefense GoodName")
+        s = {f"WC3Poc{k}": defaultdict(int) for k in fields.split()}
+        s.update(IMinBJ=min, WC3Poc_Say=lambda *_: None)
+        s["WC3PocStoryImpactType"].update({56: 1, 57: 2, 58: 3})
+        s["WC3PocStoryImpactGood"].update({56: 1, 57: 4})
+        s["WC3PocStoryDestination"].update({56: 2, 57: 3, 58: 4})
+        s["WC3PocGoodName"].update({1: "Rice", 4: "Sailcloth"})
+        s["WC3PocOfferCap"][33] = 5
+        s["WC3PocMarketOffer"][33] = 5
+        s["WC3PocPoliticalDefense"][4] = 6
+        run_functions(s, [(HERE / "src/ports.j", "WC3Poc_StoryImpactText"),
+                          (HERE / "src/ports.j", "WC3Poc_StoryApplyImpact")])
+        apply = s["WC3Poc_StoryApplyImpact"]
+        apply(0, 28, 56)
+        apply(1, 28, 56)
+        apply(1, 28, 57)
+        apply(1, 29, 58)
+        self.assertEqual(s["WC3PocOfferCap"][33], 6)
+        self.assertEqual(s["WC3PocMarketOffer"][33], 6)
+        self.assertEqual(s["WC3PocDemandCap"][52], 0)
+        self.assertEqual(s["WC3PocPoliticalDefense"][4], 6)

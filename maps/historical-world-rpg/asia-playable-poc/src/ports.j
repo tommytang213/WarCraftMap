@@ -78,6 +78,39 @@ function WC3Poc_StoryIsOffered takes integer n returns boolean
     return WC3PocStoryRotation[n] == 0 or WC3PocStoryRotation[n] == 1 + ModuloInteger(WC3PocCouncilRounds / 3 + WC3PocStorySeed + WC3PocStoryPort[n] / 3, 3)
 endfunction
 
+function WC3Poc_StoryImpactText takes integer b returns string
+    local integer kind = WC3PocStoryImpactType[b]
+    local integer good = WC3PocStoryImpactGood[b]
+    if kind == 1 then
+        return " First settlement: +1 permanent " + WC3PocGoodName[good] + " supply."
+    elseif kind == 2 then
+        return " First settlement: +1 permanent " + WC3PocGoodName[good] + " demand."
+    elseif kind == 3 then
+        return " First settlement: +1 harbor defense (max 6)."
+    endif
+    return ""
+endfunction
+
+function WC3Poc_StoryApplyImpact takes player p, integer n, integer b returns nothing
+    local integer kind = WC3PocStoryImpactType[b]
+    local integer port = WC3PocStoryDestination[b]
+    local integer k = port * 16 + WC3PocStoryImpactGood[b]
+    if kind == 0 or WC3PocStoryImpactSettled[n] then
+        return
+    endif
+    set WC3PocStoryImpactSettled[n] = true
+    if kind == 1 then
+        set WC3PocOfferCap[k] = WC3PocOfferCap[k] + 1
+        set WC3PocMarketOffer[k] = IMinBJ(WC3PocOfferCap[k], WC3PocMarketOffer[k] + 1)
+    elseif kind == 2 then
+        set WC3PocDemandCap[k] = WC3PocDemandCap[k] + 1
+        set WC3PocMarketDemand[k] = IMinBJ(WC3PocDemandCap[k], WC3PocMarketDemand[k] + 1)
+    else
+        set WC3PocPoliticalDefense[port] = IMinBJ(6, WC3PocPoliticalDefense[port] + 1)
+    endif
+    call WC3Poc_Say(p, "The first resolution changed the harbor." + WC3Poc_StoryImpactText(b))
+endfunction
+
 function WC3Poc_StoryStory takes player p, integer i, integer n returns nothing
     local integer a = n * 2
     local integer z = a + 1
@@ -95,8 +128,8 @@ function WC3Poc_StoryStory takes player p, integer i, integer n returns nothing
         set WC3PocCurrentStory[i] = n
         call WC3Poc_Say(p, WC3PocStoryTitle[n] + ": " + WC3PocStoryBrief[n])
         call WC3Poc_Say(p, "Optional traveler: -port hero N / -port ship N, or -port nearest.")
-    call WC3Poc_Say(p, "-port a: " + WC3PocStoryLabel[a] + " at " + WC3PocPortName[WC3PocStoryDestination[a]] + ". Cost " + I2S(WC3PocStoryCostGold[a]) + " gold / " + I2S(WC3PocStoryCostLumber[a]) + " lumber.")
-        call WC3Poc_Say(p, "-port b: " + WC3PocStoryLabel[z] + " at " + WC3PocPortName[WC3PocStoryDestination[z]] + ". Cost " + I2S(WC3PocStoryCostGold[z]) + " gold / " + I2S(WC3PocStoryCostLumber[z]) + " lumber.")
+        call WC3Poc_Say(p, "-port a: " + WC3PocStoryLabel[a] + " at " + WC3PocPortName[WC3PocStoryDestination[a]] + ". Cost " + I2S(WC3PocStoryCostGold[a]) + " gold / " + I2S(WC3PocStoryCostLumber[a]) + " lumber." + WC3Poc_StoryImpactText(a))
+        call WC3Poc_Say(p, "-port b: " + WC3PocStoryLabel[z] + " at " + WC3PocPortName[WC3PocStoryDestination[z]] + ". Cost " + I2S(WC3PocStoryCostGold[z]) + " gold / " + I2S(WC3PocStoryCostLumber[z]) + " lumber." + WC3Poc_StoryImpactText(z))
     endif
 endfunction
 
@@ -154,6 +187,7 @@ function WC3Poc_StoryClose takes player p, integer i, boolean finish returns not
             set WC3PocPortRespect[key] = WC3PocPortRespect[key] + WC3PocStoryRespect[b]
             call WC3Poc_StoryCost(p, -WC3PocStoryRewardGold[b], -WC3PocStoryRewardLumber[b])
             call WC3Poc_Say(p, WC3PocStoryOutcome[b])
+            call WC3Poc_StoryApplyImpact(p, n, b)
             call WC3Poc_CrewBondCredit(p, traveler, 1)
             call WC3Poc_Say(p, "Payout: " + I2S(WC3PocStoryRewardGold[b]) + " gold / " + I2S(WC3PocStoryRewardLumber[b]) + " lumber. Local trust is now " + I2S(WC3PocPortRespect[key]) + ".")
         else

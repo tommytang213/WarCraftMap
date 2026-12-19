@@ -27,3 +27,6 @@
     unit array WC3PocStoryPreferredTraveler
     integer array WC3PocStoryRotation
     integer WC3PocStorySeed = 0
+    integer array WC3PocStoryImpactType
+    integer array WC3PocStoryImpactGood
+    boolean array WC3PocStoryImpactSettled

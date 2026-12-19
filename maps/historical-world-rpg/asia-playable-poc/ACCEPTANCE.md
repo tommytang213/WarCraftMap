@@ -387,3 +387,9 @@ opening phase is drawn once per game; offers rotate every 3 council rounds.
 Ordinary stories remain visible until resolved. A currently opened or
 committed notice can be continued when it rotates off the board, and
 completed or abandoned notices cannot pay again. Native verification open.
+
+The 11 rotating notices now have branch-specific world consequences. The
+first completed branch per story can expand supply, demand or defense at
+its destination. Later players retain their normal personal quest payouts
+but neither branch can double-apply the world effect. Defense caps at 6;
+market effects are included in normal replenishment. Native verification open.

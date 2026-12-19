@@ -80,7 +80,7 @@ def compile_ports(document, template):
         terms = []
         labels = set()
         for side, route in enumerate(routes):
-            if set(route) != set(numbers) | {"label", "outcome"}:
+            if set(route) - {"impact"} != set(numbers) | {"label", "outcome"}:
                 raise ValueError("unexpected route fields")
             j = i * 2 + side
             values = []
@@ -88,6 +88,15 @@ def compile_ports(document, template):
                 value = _number(route[k], lo, hi)
                 emit("Story" + name, j, value)
                 values.append(value)
+            if "impact" in route:
+                effect = route["impact"]
+                effect_ids = {"offer": 1, "demand": 2, "defense": 3}
+                if not isinstance(effect, dict) or set(effect) != {"kind", "good"} or not isinstance(effect["kind"], str) or effect["kind"] not in effect_ids:
+                    raise ValueError("invalid story impact")
+                kind = effect_ids[effect["kind"]]
+                good = _number(effect["good"], 0, 0) if kind == 3 else _number(effect["good"], 1, 6)
+                emit("StoryImpactType", j, kind)
+                emit("StoryImpactGood", j, good)
             terms.append(values)
             label = _text(route["label"], 70)
             outcome = _text(route["outcome"])
