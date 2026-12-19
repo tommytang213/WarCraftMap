@@ -1,0 +1,49 @@
+function WC3Poc_LotBase takes integer i, integer good returns integer
+    return i * 128 + good * 16
+endfunction
+
+function WC3Poc_QuoteKey takes integer i, integer port, integer good returns integer
+    return i * 256 + port * 8 + good
+endfunction
+
+function WC3Poc_LotAdd takes integer i, integer good, integer basis, integer origin returns nothing
+    local integer slot = WC3Poc_LotBase(i, good) + WC3PocCargo[i * 16 + good]
+    set WC3PocLotBasis[slot] = basis
+    set WC3PocLotOrigin[slot] = origin
+endfunction
+
+function WC3Poc_LotUse takes player p, integer i, integer good, integer count, integer sellerPort, integer price returns nothing
+    local integer base = WC3Poc_LotBase(i, good)
+    local integer n = 0
+    local integer actual = WC3PocCargo[i * 16 + good]
+    local integer basis = WC3PocLotBasis[base]
+    local integer origin = WC3PocLotOrigin[base]
+    local integer route = i * 256 + origin * 8 + good
+    local integer points = 0
+    local integer profit = price - basis
+    if count < 1 or count > actual then
+        return
+    endif
+    if sellerPort != 0 and basis > 0 and origin != 0 then
+        set WC3PocMerchantProfit[i] = WC3PocMerchantProfit[i] + profit
+        if profit > 0 and origin != sellerPort then
+            set points = IMaxBJ(0, IMinBJ(3, 1 + profit / 4) - WC3PocMerchantRoutes[route])
+            set WC3PocMerchantRoutes[route] = IMinBJ(3, WC3PocMerchantRoutes[route] + 1)
+            if points > 0 then
+                set WC3PocMerchantScore[i] = IMinBJ(200, WC3PocMerchantScore[i] + points)
+                call WC3Poc_Say(p, "Legitimate trade: " + I2S(profit) + " gold profit; merchant standing " + I2S(WC3PocMerchantScore[i]) + ".")
+            endif
+        endif
+    endif
+    loop
+        exitwhen n >= actual
+        if n + count < actual then
+            set WC3PocLotBasis[base + n] = WC3PocLotBasis[base + n + count]
+            set WC3PocLotOrigin[base + n] = WC3PocLotOrigin[base + n + count]
+        else
+            set WC3PocLotBasis[base + n] = 0
+            set WC3PocLotOrigin[base + n] = 0
+        endif
+        set n = n + 1
+    endloop
+endfunction

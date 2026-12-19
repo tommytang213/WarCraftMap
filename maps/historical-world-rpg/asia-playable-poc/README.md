@@ -203,3 +203,9 @@ During a patrol, use `-prize take` for a cargo-seizure preview or
 The exact raider must survive at 35% health or less and be close to the
 assigned Escort that last hit it. Stale previews and oversize holds reject
 without a disposition. This does not enable crime or unrestricted piracy.
+
+`-market standing` shows separate merchant standing and realized profit
+for purchased cargo. Profitable sales away from the original port earn
+standing; repeat exports taper. Seized cargo can be sold, but never
+counts as purchased profit or standing. Established merchants see a
+market's previous observed bid where it has changed.

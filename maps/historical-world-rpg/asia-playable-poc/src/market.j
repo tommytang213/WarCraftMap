@@ -6,6 +6,9 @@ function WC3Poc_DropCargo takes player p returns nothing
     endif
     loop
         exitwhen g > WC3PocMarketGoods
+        if WC3PocCargo[i * 16 + g] > 0 then
+            call WC3Poc_LotUse(p, i, g, WC3PocCargo[i * 16 + g], 0, 0)
+        endif
         set WC3PocCargo[i * 16 + g] = 0
         set g = g + 1
     endloop
@@ -83,6 +86,7 @@ function WC3Poc_Trade takes player p, integer port, integer good, boolean buy re
             if WC3PocCargoUsed[i] == 0 then
                 set WC3PocCarrier[i] = WC3PocPortVisitor[i]
             endif
+            call WC3Poc_LotAdd(i, good, price, port)
             set WC3PocMarketOffer[k] = WC3PocMarketOffer[k] - 1
             set WC3PocCargo[cargo] = WC3PocCargo[cargo] + 1
             set WC3PocCargoUsed[i] = WC3PocCargoUsed[i] + 1
@@ -96,6 +100,7 @@ function WC3Poc_Trade takes player p, integer port, integer good, boolean buy re
         call WC3Poc_Say(p, "This market is not buying that good right now.")
     else
         set price = WC3Poc_Bid(i, port, k)
+        call WC3Poc_LotUse(p, i, good, 1, port, price)
         set WC3PocMarketDemand[k] = WC3PocMarketDemand[k] - 1
         set WC3PocCargo[cargo] = WC3PocCargo[cargo] - 1
         set WC3PocCargoUsed[i] = WC3PocCargoUsed[i] - 1
@@ -114,6 +119,10 @@ function WC3Poc_MarketChat takes nothing returns nothing
     local integer port = 0
     local integer g = 0
     local integer k = 0
+    local integer observed = 0
+    local integer bid = 0
+    local integer note = 0
+    local string trend = ""
     if cmd == "-market cargo" then
         set port = WC3Poc_MarketPort(p)
         if WC3PocCarrier[i] != null then
@@ -140,10 +149,20 @@ function WC3Poc_MarketChat takes nothing returns nothing
             loop
                 exitwhen g > WC3PocMarketGoods
                 set k = port * 16 + g
-                call WC3Poc_Say(p, I2S(g) + ". " + WC3PocGoodName[g] + " | pay " + I2S(WC3Poc_BuyPrice(i, port, k)) + " (" + I2S(WC3PocMarketOffer[k]) + " lots), earn " + I2S(WC3Poc_Bid(i, port, k)) + " (" + I2S(WC3PocMarketDemand[k]) + " wanted).")
+                set bid = WC3Poc_Bid(i, port, k)
+                set note = WC3Poc_QuoteKey(i, port, g)
+                set observed = WC3PocMerchantLastPrice[note]
+                set trend = ""
+                if WC3PocMerchantScore[i] >= 6 and observed > 0 and observed != bid then
+                    set trend = " Last seen bid " + I2S(observed) + "."
+                endif
+                set WC3PocMerchantLastPrice[note] = bid
+                call WC3Poc_Say(p, I2S(g) + ". " + WC3PocGoodName[g] + " | pay " + I2S(WC3Poc_BuyPrice(i, port, k)) + " (" + I2S(WC3PocMarketOffer[k]) + " lots), earn " + I2S(bid) + " (" + I2S(WC3PocMarketDemand[k]) + " wanted)." + trend)
                 set g = g + 1
             endloop
         endif
+    elseif cmd == "-market standing" then
+        call WC3Poc_Say(p, "Merchant standing: " + I2S(WC3PocMerchantScore[i]) + " | Realized chosen sales: " + I2S(WC3PocMerchantProfit[i]) + " gold net on purchased lots. Repeating the same export earns less standing.")
     elseif SubString(cmd, 0, 12) == "-market buy " then
         set g = S2I(SubString(cmd, 12, StringLength(cmd)))
         if g > 0 and cmd == "-market buy " + I2S(g) then

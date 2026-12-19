@@ -25,6 +25,7 @@ function WC3Poc_DispatchClose takes player p, integer i, boolean deliver returns
         set WC3PocDispatchActive[i] = 0
         set WC3PocDispatchCarrier[i] = null
         if deliver then
+            call WC3Poc_LotUse(p, i, kind, lots, 0, 0)
             set WC3PocCargo[goodsKey] = WC3PocCargo[goodsKey] - lots
             set WC3PocCargoUsed[i] = WC3PocCargoUsed[i] - lots
             if WC3PocCargoUsed[i] == 0 then

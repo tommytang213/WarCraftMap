@@ -226,3 +226,12 @@ without touching cargo or granting the result. Compare a valid prize, a
 release, and a kill: only one can resolve the patrol and grant its benefit.
 No transfer of vessel ownership, prisoner handling, or unlicensed criminal
 route is claimed. Native evidence: pending.
+
+### Merchant provenance playthrough
+
+Buy 2 lots of the same good at different ports or at different prices.
+Sell one at a time and reconcile FIFO margins. Sell a prize lot for cash
+but no purchased-profit credit; consume other lots on a freight dispatch
+and verify they no longer enter the cost-basis queue. Repeat a high-margin
+export and check the standing gain tapers. Compare observed quotes, cargo
+basis, and standings after restart. Native evidence: pending.
