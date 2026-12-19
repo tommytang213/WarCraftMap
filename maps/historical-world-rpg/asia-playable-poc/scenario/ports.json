@@ -4896,6 +4896,132 @@
           }
         }
       ]
+    },
+    {
+      "id": 127,
+      "port": 9,
+      "gate": {
+        "kind": "milestone",
+        "value": "poc_johor_correspondence"
+      },
+      "title": "A Letter Without a Pledge",
+      "brief": "News of the letter from Johor reaches local brokers. A courier wants a regular berth, but small traders object to tying their cargo to somebody else's negotiations.",
+      "routes": [
+        {
+          "destination": 9,
+          "costGold": 18,
+          "costLumber": 4,
+          "rewardGold": 50,
+          "rewardLumber": 0,
+          "reputation": 5,
+          "label": "Staff a public landing without pledging private cargo",
+          "outcome": "Couriers have somewhere to land without borrowing against the harbor's ordinary porcelain sales.",
+          "impact": {
+            "kind": "defense",
+            "good": 0
+          }
+        },
+        {
+          "destination": 8,
+          "costGold": 24,
+          "costLumber": 0,
+          "rewardGold": 61,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Contract Manila for a shipment under its own terms",
+          "outcome": "Manila opens a fresh porcelain order. The courier's correspondence remains a separate matter.",
+          "impact": {
+            "kind": "demand",
+            "good": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": 128,
+      "port": 9,
+      "gate": {
+        "kind": "priorStory",
+        "value": {
+          "story": 127,
+          "side": 0
+        }
+      },
+      "title": "The Courier's Waiting Room",
+      "brief": "The public landing stays open. A visiting clerk now wants exclusive use of the waiting room, although the next three crews carry ordinary notices and invoices.",
+      "routes": [
+        {
+          "destination": 9,
+          "costGold": 12,
+          "costLumber": 3,
+          "rewardGold": 44,
+          "rewardLumber": 0,
+          "reputation": 5,
+          "label": "Keep a shared counter and release unclaimed stock",
+          "outcome": "The desk keeps separate registers for notices and lost cargo. Verified surplus still goes on sale.",
+          "impact": {
+            "kind": "offer",
+            "good": 2
+          }
+        },
+        {
+          "destination": 1,
+          "costGold": 19,
+          "costLumber": 0,
+          "rewardGold": 54,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Send the larger porcelain orders to Guangzhou",
+          "outcome": "Guangzhou bids under a distinct contract, leaving Haojing's landing space for regular coastal callers.",
+          "impact": {
+            "kind": "demand",
+            "good": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": 129,
+      "port": 8,
+      "gate": {
+        "kind": "priorStory",
+        "value": {
+          "story": 127,
+          "side": 1
+        }
+      },
+      "title": "Terms Read Aloud",
+      "brief": "Manila accepts the new order. Young crew members cannot read the broker's small print and ask you to choose where its fees should be read and witnessed.",
+      "routes": [
+        {
+          "destination": 8,
+          "costGold": 14,
+          "costLumber": 3,
+          "rewardGold": 46,
+          "rewardLumber": 0,
+          "reputation": 5,
+          "label": "Let the Manila quay watch witness the reading",
+          "outcome": "Crews receive a plain copy and pay only the stated fees before unloading.",
+          "impact": {
+            "kind": "defense",
+            "good": 0
+          }
+        },
+        {
+          "destination": 9,
+          "costGold": 20,
+          "costLumber": 0,
+          "rewardGold": 55,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Return to Haojing with a duplicate and sell the spare crates",
+          "outcome": "The duplicate prevents an unexpected charge at the return berth. The crew can sell the spare porcelain openly.",
+          "impact": {
+            "kind": "offer",
+            "good": 2
+          }
+        }
+      ]
     }
   ]
 }
