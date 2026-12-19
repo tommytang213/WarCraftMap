@@ -16,3 +16,4 @@
     integer array WC3PocHistoryAsk
     integer array WC3PocHistoryBid
     integer array WC3PocHistoryUntil
+    integer array WC3PocHistoryOccurredOn

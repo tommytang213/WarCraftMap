@@ -1036,7 +1036,6 @@
   "The checkposts cannot clear incoming timber quickly. Unloaded stock commands a higher price.": "查驗來不及清理積存木材，已卸下的貨物變得更貴。",
   "Chronicle milestone: ": "大航海紀事：",
   ". Use -chronicle to see what happened.": "。輸入 -chronicle 查看結果。",
-  "HARBOR CHRONICLE | historical years with alternate outcomes. Council rounds compress time.": "港灣編年史 | 歷史年份及架空結果。議會輪數已壓縮時間。",
   " | Active buy/sell price change: ": " | 生效中的買入／賣出價格變動：",
   "No dated milestones have resolved yet.": "尚未有歷史節點結算。",
   "View progress with -logbook or open the native menu with -harbor menu. The menu does not pause or save the map.": "用 -logbook 查看進度，或輸入 -harbor menu 開啟遊戲選單。選單不會暫停或儲存遊戲。",
@@ -1480,5 +1479,11 @@
   "Milestone reached: ": "達成里程碑：",
   ". Your voyage continues.": "。航程仍可繼續。",
   " | achieved in council round ": " | 達成於議會第 ",
-  " | not yet achieved.": " | 尚未達成。"
+  " | not yet achieved.": " | 尚未達成。",
+  " year ": "年",
+  " month ": "月",
+  " day": "日",
+  "Harbor chronicle | current campaign date: ": "港灣紀事 | 目前航海日期：",
+  "The original campaign calendar has not started.": "原版航海曆尚未開始。",
+  "Revisiting the history of ": "回顧史事，年份 "
 }

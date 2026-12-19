@@ -8,15 +8,34 @@ function WC3Poc_HistoryPrepared takes integer port, integer condition returns bo
     return WC3PocPoliticalDefense[port] >= 4 or WC3Poc_GarrisonStrength(port, owner) >= 1
 endfunction
 
+function WC3Poc_HistoryDate takes nothing returns integer
+    local integer year = udg_Date[0]
+    local integer month = udg_Date[1]
+    local integer day = udg_Date[2]
+    if year < 1591 or year > 9999 or month < 1 or month > 12 or day < 1 or day > 30 then
+        return 0
+    endif
+    return 10000 * year + 100 * month + day
+endfunction
+
+function WC3Poc_HistoryDateText takes integer date returns string
+    return I2S(date / 10000) + " year " + I2S(ModuloInteger(date / 100, 100)) + " month " + I2S(ModuloInteger(date, 100)) + " day"
+endfunction
+
 function WC3Poc_HistoryTick takes nothing returns nothing
     local integer n = 1
     local integer port = 0
     local integer k = 0
+    local integer date = WC3Poc_HistoryDate()
+    if date == 0 then
+        return
+    endif
     loop
         exitwhen n > WC3PocHistoryCount
         set port = WC3PocHistoryPort[n]
         set k = port * 16 + WC3PocHistoryGood[n]
-        if WC3PocHistoryOutcome[n] == 0 and WC3PocCouncilRounds >= WC3PocHistoryRound[n] then
+        if WC3PocHistoryOutcome[n] == 0 and WC3PocCouncilRounds >= WC3PocHistoryRound[n] and date / 10000 >= WC3PocHistoryYear[n] then
+            set WC3PocHistoryOccurredOn[n] = date
             if WC3Poc_HistoryPrepared(port, WC3PocHistoryCondition[n]) then
                 set WC3PocHistoryOutcome[n] = 1
                 set WC3PocHistoryAsk[n] = WC3PocHistoryNormalAsk[n]
@@ -44,7 +63,13 @@ function WC3Poc_HistoryRead takes nothing returns nothing
     local integer n = 1
     local boolean seen = false
     local string outcome = ""
-    call WC3Poc_Say(p, "HARBOR CHRONICLE | historical years with alternate outcomes. Council rounds compress time.")
+    local integer date = WC3Poc_HistoryDate()
+    local string title = ""
+    if date > 0 then
+        call WC3Poc_Say(p, "Harbor chronicle | current campaign date: " + WC3Poc_HistoryDateText(date))
+    else
+        call WC3Poc_Say(p, "The original campaign calendar has not started.")
+    endif
     loop
         exitwhen n > WC3PocHistoryCount
         if WC3PocHistoryOutcome[n] != 0 then
@@ -53,7 +78,11 @@ function WC3Poc_HistoryRead takes nothing returns nothing
             if WC3PocHistoryOutcome[n] == 1 then
                 set outcome = WC3PocHistoryOpen[n]
             endif
-            call WC3Poc_Say(p, I2S(WC3PocHistoryYear[n]) + " | " + WC3PocHistoryTitle[n] + ": " + outcome)
+            set title = WC3PocHistoryTitle[n]
+            if WC3PocHistoryYear[n] < 1591 then
+                set title = "Revisiting the history of " + I2S(WC3PocHistoryYear[n]) + ": " + title
+            endif
+            call WC3Poc_Say(p, WC3Poc_HistoryDateText(WC3PocHistoryOccurredOn[n]) + " | " + title + ": " + outcome)
             if WC3PocHistoryUntil[n] != 0 then
                 call WC3Poc_Say(p, WC3PocPortName[WC3PocHistoryPort[n]] + " | Active buy/sell price change: " + I2S(WC3PocHistoryAsk[n]) + "/" + I2S(WC3PocHistoryBid[n]) + ".")
             endif

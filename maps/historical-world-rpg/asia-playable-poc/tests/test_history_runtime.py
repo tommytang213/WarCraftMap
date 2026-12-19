@@ -24,7 +24,7 @@ class HistoryTests(unittest.TestCase):
     def test_preparation_locks_one_outcome_and_removes_only_its_modifier(self):
         s = {
             f"WC3Poc{k}": defaultdict(int, v) for k, v in dict(
-                HistoryPort={1: 9}, HistoryGood={1: 6}, HistoryOutcome={}, HistoryRound={1: 12},
+                HistoryPort={1: 9}, HistoryGood={1: 6}, HistoryYear={1: 1557}, HistoryOccurredOn={}, HistoryOutcome={}, HistoryRound={1: 12},
                 HistoryCondition={1: 1}, HistoryNormalAsk={1: -2}, HistoryNormalBid={1: -1},
                 HistoryDivertedAsk={1: 2}, HistoryDivertedBid={1: 2}, HistoryUntil={},
                 HistoryAsk={}, HistoryBid={}, HistoryDuration={1: 5}, GazetteAskNow={150: 3},
@@ -34,8 +34,8 @@ class HistoryTests(unittest.TestCase):
         }
         notes = []
         s.update(WC3PocHistoryCount=1, WC3PocCouncilRounds=11, WC3Poc_WorldAnnounce=notes.append,
-                 WC3Poc_GarrisonStrength=lambda *_: 0)
-        run_functions(s, [(SRC, "WC3Poc_HistoryPrepared"), (SRC, "WC3Poc_HistoryTick")])
+                 WC3Poc_GarrisonStrength=lambda *_: 0, udg_Date=[1591, 1, 10])
+        run_functions(s, [(SRC, "WC3Poc_History" + n) for n in ("Prepared", "Date", "Tick")])
         tick = s["WC3Poc_HistoryTick"]
         tick()
         self.assertEqual(notes, [])
@@ -43,6 +43,7 @@ class HistoryTests(unittest.TestCase):
         tick()
         tick()
         self.assertEqual(len(notes), 1)
+        self.assertEqual(s["WC3PocHistoryOccurredOn"][1], 15910110)
         self.assertEqual((s["WC3PocGazetteAskNow"][150], s["WC3PocGazetteBidNow"][150]), (1, 3))
         s["WC3PocCivicLevel"][9] = 0
         s["WC3PocCouncilRounds"] = 17
@@ -54,3 +55,29 @@ class HistoryTests(unittest.TestCase):
         tick()
         self.assertEqual(s["WC3PocHistoryOutcome"][1], 2)
         self.assertEqual((s["WC3PocGazetteAskNow"][150], s["WC3PocGazetteBidNow"][150]), (5, 6))
+
+    def test_future_milestone_uses_original_calendar_even_after_many_rounds(self):
+        s = {f"WC3Poc{k}": defaultdict(int, v) for k, v in {
+            "HistoryPort": {1: 8}, "HistoryGood": {1: 5}, "HistoryYear": {1: 1602},
+            "HistoryRound": {1: 32}, "HistoryOutcome": {}, "HistoryOccurredOn": {},
+            "HistoryAsk": {}, "HistoryBid": {}, "HistoryNormalAsk": {1: 2}, "HistoryNormalBid": {1: 2},
+            "HistoryDivertedAsk": {}, "HistoryDivertedBid": {}, "HistoryCondition": {1: 2},
+            "HistoryDuration": {1: 5}, "HistoryUntil": {}, "HistoryTitle": {1: "Charter"},
+            "GazetteAskNow": {}, "GazetteBidNow": {}, "PoliticalOwner": {}, "CoastalWar": {},
+        }.items()}
+        announced = []
+        s.update(WC3PocHistoryCount=1, WC3PocCouncilRounds=600, udg_Date=[0, 0, 0],
+                 WC3Poc_WorldAnnounce=announced.append, WC3Poc_GarrisonStrength=lambda *_: 0)
+        run_functions(s, [(SRC, "WC3Poc_History" + n) for n in ("Prepared", "Date", "Tick")])
+        tick = s["WC3Poc_HistoryTick"]
+        for date in ([0, 0, 0], [1601, 12, 30]):
+            s["udg_Date"] = date
+            tick()
+        self.assertEqual((s["WC3PocHistoryOutcome"][1], announced), (0, []))
+        s["udg_Date"] = [1602, 1, 1]
+        tick()
+        tick()
+        self.assertEqual(s["udg_Date"], [1602, 1, 1])
+        self.assertEqual(s["WC3PocHistoryOccurredOn"][1], 16020101)
+        self.assertEqual(len(announced), 1)
+        self.assertEqual(s["WC3PocHistoryUntil"][1], 605)

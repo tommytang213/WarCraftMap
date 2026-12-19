@@ -694,6 +694,12 @@ expiry and exact dates are included in audit receipts. Native evidence:
 pending.
 
 ### Dated chronicle
+The derivative uses the original campaign's date for future chronicle
+events; it never sets or speeds up the clock. References before the 1591
+start are explicitly older history revisited in the current campaign.
+Council rounds still bound preparation timing and temporary market effects.
+The stored resolution date and branch must survive native reload.
+
 
 The 7 sourced East/Southeast Asian milestones use event IDs and years from
 the main campaign catalog without changing it. Market prices in the POC
