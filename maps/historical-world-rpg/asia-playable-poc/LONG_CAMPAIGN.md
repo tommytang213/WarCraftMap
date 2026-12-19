@@ -275,3 +275,16 @@ Ryukyu order to open a distinct sequel. The chapter does not simulate the
 historical attack, change original sovereignty, or lift access restrictions.
 
 Current largest dated gap: 1609–1619, about 8.12 unpaused clock hours.
+
+The [Bodleian trade pass and archival commentary](https://oxfordandempire.site.ox.ac.uk/article/bodleian-shuinj-early-english-trade-japan-1613-1623)
+anchor two openings: the English company's 1613 permission to trade, and
+the 1616 restriction to Hirado. Hirado is distinct from Nagasaki and is
+not added as a playable port. The November board dates, brokers and
+delivery terms are fictional. A separate Ryukyu-funded rice order can
+change the 1613 Nagasaki reaction. A public Nagasaki silk receipt in
+1613 changes the local terms in 1616, when the captain can maintain the
+separate register or place an independent Quanzhou order. Each choice
+opens a different follow-up. Neither confers the historical charter on
+the player nor changes native trade-authority checks.
+
+Current largest dated gap: 1592–1600, about 6.73 unpaused clock hours.

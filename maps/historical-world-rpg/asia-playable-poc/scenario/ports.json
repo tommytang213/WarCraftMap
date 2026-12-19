@@ -5818,6 +5818,172 @@
           }
         }
       ]
+    },
+    {
+      "id": 149,
+      "port": 11,
+      "gate": {
+        "kind": "milestone",
+        "value": "poc_hirado_vermilion_pass"
+      },
+      "title": "Separate Papers on the Quay",
+      "brief": "The Hirado pass is not a Nagasaki contract. A factor offers easy credit if local silk sellers let him write both orders on the same sheet.",
+      "routes": [
+        {
+          "destination": 11,
+          "costGold": 15,
+          "costLumber": 0,
+          "rewardGold": 45,
+          "rewardLumber": 0,
+          "reputation": 4,
+          "label": "Pay for separate receipts for local cargo",
+          "outcome": "Nagasaki keeps a verified local order separate from the overseas broker and releases the silk.",
+          "impact": {
+            "kind": "offer",
+            "good": 3
+          }
+        },
+        {
+          "destination": 6,
+          "costGold": 20,
+          "costLumber": 0,
+          "rewardGold": 56,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Arrange an independent silk order in Ryukyu",
+          "outcome": "Ryukyu buyers take new orders without claiming any previous deposit.",
+          "impact": {
+            "kind": "demand",
+            "good": 3
+          }
+        }
+      ]
+    },
+    {
+      "id": 150,
+      "port": 11,
+      "gate": {
+        "kind": "milestone",
+        "value": "poc_hirado_trade_limits"
+      },
+      "title": "Which Counter Holds the Bond",
+      "brief": "The news from Hirado leaves clerks sorting old papers. Keep local consignments on a public register or move new business to Quanzhou.",
+      "routes": [
+        {
+          "destination": 11,
+          "costGold": 15,
+          "costLumber": 0,
+          "rewardGold": 45,
+          "rewardLumber": 0,
+          "reputation": 4,
+          "label": "Keep a separate local silk register",
+          "outcome": "Owners can view and collect verified local lots without dealing with the unresolved overseas ones.",
+          "impact": {
+            "kind": "offer",
+            "good": 3
+          }
+        },
+        {
+          "destination": 2,
+          "costGold": 20,
+          "costLumber": 0,
+          "rewardGold": 56,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Negotiate a new silk order with Quanzhou",
+          "outcome": "Quanzhou places an independent silk order. The earlier obligations stay with the original claimants.",
+          "impact": {
+            "kind": "demand",
+            "good": 3
+          }
+        }
+      ]
+    },
+    {
+      "id": 151,
+      "port": 11,
+      "gate": {
+        "kind": "priorStory",
+        "value": {
+          "story": 150,
+          "side": 0
+        }
+      },
+      "title": "An Evening for the Small Sellers",
+      "brief": "The local book works, but small boat crews arrive after the counter closes. The watch can stand witness if the ledger stays public.",
+      "routes": [
+        {
+          "destination": 11,
+          "costGold": 15,
+          "costLumber": 3,
+          "rewardGold": 45,
+          "rewardLumber": 0,
+          "reputation": 4,
+          "label": "Staff a witnessed evening counter",
+          "outcome": "The night watch brings the late local sellers into its ordinary queue.",
+          "impact": {
+            "kind": "defense",
+            "good": 0
+          }
+        },
+        {
+          "destination": 6,
+          "costGold": 20,
+          "costLumber": 0,
+          "rewardGold": 56,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Share the separate receipt form with Ryukyu",
+          "outcome": "Ryukyu shops set aside ordinary silk for small orders with their own receipts.",
+          "impact": {
+            "kind": "offer",
+            "good": 3
+          }
+        }
+      ]
+    },
+    {
+      "id": 152,
+      "port": 2,
+      "gate": {
+        "kind": "priorStory",
+        "value": {
+          "story": 150,
+          "side": 1
+        }
+      },
+      "title": "No Old Claim on a New Bale",
+      "brief": "A Quanzhou factor promises faster delivery if you leave the goods under the old guarantee. Local owners ask for a new tally instead.",
+      "routes": [
+        {
+          "destination": 2,
+          "costGold": 15,
+          "costLumber": 0,
+          "rewardGold": 45,
+          "rewardLumber": 0,
+          "reputation": 4,
+          "label": "Keep the new Quanzhou cargo list independent",
+          "outcome": "Unpledged silk clears into the local market without being tied to the former bond.",
+          "impact": {
+            "kind": "offer",
+            "good": 3
+          }
+        },
+        {
+          "destination": 11,
+          "costGold": 20,
+          "costLumber": 0,
+          "rewardGold": 56,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Send the verified terms back to Nagasaki",
+          "outcome": "Nagasaki buyers issue a new local call and leave the old freight claims alone.",
+          "impact": {
+            "kind": "demand",
+            "good": 3
+          }
+        }
+      ]
     }
   ]
 }
