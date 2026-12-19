@@ -399,3 +399,8 @@ provide observable state for cross-session comparison. The command is not a
 save or import function. The native developer check captures these reports
 before saving and after reopening, then independently uses the normal game
 actions to verify identities, reservations and payouts.
+
+Freight reserves its original FIFO prefix, not just a count. When a captain
+sells, fences or donates extra lots of the same commodity, the removal starts
+after the reserved prefix. The automated test proves the still-bonded lot
+keeps its original cost and origin and only the unreserved sale earns margin.

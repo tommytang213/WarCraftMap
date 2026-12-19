@@ -24,7 +24,7 @@ class MerchantRuntimeTests(unittest.TestCase):
             WC3Poc_StoryCost=self.cost, WC3Poc_FindPortMatching=lambda p, u, n: n,
             WC3PocMarketGoods=6, WC3PocCouncilRounds=0, WC3Poc_PoliticalTradeOpen=lambda p, port: self.open,
         )
-        units = ((SRC / "merchant.j", name) for name in ("LotBase", "LotUse", "LotAdd", "LotMarkIllicit", "HasIllicitPrefix"))
+        units = ((SRC / "merchant.j", name) for name in ("LotBase", "LotUse", "LotUseRange", "LotAdd", "LotMarkIllicit", "HasIllicitPrefix"))
         market = ((SRC / "market.j", name) for name in ("BuyPrice", "Bid", "Trade", "FenceSale"))
         run_functions(self.s, [(file, "WC3Poc_" + name) for file, name in (*units, *market)])
 
@@ -123,3 +123,21 @@ class MerchantRuntimeTests(unittest.TestCase):
         self.assertEqual(self.cash, 116)
         self.assertEqual(self.s["WC3PocMerchantProfit"][0], 8)
         self.assertEqual(self.s["WC3PocMarketDemand"][52], 18)
+
+    def test_sale_preserves_reserved_prefix_and_uses_unreserved_lot_basis(self):
+        self.prices(1, ask=5, bid=3)
+        self.prices(2, ask=11, bid=8)
+        self.prices(3, ask=19, bid=16)
+        self.trade(1, True)
+        self.trade(2, True)
+        self.s["WC3PocDispatchActive"][0] = 1
+        self.s["WC3PocDispatchGood"][1] = 4
+        self.s["WC3PocDispatchLots"][1] = 1
+        self.trade(3, False)
+        self.assertEqual(self.cash, 100)
+        self.assertEqual(self.s["WC3PocMerchantProfit"][0], 5)
+        self.assertEqual(self.s["WC3PocLotBasis"][64], 5)
+        self.assertEqual(self.s["WC3PocLotOrigin"][64], 1)
+        self.trade(3, False)
+        self.assertEqual(self.cash, 100)
+        self.assertEqual(self.s["WC3PocCargo"][4], 1)

@@ -189,7 +189,7 @@ function WC3Poc_CompanyConvoy takes player p, integer i returns nothing
     elseif WC3PocCargo[cargo] <= reserved or WC3PocCargoUsed[i] <= 0 or carrier == null or WC3Poc_FindPortMatching(p, carrier, seat) != seat then
         call WC3Poc_Say(p, "Bring your exact cargo carrier and 1 unreserved rice lot to " + WC3PocPortName[seat] + ".")
     else
-        call WC3Poc_LotUse(p, i, 1, 1, 0, 0)
+        call WC3Poc_LotUseRange(p, i, 1, reserved, 1, 0, 0)
         set WC3PocCargo[cargo] = WC3PocCargo[cargo] - 1
         set WC3PocCargoUsed[i] = WC3PocCargoUsed[i] - 1
         if WC3PocCargoUsed[i] == 0 then

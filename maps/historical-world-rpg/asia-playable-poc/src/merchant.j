@@ -30,19 +30,23 @@ function WC3Poc_HasIllicitPrefix takes integer i, integer good, integer count re
     return false
 endfunction
 
-function WC3Poc_LotUse takes player p, integer i, integer good, integer count, integer sellerPort, integer price returns nothing
+function WC3Poc_LotUseRange takes player p, integer i, integer good, integer offset, integer count, integer sellerPort, integer price returns nothing
     local integer base = WC3Poc_LotBase(i, good)
-    local integer n = 0
+    local integer n = offset
     local integer actual = WC3PocCargo[i * 16 + good]
-    local integer basis = WC3PocLotBasis[base]
-    local integer origin = WC3PocLotOrigin[base]
-    local integer route = i * 256 + origin * 8 + good
+    local integer basis = 0
+    local integer origin = 0
+    local integer route = 0
     local integer points = 0
-    local integer profit = price - basis
-    if count < 1 or count > actual then
+    local integer profit = 0
+    if offset < 0 or count < 1 or offset + count > actual then
         return
     endif
-    if sellerPort != 0 and basis > 0 and origin != 0 and not WC3PocLotIllicit[base] then
+    set basis = WC3PocLotBasis[base+offset]
+    set origin = WC3PocLotOrigin[base+offset]
+    set route = i * 256 + origin * 8 + good
+    set profit = price - basis
+    if sellerPort != 0 and basis > 0 and origin != 0 and not WC3PocLotIllicit[base+offset] then
         set WC3PocMerchantProfit[i] = WC3PocMerchantProfit[i] + profit
         if profit > 0 and origin != sellerPort then
             set points = IMaxBJ(0, IMinBJ(3, 1 + profit / 4) - WC3PocMerchantRoutes[route])
@@ -66,4 +70,8 @@ function WC3Poc_LotUse takes player p, integer i, integer good, integer count, i
         endif
         set n = n + 1
     endloop
+endfunction
+
+function WC3Poc_LotUse takes player p, integer i, integer good, integer count, integer sellerPort, integer price returns nothing
+    call WC3Poc_LotUseRange(p, i, good, 0, count, sellerPort, price)
 endfunction

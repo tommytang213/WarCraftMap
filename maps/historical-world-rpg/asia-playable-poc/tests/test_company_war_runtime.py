@@ -67,7 +67,7 @@ class CompanyWarRuntimeTests(unittest.TestCase):
             s[f"WC3Poc{field}"].update(values)
         spent, local = [], {"packet": 0, "bystander": 1}
         s.update(WC3Poc_FindPortMatching=lambda p, u, n: local[u],
-                 WC3Poc_LotUse=lambda *args: spent.append(args), WC3Poc_Say=lambda *_: None,
+                 WC3Poc_LotUseRange=lambda *args: spent.append(args), WC3Poc_Say=lambda *_: None,
                  WC3Poc_WarObjective=lambda _: 3)
         run_functions(s, [(SRC, "WC3Poc_CompanyConvoy")])
         deliver = s["WC3Poc_CompanyConvoy"]
@@ -76,7 +76,7 @@ class CompanyWarRuntimeTests(unittest.TestCase):
         local["packet"] = 1
         deliver(0, 0)
         deliver(0, 0)
-        self.assertEqual(spent, [(0, 0, 1, 1, 0, 0)])
+        self.assertEqual(spent, [(0, 0, 1, 1, 1, 0, 0)])
         self.assertEqual(s["WC3PocCargo"][1], 1)
         self.assertEqual(s["WC3PocFactionSupplyReserve"][1], 1)
         self.assertEqual(s["WC3PocCarrier"][0], "packet")
