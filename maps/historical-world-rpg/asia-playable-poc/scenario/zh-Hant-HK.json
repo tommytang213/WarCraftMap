@@ -1434,5 +1434,11 @@
   "The council needs 12 treasury credits and a vulnerable rival port before opening a front.": "議會須備有至少 12 點軍費，並找到防守薄弱的敵方港口，才會開闢戰線。",
   "A war petition costs 55 gold and 10 lumber.": "呈請開戰須付 55 金及 10 木材。",
   "-pact petition asks your council to open a lawful front against its rival (55 gold, 10 lumber, 12 local trust).": "輸入 -pact petition，向議會呈請對指定對手開戰（55 金、10 木材，須有 12 點當地信任）。",
-  "The field column withdrew. The campaign closed without a capture.": "陸上部隊已撤退，戰事結束，未有攻佔港口。"
+  "The field column withdrew. The campaign closed without a capture.": "陸上部隊已撤退，戰事結束，未有攻佔港口。",
+  "Only the founding steward at an open commonwealth capital can change its civic grants.": "只有邦聯的創立執事親臨仍開放的首府，才可更改公共資助。",
+  "An open civic grant requires 9 public treasury credits and a stable capital.": "資助須由公共庫房撥出 9 金，首府亦須維持穩定。",
+  "The commonwealth funded both local faith networks. No personal affiliations changed.": "邦聯已同時資助兩個地方信仰網絡，沒有改變任何人的信仰歸屬。",
+  "The civic grant ended. Previous funding is not refunded.": "公共資助已終止，已撥出的款項不會退還。",
+  "Your civic grant is funded. It contributes influence for both networks while the capital is stable.": "公共資助已撥款；首府穩定時，兩個信仰網絡均可獲得影響力。",
+  "Capital policy: -faith civic funds both networks (9 public credits); -faith civic end withdraws support.": "首府政策：輸入 -faith civic 同時資助兩個網絡（公共庫房 9 金）；輸入 -faith civic end 結束資助。"
 }

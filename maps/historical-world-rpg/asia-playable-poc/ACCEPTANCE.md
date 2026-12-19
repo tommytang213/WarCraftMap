@@ -952,3 +952,14 @@ early. Active, already-arrived, foreign-owned, and stale-campaign units
 get no order. Withdrawal clears tracked flotillas but does not delete a
 unit that no longer belongs to the campaign. Native pathfinding and the
 reissued order after native reload are unverified.
+
+### Commonwealth faith grants
+
+At a stable, open capital, a founder may use `-faith civic` to fund both
+local networks for 9 public credits, separate from personal money and
+affiliation. Each network's added influence reflects its own local share
+and is capped at 24; unrest or losing the capital suspends the contribution.
+The grant never changes any captain's faith, local population shares,
+or access to markets. Withdrawal does not refund it; dissolution clears
+the grant. Verify the status, public balance and derived effects on native
+reload. Cross-map faith transitions and suppression policies remain open.

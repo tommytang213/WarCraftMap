@@ -13,7 +13,7 @@ class FaithRuntimeTests(unittest.TestCase):
         fields = (
             "Faith FaithSupport FaithHost FaithShare FaithName FaithCap FaithReliefProfile FaithPatron "
             "FaithChangedAt FaithChanges FaithHistory CivicLevel PoliticalPressure PoliticalOwner "
-            "FactionSeat FactionName CoastalWar Allegiance PortRespect"
+            "FactionSeat FactionName CoastalWar Allegiance PortRespect FaithCivicGrant FreePort FreeFormerFaction Steward Commonwealth CommonwealthTreasury CommonwealthMember"
         )
         self.s = {f"WC3Poc{field}": defaultdict(int) for field in fields.split()}
         for field, vals in {
@@ -33,8 +33,9 @@ class FaithRuntimeTests(unittest.TestCase):
                       WC3PocPortCount=2, WC3PocFactionCount=2, WC3Poc_StoryCost=self.pay,
                       WC3Poc_PoliticalTradeOpen=lambda p, port: self.access, WC3Poc_Say=lambda *_: None)
         run_functions(self.s, [(SOURCE, "WC3Poc_" + n) for n in (
-            "FaithInfluence", "FaithPercent", "FaithRelief", "FaithChange", "FaithSponsor", "FaithChat"
-        )])
+            "FaithInfluence", "FaithPercent", "FaithRelief", "FaithChange", "FaithSponsor", "FaithCivic", "FaithChat"
+        )] + [(SOURCE.with_name("commonwealth.j"), "WC3Poc_Commonwealth" + n)
+              for n in ("Capital", "Governs")])
 
     def pay(self, p, gold, lumber):
         if gold > self.gold:
@@ -103,3 +104,32 @@ class FaithRuntimeTests(unittest.TestCase):
         self.assertEqual(relief(0, 1, 200), 178)
         self.assertEqual(relief(0, 2, 200), 200)
         self.assertEqual(relief(0, 1, 1), 1)
+
+    def test_public_grant_backs_both_networks_without_changing_personal_faith(self):
+        s = self.s
+        policy = s["WC3Poc_FaithCivic"]
+        influence = s["WC3Poc_FaithInfluence"]
+        s["WC3PocCommonwealthTreasury"][0] = 18
+        old = influence(1), influence(2)
+        self.assertFalse(policy(0, 0, 1, True))
+        s["WC3PocFreePort"][0] = 1
+        s["WC3PocFreeFormerFaction"][1] = 1
+        s["WC3PocPoliticalOwner"][1] = 0
+        s["WC3PocSteward"][1] = 1
+        s["WC3PocAllegiance"][0] = 0
+        s["WC3PocCommonwealth"][0] = True
+        s["WC3PocFaith"][0] = 2
+        self.assertFalse(policy(0, 0, 2, True))
+        self.assertTrue(policy(0, 0, 1, True))
+        self.assertFalse(policy(0, 0, 1, True))
+        self.assertEqual((influence(1), influence(2)), (old[0] + 24, old[1] + 20))
+        self.assertEqual((self.gold, s["WC3PocCommonwealthTreasury"][0], s["WC3PocFaith"][0]), (20, 9, 2))
+        s["WC3PocPoliticalPressure"][1] = 5
+        self.assertEqual((influence(1), influence(2)), (old[0] - 16, old[1]))
+        s["WC3PocPoliticalPressure"][1] = 0
+        s["WC3PocCommonwealth"][0] = False
+        self.assertEqual((influence(1), influence(2)), old)
+        s["WC3PocCommonwealth"][0] = True
+        self.assertTrue(policy(0, 0, 1, False))
+        self.assertEqual((influence(1), influence(2)), old)
+        self.assertEqual(s["WC3PocCommonwealthTreasury"][0], 9)

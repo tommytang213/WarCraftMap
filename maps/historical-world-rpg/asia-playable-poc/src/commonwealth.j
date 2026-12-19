@@ -56,6 +56,7 @@ endfunction
 function WC3Poc_CommonwealthClose takes integer i returns nothing
     local integer f = 1
     set WC3PocPirateCharter[i] = false
+    set WC3PocFaithCivicGrant[i] = false
     set WC3PocCommonwealth[i] = false
     set WC3PocCommonwealthForm[i] = 0
     set WC3PocCommonwealthTreasury[i] = 0
@@ -86,6 +87,7 @@ function WC3Poc_CommonwealthFound takes player p, integer i, integer port, integ
         set WC3PocCommonwealth[i] = true
         set WC3PocCommonwealthForm[i] = form
         set WC3PocPirateCharter[i] = outlaw
+        set WC3PocFaithCivicGrant[i] = false
         set WC3PocCommonwealthTreasury[i] = 0
         call WC3Poc_Say(p, "Commonwealth founded under this charter: " + WC3PocPolityFormName[form] + ". The public levy comes from local production, not personal bank deposits.")
     else

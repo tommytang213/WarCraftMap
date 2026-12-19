@@ -13,7 +13,7 @@ class CommonwealthTests(unittest.TestCase):
     def setUp(self):
         self.s = {f"WC3Poc{k}": defaultdict(int, d) for k, d in {
             "FreePort": {0: 4}, "FreeFormerFaction": {4: 1}, "PoliticalOwner": {},
-            "Steward": {4: 1}, "Allegiance": {}, "Commonwealth": {}, "CommonwealthTreasury": {},
+            "Steward": {4: 1}, "Allegiance": {}, "Commonwealth": {}, "CommonwealthTreasury": {}, "FaithCivicGrant": {},
             "CommonwealthReliefRound": {}, "CommonwealthMember": {}, "CommonwealthForm": {}, "PirateCharter": {}, "HavenPort": {}, "PirateInfamy": {}, "PiratePrizeCases": {}, "PiratePrizeProceeds": {},
             "PolityFormName": {1: "Harbor Council",2:"Merchant League",3:"Public Granary Compact"},
             "PolityFormLevy": {1:2,2:1,3:3}, "PolityFormCap": {1:18,2:14,3:24},
@@ -57,7 +57,9 @@ class CommonwealthTests(unittest.TestCase):
         self.assertEqual(self.levy(4, 9), 8)
         self.assertEqual(self.cash[0], 18)
         self.assertEqual(self.levy(4, 9), 9)
+        self.s["WC3PocFaithCivicGrant"][0] = True
         self.s["WC3Poc_CommonwealthClose"](0)
+        self.assertFalse(self.s["WC3PocFaithCivicGrant"][0])
         self.assertEqual(self.cash[0], 0)
         self.assertEqual(self.levy(4, 9), 9)
 

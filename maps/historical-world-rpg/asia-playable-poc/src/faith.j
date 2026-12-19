@@ -2,6 +2,8 @@ function WC3Poc_FaithInfluence takes integer belief returns integer
     local integer port = 1
     local integer f = 1
     local integer total = 0
+    local integer i = 0
+    local integer capital = 0
     loop
         exitwhen port > WC3PocPortCount
         set total = total + WC3PocFaithShare[port * 4 + belief]
@@ -19,6 +21,16 @@ function WC3Poc_FaithInfluence takes integer belief returns integer
             set total = total + 55
         endif
         set f = f + 1
+    endloop
+    loop
+        exitwhen i >= 12
+        if WC3PocFaithCivicGrant[i] then
+            set capital = WC3PocFreePort[i]
+            if WC3Poc_CommonwealthGoverns(i, capital) and WC3PocPoliticalPressure[capital] < 5 then
+                set total = total + IMinBJ(24, WC3PocFaithShare[capital * 4 + belief] / 2)
+            endif
+        endif
+        set i = i + 1
     endloop
     return total
 endfunction
@@ -67,6 +79,28 @@ function WC3Poc_FaithSponsor takes player p, integer i, integer port, integer be
     return true
 endfunction
 
+function WC3Poc_FaithCivic takes player p, integer i, integer port, boolean fund returns boolean
+    if port == 0 or port != WC3PocFreePort[i] or not WC3Poc_CommonwealthGoverns(i, port) or not WC3Poc_PoliticalTradeOpen(p, port) then
+        call WC3Poc_Say(p, "Only the founding steward at an open commonwealth capital can change its civic grants.")
+        return false
+    endif
+    if WC3PocFaithCivicGrant[i] == fund then
+        return false
+    endif
+    if fund then
+        if WC3PocCommonwealthTreasury[i] < 9 or WC3PocPoliticalPressure[port] >= 5 then
+            call WC3Poc_Say(p, "An open civic grant requires 9 public treasury credits and a stable capital.")
+            return false
+        endif
+        set WC3PocCommonwealthTreasury[i] = WC3PocCommonwealthTreasury[i] - 9
+        call WC3Poc_Say(p, "The commonwealth funded both local faith networks. No personal affiliations changed.")
+    else
+        call WC3Poc_Say(p, "The civic grant ended. Previous funding is not refunded.")
+    endif
+    set WC3PocFaithCivicGrant[i] = fund
+    return true
+endfunction
+
 function WC3Poc_FaithChat takes nothing returns nothing
     local player p = GetTriggerPlayer()
     local integer i = GetPlayerId(p)
@@ -96,7 +130,15 @@ function WC3Poc_FaithChat takes nothing returns nothing
             call WC3Poc_Say(p, WC3PocFaithName[host] + " meets here. Enroll or support with 5 local trust. -faith join / switch / support / leave.")
         endif
         call WC3Poc_Say(p, "At your faction seat: -faith sponsor 1 (schools) or -faith sponsor 2 (shrines). Recent changes: -faith history.")
+        if port > 0 and port == WC3PocFreePort[i] and WC3Poc_CommonwealthGoverns(i, port) then
+            if WC3PocFaithCivicGrant[i] then
+                call WC3Poc_Say(p, "Your civic grant is funded. It contributes influence for both networks while the capital is stable.")
+            endif
+            call WC3Poc_Say(p, "Capital policy: -faith civic funds both networks (9 public credits); -faith civic end withdraws support.")
+        endif
         // @FAITH_HELP@
+    elseif cmd == "-faith civic" or cmd == "-faith civic end" then
+        call WC3Poc_FaithCivic(p, i, port, cmd == "-faith civic")
     elseif cmd == "-faith history" then
         set n = IMaxBJ(1, WC3PocFaithChanges[i] - 7)
         loop

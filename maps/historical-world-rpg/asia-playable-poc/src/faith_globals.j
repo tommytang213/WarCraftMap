@@ -9,3 +9,4 @@ boolean array WC3PocFaithPatron
 integer array WC3PocFaithChangedAt
 integer array WC3PocFaithChanges
 integer array WC3PocFaithHistory
+boolean array WC3PocFaithCivicGrant
