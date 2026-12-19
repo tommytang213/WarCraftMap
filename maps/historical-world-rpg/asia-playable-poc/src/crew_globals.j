@@ -23,3 +23,4 @@
     string array WC3PocCrewPersonalTitle
     string array WC3PocCrewPersonalBrief
     string array WC3PocCrewPersonalEnd
+    boolean array WC3PocCrewGearOwned

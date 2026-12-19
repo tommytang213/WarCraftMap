@@ -27,7 +27,7 @@ their own runtime, not proof that a JASS map executes the mechanic.
 | --- | --- | --- | --- |
 | Origin, allegiance, titles; historical characters | 3 selectable backgrounds, 5 allegiance/title paths, and 4 named recruits with port/standing/cost gates, individual authored voyages and earned loyalty | Reuse character profiles and dated origin data; adapt creation and recruitment | Distinct starting roles alter access or resources; allegiance changes title/permissions; companions obey eligibility and persist. |
 | Hero allocation, growth, defeat/recovery; recovery and god-mode lifecycle | Level-earned bounded allocation and paid same-handle hero revival; unstuck and recovery tools not shipped | Adapt hero progression and recovery from corresponding design docs/tests | Earn and spend points, reject invalid allocation, defeat and recover, exercise unstuck and access-restricted debugging, reload progression. |
-| Equipment, rarity, comparisons, sets, inventory | 2 replaceable slots and 2 functional stat sets; no broader inventory, transfer, rarity, or loot rules yet | Reuse Asia-Pacific item definitions; adapt inventory and equip UI | Collect, equip and compare contextual gear; set threshold changes stats; enforce slot/level constraints, consume or transfer items, persist ownership. |
+| Equipment, rarity, comparisons, sets, inventory | 2 retainable gear slots and 2 functional stat sets, priced and compared at purchase/reequip; no broader loot, transfer, rarity, or item-level rules yet | Reuse Asia-Pacific item definitions; adapt inventory and equip UI | Collect, equip and compare contextual gear; set threshold changes stats; enforce slot/level constraints, consume or transfer items, persist ownership. |
 | Vessel progression/refits; ownership and roster; land/naval combat | 2 commissionable vessels, individual hull/rigging/drill, repairs, and bounded escort patrol combat. Exact-vessel freight and patrol service advance bounded navigation or gunnery bonuses. 2 recruitable melee/ranged land companies have individually tracked rations bought from local markets. Controller traditions and independent native proof pending. | Reuse Asia-Pacific rosters, naval catalogue and effect bindings; adapt orders, experience and upgrade logic | Recruit contrasting units and ships, issue orders, exercise distinguishing combat effects; two same-class ships retain independent refits and progression. |
 | Geography, world representation, regional traversal and discovery | 11 named approaches with discoverable chart records and authored itineraries; no native route evidence | Reuse East/Southeast Asia, India and Pacific geographic data as applicable; adapt physical waypoints and map guidance | Travel between named distinct ports over valid routes; discover route/chart/landmark, unlock map knowledge, reject invalid crossings, and preserve player state through any included transition. |
 | World hierarchy; settlements, political offices, administration, local defense, capture | 11 steward charters, permission gates and 3 tiers of works; political capture affects trade jurisdiction, not inherited city units | Reuse regional settlement/polity IDs; adapt controllership, defense and admin UI | Civilians/authority/defenses respond consistently to governance, conflict and capture; capture changes controller and service permissions; remote orders respect authority. |
@@ -167,3 +167,12 @@ local stories with the same hero, return home, and pledge the oath. Test the
 attribute bonus against worn gear and allocated hero points before and after
 revival. Save and fully reopen the client; compare quest completion, trust,
 oath, gear and all 3 attributes. Native evidence: pending.
+
+### Wardrobe playthrough
+
+Acquire a Marine coat once, replace it with a Pilot coat, and re-equip the
+owned Marine coat without any payment. Unequip using 0; verify a matched set
+bonus is removed and the other piece, loyalty, and allocated stats remain.
+Reject a second purchase of the equipped piece. Compare each advertised gear
+total to the native attributes and verify all ownership after a full restart.
+Native evidence: pending.

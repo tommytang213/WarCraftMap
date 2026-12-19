@@ -173,3 +173,7 @@ Each named companion now has a personal voyage: `-crew request N` at home,
 then `-crew finish N` at the destination. The companion who actually finishes
 an ordinary local story earns trust too. Return home with 8 trust and a
 resolved personal request to become Oathbound with `-crew oath N`.
+
+`-crew gear N` compares current and proposed gear bonuses and shows which
+pieces that companion owns. Buying is once per piece; re-equipping and
+removing owned pieces at the companion's home port do not discard them.

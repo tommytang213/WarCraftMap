@@ -29,6 +29,59 @@ function WC3Poc_CrewRecruit takes player p, integer n, integer key returns nothi
     set u = null
 endfunction
 
+function WC3Poc_GearStat takes integer coat, integer kit, integer setId returns integer
+    local integer bonus = 0
+    if coat == setId then
+        set bonus = bonus + WC3PocEquipmentPiece[setId]
+    endif
+    if kit == setId then
+        set bonus = bonus + WC3PocEquipmentPiece[setId]
+        if coat == kit then
+            set bonus = bonus + WC3PocEquipmentPair[setId]
+        endif
+    endif
+    return bonus
+endfunction
+
+function WC3Poc_GearKey takes integer key, integer setId, boolean coat returns integer
+    if coat then
+        return key * 4 + setId - 1
+    endif
+    return key * 4 + setId + 1
+endfunction
+
+function WC3Poc_GearCompare takes player p, integer key returns nothing
+    local integer coat = WC3PocCrewCoat[key]
+    local integer kit = WC3PocCrewKit[key]
+    local integer id = 1
+    local string name = ""
+    local string coatOwned = ""
+    local string kitOwned = ""
+    if not WC3Poc_CrewAlive(WC3PocCrewUnit[key], p) then
+        call WC3Poc_Say(p, "Comparison is available for your living recruited companion.")
+        return
+    endif
+    call WC3Poc_Say(p, "Current gear alone grants STR +" + I2S(WC3Poc_GearStat(coat, kit, 1)) + ", AGI +" + I2S(WC3Poc_GearStat(coat, kit, 2)) + ". Candidate totals include matching pairs.")
+    loop
+        exitwhen id > 2
+        if id == 1 then
+            set name = "Marine, 1"
+        else
+            set name = "Pilot, 2"
+        endif
+        set coatOwned = I2S(WC3PocEquipmentGold[id]) + "g / " + I2S(WC3PocEquipmentLumber[id]) + " lumber"
+        set kitOwned = coatOwned
+        if WC3PocCrewGearOwned[WC3Poc_GearKey(key, id, true)] then
+            set coatOwned = "owned"
+        endif
+        if WC3PocCrewGearOwned[WC3Poc_GearKey(key, id, false)] then
+            set kitOwned = "owned"
+        endif
+        call WC3Poc_Say(p, name + ": coat (" + coatOwned + ") -> STR +" + I2S(WC3Poc_GearStat(id, kit, 1)) + " / AGI +" + I2S(WC3Poc_GearStat(id, kit, 2)) + "; kit (" + kitOwned + ") -> STR +" + I2S(WC3Poc_GearStat(coat, id, 1)) + " / AGI +" + I2S(WC3Poc_GearStat(coat, id, 2)) + ".")
+        set id = id + 1
+    endloop
+endfunction
+
 function WC3Poc_CrewEquip takes player p, integer n, integer key, integer setId, boolean coat returns nothing
     local unit u = WC3PocCrewUnit[key]
     local integer port = WC3PocCrewPort[n]
@@ -36,57 +89,29 @@ function WC3Poc_CrewEquip takes player p, integer n, integer key, integer setId,
     local integer oldKit = WC3PocCrewKit[key]
     local integer newCoat = oldCoat
     local integer newKit = oldKit
-    local integer deltaStr = 0
-    local integer deltaAgi = 0
+    local integer owned = WC3Poc_GearKey(key, setId, coat)
     if not WC3Poc_CrewAlive(u, p) or WC3Poc_FindPortMatching(p, u, port) == 0 then
-        call WC3Poc_Say(p, "Bring your living companion to their recruitment port to equip.")
+        call WC3Poc_Say(p, "Bring your living companion to their recruitment port to change gear.")
     elseif (coat and oldCoat == setId) or (not coat and oldKit == setId) then
-        call WC3Poc_Say(p, "That piece is already equipped.")
-    elseif GetHeroLevel(u) < WC3PocCrewMinLevel or WC3PocPortRespect[GetPlayerId(p)*32+port] < WC3PocCrewRespect[n] then
-        call WC3Poc_Say(p, "Equipment requires hero level 2 and local recruitment standing.")
-    elseif not WC3Poc_StoryCost(p, WC3PocEquipmentGold[setId], WC3PocEquipmentLumber[setId]) then
+        call WC3Poc_Say(p, "That slot does not need changing.")
+    elseif setId != 0 and not WC3PocCrewGearOwned[owned] and (GetHeroLevel(u) < WC3PocCrewMinLevel or WC3PocPortRespect[GetPlayerId(p)*32+port] < WC3PocCrewRespect[n]) then
+        call WC3Poc_Say(p, "New equipment requires hero level 2 and local recruitment standing.")
+    elseif setId != 0 and not WC3PocCrewGearOwned[owned] and not WC3Poc_StoryCost(p, WC3PocEquipmentGold[setId], WC3PocEquipmentLumber[setId]) then
         call WC3Poc_Say(p, "Equipment costs " + I2S(WC3PocEquipmentGold[setId]) + " gold and " + I2S(WC3PocEquipmentLumber[setId]) + " lumber.")
     else
+        if setId != 0 then
+            set WC3PocCrewGearOwned[owned] = true
+        endif
         if coat then
             set newCoat = setId
         else
             set newKit = setId
         endif
-        if oldCoat == 1 then
-            set deltaStr = deltaStr - WC3PocEquipmentPiece[oldCoat]
-        elseif oldCoat == 2 then
-            set deltaAgi = deltaAgi - WC3PocEquipmentPiece[oldCoat]
-        endif
-        if oldKit == 1 then
-            set deltaStr = deltaStr - WC3PocEquipmentPiece[oldKit]
-        elseif oldKit == 2 then
-            set deltaAgi = deltaAgi - WC3PocEquipmentPiece[oldKit]
-        endif
-        if oldCoat == oldKit and oldCoat == 1 then
-            set deltaStr = deltaStr - WC3PocEquipmentPair[oldCoat]
-        elseif oldCoat == oldKit and oldCoat == 2 then
-            set deltaAgi = deltaAgi - WC3PocEquipmentPair[oldCoat]
-        endif
-        if newCoat == 1 then
-            set deltaStr = deltaStr + WC3PocEquipmentPiece[newCoat]
-        elseif newCoat == 2 then
-            set deltaAgi = deltaAgi + WC3PocEquipmentPiece[newCoat]
-        endif
-        if newKit == 1 then
-            set deltaStr = deltaStr + WC3PocEquipmentPiece[newKit]
-        elseif newKit == 2 then
-            set deltaAgi = deltaAgi + WC3PocEquipmentPiece[newKit]
-        endif
-        if newCoat == newKit and newCoat == 1 then
-            set deltaStr = deltaStr + WC3PocEquipmentPair[newCoat]
-        elseif newCoat == newKit and newCoat == 2 then
-            set deltaAgi = deltaAgi + WC3PocEquipmentPair[newCoat]
-        endif
-        call SetHeroStr(u, GetHeroStr(u, false) + deltaStr, true)
-        call SetHeroAgi(u, GetHeroAgi(u, false) + deltaAgi, true)
+        call SetHeroStr(u, GetHeroStr(u, false) + WC3Poc_GearStat(newCoat, newKit, 1) - WC3Poc_GearStat(oldCoat, oldKit, 1), true)
+        call SetHeroAgi(u, GetHeroAgi(u, false) + WC3Poc_GearStat(newCoat, newKit, 2) - WC3Poc_GearStat(oldCoat, oldKit, 2), true)
         set WC3PocCrewCoat[key] = newCoat
         set WC3PocCrewKit[key] = newKit
-        call WC3Poc_Say(p, "Equipped. Set codes: 1 = Marine (+STR), 2 = Pilot (+AGI); matching pair grants +3 extra.")
+        call WC3Poc_Say(p, "Gear changed. The replaced piece stays in the companion's wardrobe.")
     endif
     set u = null
 endfunction
@@ -98,7 +123,7 @@ function WC3Poc_CrewCommand takes nothing returns nothing
     local integer key = 0
     local string id = ""
     if s == "-crew" then
-        call WC3Poc_Say(p, "-crew recruit N | -crew coat N 1/2 | -crew kit N 1/2. Marine set: STR; Pilot set: AGI. Pieces replace the occupied slot. -crew request N / finish N / oath N.")
+        call WC3Poc_Say(p, "-crew recruit N | -crew coat N 0/1/2 | -crew kit N 0/1/2 | -crew gear N. Marine set: STR; Pilot set: AGI. 0 removes a piece without losing it. -crew request N / finish N / oath N.")
     endif
     loop
         exitwhen n > WC3PocCrewCount
@@ -112,6 +137,12 @@ function WC3Poc_CrewCommand takes nothing returns nothing
             endif
         elseif s == "-crew recruit " + id then
             call WC3Poc_CrewRecruit(p, n, key)
+        elseif s == "-crew gear " + id then
+            call WC3Poc_GearCompare(p, key)
+        elseif s == "-crew coat " + id + " 0" then
+            call WC3Poc_CrewEquip(p, n, key, 0, true)
+        elseif s == "-crew kit " + id + " 0" then
+            call WC3Poc_CrewEquip(p, n, key, 0, false)
         elseif s == "-crew coat " + id + " 1" then
             call WC3Poc_CrewEquip(p, n, key, 1, true)
         elseif s == "-crew coat " + id + " 2" then
