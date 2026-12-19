@@ -50,3 +50,44 @@ endfunction
 function WC3Poc_FrontGarrison takes integer port, integer faction returns integer
     return WC3Poc_NearbyGarrison(WC3PocFrontPostX[port], WC3PocFrontPostY[port], 57600.0, faction)
 endfunction
+
+function WC3Poc_ReserveCap takes integer port returns integer
+    return IMinBJ(3, 1 + WC3PocPoliticalDefense[port] / 2)
+endfunction
+
+// The neutral garrison marker is already on the post. Reinforcements are a
+// state change, not spare player units, items, or a respawn of the base city.
+function WC3Poc_ReserveWave takes integer attacker, integer defender, integer port returns boolean
+    local integer rice = port * 16 + 1
+    if WC3PocPoliticalOwner[port] != defender or WC3PocLocalReserve[port] <= 0 or WC3PocMarketOffer[rice] < 2 or WC3PocFrontReserveWaves[attacker] >= 1 or WC3PocCouncilRounds < WC3PocReserveLastWave[port] + 2 then
+        return false
+    endif
+    set WC3PocMarketOffer[rice] = WC3PocMarketOffer[rice] - 2
+    set WC3PocLocalReserve[port] = WC3PocLocalReserve[port] - 1
+    set WC3PocFrontReserveWaves[attacker] = WC3PocFrontReserveWaves[attacker] + 1
+    set WC3PocReserveLastWave[port] = WC3PocCouncilRounds
+    set WC3PocReserveLosses[port] = WC3PocReserveLosses[port] + 1
+    return true
+endfunction
+
+function WC3Poc_ReserveRecruit takes integer port returns boolean
+    local integer f = WC3PocPoliticalOwner[port]
+    local integer rice = port * 16 + 1
+    if f <= 0 or WC3PocCoastalWar[f] != 0 or WC3PocCouncilRounds < WC3PocReserveLastWave[port] + 4 or WC3PocLocalReserve[port] >= WC3Poc_ReserveCap(port) or WC3PocMarketOffer[rice] < 3 or WC3PocFactionWarChest[f] < 6 then
+        return false
+    endif
+    set WC3PocMarketOffer[rice] = WC3PocMarketOffer[rice] - 2
+    set WC3PocFactionWarChest[f] = WC3PocFactionWarChest[f] - 1
+    set WC3PocLocalReserve[port] = WC3PocLocalReserve[port] + 1
+    set WC3PocReserveLastWave[port] = WC3PocCouncilRounds
+    return true
+endfunction
+
+function WC3Poc_ReserveMinute takes nothing returns nothing
+    local integer port = 1
+    loop
+        exitwhen port > WC3PocPortCount
+        call WC3Poc_ReserveRecruit(port)
+        set port = port + 1
+    endloop
+endfunction

@@ -491,6 +491,20 @@ and save/reload before landing, while contested, and after capture. Verify
 units can actually reach the post, hear the Traditional Chinese status, and
 confirm no inherited city units change ownership.
 
+### Garrison reserves and recovery
+
+When a supplied assault would defeat the inland garrison, the defending
+port can commit 1 reserve and 2 market Rice lots to hold for another round.
+The campaign can trigger only one wave. The existing neutral guard
+represents the new resistance; no troops or items are handed to the player.
+Exhausted reserves remain down after war. Once at peace, a faction may
+rebuild one point after a four-round pause for 2 Rice lots and 1 treasury
+credit, within its fortification-derived cap. The last Rice lot is not
+spent on recruiting. Capture empties the local reserve and does not
+refund earlier losses. Check costs, the occupation requirement, peace
+replenishment, and native save/reload. Scripted resistance is not a full
+active-unit garrison simulation. Native evidence: pending.
+
 ### Prisoner exchange
 
 `-prize detain` previews the exact disabled captain and a named exchange

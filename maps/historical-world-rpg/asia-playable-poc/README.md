@@ -254,6 +254,9 @@ tracks. Land bonuses apply while supplied. Escort doctrine is shared across
 your Escorts, unlike individual veterancy. Faction capture and defense
 experience changes future inland battles without bypassing occupation.
 Wartime screens can train either faction's future flotillas and guards.
+A port under siege can spend a finite local reserve and 2 Rice lots to hold
+for another round. Peace replenishes reserves slowly from real supplies
+and treasury credits, rather than resetting them when a war ends.
 
 Use `-route` for active objectives and `-route story`, `freight`,
 `clue`, or `crew N` for a private minimap pin. `-route N` pins a

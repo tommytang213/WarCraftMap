@@ -247,6 +247,7 @@ function WC3Poc_PoliticalMinute takes nothing returns nothing
         set f = f + 1
     endloop
     call WC3Poc_TreatyPaymentRound()
+    call WC3Poc_ReserveMinute()
     set f = 1
     loop
         exitwhen f > WC3PocFactionCount
@@ -272,6 +273,8 @@ function WC3Poc_PoliticalMinute takes nothing returns nothing
                     call WC3Poc_OfficeVacate(port)
                     set WC3PocPoliticalOwner[port] = f
                     set WC3PocPoliticalDefense[port] = 3
+                    set WC3PocLocalReserve[port] = 0
+                    set WC3PocReserveLastWave[port] = WC3PocCouncilRounds
                     set WC3PocFactionLandService[f] = WC3PocFactionLandService[f] + 1
                     call WC3Poc_WorldAnnounce(WC3PocFactionName[f] + " captured the inland post and took over trade administration in " + WC3PocPortName[port] + ".")
                     call WC3Poc_FactionPeace(f, rival)
@@ -373,6 +376,7 @@ function WC3Poc_PoliticsBoard takes player p, integer port returns nothing
     endif
     if port != 0 then
         call WC3Poc_Say(p, WC3PocPortName[port] + ": " + WC3PocFactionName[office] + ", defense " + I2S(WC3PocPoliticalDefense[port]) + ", company defense +" + I2S(WC3Poc_GarrisonStrength(port, office)) + ", pressure " + I2S(WC3PocPoliticalPressure[port]) + "/9.")
+        call WC3Poc_Say(p, "Local reserve: " + I2S(WC3PocLocalReserve[port]) + "/" + I2S(WC3Poc_ReserveCap(port)) + " | campaign losses: " + I2S(WC3PocReserveLosses[port]))
         call WC3Poc_Say(p, "-pact fortify (stewards), -pact truce (commission at seat), -pact letter (wartime).")
         if WC3PocFreeFormerFaction[port] != 0 then
             call WC3Poc_CommonwealthStatus(p, i, port)
@@ -523,6 +527,14 @@ function WC3Poc_PoliticsInit takes nothing returns nothing
     local trigger chat = CreateTrigger()
     local integer i = 0
     // @POLITIC_CATALOG@
+    loop
+        exitwhen i > WC3PocPortCount
+        if i > 0 then
+            set WC3PocLocalReserve[i] = WC3Poc_ReserveCap(i)
+        endif
+        set i = i + 1
+    endloop
+    set i = 0
     call WC3Poc_MarchesInit()
     set WC3PocFactionName[0] = "Independent"
     loop

@@ -15,7 +15,7 @@ class SiegeIntegrationTests(unittest.TestCase):
             "FactionTributeUntil FactionTributeTo FactionSupplyReserve CoastalWar CoastalTruce CoastalBulletin "
             "PoliticalOwner PoliticalDefense PoliticalPressure PoliticalSortieRound PortName MarketOffer Privateer Allegiance "
             "FrontAssault FrontGuard FrontStage FrontStrength FrontResistance FrontLandingX FrontLandingY FrontPostX FrontPostY "
-            "FrontMarchStep MarchCount MarchX MarchY FactionLandService FactionSeaWinRecorded"
+            "FrontMarchStep MarchCount MarchX MarchY FactionLandService FactionSeaWinRecorded LocalReserve ReserveLastWave FrontReserveWaves ReserveLosses"
         )
         s = {f"WC3Poc{field}": defaultdict(int) for field in fields.split()}
         self.units, self.orders, self.removed = {}, {}, []
@@ -45,6 +45,7 @@ class SiegeIntegrationTests(unittest.TestCase):
             s[f"WC3Poc{key}"].update(value)
         routines = {
             "politics": ("ChooseWarGoal", "FactionWar", "FactionPeace", "CampaignSupply", "TreatyPaymentRound", "PoliticalMinute"),
+            "garrison": ("ReserveCap", "ReserveWave", "ReserveRecruit", "ReserveMinute"),
             "front": ("MarchKey", "FrontAlive", "FrontRemove", "FrontClear", "FrontDeploy", "FrontAtPost", "FrontRound"),
         }
         s["WC3Poc_OfficeVacate"] = lambda *_: None
@@ -109,6 +110,46 @@ class SiegeIntegrationTests(unittest.TestCase):
         self.tick()
         self.assertEqual(self.s["WC3PocPoliticalOwner"][3], 1)
         self.assertEqual(self.s["WC3PocFactionLandService"][1], 5)
+
+    def test_supplied_reserve_extends_real_siege_at_cost_and_does_not_respawn(self):
+        self.s["WC3PocLocalReserve"][3] = 2
+        self.s["WC3PocMarketOffer"][49] = 5
+        self.tick()
+        self.landed = 1
+        self.tick()
+        attacker = self.s["WC3PocFrontAssault"][1]
+        self.units[attacker] = self.orders[attacker]
+        self.tick()
+        self.assertEqual(self.s["WC3PocFrontStage"][1], 2)
+        self.assertEqual(self.s["WC3PocFrontResistance"][1], 1)
+        self.assertEqual(self.s["WC3PocLocalReserve"][3], 1)
+        self.assertEqual(self.s["WC3PocMarketOffer"][49], 3)
+        self.assertEqual(self.s["WC3PocReserveLosses"][3], 1)
+        self.tick()
+        self.assertEqual(self.s["WC3PocFrontStage"][1], 3)
+        self.assertEqual(self.s["WC3PocLocalReserve"][3], 1)
+        self.tick()
+        self.assertEqual(self.s["WC3PocPoliticalOwner"][3], 1)
+        self.assertEqual(self.s["WC3PocLocalReserve"][3], 0)
+        self.assertEqual(self.s["WC3PocReserveLosses"][3], 1)
+
+    def test_reserve_rebuild_waits_for_peace_and_has_real_resource_cost(self):
+        rebuild = self.s["WC3Poc_ReserveRecruit"]
+        s = self.s
+        s["WC3PocMarketOffer"][49] = 4
+        s["WC3PocCouncilRounds"] = 7
+        s["WC3PocReserveLastWave"][3] = 4
+        self.assertFalse(rebuild(3))
+        s["WC3PocCouncilRounds"] = 8
+        s["WC3PocCoastalWar"][2] = 1
+        self.assertFalse(rebuild(3))
+        s["WC3PocCoastalWar"][2] = 0
+        self.assertTrue(rebuild(3))
+        self.assertFalse(rebuild(3))
+        self.assertEqual(s["WC3PocMarketOffer"][49], 2)
+        self.assertEqual(s["WC3PocFactionWarChest"][2], 11)
+        self.assertEqual(s["WC3PocLocalReserve"][3], 1)
+        self.assertEqual(s["WC3PocReserveLastWave"][3], 8)
 
     def test_supplied_local_companies_rout_an_attacking_front(self):
         self.tick()

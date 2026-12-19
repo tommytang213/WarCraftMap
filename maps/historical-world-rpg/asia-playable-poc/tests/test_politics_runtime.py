@@ -26,6 +26,9 @@ class PoliticsRuntimeTests(unittest.TestCase):
         s["WC3Poc_FlotillaClear"] = lambda *_: None
         s["WC3PocFactionLandService"] = defaultdict(int)
         s["WC3PocFactionSeaWinRecorded"] = defaultdict(bool)
+        s["WC3Poc_ReserveMinute"] = lambda: None
+        s["WC3PocLocalReserve"] = defaultdict(int)
+        s["WC3PocReserveLastWave"] = defaultdict(int)
         s["WC3Poc_FrontRound"] = lambda *_: True
         s["WC3Poc_FrontClear"] = lambda *_: None
         s["WC3Poc_AlliedRelief"] = lambda *_: 0
