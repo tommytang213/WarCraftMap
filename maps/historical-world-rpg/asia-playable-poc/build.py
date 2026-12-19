@@ -175,7 +175,7 @@ def build(source: Path, output: Path, src: Path = HERE / "src") -> dict:
     before = MpqReader(source)
     catalog = json.loads((src.parent / "scenario" / "ports.json").read_text(encoding="utf-8"))
     history_data = json.loads((src.parent / "scenario" / "chronicle.json").read_text(encoding="utf-8"))
-    ports = compile_ports(catalog, (src / "ports.j").read_bytes(), len(history_data))
+    ports = compile_ports(catalog, (src / "ports.j").read_bytes(), (event["id"] for event in history_data))
     market_data = json.loads((src.parent / "scenario" / "markets.json").read_text(encoding="utf-8"))
     markets = compile_markets(market_data, (src / "market.j").read_bytes(), len(catalog["ports"]))
     crew_data = json.loads((src.parent / "scenario" / "crew.json").read_text(encoding="utf-8"))

@@ -18,7 +18,13 @@ def _text(value, limit=190):
     return json.dumps(value, ensure_ascii=True)
 
 
-def compile_ports(document, template, history_count=0):
+def compile_ports(document, template, history_ids=()):
+    history_ids = tuple(history_ids)
+    if (len(history_ids) > 20 or any(not isinstance(event, str) or
+           not re.fullmatch(r"[a-z0-9_]{1,72}", event) for event in history_ids)
+           or len(set(history_ids)) != len(history_ids)):
+        raise ValueError("invalid milestone references")
+    history_index = {event: n for n, event in enumerate(history_ids, 1)}
     if set(document) != {"ports", "stories"}:
         raise ValueError("unexpected port catalog fields")
     ports, stories = document["ports"], document["stories"]
@@ -77,11 +83,16 @@ def compile_ports(document, template, history_count=0):
             if not isinstance(gate, dict) or set(gate) != {"kind", "value"} or gate["kind"] not in ("works", "war", "independent", "milestone", "reserve", "office", "faith", "accord", "shippingRisk"):
                 raise ValueError("invalid harbor story gate")
             kinds = {"works": (1, 1, 3), "war": (2, 0, 0),
-                     "independent": (3, 0, 0), "milestone": (4, 1, history_count),
+                     "independent": (3, 0, 0), "milestone": (4, 1, len(history_ids)),
                      "reserve": (5, 1, 3), "office": (6, 0, 0), "faith": (7, 1, 2), "accord": (8, 1, 2), "shippingRisk": (9, 1, 10)}
             kind, lo, hi = kinds[gate["kind"]]
             emit("StoryGateKind", i, kind)
-            emit("StoryGateValue", i, _number(gate["value"], lo, hi))
+            value = gate["value"]
+            if kind == 4:
+                if not isinstance(value, str) or value not in history_index:
+                    raise ValueError("story must name an existing historical milestone ID")
+                value = history_index[value]
+            emit("StoryGateValue", i, _number(value, lo, hi))
         emit("StoryTitle", i, title)
         emit("StoryBrief", i, _text(story["brief"]))
         routes = story["routes"]

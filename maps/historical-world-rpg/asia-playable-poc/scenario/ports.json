@@ -1482,7 +1482,7 @@
       "brief": "New inspections threatened the rigging yard's spare mast. The apprentices want it to stay available to rescue crews.",
       "gate": {
         "kind": "milestone",
-        "value": 6
+        "value": "ryukyu_satsuma_invasion"
       },
       "routes": [
         {
@@ -1562,7 +1562,7 @@
       "brief": "Two port factors drafted different priorities for the convoy. A group of small traders is absent from both copies.",
       "gate": {
         "kind": "milestone",
-        "value": 4
+        "value": "spanish_manila"
       },
       "routes": [
         {
@@ -1682,7 +1682,7 @@
       "brief": "A new inspection stamp creates two queues. The outside boats cannot tell whether their timber has been cleared.",
       "gate": {
         "kind": "milestone",
-        "value": 7
+        "value": "sakoku_edicts"
       },
       "routes": [
         {
@@ -2120,7 +2120,7 @@
       "port": 2,
       "gate": {
         "kind": "milestone",
-        "value": 2
+        "value": "ming_coastal_trade_pressure"
       },
       "title": "The Pieces Without a Slip",
       "brief": "A crate bound for licensed Yuegang has no slip matching its wrapped pieces. A porter remembers which two workshops shared it.",
@@ -2160,7 +2160,7 @@
       "port": 8,
       "gate": {
         "kind": "milestone",
-        "value": 5
+        "value": "dutch_voc_founded"
       },
       "title": "The Price Before the Quote",
       "brief": "The new charter is still only news here. Two brokers disagree about paying island suppliers today or waiting until a ship is committed.",

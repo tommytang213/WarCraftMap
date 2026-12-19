@@ -13,9 +13,10 @@ class PortCatalogTests(unittest.TestCase):
     def setUp(self):
         self.data = json.loads((HERE / "scenario/ports.json").read_text())
         self.src = (HERE / "src/ports.j").read_bytes()
+        self.milestones = [r["id"] for r in json.loads((HERE / "scenario/chronicle.json").read_text())]
 
     def test_all_authored_branches_are_emitted_with_distinct_indices(self):
-        result = compile_ports(self.data, self.src, 7)
+        result = compile_ports(self.data, self.src, self.milestones)
         self.assertNotIn(PORT_MARKER, result)
         self.assertIn(b"set WC3PocPortCount = 11", result)
         self.assertIn(b"set WC3PocStoryCount = 61", result)
@@ -31,7 +32,7 @@ class PortCatalogTests(unittest.TestCase):
             altered = copy.deepcopy(self.data)
             change(altered)
             with self.assertRaises(ValueError):
-                compile_ports(altered, self.src, 5)
+                compile_ports(altered, self.src, self.milestones)
         mutation(lambda d: d["ports"][0].update(x=True))
         mutation(lambda d: d["ports"][0].update(berthX=True))
         mutation(lambda d: d["ports"][0].update(roadsteadX=d["ports"][0]["berthX"],
@@ -48,7 +49,7 @@ class PortCatalogTests(unittest.TestCase):
         mutation(lambda d: d["stories"][0]["routes"][1].update(
             {k: v for k, v in d["stories"][0]["routes"][0].items() if type(v) is int}))
         with self.assertRaises(ValueError):
-            compile_ports(self.data, self.src + PORT_MARKER, 5)
+            compile_ports(self.data, self.src + PORT_MARKER, self.milestones)
 
     def test_story_notices_rotate_and_standard_stories_never_disappear(self):
         from jass_subset import run_functions
@@ -101,7 +102,7 @@ class PortCatalogTests(unittest.TestCase):
         def a(values=()):
             return defaultdict(int, values)
         s = dict(WC3PocStoryGateKind=a({39: 1, 41: 2, 47: 3, 49: 4}),
-                 WC3PocStoryGateValue=a({39: 2, 49: 5}), WC3PocStoryPort=a({39: 1, 41: 3, 47: 9, 49: 11}),
+                 WC3PocStoryGateValue=a({39: 2, 49: 7}), WC3PocStoryPort=a({39: 1, 41: 3, 47: 9, 49: 11}),
                  WC3PocCivicLevel=a(), WC3PocPoliticalOwner=a({3: 2, 9: 1}), WC3PocCoastalWar=a(),
                  WC3PocFreeFormerFaction=a(), WC3PocHistoryOutcome=a(), IMinBJ=min, IMaxBJ=max,
                  GetUnitTypeId=lambda u: 1, GetWidgetLife=lambda u: 50.0,
@@ -114,7 +115,7 @@ class PortCatalogTests(unittest.TestCase):
         s["WC3PocCoastalWar"][2] = 1
         s["WC3PocPoliticalOwner"][9] = 0
         s["WC3PocFreeFormerFaction"][9] = 1
-        s["WC3PocHistoryOutcome"][5] = 2
+        s["WC3PocHistoryOutcome"][7] = 2
         for story in (39, 41, 47, 49):
             self.assertTrue(gate(story))
         s["WC3PocCoastalWar"][2] = 0
@@ -153,3 +154,14 @@ class PortCatalogTests(unittest.TestCase):
         self.assertFalse(gate(51))
         s["WC3PocCouncilRounds"] = 15
         self.assertFalse(gate(54))
+
+    def test_inserting_an_earlier_event_does_not_retarget_a_story(self):
+        self.assertEqual(self.data["stories"][48]["gate"]["value"],"sakoku_edicts")
+        expected = compile_ports(self.data,self.src,self.milestones)
+        with_insert = compile_ports(self.data,self.src,["earlier_test_event",*self.milestones])
+        self.assertIn(b"set WC3PocStoryGateValue[49] = 7",expected)
+        self.assertIn(b"set WC3PocStoryGateValue[49] = 8",with_insert)
+        with self.assertRaisesRegex(ValueError,"existing historical milestone ID"):
+            compile_ports(self.data,self.src,self.milestones[:-1])
+        with self.assertRaisesRegex(ValueError,"invalid milestone references"):
+            compile_ports(self.data,self.src,[*self.milestones,self.milestones[0]])
