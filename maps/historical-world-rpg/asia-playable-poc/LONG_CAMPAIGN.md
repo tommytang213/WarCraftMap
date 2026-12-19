@@ -160,8 +160,19 @@ change of ruler is not a playable outcome.
 The private archive smoke now verifies the original 8-second day and
 30-day month, then computes dated spacing from the actual packaged
 catalog. At that unchanged clock, 1591 to the 1708 opening takes about
-93.6 unpaused hours. The largest authored gap is currently April 1644 to
+93.6 unpaused hours. The largest authored gap before the Quanzhou chapter was April 1644 to
 December 1666, about 18.1 unpaused hours without a new **dated** opening.
 Other mechanics and non-calendar stories can still run in that interval.
 Treat the gap as a content priority, not as claimed gameplay time or
 evidence from a native playthrough.
+
+The Qing maritime restrictions beginning in 1656 now open a Quanzhou
+chapter between the 1644 transition and the 1666 Makassar War. The
+[historical research](https://www.cambridge.org/core/journals/itinerario/article/networks-vs-the-state-or-all-under-heaven-chinese-migrants-technological-circulation-and-the-early-modern-qing-empire/F833CFA8E489D1AE6080DCF7E025749E)
+anchors the year. July 1 is a fictional in-game news date, not a claim
+about when the actual order was issued. Earlier Quanzhou timber orders
+can cushion the price response. Wage relief at the quay and inland
+contract transfer lead to different gameplay follow-ups. A scoped local
+date cannot override any existing regional event.
+With this chapter present, the largest remaining authored gap is
+December 1666 to June 1688, about 17.2 unpaused hours on the same clock.

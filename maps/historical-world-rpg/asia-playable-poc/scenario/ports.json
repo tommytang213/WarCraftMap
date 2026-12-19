@@ -4392,6 +4392,132 @@
           }
         }
       ]
+    },
+    {
+      "id": 115,
+      "port": 2,
+      "gate": {
+        "kind": "milestone",
+        "value": "poc_qing_maritime_restrictions"
+      },
+      "title": "The Cargo That Cannot Sail",
+      "brief": "The new restrictions halt private sailings in this chapter. Families ask the shipowners for storage wages, while wharf clerks seek a permitted inland buyer.",
+      "routes": [
+        {
+          "destination": 2,
+          "costGold": 16,
+          "costLumber": 4,
+          "rewardGold": 50,
+          "rewardLumber": 0,
+          "reputation": 5,
+          "label": "Pay storage wages and release eligible timber locally",
+          "outcome": "Ordinary buyers may take the verified surplus, and the carriers receive wages without an obligation to sail.",
+          "impact": {
+            "kind": "offer",
+            "good": 6
+          }
+        },
+        {
+          "destination": 4,
+          "costGold": 23,
+          "costLumber": 0,
+          "rewardGold": 61,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Transfer the contracts to Hangzhou's inland buyers",
+          "outcome": "Hangzhou opens a separate timber order. The affected families can collect the old wages before taking new work.",
+          "impact": {
+            "kind": "demand",
+            "good": 6
+          }
+        }
+      ]
+    },
+    {
+      "id": 116,
+      "port": 2,
+      "gate": {
+        "kind": "priorStory",
+        "value": {
+          "story": 115,
+          "side": 0
+        }
+      },
+      "title": "The Names on the Waiting Bench",
+      "brief": "The open sale pays the yard but not every worker has a receipt. The steward can recognize the porters who witnessed unloading or offer a clean settlement at another registry.",
+      "routes": [
+        {
+          "destination": 2,
+          "costGold": 13,
+          "costLumber": 3,
+          "rewardGold": 47,
+          "rewardLumber": 0,
+          "reputation": 5,
+          "label": "Hold a public hearing at the unloading desk",
+          "outcome": "The watch secures the hearing. The paid names stay separate from the unpaid claims.",
+          "impact": {
+            "kind": "defense",
+            "good": 0
+          }
+        },
+        {
+          "destination": 3,
+          "costGold": 19,
+          "costLumber": 0,
+          "rewardGold": 56,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Send verified orders to the Wenzhou guild",
+          "outcome": "Wenzhou pays only for new orders, while the old wage claims receive signed copies for review.",
+          "impact": {
+            "kind": "demand",
+            "good": 6
+          }
+        }
+      ]
+    },
+    {
+      "id": 117,
+      "port": 4,
+      "gate": {
+        "kind": "priorStory",
+        "value": {
+          "story": 115,
+          "side": 1
+        }
+      },
+      "title": "The Canal Bill Has a Due Date",
+      "brief": "The inland buyer accepts the loads but wants the old crews to finance the transfer. The clerk asks whether the new buyers will stand behind their own orders.",
+      "routes": [
+        {
+          "destination": 4,
+          "costGold": 16,
+          "costLumber": 2,
+          "rewardGold": 48,
+          "rewardLumber": 0,
+          "reputation": 5,
+          "label": "Require the buyer to pay before unloading",
+          "outcome": "The buyer pays the bill on time. The spare timber can be sold locally without a lien on the crews.",
+          "impact": {
+            "kind": "offer",
+            "good": 6
+          }
+        },
+        {
+          "destination": 2,
+          "costGold": 20,
+          "costLumber": 0,
+          "rewardGold": 55,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Take the settled bill back to Quanzhou's watch",
+          "outcome": "Quanzhou's watch records the completed settlement, keeping unrelated shipments clear of the dispute.",
+          "impact": {
+            "kind": "defense",
+            "good": 0
+          }
+        }
+      ]
     }
   ]
 }

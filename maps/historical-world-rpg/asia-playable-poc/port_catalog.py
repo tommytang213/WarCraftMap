@@ -530,8 +530,20 @@ def compile_history(rows, template, region_history, port_count, goods_count, sto
     out = [f"    set WC3PocHistoryCount = {len(rows)}"]
     prior_year, prior_round = 0, 0
     for i, row in enumerate(rows, 1):
-        if set(row) - {"legacy"} != keys or row["id"] in used or row["id"] not in parent_date or int(parent_date[row["id"]][:4]) != row["year"]:
-            raise ValueError("history must reference a distinct project event and its year")
+        if set(row) - {"legacy", "campaignDate"} != keys or row["id"] in used:
+            raise ValueError("history must reference a distinct event")
+        if row["id"] in parent_date:
+            if "campaignDate" in row:
+                raise ValueError("cannot override a regional event's authored date")
+            date = parent_date[row["id"]]
+        else:
+            date = row.get("campaignDate")
+            if (not re.fullmatch(r"poc_[a-z0-9_]{1,64}", row["id"]) or not isinstance(date, str)
+                    or not re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", date)
+                    or not 1 <= int(date[8:10]) <= 30):
+                raise ValueError("local events require a scoped ID and explicit in-game date")
+        if int(date[:4]) != row["year"]:
+            raise ValueError("history date must match its anchor year")
         if not isinstance(row["source"], str) or not row["source"].startswith("https://"):
             raise ValueError("history needs a cited historical anchor")
         year = _number(row["year"], 1450, 1820)
@@ -544,7 +556,6 @@ def compile_history(rows, template, region_history, port_count, goods_count, sto
         prior_year, prior_round = year, round_
         # The base map has 30-day months. Preserve each authored month/day
         # without asking the engine for a nonexistent 31st.
-        date = parent_date[row["id"]]
         month = _number(int(date[5:7]), 1, 12)
         day = min(30, _number(int(date[8:10]), 1, 31))
         v = dict(Year=year, StartDate=10000*year + 100*month + day, Round=round_, Port=_number(row["port"], 1, port_count),
