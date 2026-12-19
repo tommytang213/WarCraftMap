@@ -39,7 +39,7 @@ native tests explain its interaction with timed original missions and saves.
   arithmetic, raw quest count, or automated-only checks.
 
 Current authored calendar milestones after the start are in 1592, 1600, 1602,
-1609, 1635, and 1644. The planned farther horizon is not an implemented chapter.
+1609, 1635, 1644, and 1666. The planned farther horizon is not an implemented chapter.
 
 First authored follow-up chain: the 1592 Imjin War news opens the fictional
 port relief story, and its exact completed branch opens a different sequel in
@@ -73,3 +73,11 @@ market opens a dry-store or alternative-supplier decision. Financing a second
 buyer opens an independent settlement dispute in Haojing. Only the captain
 who completed the corresponding branch sees that sequel. These choices
 change local supply, demand or defense; they do not rewrite the charter.
+
+
+The 1666 Makassar war now reaches Pasalun as shipping news, not as a new
+playable city. The [Indonesian National Archives' Makassar records](https://sejarah-nusantara.anri.go.id/corpusdiplomaticum_contracts_search/?areaName=Makassar&q=)
+anchor the conflict period. A prepared port that previously honored the
+alternate Manila replacement-supply route now retains cheaper clove stocks.
+The local price response and the new choice between Pasalun stallholders and
+a guaranteed Manila order are fictional consequences.

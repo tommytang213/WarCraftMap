@@ -2892,6 +2892,46 @@
           }
         }
       ]
+    },
+    {
+      "id": 79,
+      "port": 10,
+      "gate": {
+        "kind": "milestone",
+        "value": "makassar_war"
+      },
+      "title": "The Cargo Not Yet Spoken For",
+      "brief": "The news from Makassar unsettles shipping. Pasalun has one independent clove lot and must decide who gets it.",
+      "routes": [
+        {
+          "destination": 10,
+          "costGold": 17,
+          "costLumber": 2,
+          "rewardGold": 46,
+          "rewardLumber": 0,
+          "reputation": 5,
+          "label": "Keep the lot on sale for the local stalls",
+          "outcome": "Local stallholders get a supply outside the delayed routes.",
+          "impact": {
+            "kind": "offer",
+            "good": 5
+          }
+        },
+        {
+          "destination": 8,
+          "costGold": 22,
+          "costLumber": 0,
+          "rewardGold": 59,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Take a guaranteed order from the Manila spice exchange",
+          "outcome": "Manila's exchange guarantees a bid under its own name; Pasalun's stallholders must find a different supply.",
+          "impact": {
+            "kind": "demand",
+            "good": 5
+          }
+        }
+      ]
     }
   ]
 }
