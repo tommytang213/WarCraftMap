@@ -25,7 +25,7 @@ function WC3Poc_RoutesChat takes nothing returns nothing
     local integer c = 0
     local string cmd = GetEventPlayerChatString()
     if cmd == "-route" then
-        call WC3Poc_Say(p, "Use -route story / freight / clue / war, -route crew N, or -route N for a harbor already in your chart.")
+        call WC3Poc_Say(p, "Use -route story / freight / clue / war / front / captive, -route crew N, or -route N for a charted harbor.")
         if choice > 0 then
             call WC3Poc_Say(p, "Story: " + WC3PocStoryTitle[WC3PocCurrentStory[i]] + " -> " + WC3PocPortName[WC3PocStoryDestination[choice]] + ".")
         endif
@@ -45,6 +45,20 @@ function WC3Poc_RoutesChat takes nothing returns nothing
             call WC3Poc_RoutePing(p, port, "War objective", null)
         else
             call WC3Poc_Say(p, "No current objective for your faction commission.")
+        endif
+    elseif cmd == "-route front" then
+        set port = WC3Poc_WarObjective(WC3PocAllegiance[i])
+        if port != 0 then
+            call PingMinimapForPlayer(p, WC3PocFrontPostX[port], WC3PocFrontPostY[port], 5.0)
+            call WC3Poc_Say(p, "Marked the inland post at " + WC3PocPortName[port] + ".")
+        else
+            call WC3Poc_Say(p, "No current objective for your faction commission.")
+        endif
+    elseif cmd == "-route captive" then
+        if WC3Poc_CaptiveAboard(p, i) then
+            call WC3Poc_RoutePing(p, WC3PocCaptiveBroker[i], "Prisoner exchange", WC3PocCaptiveEscort[i])
+        else
+            call WC3Poc_Say(p, "No active prisoner exchange.")
         endif
     elseif cmd == "-route clue" then
         call WC3Poc_RoutePing(p, WC3Poc_ExploreNextPort(i, clue), "Clue coast", WC3PocExploreScout[i])

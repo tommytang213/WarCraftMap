@@ -1,0 +1,48 @@
+from collections import defaultdict
+from pathlib import Path
+import unittest
+
+from jass_subset import run_functions
+
+
+SRC = Path(__file__).resolve().parents[1] / "src/routes.j"
+
+
+class RouteTests(unittest.TestCase):
+    def setUp(self):
+        self.messages, self.pings = [], []
+        self.cmd, self.war, self.captive = "-route front", 3, True
+        self.s = {
+            "WC3PocCurrentBranch": defaultdict(int), "WC3PocDispatchActive": defaultdict(int),
+            "WC3PocExploreActive": defaultdict(int), "WC3PocAllegiance": {0: 1}, "WC3PocPortCount": 11,
+            "WC3PocFrontPostX": {3: 1232.0}, "WC3PocFrontPostY": {3: -4880.0},
+            "WC3PocPortName": {3: "Wenzhou", 9: "Haojing"},
+            "WC3PocCaptiveBroker": {0: 9}, "WC3PocCaptiveEscort": {0: "escort"},
+            "WC3PocPortBerthX": {9: -4304.0}, "WC3PocPortBerthY": {9: -10096.0},
+            "GetTriggerPlayer": lambda: 0, "GetPlayerId": lambda p: p,
+            "GetEventPlayerChatString": lambda: self.cmd,
+            "GetUnitName": lambda unit: unit, "WC3Poc_UsesBerth": lambda unit: unit == "escort",
+            "WC3Poc_WarObjective": lambda faction: self.war if faction else 0,
+            "WC3Poc_CaptiveAboard": lambda p, i: self.captive,
+            "WC3Poc_Say": lambda p, message: self.messages.append((p, message)),
+            "PingMinimapForPlayer": lambda *args: self.pings.append(args),
+            "SubString": lambda s, a, b: s[a:b], "I2S": str, "S2I": int, "StringLength": len,
+            "IMaxBJ": max, "WC3Poc_ExploreNextPort": lambda *_: 0,
+        }
+        run_functions(self.s, [(SRC, "WC3Poc_RoutePing"), (SRC, "WC3Poc_RoutesChat")])
+
+    def test_front_marks_post_not_port_or_berth(self):
+        self.s["WC3Poc_RoutesChat"]()
+        self.assertEqual(self.pings, [(0, 1232.0, -4880.0, 5.0)])
+        self.war = 0
+        self.s["WC3Poc_RoutesChat"]()
+        self.assertEqual(len(self.pings), 1)
+
+    def test_exchange_marks_current_broker_berth_only_while_active(self):
+        self.cmd = "-route captive"
+        self.s["WC3Poc_RoutesChat"]()
+        self.assertEqual(self.pings, [(0, -4304.0, -10096.0, 5.0)])
+        self.captive = False
+        self.s["WC3Poc_RoutesChat"]()
+        self.assertEqual(len(self.pings), 1)
+        self.assertEqual(self.s["WC3PocCaptiveBroker"][0], 9)

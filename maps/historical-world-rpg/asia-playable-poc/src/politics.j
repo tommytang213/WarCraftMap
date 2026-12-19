@@ -335,7 +335,7 @@ function WC3Poc_WarBrief takes player p, integer faction returns nothing
         set role = "relief"
     endif
     call WC3Poc_Say(p, "War objective: " + WC3PocPortName[port] + " | pressure " + I2S(WC3PocPoliticalPressure[port]) + "/9 | attacker treasury " + I2S(WC3PocFactionWarChest[attacker]) + " | campaign rounds left " + I2S(IMaxBJ(0, 6 - WC3PocFactionExhaustion[attacker])) + ".")
-    call WC3Poc_Say(p, "Use -route war to mark the objective, then -company " + role + " N with a supplied local company.")
+    call WC3Poc_Say(p, "Use -route war to mark the harbor, -route front for the inland post, or -company " + role + " N with a supplied local company.")
     if WC3Poc_FlotillaBonus(attacker, port) == 1 then
         call WC3Poc_Say(p, "The supply flotilla reached the roadstead: +1 pressure on supplied council rounds.")
     elseif WC3PocFactionFlotilla[attacker] != null then
@@ -357,7 +357,7 @@ function WC3Poc_PoliticsBoard takes player p, integer port returns nothing
     if f == 0 then
         call WC3Poc_Say(p, "No political commission. Remain neutral, or use -pact join at a faction seat with 5 local trust.")
     else
-        call WC3Poc_Say(p, "Commission: " + WC3PocFactionTitle[f] + " for " + WC3PocFactionName[f] + ". " + WC3PocCoastalBulletin[f])
+        call WC3Poc_Say(p, "Commission: " + WC3PocFactionTitle[f] + " | Service of " + WC3PocFactionName[f] + ". " + WC3PocCoastalBulletin[f])
         call WC3Poc_WarBrief(p, f)
         call WC3Poc_AllianceStatus(p, f)
         if WC3PocCoastalWar[f] != 0 and port == WC3PocFactionSeat[f] then
