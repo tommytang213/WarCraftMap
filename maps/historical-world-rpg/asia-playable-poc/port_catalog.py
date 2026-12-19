@@ -62,7 +62,7 @@ def compile_ports(document, template):
                "rewardLumber": ("RewardLumber", 0, 1000),
                "reputation": ("Respect", -10, 10)}
     for i, story in enumerate(stories, 1):
-        if set(story) != {"id", "port", "title", "brief", "routes"} or _number(story["id"], i, i) != i:
+        if set(story) - {"rotation"} != {"id", "port", "title", "brief", "routes"} or _number(story["id"], i, i) != i:
             raise ValueError("stories must have contiguous IDs")
         port = _number(story["port"], 1, len(ports))
         populated.add(port)
@@ -71,6 +71,7 @@ def compile_ports(document, template):
             raise ValueError("duplicate local story title")
         titles.add(title.lower())
         emit("StoryPort", i, port)
+        emit("StoryRotation", i, _number(story.get("rotation", 0), 0, 3))
         emit("StoryTitle", i, title)
         emit("StoryBrief", i, _text(story["brief"]))
         routes = story["routes"]

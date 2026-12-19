@@ -74,6 +74,10 @@ function WC3Poc_StoryCost takes player p, integer gold, integer lumber returns b
     return true
 endfunction
 
+function WC3Poc_StoryIsOffered takes integer n returns boolean
+    return WC3PocStoryRotation[n] == 0 or WC3PocStoryRotation[n] == 1 + ModuloInteger(WC3PocCouncilRounds / 3 + WC3PocStorySeed + WC3PocStoryPort[n] / 3, 3)
+endfunction
+
 function WC3Poc_StoryStory takes player p, integer i, integer n returns nothing
     local integer a = n * 2
     local integer z = a + 1
@@ -83,6 +87,8 @@ function WC3Poc_StoryStory takes player p, integer i, integer n returns nothing
         call WC3Poc_Say(p, "Visit " + WC3PocPortName[WC3PocStoryPort[n]] + " to hear this story.")
     elseif WC3PocStoryResult[i * 256 + n] != 0 then
         call WC3Poc_Say(p, "This story is already closed. See -port journal.")
+    elseif not WC3Poc_StoryIsOffered(n) and WC3PocCurrentStory[i] != n then
+        call WC3Poc_Say(p, "That notice is not posted right now. The rotating harbor board refreshes every 3 council rounds.")
     elseif WC3PocCurrentStory[i] != 0 and WC3PocCurrentBranch[i] != 0 then
         call WC3Poc_Say(p, "Finish or abandon your active story before taking another.")
     else
@@ -174,14 +180,14 @@ function WC3Poc_PortBoard takes player p, integer i returns nothing
     call WC3Poc_Say(p, WC3PocPortName[port] + " | local trust " + I2S(WC3PocPortRespect[i * 32 + port]) + ".")
     loop
         exitwhen n > WC3PocStoryCount
-        if WC3PocStoryPort[n] == port and WC3PocStoryResult[i * 256 + n] == 0 then
+        if WC3PocStoryPort[n] == port and WC3PocStoryResult[i * 256 + n] == 0 and WC3Poc_StoryIsOffered(n) then
             set offers = offers + 1
             call WC3Poc_Say(p, "-port " + I2S(n) + " | " + WC3PocStoryTitle[n])
         endif
         set n = n + 1
     endloop
     if offers == 0 then
-        call WC3Poc_Say(p, "All current local stories have closed.")
+        call WC3Poc_Say(p, "No local stories are open right now. Check the board again after the next 3-round refresh.")
     endif
 endfunction
 
@@ -275,6 +281,7 @@ function WC3Poc_PortsInit takes nothing returns nothing
     local trigger deaths = CreateTrigger()
     local integer i = 0
     // @PORT_STORY_CATALOG@
+    set WC3PocStorySeed = GetRandomInt(0, 2)
     loop
         exitwhen i >= 12
         if GetPlayerController(Player(i)) == MAP_CONTROL_USER and GetPlayerSlotState(Player(i)) == PLAYER_SLOT_STATE_PLAYING then

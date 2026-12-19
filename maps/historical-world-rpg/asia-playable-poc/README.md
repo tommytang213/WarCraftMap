@@ -34,7 +34,7 @@ and balance are not verified by the package build.
 
 ## Development checkpoint: Port stories
 
-The prototype adds 27 optional stories with 54 branches at 11 named harbors.
+The prototype adds 38 optional stories with 76 branches at 11 named harbors.
 At a harbor use `-port` for its board and `-port <number>` for the briefing.
 Choose `-port a` or `-port b` and pay listed costs at origin. At the listed
 destination, bring the exact unit named when you accepted. `-port finish`

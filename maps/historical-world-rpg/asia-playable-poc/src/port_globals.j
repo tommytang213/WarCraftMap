@@ -25,3 +25,5 @@
     unit array WC3PocPortVisitor
     unit array WC3PocStoryTraveler
     unit array WC3PocStoryPreferredTraveler
+    integer array WC3PocStoryRotation
+    integer WC3PocStorySeed = 0
