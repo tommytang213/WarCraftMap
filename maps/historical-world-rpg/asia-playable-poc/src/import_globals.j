@@ -16,3 +16,5 @@
     integer array WC3PocImportEscortSamples
     unit array WC3PocImportEscortHull
     integer array WC3PocEscortAssignment
+    boolean array WC3PocImportThreatTried
+    unit array WC3PocImportThreat

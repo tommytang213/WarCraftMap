@@ -9,11 +9,62 @@ function WC3Poc_ImportLive takes unit u returns boolean
     return u != null and GetUnitTypeId(u) != 0 and GetOwningPlayer(u) == Player(PLAYER_NEUTRAL_PASSIVE) and GetWidgetLife(u) > 0.405 and not IsUnitHidden(u) and not IsUnitLoaded(u)
 endfunction
 
+// The optional encounter uses a checked roadstead and never targets anyone
+// except the enrolled Escort. It is not a prize or a source of new cargo.
+function WC3Poc_ImportThreatClear takes integer n returns nothing
+    local unit threat = WC3PocImportThreat[n]
+    set WC3PocImportThreat[n] = null
+    if threat != null and GetUnitTypeId(threat) != 0 and GetOwningPlayer(threat) == Player(PLAYER_NEUTRAL_AGGRESSIVE) then
+        call RemoveUnit(threat)
+    endif
+    set threat = null
+endfunction
+
+function WC3Poc_ImportThreatBeaten takes integer n returns boolean
+    local unit threat = WC3PocImportThreat[n]
+    local boolean beaten = threat == null or GetUnitTypeId(threat) == 0 or GetWidgetLife(threat) <= 0.405
+    set threat = null
+    return beaten
+endfunction
+
+function WC3Poc_ImportThreatStart takes integer n, unit convoy returns nothing
+    local integer src = WC3PocImportSource[n]
+    local integer dst = WC3PocImportTarget[n]
+    local integer captain = WC3PocImportEscortCaptain[n]
+    local integer risk = IMaxBJ(WC3PocPiracyRiskUntil[src], WC3PocPiracyRiskUntil[dst]) - WC3PocCouncilRounds
+    local real x = WC3PocPortRoadsteadX[src]
+    local real y = WC3PocPortRoadsteadY[src]
+    local real dx = GetUnitX(convoy) - x
+    local real dy = GetUnitY(convoy) - y
+    local unit raider = null
+    if not WC3PocImportThreatTried[n] and captain > 0 and risk >= 3 and WC3PocImportEscortSamples[n] >= 2 and dx * dx + dy * dy <= 640000.0 then
+        set WC3PocImportThreatTried[n] = true
+        if IsPlayerEnemy(Player(PLAYER_NEUTRAL_AGGRESSIVE), Player(captain - 1)) and not IsTerrainPathable(x, y, PATHING_TYPE_FLOATABILITY) then
+            set raider = CreateUnit(Player(PLAYER_NEUTRAL_AGGRESSIVE), 'hbsh', x, y, 90.0)
+            if raider != null then
+                call SetUnitAcquireRange(raider, 0.0)
+                call BlzSetUnitName(raider, "Convoy raider")
+                call BlzSetUnitMaxHP(raider, 330)
+                call SetWidgetLife(raider, 330.0)
+                call BlzSetUnitBaseDamage(raider, 12, 0)
+                if IssueTargetOrder(raider, "attack", WC3PocImportEscortHull[n]) then
+                    set WC3PocImportThreat[n] = raider
+                    call WC3Poc_Say(Player(captain - 1), "A raider is pursuing your Escort. Drive it off before the convoy unloads to claim the escort reward.")
+                else
+                    call RemoveUnit(raider)
+                endif
+            endif
+        endif
+    endif
+    set raider = null
+endfunction
+
 function WC3Poc_ImportEscortEnd takes integer n returns nothing
     local integer captain = WC3PocImportEscortCaptain[n]
     if captain > 0 and WC3PocEscortAssignment[captain - 1] == n then
         set WC3PocEscortAssignment[captain - 1] = 0
     endif
+    call WC3Poc_ImportThreatClear(n)
     set WC3PocImportEscortCaptain[n] = 0
     set WC3PocImportEscortKey[n] = 0
     set WC3PocImportEscortMiss[n] = 0
@@ -45,7 +96,7 @@ function WC3Poc_ImportEscortJoin takes player p, integer i, integer n returns bo
     if n > 0 and n <= WC3PocImportCount then
         set port = WC3PocImportSource[n]
         set convoy = WC3PocImportShip[n]
-        if WC3Poc_ImportLive(convoy) and WC3PocImportEscortCaptain[n] == 0 and WC3PocEscortAssignment[i] == 0 and WC3Poc_PoliticalTradeOpen(p, port) and WC3Poc_PoliticalTradeOpen(p, WC3PocImportTarget[n]) and escort != null and WC3Poc_FindPortMatching(p, escort, port) == port and WC3Poc_ImportEscortNear(escort, convoy, 520.0) then
+        if WC3Poc_ImportLive(convoy) and not WC3PocImportThreatTried[n] and WC3PocImportEscortCaptain[n] == 0 and WC3PocEscortAssignment[i] == 0 and WC3Poc_PoliticalTradeOpen(p, port) and WC3Poc_PoliticalTradeOpen(p, WC3PocImportTarget[n]) and escort != null and WC3Poc_FindPortMatching(p, escort, port) == port and WC3Poc_ImportEscortNear(escort, convoy, 520.0) then
             set WC3PocImportEscortCaptain[n] = i + 1
             set WC3PocImportEscortKey[n] = key
             set WC3PocImportEscortHull[n] = escort
@@ -87,12 +138,12 @@ function WC3Poc_ImportEscortSettle takes integer n, unit convoy, boolean arrived
     local player p = null
     if captain > 0 then
         set p = Player(captain - 1)
-        if arrived and WC3Poc_ImportEscortValid(n) and WC3PocImportEscortSamples[n] >= 2 and WC3Poc_ImportEscortNear(WC3PocImportEscortHull[n], convoy, 420.0) and WC3Poc_PoliticalTradeOpen(p, port) and WC3Poc_PoliticalTradeOpen(p, WC3PocImportSource[n]) then
+        if arrived and WC3Poc_ImportEscortValid(n) and WC3PocImportEscortSamples[n] >= 2 and WC3Poc_ImportThreatBeaten(n) and WC3Poc_ImportEscortNear(WC3PocImportEscortHull[n], convoy, 420.0) and WC3Poc_PoliticalTradeOpen(p, port) and WC3Poc_PoliticalTradeOpen(p, WC3PocImportSource[n]) then
             call WC3Poc_StoryCost(p, -36, 0)
             set WC3PocPortRespect[(captain - 1) * 32 + port] = WC3PocPortRespect[(captain - 1) * 32 + port] + 2
             call WC3Poc_Say(p, "Convoy delivered: 36 gold and 2 destination trust. The convoy retained its own cargo.")
         else
-            call WC3Poc_Say(p, "Escort ended without a reward. Successful delivery needs the assigned hull close to the convoy.")
+            call WC3Poc_Say(p, "Escort ended without a reward. The assigned hull must be close at unloading and any pursuing raider must be defeated.")
         endif
         call WC3Poc_ImportEscortEnd(n)
     endif
@@ -157,6 +208,7 @@ function WC3Poc_ImportSail takes integer n returns boolean
     set WC3PocImportExpires[n] = WC3PocCouncilRounds + 5
     set WC3PocImportFromFaction[n] = f
     set WC3PocImportToFaction[n] = other
+    set WC3PocImportThreatTried[n] = false
     set WC3PocImportShip[n] = u
     set u = null
     return true
@@ -182,8 +234,11 @@ function WC3Poc_ImportStep takes integer n returns nothing
                 set WC3PocMarketOffer[key] = WC3PocMarketOffer[key] + 1
                 call WC3Poc_ImportClose(n, true)
             endif
-        elseif GetUnitCurrentOrder(u) == 0 then
-            call IssuePointOrder(u, "move", WC3PocPortBerthX[dst], WC3PocPortBerthY[dst])
+        else
+            call WC3Poc_ImportThreatStart(n, u)
+            if GetUnitCurrentOrder(u) == 0 then
+                call IssuePointOrder(u, "move", WC3PocPortBerthX[dst], WC3PocPortBerthY[dst])
+            endif
         endif
     endif
     set u = null

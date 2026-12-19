@@ -14,10 +14,11 @@ SRC = HERE / "src" / "imports.j"
 class ImportTrafficTests(unittest.TestCase):
     def setUp(self):
         fields = ("ImportSource ImportTarget ImportGood ImportInterval ImportFromFaction ImportToFaction "
-                  "ImportExpires ImportLastDispatch ImportDelivered ImportLost ImportShip ImportEscortCaptain ImportEscortKey ImportEscortMiss ImportEscortSamples ImportEscortHull EscortAssignment ShipSelected Ship ShipClass PatrolPort PortRespect "
-                  "PoliticalOwner PoliticalPressure PiracyRiskUntil CoastalWar MarketOffer OfferCap PortBerthX PortBerthY")
+                  "ImportExpires ImportLastDispatch ImportDelivered ImportLost ImportShip ImportEscortCaptain ImportEscortKey ImportEscortMiss ImportEscortSamples ImportEscortHull ImportThreat ImportThreatTried EscortAssignment ShipSelected Ship ShipClass PatrolPort PortRespect "
+                  "PoliticalOwner PoliticalPressure PiracyRiskUntil CoastalWar MarketOffer OfferCap PortBerthX PortBerthY PortRoadsteadX PortRoadsteadY")
         self.s = {f"WC3Poc{k}": defaultdict(int) for k in fields.split()}
         self.s["WC3PocImportShip"] = defaultdict(lambda: None)
+        self.s["WC3PocImportThreat"] = defaultdict(lambda: None)
         for k, value in {
             "ImportSource": {1: 1}, "ImportTarget": {1: 9}, "ImportGood": {1: 1},
             "ImportInterval": {1: 7}, "MarketOffer": {17: 5, 145: 1}, "OfferCap": {145: 2},
@@ -26,33 +27,47 @@ class ImportTrafficTests(unittest.TestCase):
             self.s["WC3Poc"+k].update(value)
         self.present, self.x, self.order, self.removes = False, -1000.0, True, 0
         self.escort_x=-1000.0
+        self.raider_life=330.0
+        self.raider_spawns=0
+        self.raider_removals=0
+        self.raider_orders=[]
+        self.s["WC3PocPortRoadsteadX"][1]=-1000.0
         self.paid=[]
         self.s["WC3PocShip"][1]="escort"
         self.s["WC3PocShipClass"][1]=2
         self.s["WC3PocShipSelected"][0]=1
         self.s["WC3PocImportCount"]=1
         self.s.update(
-            WC3PocCouncilRounds=7, Player=int, PLAYER_NEUTRAL_PASSIVE=15, PATHING_TYPE_FLOATABILITY=0,
-            GetUnitTypeId=lambda u: 1 if self.present or u == "escort" else 0, GetOwningPlayer=lambda u: 0 if u == "escort" else 15,
-            GetWidgetLife=lambda _: 100.0, IsUnitHidden=lambda _: False, IsUnitLoaded=lambda _: False,
+            WC3PocCouncilRounds=7, Player=int, PLAYER_NEUTRAL_PASSIVE=15, PLAYER_NEUTRAL_AGGRESSIVE=12, IMaxBJ=max, PATHING_TYPE_FLOATABILITY=0,
+            GetUnitTypeId=lambda u: 1 if self.present or u in ("escort", "raider") else 0, GetOwningPlayer=lambda u: 0 if u == "escort" else 12 if u == "raider" else 15,
+            GetWidgetLife=lambda u: self.raider_life if u == "raider" else 100.0, IsUnitHidden=lambda _: False, IsUnitLoaded=lambda _: False,
             IsTerrainPathable=lambda *_: False, CreateUnit=self.create, RemoveUnit=self.remove,
             IssuePointOrder=lambda *_: self.order, SetUnitAcquireRange=lambda *_: None,
             BlzSetUnitName=lambda *_: None, GetUnitX=lambda u: self.escort_x if u == "escort" else self.x,
             GetUnitY=lambda _: 0, GetUnitCurrentOrder=lambda _: 0,
             WC3Poc_StoryCost=lambda *args: self.paid.append(args),
+            IsPlayerEnemy=lambda *_: True, BlzSetUnitMaxHP=lambda *_: None,
+            SetWidgetLife=lambda *_: None, BlzSetUnitBaseDamage=lambda *_: None,
+            IssueTargetOrder=lambda *args: self.raider_orders.append(args) or True,
             WC3Poc_Say=lambda *_: None, WC3Poc_FindPortMatching=lambda p,u,n: n if p==0 else 0,
             WC3Poc_PoliticalTradeOpen=lambda *_: True,
         )
         run_functions(self.s, [(SRC, "WC3Poc_" + n) for n in
-                               ("ImportOpen", "ImportLive", "ImportClose", "ImportSail", "ImportStep", "ImportEscortEnd", "ImportEscortNear", "ImportEscortValid", "ImportEscortJoin", "ImportEscortStep", "ImportEscortSettle")])
+                               ("ImportOpen", "ImportLive", "ImportClose", "ImportSail", "ImportStep", "ImportEscortEnd", "ImportEscortNear", "ImportEscortValid", "ImportEscortJoin", "ImportEscortStep", "ImportEscortSettle", "ImportThreatClear", "ImportThreatStart", "ImportThreatBeaten")])
         self.step = self.s["WC3Poc_ImportStep"]
         self.sail = self.s["WC3Poc_ImportSail"]
 
-    def create(self, *_):
+    def create(self, p, *_):
+        if p == 12:
+            self.raider_spawns += 1
+            return "raider"
         self.present = True
         return "convoy"
 
-    def remove(self, *_):
+    def remove(self, u):
+        if u == "raider":
+            self.raider_removals += 1
+            return
         self.present = False
         self.removes += 1
 
@@ -142,3 +157,23 @@ class ImportTrafficTests(unittest.TestCase):
                 self.step(1)
                 self.assertEqual(g["WC3PocMarketOffer"][145],2)
                 self.assertEqual(self.paid,[])
+
+    def test_elevated_risk_pursues_exact_escort_once_and_never_duplicates_cargo(self):
+        for beaten in (False,True):
+            with self.subTest(beaten=beaten):
+                self.setUp()
+                g=self.s
+                g["WC3PocPiracyRiskUntil"][1]=11
+                self.assertTrue(self.sail(1))
+                self.assertTrue(g["WC3Poc_ImportEscortJoin"](0,0,1))
+                for _ in range(4):
+                    self.step(1)
+                self.assertEqual((self.raider_spawns,self.raider_orders),(1,[("raider","attack","escort")]))
+                if beaten:
+                    self.raider_life=0
+                self.x=self.escort_x=500
+                self.step(1)
+                self.step(1)
+                self.assertEqual(g["WC3PocMarketOffer"][145],2)
+                self.assertEqual(self.raider_removals,1)
+                self.assertEqual(self.paid,[(0,-36,0)] if beaten else [])

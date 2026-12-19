@@ -868,3 +868,12 @@ a late arrival without a genuine escort, 3 consecutive out-of-range
 reviews, a closed route, or a full hold that never unloads cannot pay.
 Validate actual follow-navigation and mid-route native save/reload.
 Native evidence: pending.
+
+At elevated shipping risk, a volunteered escort may meet 1 raider launched
+at the approach's water roadstead. The encounter targets only its assigned
+escort; an unescorted merchant never starts it. If the raider can actually
+spawn and take its order, no escort reward is paid while it survives.
+The merchant still unloads at most once. Leaving ends the encounter and
+does not permit another boss spawn on the same sailing. Verify that neutral
+diplomacy and the stock attack command work natively; mock orders are not
+combat evidence.
