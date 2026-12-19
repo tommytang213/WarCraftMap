@@ -1,0 +1,45 @@
+from pathlib import Path
+import unittest
+
+from build import verify_original_sovereign_witness
+from jass_subset import run_functions
+
+SOURCE = Path(__file__).resolve().parents[1] / "src/sovereignty.j"
+
+
+class SovereigntyTests(unittest.TestCase):
+    def test_build_rejects_drift_in_exact_owner_witness(self):
+        fixture = (
+            b"set gg_unit_h00T_0043=CreateUnit(p,'h00T',fixture)\n"
+            b"gg_trg_C_H_CHONTU1CHS,gg_unit_h00T_0043,EVENT_UNIT_CHANGE_OWNER\n"
+            b"function Trig_HCZZ_JIESHUConditions takes nothing returns boolean\n"
+            b"return(((GetTriggerUnit()==gg_unit_h00T_0043)and(GetOwningPlayer(GetTriggerUnit())==Player(9))))\n"
+        )
+        verify_original_sovereign_witness(fixture)
+        with self.assertRaisesRegex(ValueError, "ownership witness"):
+            verify_original_sovereign_witness(fixture.replace(b"Player(9)", b"Player(7)"))
+        with self.assertRaisesRegex(ValueError, "ownership witness"):
+            verify_original_sovereign_witness(fixture + fixture)
+
+    def test_exact_live_residence_owner_not_inferred_from_customs(self):
+        owner = [7]
+        life = [50.]
+        lines = []
+        state = dict(gg_unit_h00T_0043="verified-town-seat", GetUnitTypeId=lambda u:"h00T", GetWidgetLife=lambda _:life[0],
+                     GetOwningPlayer=lambda u: owner[0], GetPlayerName=str, WC3PocPortCount=11,
+                     WC3PocPoliticalOwner={5:2,6:0}, WC3PocPortName={5:"Tainan",6:"Ryukyu"},
+                     WC3PocFactionName={2:"Customs"}, WC3Poc_Say=lambda p,text:lines.append((p,text)))
+        run_functions(state, [(SOURCE, "WC3Poc_"+n) for n in ("OriginalSovereign", "SovereigntyRead")])
+        read = state["WC3Poc_SovereigntyRead"]
+        read(0,5)
+        owner[0] = 9
+        read(0,5)
+        read(0,6)
+        life[0] = 0.
+        read(0,5)
+        self.assertIn((0,"Tainan | Original residence owner: 7"),lines)
+        self.assertIn((0,"Tainan | Original residence owner: 9"),lines)
+        self.assertEqual(lines.count((0,"Expansion trade authority: Customs")),3)
+        self.assertIn((0,"Tainan | Original residence ownership not verified."),lines)
+        self.assertIn((0,"Ryukyu | Original residence ownership not verified."),lines)
+        self.assertEqual(state["WC3PocPoliticalOwner"],{5:2,6:0})

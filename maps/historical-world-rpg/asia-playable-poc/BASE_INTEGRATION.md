@@ -89,3 +89,10 @@ slots. It reads, never creates, moves, consumes, or reserves base items.
 The native test should take the same readings before and after bag changes,
 an accessory transfer, and save/reload. This is not a replacement for the
 original bag UI and does not yet unify original cargo and expansion freight.
+
+Tainan now has an exact original sovereign witness: the very residence checked
+by the legacy Taiwan capture/reward trigger, not a nearest building. At an
+expansion port, `-port owner` reports that original owner's current value next
+to the expansion trade authority; an unverified or lost seat is shown as unknown.
+Reading ownership does not transfer title, change access or move taxes. Further
+ports and actual policy effects still need exact mapping and native verification.

@@ -304,6 +304,8 @@ function WC3Poc_PortChat takes nothing returns nothing
     local integer b = 0
     if cmd == "-port" then
         call WC3Poc_PortBoard(p, i)
+    elseif cmd == "-port owner" then
+        call WC3Poc_SovereigntyRead(p, WC3Poc_LocalPort(p))
     elseif cmd == "-port a" then
         call WC3Poc_StoryPick(p, i, 0)
     elseif cmd == "-port b" then

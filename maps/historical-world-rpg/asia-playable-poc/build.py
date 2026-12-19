@@ -84,6 +84,19 @@ def compile_doctrine(doc: dict, jass: bytes) -> bytes:
 RANK_STEPS = ("NANJUE", "ZIJUE", "BOJUE", "HOUJUE", "GONGJUE")
 
 
+def verify_original_sovereign_witness(script: bytes) -> None:
+    # Tainan is tied to the exact unit checked by the original Taiwan capture
+    # reward. A nearby building or other unit of the same type is not evidence.
+    guards = (
+        b"set gg_unit_h00T_0043=CreateUnit(p,'h00T',",
+        b"gg_trg_C_H_CHONTU1CHS,gg_unit_h00T_0043,EVENT_UNIT_CHANGE_OWNER",
+        b"function Trig_HCZZ_JIESHUConditions takes nothing returns boolean\n"
+        b"return(((GetTriggerUnit()==gg_unit_h00T_0043)and(GetOwningPlayer(GetTriggerUnit())==Player(9))))",
+    )
+    if any(script.count(witness) != 1 for witness in guards):
+        raise ValueError("Tainan original ownership witness changed")
+
+
 def record_original_promotions(script: bytes) -> bytes:
     """Observe the original one-shot committed rank actions, not mutable player names."""
     if b"set WC3PocOriginalRank[" in script:
@@ -239,7 +252,7 @@ def build(source: Path, output: Path, src: Path = HERE / "src") -> dict:
     gameplay = compile_catalog(src.parent / "scenario" / "contracts.json", (src / "gameplay.j").read_bytes())
     anchor = b"function WC3Poc_Init takes nothing returns nothing"
     commonwealth = compile_polity_forms(json.loads((src.parent / "scenario" / "polity-forms.json").read_text(encoding="utf-8")), (src / "commonwealth.j").read_bytes())
-    extensions = [(src / "loyalty.j").read_bytes(), ports, (src / "garrison.j").read_bytes(), marches, (src / "alliances.j").read_bytes(), (src / "trade_access.j").read_bytes(), (src / "accords.j").read_bytes(), commonwealth, politics, faith, gazette, history, (src / "merchant.j").read_bytes(), (src / "haven.j").read_bytes(), markets, (src / "warehouse.j").read_bytes(), imports, doctrine, (src / "country.j").read_bytes(), (src / "naval.j").read_bytes(), (src / "captives.j").read_bytes(), (src / "prize.j").read_bytes(),
+    extensions = [(src / "loyalty.j").read_bytes(), (src / "sovereignty.j").read_bytes(), ports, (src / "garrison.j").read_bytes(), marches, (src / "alliances.j").read_bytes(), (src / "trade_access.j").read_bytes(), (src / "accords.j").read_bytes(), commonwealth, politics, faith, gazette, history, (src / "merchant.j").read_bytes(), (src / "haven.j").read_bytes(), markets, (src / "warehouse.j").read_bytes(), imports, doctrine, (src / "country.j").read_bytes(), (src / "naval.j").read_bytes(), (src / "captives.j").read_bytes(), (src / "prize.j").read_bytes(),
                   crews, personal, (src / "company.j").read_bytes(), (src / "landwatch.j").read_bytes(), (src / "progression.j").read_bytes(), offices, civic, (src / "explore.j").read_bytes(), dispatches, (src / "audit.j").read_bytes(), (src / "routes.j").read_bytes(), (src / "panel.j").read_bytes(), (src / "recovery.j").read_bytes(), relics, (src / "deeds.j").read_bytes()]
     gameplay = replace_once(gameplay, anchor, b"\n\n".join([*extensions, anchor]))
     gameplay, untranslated = localize(gameplay, read_catalog(src.parent / "scenario" / "zh-Hant-HK.json"))
@@ -250,8 +263,10 @@ def build(source: Path, output: Path, src: Path = HERE / "src") -> dict:
         "crew_globals.j", "progression_globals.j", "civic_globals.j", "explore_globals.j",
         "politic_globals.j", "office_globals.j", "dispatch_globals.j", "faith_globals.j", "company_globals.j", "landwatch_globals.j", "gazette_globals.j", "history_globals.j", "prize_globals.j", "merchant_globals.j", "doctrine_globals.j", "recovery_globals.j", "relic_globals.j",
     ))
+    base_script = before.read("war3map.j")
+    verify_original_sovereign_witness(base_script)
     replacements = {
-        "war3map.j": record_original_promotions(inject_jass(before.read("war3map.j"),
+        "war3map.j": record_original_promotions(inject_jass(base_script,
                                declarations, gameplay)),
         "war3map.w3i": map_info_name(before.read("war3map.w3i")),
     }
