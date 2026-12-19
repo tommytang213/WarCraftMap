@@ -12,7 +12,7 @@ class PoliticsRuntimeTests(unittest.TestCase):
         fields = (
             "Allegiance PoliticalOwner CoastalWar FactionSeat FactionPower PoliticalDefense MarchCount "
             "FactionWarChest FactionCampaignGoal FactionExhaustion FrontStage CoastalBulletin "
-            "PortName FactionName CoastalTruce PoliticalPressure PortRepairUntil Privateer FactionRival MarketOffer FactionSupplyReserve FactionTributeTo FactionTributeUntil PortRespect PirateBanUntil"
+            "PortName FactionName CoastalTruce PoliticalPressure PortRepairUntil Privateer FactionRival MarketOffer OfferCap FactionSupplyReserve FactionTributeTo FactionTributeUntil PortRespect PirateBanUntil"
         )
         s = {f"WC3Poc{name}": defaultdict(int) for name in fields.split()}
         s.update(WC3PocPortCount=3, WC3PocFactionCount=2, WC3PocCouncilRounds=3,
@@ -44,14 +44,14 @@ class PoliticsRuntimeTests(unittest.TestCase):
             "FactionPower": {1: 6},
             "FactionWarChest": {1: funds},
             "PoliticalDefense": {3: 3},
-            "PortName": {3: "Peripheral Port"},
+            "PortName": {1: "East Seat", 2: "West Seat", 3: "Peripheral Port"},
             "FactionName": {1: "East", 2: "West"},
             "FactionRival": {1: 2},
             "MarketOffer": {17: 8},
         }.items():
             s[f"WC3Poc{name}"].update(values)
         names = ("TradeRestriction", "PoliticalTradeOpen", "ChooseWarGoal", "FactionWar",
-                 "FactionPeace", "PetitionWar", "CampaignSupply", "TreatyPaymentRound", "PeaceTerms", "PoliticalMinute", "WarObjective")
+                 "FactionPeace", "DemobilizeRice", "PetitionWar", "CampaignSupply", "TreatyPaymentRound", "PeaceTerms", "PoliticalMinute", "WarObjective")
         s["WC3Poc_OfficeVacate"] = lambda *_: None
         s["WC3Poc_OriginalTradeRestricted"] = lambda *_: False
         s["WC3PocWarSequence"] = 0
@@ -295,3 +295,34 @@ class PoliticsRuntimeTests(unittest.TestCase):
         self.assertEqual(calls, [])
         self.assertEqual(s["WC3PocPoliticalPressure"][4], 3)
         self.assertEqual(s["WC3PocPoliticalOwner"][4], 2)
+
+    def test_truce_returns_only_unused_rice_to_the_original_owning_seat(self):
+        s, notes, _ = self.setup_war()
+        s["WC3Poc_FactionWar"](1,2)
+        s["WC3PocFactionSupplyReserve"].update({1:3,2:2})
+        s["WC3PocMarketOffer"].update({17:8,33:1})
+        s["WC3PocOfferCap"].update({17:10,33:8})
+        s["WC3PocPoliticalOwner"][2] = 3  # No benefit to a new controller.
+        self.assertTrue(s["WC3Poc_CampaignSupply"](1))
+        self.assertTrue(s["WC3Poc_CampaignSupply"](1))
+        self.assertEqual(s["WC3PocMarketOffer"][17],8)
+        s["WC3Poc_FactionPeace"](1,2)
+        self.assertEqual([s["WC3PocFactionSupplyReserve"][k] for k in (1,2)],[0,0])
+        self.assertEqual([s["WC3PocMarketOffer"][k] for k in (17,33)],[9,1])
+        s["WC3Poc_FactionPeace"](1,2)
+        self.assertEqual(s["WC3PocMarketOffer"][17],9)
+        self.assertEqual(sum("returned to market" in note for note in notes),1)
+
+    def test_demobilization_cannot_overfill_or_pay_twice(self):
+        s, notes, _ = self.setup_war()
+        s["WC3Poc_FactionWar"](1,2)
+        s["WC3PocFactionSupplyReserve"].update({1:3,2:2})
+        s["WC3PocMarketOffer"].update({17:9,33:7})
+        s["WC3PocOfferCap"].update({17:10,33:8})
+        before = dict(s["WC3PocFactionWarChest"])
+        s["WC3Poc_FactionPeace"](2,1)
+        s["WC3Poc_FactionPeace"](1,2)
+        self.assertEqual([s["WC3PocFactionSupplyReserve"][k] for k in (1,2)],[0,0])
+        self.assertEqual([s["WC3PocMarketOffer"][k] for k in (17,33)],[10,8])
+        self.assertEqual(dict(s["WC3PocFactionWarChest"]),before)
+        self.assertEqual(sum("returned to market" in note for note in notes),2)

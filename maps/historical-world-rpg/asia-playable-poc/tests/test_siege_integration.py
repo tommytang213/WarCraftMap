@@ -13,7 +13,7 @@ class SiegeIntegrationTests(unittest.TestCase):
         fields = (
             "FactionWarChest FactionCampaignGoal FactionExhaustion FactionSeat FactionPower FactionRival FactionName "
             "FactionTributeUntil FactionTributeTo FactionSupplyReserve CoastalWar CoastalTruce CoastalBulletin "
-            "PoliticalOwner PoliticalDefense PoliticalPressure PortRepairUntil PoliticalSortieRound PortName MarketOffer Privateer Allegiance GranaryReady "
+            "PoliticalOwner PoliticalDefense PoliticalPressure PortRepairUntil PoliticalSortieRound PortName MarketOffer OfferCap Privateer Allegiance GranaryReady "
             "FrontAssault FrontGuard FrontStage FrontStrength FrontResistance FrontLandingX FrontLandingY FrontPostX FrontPostY "
             "FrontMarchStep FrontMarchObserved FrontStalled FrontMarchDistance MarchCount MarchX MarchY FactionLandService FactionSeaWinRecorded LocalReserve ReserveLastWave FrontReserveWaves ReserveLosses FrontSupportKey FrontSupportRound FrontSupportUnit"
         )
@@ -28,7 +28,7 @@ class SiegeIntegrationTests(unittest.TestCase):
             WC3Poc_FlotillaBonus=lambda *_: self.landed, WC3Poc_FlotillaClear=lambda *_: None,
             WC3Poc_FlotillaDispatch=lambda *_: None, WC3Poc_FrontSupportBonus=lambda *_: 0.0,
             Player=lambda f: f, PLAYER_NEUTRAL_PASSIVE=15, PATHING_TYPE_WALKABILITY=0,
-            IsTerrainPathable=lambda *_: False, IMaxBJ=max, IMinBJ=min, RMaxBJ=max, I2R=float,
+            IsTerrainPathable=lambda *_: False, IMaxBJ=max, IMinBJ=min, RMaxBJ=max, I2R=float, I2S=str,
             WC3PocFactionAttackPerService=0.15, WC3PocFactionDefensePerService=0.25, ModuloInteger=lambda a,b: a%b,
             CreateUnit=self.create, RemoveUnit=self.remove, GetOwningPlayer=lambda u: 15,
             GetUnitTypeId=lambda u: int(u in self.units), GetWidgetLife=lambda u: 100.0 if u in self.units else 0.0,
@@ -39,13 +39,13 @@ class SiegeIntegrationTests(unittest.TestCase):
         for key, value in {
             "FactionWarChest": {1: 16, 2: 12}, "FactionSeat": {1: 1, 2: 2},
             "FactionPower": {1: 4, 2: 4}, "FactionRival": {1: 2, 2: 1},
-            "FactionName": {1: "East", 2: "West"}, "PortName": {3: "Trade Port"},
+            "FactionName": {1: "East", 2: "West"}, "PortName": {1: "East Seat", 2: "West Seat", 3: "Trade Port"},
             "PoliticalOwner": {1: 1, 2: 2, 3: 2}, "PoliticalDefense": {1: 4, 2: 4, 3: 1},
             "MarketOffer": {17: 20}, "FrontLandingX": {3: 64.0}, "FrontPostX": {3: 384.0},
         }.items():
             s[f"WC3Poc{key}"].update(value)
         routines = {
-            "politics": ("ChooseWarGoal", "FactionWar", "FactionPeace", "CampaignSupply", "TreatyPaymentRound", "PoliticalMinute"),
+            "politics": ("ChooseWarGoal", "FactionWar", "DemobilizeRice", "FactionPeace", "CampaignSupply", "TreatyPaymentRound", "PoliticalMinute"),
             "garrison": ("ReserveCap", "ReserveWave", "ReserveRecruit", "ReserveMinute"),
             "front": ("MarchKey", "FrontAlive", "FrontRemove", "FrontClear", "FrontDeploy", "FrontAtPost", "FrontMarchSustain", "FrontRound"),
         }

@@ -1158,3 +1158,11 @@ lot is consumed, not another captain's stock or a market lot. Loaded, hidden,
 missing or transferred units and companies with more than 5 rations
 cannot consume inventory. The native witness uses a company after its
 supply ship has departed and verifies storage and movement through reload.
+
+On a completed truce, unused rice donated to an active campaign returns
+to the faction's own still-controlled seat, up to the rice offer cap.
+Used rice never returns, an occupied seat gets nothing, and any surplus
+cannot be withdrawn or sold by the player as a second payout. Neither
+the treasury nor private inventory changes. Other trade restrictions
+remain in force. Verify the demobilization and resumed market in a
+native save, including a later campaign without inheriting the old reserve.

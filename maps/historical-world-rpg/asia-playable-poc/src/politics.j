@@ -174,6 +174,23 @@ function WC3Poc_PetitionWar takes player p, integer i, integer port returns bool
     return true
 endfunction
 
+// Donated rice has already left the carrier. Demobilization brings unused
+// supplies back to the faction's lawfully held seat, never to a new owner.
+function WC3Poc_DemobilizeRice takes integer f returns nothing
+    local integer seat = WC3PocFactionSeat[f]
+    local integer stock = seat * 16 + 1
+    local integer reserve = WC3PocFactionSupplyReserve[f]
+    local integer released = 0
+    set WC3PocFactionSupplyReserve[f] = 0
+    if reserve > 0 and seat > 0 and WC3PocPoliticalOwner[seat] == f then
+        set released = IMaxBJ(0, IMinBJ(reserve, WC3PocOfferCap[stock] - WC3PocMarketOffer[stock]))
+        if released > 0 then
+            set WC3PocMarketOffer[stock] = WC3PocMarketOffer[stock] + released
+            call WC3Poc_WorldAnnounce(WC3PocPortName[seat] + ": unused campaign rice returned to market, lots: " + I2S(released) + ".")
+        endif
+    endif
+endfunction
+
 function WC3Poc_FactionPeace takes integer f, integer rival returns nothing
     local integer port = 1
     local integer i = 0
@@ -188,8 +205,8 @@ function WC3Poc_FactionPeace takes integer f, integer rival returns nothing
     set WC3PocCoastalWar[rival] = 0
     set WC3PocFactionCampaignGoal[f] = 0
     set WC3PocFactionCampaignGoal[rival] = 0
-    set WC3PocFactionSupplyReserve[f] = 0
-    set WC3PocFactionSupplyReserve[rival] = 0
+    call WC3Poc_DemobilizeRice(f)
+    call WC3Poc_DemobilizeRice(rival)
     set WC3PocCoastalTruce[f] = WC3PocCouncilRounds + 8
     set WC3PocCoastalTruce[rival] = WC3PocCouncilRounds + 8
     set WC3PocCoastalBulletin[f] = "Truce with " + WC3PocFactionName[rival] + "."
@@ -208,7 +225,7 @@ function WC3Poc_FactionPeace takes integer f, integer rival returns nothing
         endif
         set i = i + 1
     endloop
-    call WC3Poc_WorldAnnounce("A truce reopens " + WC3PocFactionName[f] + " and " + WC3PocFactionName[rival] + " markets.")
+    call WC3Poc_WorldAnnounce("A truce ends this conflict between " + WC3PocFactionName[f] + " and " + WC3PocFactionName[rival] + ". Other restrictions still apply.")
 endfunction
 
 function WC3Poc_CampaignSupply takes integer faction returns boolean
