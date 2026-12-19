@@ -32,12 +32,46 @@ function WC3Poc_DoctrineLandAward takes player p returns nothing
     set u = null
 endfunction
 
+// Read the existing map's actual controller progression. Do not award XP or set tech levels.
+function WC3Poc_LegacyTraditionView takes player p returns nothing
+    local integer slot = GetPlayerId(p) * 5
+    local integer n = 0
+    local integer tech = 0
+    local string label = ""
+    call WC3Poc_Say(p, "Original map traditions | experience / actual technology level")
+    loop
+        exitwhen n >= 4
+        set tech = udg_KeJiLeiXing[n]
+        if n == 0 then
+            set label = "Legacy naval"
+        elseif n == 1 then
+            set label = "Legacy infantry"
+        elseif n == 2 then
+            set label = "Legacy cavalry"
+        else
+            set label = "Legacy ranged"
+        endif
+        if tech != 0 then
+            call WC3Poc_Say(p, label + ": " + I2S(udg_JunShiChuangTong5_12[slot + n]) + " / " + I2S(GetPlayerTechCount(p, tech, true)))
+        else
+            call WC3Poc_Say(p, label + ": not initialized")
+        endif
+        set n = n + 1
+    endloop
+endfunction
+
 function WC3Poc_DoctrineChat takes nothing returns nothing
     local player p = GetTriggerPlayer()
     local integer i = GetPlayerId(p)
     local integer land = WC3PocLandDrills[i]
     local integer sea = WC3PocSeaDrills[i]
     local integer f = 1
+    if GetEventPlayerChatString() == "-doctrine legacy" then
+        call WC3Poc_LegacyTraditionView(p)
+        set p = null
+        return
+    endif
+    call WC3Poc_Say(p, "Use -doctrine legacy to compare the original combat tracks. They are distinct from these service records.")
     call WC3Poc_Say(p, "Land service: " + I2S(land) + ". Supplied Guards gain " + R2SW(I2R(land) * WC3PocGuardArmorPerService, 1, 1) + " armor; Bowmen gain " + I2S(R2I(I2R(land) * WC3PocBowDamagePerService)) + " base damage for Bowmen. Lancers use half the Guard armor bonus.")
     call WC3Poc_Say(p, "Sea service: " + I2S(sea) + ". All your Escorts gain " + I2S(R2I(I2R(sea) * WC3PocEscortDamagePerService)) + " damage, separate from individual veterancy.")
     call WC3Poc_Say(p, "Paid land watches and qualifying patrol victories train your command. Faction land service improves future inland forces; naval service improves new flotillas and guards.")
@@ -57,6 +91,7 @@ function WC3Poc_DoctrineInit takes nothing returns nothing
         exitwhen i >= 12
         if GetPlayerController(Player(i)) == MAP_CONTROL_USER and GetPlayerSlotState(Player(i)) == PLAYER_SLOT_STATE_PLAYING then
             call TriggerRegisterPlayerChatEvent(chat, Player(i), "-doctrine", true)
+            call TriggerRegisterPlayerChatEvent(chat, Player(i), "-doctrine legacy", true)
         endif
         set i = i + 1
     endloop

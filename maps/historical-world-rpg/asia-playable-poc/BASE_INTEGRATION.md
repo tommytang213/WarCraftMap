@@ -12,6 +12,8 @@ original script extracts, map objects, or private archives.
 | Naval, infantry, cavalry, and ranged traditions and original military upgrades | Keep the original categories and upgrade mapping. Inspect the actual kill classifier and resolve one controller credit per qualifying fight. Supplemental service may record non-kill contribution and individual ship experience, but must not apply a duplicate controller bonus to the same unit. | Fight using an original and an expansion unit. Account for the kill once, compare both character sheets and affected units after ownership transfer and reload. |
 | Markets, goods, shops, and money | Keep original item trades and fiscal rules. Source expansion freight from one explicit stock/commit path for overlapping goods. Use a one-way receipt from a successful original transaction if abstract cargo and physical goods cannot yet share inventory safely. Never credit both. | Buy a recognized good, reserve one exact cargo lot, deliver or sell it once. With cancellation, loss, failed access, and reload, account for actual gold, stock, capacity and custody. |
 | Deposits, city taxes and new public treasury | Keep the legacy personal bank. Do not reinterpret legacy deposits as public revenue or create money by migrating both balances. Any transfer between private and public accounts is an explicit bounded debit/credit. | A real capture changes civic revenue authority without moving anyone's personal savings. A failed or repeated transfer cannot double credit. |
+| Hero gear, bags, and equipped items | Keep innate and earned original inventory slots, original usable/quest items and shop gear. Define compatibility rules for new gear before equipping; retain a named accessory slot only if its effects are clearly listed and cannot double-apply. | Compare user-visible slots, actual stats, transfer, death, recovery, and native reload with both kinds of gear. |
+| Ship equipment, holds, and warehouses | Keep original ship cannon and armor distinct from cargo and ship-specific refits. One authoritative record per cargo lot, not inventory plus ledger duplicates; warehouse and transit transfers use the same identity. | Load a legacy good, attempt to sell and deliver it, then test transfer, warehouse, loss, and reload. Only its current holder can move or settle it. |
 | Original city residences and sovereign settlement control | Legacy actual controller changes are the authority for verified matched cities. Resolve the stable settlement and owner from the successful change; do not infer ownership from distance or a similarly named port. Update taxes, offices, restrictions, and reconstruction at that one port. An expansion customs-post victory is not itself sovereign ownership. | Record before and after a real original capture; compare original residence, derived civic controller, actual docks, and local event board. Test wrong, unmapped, duplicate and stale identities. |
 | Original diplomacy, siege, privateering, and fleet activity | Preserve original hostility and bilateral consent. Use a stricter shared access check where legacy ownership is known; commercial arrangements cannot silently override an original war. Authorize and settle a prize once under the matching authority. | Test wars, truce, commercial deals and boarding against the same parties; test mismatched factions, disputed control and stale permits. |
 | Original port quests, tavern recruitment, temple faith, inventory and revival | Preserve quest triggers, reward outcomes, actual hero identity, and original abilities. Expansion journals can observe verified completions; no additional payout by default. Civic education and faith grants change services, not original ability ownership. | Compare one original quest and an expansion story in the same session. Recruit and recover a hero without cloning or revoking a legitimate ally, then reload. |
@@ -34,3 +36,21 @@ original script extracts, map objects, or private archives.
 
 This is an integration plan, not a completion receipt. The current build's
 verified source preservation and automated checks do not close the rows above.
+
+Developer witness: `-doctrine legacy` reads the original track XP and actual
+Warcraft upgrade levels directly, without awarding XP or writing upgrades.
+Compare it with `-doctrine` on the same controller before and after a fight.
+No adjustment of stacked bonuses has been made yet.
+
+### Balance when the systems meet
+
+Compare original and derivative with the same hero, faction, difficulty and
+starting conditions. Observe the first viable quest, local trade, and military
+paths before tuning any payouts. Record time and net resources after costs,
+number of repeats, risk, and accessible alternatives. Track legacy XP and
+tech levels, new service, individual ship skill and actual unit attack/armor
+separately so an intentional ship-specific bonus is not mistaken for duplicate
+controller credit. Compare an ordinary player and strong AI controller.
+Reject free repeatable conversion, double settlement, or a single easy loop
+that makes the original economy irrelevant. Distinguish scripted balance
+assertions from native playability and observed pacing.

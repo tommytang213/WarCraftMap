@@ -75,3 +75,21 @@ class DoctrineRuntimeTests(unittest.TestCase):
         self.assertEqual(self.s["WC3PocShipXP"][2], 0)
         self.assertEqual(self.damage, {"One": 44, "Two": 40})
         self.assertNotIn("Packet", self.speed)
+
+class LegacyTraditionViewTests(unittest.TestCase):
+    def test_legacy_technology_panel_reads_native_values_for_exact_controller(self):
+        shown, tech_reads = [], []
+        xp = {5: 125, 6: 20, 7: 78, 8: 3}
+        def tech(player, code, specific):
+            tech_reads.append((player, code, specific))
+            return {100: 2, 101: 0, 103: 1}[code]
+        bindings = dict(GetPlayerId=int, I2S=str, udg_KeJiLeiXing={0: 100, 1: 101, 2: 0, 3: 103},
+                        udg_JunShiChuangTong5_12=xp,
+                        GetPlayerTechCount=tech, WC3Poc_Say=lambda p, msg: shown.append((p, msg)))
+        source = Path(__file__).resolve().parents[1] / "src/doctrine.j"
+        run_functions(bindings, [(source, "WC3Poc_LegacyTraditionView")])
+        bindings["WC3Poc_LegacyTraditionView"](1)
+        self.assertEqual(tech_reads, [(1, 100, True), (1, 101, True), (1, 103, True)])
+        self.assertEqual(shown[1:], [(1, "Legacy naval: 125 / 2"), (1, "Legacy infantry: 20 / 0"),
+                                    (1, "Legacy cavalry: not initialized"), (1, "Legacy ranged: 3 / 1")])
+        self.assertEqual(xp, {5: 125, 6: 20, 7: 78, 8: 3})
