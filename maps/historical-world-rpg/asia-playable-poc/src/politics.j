@@ -431,7 +431,7 @@ function WC3Poc_PoliticsBoard takes player p, integer port returns nothing
         call WC3Poc_Say(p, "Commission: " + WC3PocFactionTitle[f] + " | Service of " + WC3PocFactionName[f] + ". " + WC3PocCoastalBulletin[f])
         call WC3Poc_WarBrief(p, f)
         call WC3Poc_AllianceStatus(p, f)
-    call WC3Poc_AccordStatus(p, f)
+        call WC3Poc_AccordStatus(p, f)
         if WC3PocCoastalWar[f] != 0 and port == WC3PocFactionSeat[f] then
             call WC3Poc_Say(p, "Peace terms: -pact truce (95 gold/10 lumber, 8 rounds) or -pact armistice (145/18, 16 rounds). A pressured defender can use -pact tribute (55/6 plus faction payments).")
         endif
@@ -442,6 +442,9 @@ function WC3Poc_PoliticsBoard takes player p, integer port returns nothing
     if port != 0 then
         call WC3Poc_Say(p, WC3PocPortName[port] + ": " + WC3PocFactionName[office] + ", defense " + I2S(WC3PocPoliticalDefense[port]) + ", company defense +" + I2S(WC3Poc_GarrisonStrength(port, office)) + ", pressure " + I2S(WC3PocPoliticalPressure[port]) + "/9.")
         call WC3Poc_Say(p, "Local reserve: " + I2S(WC3PocLocalReserve[port]) + "/" + I2S(WC3Poc_ReserveCap(port)) + " | campaign losses: " + I2S(WC3PocReserveLosses[port]))
+        if WC3PocGranaryReady[port] > 0 and WC3PocGranaryReady[port] <= WC3PocCouncilRounds then
+            call WC3Poc_Say(p, "The granary adds 1 slot, not a free reserve. In peace, each replacement uses 2 local rice lots and 1 point from the current controller's war chest.")
+        endif
         if WC3PocPiracyRiskUntil[port] > WC3PocCouncilRounds then
             call WC3Poc_Say(p, "Shipping risk at this harbor: " + I2S(WC3PocPiracyRiskUntil[port] - WC3PocCouncilRounds) + " rounds left. New convoys wait while at least 6 remain.")
         endif

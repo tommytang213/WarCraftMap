@@ -180,3 +180,26 @@ class SiegeIntegrationTests(unittest.TestCase):
         self.assertEqual(len(self.removed), 2)
         self.assertEqual(self.s["WC3PocFactionLandService"][1], 0)
         self.assertEqual(self.s["WC3PocFactionLandService"][2], 1)
+
+    def test_built_granary_changes_capacity_not_recruitment_or_ownership_rules(self):
+        s=self.s
+        recruit=s["WC3Poc_ReserveRecruit"]
+        def values():
+            return (s["WC3PocLocalReserve"][1], s["WC3PocMarketOffer"][17],
+                    s["WC3PocFactionWarChest"][1], s["WC3PocFactionWarChest"][2])
+        s["WC3PocLocalReserve"][1]=3
+        s["WC3PocGranaryReady"][1]=6
+        s["WC3PocCouncilRounds"]=5
+        self.assertFalse(recruit(1))
+        self.assertEqual(values(),(3,20,16,12))
+        s["WC3PocCouncilRounds"]=6
+        s["WC3PocCoastalWar"][1]=2
+        self.assertFalse(recruit(1))
+        s["WC3PocCoastalWar"][1]=0
+        # New controller inherits the completed structure, not the old treasury.
+        s["WC3PocPoliticalOwner"][1]=2
+        self.assertTrue(recruit(1))
+        self.assertEqual(values(),(4,18,16,11))
+        s["WC3PocCouncilRounds"]=11
+        self.assertFalse(recruit(1))
+        self.assertEqual(values(),(4,18,16,11))
