@@ -176,12 +176,12 @@ def build(source: Path, output: Path, src: Path = HERE / "src") -> dict:
     gameplay = compile_catalog(src.parent / "scenario" / "contracts.json", (src / "gameplay.j").read_bytes())
     anchor = b"function WC3Poc_Init takes nothing returns nothing"
     extensions = [(src / "loyalty.j").read_bytes(), ports, (src / "garrison.j").read_bytes(), politics, faith, gazette, (src / "merchant.j").read_bytes(), markets, (src / "doctrine.j").read_bytes(), (src / "naval.j").read_bytes(), (src / "prize.j").read_bytes(),
-                  crews, personal, (src / "company.j").read_bytes(), (src / "landwatch.j").read_bytes(), (src / "progression.j").read_bytes(), civic, (src / "explore.j").read_bytes(), dispatches, (src / "routes.j").read_bytes(), (src / "recovery.j").read_bytes()]
+                  crews, personal, (src / "company.j").read_bytes(), (src / "landwatch.j").read_bytes(), (src / "progression.j").read_bytes(), civic, (src / "explore.j").read_bytes(), dispatches, (src / "routes.j").read_bytes(), (src / "recovery.j").read_bytes(), (src / "relics.j").read_bytes()]
     gameplay = replace_once(gameplay, anchor, b"\n\n".join([*extensions, anchor]))
     declarations = b"\n".join((src / name).read_bytes() for name in (
         "globals.j", "port_globals.j", "market_globals.j", "naval_globals.j",
         "crew_globals.j", "progression_globals.j", "civic_globals.j", "explore_globals.j",
-        "politic_globals.j", "dispatch_globals.j", "faith_globals.j", "company_globals.j", "landwatch_globals.j", "gazette_globals.j", "prize_globals.j", "merchant_globals.j", "doctrine_globals.j", "recovery_globals.j",
+        "politic_globals.j", "dispatch_globals.j", "faith_globals.j", "company_globals.j", "landwatch_globals.j", "gazette_globals.j", "prize_globals.j", "merchant_globals.j", "doctrine_globals.j", "recovery_globals.j", "relic_globals.j",
     ))
     replacements = {
         "war3map.j": inject_jass(before.read("war3map.j"),

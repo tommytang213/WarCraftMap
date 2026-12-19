@@ -320,7 +320,7 @@ function WC3Poc_HarborGuide takes nothing returns nothing
     call WC3Poc_Say(p, "Read local stories: -port. Chart discoveries: -chart. Objective pins: -route. Original contracts: -hc.")
     call WC3Poc_Say(p, "Trade goods: -market. Freight bonds: -dispatch. Current market news: -gazette.")
     call WC3Poc_Say(p, "Ships: -ship. Land companies and rations: -company. Local encounters: -watch. Boarding: -prize. Service doctrine: -doctrine.")
-    call WC3Poc_Say(p, "Companions and equipment: -crew. Hero points and revival: -hero.")
+    call WC3Poc_Say(p, "Companions and gear: -crew. Rare accessories: -relic. Hero points and revival: -hero.")
     call WC3Poc_Say(p, "Charters, research, and banks: -civic. Factions and free ports: -pact. Optional affiliation: -faith.")
     call WC3Poc_Say(p, "For story journeys choose -port hero N or -port ship N before A/B, or let the nearest eligible unit travel.")
     set p = null
@@ -353,6 +353,7 @@ function WC3Poc_Init takes nothing returns nothing
     call WC3Poc_GazetteInit()
     call WC3Poc_RoutesInit()
     call WC3Poc_RecoveryInit()
+    call WC3Poc_RelicInit()
     set chat = CreateTrigger()
     set guide = CreateTrigger()
     set deaths = CreateTrigger()
