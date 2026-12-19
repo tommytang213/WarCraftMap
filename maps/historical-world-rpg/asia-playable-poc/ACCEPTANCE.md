@@ -263,3 +263,9 @@ relocation and no change to health, rewards, resources or gear. Reject
 walkable tiles, remote coordinates, loaded units, active story or freight
 actors, and attack order/recent damage. Verify failure restores the original
 position and success enforces cooldown. Native evidence: pending.
+
+The developer suite also executes the authored `WC3Poc_Trade` and ledger
+functions in a narrow JASS fixture with stubbed Warcraft bindings. It checks
+FIFO lot costs, realized profit, diminishing standing, lack of credit on
+uncosted cargo, and no mutation on embargo or capacity failures. This tests
+the logic itself, not native Warcraft execution, UI, or persistence.

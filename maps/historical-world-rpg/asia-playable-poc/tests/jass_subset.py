@@ -1,0 +1,88 @@
+"""Run selected repository JASS routines with fake native bindings, not the game engine."""
+import ast
+import re
+
+
+def run_functions(namespace, routines):
+    """Translate only the integer/Boolean subset present in selected routines."""
+    payload = []
+    for source, name in routines:
+        definition = re.search(
+            rf"^function {re.escape(name)} takes (.*?) returns \w+\n(.*?)^endfunction$",
+            source.read_text(), re.MULTILINE | re.DOTALL,
+        )
+        if not definition:
+            raise ValueError(f"missing function {name}")
+        args, content = definition.groups()
+        names = "" if args == "nothing" else ", ".join(pair.split()[1] for pair in args.split(", "))
+        payload.append(f"def {name}({names}):")
+        depth = 1
+        for line in content.splitlines():
+            line = line.strip()
+            if not line or line.startswith("//"):
+                continue
+            if line.startswith("local "):
+                data = re.fullmatch(r"local (?:integer|boolean) (\w+)(?: = (.+))?", line)
+                if not data:
+                    raise ValueError(line)
+                line = f"{data[1]} = {data[2] or '0'}"
+            elif line.startswith(("set ", "call ")):
+                line = line.split(" ", 1)[1]
+            elif line == "loop":
+                payload.append("    " * depth + "while True:")
+                depth += 1
+                continue
+            elif line.startswith("exitwhen "):
+                payload.append("    " * depth + f"if {line[9:]}: break")
+                continue
+            elif line in ("endif", "endloop"):
+                depth -= 1
+                continue
+            elif line == "else":
+                payload.append("    " * (depth - 1) + "else:")
+                continue
+            elif line.startswith(("if ", "elseif ")):
+                if not line.endswith(" then"):
+                    raise ValueError(line)
+                if line.startswith("elseif "):
+                    depth -= 1
+                    line = "elif " + line[7:]
+                payload.append("    " * depth + line[:-5] + ":")
+                depth += 1
+                continue
+            elif line != "return" and not line.startswith("return "):
+                raise ValueError(line)
+            payload.append("    " * depth + line)
+        if depth != 1:
+            raise ValueError("unbalanced control flow")
+
+    parsed = ast.parse("\n".join(payload))
+    allowed = (
+        ast.Module, ast.FunctionDef, ast.arguments, ast.arg, ast.Assign, ast.Return,
+        ast.Subscript, ast.If, ast.While, ast.Break, ast.Expr, ast.Name, ast.Load,
+        ast.Store, ast.Constant, ast.BinOp, ast.UnaryOp, ast.UAdd, ast.USub,
+        ast.Add, ast.Sub, ast.Mult, ast.Div, ast.Compare, ast.Eq, ast.NotEq,
+        ast.Gt, ast.GtE, ast.Lt, ast.LtE, ast.BoolOp, ast.And, ast.Or, ast.Not,
+        ast.Call,
+    )
+    for node in ast.walk(parsed):
+        if not isinstance(node, allowed) or (isinstance(node, ast.Name) and node.id.startswith("_")):
+            raise ValueError(f"unsupported JASS test node: {ast.dump(node)}")
+        if isinstance(node, ast.Call) and (not isinstance(node.func, ast.Name)
+                                          or node.func.id not in namespace
+                                          and node.func.id not in {name for _, name in routines}):
+            raise ValueError(f"unexpected test binding: {ast.dump(node.func)}")
+    class IntegerDivision(ast.NodeTransformer):
+        def visit_BinOp(self, node):
+            node = self.generic_visit(node)
+            if isinstance(node.op, ast.Div):
+                return ast.copy_location(ast.Call(ast.Name("test_int_div", ast.Load()),
+                                                 [node.left, node.right], []), node)
+            return node
+
+    def jdiv(a, b):
+        return (abs(a) // abs(b)) * (-1 if (a < 0) != (b < 0) else 1)
+
+    namespace.update(__builtins__={}, test_int_div=jdiv, false=False, true=True, null=None)
+    exec(compile(ast.fix_missing_locations(IntegerDivision().visit(parsed)), "<selected-jass>", "exec"), namespace)
+    return namespace

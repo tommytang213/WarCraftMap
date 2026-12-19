@@ -1,0 +1,87 @@
+from collections import defaultdict
+from pathlib import Path
+import unittest
+
+from jass_subset import run_functions
+
+
+SRC = Path(__file__).resolve().parents[1] / "src"
+
+
+class MerchantRuntimeTests(unittest.TestCase):
+    def setUp(self):
+        fields = (
+            "LotBasis LotOrigin Cargo CargoUsed MerchantProfit MerchantScore MerchantRoutes "
+            "PortRespect GazetteAskNow GazetteBidNow OfferPrice BidPrice MarketOffer MarketDemand "
+            "Carrier PortVisitor DispatchActive DispatchGood DispatchLots GoodName"
+        )
+        self.s = {f"WC3Poc{name}": defaultdict(int) for name in fields.split()}
+        self.cash = 100
+        self.open = True
+        self.s.update(
+            IMaxBJ=max, IMinBJ=min, I2S=str, GetPlayerId=lambda p: p,
+            WC3Poc_Say=lambda p, message: None,
+            WC3Poc_StoryCost=self.cost,
+            WC3PocMarketGoods=6, WC3Poc_PoliticalTradeOpen=lambda p, port: self.open,
+        )
+        units = ((SRC / "merchant.j", name) for name in ("LotBase", "LotUse", "LotAdd"))
+        market = ((SRC / "market.j", name) for name in ("BuyPrice", "Bid", "Trade"))
+        run_functions(self.s, [(file, "WC3Poc_" + name) for file, name in (*units, *market)])
+
+    def cost(self, player, gold, lumber):
+        if self.cash < gold:
+            return False
+        self.cash -= gold
+        return True
+
+    def prices(self, port, *, ask, bid):
+        key = port * 16 + 4
+        self.s["WC3PocOfferPrice"][key] = ask
+        self.s["WC3PocBidPrice"][key] = bid
+        self.s["WC3PocMarketOffer"][key] = 20
+        self.s["WC3PocMarketDemand"][key] = 20
+        self.s["WC3PocPortVisitor"][0] = "carrier"
+        self.s["WC3PocGoodName"][4] = "Sailcloth"
+
+    def trade(self, port, buy):
+        self.s["WC3Poc_Trade"](0, port, 4, buy)
+
+    def test_real_trades_preserve_fifo_costs_and_realized_profit(self):
+        self.prices(1, ask=5, bid=3)
+        self.prices(2, ask=11, bid=8)
+        self.prices(3, ask=19, bid=16)
+        self.trade(1, True)
+        self.trade(2, True)
+        self.assertEqual(self.cash, 84)
+        self.trade(3, False)
+        self.assertEqual(self.s["WC3PocMerchantProfit"][0], 11)
+        self.trade(3, False)
+        self.assertEqual(self.s["WC3PocMerchantProfit"][0], 16)
+        self.assertEqual(self.s["WC3PocCargoUsed"][0], 0)
+        self.assertEqual(self.cash, 116)
+
+    def test_standing_tapers_and_uncosted_prize_cannot_add_standing(self):
+        self.prices(1, ask=5, bid=3)
+        self.prices(2, ask=18, bid=15)
+        for _ in range(4):
+            self.trade(1, True)
+            self.trade(2, False)
+        self.assertEqual(self.s["WC3PocMerchantScore"][0], 6)
+        self.assertEqual(self.s["WC3PocMerchantProfit"][0], 40)
+        self.s["WC3Poc_LotAdd"](0, 4, 0, 0)
+        self.s["WC3PocCargo"][4] = 1
+        self.s["WC3PocCargoUsed"][0] = 1
+        self.trade(2, False)
+        self.assertEqual(self.s["WC3PocMerchantScore"][0], 6)
+        self.assertEqual(self.s["WC3PocMerchantProfit"][0], 40)
+
+    def test_embargo_or_full_hold_keeps_both_stock_and_cash_unchanged(self):
+        self.prices(1, ask=5, bid=3)
+        self.open = False
+        self.trade(1, True)
+        self.open = True
+        self.s["WC3PocCargoUsed"][0] = 12
+        self.trade(1, True)
+        self.assertEqual(self.cash, 100)
+        self.assertEqual(self.s["WC3PocMarketOffer"][20], 20)
+        self.assertEqual(self.s["WC3PocCargo"][4], 0)
