@@ -9,6 +9,18 @@ function WC3Poc_RelicAvailable takes integer i, integer n returns boolean
         return WC3PocCrewPersonal[i * 8 + key] == 2
     elseif condition == 4 then
         return WC3PocFreePort[i] == key
+    elseif condition == 5 then
+        return WC3PocStoryResult[i * 256 + key] > 0
+    elseif condition == 6 then
+        return WC3PocStoryResult[i * 256 + key] == key * 2
+    elseif condition == 7 then
+        return WC3PocPatrolCleared[i * 32 + key]
+    elseif condition == 8 then
+        return WC3PocMerchantScore[i] >= key
+    elseif condition == 9 then
+        return WC3Poc_CommonwealthGoverns(i, key)
+    elseif condition == 10 then
+        return WC3Poc_AllyOf(WC3PocAllegiance[i]) > 0 and WC3PocFactionSeat[WC3PocAllegiance[i]] == key
     endif
     return false
 endfunction
@@ -35,18 +47,18 @@ endfunction
 
 function WC3Poc_RelicClaim takes player p, integer i, integer n returns nothing
     local integer port = WC3PocRelicPort[n]
-    if WC3PocRelicOwned[i * 8 + n] then
+    if WC3PocRelicOwned[i * 16 + n] then
         call WC3Poc_Say(p, "That accessory is already in your collection.")
     elseif not WC3Poc_RelicAvailable(i, n) or WC3Poc_FindPortMatching(p, null, port) == 0 or not WC3Poc_PoliticalTradeOpen(p, port) then
         call WC3Poc_Say(p, WC3PocRelicSource[n] + " Claim at " + WC3PocPortName[port] + " when trade is open.")
     else
-        set WC3PocRelicOwned[i * 8 + n] = true
+        set WC3PocRelicOwned[i * 16 + n] = true
         call WC3Poc_Say(p, "Recovered " + WC3PocRelicName[n] + ". Use -relic equip " + I2S(n) + " N to equip companion N.")
     endif
 endfunction
 
 function WC3Poc_RelicEquip takes player p, integer i, integer n, integer c returns nothing
-    local integer slot = i * 8 + n
+    local integer slot = i * 16 + n
     local integer old = WC3PocRelicWearer[slot]
     local integer key = i * 8 + c
     local integer previous = WC3PocRelicAtCrew[key]
@@ -71,7 +83,7 @@ function WC3Poc_RelicEquip takes player p, integer i, integer n, integer c retur
         endif
         if previous != 0 then
             call WC3Poc_RelicEffect(u, previous, -1)
-            set WC3PocRelicWearer[i * 8 + previous] = 0
+            set WC3PocRelicWearer[i * 16 + previous] = 0
         endif
         set WC3PocRelicAtCrew[key] = n
         set WC3PocRelicWearer[slot] = c
@@ -95,11 +107,11 @@ function WC3Poc_RelicChat takes nothing returns nothing
     loop
         exitwhen n > WC3PocRelicCount
         if cmd == "-relic" then
-            set c = WC3PocRelicWearer[i * 8 + n]
+            set c = WC3PocRelicWearer[i * 16 + n]
             set state = WC3PocRelicSource[n]
             if c != 0 then
                 set state = "Worn by companion " + I2S(c) + "."
-            elseif WC3PocRelicOwned[i * 8 + n] then
+            elseif WC3PocRelicOwned[i * 16 + n] then
                 set state = "Owned, not equipped."
             elseif WC3Poc_RelicAvailable(i, n) then
                 set state = "Collect at " + WC3PocPortName[WC3PocRelicPort[n]] + "."

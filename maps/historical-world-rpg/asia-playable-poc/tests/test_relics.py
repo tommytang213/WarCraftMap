@@ -14,11 +14,11 @@ SOURCE = HERE / "src/relics.j"
 class RelicTests(unittest.TestCase):
     def test_catalog_is_bounded_and_local_unlocks_match_the_port(self):
         rows = json.loads((HERE / "scenario/relics.json").read_text())
-        self.assertIn(b"WC3PocRelicCount = 6", compile_relics(rows, SOURCE.read_bytes(), 11, 4))
+        self.assertIn(b"WC3PocRelicCount = 14", compile_relics(rows, SOURCE.read_bytes(), 11, 4, 49))
         with self.assertRaises(ValueError):
-            compile_relics([*rows[:5], dict(rows[5], key=1)], SOURCE.read_bytes(), 11, 4)
+            compile_relics([*rows[:5], dict(rows[5], key=1), *rows[6:]], SOURCE.read_bytes(), 11, 4, 49)
         with self.assertRaises(ValueError):
-            compile_relics(rows + rows[:2], SOURCE.read_bytes(), 11, 4)
+            compile_relics(rows + rows[:2], SOURCE.read_bytes(), 11, 4, 49)
 
     def test_exact_transfer_conserves_single_bonus_and_rejects_wrong_port(self):
         fields = "RelicWearer RelicOwned RelicAtCrew CrewUnit RelicLevel CrewName RelicName RelicValue RelicStat"
@@ -53,3 +53,25 @@ class RelicTests(unittest.TestCase):
         equip(0, 0, 1, 2)
         self.assertEqual(intellect, {"a": 10, "b": 11})
         self.assertEqual(s["WC3PocRelicWearer"][1], 2)
+
+
+    def test_higher_relic_indices_are_private_and_branch_unlock_is_exact(self):
+        s = {f"WC3Poc{name}": defaultdict(int) for name in
+             ("RelicGate", "RelicGateKey", "StoryResult", "RelicPort", "RelicOwned", "RelicName", "RelicSource")}
+        s["WC3PocRelicGate"][14] = 6
+        s["WC3PocRelicGateKey"][14] = 39
+        s["WC3PocRelicPort"][14] = 1
+        s["WC3PocRelicName"][14] = "Witness seal"
+        s["WC3PocRelicSource"][14] = "First branch"
+        s["WC3PocPortName"] = {1: "Guangzhou"}
+        s.update(WC3Poc_FindPortMatching=lambda p, u, n: n, I2S=str,
+                 WC3Poc_Say=lambda *_: None, WC3Poc_PoliticalTradeOpen=lambda *_: True,
+                 WC3Poc_CommonwealthGoverns=lambda *_: False, WC3Poc_AllyOf=lambda *_: 0)
+        run_functions(s, [(SOURCE, name) for name in ("WC3Poc_RelicAvailable", "WC3Poc_RelicClaim")])
+        s["WC3PocStoryResult"][39] = 79
+        s["WC3PocStoryResult"][256+39] = 78
+        claim = s["WC3Poc_RelicClaim"]
+        claim(0, 0, 14)
+        claim(1, 1, 14)
+        claim(1, 1, 14)
+        self.assertEqual(dict(s["WC3PocRelicOwned"]), {14: 0, 30: True})

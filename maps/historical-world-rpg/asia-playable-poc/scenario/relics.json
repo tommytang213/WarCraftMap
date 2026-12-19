@@ -1,8 +1,156 @@
 [
-  {"name":"Engraved Tide Table","grade":"Fine","port":9,"level":2,"stat":"INT","bonus":3,"gate":"clue","key":1,"source":"Complete the 1st chart clue."},
-  {"name":"Surveyor's Brass Rule","grade":"Superior","port":5,"level":3,"stat":"AGI","bonus":4,"gate":"clue","key":2,"source":"Complete the 2nd chart clue."},
-  {"name":"Cedar Courier Seal","grade":"Rare","port":11,"level":3,"stat":"INT","bonus":5,"gate":"clue","key":3,"source":"Complete the 3rd chart clue."},
-  {"name":"Manila Watch Signet","grade":"Rare","port":8,"level":2,"stat":"STR","bonus":3,"gate":"watch","key":8,"source":"Win Manila's land watch."},
-  {"name":"The Pilot's Copper Lantern","grade":"Superior","port":5,"level":2,"stat":"AGI","bonus":3,"gate":"voyage","key":4,"source":"Complete Santos's personal voyage."},
-  {"name":"Haojing Compact Stamp","grade":"Rare","port":9,"level":3,"stat":"INT","bonus":4,"gate":"free","key":9,"source":"Sign an independent compact in Haojing."}
+  {
+    "name": "Engraved Tide Table",
+    "grade": "Fine",
+    "port": 9,
+    "level": 2,
+    "stat": "INT",
+    "bonus": 3,
+    "gate": "clue",
+    "key": 1,
+    "source": "Complete the 1st chart clue."
+  },
+  {
+    "name": "Surveyor's Brass Rule",
+    "grade": "Superior",
+    "port": 5,
+    "level": 3,
+    "stat": "AGI",
+    "bonus": 4,
+    "gate": "clue",
+    "key": 2,
+    "source": "Complete the 2nd chart clue."
+  },
+  {
+    "name": "Cedar Courier Seal",
+    "grade": "Rare",
+    "port": 11,
+    "level": 3,
+    "stat": "INT",
+    "bonus": 5,
+    "gate": "clue",
+    "key": 3,
+    "source": "Complete the 3rd chart clue."
+  },
+  {
+    "name": "Manila Watch Signet",
+    "grade": "Rare",
+    "port": 8,
+    "level": 2,
+    "stat": "STR",
+    "bonus": 3,
+    "gate": "watch",
+    "key": 8,
+    "source": "Win Manila's land watch."
+  },
+  {
+    "name": "The Pilot's Copper Lantern",
+    "grade": "Superior",
+    "port": 5,
+    "level": 2,
+    "stat": "AGI",
+    "bonus": 3,
+    "gate": "voyage",
+    "key": 4,
+    "source": "Complete Santos's personal voyage."
+  },
+  {
+    "name": "Haojing Compact Stamp",
+    "grade": "Rare",
+    "port": 9,
+    "level": 3,
+    "stat": "INT",
+    "bonus": 4,
+    "gate": "free",
+    "key": 9,
+    "source": "Sign an independent compact in Haojing."
+  },
+  {
+    "name": "Second Scale Counterweight",
+    "grade": "Fine",
+    "port": 1,
+    "level": 2,
+    "stat": "STR",
+    "bonus": 3,
+    "gate": "storyA",
+    "key": 39,
+    "source": "Finish the open-scale branch of The Second Grain Scale."
+  },
+  {
+    "name": "Varnished Ferry Token",
+    "grade": "Superior",
+    "port": 7,
+    "level": 3,
+    "stat": "AGI",
+    "bonus": 4,
+    "gate": "story",
+    "key": 45,
+    "source": "Complete either branch of Tide Marks on the New Ferry Steps."
+  },
+  {
+    "name": "Hullwright's Pin",
+    "grade": "Superior",
+    "port": 6,
+    "level": 3,
+    "stat": "STR",
+    "bonus": 4,
+    "gate": "patrol",
+    "key": 6,
+    "source": "Resolve Ryukyu's naval patrol lawfully."
+  },
+  {
+    "name": "Clove Factor's Seal",
+    "grade": "Rare",
+    "port": 8,
+    "level": 4,
+    "stat": "INT",
+    "bonus": 5,
+    "gate": "standing",
+    "key": 10,
+    "source": "Reach 10 merchant standing through legitimate sales."
+  },
+  {
+    "name": "Harbor Founder's Key",
+    "grade": "Masterwork",
+    "port": 9,
+    "level": 5,
+    "stat": "INT",
+    "bonus": 6,
+    "gate": "polity",
+    "key": 9,
+    "source": "Govern Haojing as a commonwealth capital or member."
+  },
+  {
+    "name": "Jade Relief Tally",
+    "grade": "Masterwork",
+    "port": 1,
+    "level": 5,
+    "stat": "STR",
+    "bonus": 6,
+    "gate": "alliance",
+    "key": 1,
+    "source": "Hold a live defensive alliance as the Guangzhou commission."
+  },
+  {
+    "name": "Okinawa Rigging Knife",
+    "grade": "Rare",
+    "port": 11,
+    "level": 4,
+    "stat": "AGI",
+    "bonus": 5,
+    "gate": "storyA",
+    "key": 44,
+    "source": "Keep the rescue mast in The Apprentices Keep a Spare Mast."
+  },
+  {
+    "name": "Outer Berth Clerk's Rule",
+    "grade": "Superior",
+    "port": 11,
+    "level": 3,
+    "stat": "INT",
+    "bonus": 4,
+    "gate": "story",
+    "key": 49,
+    "source": "Settle the inspection queue in A Stamp at the Outer Berth."
+  }
 ]

@@ -180,7 +180,7 @@ def build(source: Path, output: Path, src: Path = HERE / "src") -> dict:
     regional_history = json.loads((src.parent.parent / "age-of-sail-world" / "scenario" / "historical-events.json").read_text(encoding="utf-8"))
     history = compile_history(history_data, (src / "history.j").read_bytes(), regional_history, len(catalog["ports"]), len(market_data["goods"]))
     relic_data = json.loads((src.parent / "scenario" / "relics.json").read_text(encoding="utf-8"))
-    relics = compile_relics(relic_data, (src / "relics.j").read_bytes(), len(catalog["ports"]), len(crew_data["recruits"]))
+    relics = compile_relics(relic_data, (src / "relics.j").read_bytes(), len(catalog["ports"]), len(crew_data["recruits"]), len(catalog["stories"]))
     gameplay = compile_catalog(src.parent / "scenario" / "contracts.json", (src / "gameplay.j").read_bytes())
     anchor = b"function WC3Poc_Init takes nothing returns nothing"
     extensions = [(src / "loyalty.j").read_bytes(), ports, (src / "garrison.j").read_bytes(), marches, (src / "alliances.j").read_bytes(), (src / "commonwealth.j").read_bytes(), politics, faith, gazette, history, (src / "merchant.j").read_bytes(), (src / "haven.j").read_bytes(), markets, (src / "doctrine.j").read_bytes(), (src / "naval.j").read_bytes(), (src / "captives.j").read_bytes(), (src / "prize.j").read_bytes(),
