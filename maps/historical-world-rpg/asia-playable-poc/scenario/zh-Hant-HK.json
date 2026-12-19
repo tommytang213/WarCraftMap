@@ -2223,5 +2223,8 @@
   "Harbor watch": "港口巡守",
   "No pending harbor watch with its original living company.": "沒有由原定在生部隊執行的待辦港口巡守。",
   "Your company is marked at its current position.": "已在小地圖標記你的部隊目前的位置。",
-  "That company is missing, no longer yours or aboard a transport.": "該部隊已失蹤、不再由你指揮，或正在運輸船上。"
+  "That company is missing, no longer yours or aboard a transport.": "該部隊已失蹤、不再由你指揮，或正在運輸船上。",
+  "Select a single living unit you own again to inspect its native bag.": "請重新單獨選取一個由你指揮、仍然存活的單位，查看它的原版背包。",
+  "The selected unit has no native inventory.": "所選單位沒有原版背包。",
+  "Use -relic bag after selecting one unit to inspect its original inventory.": "單獨選取一個單位後，輸入 -relic bag 查看它的原版背包。"
 }

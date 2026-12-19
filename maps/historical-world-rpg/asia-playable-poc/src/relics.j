@@ -137,14 +137,43 @@ function WC3Poc_RelicRefine takes player p, integer i, integer n returns nothing
     set u = null
 endfunction
 
+function WC3Poc_ReadNativeBag takes player p, unit u, string name returns nothing
+    local item stored = null
+    local integer slot = 0
+    local integer size = UnitInventorySize(u)
+    local integer used = 0
+    loop
+        exitwhen slot >= size
+        set stored = UnitItemInSlot(u, slot)
+        if stored != null then
+            set used = used + 1
+            call WC3Poc_Say(p, "Bag slot " + I2S(slot + 1) + ": " + GetItemName(stored))
+        endif
+        set slot = slot + 1
+    endloop
+    call WC3Poc_Say(p, name + " | Native bag used: " + I2S(used) + "/" + I2S(size) + ".")
+    set stored = null
+endfunction
+
+// Read native bags on the existing single-selection witness. Never read
+// another player's items or imply original units have expansion gear slots.
+function WC3Poc_RelicSelectedBag takes player p returns nothing
+    local integer i = GetPlayerId(p)
+    local unit u = WC3PocCivicWoodActor[i]
+    if WC3PocCivicSelectionCount[i] != 1 or not WC3Poc_CrewAlive(u, p) or IsUnitHidden(u) or IsUnitIllusion(u) or IsUnitLoaded(u) then
+        call WC3Poc_Say(p, "Select a single living unit you own again to inspect its native bag.")
+    elseif UnitInventorySize(u) == 0 then
+        call WC3Poc_Say(p, "The selected unit has no native inventory.")
+    else
+        call WC3Poc_ReadNativeBag(p, u, GetUnitName(u))
+    endif
+    set u = null
+endfunction
+
 function WC3Poc_RelicSlots takes player p, integer c returns nothing
     local integer i = GetPlayerId(p)
     local integer key = i * 8 + c
     local unit u = null
-    local item stored = null
-    local integer slot = 0
-    local integer size = 0
-    local integer used = 0
     local integer relic = 0
     local integer coat = 0
     local integer kit = 0
@@ -160,24 +189,13 @@ function WC3Poc_RelicSlots takes player p, integer c returns nothing
     set relic = WC3PocRelicAtCrew[key]
     set coat = WC3PocCrewCoat[key]
     set kit = WC3PocCrewKit[key]
-    set size = UnitInventorySize(u)
-    loop
-        exitwhen slot >= size
-        set stored = UnitItemInSlot(u, slot)
-        if stored != null then
-            set used = used + 1
-            call WC3Poc_Say(p, "Bag slot " + I2S(slot + 1) + ": " + GetItemName(stored))
-        endif
-        set slot = slot + 1
-    endloop
-    call WC3Poc_Say(p, WC3PocCrewName[c] + " | Native bag used: " + I2S(used) + "/" + I2S(size) + ".")
+    call WC3Poc_ReadNativeBag(p, u, WC3PocCrewName[c])
     call WC3Poc_Say(p, "Separate companion coat / kit: " + I2S(coat) + "/" + I2S(kit) + " | Set-only bonuses: STR +" + I2S(WC3Poc_GearStat(coat, kit, 1)) + ", AGI +" + I2S(WC3Poc_GearStat(coat, kit, 2)) + ".")
     if relic > 0 and WC3PocRelicWearer[i * 16 + relic] == c then
         call WC3Poc_Say(p, "Separate accessory slot: " + WC3PocRelicName[relic] + " | +" + I2S(WC3PocRelicValue[relic] + WC3PocRelicRefined[i * 16 + relic]) + " " + WC3Poc_RelicStatLabel(relic))
     else
         call WC3Poc_Say(p, "Separate accessory slot: empty.")
     endif
-    set stored = null
     set u = null
 endfunction
 
@@ -217,6 +235,11 @@ function WC3Poc_RelicChat takes nothing returns nothing
     local integer c = 1
     local string state = ""
     local string cmd = GetEventPlayerChatString()
+    if cmd == "-relic bag" then
+        call WC3Poc_RelicSelectedBag(p)
+        set p = null
+        return
+    endif
     loop
         exitwhen c > WC3PocCrewCount
         if cmd == "-relic slots " + I2S(c) then
@@ -227,6 +250,7 @@ function WC3Poc_RelicChat takes nothing returns nothing
         set c = c + 1
     endloop
     if cmd == "-relic" then
+        call WC3Poc_Say(p, "Use -relic bag after selecting one unit to inspect its original inventory.")
         call WC3Poc_Say(p, "Use -relic slots C to see the actual bag and separate gear of companion C.")
         call WC3Poc_Say(p, "Use -relic compare N C to preview exact accessory changes before equipping.")
         call WC3Poc_Say(p, "Accessories: -relic claim N, -relic equip N C (companion C), -relic store N, or -relic refine N. Each companion wears 1 accessory.")

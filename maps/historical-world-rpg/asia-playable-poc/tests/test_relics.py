@@ -121,7 +121,8 @@ class RelicTests(unittest.TestCase):
                  WC3Poc_CrewAlive=lambda u,p: u == "hero" and p == 0,
                  WC3Poc_GearStat=lambda coat,kit,n: 2 if n == coat else 0,
                  UnitInventorySize=lambda u: len(bag), UnitItemInSlot=lambda u,n:bag[n])
-        run_functions(s, [(SOURCE, "WC3Poc_Relic"+name) for name in ("StatLabel","Slots")])
+        run_functions(s, [(SOURCE, "WC3Poc_ReadNativeBag")] +
+                         [(SOURCE, "WC3Poc_Relic"+name) for name in ("StatLabel","Slots")])
         report = s["WC3Poc_RelicSlots"]
         report(0,1)
         self.assertIn((0,"Bag slot 1: Quest letter"),calls)
@@ -170,3 +171,37 @@ class RelicTests(unittest.TestCase):
         self.assertNotIn("Seal",messages[-1][1])
         self.assertEqual(dict(s["WC3PocRelicWearer"]),{1:1,2:2,18:0})
         self.assertEqual(dict(s["WC3PocRelicRefined"]),{1:1,2:1})
+
+    def test_selected_original_bag_requires_single_visible_owned_unit(self):
+        calls = []
+        items = ["Original Timber", None]
+        selection = {0: 1, 1: 2}
+        alive = True
+        hidden = False
+        loaded = False
+        s = dict(GetPlayerId=int, I2S=str, GetItemName=str, GetUnitName=str,
+                 WC3PocCivicWoodActor={0: "Captain", 1: "Captain"},
+                 WC3PocCivicSelectionCount=selection,
+                 WC3Poc_CrewAlive=lambda u,p: p == 0 and u == "Captain" and alive,
+                 IsUnitHidden=lambda _: hidden, IsUnitIllusion=lambda _: False, IsUnitLoaded=lambda _: loaded,
+                 WC3Poc_Say=lambda p,m: calls.append((p,m)),
+                 UnitInventorySize=lambda _: len(items), UnitItemInSlot=lambda _,n: items[n])
+        run_functions(s, [(SOURCE, "WC3Poc_ReadNativeBag"), (SOURCE, "WC3Poc_RelicSelectedBag")])
+        report = s["WC3Poc_RelicSelectedBag"]
+        report(0)
+        self.assertEqual(calls, [(0, "Bag slot 1: Original Timber"), (0, "Captain | Native bag used: 1/2.")])
+        calls.clear()
+        report(1)
+        selection[1] = 1
+        report(1)
+        loaded = True
+        report(0)
+        loaded = False
+        hidden = True
+        report(0)
+        hidden = False
+        alive = False
+        report(0)
+        self.assertEqual(len(calls), 5)
+        self.assertTrue(all(m.startswith("Select a single") for _,m in calls))
+        self.assertEqual(items, ["Original Timber", None])

@@ -222,3 +222,11 @@ the original ledger; it does not replace or execute them for this view.
 Only the 6 verified original captain slots read that system, and negative
 balances remain negative. Audit schema 22 distinguishes native debt from
 an unsupported player slot; deposits are already represented separately.
+
+Use `-relic bag` after selecting a single living owned unit to read its
+actual native inventory, including the original captain and legacy quest
+items. The command uses the same synchronized selection witness as the
+timber reconstruction path, but does not touch items, virtual cargo, gear,
+or quest receipts. Reselect one unit after a mixed selection. It refuses
+hidden, transported, illusory, dead, and foreign units. Companion set and
+accessory summaries remain under `-relic slots C` only.
