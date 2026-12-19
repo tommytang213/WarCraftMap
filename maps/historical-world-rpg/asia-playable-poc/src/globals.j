@@ -22,3 +22,4 @@
     boolean array WC3PocDeedDone
     integer array WC3PocDeedRound
     integer array WC3PocOriginalRank
+    boolean array WC3PocSponsorWritSpent

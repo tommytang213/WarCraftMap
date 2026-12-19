@@ -10,7 +10,7 @@ SRC = Path(__file__).resolve().parents[1] / "src"
 class MerchantJunkTests(unittest.TestCase):
     def setUp(self):
         keys = ("Ship ShipClass PortRespect ResearchStage PortBerthX PortBerthY ShipXP ShipFreight "
-                "ShipLaunchDamage ShipLaunchSpeed ShipBraced ShipRigged ShipDrilled ShipSelected SeaDrills PatrolPort PatrolShip")
+                "ShipLaunchDamage ShipLaunchSpeed ShipBraced ShipRigged ShipDrilled ShipSelected SeaDrills PatrolPort PatrolShip OriginalRank SponsorWritSpent")
         self.s = {f"WC3Poc{k}": defaultdict(int) for k in keys.split()}
         self.s["WC3PocPortRespect"][2] = 6
         self.gold, self.lumber, self.near, self.disallow = 500, 60, 2, False
@@ -31,13 +31,14 @@ class MerchantJunkTests(unittest.TestCase):
             BlzSetUnitName=lambda u, name: setattr(self, "name", name),
             BlzGetUnitArmor=lambda *_: 0.0, BlzSetUnitArmor=lambda *_: None,
             BlzGetUnitAttackCooldown=lambda *_: 2.0, BlzSetUnitAttackCooldown=lambda *_: None,
-            RMaxBJ=max,
+            RMaxBJ=max, IsPlayerAlly=lambda *_: False,
 
             I2R=float, R2I=int, I2S=str, IMinBJ=min, RMinBJ=min, WC3PocEscortDamagePerService=1.25,
         )
         names = ("ShipName", "Shipyard", "ShipCommission", "Refit", "InstallRig", "RegisterShip", "VeteranBonus", "VeteranUpdate", "VeteranFreight")
         run_functions(self.s, [(SRC / "naval.j", "WC3Poc_" + n) for n in names] +
-                      [(SRC / "market.j", "WC3Poc_HoldCapacity")])
+                      [(SRC / "market.j", "WC3Poc_HoldCapacity")] +
+                      [(SRC / "country.j", "WC3Poc_" + n) for n in ("OriginalSponsor", "SponsorWritKind", "SponsorRefitCost")])
 
     def pay(self, p, gold, lumber):
         if self.gold < gold or self.lumber < lumber:

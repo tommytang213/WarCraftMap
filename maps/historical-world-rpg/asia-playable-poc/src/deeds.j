@@ -74,10 +74,22 @@ endfunction
 function WC3Poc_RankRead takes nothing returns nothing
     local player p = GetTriggerPlayer()
     local integer i = GetPlayerId(p)
+    local integer writ = WC3Poc_SponsorWritKind(p)
     if WC3PocOriginalRank[i] > 0 then
         call WC3Poc_Say(p, "Original country promotion: tier " + I2S(WC3PocOriginalRank[i]) + "/5. The original country issues this rank.")
     else
         call WC3Poc_Say(p, "No standard original country promotion recorded. Starting titles are separate.")
+    endif
+    if WC3PocSponsorWritSpent[i] then
+        call WC3Poc_Say(p, "Country refit writ already redeemed.")
+    elseif writ == 1 then
+        call WC3Poc_Say(p, "Country writ ready: 15 gold off your next eligible hull bracing.")
+    elseif writ == 2 then
+        call WC3Poc_Say(p, "Country writ ready: 15 gold off your next eligible rigging.")
+    elseif writ == 3 then
+        call WC3Poc_Say(p, "Country writ ready: 15 gold off your next eligible broadside drill.")
+    else
+        call WC3Poc_Say(p, "Country refit writ requires original rank 2 and a current alliance with your original sponsor.")
     endif
     set p = null
 endfunction

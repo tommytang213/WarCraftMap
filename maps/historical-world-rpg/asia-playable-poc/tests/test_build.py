@@ -25,7 +25,10 @@ class BuildTests(unittest.TestCase):
     def test_original_rank_bridge_records_all_commits_without_removing_base_behavior(self):
         import re
         baseline = b"".join(
-            f"function Trig_WANJIA{slot}_{step}Actions takes nothing returns nothing\n".encode()
+            (f"function Trig_WANJIA{slot}_{step}Conditions takes nothing returns boolean\n"
+             f"return((IsPlayerEnemy(GetOwningPlayer(GetTriggerUnit()),Player({(7,7,10,10,11,11)[slot-1]}))==false))\n"
+             "endfunction\n").encode()
+            + f"function Trig_WANJIA{slot}_{step}Actions takes nothing returns nothing\n".encode()
             + b"if qualifies then\ncall SetPlayerName(p, title)\ncall DeliverBaseReward()\n"
               b"call DestroyTrigger(GetTriggeringTrigger())\nendif\nendfunction\n"
             for slot in range(1, 7) for step in build.RANK_STEPS
@@ -39,6 +42,8 @@ class BuildTests(unittest.TestCase):
             build.record_original_promotions(candidate)
         with self.assertRaises(ValueError):
             build.record_original_promotions(baseline.replace(b"call SetPlayerName(p, title)", b"call Test()", 1))
+        with self.assertRaisesRegex(ValueError, "sponsor"):
+            build.record_original_promotions(baseline.replace(b"Player(7)", b"Player(8)", 1))
 
     def test_map_info_title_preserves_author_and_tail(self):
         header = struct.pack('<III', 25, 1, 1)

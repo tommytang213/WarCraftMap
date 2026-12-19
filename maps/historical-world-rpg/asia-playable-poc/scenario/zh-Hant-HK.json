@@ -418,12 +418,9 @@
   "Choose a living ship from your registry.": "請從船籍選擇一艘仍在運作的船。",
   "Bring your selected ship to a yard that supports this class.": "請把選定船隻駛到能承修此類船艦的船廠。",
   "Hull braced: +150 max health and +1.5 armor. Repairs are separate.": "船體已加固：生命上限 +150，護甲 +1.5。修理另計。",
-  "Hull bracing requires 95 gold and 18 lumber.": "船體加固須付 95 金及 18 木材。",
   "New rig set: +35 movement speed, up to the game cap.": "已換上新帆索：航速 +35，不超過遊戲上限。",
-  "Rigging requires 65 gold and 9 lumber.": "換裝帆索須付 65 金及 9 木材。",
   "Broadside drill requires an Escort that has defeated a harbor raider.": "操練舷炮前，護航艦須先擊敗一艘港口襲擊船。",
   "Crew drilled: +8 base attack damage and up to 15 percent faster reload.": "船員已完成操練：基礎攻擊 +8，裝填速度最多提高 15%。",
-  "Broadside drill requires 110 gold and 12 lumber.": "舷炮操練須付 110 金及 12 木材。",
   "Your selected ship is already sound.": "選定船隻沒有損傷。",
   "Repairs completed.": "修理完成。",
   "Insufficient funds for repair.": "資金不足，無法修理。",
@@ -1488,5 +1485,14 @@
   "Revisiting the history of ": "回顧史事，年份 ",
   "Original country promotion: tier ": "原版國家晉升：第 ",
   "/5. The original country issues this rank.": "／5 階。此官爵由原版國家冊封。",
-  "No standard original country promotion recorded. Starting titles are separate.": "未有原版國家的常規晉升紀錄。開局自帶的頭銜另計。"
+  "No standard original country promotion recorded. Starting titles are separate.": "未有原版國家的常規晉升紀錄。開局自帶的頭銜另計。",
+  "Broadside drill requires 110 gold and 12 lumber before an eligible country discount.": "舷炮操練原價為 110 金、12 木材；符合資格可用國家憑證。",
+  "Country refit writ already redeemed.": "國家整修憑證已兌用。",
+  "Country refit writ redeemed: 15 gold off. No lumber discount.": "已兌用國家整修憑證：減免 15 金，木材費用不變。",
+  "Country refit writ requires original rank 2 and a current alliance with your original sponsor.": "國家整修憑證需取得原版第 2 階爵位，並與原有宗主保持同盟。",
+  "Country writ ready: 15 gold off your next eligible broadside drill.": "國家憑證可用：下次合資格的舷炮操練減免 15 金。",
+  "Country writ ready: 15 gold off your next eligible hull bracing.": "國家憑證可用：下次合資格的船身加固減免 15 金。",
+  "Country writ ready: 15 gold off your next eligible rigging.": "國家憑證可用：下次合資格的帆索改裝減免 15 金。",
+  "Hull bracing requires 95 gold and 18 lumber before an eligible country discount.": "船身加固原價為 95 金、18 木材；符合資格可用國家憑證。",
+  "Rigging requires 65 gold and 9 lumber before an eligible country discount.": "帆索改裝原價為 65 金、9 木材；符合資格可用國家憑證。"
 }

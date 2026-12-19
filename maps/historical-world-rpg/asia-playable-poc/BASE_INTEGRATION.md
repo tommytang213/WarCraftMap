@@ -65,3 +65,13 @@ infer rank from a mutable player name, score, or an inherited title.
 Country rewards must be derived from this earned rank and the current
 original sponsor relationship, rather than dispense a second copy of
 the legacy rank package.
+
+First actual country privilege: a standard original tier 2 promotion grants
+eligibility for one refit writ, redeemable only while the original sponsor
+relationship is allied in both directions. The three original sponsors back
+different existing fittings: hull, rigging, or drill. The writ discounts one
+qualified refit by 15 gold. It is not a second payout, does not change lumber,
+and cannot bypass normal yard, ship, mission, or drill-experience checks. A failed
+payment preserves it; later promotions do not refill it. Native verification
+must exercise defection and save/reload before and after redemption. This is
+the first country reward, not the complete rank-reward catalog.

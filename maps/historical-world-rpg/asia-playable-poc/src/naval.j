@@ -217,31 +217,31 @@ function WC3Poc_Refit takes player p, integer kind returns nothing
     elseif WC3PocPatrolPort[i] != 0 and WC3PocPatrolShip[i] == key then
         call WC3Poc_Say(p, "The assigned Escort cannot refit or repair until its sortie ends.")
     elseif kind == 1 and not WC3PocShipBraced[key] then
-        if WC3Poc_StoryCost(p, 95, 18) then
+        if WC3Poc_SponsorRefitCost(p, 1, 95, 18) then
             set WC3PocShipBraced[key] = true
             call BlzSetUnitMaxHP(u, BlzGetUnitMaxHP(u) + 150)
             call BlzSetUnitArmor(u, BlzGetUnitArmor(u) + 1.5)
             call WC3Poc_Say(p, "Hull braced: +150 max health and +1.5 armor. Repairs are separate.")
         else
-            call WC3Poc_Say(p, "Hull bracing requires 95 gold and 18 lumber.")
+            call WC3Poc_Say(p, "Hull bracing requires 95 gold and 18 lumber before an eligible country discount.")
         endif
     elseif kind == 2 and not WC3PocShipRigged[key] then
-        if WC3Poc_StoryCost(p, 65, 9) then
+        if WC3Poc_SponsorRefitCost(p, 2, 65, 9) then
             call WC3Poc_InstallRig(key)
             call WC3Poc_Say(p, "New rig set: +35 movement speed, up to the game cap.")
         else
-            call WC3Poc_Say(p, "Rigging requires 65 gold and 9 lumber.")
+            call WC3Poc_Say(p, "Rigging requires 65 gold and 9 lumber before an eligible country discount.")
         endif
     elseif kind == 3 and not WC3PocShipDrilled[key] then
         if WC3PocShipClass[key] != 2 or WC3PocShipXP[key] < 1 then
             call WC3Poc_Say(p, "Broadside drill requires an Escort that has defeated a harbor raider.")
-        elseif WC3Poc_StoryCost(p, 110, 12) then
+        elseif WC3Poc_SponsorRefitCost(p, 3, 110, 12) then
             set WC3PocShipDrilled[key] = true
             call BlzSetUnitAttackCooldown(u, RMaxBJ(0.7, BlzGetUnitAttackCooldown(u, 0) * 0.85), 0)
             call WC3Poc_VeteranUpdate(key)
             call WC3Poc_Say(p, "Crew drilled: +8 base attack damage and up to 15 percent faster reload.")
         else
-            call WC3Poc_Say(p, "Broadside drill requires 110 gold and 12 lumber.")
+            call WC3Poc_Say(p, "Broadside drill requires 110 gold and 12 lumber before an eligible country discount.")
         endif
     elseif kind == 4 then
         set missing = BlzGetUnitMaxHP(u) - R2I(GetWidgetLife(u))

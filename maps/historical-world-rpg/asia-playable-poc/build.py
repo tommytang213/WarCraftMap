@@ -93,6 +93,13 @@ def record_original_promotions(script: bytes) -> bytes:
     for slot in range(6):
         for tier, suffix in enumerate(RANK_STEPS, 1):
             name = f"Trig_WANJIA{slot + 1}_{suffix}Actions".encode("ascii")
+            sponsor = (7, 7, 10, 10, 11, 11)[slot]
+            condition = name.removesuffix(b"Actions") + b"Conditions"
+            witness = (b"function " + condition + b" takes nothing returns boolean\n"
+                       + f"return((IsPlayerEnemy(GetOwningPlayer(GetTriggerUnit()),Player({sponsor}))==false))\n".encode()
+                       + b"endfunction")
+            if out.count(witness) != 1:
+                raise ValueError("original rank sponsor witness changed")
             pattern = rb"(?ms)^function " + name + rb" takes nothing returns nothing\n(.*?)^endfunction$"
             matches = list(re.finditer(pattern, out))
             if len(matches) != 1:
@@ -232,7 +239,7 @@ def build(source: Path, output: Path, src: Path = HERE / "src") -> dict:
     gameplay = compile_catalog(src.parent / "scenario" / "contracts.json", (src / "gameplay.j").read_bytes())
     anchor = b"function WC3Poc_Init takes nothing returns nothing"
     commonwealth = compile_polity_forms(json.loads((src.parent / "scenario" / "polity-forms.json").read_text(encoding="utf-8")), (src / "commonwealth.j").read_bytes())
-    extensions = [(src / "loyalty.j").read_bytes(), ports, (src / "garrison.j").read_bytes(), marches, (src / "alliances.j").read_bytes(), (src / "trade_access.j").read_bytes(), (src / "accords.j").read_bytes(), commonwealth, politics, faith, gazette, history, (src / "merchant.j").read_bytes(), (src / "haven.j").read_bytes(), markets, (src / "warehouse.j").read_bytes(), imports, doctrine, (src / "naval.j").read_bytes(), (src / "captives.j").read_bytes(), (src / "prize.j").read_bytes(),
+    extensions = [(src / "loyalty.j").read_bytes(), ports, (src / "garrison.j").read_bytes(), marches, (src / "alliances.j").read_bytes(), (src / "trade_access.j").read_bytes(), (src / "accords.j").read_bytes(), commonwealth, politics, faith, gazette, history, (src / "merchant.j").read_bytes(), (src / "haven.j").read_bytes(), markets, (src / "warehouse.j").read_bytes(), imports, doctrine, (src / "country.j").read_bytes(), (src / "naval.j").read_bytes(), (src / "captives.j").read_bytes(), (src / "prize.j").read_bytes(),
                   crews, personal, (src / "company.j").read_bytes(), (src / "landwatch.j").read_bytes(), (src / "progression.j").read_bytes(), offices, civic, (src / "explore.j").read_bytes(), dispatches, (src / "audit.j").read_bytes(), (src / "routes.j").read_bytes(), (src / "panel.j").read_bytes(), (src / "recovery.j").read_bytes(), relics, (src / "deeds.j").read_bytes()]
     gameplay = replace_once(gameplay, anchor, b"\n\n".join([*extensions, anchor]))
     gameplay, untranslated = localize(gameplay, read_catalog(src.parent / "scenario" / "zh-Hant-HK.json"))
