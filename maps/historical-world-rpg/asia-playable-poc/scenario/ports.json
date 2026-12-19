@@ -3470,6 +3470,132 @@
           }
         }
       ]
+    },
+    {
+      "id": 93,
+      "port": 10,
+      "gate": {
+        "kind": "milestone",
+        "value": "batavia_commercial_pressure"
+      },
+      "title": "The Cargo After Jayakarta",
+      "brief": "The Dutch company has taken Jayakarta. In Pasalun, two crew members dispute whether their lost cargo advance has priority over a new contract.",
+      "routes": [
+        {
+          "destination": 10,
+          "costGold": 13,
+          "costLumber": 2,
+          "rewardGold": 44,
+          "rewardLumber": 0,
+          "reputation": 5,
+          "label": "Pay the documented crew advance and open the remaining clove stock",
+          "outcome": "The crew signs its own receipt. Only the remaining lots go up for sale in Pasalun.",
+          "impact": {
+            "kind": "offer",
+            "good": 5
+          }
+        },
+        {
+          "destination": 7,
+          "costGold": 19,
+          "costLumber": 0,
+          "rewardGold": 52,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Take a newly funded order to Hue and hold the old claim apart",
+          "outcome": "Hue posts a fresh order with its own funds. Neither new sale nor delay cancels the old claim.",
+          "impact": {
+            "kind": "demand",
+            "good": 5
+          }
+        }
+      ]
+    },
+    {
+      "id": 94,
+      "port": 10,
+      "gate": {
+        "kind": "priorStory",
+        "value": {
+          "story": 93,
+          "side": 0
+        }
+      },
+      "title": "A Bale with a Witness",
+      "brief": "The advance is paid, but some buyers refuse to accept loose claims on wet cargo. The crew asks to weigh its last dry bale in daylight.",
+      "routes": [
+        {
+          "destination": 10,
+          "costGold": 10,
+          "costLumber": 3,
+          "rewardGold": 40,
+          "rewardLumber": 0,
+          "reputation": 5,
+          "label": "Keep the quay watch on duty for the public weighing",
+          "outcome": "The final bale is weighed in public and witnesses may appeal a disputed mark. The watch gains a permanent post.",
+          "impact": {
+            "kind": "defense",
+            "good": 0
+          }
+        },
+        {
+          "destination": 8,
+          "costGold": 16,
+          "costLumber": 0,
+          "rewardGold": 52,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Open a separately witnessed clove order in Manila",
+          "outcome": "Manila orders only verified weight and pays its own shipping costs. The original crew paid no second advance.",
+          "impact": {
+            "kind": "demand",
+            "good": 5
+          }
+        }
+      ]
+    },
+    {
+      "id": 95,
+      "port": 7,
+      "gate": {
+        "kind": "priorStory",
+        "value": {
+          "story": 93,
+          "side": 1
+        }
+      },
+      "title": "The Day the Credit Fell Due",
+      "brief": "The new order at Hue is ready. Its lender tries to add the old Pasalun obligation to the invoice, although the two funds were never pooled.",
+      "routes": [
+        {
+          "destination": 7,
+          "costGold": 12,
+          "costLumber": 2,
+          "rewardGold": 41,
+          "rewardLumber": 0,
+          "reputation": 5,
+          "label": "Separate the invoices and sell only the unpledged spices",
+          "outcome": "Hue puts unpledged cloves back on the market, and the old debt survives on its own terms.",
+          "impact": {
+            "kind": "offer",
+            "good": 5
+          }
+        },
+        {
+          "destination": 9,
+          "costGold": 17,
+          "costLumber": 0,
+          "rewardGold": 51,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Carry a clean invoice to a second buyer at Haojing",
+          "outcome": "Haojing buys against its own credit. The lending dispute must be settled separately.",
+          "impact": {
+            "kind": "demand",
+            "good": 5
+          }
+        }
+      ]
     }
   ]
 }

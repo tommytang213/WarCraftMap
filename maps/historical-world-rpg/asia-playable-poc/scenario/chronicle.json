@@ -38,6 +38,7 @@
    "normalAsk":0,"normalBid":1,"divertedAsk":3,"divertedBid":1,
    "legacy":{"story":69,"side":0,"text":"Alternate outcome: the old rice trust feeds the watch. Ryukyu can spare sailcloth for local crews despite outside pressure.","ask":-2,"bid":2},
    "source":"https://academic.oup.com/hawaii-scholarship-online/book/16607/chapter-abstract/173682094"},
+  {"id":"batavia_commercial_pressure","year":1619,"round":44,"port":10,"good":5,"condition":"works","duration":6,"title":"News from Jayakarta reaches Pasalun","open":"In this voyage, local storage lets merchants honor clove contracts while ships reorganize their routes.","closed":"In this voyage, delayed boats leave local buyers competing for a smaller stock of cloves.","normalAsk":0,"normalBid":1,"divertedAsk":3,"divertedBid":-1,"source":"https://sejarah-nusantara.anri.go.id/about-the-voc-and-its-archives/","legacy":{"story":76,"side":1,"ask":-1,"bid":2,"text":"Alternate outcome: the older Pasalun supply contract keeps a separate lot off the delayed route."}},
   {"id":"sakoku_edicts","year":1635,"round":52,"port":11,"good":6,"condition":"defended","duration":7,
    "title":"Maritime restrictions reshape Nagasaki trade",
    "open":"The port maintains supervised berths, and buyers pay to secure quality hardwood.",

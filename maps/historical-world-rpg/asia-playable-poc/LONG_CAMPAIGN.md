@@ -118,3 +118,9 @@ creates a fictional timber-credit dispute in Manila. The old route that paid
 crew wages outright in the 1635 arc can change the 1688 price outcome at a
 prepared harbor. The new case opens distinct follow-up stories in Manila and
 Hue; Siam itself is historical context, not a new playable location.
+
+The [1619 fall of Jayakarta](https://sejarah-nusantara.anri.go.id/about-the-voc-and-its-archives/),
+which reaches Pasalun as news on the original calendar. The local fictional
+case follows crew advances and title to a clove cargo, with separate decisions
+in Pasalun and Hue. A funded 1602 supply route can already change market
+conditions in 1619, before its later effect in 1666.
