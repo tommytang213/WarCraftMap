@@ -27,7 +27,7 @@ class StoryIntegrationTests(unittest.TestCase):
         self.owners = {"p0a": 0, "p0b": 0, "p1a": 1}
         self.s.update(
             WC3Poc_StoryCost=self.cost, WC3Poc_FindPortMatching=self.find,
-            GetUnitName=lambda u:u, GetUnitTypeId=lambda u:int(u in self.positions),
+            GetUnitName=lambda u:u, Player=int, IMaxBJ=max, GetUnitTypeId=lambda u:int(u in self.positions),
             GetWidgetLife=lambda u:10.0 if u in self.positions else 0.0, GetOwningPlayer=self.owners.get,
             I2S=str, IMinBJ=min, WC3Poc_Say=lambda p,m:self.messages.append((p,m)),
             WC3Poc_CrewBondCredit=lambda *r:self.bonds.append(r),

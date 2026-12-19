@@ -1714,6 +1714,246 @@
           }
         }
       ]
+    },
+    {
+      "id": 50,
+      "port": 1,
+      "title": "The Second Rice Seal",
+      "brief": "A rice clerk finds two receipts for the same reserve sacks. Both carry the defense seal, but only one bears the boatman's mark.",
+      "gate": {
+        "kind": "reserve",
+        "value": 2
+      },
+      "routes": [
+        {
+          "destination": 1,
+          "costGold": 10,
+          "costLumber": 3,
+          "rewardGold": 26,
+          "rewardLumber": 1,
+          "reputation": 4,
+          "label": "Open the sacks with both clerks present",
+          "outcome": "The shortage goes on the public tally. The second receipt is struck out before another levy can be collected.",
+          "impact": {
+            "kind": "offer",
+            "good": 1
+          }
+        },
+        {
+          "destination": 4,
+          "costGold": 2,
+          "costLumber": 0,
+          "rewardGold": 33,
+          "rewardLumber": 0,
+          "reputation": 1,
+          "label": "Ask the canal board to audit the receipt",
+          "outcome": "The board confirms the boatman's mark. The missing sacks remain a local debt rather than a second charge.",
+          "impact": {
+            "kind": "demand",
+            "good": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": 51,
+      "port": 2,
+      "title": "The Deputy's Empty Chair",
+      "brief": "The new official is away. Two kiln owners disagree about who may authorize repairs to the kiln road while the deputy sits in.",
+      "gate": {
+        "kind": "office",
+        "value": 0
+      },
+      "routes": [
+        {
+          "destination": 2,
+          "costGold": 13,
+          "costLumber": 6,
+          "rewardGold": 34,
+          "rewardLumber": 0,
+          "reputation": 5,
+          "label": "Have the deputy post a joint work order",
+          "outcome": "Both kiln crews sign. Repairs begin before rain, using the same recorded authority as in the official's presence.",
+          "impact": {
+            "kind": "offer",
+            "good": 2
+          }
+        },
+        {
+          "destination": 3,
+          "costGold": 0,
+          "costLumber": 3,
+          "rewardGold": 30,
+          "rewardLumber": 2,
+          "reputation": 1,
+          "label": "Hire a neutral road crew from Wenzhou",
+          "outcome": "The crew fixes the worst ruts. The question of who can authorize longer works remains with the council.",
+          "impact": {
+            "kind": "demand",
+            "good": 6
+          }
+        }
+      ]
+    },
+    {
+      "id": 52,
+      "port": 6,
+      "title": "A Room for Both Bells",
+      "brief": "A monastic school has one spare room. Pilots ask to share it for evening chart lessons, but keep a different calendar.",
+      "gate": {
+        "kind": "faith",
+        "value": 1
+      },
+      "routes": [
+        {
+          "destination": 6,
+          "costGold": 13,
+          "costLumber": 7,
+          "rewardGold": 36,
+          "rewardLumber": 0,
+          "reputation": 5,
+          "label": "Fund separate timetables and a shared lamp",
+          "outcome": "The masters alternate evenings. Neither community has to give up its observances to learn the channel.",
+          "impact": {
+            "kind": "offer",
+            "good": 4
+          }
+        },
+        {
+          "destination": 11,
+          "costGold": 0,
+          "costLumber": 0,
+          "rewardGold": 36,
+          "rewardLumber": 0,
+          "reputation": 1,
+          "label": "Send the advanced class to Nagasaki",
+          "outcome": "Nagasaki takes the students who can travel. The school keeps its remaining room for its own pupils.",
+          "impact": {
+            "kind": "demand",
+            "good": 3
+          }
+        }
+      ]
+    },
+    {
+      "id": 53,
+      "port": 8,
+      "title": "An Invoice to the Cabildo",
+      "brief": "The wharf steward has commissioned timber for a landing ramp. Three guilds claim to have supplied the same load.",
+      "gate": {
+        "kind": "office",
+        "value": 0
+      },
+      "routes": [
+        {
+          "destination": 8,
+          "costGold": 12,
+          "costLumber": 6,
+          "rewardGold": 37,
+          "rewardLumber": 3,
+          "reputation": 5,
+          "label": "Pay for a witness ledger at the landing",
+          "outcome": "The loaders and the deputy reconcile every tally. Only the crew that delivered the wood receives payment.",
+          "impact": {
+            "kind": "offer",
+            "good": 6
+          }
+        },
+        {
+          "destination": 10,
+          "costGold": 0,
+          "costLumber": 0,
+          "rewardGold": 40,
+          "rewardLumber": 0,
+          "reputation": 0,
+          "label": "Commission a new load from Pasalun",
+          "outcome": "The ramp can be repaired next week. The disputed invoice is locked away, not settled with public funds.",
+          "impact": {
+            "kind": "demand",
+            "good": 6
+          }
+        }
+      ]
+    },
+    {
+      "id": 54,
+      "port": 9,
+      "title": "A Tariff Written Twice",
+      "brief": "A merchant presents a new trade accord and an older quay schedule. Both offices insist their rate is the current one.",
+      "gate": {
+        "kind": "accord",
+        "value": 1
+      },
+      "routes": [
+        {
+          "destination": 9,
+          "costGold": 13,
+          "costLumber": 1,
+          "rewardGold": 32,
+          "rewardLumber": 4,
+          "reputation": 5,
+          "label": "Post one agreed tariff under both seals",
+          "outcome": "The local keeper collects only the published amount. The original agreement remains in force.",
+          "impact": {
+            "kind": "demand",
+            "good": 2
+          }
+        },
+        {
+          "destination": 1,
+          "costGold": 0,
+          "costLumber": 0,
+          "rewardGold": 36,
+          "rewardLumber": 1,
+          "reputation": 1,
+          "label": "Send both schedules to the Pearl customs house",
+          "outcome": "The clerks calculate a separate refund. Until it is paid, captains keep both receipts.",
+          "impact": {
+            "kind": "demand",
+            "good": 4
+          }
+        }
+      ]
+    },
+    {
+      "id": 55,
+      "port": 11,
+      "title": "The Watchman's Winter Boots",
+      "brief": "The reserve roster lists men who have boots and men who do not. The quartermaster asks what the council will actually fund.",
+      "gate": {
+        "kind": "reserve",
+        "value": 2
+      },
+      "routes": [
+        {
+          "destination": 11,
+          "costGold": 14,
+          "costLumber": 4,
+          "rewardGold": 32,
+          "rewardLumber": 3,
+          "reputation": 5,
+          "label": "Buy boots for the next roster in order",
+          "outcome": "The reserve can take its wet shifts without borrowing from shopkeepers or drawing on the next crop.",
+          "impact": {
+            "kind": "defense",
+            "good": 0
+          }
+        },
+        {
+          "destination": 6,
+          "costGold": 0,
+          "costLumber": 0,
+          "rewardGold": 35,
+          "rewardLumber": 0,
+          "reputation": 1,
+          "label": "Buy a set of repair lasts from Ryukyu",
+          "outcome": "The quartermaster starts a repair bench. Existing pairs last longer, but new recruits must still wait.",
+          "impact": {
+            "kind": "demand",
+            "good": 6
+          }
+        }
+      ]
     }
   ]
 }

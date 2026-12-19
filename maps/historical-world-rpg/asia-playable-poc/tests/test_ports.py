@@ -18,13 +18,13 @@ class PortCatalogTests(unittest.TestCase):
         result = compile_ports(self.data, self.src, 5)
         self.assertNotIn(PORT_MARKER, result)
         self.assertIn(b"set WC3PocPortCount = 11", result)
-        self.assertIn(b"set WC3PocStoryCount = 49", result)
+        self.assertIn(b"set WC3PocStoryCount = 55", result)
         for row in self.data["stories"]:
             for side, route in enumerate(row["routes"]):
                 b = row["id"] * 2 + side
                 for k, val in (("Destination", route["destination"]), ("Respect", route["reputation"])):
                     self.assertEqual(result.count(f"set WC3PocStory{k}[{b}] = {val}\n".encode()), 1)
-        self.assertEqual(result.count(b"set WC3PocStoryOutcome["), 98)
+        self.assertEqual(result.count(b"set WC3PocStoryOutcome["), 110)
 
     def test_bad_data_rejected(self):
         def mutation(change):
@@ -103,7 +103,9 @@ class PortCatalogTests(unittest.TestCase):
         s = dict(WC3PocStoryGateKind=a({39: 1, 41: 2, 47: 3, 49: 4}),
                  WC3PocStoryGateValue=a({39: 2, 49: 5}), WC3PocStoryPort=a({39: 1, 41: 3, 47: 9, 49: 11}),
                  WC3PocCivicLevel=a(), WC3PocPoliticalOwner=a({3: 2, 9: 1}), WC3PocCoastalWar=a(),
-                 WC3PocFreeFormerFaction=a(), WC3PocHistoryOutcome=a())
+                 WC3PocFreeFormerFaction=a(), WC3PocHistoryOutcome=a(), IMinBJ=min, IMaxBJ=max,
+                 GetUnitTypeId=lambda u: 1, GetWidgetLife=lambda u: 50.0,
+                 GetOwningPlayer=lambda u: 0, Player=int)
         run_functions(s, [(HERE / "src/ports.j", "WC3Poc_StoryGateOpen")])
         gate = s["WC3Poc_StoryGateOpen"]
         for story in (39, 41, 47, 49):
@@ -117,3 +119,37 @@ class PortCatalogTests(unittest.TestCase):
             self.assertTrue(gate(story))
         s["WC3PocCoastalWar"][2] = 0
         self.assertFalse(gate(41))
+
+    def test_new_notices_follow_reserves_local_office_institutions_and_live_treaty(self):
+        from collections import defaultdict
+        from jass_subset import run_functions
+        fields = ("StoryGateKind StoryGateValue StoryPort PoliticalOwner LocalReserve "
+                  "OfficeCaptain Steward CrewUnit OfficeCompanion FaithHost CivicLevel AccordEnd")
+        s = {f"WC3Poc{k}": defaultdict(int) for k in fields.split()}
+        for name, values in {
+            "StoryGateKind": {50: 5, 51: 6, 52: 7, 54: 8},
+            "StoryGateValue": {50: 2, 52: 1, 54: 1},
+            "StoryPort": {50: 1, 51: 2, 52: 6, 54: 9},
+            "PoliticalOwner": {9: 2}, "FaithHost": {6: 1},
+        }.items():
+            s[f"WC3Poc{name}"].update(values)
+        life = {"official": 50.0}
+        s.update(WC3PocCouncilRounds=12, WC3PocFactionCount=5, IMinBJ=min, IMaxBJ=max,
+                 GetUnitTypeId=lambda u: 1, GetWidgetLife=life.get,
+                 GetOwningPlayer=lambda u: 0, Player=int)
+        run_functions(s, [(HERE / "src/ports.j", "WC3Poc_StoryGateOpen")])
+        gate = s["WC3Poc_StoryGateOpen"]
+        for n in (50, 51, 52, 54):
+            self.assertFalse(gate(n))
+        s["WC3PocLocalReserve"][1] = 2
+        s["WC3PocSteward"][2] = s["WC3PocOfficeCaptain"][2] = 1
+        s["WC3PocOfficeCompanion"][2] = 3
+        s["WC3PocCrewUnit"][3] = "official"
+        s["WC3PocCivicLevel"][6] = 1
+        s["WC3PocAccordEnd"][41] = 15
+        for n in (50, 51, 52, 54):
+            self.assertTrue(gate(n))
+        life["official"] = 0.0
+        self.assertFalse(gate(51))
+        s["WC3PocCouncilRounds"] = 15
+        self.assertFalse(gate(54))

@@ -74,10 +74,11 @@ def compile_ports(document, template, history_count=0):
         emit("StoryRotation", i, _number(story.get("rotation", 0), 0, 3))
         if "gate" in story:
             gate = story["gate"]
-            if not isinstance(gate, dict) or set(gate) != {"kind", "value"} or gate["kind"] not in ("works", "war", "independent", "milestone"):
+            if not isinstance(gate, dict) or set(gate) != {"kind", "value"} or gate["kind"] not in ("works", "war", "independent", "milestone", "reserve", "office", "faith", "accord"):
                 raise ValueError("invalid harbor story gate")
             kinds = {"works": (1, 1, 3), "war": (2, 0, 0),
-                     "independent": (3, 0, 0), "milestone": (4, 1, history_count)}
+                     "independent": (3, 0, 0), "milestone": (4, 1, history_count),
+                     "reserve": (5, 1, 3), "office": (6, 0, 0), "faith": (7, 1, 2), "accord": (8, 1, 2)}
             kind, lo, hi = kinds[gate["kind"]]
             emit("StoryGateKind", i, kind)
             emit("StoryGateValue", i, _number(gate["value"], lo, hi))

@@ -78,6 +78,11 @@ function WC3Poc_StoryGateOpen takes integer n returns boolean
     local integer kind = WC3PocStoryGateKind[n]
     local integer port = WC3PocStoryPort[n]
     local integer owner = WC3PocPoliticalOwner[port]
+    local integer value = WC3PocStoryGateValue[n]
+    local integer f = 1
+    local integer key = 0
+    local integer captain = 0
+    local unit u = null
     if kind == 1 then
         return WC3PocCivicLevel[port] >= WC3PocStoryGateValue[n]
     elseif kind == 2 then
@@ -85,7 +90,33 @@ function WC3Poc_StoryGateOpen takes integer n returns boolean
     elseif kind == 3 then
         return owner == 0 and WC3PocFreeFormerFaction[port] > 0
     elseif kind == 4 then
-        return WC3PocHistoryOutcome[WC3PocStoryGateValue[n]] != 0
+        return WC3PocHistoryOutcome[value] != 0
+    elseif kind == 5 then
+        return WC3PocLocalReserve[port] >= value
+    elseif kind == 6 then
+        set captain = WC3PocOfficeCaptain[port]
+        if captain <= 0 or WC3PocSteward[port] != captain then
+            return false
+        endif
+        set u = WC3PocCrewUnit[(captain - 1) * 8 + WC3PocOfficeCompanion[port]]
+        if u != null and GetUnitTypeId(u) != 0 and GetWidgetLife(u) > 0.405 and GetOwningPlayer(u) == Player(captain - 1) then
+            set u = null
+            return true
+        endif
+        set u = null
+    elseif kind == 7 then
+        return WC3PocFaithHost[port] == value and WC3PocCivicLevel[port] > 0
+    elseif kind == 8 and owner > 0 then
+        loop
+            exitwhen f > WC3PocFactionCount
+            if f != owner then
+                set key = (IMinBJ(f, owner) * 8 + IMaxBJ(f, owner)) * 4 + value
+                if WC3PocAccordEnd[key] > WC3PocCouncilRounds then
+                    return true
+                endif
+            endif
+            set f = f + 1
+        endloop
     endif
     return kind == 0
 endfunction
