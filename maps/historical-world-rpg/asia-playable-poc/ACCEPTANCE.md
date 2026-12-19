@@ -231,8 +231,9 @@ For `-prize hull`, verify the exact live disabled ship changes owner, stays
 damaged, appears in a free Escort registry slot, remains usable after the
 sortie clears, and survives a native save/reload. The 95 gold/12 lumber
 registration is charged once. A full or changed registry, expired authority,
-or failed transfer cannot consume the sortie or retain a charge. Prisoner
-handling is not included in this hull action. Native evidence: pending.
+or failed transfer cannot consume the sortie or retain a charge. A separate
+boarding choice detains the captain instead of keeping the hull or cargo.
+Native evidence: pending.
 
 ### Merchant provenance playthrough
 
@@ -379,8 +380,8 @@ reward and increases infamy; voluntary release does not award trust or loot.
 `-prize hull` can instead seize and register that exact damaged hull without
 cargo. The unlicensed choice incurs 5 infamy and up to 5 local trust lost in
 addition to the same timed closure. Legal privateering never converts to
-piracy automatically. Ransom, pirate havens, and broader sovereignty are
-still open. Native checks open.
+piracy automatically. Pirate havens and broader sovereignty are still open.
+Native checks open.
 
 Marked contraband now stays with its individual Sailcloth lot. Legal sales
 and freight cannot consume a marked lot. Wenzhou and Hue fences buy the
@@ -446,3 +447,20 @@ successful occupation, reopened/restricted services under the new controller,
 and save/reload before landing, while contested, and after capture. Verify
 units can actually reach the post, hear the Traditional Chinese status, and
 confirm no inherited city units change ownership.
+
+### Prisoner exchange
+
+`-prize detain` previews the exact disabled captain and a named exchange
+broker. Confirming detaches the prisoner record from the enemy vessel and
+binds it to the original Escort for 8 council rounds. The exchange must use
+that live Escort at the broker. A plain ransom is 45 gold, debiting 2 treasury
+credits; a higher demand is 75 gold, debiting 3 credits, and requires 5 local
+trust. The originating controller must still control the source port and
+have the funds. Parole is free and awards 2 local trust for licensed or local
+patrols only. Unlicensed detention adds 4 infamy and up to 4 trust lost at
+source. No hull, cargo, sink bounty, or doctrine credit accompanies detention.
+
+Native checks: verify the exact assigned Escort, changed diplomatic access,
+the treasury and ownership gates, one-time payout, and save/reload before
+and after exchange. Losing the Escort or reaching the deadline voids the
+agreement without a payout. No native test has run yet.

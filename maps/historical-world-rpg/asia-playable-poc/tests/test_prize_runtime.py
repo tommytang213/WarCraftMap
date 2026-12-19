@@ -14,7 +14,7 @@ class PrizeRuntimeTests(unittest.TestCase):
             "Allegiance PoliticalOwner CoastalWar Privateer PatrolShip PatrolPort Ship "
             "PatrolRaider PrizeObservedTarget PrizeLastHit CargoUsed Carrier PrizePreviewAction "
             "PrizePreviewTarget PrizePreviewOwner PrizePreviewFaction PrizePreviewCommission "
-            "PatrolCleared PatrolCampaign Cargo PortRespect PrizePreviewShip PrizePreviewCarrier PrizePreviewRegistry "
+            "PatrolCleared PatrolCampaign Cargo PortRespect PrizePreviewShip PrizePreviewCarrier PrizePreviewRegistry PrizePreviewBroker CaptiveEscort CaptiveSource CaptiveBroker CaptivePayer CaptiveUntil CaptiveAuthority FactionWarChest PortName "
             "PrizePreviewPort PrizePreviewUsed PrizePreviewTargetHP PrizePreviewTargetMaxHP PatrolRaid MarketOffer PirateRaidSpent PirateInfamy PirateBanUntil PiracyRiskUntil"
         )
         self.s = {f"WC3Poc{name}": defaultdict(int) for name in fields.split()}
@@ -22,6 +22,8 @@ class PrizeRuntimeTests(unittest.TestCase):
         self.place = {"escort": 64.0, "raider": 128.0}
         self.owners = {"raider": 12, "escort": 0}
         self.slot = 2
+        self.broker = 3
+        self.escort_port = None
         self.funds = True
         self.costs, self.registered, self.removed = [], [], []
         self.awards = []
@@ -30,22 +32,27 @@ class PrizeRuntimeTests(unittest.TestCase):
         self.s.update(
             GetOwningPlayer=self.owners.get, GetWidgetLife=self.hitpoints.get,
             PLAYER_NEUTRAL_AGGRESSIVE=12, Player=lambda p: p,
+            GetPlayerId=lambda p: p, I2S=str, GetUnitName=lambda u: u,
             GetUnitTypeId=lambda u: "hbsh", IsUnitLoaded=lambda u: False, IsUnitHidden=lambda u: False,
             WC3Poc_FindFreeShip=lambda p: self.slot,
+            WC3Poc_CaptiveBrokerFor=lambda p, port: self.broker,
+            WC3Poc_PoliticalTradeOpen=lambda p, port: True,
             WC3Poc_StoryCost=self.cost, SetUnitOwner=lambda u, p, color: self.owners.update({u: p}),
             IssueImmediateOrder=lambda *_: True, SetWidgetLife=lambda u, n: self.hitpoints.update({u: n}),
             WC3Poc_RegisterShip=lambda *entry: self.registered.append(entry),
             GetUnitX=self.place.get, GetUnitY=lambda unit: 0.0,
             BlzGetUnitMaxHP=lambda unit: 500, I2R=float,
-            WC3Poc_FindPortMatching=lambda p, unit, port: port,
+            WC3Poc_FindPortMatching=lambda p, unit, port: port if self.escort_port is None else self.escort_port,
             WC3Poc_Say=lambda p, msg: self.messages.append(msg),
             WC3Poc_LotAdd=lambda *entry: self.lots.append(entry),
             WC3Poc_LotMarkIllicit=lambda *_: None,
             WC3Poc_DoctrineSeaAward=lambda p, key: self.awards.append(key),
             WC3Poc_EndPatrol=self.end, WC3PocCouncilRounds=4, IMinBJ=min, IMaxBJ=max,
         )
-        entries = ("WC3Poc_PrizeHullEligible", "WC3Poc_PrizeKeepHull", "WC3Poc_PrizeClear", "WC3Poc_PrizeCommission", "WC3Poc_PrizeAuthority", "WC3Poc_PrizeReady", "WC3Poc_PrizePreview", "WC3Poc_PrizeConfirm")
+        entries = ("WC3Poc_PrizeHullEligible", "WC3Poc_PrizeKeepHull", "WC3Poc_PrizeDetain", "WC3Poc_PrizeClear", "WC3Poc_PrizeCommission", "WC3Poc_PrizeAuthority", "WC3Poc_PrizeReady", "WC3Poc_PrizePreview", "WC3Poc_PrizeConfirm")
         run_functions(self.s, [(SRC / "prize.j", name) for name in entries] +
+                      [(SRC / "captives.j", f"WC3Poc_Captive{name}") for name in
+                       ("Clear", "Aboard", "Tick", "Resolve", "Status")] +
                       [(SRC / "naval.j", "WC3Poc_RaidEligible"),
                        (SRC / "politics.j", "WC3Poc_PiracyRecord")])
         self.s["WC3PocPatrolPort"][0] = 1
@@ -58,6 +65,8 @@ class PrizeRuntimeTests(unittest.TestCase):
         self.s["WC3PocCoastalWar"][1] = 2
         self.s["WC3PocPoliticalOwner"][1] = 2
         self.s["WC3PocPrivateer"][0] = 1
+        self.s["WC3PocPortName"][3] = "Broker Harbor"
+        self.s["WC3PocFactionWarChest"][2] = 10
 
     def cost(self, p, gold, lumber):
         self.costs.append((p, gold, lumber))
@@ -205,3 +214,61 @@ class PrizeRuntimeTests(unittest.TestCase):
         self.assertEqual(self.costs, [(0, 95, 12), (0, -95, -12)])
         self.assertEqual(self.registered, [])
         self.assertEqual(self.s["WC3PocPatrolRaider"][0], "raider")
+
+    def test_broker_changes_invalidate_preview_and_detention_spends_the_commission(self):
+        self.preview(4)
+        self.broker = 4
+        self.commit()
+        self.assertEqual(self.s["WC3PocCaptiveBroker"][0], 0)
+        self.assertEqual(self.s["WC3PocPatrolRaider"][0], "raider")
+        self.broker = 3
+        self.preview(4)
+        self.commit()
+        self.assertEqual(self.s["WC3PocCaptiveEscort"][0], "escort")
+        self.assertEqual(self.s["WC3PocPrivateer"][0], 2)
+        self.assertEqual(self.s["WC3PocPatrolRaider"][0], None)
+        self.assertEqual(self.costs, [])
+
+    def test_ransom_checks_trust_ship_port_and_pays_only_once(self):
+        self.preview(4)
+        self.commit()
+        resolve = self.s["WC3Poc_CaptiveResolve"]
+        self.escort_port = 4
+        resolve(0, 0, 1)
+        self.escort_port = None
+        resolve(0, 0, 2)
+        self.assertEqual(self.costs, [])
+        self.s["WC3PocPortRespect"][3] = 5
+        self.s["WC3PocFactionWarChest"][2] = 2
+        resolve(0, 0, 2)
+        self.assertEqual(self.costs, [])
+        self.s["WC3PocFactionWarChest"][2] = 5
+        resolve(0, 0, 2)
+        resolve(0, 0, 2)
+        self.assertEqual(self.costs, [(0, -75, 0)])
+        self.assertEqual(self.s["WC3PocFactionWarChest"][2], 2)
+
+    def test_lost_escort_and_expiration_prevent_payment(self):
+        for expire in (False, True):
+            with self.subTest(expire=expire):
+                self.setUp()
+                self.preview(4)
+                self.commit()
+                if expire:
+                    self.s["WC3PocCouncilRounds"] = self.s["WC3PocCaptiveUntil"][0]
+                else:
+                    self.owners["escort"] = 1
+                self.s["WC3Poc_CaptiveTick"]()
+                self.s["WC3Poc_CaptiveResolve"](0, 0, 1)
+                self.assertEqual(self.s["WC3PocCaptiveBroker"][0], 0)
+                self.assertEqual(self.costs, [])
+
+    def test_conquered_source_cannot_pay_but_parole_remains(self):
+        self.preview(4)
+        self.commit()
+        self.s["WC3PocPoliticalOwner"][1] = 1
+        self.s["WC3Poc_CaptiveResolve"](0, 0, 1)
+        self.assertEqual(self.costs, [])
+        self.s["WC3Poc_CaptiveResolve"](0, 0, 0)
+        self.assertEqual(self.s["WC3PocCaptiveBroker"][0], 0)
+        self.assertEqual(self.s["WC3PocPortRespect"][3], 2)

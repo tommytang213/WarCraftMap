@@ -12,3 +12,10 @@
     real array WC3PocPrizePreviewTargetHP
     integer array WC3PocPrizePreviewTargetMaxHP
     integer array WC3PocPrizePreviewRegistry
+    unit array WC3PocCaptiveEscort
+    integer array WC3PocCaptiveSource
+    integer array WC3PocCaptiveBroker
+    integer array WC3PocCaptivePayer
+    integer array WC3PocCaptiveUntil
+    integer array WC3PocCaptiveAuthority
+    integer array WC3PocPrizePreviewBroker

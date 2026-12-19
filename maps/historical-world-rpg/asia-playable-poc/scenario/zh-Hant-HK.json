@@ -388,5 +388,20 @@
   "Registering the hull costs 95 gold and 12 lumber. The sortie has not changed.": "船籍登記須付 95 金及 12 木材。本次出航狀態未變。",
   "The hull could not be transferred. Registration costs were refunded.": "無法接管船隻，已退回登記費。",
   "Prize hull registered and the sortie closed. The captured Escort retains its damage; use -ship to inspect it.": "已登記擄獲船隻，並結束本次出航。護航艦仍帶原有損傷，可用 -ship 查看。",
-  "During a patrol: -prize take (cargo), -prize hull (keep the ship), or -prize release. Preview first, then use -prize confirm.": "巡邏期間可用 -prize take 扣貨、-prize hull 留船，或 -prize release 放行。請先預覽，再用 -prize confirm 確認。"
+  "During a patrol: -prize take (cargo), -prize hull (keep the ship), -prize detain (captain), or -prize release. Preview first, then use -prize confirm.": "巡邏期間可用 -prize take 扣貨、-prize hull 留船、-prize detain 扣留船長，或 -prize release 放行。請先預覽，再用 -prize confirm 確認。",
+  "Preview: take the captain aboard the same Escort for exchange at ": "預覽：把船長扣留在同一艘護航艦上，交收地點為",
+  ". No cargo, ship or bounty. Type -prize confirm.": "。不會獲得貨物、船隻或賞金。輸入 -prize confirm 確認。",
+  "Unlicensed detention: +4 infamy, up to 4 local trust lost, and an 8-round trade ban here.": "無牌扣留：惡名增加 4，當地信任最多扣 4，並禁止在本港交易 8 輪。",
+  "The prisoner is no longer available: the deadline passed or the assigned Escort was lost.": "交收期限已過或指定護航艦已失，不能再交收俘虜。",
+  "There is no live prisoner agreement aboard your Escort.": "你的護航艦未有生效中的俘虜交收協議。",
+  "Bring the assigned Escort to the named broker while the port is open and outside the payer's control.": "請駕指定護航艦前往中介所在港口。該港須開放，且不由付款方管治。",
+  "Prisoner released at the broker. No ransom was paid.": "已在中介處放人，未收取贖金。",
+  "The original authority no longer controls the source harbor. It cannot fund a ransom; parole remains open.": "原管治方已失去事發港口，無法支付贖金；你仍可放人。",
+  "The higher demand needs 5 trust at the broker. You may take the standard offer instead.": "提高贖金要有 5 點當地信任。你仍可接受標準報價。",
+  "The treasury cannot fund that demand. The prisoner agreement remains open.": "金庫無法支付要求的贖金。交收協議仍然有效。",
+  "Ransom settled. Received gold: ": "贖金已結算，收到金幣：",
+  "Prisoner aboard ": "俘虜所在船隻：",
+  " | Exchange at ": " | 交收港口：",
+  " | Council rounds left: ": " | 尚餘議會輪數：",
+  "At the broker: -prize ransom (45 gold), -prize demand (75 gold if backed), or -prize parole (release without payment).": "到中介處可用 -prize ransom 收取 45 金、-prize demand 要求 75 金（須有足夠信任及金庫資金），或 -prize parole 不收款放人。"
 }

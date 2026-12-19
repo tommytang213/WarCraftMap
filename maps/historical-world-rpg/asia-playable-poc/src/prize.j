@@ -1,6 +1,7 @@
 function WC3Poc_PrizeClear takes integer i returns nothing
     set WC3PocPrizePreviewAction[i] = 0
     set WC3PocPrizePreviewRegistry[i] = 0
+    set WC3PocPrizePreviewBroker[i] = 0
     set WC3PocPrizePreviewTarget[i] = null
     set WC3PocPrizePreviewShip[i] = null
     set WC3PocPrizePreviewCarrier[i] = null
@@ -47,6 +48,8 @@ function WC3Poc_PrizeReady takes player p, integer i, integer action returns boo
     if WC3PocPatrolCampaign[i] == 0 and dx * dx + dy * dy <= 65536.0 and port != 0 and target != null and ship != null and GetOwningPlayer(ship) == p and GetWidgetLife(ship) > 0.405 and GetWidgetLife(target) > 0.405 and GetWidgetLife(target) <= I2R(BlzGetUnitMaxHP(target)) * 0.35 and WC3PocPrizeObservedTarget[i] == target and WC3PocPrizeLastHit[i] == ship and WC3Poc_FindPortMatching(p, ship, port) == port and WC3Poc_PrizeAuthority(i, port) > 0 then
         if action == 3 then
             set ok = WC3Poc_FindFreeShip(p) != 0 and WC3Poc_PrizeHullEligible(target)
+        elseif action == 4 then
+            set ok = WC3PocCaptiveBroker[i] == 0 and WC3Poc_PrizeHullEligible(target) and WC3Poc_CaptiveBrokerFor(p, port) != 0
         elseif action == 2 then
             set ok = true
         elseif action == 1 then
@@ -102,6 +105,12 @@ function WC3Poc_PrizePreview takes player p, integer i, integer action returns n
         if WC3PocPatrolRaid[i] then
             call WC3Poc_Say(p, "This is unlicensed hull seizure: +5 infamy, up to 5 trust lost and an 8-round trade ban here.")
         endif
+    elseif action == 4 then
+        set WC3PocPrizePreviewBroker[i] = WC3Poc_CaptiveBrokerFor(p, port)
+        call WC3Poc_Say(p, "Preview: take the captain aboard the same Escort for exchange at " + WC3PocPortName[WC3PocPrizePreviewBroker[i]] + ". No cargo, ship or bounty. Type -prize confirm.")
+        if WC3PocPatrolRaid[i] then
+            call WC3Poc_Say(p, "Unlicensed detention: +4 infamy, up to 4 local trust lost, and an 8-round trade ban here.")
+        endif
     elseif WC3PocPatrolRaid[i] then
         if action == 1 then
             call WC3Poc_Say(p, "Illegal seizure: take 1 Sailcloth from local stock. +3 infamy, lose up to 3 local trust and trade banned here for 8 rounds. No bounty or doctrine credit. Type -prize confirm.")
@@ -147,12 +156,32 @@ function WC3Poc_PrizeKeepHull takes player p, integer i, integer port, integer c
     call WC3Poc_Say(p, "Prize hull registered and the sortie closed. The captured Escort retains its damage; use -ship to inspect it.")
 endfunction
 
+function WC3Poc_PrizeDetain takes player p, integer i, integer port, integer commission, integer broker, unit escort returns nothing
+    set WC3PocCaptiveEscort[i] = escort
+    set WC3PocCaptiveSource[i] = port
+    set WC3PocCaptivePayer[i] = WC3PocPoliticalOwner[port]
+    set WC3PocCaptiveBroker[i] = broker
+    set WC3PocCaptiveAuthority[i] = commission
+    set WC3PocCaptiveUntil[i] = WC3PocCouncilRounds + 8
+    if commission == 3 then
+        call WC3Poc_PiracyRecord(p, i, port, 4)
+    else
+        set WC3PocPatrolCleared[i * 32 + port] = true
+        if commission == 2 then
+            set WC3PocPrivateer[i] = 2
+        endif
+    endif
+    call WC3Poc_EndPatrol(i)
+    call WC3Poc_CaptiveStatus(p, i)
+endfunction
+
 function WC3Poc_PrizeConfirm takes player p, integer i returns nothing
     local integer action = WC3PocPrizePreviewAction[i]
     local integer port = WC3PocPatrolPort[i]
     local integer key = WC3PocPatrolShip[i]
     local integer commission = WC3PocPrizePreviewCommission[i]
     local integer slot = WC3PocPrizePreviewRegistry[i]
+    local integer broker = WC3PocPrizePreviewBroker[i]
     local unit target = WC3PocPrizePreviewTarget[i]
     local boolean valid = action != 0 and target != null and target == WC3PocPatrolRaider[i] and WC3PocPrizePreviewPort[i] == port and WC3PocPrizePreviewShip[i] == WC3PocShip[key]
     if valid then
@@ -166,6 +195,8 @@ function WC3Poc_PrizeConfirm takes player p, integer i returns nothing
     endif
     if valid and action == 3 then
         set valid = slot != 0 and slot == WC3Poc_FindFreeShip(p)
+    elseif valid and action == 4 then
+        set valid = broker != 0 and broker == WC3Poc_CaptiveBrokerFor(p, port)
     endif
     call WC3Poc_PrizeClear(i)
     if not valid then
@@ -175,6 +206,10 @@ function WC3Poc_PrizeConfirm takes player p, integer i returns nothing
     endif
     if action == 3 then
         call WC3Poc_PrizeKeepHull(p, i, port, commission, slot, target)
+        set target = null
+        return
+    elseif action == 4 then
+        call WC3Poc_PrizeDetain(p, i, port, commission, broker, WC3PocShip[key])
         set target = null
         return
     endif
@@ -219,7 +254,16 @@ function WC3Poc_PrizeChat takes nothing returns nothing
     local string cmd = GetEventPlayerChatString()
     if cmd == "-prize" then
         call WC3Poc_Say(p, "Pirate infamy: " + I2S(WC3PocPirateInfamy[i]) + ". -ship raid launches an explicitly unlicensed sortie at eligible ports.")
-        call WC3Poc_Say(p, "During a patrol: -prize take (cargo), -prize hull (keep the ship), or -prize release. Preview first, then use -prize confirm.")
+        call WC3Poc_Say(p, "During a patrol: -prize take (cargo), -prize hull (keep the ship), -prize detain (captain), or -prize release. Preview first, then use -prize confirm.")
+        call WC3Poc_CaptiveStatus(p, i)
+    elseif cmd == "-prize detain" then
+        call WC3Poc_PrizePreview(p, i, 4)
+    elseif cmd == "-prize ransom" then
+        call WC3Poc_CaptiveResolve(p, i, 1)
+    elseif cmd == "-prize demand" then
+        call WC3Poc_CaptiveResolve(p, i, 2)
+    elseif cmd == "-prize parole" then
+        call WC3Poc_CaptiveResolve(p, i, 0)
     elseif cmd == "-prize take" then
         call WC3Poc_PrizePreview(p, i, 1)
     elseif cmd == "-prize hull" then
@@ -249,6 +293,7 @@ function WC3Poc_PrizeInit takes nothing returns nothing
     call TriggerAddAction(chat, function WC3Poc_PrizeChat)
     call TriggerRegisterAnyUnitEventBJ(damage, EVENT_PLAYER_UNIT_DAMAGED)
     call TriggerAddAction(damage, function WC3Poc_PrizeHit)
+    call TimerStart(CreateTimer(), 1.0, true, function WC3Poc_CaptiveTick)
     set chat = null
     set damage = null
 endfunction
