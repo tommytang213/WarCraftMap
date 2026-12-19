@@ -464,3 +464,16 @@ Native checks: verify the exact assigned Escort, changed diplomatic access,
 the treasury and ownership gates, one-time payout, and save/reload before
 and after exchange. Losing the Escort or reaching the deadline voids the
 agreement without a payout. No native test has run yet.
+
+### Defensive alliances
+
+An envoy with 8 home trust and 5 trust at another faction's seat can sign
+with `-pact ally` for 105 gold/15 lumber. Both factions must be at peace,
+not designated rivals, and free of another alliance. The pact is reciprocal
+for 16 rounds, not a permission to conduct offensive wars. While an ally is
+under positive attack pressure at a current harbor front, its partner can
+reduce that round's pressure by 1 by spending 1 treasury credit and 1 real
+rice lot from its seat. Each partner can fund at most 4 shipments per pact,
+never below 4 treasury credits, and cannot aid while itself at war.
+Verify expiry, exhausted reserves, and no double aid after reload. Neither
+the aid nor alliance replaces the actual physical occupation requirement.

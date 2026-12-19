@@ -504,5 +504,14 @@
   "The watch closed. No bounty.": "巡防已結束，沒有賞金。",
   "-watch N assigns living supplied company N to the land watch at a muster port. See -company for numbers.": "輸入 -watch N，指派仍在役且有糧的 N 號部隊，在集結港執行巡防。可用 -company 查看編號。",
   "Land watch in ": "陸上巡防地點：",
-  " seconds remain.": " 秒。"
+  " seconds remain.": " 秒。",
+  "A commissioned envoy must visit another faction's seat to negotiate an alliance.": "受任命的使節須親赴另一勢力的首府，才可洽談結盟。",
+  "Both factions must be at peace, unrelated by rivalry, and free of another alliance.": "雙方均須處於和平，不是宿敵，而且各自未與其他勢力結盟。",
+  "An alliance needs 8 trust at home and 5 trust at the foreign seat.": "結盟須在本方首府有 8 點信任，並在對方首府有 5 點信任。",
+  "A defensive alliance costs 105 gold and 15 lumber.": "簽訂防禦同盟須付 105 金及 15 木材。",
+  "Defensive alliance signed for 16 rounds. Either treasury can fund up to 4 relief deliveries to the other.": "防禦同盟已簽訂，為期 16 輪。雙方金庫各可資助最多 4 批援糧送給盟友。",
+  "Defensive ally: ": "防禦盟友：",
+  " | Rounds left: ": " | 尚餘輪數：",
+  " | Relief still available from ally: ": " | 盟友尚可運送援糧：",
+  "No defensive ally. Visit a non-rival faction seat and use -pact ally to sign for 105 gold and 15 lumber.": "目前沒有防禦同盟。到非敵對勢力首府輸入 -pact ally，可付 105 金及 15 木材締結同盟。"
 }

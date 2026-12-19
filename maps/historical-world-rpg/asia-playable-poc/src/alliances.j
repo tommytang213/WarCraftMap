@@ -1,0 +1,73 @@
+function WC3Poc_AllyOf takes integer f returns integer
+    local integer partner = WC3PocFactionAlly[f]
+    if f <= 0 or partner <= 0 or partner == f or WC3PocFactionAlly[partner] != f or WC3PocFactionAllyUntil[f] <= WC3PocCouncilRounds or WC3PocFactionAllyUntil[partner] <= WC3PocCouncilRounds then
+        return 0
+    endif
+    return partner
+endfunction
+
+function WC3Poc_AllianceClear takes integer f returns nothing
+    local integer partner = WC3PocFactionAlly[f]
+    set WC3PocFactionAlly[f] = 0
+    set WC3PocFactionAllyUntil[f] = 0
+    set WC3PocFactionAidSpent[f] = 0
+    if partner > 0 and WC3PocFactionAlly[partner] == f then
+        set WC3PocFactionAlly[partner] = 0
+        set WC3PocFactionAllyUntil[partner] = 0
+        set WC3PocFactionAidSpent[partner] = 0
+    endif
+endfunction
+
+function WC3Poc_AllianceSign takes player p, integer i, integer seat returns nothing
+    local integer f = WC3PocAllegiance[i]
+    local integer partner = WC3PocPoliticalOwner[seat]
+    local integer home = WC3PocFactionSeat[f]
+    if seat <= 0 or home <= 0 or f <= 0 or partner <= 0 or partner == f or seat != WC3PocFactionSeat[partner] or WC3PocPoliticalOwner[home] != f then
+        call WC3Poc_Say(p, "A commissioned envoy must visit another faction's seat to negotiate an alliance.")
+        return
+    endif
+    if WC3PocFactionRival[f] == partner or WC3PocFactionRival[partner] == f or WC3PocCoastalWar[f] != 0 or WC3PocCoastalWar[partner] != 0 or WC3Poc_AllyOf(f) != 0 or WC3Poc_AllyOf(partner) != 0 then
+        call WC3Poc_Say(p, "Both factions must be at peace, unrelated by rivalry, and free of another alliance.")
+        return
+    endif
+    if WC3PocPortRespect[i * 32 + home] < 8 or WC3PocPortRespect[i * 32 + seat] < 5 then
+        call WC3Poc_Say(p, "An alliance needs 8 trust at home and 5 trust at the foreign seat.")
+        return
+    endif
+    if not WC3Poc_StoryCost(p, 105, 15) then
+        call WC3Poc_Say(p, "A defensive alliance costs 105 gold and 15 lumber.")
+        return
+    endif
+    call WC3Poc_AllianceClear(f)
+    call WC3Poc_AllianceClear(partner)
+    set WC3PocFactionAlly[f] = partner
+    set WC3PocFactionAlly[partner] = f
+    set WC3PocFactionAllyUntil[f] = WC3PocCouncilRounds + 16
+    set WC3PocFactionAllyUntil[partner] = WC3PocCouncilRounds + 16
+    call WC3Poc_Say(p, "Defensive alliance signed for 16 rounds. Either treasury can fund up to 4 relief deliveries to the other.")
+endfunction
+
+function WC3Poc_AlliedRelief takes integer defending, integer attacking, integer port, integer pressure returns integer
+    local integer partner = WC3Poc_AllyOf(defending)
+    local integer depot = WC3PocFactionSeat[partner]
+    local integer rice = depot * 16 + 1
+    if partner == 0 or pressure <= 0 or port == 0 or WC3PocPoliticalOwner[port] != defending or WC3PocCoastalWar[defending] != attacking or WC3PocCoastalWar[attacking] != defending or WC3PocFactionCampaignGoal[attacking] != port then
+        return 0
+    endif
+    if partner == attacking or WC3PocCoastalWar[partner] != 0 or depot == 0 or WC3PocPoliticalOwner[depot] != partner or WC3PocFactionAidSpent[partner] >= 4 or WC3PocFactionWarChest[partner] <= 4 or WC3PocMarketOffer[rice] <= 0 then
+        return 0
+    endif
+    set WC3PocFactionAidSpent[partner] = WC3PocFactionAidSpent[partner] + 1
+    set WC3PocFactionWarChest[partner] = WC3PocFactionWarChest[partner] - 1
+    set WC3PocMarketOffer[rice] = WC3PocMarketOffer[rice] - 1
+    return 1
+endfunction
+
+function WC3Poc_AllianceStatus takes player p, integer f returns nothing
+    local integer partner = WC3Poc_AllyOf(f)
+    if partner != 0 then
+        call WC3Poc_Say(p, "Defensive ally: " + WC3PocFactionName[partner] + " | Rounds left: " + I2S(WC3PocFactionAllyUntil[f] - WC3PocCouncilRounds) + " | Relief still available from ally: " + I2S(4 - WC3PocFactionAidSpent[partner]) + ".")
+    else
+        call WC3Poc_Say(p, "No defensive ally. Visit a non-rival faction seat and use -pact ally to sign for 105 gold and 15 lumber.")
+    endif
+endfunction

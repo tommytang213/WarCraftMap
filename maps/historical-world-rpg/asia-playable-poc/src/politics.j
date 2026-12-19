@@ -261,6 +261,7 @@ function WC3Poc_PoliticalMinute takes nothing returns nothing
                 set occupies = WC3Poc_FrontRound(f, rival, port, supplied, landed)
                 if supplied then
                     set pressure = WC3PocFactionPower[f] - WC3PocPoliticalDefense[port] - WC3Poc_GarrisonStrength(port, rival) + landed
+                    set pressure = pressure - WC3Poc_AlliedRelief(rival, f, port, pressure)
                 else
                     set pressure = -1
                 endif
@@ -358,6 +359,7 @@ function WC3Poc_PoliticsBoard takes player p, integer port returns nothing
     else
         call WC3Poc_Say(p, "Commission: " + WC3PocFactionTitle[f] + " for " + WC3PocFactionName[f] + ". " + WC3PocCoastalBulletin[f])
         call WC3Poc_WarBrief(p, f)
+        call WC3Poc_AllianceStatus(p, f)
         if WC3PocCoastalWar[f] != 0 and port == WC3PocFactionSeat[f] then
             call WC3Poc_Say(p, "Peace terms: -pact truce (95 gold/10 lumber, 8 rounds) or -pact armistice (145/18, 16 rounds). A pressured defender can use -pact tribute (55/6 plus faction payments).")
         endif
@@ -428,6 +430,8 @@ function WC3Poc_PoliticsChat takes nothing returns nothing
     local integer rival = WC3PocCoastalWar[f]
     if cmd == "-pact" then
         call WC3Poc_PoliticsBoard(p, port)
+    elseif cmd == "-pact ally" then
+        call WC3Poc_AllianceSign(p, i, port)
     elseif cmd == "-pact merchant" then
         call WC3Poc_ChooseOrigin(p, 1)
     elseif cmd == "-pact pilot" then

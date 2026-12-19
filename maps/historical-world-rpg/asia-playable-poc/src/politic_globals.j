@@ -38,3 +38,6 @@
     integer array WC3PocFrontStage
     integer array WC3PocFrontStrength
     integer array WC3PocFrontResistance
+    integer array WC3PocFactionAlly
+    integer array WC3PocFactionAllyUntil
+    integer array WC3PocFactionAidSpent
