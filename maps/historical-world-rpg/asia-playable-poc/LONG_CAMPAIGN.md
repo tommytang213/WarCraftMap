@@ -264,3 +264,14 @@ temporary market shock ends.
 
 After adding 1679, the largest dated gap is 1656–1666, about 8.37
 unpaused clock hours. This is not measured playtime.
+
+The [National Museum of Taiwan History's eyewitness collection record](https://collections.nmth.gov.tw/CollectionContent.aspx?a=132&rno=2003.031.0009)
+and the [Tainan Cultural Affairs Bureau's Zeelandia diaries catalog](https://publications.culture.tainan.gov.tw/index.php?did=1386&inter=publication)
+anchor the 1661 Tayouan conflict. The August board date, local silk claims,
+and buyers are fictional. If the captain kept a witnessed quay tally after
+the 1628 silk dispute, civilian sellers can release verified goods at a
+different price. Maintain that separate local record or place an independent
+Ryukyu order to open a distinct sequel. The chapter does not simulate the
+historical attack, change original sovereignty, or lift access restrictions.
+
+Current largest dated gap: 1609–1619, about 8.12 unpaused clock hours.

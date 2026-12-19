@@ -5692,6 +5692,132 @@
           }
         }
       ]
+    },
+    {
+      "id": 146,
+      "port": 5,
+      "gate": {
+        "kind": "milestone",
+        "value": "poc_tayouan_accounts_1661"
+      },
+      "title": "Two Names on the Tayouan Register",
+      "brief": "A widow and her hired skipper are listed under one seal. A disputed official register threatens to freeze their entire silk lot.",
+      "routes": [
+        {
+          "destination": 5,
+          "costGold": 15,
+          "costLumber": 0,
+          "rewardGold": 45,
+          "rewardLumber": 0,
+          "reputation": 4,
+          "label": "Let both claimants sign a local cargo tally",
+          "outcome": "The tally releases verified silk without recognizing anyone as the new authority.",
+          "impact": {
+            "kind": "offer",
+            "good": 3
+          }
+        },
+        {
+          "destination": 6,
+          "costGold": 20,
+          "costLumber": 0,
+          "rewardGold": 56,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Register a new commission with Ryukyu buyers",
+          "outcome": "Ryukyu opens a separate order that does not depend on the disputed seal.",
+          "impact": {
+            "kind": "demand",
+            "good": 3
+          }
+        }
+      ]
+    },
+    {
+      "id": 147,
+      "port": 5,
+      "gate": {
+        "kind": "priorStory",
+        "value": {
+          "story": 146,
+          "side": 0
+        }
+      },
+      "title": "The Widows Keep a Copy",
+      "brief": "Other households ask to use the two-name tally. The quay clerk will make copies only if witnesses can meet without blocking the market.",
+      "routes": [
+        {
+          "destination": 5,
+          "costGold": 15,
+          "costLumber": 0,
+          "rewardGold": 45,
+          "rewardLumber": 0,
+          "reputation": 4,
+          "label": "Fund a separate reading desk beside the quay",
+          "outcome": "Sellers can collect a verified record while the ordinary silk stalls keep trading.",
+          "impact": {
+            "kind": "offer",
+            "good": 3
+          }
+        },
+        {
+          "destination": 2,
+          "costGold": 20,
+          "costLumber": 0,
+          "rewardGold": 56,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Send verified copies to the Quanzhou buyers",
+          "outcome": "Quanzhou prices the released silk on a new order and leaves the old claims in Tayouan.",
+          "impact": {
+            "kind": "demand",
+            "good": 3
+          }
+        }
+      ]
+    },
+    {
+      "id": 148,
+      "port": 6,
+      "gate": {
+        "kind": "priorStory",
+        "value": {
+          "story": 146,
+          "side": 1
+        }
+      },
+      "title": "A Warehouse with Two Lists",
+      "brief": "The new Ryukyu order has no claim on the old goods. The broker still wants to combine both lists to save rent.",
+      "routes": [
+        {
+          "destination": 6,
+          "costGold": 15,
+          "costLumber": 0,
+          "rewardGold": 45,
+          "rewardLumber": 0,
+          "reputation": 4,
+          "label": "Pay for a separate shelf and leave the old list intact",
+          "outcome": "Small buyers can collect their own rolls without inheriting the former bond.",
+          "impact": {
+            "kind": "offer",
+            "good": 3
+          }
+        },
+        {
+          "destination": 11,
+          "costGold": 20,
+          "costLumber": 0,
+          "rewardGold": 56,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Bring the revised terms to Nagasaki brokers",
+          "outcome": "Nagasaki factors put out a separate call for mixed silk lots under the new terms.",
+          "impact": {
+            "kind": "demand",
+            "good": 3
+          }
+        }
+      ]
     }
   ]
 }
