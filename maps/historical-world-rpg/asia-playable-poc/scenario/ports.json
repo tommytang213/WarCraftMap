@@ -4140,6 +4140,132 @@
           }
         }
       ]
+    },
+    {
+      "id": 109,
+      "port": 1,
+      "gate": {
+        "kind": "granary",
+        "value": 3
+      },
+      "title": "The Flood Bench Has Two Keys",
+      "brief": "The new granary has a real reserve at last. Families with boats offer to deliver relief, but elders want a public claim desk for those who cannot travel.",
+      "routes": [
+        {
+          "destination": 1,
+          "costGold": 14,
+          "costLumber": 3,
+          "rewardGold": 46,
+          "rewardLumber": 0,
+          "reputation": 5,
+          "label": "Keep a guarded claim desk by the granary",
+          "outcome": "Claimants can keep their own copy. The watch stays at the desk, not out searching empty boats.",
+          "impact": {
+            "kind": "defense",
+            "good": 0
+          }
+        },
+        {
+          "destination": 2,
+          "costGold": 20,
+          "costLumber": 0,
+          "rewardGold": 53,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Pay Quanzhou boat crews for an independent rice order",
+          "outcome": "The crews receive a paid supply order at Quanzhou. The Guangzhou reserve remains available if they fail to sail.",
+          "impact": {
+            "kind": "demand",
+            "good": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": 110,
+      "port": 1,
+      "gate": {
+        "kind": "priorStory",
+        "value": {
+          "story": 109,
+          "side": 0
+        }
+      },
+      "title": "Proof for Families Without Boats",
+      "brief": "The guarded desk is open. Some claimants live upstream and cannot return before dusk. The clerks offer to accept a witness from each street.",
+      "routes": [
+        {
+          "destination": 1,
+          "costGold": 12,
+          "costLumber": 2,
+          "rewardGold": 42,
+          "rewardLumber": 0,
+          "reputation": 5,
+          "label": "Use the witnesses and open the surplus shelf",
+          "outcome": "Verified claimants keep their full share. Only the surplus goes on sale to other households.",
+          "impact": {
+            "kind": "offer",
+            "good": 1
+          }
+        },
+        {
+          "destination": 4,
+          "costGold": 18,
+          "costLumber": 0,
+          "rewardGold": 52,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Contract Hangzhou for the missed upstream deliveries",
+          "outcome": "Hangzhou posts a paid rice order for the missed deliveries. Guangzhou retains the original claims.",
+          "impact": {
+            "kind": "demand",
+            "good": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": 111,
+      "port": 2,
+      "gate": {
+        "kind": "priorStory",
+        "value": {
+          "story": 109,
+          "side": 1
+        }
+      },
+      "title": "No River Passage Tonight",
+      "brief": "The hired boats can sail the coast but not enter the flooded channel. The skipper proposes unloading at the next safe quay without changing the recipients.",
+      "routes": [
+        {
+          "destination": 2,
+          "costGold": 13,
+          "costLumber": 3,
+          "rewardGold": 43,
+          "rewardLumber": 0,
+          "reputation": 5,
+          "label": "Put the quay watch in charge of the handoff",
+          "outcome": "The quay watch signs each handoff, and boat crews can wait for the water to fall without losing the order.",
+          "impact": {
+            "kind": "defense",
+            "good": 0
+          }
+        },
+        {
+          "destination": 3,
+          "costGold": 19,
+          "costLumber": 0,
+          "rewardGold": 54,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Forward the load to a temporary Wenzhou relief stall",
+          "outcome": "Wenzhou opens the verified surplus to the market, while the paid relief allocations remain set aside.",
+          "impact": {
+            "kind": "offer",
+            "good": 1
+          }
+        }
+      ]
     }
   ]
 }

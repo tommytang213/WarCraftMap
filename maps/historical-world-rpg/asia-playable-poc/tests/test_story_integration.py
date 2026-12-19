@@ -194,3 +194,21 @@ class StoryIntegrationTests(unittest.TestCase):
         self.assertEqual(ids(), [])
         self.assertIn((0,"No such board page. The last current page is 2."),self.messages)
         self.assertEqual(self.costs, [])
+
+    def test_granary_story_needs_a_completed_and_actually_stocked_reserve(self):
+        s=self.s
+        s["WC3PocStoryGateKind"][109]=16
+        s["WC3PocStoryGateValue"][109]=3
+        s["WC3PocStoryPort"][109]=1
+        s["WC3PocGranaryReady"]={1:0}
+        s["WC3PocLocalReserve"]={1:3}
+        open_gate=s["WC3Poc_StoryPlayerGateOpen"]
+        self.assertFalse(open_gate(109,0))
+        s["WC3PocGranaryReady"][1]=21
+        self.assertFalse(open_gate(109,0))
+        s["WC3PocCouncilRounds"]=21
+        s["WC3PocLocalReserve"][1]=2
+        self.assertFalse(open_gate(109,0))
+        s["WC3PocLocalReserve"][1]=3
+        self.assertTrue(open_gate(109,0))
+        self.assertEqual(self.costs,[])

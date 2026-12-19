@@ -109,6 +109,8 @@ function WC3Poc_StoryGateOpen takes integer n returns boolean
         return WC3PocFaithHost[port] == value and WC3PocCivicLevel[port] > 0
     elseif kind == 11 then
         return WC3PocPortRepairUntil[port] > WC3PocCouncilRounds
+    elseif kind == 16 then
+        return WC3PocGranaryReady[port] > 0 and WC3PocGranaryReady[port] <= WC3PocCouncilRounds and WC3PocLocalReserve[port] >= value
     elseif kind == 10 then
         set captain = WC3PocSteward[port] - 1
         return port > 0 and captain >= 0 and captain < 12 and owner == 0 and WC3PocFreeFormerFaction[port] > 0 and WC3PocFreePort[captain] == port and WC3PocCommonwealth[captain] and WC3PocAllegiance[captain] == 0 and WC3PocFaithCivicGrant[captain] and WC3PocPoliticalPressure[port] < 5
