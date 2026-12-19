@@ -491,6 +491,17 @@ and save/reload before landing, while contested, and after capture. Verify
 units can actually reach the post, hear the Traditional Chinese status, and
 confirm no inherited city units change ownership.
 
+### Attacker reinforcement at the inland post
+
+Bring the commissioned company to the marked post after the faction's
+contested phase begins and pledge 2 of its 4+ rations. Verify a second
+order or harbor assault in the same council interval cannot charge or
+apply again. On the next review, the same live, supplied company within
+240 units adds 1.25 resistance damage; moving it away, losing it,
+replacing its roster slot or ending the war negates that bonus. The
+faction still has to muster, march, stay supplied, defeat the local
+resistance and hold the post. Native evidence: pending.
+
 ### Garrison reserves and recovery
 
 When a supplied assault would defeat the inland garrison, the defending

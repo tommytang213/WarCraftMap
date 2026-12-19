@@ -91,3 +91,24 @@ function WC3Poc_ReserveMinute takes nothing returns nothing
         set port = port + 1
     endloop
 endfunction
+
+function WC3Poc_OperatingCompany takes integer key, unit u, integer faction, integer port returns boolean
+    local integer i = key / 8
+    local real dx = 0.0
+    local real dy = 0.0
+    if key <= 0 or u == null or u != WC3PocCompanyUnit[key] or GetUnitTypeId(u) == 0 or IsUnitHidden(u) or IsUnitLoaded(u) or GetWidgetLife(u) <= 0.405 or GetOwningPlayer(u) != Player(i) or WC3PocAllegiance[i] != faction or WC3PocCompanyRations[key] <= 0 then
+        return false
+    endif
+    set dx = GetUnitX(u) - WC3PocFrontPostX[port]
+    set dy = GetUnitY(u) - WC3PocFrontPostY[port]
+    return dx * dx + dy * dy <= 57600.0
+endfunction
+
+function WC3Poc_FrontSupportBonus takes integer attacker, integer port returns real
+    local integer key = WC3PocFrontSupportKey[attacker]
+    // Supplies paid at enlistment. No benefit from a replacement occupying the same registry slot.
+    if WC3PocFrontSupportRound[attacker] != WC3PocCouncilRounds or not WC3Poc_OperatingCompany(key, WC3PocFrontSupportUnit[attacker], attacker, port) then
+        return 0.0
+    endif
+    return 1.25
+endfunction

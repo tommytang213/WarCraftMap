@@ -13,7 +13,7 @@ class FrontRuntimeTests(unittest.TestCase):
         self.a, self.d = "landing unit", "post guard"
         self.arrived, self.defenders, self.removed = False, 0, []
         self.s = {f"WC3Poc{k}": defaultdict(int) for k in
-                  "FrontStage FrontStrength FrontResistance PoliticalSortieRound FrontPostX FrontPostY FrontMarchStep MarchCount MarchX MarchY FactionLandService FrontReserveWaves".split()}
+                  "FrontStage FrontStrength FrontResistance PoliticalSortieRound FrontPostX FrontPostY FrontMarchStep MarchCount MarchX MarchY FactionLandService FrontReserveWaves FrontSupportKey FrontSupportRound FrontSupportUnit".split()}
         self.s["WC3PocFrontAssault"] = {1: self.a}
         self.s["WC3PocFrontGuard"] = {1: self.d}
         self.s.update(IMaxBJ=max, IMinBJ=min, RMaxBJ=max, I2R=float,
@@ -25,7 +25,7 @@ class FrontRuntimeTests(unittest.TestCase):
                       GetUnitX=lambda _: 0.0, GetUnitY=lambda _: 0.0,
                       GetUnitCurrentOrder=lambda _: 0,
                       IssuePointOrder=lambda *_: True,
-                      WC3Poc_FrontDeploy=self.deploy, WC3Poc_ReserveWave=lambda *_: False)
+                      WC3Poc_FrontDeploy=self.deploy, WC3Poc_ReserveWave=lambda *_: False, WC3Poc_FrontSupportBonus=lambda *_: 0.0)
         run_functions(self.s, [(SRC, n) for n in ("WC3Poc_MarchKey", "WC3Poc_MarchAdvance", "WC3Poc_FrontRound", "WC3Poc_FrontClear")])
 
     def deploy(self, faction, rival, port):

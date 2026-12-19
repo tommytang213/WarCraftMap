@@ -15,7 +15,7 @@ class SiegeIntegrationTests(unittest.TestCase):
             "FactionTributeUntil FactionTributeTo FactionSupplyReserve CoastalWar CoastalTruce CoastalBulletin "
             "PoliticalOwner PoliticalDefense PoliticalPressure PoliticalSortieRound PortName MarketOffer Privateer Allegiance "
             "FrontAssault FrontGuard FrontStage FrontStrength FrontResistance FrontLandingX FrontLandingY FrontPostX FrontPostY "
-            "FrontMarchStep MarchCount MarchX MarchY FactionLandService FactionSeaWinRecorded LocalReserve ReserveLastWave FrontReserveWaves ReserveLosses"
+            "FrontMarchStep MarchCount MarchX MarchY FactionLandService FactionSeaWinRecorded LocalReserve ReserveLastWave FrontReserveWaves ReserveLosses FrontSupportKey FrontSupportRound FrontSupportUnit"
         )
         s = {f"WC3Poc{field}": defaultdict(int) for field in fields.split()}
         self.units, self.orders, self.removed = {}, {}, []
@@ -25,7 +25,7 @@ class SiegeIntegrationTests(unittest.TestCase):
             WC3Poc_WorldAnnounce=lambda *_: None, WC3Poc_AlliedRelief=lambda *_: 0,
             WC3Poc_GarrisonStrength=lambda p, f: self.guards, WC3Poc_FrontGarrison=lambda p, f: self.guards,
             WC3Poc_FlotillaBonus=lambda *_: self.landed, WC3Poc_FlotillaClear=lambda *_: None,
-            WC3Poc_FlotillaDispatch=lambda *_: None,
+            WC3Poc_FlotillaDispatch=lambda *_: None, WC3Poc_FrontSupportBonus=lambda *_: 0.0,
             Player=lambda f: f, PLAYER_NEUTRAL_PASSIVE=15, PATHING_TYPE_WALKABILITY=0,
             IsTerrainPathable=lambda *_: False, IMaxBJ=max, IMinBJ=min, RMaxBJ=max, I2R=float,
             WC3PocFactionAttackPerService=0.15, WC3PocFactionDefensePerService=0.25, ModuloInteger=lambda a,b: a%b,

@@ -279,6 +279,11 @@ campaign objective. Use `-company assault N` for your faction's attack or
 and each side can affect the objective once per council round.
 `-pact` lists the active objective, siege pressure and remaining resources;
 `-route war` pins it for either commissioned side. Neutral captains get no war pin.
+For an offensive front already contesting the inland post, use
+`-company reinforce N` instead of the harbor assault. Bring the named
+company to the post with 4 rations; this spends 2 and strengthens the
+attack at the next review only if that same supplied company is still
+there. It cannot start a front or capture a harbor on its own.
 
 ### Land conquest, piracy, and independent government
 

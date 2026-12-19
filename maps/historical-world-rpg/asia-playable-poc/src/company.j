@@ -151,7 +151,7 @@ function WC3Poc_CompanyWarOrder takes player p, integer key, boolean assault ret
     elseif assault then
         if WC3PocFactionCampaignGoal[faction] != port or WC3PocPoliticalOwner[port] != rival then
             call WC3Poc_Say(p, "Your faction has no offensive objective at this port.")
-        elseif WC3PocPoliticalSortieRound[port] == round or WC3PocPoliticalPressure[port] >= 8 then
+        elseif WC3PocPoliticalSortieRound[port] == round or WC3PocFrontSupportRound[faction] == round or WC3PocPoliticalPressure[port] >= 8 then
             call WC3Poc_Say(p, "No additional assault is available before council review.")
         else
             set WC3PocPoliticalSortieRound[port] = round
@@ -170,6 +170,25 @@ function WC3Poc_CompanyWarOrder takes player p, integer key, boolean assault ret
         call WC3Poc_Say(p, "Company delivered relief for 2 rations. Rival pressure fell, but the campaign continues.")
     endif
     set u = null
+endfunction
+
+function WC3Poc_CompanyFrontSupport takes player p, integer key returns boolean
+    local integer i = GetPlayerId(p)
+    local integer f = WC3PocAllegiance[i]
+    local integer rival = WC3PocCoastalWar[f]
+    local integer port = WC3PocFactionCampaignGoal[f]
+    local integer round = WC3PocCouncilRounds + 1
+    local unit u = WC3PocCompanyUnit[key]
+    if key / 8 != i or f == 0 or rival == 0 or port == 0 or WC3PocCoastalWar[rival] != f or WC3PocPoliticalOwner[port] != rival or WC3PocFrontStage[f] != 2 or WC3PocFrontSupportRound[f] == round or WC3PocPoliticalSortieRound[port] == round or WC3PocCompanyRations[key] < 4 or not WC3Poc_OperatingCompany(key, u, f, port) then
+        set u = null
+        return false
+    endif
+    set WC3PocFrontSupportKey[f] = key
+    set WC3PocFrontSupportUnit[f] = u
+    set WC3PocFrontSupportRound[f] = round
+    set WC3PocCompanyRations[key] = WC3PocCompanyRations[key] - 2
+    set u = null
+    return true
 endfunction
 
 function WC3Poc_CompanyConvoy takes player p, integer i returns nothing
@@ -217,6 +236,7 @@ function WC3Poc_CompanyChat takes nothing returns nothing
             endif
             set n = n + 1
         endloop
+        call WC3Poc_Say(p, "Contested inland post: -company reinforce N (4 rations required; spends 2). -route front marks the target.")
     elseif cmd == "-company guard" then
         call WC3Poc_CompanyHire(p, 1)
     elseif cmd == "-company bow" then
@@ -231,6 +251,13 @@ function WC3Poc_CompanyChat takes nothing returns nothing
                 exitwhen true
             elseif cmd == "-company assault " + I2S(n) then
                 call WC3Poc_CompanyWarOrder(p, i * 8 + n, true)
+                exitwhen true
+            elseif cmd == "-company reinforce " + I2S(n) then
+                if WC3Poc_CompanyFrontSupport(p, i * 8 + n) then
+                    call WC3Poc_Say(p, "Reinforcements pledged for 2 rations. Keep that company at the contested inland post until the next council review.")
+                else
+                    call WC3Poc_Say(p, "Reinforcements require your active offensive front, the exact company at the post and 4 rations. Only one order per review.")
+                endif
                 exitwhen true
             elseif cmd == "-company relief " + I2S(n) then
                 call WC3Poc_CompanyWarOrder(p, i * 8 + n, false)

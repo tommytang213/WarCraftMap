@@ -25,6 +25,9 @@ function WC3Poc_FrontClear takes integer f returns nothing
     set WC3PocFrontStage[f] = 0
     set WC3PocFrontMarchStep[f] = 0
     set WC3PocFrontReserveWaves[f] = 0
+    set WC3PocFrontSupportKey[f] = 0
+    set WC3PocFrontSupportRound[f] = 0
+    set WC3PocFrontSupportUnit[f] = null
     set WC3PocFrontStrength[f] = 0
     set WC3PocFrontResistance[f] = 0.0
 endfunction
@@ -183,7 +186,7 @@ function WC3Poc_FrontRound takes integer f, integer rival, integer port, boolean
         set damage = damage + 1.0
     endif
     if WC3PocFrontResistance[f] > 0.0 then
-        set damage = damage + I2R(WC3PocFactionLandService[f]) * WC3PocFactionAttackPerService
+        set damage = damage + I2R(WC3PocFactionLandService[f]) * WC3PocFactionAttackPerService + WC3Poc_FrontSupportBonus(f, port)
         set WC3PocFrontResistance[f] = RMaxBJ(0.0, WC3PocFrontResistance[f] - damage)
         if WC3PocFrontResistance[f] == 0.0 and WC3Poc_ReserveWave(f, rival, port) then
             set WC3PocFrontResistance[f] = 1.0

@@ -94,7 +94,7 @@ function WC3Poc_Audit takes player p returns nothing
         call WC3Poc_AuditRow(p, 10, n, I2S(WC3PocFactionLandService[n]) + "," + I2S(WC3PocFactionSeaService[n]) + "," + I2S(WC3Poc_BoolAsInt(WC3PocFactionSeaWinRecorded[n])))
         set basin = WC3PocFactionCampaignGoal[n]
         if basin != 0 then
-            call WC3Poc_AuditRow(p, 8, n, I2S(basin) + "," + I2S(WC3PocFrontStage[n]) + "," + I2S(WC3PocFrontMarchStep[n]) + "," + I2S(WC3PocPoliticalPressure[basin]) + "," + I2S(WC3PocFrontStrength[n]) + "," + I2S(R2I(WC3PocFrontResistance[n] * 1000.0)) + "," + I2S(WC3PocFrontReserveWaves[n]))
+            call WC3Poc_AuditRow(p, 8, n, I2S(basin) + "," + I2S(WC3PocFrontStage[n]) + "," + I2S(WC3PocFrontMarchStep[n]) + "," + I2S(WC3PocPoliticalPressure[basin]) + "," + I2S(WC3PocFrontStrength[n]) + "," + I2S(R2I(WC3PocFrontResistance[n] * 1000.0)) + "," + I2S(WC3PocFrontReserveWaves[n]) + "," + I2S(WC3PocFrontSupportKey[n]) + "," + I2S(WC3PocFrontSupportRound[n]))
         endif
         set n = n + 1
     endloop
@@ -127,6 +127,6 @@ function WC3Poc_Audit takes player p returns nothing
         call WC3Poc_AuditRow(p, 14, n, I2S(WC3PocSteward[n]) + "," + I2S(WC3PocOfficeCaptain[n]) + "," + I2S(WC3PocOfficeCompanion[n]) + "," + I2S(WC3PocOfficeTurnover[n]) + "," + I2S(WC3PocOfficeSince[n]) + "," + I2S(WC3PocLocalReserve[n]) + "," + I2S(WC3PocReserveLosses[n]) + "," + I2S(WC3PocReserveLastWave[n]))
         set n = n + 1
     endloop
-    call WC3Poc_AuditRow(p, 99, 0, "5")
+    call WC3Poc_AuditRow(p, 99, 0, "6")
     set u = null
 endfunction

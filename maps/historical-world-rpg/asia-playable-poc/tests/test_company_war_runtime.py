@@ -12,7 +12,7 @@ class CompanyWarRuntimeTests(unittest.TestCase):
     def test_only_local_commissioned_companies_can_spend_rations_on_war_orders(self):
         fields = (
             "Allegiance CoastalWar CompanyUnit CompanyRations FactionCampaignGoal "
-            "PoliticalOwner PoliticalSortieRound PoliticalReliefRound PoliticalPressure"
+            "PoliticalOwner PoliticalSortieRound PoliticalReliefRound PoliticalPressure FrontSupportRound"
         )
         s = {f"WC3Poc{field}": defaultdict(int) for field in fields.split()}
         for field, values in {
@@ -80,3 +80,48 @@ class CompanyWarRuntimeTests(unittest.TestCase):
         self.assertEqual(s["WC3PocCargo"][1], 1)
         self.assertEqual(s["WC3PocFactionSupplyReserve"][1], 1)
         self.assertEqual(s["WC3PocCarrier"][0], "packet")
+
+    def test_reinforce_requires_original_supplied_company_still_at_inland_post(self):
+        fields = (
+            "Allegiance CoastalWar CompanyUnit CompanyRations FactionCampaignGoal "
+            "PoliticalOwner PoliticalSortieRound FrontSupportRound FrontSupportKey FrontSupportUnit "
+            "FrontPostX FrontPostY FrontStage"
+        )
+        s = {f"WC3Poc{field}": defaultdict(int) for field in fields.split()}
+        for field, values in {
+            "Allegiance": {0: 1, 1: 1}, "CoastalWar": {1: 2, 2: 1},
+            "CompanyUnit": {1: "attacker", 9: "sameSide"},
+            "CompanyRations": {1: 4, 9: 6}, "FactionCampaignGoal": {1: 3},
+            "PoliticalOwner": {3: 2}, "FrontPostX": {3: 1000}, "FrontStage": {1: 2},
+        }.items():
+            s[f"WC3Poc{field}"].update(values)
+        pos = {"attacker": 700, "sameSide": 1000}
+        owners = {"attacker": 0, "sameSide": 1}
+        s.update(GetPlayerId=int, Player=int, GetUnitTypeId=lambda u: 1 if u in pos else 0,
+                 GetUnitX=pos.get, GetUnitY=lambda _: 0, GetOwningPlayer=owners.get,
+                 GetWidgetLife=lambda _: 75.0, IsUnitHidden=lambda _: False,
+                 IsUnitLoaded=lambda _: False, WC3PocCouncilRounds=4)
+        garrison = SRC.parent / "garrison.j"
+        run_functions(s, [(SRC, "WC3Poc_CompanyFrontSupport"),
+                          (garrison, "WC3Poc_OperatingCompany"), (garrison, "WC3Poc_FrontSupportBonus")])
+        order, bonus = s["WC3Poc_CompanyFrontSupport"], s["WC3Poc_FrontSupportBonus"]
+        self.assertFalse(order(0, 9))  # Another captain's company.
+        self.assertFalse(order(0, 1))  # Near the coast, not at the post.
+        pos["attacker"] = 1000
+        s["WC3PocFrontStage"][1] = 1
+        self.assertFalse(order(0, 1))
+        s["WC3PocFrontStage"][1] = 2
+        s["WC3PocPoliticalSortieRound"][3] = 5
+        self.assertFalse(order(0, 1))
+        s["WC3PocPoliticalSortieRound"][3] = 0
+        self.assertTrue(order(0, 1))
+        self.assertFalse(order(1, 9))
+        self.assertEqual((s["WC3PocCompanyRations"][1], s["WC3PocCompanyRations"][9]), (2, 6))
+        self.assertEqual(bonus(1, 3), 0.0)
+        s["WC3PocCouncilRounds"] = 5
+        self.assertEqual(bonus(1, 3), 1.25)
+        s["WC3PocCompanyUnit"][1] = "sameSide"
+        self.assertEqual(bonus(1, 3), 0.0)
+        s["WC3PocCompanyUnit"][1] = "attacker"
+        s["WC3PocCouncilRounds"] = 6
+        self.assertEqual(bonus(1, 3), 0.0)

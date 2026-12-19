@@ -24,7 +24,7 @@ def last_snapshot(text):
             raise ValueError(f"duplicate audit row: {label}")
         active[label] = data
         if label == (99, 0):
-            if not MANDATORY.issubset(active) or data != "5":
+            if not MANDATORY.issubset(active) or data != "6":
                 raise ValueError("incomplete native audit output")
             result = active.copy()
             active = {}
