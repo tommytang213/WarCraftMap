@@ -8,3 +8,7 @@
     real WC3PocEscortDamagePerService = 0.0
     real WC3PocFactionAttackPerService = 0.0
     real WC3PocFactionDefensePerService = 0.0
+    integer array WC3PocFactionSeaService
+    boolean array WC3PocFactionSeaWinRecorded
+    real WC3PocFactionGuardDamagePerService = 0.0
+    real WC3PocFactionFlotillaSpeedPerService = 0.0

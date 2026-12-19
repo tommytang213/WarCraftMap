@@ -68,6 +68,7 @@ def compile_doctrine(doc: dict, jass: bytes) -> bytes:
     fields = {
         "guard_armor": "GuardArmor", "bow_damage": "BowDamage", "escort_damage": "EscortDamage",
         "faction_attack": "FactionAttack", "faction_defense": "FactionDefense",
+        "faction_guard_damage": "FactionGuardDamage", "faction_flotilla_speed": "FactionFlotillaSpeed",
     }
     if set(doc) != {"schema", *fields} or type(doc["schema"]) is not int or doc["schema"] != 1:
         raise ValueError("unexpected doctrine coefficient schema")

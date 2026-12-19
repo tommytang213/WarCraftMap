@@ -1,3 +1,10 @@
+function WC3Poc_BoolAsInt takes boolean flag returns integer
+    if flag then
+        return 1
+    endif
+    return 0
+endfunction
+
 function WC3Poc_AuditRow takes player p, integer kind, integer key, string payload returns nothing
     call WC3Poc_Say(p, "[#40] " + I2S(kind) + ":" + I2S(key) + ":" + payload)
 endfunction
@@ -84,7 +91,7 @@ function WC3Poc_Audit takes player p returns nothing
     set n = 1
     loop
         exitwhen n > WC3PocFactionCount
-        call WC3Poc_AuditRow(p, 10, n, I2S(WC3PocFactionLandService[n]))
+        call WC3Poc_AuditRow(p, 10, n, I2S(WC3PocFactionLandService[n]) + "," + I2S(WC3PocFactionSeaService[n]) + "," + I2S(WC3Poc_BoolAsInt(WC3PocFactionSeaWinRecorded[n])))
         set basin = WC3PocFactionCampaignGoal[n]
         if basin != 0 then
             call WC3Poc_AuditRow(p, 8, n, I2S(basin) + "," + I2S(WC3PocFrontStage[n]) + "," + I2S(WC3PocFrontMarchStep[n]) + "," + I2S(WC3PocPoliticalPressure[basin]) + "," + I2S(WC3PocFrontStrength[n]) + "," + I2S(R2I(WC3PocFrontResistance[n] * 1000.0)))

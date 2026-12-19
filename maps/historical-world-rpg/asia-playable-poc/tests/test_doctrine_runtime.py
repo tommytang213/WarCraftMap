@@ -12,7 +12,7 @@ SRC = Path(__file__).resolve().parents[1] / "src"
 class DoctrineRuntimeTests(unittest.TestCase):
     def setUp(self):
         raw = dict(schema=1, guard_armor=500, bow_damage=1250, escort_damage=1250,
-                   faction_attack=150, faction_defense=250)
+                   faction_attack=150, faction_defense=250, faction_guard_damage=1000, faction_flotilla_speed=2500)
         self.raw = raw
         self.s = {f"WC3Poc{k}": defaultdict(int) for k in (
             "CompanyUnit CompanyRations CompanyRole CompanyLaunchArmor CompanyLaunchDamage "

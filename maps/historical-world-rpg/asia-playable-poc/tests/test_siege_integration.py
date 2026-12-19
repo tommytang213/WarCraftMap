@@ -15,7 +15,7 @@ class SiegeIntegrationTests(unittest.TestCase):
             "FactionTributeUntil FactionTributeTo FactionSupplyReserve CoastalWar CoastalTruce CoastalBulletin "
             "PoliticalOwner PoliticalDefense PoliticalPressure PoliticalSortieRound PortName MarketOffer Privateer Allegiance "
             "FrontAssault FrontGuard FrontStage FrontStrength FrontResistance FrontLandingX FrontLandingY FrontPostX FrontPostY "
-            "FrontMarchStep MarchCount MarchX MarchY FactionLandService"
+            "FrontMarchStep MarchCount MarchX MarchY FactionLandService FactionSeaWinRecorded"
         )
         s = {f"WC3Poc{field}": defaultdict(int) for field in fields.split()}
         self.units, self.orders, self.removed = {}, {}, []

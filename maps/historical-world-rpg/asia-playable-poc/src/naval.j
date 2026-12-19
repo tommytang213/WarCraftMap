@@ -277,9 +277,27 @@ function WC3Poc_ScreenResolve takes player p, integer i, integer attacker, integ
         return false
     endif
     call WC3Poc_FlotillaClear(attacker)
+    set WC3PocFactionSeaService[WC3PocAllegiance[i]] = WC3PocFactionSeaService[WC3PocAllegiance[i]] + 1
     set WC3PocPoliticalPressure[port] = IMaxBJ(0, WC3PocPoliticalPressure[port] - 2)
     set WC3PocPortRespect[i * 32 + port] = WC3PocPortRespect[i * 32 + port] + 2
     return true
+endfunction
+
+function WC3Poc_FlotillaGuardWin takes integer i, integer attacker, integer port, integer key, unit killer returns nothing
+    local real dx = 0.0
+    local real dy = 0.0
+    if key == 0 or killer == null or killer != WC3PocPatrolRaider[i] or GetOwningPlayer(killer) != Player(PLAYER_NEUTRAL_AGGRESSIVE) then
+        return
+    endif
+    if WC3PocFactionSeaWinRecorded[attacker] or WC3PocCampaignChallenger[attacker] != i + 1 or not WC3Poc_ScreenValid(i, attacker, port) or GetOwningPlayer(WC3PocShip[key]) != Player(i) then
+        return
+    endif
+    set dx = GetUnitX(killer) - WC3PocPortRoadsteadX[port]
+    set dy = GetUnitY(killer) - WC3PocPortRoadsteadY[port]
+    if dx * dx + dy * dy <= 409600.0 then
+        set WC3PocFactionSeaWinRecorded[attacker] = true
+        set WC3PocFactionSeaService[attacker] = WC3PocFactionSeaService[attacker] + 1
+    endif
 endfunction
 
 function WC3Poc_ShipScreen takes player p returns nothing
@@ -302,7 +320,7 @@ function WC3Poc_ShipScreen takes player p returns nothing
                 call BlzSetUnitName(rivalEscort, "Campaign Flotilla Guard")
                 call BlzSetUnitMaxHP(rivalEscort, 560)
                 call SetWidgetLife(rivalEscort, 560.0)
-                call BlzSetUnitBaseDamage(rivalEscort, 19, 0)
+                call BlzSetUnitBaseDamage(rivalEscort, 19 + R2I(I2R(WC3PocFactionSeaService[attacker]) * WC3PocFactionGuardDamagePerService), 0)
                 set WC3PocPatrolPort[i] = port
                 set WC3PocPatrolRaider[i] = rivalEscort
                 set WC3PocPatrolShip[i] = key
@@ -399,6 +417,9 @@ function WC3Poc_ShipDeath takes nothing returns nothing
                 endif
                 call WC3Poc_EndPatrol(i)
             elseif dead == WC3PocShip[key] then
+                if WC3PocPatrolCampaign[i] != 0 then
+                    call WC3Poc_FlotillaGuardWin(i, WC3PocPatrolCampaign[i], port, key, killer)
+                endif
                 call WC3Poc_Say(Player(i), "The assigned escort was lost. Patrol failed.")
                 call WC3Poc_EndPatrol(i)
             endif

@@ -38,10 +38,10 @@ function WC3Poc_DoctrineChat takes nothing returns nothing
     local integer f = 1
     call WC3Poc_Say(p, "Land service: " + I2S(land) + ". Supplied Guards gain " + R2SW(I2R(land) * WC3PocGuardArmorPerService, 1, 1) + " armor; Bowmen gain " + I2S(R2I(I2R(land) * WC3PocBowDamagePerService)) + " base damage for Bowmen.")
     call WC3Poc_Say(p, "Sea service: " + I2S(sea) + ". All your Escorts gain " + I2S(R2I(I2R(sea) * WC3PocEscortDamagePerService)) + " damage, separate from individual veterancy.")
-    call WC3Poc_Say(p, "Paid land watches and qualifying patrol victories train your command. A faction's land service changes its future inland posts and supplied assaults.")
+    call WC3Poc_Say(p, "Paid land watches and qualifying patrol victories train your command. Faction land service improves future inland forces; naval service improves new flotillas and guards.")
     loop
         exitwhen f > WC3PocFactionCount
-        call WC3Poc_Say(p, WC3PocFactionName[f] + " | land service: " + I2S(WC3PocFactionLandService[f]))
+        call WC3Poc_Say(p, WC3PocFactionName[f] + " | land service: " + I2S(WC3PocFactionLandService[f]) + " | naval service: " + I2S(WC3PocFactionSeaService[f]))
         set f = f + 1
     endloop
     set p = null
