@@ -40,6 +40,12 @@ their own runtime, not proof that a JASS map executes the mechanic.
 | Presentation, density, performance and release workflow | Preserved base visuals; no authored density or native evidence | Use stock/cleared assets and approved Asia content; adapt physical presentation and fixture harness | Named regions and ports differ in terrain, goods, ships, people, quests and discoveries. Enumerate authored playable entries and play distinct connected routes; measure load, responsiveness and sustained AI activity against recorded targets. |
 | Reusable framework, integration and packaging | Separate package, custom source and archive validation; no equivalent system adapter proven | Reuse shared contracts and conformance fixtures; preserve separation | Trace requirements to actual adapters, fixture assertions and exact packaged artifact; validate private source hash, changed members/unchanged baseline, and exact native artifact. |
 
+## Original-map integration
+
+See [the original-map integration gate](BASE_INTEGRATION.md) for authority,
+coexistence decisions, and combined playthrough witnesses. Original content
+preservation on its own does not pass this gate.
+
 ## Evidence required before delivery
 
 1. Record the source commit and exact output SHA-256. Inventory what is reachable
