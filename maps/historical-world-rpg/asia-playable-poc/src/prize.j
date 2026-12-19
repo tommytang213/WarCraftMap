@@ -29,7 +29,7 @@ function WC3Poc_PrizeReady takes player p, integer i, integer action returns boo
         set dx = GetUnitX(ship) - GetUnitX(target)
         set dy = GetUnitY(ship) - GetUnitY(target)
     endif
-    if dx * dx + dy * dy <= 65536.0 and port != 0 and target != null and ship != null and GetOwningPlayer(ship) == p and GetWidgetLife(ship) > 0.405 and GetWidgetLife(target) > 0.405 and GetWidgetLife(target) <= I2R(BlzGetUnitMaxHP(target)) * 0.35 and WC3PocPrizeObservedTarget[i] == target and WC3PocPrizeLastHit[i] == ship and WC3Poc_FindPortMatching(p, ship, port) == port and WC3Poc_PrizeCommission(i, port) > 0 then
+    if WC3PocPatrolCampaign[i] == 0 and dx * dx + dy * dy <= 65536.0 and port != 0 and target != null and ship != null and GetOwningPlayer(ship) == p and GetWidgetLife(ship) > 0.405 and GetWidgetLife(target) > 0.405 and GetWidgetLife(target) <= I2R(BlzGetUnitMaxHP(target)) * 0.35 and WC3PocPrizeObservedTarget[i] == target and WC3PocPrizeLastHit[i] == ship and WC3Poc_FindPortMatching(p, ship, port) == port and WC3Poc_PrizeCommission(i, port) > 0 then
         if action != 1 then
             set ok = true
         else

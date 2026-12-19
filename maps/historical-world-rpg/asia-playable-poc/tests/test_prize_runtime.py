@@ -14,7 +14,7 @@ class PrizeRuntimeTests(unittest.TestCase):
             "Allegiance PoliticalOwner CoastalWar Privateer PatrolShip PatrolPort Ship "
             "PatrolRaider PrizeObservedTarget PrizeLastHit CargoUsed Carrier PrizePreviewAction "
             "PrizePreviewTarget PrizePreviewOwner PrizePreviewFaction PrizePreviewCommission "
-            "PatrolCleared Cargo PortRespect PrizePreviewShip PrizePreviewCarrier "
+            "PatrolCleared PatrolCampaign Cargo PortRespect PrizePreviewShip PrizePreviewCarrier "
             "PrizePreviewPort PrizePreviewUsed PrizePreviewTargetHP PrizePreviewTargetMaxHP"
         )
         self.s = {f"WC3Poc{name}": defaultdict(int) for name in fields.split()}
@@ -115,3 +115,10 @@ class PrizeRuntimeTests(unittest.TestCase):
         self.preview()
         self.commit()
         self.assertEqual(self.lots, [(0, 4, 0, 0)])
+
+    def test_flotilla_screen_is_not_a_loot_encounter(self):
+        self.s["WC3PocPatrolCampaign"][0] = 2
+        self.preview()
+        self.commit()
+        self.assertEqual(self.lots, [])
+        self.assertEqual(self.s["WC3PocPrivateer"][0], 1)

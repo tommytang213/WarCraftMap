@@ -344,3 +344,11 @@ unfed army adds no flotilla bonus. At peace the campaign removes its own vessel.
 This noncombat projection does not modify base-map alliances or transfer
 neutral units. The isolated suite verifies the presence gate and despawn;
 actual automated sailing, long voyages and load recovery remain native checks.
+
+Commissioned defenders can use `-ship screen` with the selected Harbor Escort
+at the objective after the supply flotilla arrives. The first eligible
+defender can engage its separate guard. Winning with the bound Escort in
+the harbor during the same war disperses the flotilla, drops pressure by
+2 and earns 2 trust. No loot, ordinary patrol payout, or privateering letter
+redemption applies. Other units, lost escorts, treaties, and duplicate
+resolution cannot collect it. Native combat and load verification remain open.

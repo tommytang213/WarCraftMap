@@ -13,3 +13,5 @@
     integer array WC3PocShipFreight
     integer array WC3PocShipLaunchDamage
     real array WC3PocShipLaunchSpeed
+    integer array WC3PocPatrolCampaign
+    integer array WC3PocCampaignChallenger

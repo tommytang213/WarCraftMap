@@ -203,6 +203,11 @@ endfunction
 
 function WC3Poc_EndPatrol takes integer i returns nothing
     local unit raider = WC3PocPatrolRaider[i]
+    local integer faction = WC3PocPatrolCampaign[i]
+    if faction != 0 and WC3PocCampaignChallenger[faction] == i + 1 then
+        set WC3PocCampaignChallenger[faction] = 0
+    endif
+    set WC3PocPatrolCampaign[i] = 0
     set WC3PocPatrolRaider[i] = null
     set WC3PocPrizeLastHit[i] = null
     set WC3PocPrizeObservedTarget[i] = null
@@ -255,6 +260,58 @@ function WC3Poc_ShipPatrol takes player p returns nothing
     set raider = null
 endfunction
 
+function WC3Poc_ScreenValid takes integer i, integer attacker, integer port returns boolean
+    local integer defender = WC3PocAllegiance[i]
+    return attacker != 0 and defender != 0 and defender != attacker and port != 0 and WC3PocPoliticalOwner[port] == defender and WC3PocCoastalWar[defender] == attacker and WC3PocCoastalWar[attacker] == defender and WC3PocFactionCampaignGoal[attacker] == port and WC3Poc_FlotillaBonus(attacker, port) == 1
+endfunction
+
+function WC3Poc_ScreenResolve takes player p, integer i, integer attacker, integer port, unit killer returns boolean
+    if WC3PocCampaignChallenger[attacker] != i + 1 or not WC3Poc_ScreenValid(i, attacker, port) or WC3Poc_FindPortMatching(p, killer, port) != port then
+        return false
+    endif
+    call WC3Poc_FlotillaClear(attacker)
+    set WC3PocPoliticalPressure[port] = IMaxBJ(0, WC3PocPoliticalPressure[port] - 2)
+    set WC3PocPortRespect[i * 32 + port] = WC3PocPortRespect[i * 32 + port] + 2
+    return true
+endfunction
+
+function WC3Poc_ShipScreen takes player p returns nothing
+    local integer i = GetPlayerId(p)
+    local integer key = WC3PocShipSelected[i]
+    local integer attacker = WC3PocCoastalWar[WC3PocAllegiance[i]]
+    local integer port = WC3PocFactionCampaignGoal[attacker]
+    local unit ship = WC3PocShip[key]
+    local unit rivalEscort = null
+    if key == 0 or WC3PocShipClass[key] != 2 or ship == null or WC3Poc_FindPortMatching(p, ship, port) != port or not WC3Poc_ScreenValid(i, attacker, port) then
+        call WC3Poc_Say(p, "Screen requires your selected Harbor Escort at the defended harbor and the hostile supply flotilla already in its roadstead.")
+    elseif WC3PocPatrolPort[i] != 0 or WC3PocCampaignChallenger[attacker] != 0 then
+        call WC3Poc_Say(p, "A sortie for this escort or this flotilla is already underway.")
+    elseif not IsPlayerEnemy(Player(PLAYER_NEUTRAL_AGGRESSIVE), p) or IsTerrainPathable(WC3PocPortRoadsteadX[port], WC3PocPortRoadsteadY[port], PATHING_TYPE_FLOATABILITY) then
+        call WC3Poc_Say(p, "The screening encounter cannot start under current diplomacy or pathing.")
+    else
+        set rivalEscort = CreateUnit(Player(PLAYER_NEUTRAL_AGGRESSIVE), 'hbsh', WC3PocPortRoadsteadX[port], WC3PocPortRoadsteadY[port], 90.0)
+        if rivalEscort != null then
+            if IssueTargetOrder(rivalEscort, "attack", ship) then
+                call BlzSetUnitName(rivalEscort, "Campaign Flotilla Guard")
+                call BlzSetUnitMaxHP(rivalEscort, 560)
+                call SetWidgetLife(rivalEscort, 560.0)
+                call BlzSetUnitBaseDamage(rivalEscort, 19, 0)
+                set WC3PocPatrolPort[i] = port
+                set WC3PocPatrolRaider[i] = rivalEscort
+                set WC3PocPatrolShip[i] = key
+                set WC3PocPatrolSeconds[i] = 120
+                set WC3PocPatrolCampaign[i] = attacker
+                set WC3PocCampaignChallenger[attacker] = i + 1
+                call WC3Poc_Say(p, "Screen the harbor: defeat the guard locally in 120 seconds with the assigned Escort. Success disperses the flotilla and earns 2 trust.")
+            else
+                call RemoveUnit(rivalEscort)
+            endif
+        endif
+    endif
+    set ship = null
+    set rivalEscort = null
+endfunction
+
 function WC3Poc_ShipDeath takes nothing returns nothing
     local integer i = 0
     local integer key = 0
@@ -267,7 +324,14 @@ function WC3Poc_ShipDeath takes nothing returns nothing
         set port = WC3PocPatrolPort[i]
         if port != 0 then
             if dead == WC3PocPatrolRaider[i] then
-                if killer != null and killer == WC3PocShip[key] and GetOwningPlayer(killer) == Player(i) then
+                if WC3PocPatrolCampaign[i] != 0 then
+                    if killer != null and killer == WC3PocShip[key] and WC3Poc_ScreenResolve(Player(i), i, WC3PocPatrolCampaign[i], port, killer) then
+                        call WC3Poc_DoctrineSeaAward(Player(i), key)
+                        call WC3Poc_Say(Player(i), "The supply flotilla dispersed. Rival pressure fell and you gained 2 local trust.")
+                    else
+                        call WC3Poc_Say(Player(i), "The assigned Escort did not win locally during the active campaign. No screening reward.")
+                    endif
+                elseif killer != null and killer == WC3PocShip[key] and GetOwningPlayer(killer) == Player(i) then
                     set WC3PocPatrolCleared[i * 32 + port] = true
                     call WC3Poc_DoctrineSeaAward(Player(i), key)
                     set WC3PocPortRespect[i * 32 + port] = WC3PocPortRespect[i * 32 + port] + 3
@@ -301,7 +365,10 @@ function WC3Poc_ShipTimer takes nothing returns nothing
         if WC3PocPatrolPort[i] != 0 then
             set WC3PocPatrolSeconds[i] = WC3PocPatrolSeconds[i] - 1
             set u = WC3PocShip[WC3PocPatrolShip[i]]
-            if WC3PocPatrolSeconds[i] <= 0 or u == null or GetUnitTypeId(u) == 0 or GetOwningPlayer(u) != Player(i) then
+            if WC3PocPatrolCampaign[i] != 0 and not WC3Poc_ScreenValid(i, WC3PocPatrolCampaign[i], WC3PocPatrolPort[i]) then
+                call WC3Poc_EndPatrol(i)
+                call WC3Poc_Say(Player(i), "The campaign or supply presence changed. Screening ended without reward.")
+            elseif WC3PocPatrolSeconds[i] <= 0 or u == null or GetUnitTypeId(u) == 0 or GetOwningPlayer(u) != Player(i) then
                 call WC3Poc_EndPatrol(i)
                 call WC3Poc_Say(Player(i), "Patrol ended without settlement.")
             endif
@@ -360,6 +427,8 @@ function WC3Poc_ShipChat takes nothing returns nothing
         call WC3Poc_Refit(p, 4)
     elseif cmd == "-ship patrol" then
         call WC3Poc_ShipPatrol(p)
+    elseif cmd == "-ship screen" then
+        call WC3Poc_ShipScreen(p)
     elseif SubString(cmd, 0, 10) == "-ship use " then
         set s = S2I(SubString(cmd, 10, StringLength(cmd)))
         if s > 0 and s <= 6 and cmd == "-ship use " + I2S(s) then
