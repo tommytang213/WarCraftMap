@@ -52,7 +52,11 @@ function WC3Poc_FrontGarrison takes integer port, integer faction returns intege
 endfunction
 
 function WC3Poc_ReserveCap takes integer port returns integer
-    return IMinBJ(3, 1 + WC3PocPoliticalDefense[port] / 2)
+    local integer base = IMinBJ(3, 1 + WC3PocPoliticalDefense[port] / 2)
+    if WC3PocGranaryReady[port] > 0 and WC3PocGranaryReady[port] <= WC3PocCouncilRounds then
+        return base + 1
+    endif
+    return base
 endfunction
 
 // The neutral garrison marker is already on the post. Reinforcements are a

@@ -1,3 +1,53 @@
+function WC3Poc_WarehouseRemove takes integer row, integer slot returns nothing
+    local integer n = slot
+    local integer box = row * 8
+    local integer count = WC3PocWarehouseCount[row]
+    if n < 0 or n >= count then
+        return
+    endif
+    loop
+        exitwhen n >= count - 1
+        set WC3PocWarehouseGood[box + n] = WC3PocWarehouseGood[box + n + 1]
+        set WC3PocWarehouseBasis[box + n] = WC3PocWarehouseBasis[box + n + 1]
+        set WC3PocWarehouseOrigin[box + n] = WC3PocWarehouseOrigin[box + n + 1]
+        set n = n + 1
+    endloop
+    set WC3PocWarehouseGood[box + n] = 0
+    set WC3PocWarehouseBasis[box + n] = 0
+    set WC3PocWarehouseOrigin[box + n] = 0
+    set WC3PocWarehouseCount[row] = count - 1
+endfunction
+
+function WC3Poc_WarehouseKindCount takes integer row, integer good returns integer
+    local integer slot = 0
+    local integer count = 0
+    loop
+        exitwhen slot >= WC3PocWarehouseCount[row]
+        if WC3PocWarehouseGood[row * 8 + slot] == good then
+            set count = count + 1
+        endif
+        set slot = slot + 1
+    endloop
+    return count
+endfunction
+
+// Caller proves enough lots before taking payment. This never sells cargo.
+function WC3Poc_WarehouseSpend takes integer row, integer good, integer lots returns nothing
+    local integer slot = 0
+    if lots < 1 or WC3Poc_WarehouseKindCount(row, good) < lots then
+        return
+    endif
+    loop
+        exitwhen lots == 0 or slot >= WC3PocWarehouseCount[row]
+        if WC3PocWarehouseGood[row * 8 + slot] == good then
+            call WC3Poc_WarehouseRemove(row, slot)
+            set lots = lots - 1
+        else
+            set slot = slot + 1
+        endif
+    endloop
+endfunction
+
 function WC3Poc_WarehouseRow takes integer i, integer port returns integer
     return i * 16 + port
 endfunction
@@ -74,17 +124,7 @@ function WC3Poc_WarehouseWithdraw takes player p, integer port, integer good ret
     set WC3PocCarrier[i] = carrier
     set WC3PocCargo[i * 16 + good] = WC3PocCargo[i * 16 + good] + 1
     set WC3PocCargoUsed[i] = WC3PocCargoUsed[i] + 1
-    loop
-        exitwhen n >= count - 1
-        set WC3PocWarehouseGood[box + n] = WC3PocWarehouseGood[box + n + 1]
-        set WC3PocWarehouseBasis[box + n] = WC3PocWarehouseBasis[box + n + 1]
-        set WC3PocWarehouseOrigin[box + n] = WC3PocWarehouseOrigin[box + n + 1]
-        set n = n + 1
-    endloop
-    set WC3PocWarehouseGood[box + n] = 0
-    set WC3PocWarehouseBasis[box + n] = 0
-    set WC3PocWarehouseOrigin[box + n] = 0
-    set WC3PocWarehouseCount[row] = count - 1
+    call WC3Poc_WarehouseRemove(row, n)
     set carrier = null
     return true
 endfunction

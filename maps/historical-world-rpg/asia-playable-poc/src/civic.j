@@ -175,6 +175,22 @@ function WC3Poc_CivicMinute takes nothing returns nothing
     endloop
 endfunction
 
+// Only the authored rice-producing works qualify, not any rice importer.
+function WC3Poc_CivicGranary takes player p, integer i, integer port returns nothing
+    local integer row = WC3Poc_WarehouseRow(i, port)
+    if port <= 0 or port > WC3PocPortCount or WC3PocCivicGood[port] != 1 or WC3PocCivicLevel[port] < 1 or WC3PocResearchStage[i] < 1 or WC3PocSteward[port] != i + 1 or not WC3Poc_PoliticalTradeOpen(p, port) or WC3PocPoliticalPressure[port] >= 5 or WC3PocPortRepairUntil[port] > WC3PocCouncilRounds then
+        call WC3Poc_Say(p, "The granary needs a steward, Warehouse Accounts, an operational rice works and an open harbor.")
+    elseif WC3PocGranaryReady[port] != 0 then
+        call WC3Poc_Say(p, "This port already has a granary project.")
+    elseif WC3Poc_WarehouseKindCount(row, 6) < 2 or not WC3Poc_StoryCost(p, 50, 0) then
+        call WC3Poc_Say(p, "Granary construction costs 50 gold and 2 lawful hardwood lots in your local warehouse.")
+    else
+        call WC3Poc_WarehouseSpend(row, 6, 2)
+        set WC3PocGranaryReady[port] = WC3PocCouncilRounds + 2
+        call WC3Poc_Say(p, "Granary funded. In 2 rounds it can store 1 extra reserve unit. It does not create rice.")
+    endif
+endfunction
+
 function WC3Poc_CivicBoard takes player p, integer port returns nothing
     local integer i = GetPlayerId(p)
     local string held = "open"
@@ -185,6 +201,15 @@ function WC3Poc_CivicBoard takes player p, integer port returns nothing
     call WC3Poc_Say(p, WC3PocCouncilName[port] + " | steward: " + held + " | local trust " + I2S(WC3PocPortRespect[i * 32 + port]) + ".")
     call WC3Poc_Say(p, WC3PocCivicWorkName[port] + " tier " + I2S(WC3PocCivicLevel[port]) + ". -civic charter / improve / collect.")
     call WC3Poc_OfficeBoard(p, port)
+    if WC3PocCivicGood[port] == 1 then
+        if WC3PocGranaryReady[port] == 0 then
+            call WC3Poc_Say(p, "Rice works can add a granary: -civic granary (50 gold and 2 hardwood lots in your local warehouse).")
+        elseif WC3PocGranaryReady[port] > WC3PocCouncilRounds then
+            call WC3Poc_Say(p, "Granary construction rounds left: " + I2S(WC3PocGranaryReady[port] - WC3PocCouncilRounds) + ".")
+        else
+            call WC3Poc_Say(p, "Granary in service: room for 1 extra reserve unit, filled by ordinary rice purchases.")
+        endif
+    endif
     if WC3PocPortRepairUntil[port] > WC3PocCouncilRounds and WC3PocCivicLevel[port] > 0 then
         call WC3Poc_Say(p, "Works disrupted after capture. Recovery rounds left: " + I2S(WC3PocPortRepairUntil[port] - WC3PocCouncilRounds) + ". Stewards may use -civic rebuild (35 gold, 8 lumber).")
         call WC3Poc_Say(p, "-civic rebuild wood spends 1 original timber item from the selected unit plus 35 gold and 6 lumber. Do not use it for timber reserved for an original quest.")
@@ -212,6 +237,8 @@ function WC3Poc_CivicChat takes nothing returns nothing
         call WC3Poc_Say(p, "Political services are suspended for rival commissions. Your deposits remain accessible.")
     elseif cmd == "-civic charter" then
         call WC3Poc_CivicClaim(p, port)
+    elseif cmd == "-civic granary" then
+        call WC3Poc_CivicGranary(p, i, port)
     elseif cmd == "-civic rebuild" then
         call WC3Poc_CivicRebuild(p, port)
     elseif cmd == "-civic rebuild wood" then
@@ -230,6 +257,15 @@ function WC3Poc_CivicChat takes nothing returns nothing
         if cmd == "-civic appoint " + I2S(n) then
             if WC3Poc_OfficeAppoint(p, port, n) then
                 call WC3Poc_OfficeBoard(p, port)
+    if WC3PocCivicGood[port] == 1 then
+        if WC3PocGranaryReady[port] == 0 then
+            call WC3Poc_Say(p, "Rice works can add a granary: -civic granary (50 gold and 2 hardwood lots in your local warehouse).")
+        elseif WC3PocGranaryReady[port] > WC3PocCouncilRounds then
+            call WC3Poc_Say(p, "Granary construction rounds left: " + I2S(WC3PocGranaryReady[port] - WC3PocCouncilRounds) + ".")
+        else
+            call WC3Poc_Say(p, "Granary in service: room for 1 extra reserve unit, filled by ordinary rice purchases.")
+        endif
+    endif
             else
                 call WC3Poc_Say(p, "Appointment needs your charter, open services, 20 gold and your unassigned local companion with 3 trust.")
             endif

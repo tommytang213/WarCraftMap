@@ -26,7 +26,7 @@ class WarehouseRuntimeTests(unittest.TestCase):
                       IMinBJ=min, IMaxBJ=max, I2S=str, WC3Poc_Say=lambda *_: None,
                       WC3Poc_PoliticalTradeOpen=lambda *_: self.access,
                       WC3Poc_FindPortMatching=lambda p, u, port: port if self.locations.get(u) == (p, port) else 0)
-        routines = {"warehouse": ("WarehouseRow", "WarehouseAccess", "WarehouseDeposit", "WarehouseWithdraw"),
+        routines = {"warehouse": ("WarehouseRow", "WarehouseAccess", "WarehouseRemove", "WarehouseKindCount", "WarehouseSpend", "WarehouseDeposit", "WarehouseWithdraw"),
                     "merchant": ("LotBase", "LotAdd", "LotUseRange")}
         self.s["WC3PocMerchantRoutes"] = {}
         self.s["LoadInteger"] = lambda db, owner, route: db.get((owner, route), 0)
@@ -82,3 +82,35 @@ class WarehouseRuntimeTests(unittest.TestCase):
         s["WC3PocCargoUsed"][0] = 12
         self.assertFalse(self.withdraw(0, 1, 1))
         self.assertEqual(s["WC3PocWarehouseCount"][1], 1)
+
+    def test_granary_uses_one_local_bill_and_only_increases_reserve_capacity_after_construction(self):
+        s=self.s
+        paid=[]
+        s.update(WC3PocCivicGood={1:1,2:2}, WC3PocCivicLevel={1:1,2:1}, WC3PocSteward={1:1,2:1},
+                 WC3PocGranaryReady=defaultdict(int), WC3PocPoliticalDefense={1:4}, WC3PocCouncilRounds=4,
+                 WC3PocPoliticalPressure=defaultdict(int), WC3PocPortRepairUntil=defaultdict(int),
+                 WC3Poc_StoryCost=lambda p,g,l:paid.append((p,g,l)) or True)
+        s["WC3PocResearchStage"][0]=1
+        s["WC3PocWarehouseCount"].update({1:4,2:2})
+        s["WC3PocWarehouseGood"].update({8:6,9:1,10:6,11:4,16:6,17:6})
+        s["WC3PocWarehouseBasis"].update({8:15,9:4,10:16,11:9})
+        s["WC3PocWarehouseOrigin"].update({8:2,9:5,10:2,11:7})
+        run_functions(s, [(SRC / "civic.j","WC3Poc_CivicGranary"),(SRC / "garrison.j","WC3Poc_ReserveCap")])
+        build=s["WC3Poc_CivicGranary"]
+        cap=s["WC3Poc_ReserveCap"]
+        build(0,0,2)
+        self.access=False
+        build(0,0,1)
+        self.assertEqual(paid, [])
+        self.access=True
+        self.assertEqual(cap(1),3)
+        build(0,0,1)
+        build(0,0,1)
+        self.assertEqual(paid,[(0,50,0)])
+        self.assertEqual(s["WC3PocWarehouseCount"][1],2)
+        self.assertEqual(s["WC3PocWarehouseCount"][2],2)
+        self.assertEqual([(s["WC3PocWarehouseGood"][x],s["WC3PocWarehouseBasis"][x],s["WC3PocWarehouseOrigin"][x]) for x in (8,9)],[(1,4,5),(4,9,7)])
+        self.assertEqual(cap(1),3)
+        s["WC3PocCouncilRounds"]=6
+        s["WC3PocSteward"][1]=2
+        self.assertEqual(cap(1),4)

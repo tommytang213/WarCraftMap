@@ -13,7 +13,7 @@ class SiegeIntegrationTests(unittest.TestCase):
         fields = (
             "FactionWarChest FactionCampaignGoal FactionExhaustion FactionSeat FactionPower FactionRival FactionName "
             "FactionTributeUntil FactionTributeTo FactionSupplyReserve CoastalWar CoastalTruce CoastalBulletin "
-            "PoliticalOwner PoliticalDefense PoliticalPressure PortRepairUntil PoliticalSortieRound PortName MarketOffer Privateer Allegiance "
+            "PoliticalOwner PoliticalDefense PoliticalPressure PortRepairUntil PoliticalSortieRound PortName MarketOffer Privateer Allegiance GranaryReady "
             "FrontAssault FrontGuard FrontStage FrontStrength FrontResistance FrontLandingX FrontLandingY FrontPostX FrontPostY "
             "FrontMarchStep FrontMarchObserved FrontStalled FrontMarchDistance MarchCount MarchX MarchY FactionLandService FactionSeaWinRecorded LocalReserve ReserveLastWave FrontReserveWaves ReserveLosses FrontSupportKey FrontSupportRound FrontSupportUnit"
         )

@@ -14,3 +14,4 @@
     integer array WC3PocTechRequires
     unit array WC3PocCivicWoodActor
     integer array WC3PocCivicSelectionCount
+    integer array WC3PocGranaryReady

@@ -1099,3 +1099,12 @@ The expanding local story board shows 5 current offers at a time. Use
 location, resolved stories, rotation and unlock state. Stable story
 commands still recheck eligibility; a page is neither a reservation nor
 an advance in the story. Existing modal and chat entry points open page 1.
+
+The rice-producing Guangzhou works can commission a durable granary
+after Warehouse Accounts and the first works tier. Its steward must
+spend 50 gold and 2 actual lawful hardwood lots from the local private
+warehouse. Other goods, original inventory items, and any bonded cargo
+are untouched. After 2 rounds the local reserve fits 1 additional unit;
+the existing recruit/resupply rules still consume rice and treasury funds.
+This bounded Asia adaptation is not the full world campaign's agricultural
+research, crop output, spoilage, or tax model. Native evidence pending.
