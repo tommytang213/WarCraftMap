@@ -198,3 +198,53 @@ class CompanyWarRuntimeTests(unittest.TestCase):
         self.assertEqual(s["WC3PocCargo"][1],1)
         self.assertEqual(s["WC3PocCarrier"][0],"ship")
         self.assertEqual(speeds,[("guard",250)])
+
+    def test_company_resupplies_an_exact_private_store_without_a_ship(self):
+        fields = dict(CompanyUnit={1:"guard"}, CompanyRations={1:0}, CompanySpeed={1:250},
+                      WarehouseCount={1:3, 2:1, 17:1},
+                      WarehouseGood={8:3, 9:1, 10:1, 16:1, 136:1},
+                      WarehouseBasis={8:11, 9:5, 10:7}, WarehouseOrigin={8:3, 9:4, 10:5},
+                      MerchantScore={0:6}, ResearchStage={}, PortRespect={})
+        s = {"WC3Poc"+k:defaultdict(int,v) for k,v in fields.items()}
+        open_ports = set()
+        loc = [1]
+        owner = [0]
+        loaded = [True]
+        speeds = []
+        s.update(GetPlayerId=int, WC3PocPortCount=11,
+                 WC3Poc_CrewAlive=lambda u,p:u=="guard" and owner[0]==p,
+                 IsUnitLoaded=lambda u:loaded[0], IsUnitHidden=lambda u:False,
+                 WC3Poc_FindPort=lambda p,u:loc[0],
+                 WC3Poc_PoliticalTradeOpen=lambda p,port:port in open_ports,
+                 SetUnitMoveSpeed=lambda *args:speeds.append(args),
+                 WC3Poc_DoctrineLandApply=lambda *_:None,I2S=str,WC3Poc_Say=lambda *_:None)
+        wh = SRC.with_name("warehouse.j")
+        run_functions(s,[(wh,"WC3Poc_Warehouse"+name) for name in ("Row","Access","KindCount","Spend","Remove")]+
+                      [(SRC,"WC3Poc_CompanyFeed"),(SRC,"WC3Poc_CompanyStoreSupply")])
+        supply = s["WC3Poc_CompanyStoreSupply"]
+        supply(0,1)  # Closed, and still aboard.
+        open_ports.add(1)
+        supply(0,1)  # Loaded on a ship, even though the harbor is open.
+        loaded[0] = False
+        owner[0] = 1
+        supply(0,1)  # Transferred company is not the old captain's.
+        owner[0] = 0
+        s["WC3PocMerchantScore"][0] = 0
+        supply(0,1)  # Warehouse service is not unlocked.
+        self.assertEqual(s["WC3PocWarehouseCount"][1],3)
+        s["WC3PocMerchantScore"][0] = 6
+        supply(0,1)
+        self.assertEqual(s["WC3PocCompanyRations"][1],5)
+        self.assertEqual(speeds,[("guard",250)])
+        self.assertEqual(s["WC3PocWarehouseCount"][1],2)
+        self.assertEqual([s["WC3PocWarehouseGood"][k] for k in (8,9,10)],[3,1,0])
+        self.assertEqual([s["WC3PocWarehouseBasis"][k] for k in (8,9,10)],[11,7,0])
+        self.assertEqual([s["WC3PocWarehouseOrigin"][k] for k in (8,9,10)],[3,5,0])
+        supply(0,1)
+        supply(0,1)
+        self.assertEqual(s["WC3PocCompanyRations"][1],10)
+        self.assertEqual(s["WC3PocWarehouseCount"][1],1)
+        s["WC3PocCompanyRations"][1] = 5
+        supply(0,1)  # No rice at this private warehouse; leave other stores alone.
+        self.assertEqual(s["WC3PocCompanyRations"][1],5)
+        self.assertEqual([s["WC3PocWarehouseCount"][k] for k in (1, 2, 17)],[1,1,1])

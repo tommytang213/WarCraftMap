@@ -155,6 +155,30 @@ function WC3Poc_CompanyCargoSupply takes player p, integer i, integer key return
     set u = null
 endfunction
 
+function WC3Poc_CompanyStoreSupply takes player p, integer key returns nothing
+    local integer i = GetPlayerId(p)
+    local integer port = 0
+    local integer row = 0
+    local unit u = WC3PocCompanyUnit[key]
+    if WC3Poc_CrewAlive(u, p) and not IsUnitLoaded(u) and not IsUnitHidden(u) then
+        set port = WC3Poc_FindPort(p, u)
+    endif
+    if not WC3Poc_WarehouseAccess(p, i, port) then
+        call WC3Poc_Say(p, "Bring the company to an open harbor where you have warehouse access.")
+    elseif WC3PocCompanyRations[key] > 5 then
+        call WC3Poc_Say(p, "The company already has more than 5 rations. No rice used.")
+    else
+        set row = WC3Poc_WarehouseRow(i, port)
+        if WC3Poc_WarehouseKindCount(row, 1) == 0 then
+            call WC3Poc_Say(p, "Your private warehouse at this harbor has no rice.")
+        else
+            call WC3Poc_WarehouseSpend(row, 1, 1)
+            call WC3Poc_CompanyFeed(p, i, key, u)
+        endif
+    endif
+    set u = null
+endfunction
+
 function WC3Poc_RationBurn takes integer role returns integer
     if role == 3 then
         return 2
@@ -306,6 +330,7 @@ function WC3Poc_CompanyChat takes nothing returns nothing
         endloop
         call WC3Poc_Say(p, "Contested inland post: -company reinforce N (infantry 4 rations, spends 2; lancers 6, spend 3). -route front marks the target.")
         call WC3Poc_Say(p, "-company cargo N uses 1 unreserved rice lot from your carrier at the same open harbor.")
+        call WC3Poc_Say(p, "-company store N uses 1 rice lot from your private warehouse at this harbor.")
         call WC3Poc_Say(p, "-company lancer: fast mounted company, 105 gold / 18 lumber, double ration use.")
     elseif cmd == "-company guard" then
         call WC3Poc_CompanyHire(p, 1)
@@ -323,6 +348,9 @@ function WC3Poc_CompanyChat takes nothing returns nothing
                 exitwhen true
             elseif cmd == "-company cargo " + I2S(n) then
                 call WC3Poc_CompanyCargoSupply(p, i, i * 8 + n)
+                exitwhen true
+            elseif cmd == "-company store " + I2S(n) then
+                call WC3Poc_CompanyStoreSupply(p, i * 8 + n)
                 exitwhen true
             elseif cmd == "-company assault " + I2S(n) then
                 call WC3Poc_CompanyWarOrder(p, i * 8 + n, true)

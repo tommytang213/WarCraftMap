@@ -145,8 +145,9 @@ The exact client must still verify that revival preserves gear and stats.
 specified goods, post a 10 gold bond, and deliver with the same carrier.
 The board reserves the required lots and won't let you sell them elsewhere.
 On-time delivery consumes the cargo, returns the bond, pays the offered gold
-and grants destination trust. An embargo can prevent a delivery; a missed
-window, abandoned order or lost carrier closes the offer without paying out.
+and grants destination trust. The destination market receives those goods up
+to its stock cap. An embargo can prevent a delivery; a missed window,
+abandoned order or lost carrier closes the offer without paying out.
 
 ## Build and verify
 
@@ -234,7 +235,9 @@ The `-ship` registry shows the service record and bonus for each vessel.
 At Guangzhou, Quanzhou, Ryukyu, and Manila, use `-company` to muster
 Guards or Bowmen, up to 4 living companies. Each consumes its own rations.
 Bring it to an open harbor and use `-company supply N` to buy 5 rations
-with 1 lot of the harbor's rice. A company out of rice marches 20% slower.
+with 1 lot of the harbor's rice. Use `-company cargo N` with a carrier
+nearby or `-company store N` from your own warehouse in that harbor.
+A company out of rice marches 20% slower.
 
 Factions now pick one viable peripheral trade objective instead of attacking
 every rival port. War funds and exhaustion limit campaigns. A commissioned

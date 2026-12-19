@@ -1150,3 +1150,11 @@ are unchanged. No ordinary sale, route standing, or new local demand is
 recorded. Verify wrong-port and embargoed deliveries do not add stock;
 then deliver successfully, purchase from the replenished market, and
 check the inventory and contract across a native save/reload.
+
+A land company can draw 1 real rice lot from its captain's private warehouse
+at the company’s current open harbor with `-company store N`, without a cargo
+ship present. The same warehouse-service gate applies and the oldest rice
+lot is consumed, not another captain's stock or a market lot. Loaded, hidden,
+missing or transferred units and companies with more than 5 rations
+cannot consume inventory. The native witness uses a company after its
+supply ship has departed and verifies storage and movement through reload.

@@ -2032,5 +2032,8 @@
   "Bring the company and your exact cargo carrier to the same open harbor.": "請將該部隊和實際裝有貨物的載具帶到同一個開放港口。",
   "The company already has more than 5 rations. No rice used.": "部隊口糧已有超過 5 份，未用掉米糧。",
   "Bring lawful rice not reserved for a dispatch. Bonded and marked lots cannot feed the company.": "請準備沒有抵押予貨運委託的合法米糧；抵押貨物和標記走私貨不可用作軍糧。",
+  "Bring the company to an open harbor where you have warehouse access.": "請將部隊帶到一處對你開放、且你有權使用貨倉的港口。",
+  "Your private warehouse at this harbor has no rice.": "你在此港的私人貨倉沒有存米。",
+  "-company store N uses 1 rice lot from your private warehouse at this harbor.": "輸入 -company store N，讓第 N 支部隊用掉你在此港私人貨倉的 1 批米。",
   "-company cargo N uses 1 unreserved rice lot from your carrier at the same open harbor.": "輸入 -company cargo N 可讓第 N 支部隊用掉同一開放港口內、你的載具上未抵押的 1 批米。"
 }
