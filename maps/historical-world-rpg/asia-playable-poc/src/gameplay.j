@@ -314,18 +314,6 @@ function WC3Poc_Intro takes nothing returns nothing
     call DestroyTimer(GetExpiredTimer())
 endfunction
 
-function WC3Poc_HarborGuide takes nothing returns nothing
-    local player p = GetTriggerPlayer()
-    call WC3Poc_Say(p, "HARBOR TRIALS | QUICK GUIDE")
-    call WC3Poc_Say(p, "Read local stories: -port. Chart discoveries: -chart. Objective pins: -route. Original contracts: -hc.")
-    call WC3Poc_Say(p, "Trade goods: -market. Freight bonds: -dispatch. Current market news: -gazette.")
-    call WC3Poc_Say(p, "Ships: -ship. Land companies and rations: -company. Local encounters: -watch. Boarding: -prize. Service doctrine: -doctrine.")
-    call WC3Poc_Say(p, "Companions and gear: -crew. Rare accessories: -relic. Hero points and revival: -hero.")
-    call WC3Poc_Say(p, "Charters, research, and banks: -civic. Factions and free ports: -pact. Optional affiliation: -faith.")
-    call WC3Poc_Say(p, "For story journeys choose -port hero N or -port ship N before A/B, or let the nearest eligible unit travel.")
-    set p = null
-endfunction
-
 function WC3Poc_Init takes nothing returns nothing
     local trigger chat = null
     local trigger deaths = null
@@ -363,6 +351,7 @@ function WC3Poc_Init takes nothing returns nothing
         if GetPlayerController(Player(i)) == MAP_CONTROL_USER and GetPlayerSlotState(Player(i)) == PLAYER_SLOT_STATE_PLAYING then
             call TriggerRegisterPlayerChatEvent(chat, Player(i), "-hc", false)
             call TriggerRegisterPlayerChatEvent(guide, Player(i), "-harbor", true)
+            call TriggerRegisterPlayerChatEvent(guide, Player(i), "-logbook", false)
         endif
         set i = i + 1
     endloop

@@ -393,3 +393,9 @@ first completed branch per story can expand supply, demand or defense at
 its destination. Later players retain their normal personal quest payouts
 but neither branch can double-apply the world effect. Defense caps at 6;
 market effects are included in normal replenishment. Native verification open.
+
+The read-only `-logbook` panel and its fleet, territory, and companions pages
+provide observable state for cross-session comparison. The command is not a
+save or import function. The native developer check captures these reports
+before saving and after reopening, then independently uses the normal game
+actions to verify identities, reservations and payouts.

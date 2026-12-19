@@ -83,3 +83,110 @@ function WC3Poc_RoutesInit takes nothing returns nothing
     call TriggerAddAction(chat, function WC3Poc_RoutesChat)
     set chat = null
 endfunction
+
+function WC3Poc_Logbook takes player p, integer mode returns nothing
+    local integer i = GetPlayerId(p)
+    local integer n = 1
+    local integer key = 0
+    local integer s = 0
+    local integer b = 0
+    local integer count = 0
+    local unit u = null
+    if mode == 1 then
+        call WC3Poc_Say(p, "LOGBOOK | FLEET - ships, crews and active freight")
+        loop
+            exitwhen n > 6
+            set key = i * 8 + n
+            set u = WC3PocShip[key]
+            if u != null and GetOwningPlayer(u) == p then
+                call WC3Poc_Say(p, "Ship " + I2S(n) + ": " + GetUnitName(u) + " | hull " + I2S(R2I(GetWidgetLife(u))) + "/" + I2S(BlzGetUnitMaxHP(u)) + " | freight " + I2S(WC3PocShipFreight[key]) + " | victories " + I2S(WC3PocShipXP[key]) + ".")
+            endif
+            set n = n + 1
+        endloop
+        set n = 1
+        loop
+            exitwhen n > 4
+            set key = i * 8 + n
+            set u = WC3PocCompanyUnit[key]
+            if u != null and GetOwningPlayer(u) == p then
+                call WC3Poc_Say(p, "Company " + I2S(n) + ": " + GetUnitName(u) + " | rations " + I2S(WC3PocCompanyRations[key]) + ".")
+            endif
+            set n = n + 1
+        endloop
+        set s = WC3PocDispatchActive[i]
+        if s > 0 then
+            call WC3Poc_Say(p, "Freight: " + WC3PocDispatchTitle[s] + " | deadline round " + I2S(WC3PocDispatchDeadline[i]) + ".")
+        else
+            call WC3Poc_Say(p, "No active freight bond.")
+        endif
+    elseif mode == 2 then
+        call WC3Poc_Say(p, "LOGBOOK | TERRITORY - active charters and charted harbors")
+        loop
+            exitwhen n > WC3PocPortCount
+            set key = i * 32 + n
+            if WC3PocExploreCharted[key] or WC3PocSteward[n] == i + 1 or WC3PocCivicSavings[key] > 0 then
+                call WC3Poc_Say(p, WC3PocPortName[n] + " | " + WC3PocFactionName[WC3PocPoliticalOwner[n]] + " | trust " + I2S(WC3PocPortRespect[key]) + " | works " + I2S(WC3PocCivicLevel[n]) + " | savings " + I2S(WC3PocCivicSavings[key]) + ".")
+                set count = count + 1
+            endif
+            set n = n + 1
+        endloop
+        if count == 0 then
+            call WC3Poc_Say(p, "No charted harbors, charters or deposited savings yet.")
+        endif
+    elseif mode == 3 then
+        call WC3Poc_Say(p, "LOGBOOK | COMPANIONS")
+        loop
+            exitwhen n > WC3PocCrewCount
+            set key = i * 8 + n
+            set u = WC3PocCrewUnit[key]
+            if u != null and GetOwningPlayer(u) == p then
+                call WC3Poc_Say(p, GetUnitName(u) + " | level " + I2S(GetHeroLevel(u)) + " | loyalty " + I2S(WC3PocCrewTrust[key]) + " | coat " + I2S(WC3PocCrewCoat[key]) + " | kit " + I2S(WC3PocCrewKit[key]) + " | accessory #" + I2S(WC3PocRelicAtCrew[key]) + ".")
+                set count = count + 1
+            endif
+            set n = n + 1
+        endloop
+        if count == 0 then
+            call WC3Poc_Say(p, "No companions recruited yet.")
+        endif
+    else
+        call WC3Poc_Say(p, "HARBOR LOGBOOK | council round " + I2S(WC3PocCouncilRounds))
+        call WC3Poc_Say(p, "Gold " + I2S(GetPlayerState(p, PLAYER_STATE_RESOURCE_GOLD)) + " | lumber " + I2S(GetPlayerState(p, PLAYER_STATE_RESOURCE_LUMBER)) + " | cargo " + I2S(WC3PocCargoUsed[i]) + "/12.")
+        call WC3Poc_Say(p, WC3PocFactionName[WC3PocAllegiance[i]] + " | research tier " + I2S(WC3PocResearchStage[i]) + " | merchant standing " + I2S(WC3PocMerchantScore[i]) + " | pirate infamy " + I2S(WC3PocPirateInfamy[i]) + ".")
+        set s = WC3PocCurrentStory[i]
+        set b = WC3PocCurrentBranch[i]
+        if s > 0 and b > 0 then
+            call WC3Poc_Say(p, "Story: " + WC3PocStoryTitle[s] + " -> " + WC3PocPortName[WC3PocStoryDestination[b]] + ".")
+        endif
+        set s = WC3PocExploreActive[i]
+        if s > 0 then
+            call WC3Poc_Say(p, "Active clue: " + WC3PocExploreTitle[s] + " -> " + WC3PocPortName[WC3Poc_ExploreNextPort(i, s)] + ".")
+        endif
+        call WC3Poc_Say(p, "Read-only pages: -logbook fleet / territory / companions. Use Warcraft's normal Save Game to save.")
+    endif
+    set u = null
+endfunction
+
+function WC3Poc_HarborGuide takes nothing returns nothing
+    local player p = GetTriggerPlayer()
+    local integer i = GetPlayerId(p)
+    local string cmd = GetEventPlayerChatString()
+    if cmd == "-logbook" then
+        call WC3Poc_Logbook(p, 0)
+    elseif cmd == "-logbook fleet" then
+        call WC3Poc_Logbook(p, 1)
+    elseif cmd == "-logbook territory" then
+        call WC3Poc_Logbook(p, 2)
+    elseif cmd == "-logbook companions" then
+        call WC3Poc_Logbook(p, 3)
+    elseif cmd == "-harbor" then
+        call WC3Poc_Say(p, "HARBOR TRIALS | QUICK GUIDE")
+        call WC3Poc_Say(p, "Read local stories: -port. Chart discoveries: -chart. Objective pins: -route. Original contracts: -hc.")
+        call WC3Poc_Say(p, "Trade goods: -market. Freight bonds: -dispatch. Current market news: -gazette.")
+        call WC3Poc_Say(p, "Ships: -ship. Land companies and rations: -company. Local encounters: -watch. Boarding: -prize. Service doctrine: -doctrine.")
+        call WC3Poc_Say(p, "Companions and gear: -crew. Rare accessories: -relic. Hero points and revival: -hero.")
+        call WC3Poc_Say(p, "Charters, research, and banks: -civic. Factions and free ports: -pact. Optional affiliation: -faith.")
+        call WC3Poc_Say(p, "For story journeys choose -port hero N or -port ship N before A/B, or let the nearest eligible unit travel.")
+        call WC3Poc_Say(p, "View progress with -logbook. This does not save or change the map.")
+    endif
+    set p = null
+endfunction
