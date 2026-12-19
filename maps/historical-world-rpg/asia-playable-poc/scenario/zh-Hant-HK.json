@@ -1292,5 +1292,8 @@
   "Recovery protection is available only in a solo session.": "復原保護只限單人遊戲使用。",
   "Recovery protection ON. Your units and buildings ignore normal damage. Scripted removals can still happen.": "已開啟復原保護。你的單位及建築不受一般傷害，但劇情指令仍可移除它們。",
   "Recovery protection OFF.": "已關閉復原保護。",
-  "Solo recovery: -god on or -god off. It affects damage only and resets on load.": "單人復原保護：-god on 開啟，-god off 關閉。只影響傷害，讀檔後重設。"
+  "Solo recovery: -god on or -god off. It affects damage only and resets on load.": "單人復原保護：-god on 開啟，-god off 關閉。只影響傷害，讀檔後重設。",
+  "Recovered your ship at the nearby verified berth. Cargo, health and progress were not changed.": "已把船隻移回附近已核實的泊位。貨物、船身狀況及進度均無改變。",
+  "No recovery. The ship must be stopped, out of combat, off assignment and stuck near a recently visited berth.": "未能脫困。船隻須已停下、離開戰鬥、沒有執行任務，並卡在近期到過的泊位附近。",
+  "Local recovery: -hero unstuck N or -ship unstuck N after stopping and leaving combat.": "近距離脫困：停止行動及離開戰鬥後，輸入 -hero unstuck N 或 -ship unstuck N。"
 }

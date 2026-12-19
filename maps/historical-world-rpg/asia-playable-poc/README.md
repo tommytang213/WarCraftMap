@@ -306,6 +306,10 @@ In solo play, `-god on` or `-god off` toggles recovery protection against
 normal damage for your units and buildings. It does not block scripted
 removals or transfer protection to another player, and turns off on load.
 
+Use `-ship unstuck N` only for a stopped, out-of-combat ship near a
+verified berth it recently visited. No teleport across water, no
+movement with cargo or active assignments, and a 120-second cooldown.
+
 `-hero unstuck N` can recover a named companion from a blocked tile
 within 96 units of their home landing. Stop the hero and wait for combat
 to clear first. It cannot move active objective actors or heal anyone.

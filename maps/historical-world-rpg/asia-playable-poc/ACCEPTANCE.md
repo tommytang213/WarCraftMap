@@ -509,6 +509,16 @@ sells, fences or donates extra lots of the same commodity, the removal starts
 after the reserved prefix. The automated test proves the still-bonded lot
 keeps its original cost and origin and only the unreserved sale earns margin.
 
+### Nearby ship recovery
+
+Record a qualifying berth at most 45 seconds before issuing
+`-ship unstuck N`. The same live ship must have visited the statically
+connected berth and now be stopped on blocked water terrain within 96
+units. Reject moved-away, fighting, replaced, loaded or cargo/quest
+vessels. If placement ends more than 48 units from the berth or on
+blocked water, restore the original position. Native movement and
+save/reload are pending.
+
 ### Solo recovery protection
 
 With one human slot, `-god on` protects the current owner's heroes,
