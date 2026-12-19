@@ -178,7 +178,7 @@ def build(source: Path, output: Path, src: Path = HERE / "src") -> dict:
     relics = compile_relics(relic_data, (src / "relics.j").read_bytes(), len(catalog["ports"]), len(crew_data["recruits"]))
     gameplay = compile_catalog(src.parent / "scenario" / "contracts.json", (src / "gameplay.j").read_bytes())
     anchor = b"function WC3Poc_Init takes nothing returns nothing"
-    extensions = [(src / "loyalty.j").read_bytes(), ports, (src / "garrison.j").read_bytes(), politics, faith, gazette, (src / "merchant.j").read_bytes(), markets, (src / "doctrine.j").read_bytes(), (src / "naval.j").read_bytes(), (src / "prize.j").read_bytes(),
+    extensions = [(src / "loyalty.j").read_bytes(), ports, (src / "garrison.j").read_bytes(), (src / "front.j").read_bytes(), politics, faith, gazette, (src / "merchant.j").read_bytes(), markets, (src / "doctrine.j").read_bytes(), (src / "naval.j").read_bytes(), (src / "prize.j").read_bytes(),
                   crews, personal, (src / "company.j").read_bytes(), (src / "landwatch.j").read_bytes(), (src / "progression.j").read_bytes(), civic, (src / "explore.j").read_bytes(), dispatches, (src / "routes.j").read_bytes(), (src / "recovery.j").read_bytes(), relics]
     gameplay = replace_once(gameplay, anchor, b"\n\n".join([*extensions, anchor]))
     gameplay, untranslated = localize(gameplay, read_catalog(src.parent / "scenario" / "zh-Hant-HK.json"))

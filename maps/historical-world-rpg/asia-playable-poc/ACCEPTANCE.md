@@ -416,7 +416,7 @@ and native order strings are not localized. Current coverage is incomplete;
 all visible new menus, events, choices and outcomes must be localized and
 checked in Reforged before handoff.
 
-### Land conquest: physical objective gate (in progress)
+### Land conquest: physical objective gate (native verification pending)
 
 All 6 peripheral ports have a harbor landing and an inland post. The exact
 candidate verifier checks the baked coordinates and a short, 3-cell-wide dry
@@ -424,11 +424,18 @@ walkable route on the base terrain. This is only a static check; it does not
 prove movement through doodads, crowds, or blocking units in the game. Faction
 seats deliberately have no capture front.
 
-Before calling conquest done, require a delivered landing force to march to
-the inland post, survive opposition, and hold the post before the council can
-transfer control. A naval blockade, company sortie, or council pressure alone
-must not capture it. The campaign must clean up only units it spawned on
-peace, failure, or loss of the objective; no manipulation of original city
-units, player alliances, or inherited quest ownership. Check a failed landing,
-defense by a supplied company, a successful capture, reopened services under
-the new controller, and persistence of each intermediate stage across reload.
+A supplied campaign with a flotilla at the correct roadstead deploys a
+landing company and a local garrison. The landing unit must physically
+reach the inland post, beat scripted resistance, and hold the post for
+another supplied council round. A player's supplied defending company only
+fights at the post (within 240 units); it can rout the attackers, who cannot
+respawn until a new war. Naval and council pressure alone cannot transfer
+control. Only campaign-spawned units are cleared; inherited cities,
+alliances, and quests are unchanged. This is a harbor conquest, not a general
+land-army AI or combat between every original settlement.
+
+In Reforged, check a failed landing, defense with a supplied company, a
+successful occupation, reopened/restricted services under the new controller,
+and save/reload before landing, while contested, and after capture. Verify
+units can actually reach the post, hear the Traditional Chinese status, and
+confirm no inherited city units change ownership.

@@ -24,6 +24,8 @@ class PoliticsRuntimeTests(unittest.TestCase):
         s["WC3Poc_FlotillaBonus"] = lambda *_: 0
         s["WC3Poc_FlotillaDispatch"] = lambda *_: None
         s["WC3Poc_FlotillaClear"] = lambda *_: None
+        s["WC3Poc_FrontRound"] = lambda *_: True
+        s["WC3Poc_FrontClear"] = lambda *_: None
         garrison = {3: defense}
         s["WC3Poc_GarrisonStrength"] = lambda p, f: garrison.get(p, 0)
         for name, values in {
@@ -76,6 +78,19 @@ class PoliticsRuntimeTests(unittest.TestCase):
         self.assertEqual(s["WC3PocCouncilRounds"], 15)
         self.assertEqual(s["WC3PocCoastalWar"][1], 0)
         self.assertEqual(len(notes), 3)
+
+    def test_naval_pressure_alone_cannot_take_a_port(self):
+        s, _, _ = self.setup_war()
+        tick = s["WC3Poc_PoliticalMinute"]
+        s["WC3Poc_FrontRound"] = lambda *_: False
+        tick()
+        for _ in range(4):
+            tick()
+        self.assertEqual(s["WC3PocPoliticalPressure"][3], 9)
+        self.assertEqual(s["WC3PocPoliticalOwner"][3], 2)
+        s["WC3Poc_FrontRound"] = lambda *_: True
+        tick()
+        self.assertEqual(s["WC3PocPoliticalOwner"][3], 1)
 
     def test_garrison_prevents_attack_or_forces_exhaustion(self):
         s, notes, garrison = self.setup_war(defense=3)

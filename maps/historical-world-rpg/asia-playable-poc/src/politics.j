@@ -125,6 +125,8 @@ function WC3Poc_FactionPeace takes integer f, integer rival returns nothing
     endif
     call WC3Poc_FlotillaClear(f)
     call WC3Poc_FlotillaClear(rival)
+    call WC3Poc_FrontClear(f)
+    call WC3Poc_FrontClear(rival)
     set WC3PocCoastalWar[f] = 0
     set WC3PocCoastalWar[rival] = 0
     set WC3PocFactionCampaignGoal[f] = 0
@@ -231,6 +233,9 @@ function WC3Poc_PoliticalMinute takes nothing returns nothing
     local integer rival = 0
     local integer port = 0
     local integer pressure = 0
+    local integer landed = 0
+    local boolean supplied = false
+    local boolean occupies = false
     set WC3PocCouncilRounds = WC3PocCouncilRounds + 1
     loop
         exitwhen f > WC3PocFactionCount
@@ -251,16 +256,19 @@ function WC3Poc_PoliticalMinute takes nothing returns nothing
             else
                 set WC3PocFactionWarChest[f] = WC3PocFactionWarChest[f] - 2
                 set WC3PocFactionExhaustion[f] = WC3PocFactionExhaustion[f] + 1
-                if WC3Poc_CampaignSupply(f) then
-                    set pressure = WC3PocFactionPower[f] - WC3PocPoliticalDefense[port] - WC3Poc_GarrisonStrength(port, rival) + WC3Poc_FlotillaBonus(f, port)
+                set supplied = WC3Poc_CampaignSupply(f)
+                set landed = WC3Poc_FlotillaBonus(f, port)
+                set occupies = WC3Poc_FrontRound(f, rival, port, supplied, landed)
+                if supplied then
+                    set pressure = WC3PocFactionPower[f] - WC3PocPoliticalDefense[port] - WC3Poc_GarrisonStrength(port, rival) + landed
                 else
                     set pressure = -1
                 endif
-                set WC3PocPoliticalPressure[port] = IMaxBJ(0, WC3PocPoliticalPressure[port] + pressure)
-                if WC3PocPoliticalPressure[port] >= 9 then
+                set WC3PocPoliticalPressure[port] = IMinBJ(9, IMaxBJ(0, WC3PocPoliticalPressure[port] + pressure))
+                if WC3PocPoliticalPressure[port] >= 9 and occupies then
                     set WC3PocPoliticalOwner[port] = f
                     set WC3PocPoliticalDefense[port] = 3
-                    call WC3Poc_WorldAnnounce(WC3PocFactionName[f] + " took over trade administration in " + WC3PocPortName[port] + ".")
+                    call WC3Poc_WorldAnnounce(WC3PocFactionName[f] + " captured the inland post and took over trade administration in " + WC3PocPortName[port] + ".")
                     call WC3Poc_FactionPeace(f, rival)
                 endif
             endif
@@ -332,6 +340,7 @@ function WC3Poc_WarBrief takes player p, integer faction returns nothing
     elseif WC3PocFactionFlotilla[attacker] != null then
         call WC3Poc_Say(p, "The supply flotilla is underway. It adds no pressure until it reaches the roadstead.")
     endif
+    call WC3Poc_Say(p, WC3Poc_FrontStatus(WC3PocFrontStage[attacker]))
     if attacker == faction then
         call WC3Poc_Say(p, "Rice reserve: " + I2S(WC3PocFactionSupplyReserve[faction]) + "/3. If empty, each round draws 1 rice lot from the faction seat. Deliver unreserved rice there with -company convoy.")
     endif

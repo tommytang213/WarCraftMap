@@ -1,0 +1,146 @@
+// Campaign-owned units only. Never use or alter an inherited city unit.
+function WC3Poc_FrontAlive takes unit u returns boolean
+    return u != null and GetUnitTypeId(u) != 0 and GetOwningPlayer(u) == Player(PLAYER_NEUTRAL_PASSIVE) and GetWidgetLife(u) > 0.405 and not IsUnitHidden(u) and not IsUnitLoaded(u)
+endfunction
+
+function WC3Poc_FrontRemove takes unit u returns nothing
+    if u != null and GetUnitTypeId(u) != 0 and GetOwningPlayer(u) == Player(PLAYER_NEUTRAL_PASSIVE) then
+        call RemoveUnit(u)
+    endif
+endfunction
+
+function WC3Poc_FrontClear takes integer f returns nothing
+    call WC3Poc_FrontRemove(WC3PocFrontAssault[f])
+    call WC3Poc_FrontRemove(WC3PocFrontGuard[f])
+    set WC3PocFrontAssault[f] = null
+    set WC3PocFrontGuard[f] = null
+    set WC3PocFrontStage[f] = 0
+    set WC3PocFrontStrength[f] = 0
+    set WC3PocFrontResistance[f] = 0
+endfunction
+
+function WC3Poc_FrontDeploy takes integer f, integer rival, integer port returns boolean
+    local real x = WC3PocFrontLandingX[port]
+    local real y = WC3PocFrontLandingY[port]
+    local real gx = WC3PocFrontPostX[port]
+    local real gy = WC3PocFrontPostY[port]
+    local unit a = null
+    local unit d = null
+    if WC3PocFrontStage[f] != 0 or port == WC3PocFactionSeat[f] or port == WC3PocFactionSeat[rival] or (x == gx and y == gy) then
+        return false
+    endif
+    if IsTerrainPathable(x, y, PATHING_TYPE_WALKABILITY) or IsTerrainPathable(gx, gy, PATHING_TYPE_WALKABILITY) then
+        return false
+    endif
+    set a = CreateUnit(Player(PLAYER_NEUTRAL_PASSIVE), 'hfoo', x, y, 0.0)
+    set d = CreateUnit(Player(PLAYER_NEUTRAL_PASSIVE), 'hfoo', gx, gy, 180.0)
+    set WC3PocFrontAssault[f] = a
+    set WC3PocFrontGuard[f] = d
+    if not WC3Poc_FrontAlive(a) or not WC3Poc_FrontAlive(d) then
+        call WC3Poc_FrontClear(f)
+        set a = null
+        set d = null
+        return false
+    endif
+    call BlzSetUnitName(a, WC3PocFactionName[f] + " Landing Company")
+    call BlzSetUnitName(d, WC3PocFactionName[rival] + " Harbor Garrison")
+    call SetUnitAcquireRange(a, 0.0)
+    call SetUnitAcquireRange(d, 0.0)
+    // Scripted skirmish deliberately does not alter neutral ownership or alliances.
+    call SetUnitInvulnerable(a, true)
+    call SetUnitInvulnerable(d, true)
+    set WC3PocFrontStrength[f] = 4 + WC3PocFactionPower[f]
+    set WC3PocFrontResistance[f] = 1 + WC3PocPoliticalDefense[port]
+    set WC3PocFrontStage[f] = 1
+    call IssuePointOrder(a, "move", gx, gy)
+    set a = null
+    set d = null
+    return true
+endfunction
+
+function WC3Poc_FrontAtPost takes unit a, integer port returns boolean
+    local real dx = 0.0
+    local real dy = 0.0
+    if not WC3Poc_FrontAlive(a) then
+        return false
+    endif
+    set dx = GetUnitX(a) - WC3PocFrontPostX[port]
+    set dy = GetUnitY(a) - WC3PocFrontPostY[port]
+    return dx * dx + dy * dy <= 14400.0
+endfunction
+
+function WC3Poc_FrontRound takes integer f, integer rival, integer port, boolean supplied, integer landed returns boolean
+    local integer stage = WC3PocFrontStage[f]
+    local integer damage = 1
+    local integer defenders = 0
+    local unit a = WC3PocFrontAssault[f]
+    if stage == 0 then
+        if supplied and landed == 1 then
+            call WC3Poc_FrontDeploy(f, rival, port)
+        endif
+        set a = null
+        return false
+    endif
+    if stage == 4 or not WC3Poc_FrontAlive(a) then
+        set a = null
+        return false
+    endif
+    if not WC3Poc_FrontAtPost(a, port) then
+        set WC3PocFrontStage[f] = IMinBJ(2, stage)
+        call IssuePointOrder(a, "move", WC3PocFrontPostX[port], WC3PocFrontPostY[port])
+        set a = null
+        return false
+    endif
+    set defenders = WC3Poc_FrontGarrison(port, rival)
+    if not supplied or stage <= 2 or defenders > 0 then
+        set WC3PocFrontStrength[f] = WC3PocFrontStrength[f] - 1 - defenders
+        if WC3PocFrontStrength[f] <= 0 then
+            call WC3Poc_FrontClear(f)
+            set WC3PocFrontStage[f] = 4
+            set a = null
+            return false
+        endif
+    endif
+    if not supplied then
+        if stage >= 3 then
+            set WC3PocFrontStage[f] = 2
+        endif
+        set a = null
+        return false
+    endif
+    if defenders == 0 then
+        set damage = 2
+    endif
+    if WC3PocPoliticalSortieRound[port] == WC3PocCouncilRounds and defenders < 2 then
+        set damage = damage + 1
+    endif
+    if WC3PocFrontResistance[f] > 0 then
+        set WC3PocFrontResistance[f] = IMaxBJ(0, WC3PocFrontResistance[f] - damage)
+        if WC3PocFrontResistance[f] == 0 then
+            call WC3Poc_FrontRemove(WC3PocFrontGuard[f])
+            set WC3PocFrontGuard[f] = null
+            set WC3PocFrontStage[f] = 3
+        else
+            set WC3PocFrontStage[f] = 2
+        endif
+        set a = null
+        return false
+    endif
+    set WC3PocFrontStage[f] = 3
+    // Advance only after a second, supplied council round with the post held.
+    set a = null
+    return stage >= 3 and defenders == 0
+endfunction
+
+function WC3Poc_FrontStatus takes integer stage returns string
+    if stage == 0 then
+        return "Land front: waiting for the supply flotilla to reach the roadstead."
+    elseif stage == 1 then
+        return "Land front: the landing company is marching to the inland post."
+    elseif stage == 2 then
+        return "Land front: the post is contested or the force needs supplies."
+    elseif stage == 3 then
+        return "Land front: the post is occupied. Hold it through another supplied council review."
+    endif
+    return "Land front: the landing company was routed. The harbor cannot change hands in this campaign."
+endfunction

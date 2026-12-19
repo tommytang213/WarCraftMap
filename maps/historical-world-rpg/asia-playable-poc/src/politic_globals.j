@@ -33,3 +33,8 @@
     real array WC3PocFrontLandingY
     real array WC3PocFrontPostX
     real array WC3PocFrontPostY
+    unit array WC3PocFrontAssault
+    unit array WC3PocFrontGuard
+    integer array WC3PocFrontStage
+    integer array WC3PocFrontStrength
+    integer array WC3PocFrontResistance

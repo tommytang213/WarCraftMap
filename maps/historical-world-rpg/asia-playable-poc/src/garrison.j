@@ -1,4 +1,4 @@
-function WC3Poc_GarrisonStrength takes integer port, integer faction returns integer
+function WC3Poc_NearbyGarrison takes real x, real y, real radiusSquared, integer faction returns integer
     local integer i = 0
     local integer n = 0
     local integer key = 0
@@ -15,9 +15,9 @@ function WC3Poc_GarrisonStrength takes integer port, integer faction returns int
                 set key = i * 8 + n
                 set u = WC3PocCompanyUnit[key]
                 if WC3PocCompanyRations[key] > 0 and u != null and GetOwningPlayer(u) == Player(i) and GetWidgetLife(u) > 0.405 and not IsUnitLoaded(u) and not IsUnitHidden(u) then
-                    set dx = GetUnitX(u) - WC3PocPortX[port]
-                    set dy = GetUnitY(u) - WC3PocPortY[port]
-                    if dx * dx + dy * dy <= 160000.0 then
+                    set dx = GetUnitX(u) - x
+                    set dy = GetUnitY(u) - y
+                    if dx * dx + dy * dy <= radiusSquared then
                         set sum = sum + 1
                     endif
                 endif
@@ -28,4 +28,12 @@ function WC3Poc_GarrisonStrength takes integer port, integer faction returns int
     endloop
     set u = null
     return sum
+endfunction
+
+function WC3Poc_GarrisonStrength takes integer port, integer faction returns integer
+    return WC3Poc_NearbyGarrison(WC3PocPortX[port], WC3PocPortY[port], 160000.0, faction)
+endfunction
+
+function WC3Poc_FrontGarrison takes integer port, integer faction returns integer
+    return WC3Poc_NearbyGarrison(WC3PocFrontPostX[port], WC3PocFrontPostY[port], 57600.0, faction)
 endfunction
