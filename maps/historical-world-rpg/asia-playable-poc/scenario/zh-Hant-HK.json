@@ -1001,7 +1001,6 @@
   "Fenced 1 Sailcloth. No merchant profit credit or standing. Gold paid: ": "已銷贓 1 批帆布。不計商業利潤或商譽。已收金幣：",
   "Found a commonwealth only as the neutral steward present at your own free port.": "只有親身在自己自由港的中立管事，才可建立自治邦。",
   "This free port already has a commonwealth government.": "此自由港已成立自治邦政府。",
-  "Founding requires tier 3 works and 16 local trust.": "立邦須有 3 級港務工程及 16 點當地信任。",
   "A commonwealth charter costs 185 gold and 40 lumber.": "自治邦憲章須付 185 金及 40 木材。",
   "The relief store will not reopen before the next council review.": "下一輪議會審議前，賑濟米倉不會再開。",
   "Rice stores already meet their capacity. No treasury funds were used.": "米倉容量已滿，沒有動用公款。",
@@ -1330,7 +1329,6 @@
   "The clerks publish a correction and release the properly weighed porcelain. Every shipper receives a copy before unloading resumes.": "書吏公布修正結果，放行已重秤的瓷器。復工前，每位託運人都收到一份副本。",
   "Bring a certified hardwood test weight": "帶回經驗證的硬木校秤砝碼",
   "The certified weight solves the next inspection. Today's disputed cargo stays sealed while the carpenters replace the scale bed.": "驗證砝碼解決了下一輪查驗。木匠更換秤架期間，今天有爭議的貨物仍不開封。",
-  "Recognition needs your established commonwealth and your presence at an open foreign seat at peace, with 8 local trust.": "尋求承認前，你須已成立港口共同體，親赴和平且可通商的外國首府，並有 8 點當地信任。",
   "That faction already recognizes your commonwealth.": "該勢力已有承認你共同體的協議。",
   "Commercial recognition signed for 12 rounds. Both sides save 1 gold per lot at the other's open markets; war suspends this agreement.": "通商承認協議有效 12 輪。雙方在對方開放的市集每批可省 1 金，戰時暫停。",
   "Seeking recognition costs 28 gold and 4 lumber.": "申請承認須付 28 金及 4 木材。",
@@ -1413,5 +1411,10 @@
   " | treasury cap ": " | 公庫上限 ",
   " | rice limit and unit cost ": " | 米糧上限及每批費用 ",
   "Recorded pirate prizes: ": "已記錄的海盜戰利品：",
-  " | realized prize gold: ": " | 已兌現戰利所得："
+  " | realized prize gold: ": " | 已兌現戰利所得：",
+  "A pirate charter needs an open haven berth, an open capital, 6 infamy, 2 recorded prizes and 45 gold in realized prize proceeds.": "海盜章程須有開放的避風港泊位及首府、6 點惡名、2 宗已記錄的戰利品，以及至少 45 金的已兌現戰利所得。",
+  "Founding requires tier 3 works and local trust of ": "立國須有第 3 級工坊，當地信任須達 ",
+  "Recognition needs your established commonwealth and an open foreign seat at peace. Required local trust: ": "申請承認須有已成立的共同體，並到和平且開放的外國首府。當地信任要求：",
+  "Pirate charter: recognition requires 12 trust at the foreign seat. Existing bans remain in force.": "海盜章程：申請承認須在外國首府有 12 點信任，現有禁令照常生效。",
+  "With a qualified pirate record use -pact piratefound N instead (14 local trust; stricter foreign recognition).": "海盜紀錄合資格者可改用 -pact piratefound N（本地信任需 14 點，外國承認要求較高）。"
 }

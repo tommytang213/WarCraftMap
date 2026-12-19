@@ -490,11 +490,16 @@ function WC3Poc_PoliticsChat takes nothing returns nothing
     if cmd == "-pact" then
         call WC3Poc_PoliticsBoard(p, port)
     elseif cmd == "-pact found" then
-        call WC3Poc_CommonwealthFound(p, i, port, 1)
+        call WC3Poc_CommonwealthFound(p, i, port, 1, false)
     elseif SubString(cmd, 0, 12) == "-pact found " then
         set form = S2I(SubString(cmd, 12, StringLength(cmd)))
         if cmd == "-pact found " + I2S(form) then
-            call WC3Poc_CommonwealthFound(p, i, port, form)
+            call WC3Poc_CommonwealthFound(p, i, port, form, false)
+        endif
+    elseif SubString(cmd, 0, 18) == "-pact piratefound " then
+        set form = S2I(SubString(cmd, 18, StringLength(cmd)))
+        if cmd == "-pact piratefound " + I2S(form) then
+            call WC3Poc_CommonwealthFound(p, i, port, form, true)
         endif
     elseif cmd == "-pact recognize" then
         call WC3Poc_RecognitionSign(p, i, port)

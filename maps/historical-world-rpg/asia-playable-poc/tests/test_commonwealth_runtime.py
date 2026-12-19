@@ -14,7 +14,7 @@ class CommonwealthTests(unittest.TestCase):
         self.s = {f"WC3Poc{k}": defaultdict(int, d) for k, d in {
             "FreePort": {0: 4}, "FreeFormerFaction": {4: 1}, "PoliticalOwner": {},
             "Steward": {4: 1}, "Allegiance": {}, "Commonwealth": {}, "CommonwealthTreasury": {},
-            "CommonwealthReliefRound": {}, "CommonwealthMember": {}, "CommonwealthForm": {},
+            "CommonwealthReliefRound": {}, "CommonwealthMember": {}, "CommonwealthForm": {}, "PirateCharter": {}, "HavenPort": {}, "PirateInfamy": {}, "PiratePrizeCases": {}, "PiratePrizeProceeds": {},
             "PolityFormName": {1: "Harbor Council",2:"Merchant League",3:"Public Granary Compact"},
             "PolityFormLevy": {1:2,2:1,3:3}, "PolityFormCap": {1:18,2:14,3:24},
             "PolityFormRice": {1:2,2:2,3:3}, "PolityFormRiceCost": {1:3,2:2,3:3},
@@ -29,7 +29,7 @@ class CommonwealthTests(unittest.TestCase):
         self.s["WC3Poc_OfficeVacate"] = lambda *_: None
         run_functions(self.s, [(SRC, f"WC3Poc_Commonwealth{name}") for name in
                               ("Capital", "Governs", "Federate", "Secede", "Close", "Found", "Levy", "Relief")] + [(SRC, "WC3Poc_"+n) for n in ("RecognitionLeft", "RecognitionTariff", "RecognitionSign")])
-        self.found = lambda p,i,port: self.s["WC3Poc_CommonwealthFound"](p,i,port,1)
+        self.found = lambda p,i,port: self.s["WC3Poc_CommonwealthFound"](p,i,port,1,False)
         self.levy = self.s["WC3Poc_CommonwealthLevy"]
         self.relief = self.s["WC3Poc_CommonwealthRelief"]
         self.cash = self.s["WC3PocCommonwealthTreasury"]
@@ -145,10 +145,10 @@ class CommonwealthTests(unittest.TestCase):
                 self.setUp()
                 g=self.s
                 f=g["WC3Poc_CommonwealthFound"]
-                f(0,0,4,0)
+                f(0,0,4,0,False)
                 self.assertEqual(self.charges,[])
-                f(0,0,4,form)
-                f(0,0,4,1)
+                f(0,0,4,form,False)
+                f(0,0,4,1,False)
                 self.assertEqual(self.charges,[(0,185,40)])
                 self.assertEqual(g["WC3PocCommonwealthForm"][0],form)
                 self.assertEqual(self.levy(4,9),outcome[0])
@@ -156,3 +156,27 @@ class CommonwealthTests(unittest.TestCase):
                 self.relief(0,0,4)
                 self.assertEqual(g["WC3PocMarketOffer"][65],2+outcome[1])
                 self.assertEqual(self.cash[0],12-outcome[2])
+
+    def test_pirate_charter_reuses_governance_but_needs_real_prizes_and_extra_recognition(self):
+        g=self.s
+        f=g["WC3Poc_CommonwealthFound"]
+        g["WC3PocPortRespect"][4]=14
+        g["WC3PocHavenPort"][0]=7
+        g["WC3PocPirateInfamy"][0]=7
+        g["WC3PocPiratePrizeCases"][0]=2
+        g["WC3PocPiratePrizeProceeds"][0]=44
+        f(0,0,4,2,True)
+        self.found(0,0,4)
+        self.assertEqual(self.charges,[])
+        g["WC3PocPiratePrizeProceeds"][0]=45
+        f(0,0,4,2,True)
+        self.assertTrue(g["WC3PocPirateCharter"][0])
+        self.assertTrue(g["WC3Poc_CommonwealthGoverns"](0,4))
+        self.assertEqual(g["WC3PocCommonwealthForm"][0],2)
+        g["WC3PocPoliticalOwner"][8]=2
+        g["WC3PocPortRespect"][8]=11
+        g["WC3Poc_RecognitionSign"](0,0,8)
+        self.assertEqual(len(self.charges),1)
+        g["WC3PocPortRespect"][8]=12
+        g["WC3Poc_RecognitionSign"](0,0,8)
+        self.assertEqual(len(self.charges),2)

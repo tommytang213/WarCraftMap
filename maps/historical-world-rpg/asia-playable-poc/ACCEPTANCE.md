@@ -892,3 +892,16 @@ units. Founding again cannot switch forms or reset the public balance.
 Compare equal works in each form and its exact cap after reload; the
 audit exposes the form separately from sovereign recognition. Native
 evidence: pending.
+
+### Pirate-sponsored founding
+
+A qualified outlaw can select any of the same economic charters in a
+durable free-port capital using `-pact piratefound N`, rather than taking
+a different city ownership path. This requires an open haven berth and
+open capital, 6 infamy, 2 actual prize dispositions, at least 45 gold in
+realized fence/ransom proceeds, tier 3 works and 14 local trust. Sinking
+without a prize is not a disposition. It costs the same actual charter
+fee and requires higher trust abroad (12, not 8) for recognition.
+It never removes outstanding trade restrictions. Verify poor or unpaid
+cases cannot found, and save/reload at a recognized member port.
+Native evidence: pending.

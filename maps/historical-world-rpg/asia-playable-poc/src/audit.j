@@ -194,7 +194,7 @@ function WC3Poc_Audit takes player p returns nothing
         call WC3Poc_AuditRow(p, 22, 0, "0,0,0,0,0,0")
     endif
     set n = 1
-    set chunk = I2S(WC3PocCommonwealthForm[i]) + ","
+    set chunk = I2S(WC3PocCommonwealthForm[i]) + "," + I2S(WC3Poc_BoolAsInt(WC3PocPirateCharter[i])) + ","
     loop
         exitwhen n > WC3PocFactionCount
         if WC3PocRecognitionUntil[i * 16 + n] != 0 then

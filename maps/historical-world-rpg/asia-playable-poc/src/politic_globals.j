@@ -70,3 +70,4 @@
     integer array WC3PocPolityFormRice
     integer array WC3PocPolityFormRiceCost
     integer array WC3PocCommonwealthForm
+    boolean array WC3PocPirateCharter
