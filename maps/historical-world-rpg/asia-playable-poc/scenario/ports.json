@@ -2852,6 +2852,46 @@
           }
         }
       ]
+    },
+    {
+      "id": 78,
+      "port": 1,
+      "gate": {
+        "kind": "reconstruction",
+        "value": 0
+      },
+      "title": "The Second Bell at Guangzhou",
+      "brief": "The old residence changed hands, and the quay bell no longer reaches the row of shuttered stalls. The timber crews and the market watch each need help.",
+      "routes": [
+        {
+          "destination": 1,
+          "costGold": 12,
+          "costLumber": 4,
+          "rewardGold": 46,
+          "rewardLumber": 0,
+          "reputation": 4,
+          "label": "Pay for a staffed bell post inside the damaged quay",
+          "outcome": "The watch reopens the market approach and can warn stallholders without relying on the residence bell.",
+          "impact": {
+            "kind": "defense",
+            "good": 0
+          }
+        },
+        {
+          "destination": 9,
+          "costGold": 18,
+          "costLumber": 0,
+          "rewardGold": 56,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Back a timber delivery with the Haojing carpenters",
+          "outcome": "The carpenters secure a paid order for the rebuilding work. Guangzhou still has to wait for their timber.",
+          "impact": {
+            "kind": "demand",
+            "good": 6
+          }
+        }
+      ]
     }
   ]
 }
