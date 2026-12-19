@@ -5,6 +5,7 @@ from pathlib import Path
 
 TOKEN = re.compile(r'"([^"\\\r\n]*)"')
 COMMAND = re.compile(r"(?:^|\s)(?:if|elseif|exitwhen)\s")
+COMMAND_FRAGMENTS = frozenset({"assault", "relief"})  # Appended to -company in help text.
 NATIVE = re.compile(r"\b(?:TriggerRegisterPlayerChatEvent|Issue\w*Order|ExecuteFunc|Preload|DialogSetMessageInternal)\s*\(")
 
 
@@ -31,7 +32,7 @@ def read_catalog(path: Path):
 def localize(authored_jass: bytes, translations: dict[str, str]):
     source = authored_jass.decode("ascii")
     used, visible = set(), set()
-    protected = set()
+    protected = set(COMMAND_FRAGMENTS)
     for line in source.splitlines():
         code = line.lstrip()
         if code.startswith("//"):

@@ -477,3 +477,11 @@ rice lot from its seat. Each partner can fund at most 4 shipments per pact,
 never below 4 treasury credits, and cannot aid while itself at war.
 Verify expiry, exhausted reserves, and no double aid after reload. Neither
 the aid nor alliance replaces the actual physical occupation requirement.
+
+### Traditional Chinese text gate
+
+The candidate builder requires zero unlocalized authored display strings.
+Original map text, identifiers, command words, and native order tokens are
+unchanged. This gate checks the authored source and exact built archive;
+it does not substitute for checking the in-game font, color codes, length,
+or layout on a Traditional Chinese Reforged client.
