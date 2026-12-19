@@ -62,7 +62,7 @@ function WC3Poc_Audit takes player p returns nothing
         set key = i * 8 + n
         set u = WC3PocShip[key]
         if u != null and GetOwningPlayer(u) == p and GetWidgetLife(u) > 0.405 then
-            call WC3Poc_AuditRow(p, 5, n, I2S(WC3PocShipClass[key]) + "," + I2S(R2I(GetWidgetLife(u))) + "," + I2S(BlzGetUnitMaxHP(u)) + "," + I2S(WC3PocShipXP[key]) + "," + I2S(WC3PocShipFreight[key]))
+            call WC3Poc_AuditRow(p, 5, n, I2S(WC3PocShipClass[key]) + "," + I2S(R2I(GetWidgetLife(u))) + "," + I2S(BlzGetUnitMaxHP(u)) + "," + I2S(WC3PocShipXP[key]) + "," + I2S(WC3PocShipFreight[key]) + "," + I2S(WC3Poc_BoolAsInt(WC3PocShipBraced[key])) + "," + I2S(WC3Poc_BoolAsInt(WC3PocShipRigged[key])) + "," + I2S(WC3Poc_BoolAsInt(WC3PocShipDrilled[key])))
         endif
         set n = n + 1
     endloop
@@ -203,6 +203,7 @@ function WC3Poc_Audit takes player p returns nothing
         set n = n + 1
     endloop
     call WC3Poc_AuditRow(p, 23, 0, chunk + "0")
-    call WC3Poc_AuditRow(p, 99, 0, "13," + I2S(WC3PocAuditRows))
+    call WC3Poc_AuditRow(p, 24, 0, I2S(WC3PocHavenRepairAfter[i]))
+    call WC3Poc_AuditRow(p, 99, 0, "14," + I2S(WC3PocAuditRows))
     set u = null
 endfunction

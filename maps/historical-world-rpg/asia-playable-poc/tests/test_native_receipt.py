@@ -8,8 +8,8 @@ class NativeReceiptTests(unittest.TestCase):
         return "\n".join(f"[#40] {piece}" for piece in
                          ("0:0:0,10", "1:0:41,82,1", "2:0:1,1,18,3,1,1,16",
                           "3:0:1,2,0,0,0,6,0,0", "4:0:0,0,0",
-                          "5:1:2,375,600,3,1", "7:10:9=18,0", "8:1:3,2,4,7,6,2500,1,9,11",
-                          "9:0:0,1,0,0,0,0", "10:0:1,4", "10:1:3,2,1", "11:0:2,1,1,6", "12:0:430,420", "13:1:6,0,2,1,10,0", "14:1:1,1,3,2,6,2,1,7", "19:0:1,1,2,18,1", "20:0:3=1,8=0,0", "21:0:180,33", "22:0:1,1,4,0,1,1", "23:0:1,0,2=22,0", "99:0:13,20"))
+                          "5:1:2,375,600,3,1,1,1,0", "7:10:9=18,0", "8:1:3,2,4,7,6,2500,1,9,11",
+                          "9:0:0,1,0,0,0,0", "10:0:1,4", "10:1:3,2,1", "11:0:2,1,1,6", "12:0:430,420", "13:1:6,0,2,1,10,0", "14:1:1,1,3,2,6,2,1,7", "19:0:1,1,2,18,1", "20:0:3=1,8=0,0", "21:0:180,33", "22:0:1,1,4,0,1,1", "23:0:1,0,2=22,0", "24:0:23", "99:0:14,21"))
 
     def test_identical_audit_and_detects_lost_actor_and_march(self):
         old = self.snapshot()
@@ -20,7 +20,7 @@ class NativeReceiptTests(unittest.TestCase):
     def test_no_incomplete_or_trailing_snapshot_allowed(self):
         old = self.snapshot()
         with self.assertRaises(ValueError):
-            last_snapshot(old.split("[#40] 99:0:13,20")[0])
+            last_snapshot(old.split("[#40] 99:0:14,21")[0])
         with self.assertRaises(ValueError):
             last_snapshot(old + "\n[#40] 0:0:0,11")
 
@@ -33,7 +33,15 @@ class NativeReceiptTests(unittest.TestCase):
 
     def test_losing_the_same_optional_row_in_both_transcripts_does_not_pass(self):
         old = self.snapshot()
-        damaged = old.replace("[#40] 5:1:2,375,600,3,1\n","")
+        damaged = old.replace("[#40] 5:1:2,375,600,3,1,1,1,0\n","")
         with self.assertRaises(ValueError):
             compare(damaged,damaged)
         self.assertEqual(compare(old,old.replace("21:0:180,33","21:0:179,33"))[0][0],(21,0))
+
+    def test_rig_and_haven_cooldown_losses_are_visible(self):
+        old = self.snapshot()
+        new = old.replace("5:1:2,375,600,3,1,1,1,0", "5:1:2,375,600,3,1,1,0,0")
+        new = new.replace("24:0:23", "24:0:0")
+        self.assertEqual([key for key, _, _ in compare(old, new)], [(5, 1), (24, 0)])
+        with self.assertRaises(ValueError):
+            last_snapshot(old.replace("[#40] 24:0:23\n", "").replace("99:0:14,21", "99:0:14,20"))

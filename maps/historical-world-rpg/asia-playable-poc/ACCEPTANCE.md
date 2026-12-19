@@ -767,7 +767,9 @@ and compare with `python3 tests/compare_native_logbook.py before.txt after.txt`.
 Record the native client version, exact map SHA-256, and actual actions
 and results alongside the comparison. The footer counts every emitted pre-footer row, so matching transcripts can
 no longer silently omit the same optional row. The expanded snapshot covers
-player money, private balances, naval escort continuity and reconstruction.
+player money, private balances, naval escort continuity, reconstruction,
+and each vessel’s bracing, rigging and drill flags. Audit schema 14 also
+checks that the haven’s repair cooldown survives a reload.
 A matching transcript is useful but does not prove which client or artifact produced it, and synthetic
 fixtures are never native evidence.
 
