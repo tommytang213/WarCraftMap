@@ -286,3 +286,42 @@ class CompanyWarRuntimeTests(unittest.TestCase):
         self.assertEqual(g["WC3PocPiracyRiskUntil"][2],17)
         self.assertEqual(g["WC3PocCompanyRations"][2],5)
         self.assertEqual(g["WC3PocHarborWatchPort"][0],0)
+
+    def test_field_supply_transfer_conserves_rations_and_restores_starved_receiver(self):
+        units = {1: "lancer", 2: "guard", 3: "ally", 4: "guard"}
+        stock = {1: 7, 2: 0, 3: 6, 4: 0}
+        loaded = set()
+        speed = []
+        doctrine = []
+        proximity = [False]
+        s = dict(GetPlayerId=lambda p: p, WC3PocCompanyUnit=units,
+                 WC3PocCompanyRations=stock, WC3PocCompanyRole={1: 3, 2: 1},
+                 WC3PocCompanySpeed={2: 270.0},
+                 WC3Poc_CrewAlive=lambda u, p: p == 0 and u in {"guard", "lancer"},
+                 IsUnitLoaded=lambda u: u in loaded,
+                 IsUnitInRange=lambda a, b, n: n == 300.0 and proximity[0],
+                 IMinBJ=min, I2S=str, WC3Poc_Say=lambda *_: None,
+                 SetUnitMoveSpeed=lambda *args: speed.append(args),
+                 WC3Poc_DoctrineLandApply=lambda *args: doctrine.append(args))
+        run_functions(s, [(SRC, "WC3Poc_RationBurn"), (SRC, "WC3Poc_CompanyShare")])
+        share = s["WC3Poc_CompanyShare"]
+        self.assertFalse(share(0, 1, 2))
+        proximity[0] = True
+        loaded.add("lancer")
+        self.assertFalse(share(0, 1, 2))
+        loaded.clear()
+        self.assertFalse(share(0, 1, 3))
+        self.assertFalse(share(0, 2, 4))
+        self.assertFalse(share(0, 1, 1))
+        self.assertFalse(share(0, 0, 2))
+        self.assertEqual(stock, {1: 7, 2: 0, 3: 6, 4: 0})
+        self.assertTrue(share(0, 1, 2))
+        self.assertTrue(share(0, 1, 2))
+        self.assertFalse(share(0, 1, 2))
+        self.assertEqual((stock[1], stock[2]), (2, 5))
+        self.assertEqual(speed, [("guard", 270.0)])
+        self.assertEqual(doctrine, [(0, 1), (0, 2)] * 2)
+        stock.update({1: 8, 2: 9})
+        self.assertTrue(share(0, 1, 2))
+        self.assertFalse(share(0, 1, 2))
+        self.assertEqual((stock[1], stock[2]), (7, 10))

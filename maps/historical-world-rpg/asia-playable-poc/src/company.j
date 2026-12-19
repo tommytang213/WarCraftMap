@@ -358,11 +358,50 @@ function WC3Poc_CompanyConvoy takes player p, integer i returns nothing
     set carrier = null
 endfunction
 
+// Physical transfer only; neither unit can spend the same ration twice.
+function WC3Poc_CompanyShare takes player p, integer fromSlot, integer toSlot returns boolean
+    local integer i = GetPlayerId(p)
+    local integer src = i * 8 + fromSlot
+    local integer dst = i * 8 + toSlot
+    local unit donor = null
+    local unit receiver = null
+    local integer amount = 0
+    if fromSlot >= 1 and fromSlot <= 4 and toSlot >= 1 and toSlot <= 4 and src != dst then
+        set donor = WC3PocCompanyUnit[src]
+        set receiver = WC3PocCompanyUnit[dst]
+        if WC3Poc_CrewAlive(donor, p) and WC3Poc_CrewAlive(receiver, p) and donor != receiver and not IsUnitLoaded(donor) and not IsUnitLoaded(receiver) and IsUnitInRange(donor, receiver, 300.0) then
+            set amount = IMinBJ(3, IMinBJ(WC3PocCompanyRations[src] - WC3Poc_RationBurn(WC3PocCompanyRole[src]), 10 - WC3PocCompanyRations[dst]))
+            if amount > 0 then
+                if WC3PocCompanyRations[dst] == 0 then
+                    call SetUnitMoveSpeed(receiver, WC3PocCompanySpeed[dst])
+                endif
+                set WC3PocCompanyRations[src] = WC3PocCompanyRations[src] - amount
+                set WC3PocCompanyRations[dst] = WC3PocCompanyRations[dst] + amount
+                call WC3Poc_DoctrineLandApply(i, src)
+                call WC3Poc_DoctrineLandApply(i, dst)
+                call WC3Poc_Say(p, "Rations handed over: " + I2S(amount) + ".")
+                set donor = null
+                set receiver = null
+                return true
+            endif
+            call WC3Poc_Say(p, "Cannot share: keep one minute of food with the donor and do not exceed 10 rations at the recipient.")
+            set donor = null
+            set receiver = null
+            return false
+        endif
+    endif
+    call WC3Poc_Say(p, "Bring two different living companies you own within 300 range and unload them first.")
+    set donor = null
+    set receiver = null
+    return false
+endfunction
+
 function WC3Poc_CompanyChat takes nothing returns nothing
     local player p = GetTriggerPlayer()
     local integer i = GetPlayerId(p)
     local integer n = 1
     local integer key = 0
+    local integer target = 0
     local string cmd = GetEventPlayerChatString()
     if cmd == "-company" then
         call WC3Poc_Say(p, "Land companies: -company guard (45 gold/9 lumber), -company bow (60 gold/12 lumber), -company supply N (1 local rice lot). Wartime: -company assault N / relief N (2 rations).")
@@ -376,6 +415,7 @@ function WC3Poc_CompanyChat takes nothing returns nothing
         endloop
         call WC3Poc_Say(p, "Contested inland post: -company reinforce N (infantry 4 rations, spends 2; lancers 6, spend 3). -route front marks the target.")
         call WC3Poc_Say(p, "-company cargo N uses 1 unreserved rice lot from your carrier at the same open harbor.")
+        call WC3Poc_Say(p, "-company share A B hands up to 3 rations from nearby company A to company B.")
         call WC3Poc_Say(p, "-company store N uses 1 rice lot from your private warehouse at this harbor.")
         call WC3Poc_Say(p, "Stewards can use -company harbor N to reduce live shipping risk at the next review.")
         if WC3PocHarborWatchPort[i] > 0 then
@@ -390,6 +430,10 @@ function WC3Poc_CompanyChat takes nothing returns nothing
         call WC3Poc_CompanyHire(p, 3)
     elseif cmd == "-company convoy" then
         call WC3Poc_CompanyConvoy(p, i)
+    elseif StringLength(cmd) == 18 and SubString(cmd, 0, 15) == "-company share " and SubString(cmd, 16, 17) == " " then
+        set n = S2I(SubString(cmd, 15, 16))
+        set target = S2I(SubString(cmd, 17, 18))
+        call WC3Poc_CompanyShare(p, n, target)
     else
         loop
             exitwhen n > 4

@@ -2215,5 +2215,9 @@
   "Return the verified cargo terms to Hue": "把核實的貨物條款帶回順化",
   "Hue makers place a new order using cargo-only terms and a separate crew witness.": "順化帆匠按只記貨物的條款下新單，另由船員作證。",
   "A Receipt without a Passenger List": "不附乘客名冊的收據",
-  "A factor wants the household roll written into the commercial order. The crews will accept proof of delivery, but they will not turn their families into collateral.": "有經紀想把家眷名冊寫進買賣單。船戶同意簽收貨證明，卻不肯把家人變成抵押。"
+  "A factor wants the household roll written into the commercial order. The crews will accept proof of delivery, but they will not turn their families into collateral.": "有經紀想把家眷名冊寫進買賣單。船戶同意簽收貨證明，卻不肯把家人變成抵押。",
+  "Rations handed over: ": "已交接口糧：",
+  "Cannot share: keep one minute of food with the donor and do not exceed 10 rations at the recipient.": "未能分糧：交糧部隊須保留 1 分鐘的口糧，收糧部隊最多可持有 10 份。",
+  "Bring two different living companies you own within 300 range and unload them first.": "請先讓兩支由你指揮、仍然存活的不同部隊下船，並靠近至 300 距離以內。",
+  "-company share A B hands up to 3 rations from nearby company A to company B.": "輸入 -company share A B，讓附近的 A 部隊交最多 3 份口糧給 B 部隊。"
 }

@@ -1255,3 +1255,12 @@ at all 11 ports. Compare both sides of a reload before the review, then
 observe a valid watch clear its assignment and reduce risk without paying
 gold. The parser rejects missing port rows even with a corrected footer
 count; automated fixtures are not native save evidence.
+
+A captain can use `-company share A B` away from port to move at most 3
+existing rations between their own living, unloaded companies within 300
+range. The donor keeps at least its next minute's food and the recipient
+cannot exceed 10 rations. A starving recipient recovers marching speed
+and both companies refresh their doctrine condition. Field sharing pays
+nothing, has no effect on trade stock and cannot substitute for hiring a
+local watch or meeting its existing requirements. Verify engine range and
+transport behavior in Reforged before handoff.
