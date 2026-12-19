@@ -40,7 +40,7 @@ function WC3Poc_HistoryTick takes nothing returns nothing
         exitwhen n > WC3PocHistoryCount
         set port = WC3PocHistoryPort[n]
         set k = port * 16 + WC3PocHistoryGood[n]
-        if WC3PocHistoryOutcome[n] == 0 and WC3PocCouncilRounds >= WC3PocHistoryRound[n] and date / 10000 >= WC3PocHistoryYear[n] then
+        if WC3PocHistoryOutcome[n] == 0 and WC3PocCouncilRounds >= WC3PocHistoryRound[n] and date >= WC3PocHistoryStartDate[n] then
             set WC3PocHistoryOccurredOn[n] = date
             if WC3Poc_HistoryLegacyReady(n) then
                 set WC3PocHistoryOutcome[n] = 3

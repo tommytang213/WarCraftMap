@@ -520,14 +520,14 @@ def compile_history(rows, template, region_history, port_count, goods_count, sto
             "normalAsk", "normalBid", "divertedAsk", "divertedBid", "source"}
     if not isinstance(rows, list) or not 1 <= len(rows) <= 20 or template.count(marker) != 1:
         raise ValueError("invalid history catalog")
-    parent_year = {e["id"]: int(e["date"][:4]) for e in region_history["events"]
+    parent_date = {e["id"]: e["date"] for e in region_history["events"]
                    if e["region"] in ("east_asia", "southeast_asia")}
     kinds = {"works": 1, "peace": 2, "defended": 3}
     used = set()
     out = [f"    set WC3PocHistoryCount = {len(rows)}"]
     prior_year, prior_round = 0, 0
     for i, row in enumerate(rows, 1):
-        if set(row) - {"legacy"} != keys or row["id"] in used or parent_year.get(row["id"]) != row["year"]:
+        if set(row) - {"legacy"} != keys or row["id"] in used or row["id"] not in parent_date or int(parent_date[row["id"]][:4]) != row["year"]:
             raise ValueError("history must reference a distinct project event and its year")
         if not isinstance(row["source"], str) or not row["source"].startswith("https://"):
             raise ValueError("history needs a cited historical anchor")
@@ -539,7 +539,12 @@ def compile_history(rows, template, region_history, port_count, goods_count, sto
             raise ValueError("history needs a state gate and distinct outcomes")
         used.add(row["id"])
         prior_year, prior_round = year, round_
-        v = dict(Year=year, Round=round_, Port=_number(row["port"], 1, port_count),
+        # The base map has 30-day months. Preserve each authored month/day
+        # without asking the engine for a nonexistent 31st.
+        date = parent_date[row["id"]]
+        month = _number(int(date[5:7]), 1, 12)
+        day = min(30, _number(int(date[8:10]), 1, 31))
+        v = dict(Year=year, StartDate=10000*year + 100*month + day, Round=round_, Port=_number(row["port"], 1, port_count),
                  Good=_number(row["good"], 1, goods_count), Condition=kinds[row["condition"]],
                  Duration=_number(row["duration"], 1, 15), Title=_text(row["title"], 75),
                  Open=_text(row["open"], 185), Closed=_text(row["closed"], 185))

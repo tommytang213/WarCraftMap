@@ -20,6 +20,7 @@ class HistoryTests(unittest.TestCase):
         self.assertIn(b"set WC3PocHistoryCount = 12", result)
         self.assertIn(b"set WC3PocHistoryLegacyBranch[11] = 153", result)
         self.assertIn(b"set WC3PocHistoryYear[11] = 1666", result)
+        self.assertIn(b"set WC3PocHistoryStartDate[11] = 16661219", result)
         self.assertIn(b"set WC3PocHistoryLegacyBranch[12] = 156", result)
         self.assertIn(b"set WC3PocHistoryYear[12] = 1708", result)
         data[1]["year"] += 1
@@ -29,7 +30,7 @@ class HistoryTests(unittest.TestCase):
     def test_preparation_locks_one_outcome_and_removes_only_its_modifier(self):
         s = {
             f"WC3Poc{k}": defaultdict(int, v) for k, v in dict(
-                HistoryPort={1: 9}, HistoryGood={1: 6}, HistoryYear={1: 1557}, HistoryOccurredOn={}, HistoryOutcome={}, HistoryRound={1: 12},
+                HistoryPort={1: 9}, HistoryGood={1: 6}, HistoryYear={1: 1557}, HistoryStartDate={1:15570101}, HistoryOccurredOn={}, HistoryOutcome={}, HistoryRound={1: 12},
                 HistoryCondition={1: 1}, HistoryNormalAsk={1: -2}, HistoryNormalBid={1: -1},
                 HistoryDivertedAsk={1: 2}, HistoryDivertedBid={1: 2}, HistoryUntil={},
                 HistoryAsk={}, HistoryBid={}, HistoryDuration={1: 5}, GazetteAskNow={150: 3},
@@ -64,7 +65,7 @@ class HistoryTests(unittest.TestCase):
     def test_future_milestone_uses_original_calendar_even_after_many_rounds(self):
         s = {f"WC3Poc{k}": defaultdict(int, v) for k, v in {
             "HistoryPort": {1: 8}, "HistoryGood": {1: 5}, "HistoryYear": {1: 1602},
-            "HistoryRound": {1: 32}, "HistoryOutcome": {}, "HistoryOccurredOn": {},
+            "HistoryRound": {1: 32}, "HistoryStartDate": {1: 16020320}, "HistoryOutcome": {}, "HistoryOccurredOn": {},
             "HistoryAsk": {}, "HistoryBid": {}, "HistoryNormalAsk": {1: 2}, "HistoryNormalBid": {1: 2},
             "HistoryDivertedAsk": {}, "HistoryDivertedBid": {}, "HistoryCondition": {1: 2},
             "HistoryDuration": {1: 5}, "HistoryUntil": {}, "HistoryTitle": {1: "Charter"},
@@ -75,15 +76,15 @@ class HistoryTests(unittest.TestCase):
                  WC3Poc_WorldAnnounce=announced.append, WC3Poc_GarrisonStrength=lambda *_: 0)
         run_functions(s, [(SRC, "WC3Poc_History" + n) for n in ("Prepared", "LegacyReady", "Date", "Tick")])
         tick = s["WC3Poc_HistoryTick"]
-        for date in ([0, 0, 0], [1601, 12, 30]):
+        for date in ([0, 0, 0], [1601, 12, 30], [1602, 1, 1], [1602, 3, 19]):
             s["udg_Date"] = date
             tick()
         self.assertEqual((s["WC3PocHistoryOutcome"][1], announced), (0, []))
-        s["udg_Date"] = [1602, 1, 1]
+        s["udg_Date"] = [1602, 3, 20]
         tick()
         tick()
-        self.assertEqual(s["udg_Date"], [1602, 1, 1])
-        self.assertEqual(s["WC3PocHistoryOccurredOn"][1], 16020101)
+        self.assertEqual(s["udg_Date"], [1602, 3, 20])
+        self.assertEqual(s["WC3PocHistoryOccurredOn"][1], 16020320)
         self.assertEqual(len(announced), 1)
         self.assertEqual(s["WC3PocHistoryUntil"][1], 605)
 
@@ -91,7 +92,7 @@ class HistoryTests(unittest.TestCase):
         def resolve(world_branch, defense):
             state = {f"WC3Poc{k}": defaultdict(int, v) for k,v in {
                 "HistoryPort": {1: 6}, "HistoryGood": {1: 4}, "HistoryYear": {1: 1609},
-                "HistoryRound": {1: 36}, "HistoryOutcome": {}, "HistoryOccurredOn": {},
+                "HistoryRound": {1: 36}, "HistoryStartDate": {1: 16090405}, "HistoryOutcome": {}, "HistoryOccurredOn": {},
                 "HistoryAsk": {}, "HistoryBid": {}, "HistoryNormalAsk": {1: 0}, "HistoryNormalBid": {1: 1},
                 "HistoryDivertedAsk": {1: 3}, "HistoryDivertedBid": {1: 1}, "HistoryCondition": {1: 3},
                 "HistoryDuration": {1: 6}, "HistoryUntil": {}, "HistoryTitle": {1: "Ryukyu"},
@@ -106,7 +107,7 @@ class HistoryTests(unittest.TestCase):
             tick=state["WC3Poc_HistoryTick"]
             tick()
             self.assertEqual(announcements,[])
-            state["udg_Date"]=[1609,1,1]
+            state["udg_Date"]=[1609,4,5]
             tick()
             result=(state["WC3PocHistoryOutcome"][1],state["WC3PocGazetteAskNow"][100],state["WC3PocGazetteBidNow"][100])
             state["WC3PocStoryWorldBranch"][69]=138

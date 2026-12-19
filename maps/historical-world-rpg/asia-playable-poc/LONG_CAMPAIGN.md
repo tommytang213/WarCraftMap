@@ -90,3 +90,10 @@ response, and the chart desk or Hangzhou commission are fiction. A durable
 prepared quay that had honored the earlier bell-post rebuild can protect
 public sailcloth stocks. The new encounter does not end or reset the save,
 and the atlas is not portrayed as already completed.
+
+Post-start dated chapters now use the regional chronology's month and day,
+not January 1 for every event. The original calendar still runs unchanged:
+a historical 31st is observed on the 30th in this 30-day-month map. Earlier
+history remains an arrival-time retrospective rather than advancing time
+out of order. The story and its market response become available together
+once both the date and the existing readiness round are reached.

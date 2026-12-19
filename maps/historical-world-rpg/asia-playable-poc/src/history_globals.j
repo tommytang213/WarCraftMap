@@ -1,4 +1,5 @@
     integer WC3PocHistoryCount = 0
+    integer array WC3PocHistoryStartDate
     integer array WC3PocHistoryYear
     integer array WC3PocHistoryRound
     integer array WC3PocHistoryPort
