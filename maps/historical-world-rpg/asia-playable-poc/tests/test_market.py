@@ -43,8 +43,11 @@ class ScenarioPriceStressTests(unittest.TestCase):
                         variants.append([(0, 0), (row["askDelta"], row["bidDelta"])])
                 for row in dated:
                     if (row["port"], row["good"]) == (port["port"], good):
-                        variants.append([(0, 0), (row["normalAsk"], row["normalBid"]),
-                                         (row["divertedAsk"], row["divertedBid"])])
+                        effects = [(0, 0), (row["normalAsk"], row["normalBid"]),
+                                   (row["divertedAsk"], row["divertedBid"])]
+                        if row["id"] == "poc_munster_manila":
+                            effects.append((row["legacy"]["ask"], row["legacy"]["bid"]))
+                        variants.append(effects)
                 for active in product(*variants):
                     offer = max(1, ask + sum(v[0] for v in active) - 2)
                     demand = max(1, bid + sum(v[1] for v in active) + 1)

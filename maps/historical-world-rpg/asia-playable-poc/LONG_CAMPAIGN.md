@@ -217,3 +217,14 @@ The story follows a public courier berth or a separate Manila trading
 contract, with distinct follow-ups. The older Haojing ruling carried
 back from Manila can still protect fair porcelain sales. The dated
 opening does not reset the world, require a new save, or impose an ending.
+
+In 1648, the Peace of Münster opens a Manila chapter between the Hangzhou
+transition and Quanzhou restrictions. The [original treaty record at the
+General Archive of Simancas](https://pares.cultura.gob.es/ParesBusquedas20/catalogo/description/12894060/)
+dates the Spain–United Provinces agreement to January 30. October 1 is
+the fictional Manila news date, not a claim about when the treaty arrived.
+The public clove stall founded under the 1602 charter changes the local
+market response. Separate the Manila stock from disputed bonds or take
+the claims to Haojing; each opens a different local follow-up and affects
+stock, buyer demand or the quay watch. This does not rewrite sovereign
+ownership, create a new treaty, or bypass actual trade-access checks.

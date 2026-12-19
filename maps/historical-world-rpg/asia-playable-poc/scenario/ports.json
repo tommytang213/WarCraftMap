@@ -5022,6 +5022,132 @@
           }
         }
       ]
+    },
+    {
+      "id": 130,
+      "port": 8,
+      "gate": {
+        "kind": "milestone",
+        "value": "poc_munster_manila"
+      },
+      "title": "Peace Is Not a Port License",
+      "brief": "Spain and the United Provinces have signed a peace. At this quay a broker claims it voids his old bonds. Two affected crews ask you to record which goods can move.",
+      "routes": [
+        {
+          "destination": 8,
+          "costGold": 14,
+          "costLumber": 2,
+          "rewardGold": 47,
+          "rewardLumber": 0,
+          "reputation": 5,
+          "label": "Open a separate register for local clove sales",
+          "outcome": "The quay separates lawful local stock from the bonds in dispute. Local stalls can put cloves back on sale.",
+          "impact": {
+            "kind": "offer",
+            "good": 5
+          }
+        },
+        {
+          "destination": 9,
+          "costGold": 20,
+          "costLumber": 0,
+          "rewardGold": 57,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Carry the disputed receipts to the witnesses in Haojing",
+          "outcome": "The witnesses validate the claim without pretending to open a new route. Haojing dealers post a separate clove order.",
+          "impact": {
+            "kind": "demand",
+            "good": 5
+          }
+        }
+      ]
+    },
+    {
+      "id": 131,
+      "port": 8,
+      "gate": {
+        "kind": "priorStory",
+        "value": {
+          "story": 130,
+          "side": 0
+        }
+      },
+      "title": "Separate Hand, Separate Entry",
+      "brief": "The small sellers can trade again, but the clerk has kept their receipts in a single drawer. Choose who keeps the duplicate before the next ship calls.",
+      "routes": [
+        {
+          "destination": 8,
+          "costGold": 14,
+          "costLumber": 2,
+          "rewardGold": 46,
+          "rewardLumber": 0,
+          "reputation": 5,
+          "label": "Keep the local duplicate with the quay watch",
+          "outcome": "The watch checks each claimant against the same register, and night-shift porters can reopen a case.",
+          "impact": {
+            "kind": "defense",
+            "good": 0
+          }
+        },
+        {
+          "destination": 10,
+          "costGold": 20,
+          "costLumber": 0,
+          "rewardGold": 56,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Take a duplicate to an independent Pasalun broker",
+          "outcome": "Pasalun posts its own open order instead of buying the claims attached to the old bonds.",
+          "impact": {
+            "kind": "demand",
+            "good": 5
+          }
+        }
+      ]
+    },
+    {
+      "id": 132,
+      "port": 9,
+      "gate": {
+        "kind": "priorStory",
+        "value": {
+          "story": 130,
+          "side": 1
+        }
+      },
+      "title": "The Neutral Copy",
+      "brief": "The Haojing witnesses agree on the weight, but not on the disputed fee. Your crew can sell the cleared stock here or bring an authenticated copy back to Manila.",
+      "routes": [
+        {
+          "destination": 9,
+          "costGold": 13,
+          "costLumber": 3,
+          "rewardGold": 44,
+          "rewardLumber": 0,
+          "reputation": 5,
+          "label": "Release the cleared lots to the Haojing quay",
+          "outcome": "The sale lists clean lots only. The disputed receipts remain separate so later claimants can still be heard.",
+          "impact": {
+            "kind": "offer",
+            "good": 5
+          }
+        },
+        {
+          "destination": 8,
+          "costGold": 20,
+          "costLumber": 0,
+          "rewardGold": 57,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Return the authenticated copy to the Manila watch",
+          "outcome": "The quay watch now has a second copy of the charges and holds the old fees apart from new orders.",
+          "impact": {
+            "kind": "defense",
+            "good": 0
+          }
+        }
+      ]
     }
   ]
 }
