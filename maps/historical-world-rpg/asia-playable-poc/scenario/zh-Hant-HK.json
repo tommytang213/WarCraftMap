@@ -1383,5 +1383,17 @@
   "Post a modest quote backed by ready funds": "備足現銀，開出穩當收購價",
   "Sellers take an honest smaller order. Manila posts a bid it can keep through the next market day.": "賣家接受如實開出的較小訂單，馬尼拉掛出一個翌日仍付得起的收購價。",
   "Ask Pasalun to release its oldest stock first": "請巴沙倫先放出最早入倉的存貨",
-  "The island agent agrees to sell his oldest crates locally. The Manila brokers gain time, not an exclusive contract.": "島上代理同意先在當地出售最早入倉的幾箱貨。馬尼拉經紀爭取到時間，卻沒有拿到獨家合約。"
+  "The island agent agrees to sell his oldest crates locally. The Manila brokers gain time, not an exclusive contract.": "島上代理同意先在當地出售最早入倉的幾箱貨。馬尼拉經紀爭取到時間，卻沒有拿到獨家合約。",
+  "Convoy escort cancelled: the assigned hull is unavailable.": "指定船隻已不可用，護航取消。",
+  "Convoy escort cancelled: your ship was too far away at 3 consecutive checks.": "連續 3 次查點均發現你的船離隊太遠，護航取消。",
+  "Convoy delivered: 36 gold and 2 destination trust. The convoy retained its own cargo.": "船隊成功卸貨：獲 36 金及目的港 2 點信任，貨物仍歸船隊所有。",
+  "Escort ended without a reward. Successful delivery needs the assigned hull close to the convoy.": "護航結束，未有賞金。卸貨時，指定護航船須在船隊附近。",
+  "Use -convoy join N while your selected Escort is near a departing convoy. Stay close for 36 gold and 2 destination trust. Use -convoy leave to withdraw.": "選定護航艦並靠近出港船隊，用 -convoy join N 加入。緊隨船隊可獲 36 金及目的港 2 點信任。可用 -convoy leave 退出。",
+  " [your escort]": "［由你護航］",
+  " [escort assigned]": "［已有護航］",
+  " [sailing]": "［航行中］",
+  " [not sailing]": "［未出航］",
+  "Escort withdrawn. The convoy continues independently.": "已退出護航，船隊會自行繼續航程。",
+  "Escort assigned to the exact convoy. Keep the selected hull nearby until unloading.": "已接下這支船隊的護航任務，請讓指定船隻緊隨至卸貨。",
+  "Take an idle, living Escort to the route's open departure harbor before the unassigned convoy sails away.": "請派可用且無任務的護航艦到開放的出發港，趁未有護航的船隊尚未離港時加入。"
 }

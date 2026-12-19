@@ -855,3 +855,16 @@ boarding or sinking. The assigned escort must win locally. Peace, expiry,
 reissue, a changed controller or a different hull cannot pay either bounty
 or grant victory credit. The explicitly unlicensed pirate raid and optional
 supply-flotilla screening paths remain separate. Native evidence: pending.
+
+### Player escort for a scheduled merchant sailing
+
+Use `-convoy` to see the 6 routes, then `-convoy join N` with a living
+registered Escort close to the convoy at its open departure harbor. A
+captain and a convoy can each hold only one assignment. With the exact
+hull present through the route and near final unloading, an intact delivery
+adds 1 lot to the intended market, and pays the escort 36 gold and 2 trust.
+It never creates player cargo or combat experience. A replacement hull,
+a late arrival without a genuine escort, 3 consecutive out-of-range
+reviews, a closed route, or a full hold that never unloads cannot pay.
+Validate actual follow-navigation and mid-route native save/reload.
+Native evidence: pending.

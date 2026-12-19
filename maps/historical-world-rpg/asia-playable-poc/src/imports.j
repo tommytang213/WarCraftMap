@@ -9,6 +9,96 @@ function WC3Poc_ImportLive takes unit u returns boolean
     return u != null and GetUnitTypeId(u) != 0 and GetOwningPlayer(u) == Player(PLAYER_NEUTRAL_PASSIVE) and GetWidgetLife(u) > 0.405 and not IsUnitHidden(u) and not IsUnitLoaded(u)
 endfunction
 
+function WC3Poc_ImportEscortEnd takes integer n returns nothing
+    local integer captain = WC3PocImportEscortCaptain[n]
+    if captain > 0 and WC3PocEscortAssignment[captain - 1] == n then
+        set WC3PocEscortAssignment[captain - 1] = 0
+    endif
+    set WC3PocImportEscortCaptain[n] = 0
+    set WC3PocImportEscortKey[n] = 0
+    set WC3PocImportEscortMiss[n] = 0
+    set WC3PocImportEscortSamples[n] = 0
+    set WC3PocImportEscortHull[n] = null
+endfunction
+
+function WC3Poc_ImportEscortNear takes unit ship, unit convoy, real limit returns boolean
+    local real dx = GetUnitX(ship) - GetUnitX(convoy)
+    local real dy = GetUnitY(ship) - GetUnitY(convoy)
+    return dx * dx + dy * dy <= limit * limit
+endfunction
+
+function WC3Poc_ImportEscortValid takes integer n returns boolean
+    local integer i = WC3PocImportEscortCaptain[n] - 1
+    local integer key = WC3PocImportEscortKey[n]
+    local unit u = WC3PocImportEscortHull[n]
+    local boolean valid = i >= 0 and i < 12 and key > i * 8 and key <= i * 8 + 6 and u != null and u == WC3PocShip[key] and WC3PocShipClass[key] == 2 and WC3PocPatrolPort[i] == 0 and GetUnitTypeId(u) != 0 and GetOwningPlayer(u) == Player(i) and GetWidgetLife(u) > 0.405 and not IsUnitHidden(u) and not IsUnitLoaded(u)
+    set u = null
+    return valid
+endfunction
+
+function WC3Poc_ImportEscortJoin takes player p, integer i, integer n returns boolean
+    local integer key = WC3PocShipSelected[i]
+    local unit escort = WC3PocShip[key]
+    local unit convoy = null
+    local integer port = 0
+    local boolean joined = false
+    if n > 0 and n <= WC3PocImportCount then
+        set port = WC3PocImportSource[n]
+        set convoy = WC3PocImportShip[n]
+        if WC3Poc_ImportLive(convoy) and WC3PocImportEscortCaptain[n] == 0 and WC3PocEscortAssignment[i] == 0 and WC3Poc_PoliticalTradeOpen(p, port) and WC3Poc_PoliticalTradeOpen(p, WC3PocImportTarget[n]) and escort != null and WC3Poc_FindPortMatching(p, escort, port) == port and WC3Poc_ImportEscortNear(escort, convoy, 520.0) then
+            set WC3PocImportEscortCaptain[n] = i + 1
+            set WC3PocImportEscortKey[n] = key
+            set WC3PocImportEscortHull[n] = escort
+            if WC3Poc_ImportEscortValid(n) then
+                set WC3PocEscortAssignment[i] = n
+                set joined = true
+            else
+                call WC3Poc_ImportEscortEnd(n)
+            endif
+        endif
+    endif
+    set escort = null
+    set convoy = null
+    return joined
+endfunction
+
+function WC3Poc_ImportEscortStep takes integer n, unit convoy returns nothing
+    local integer captain = WC3PocImportEscortCaptain[n]
+    if captain > 0 then
+        if not WC3Poc_ImportEscortValid(n) then
+            call WC3Poc_ImportEscortEnd(n)
+            call WC3Poc_Say(Player(captain - 1), "Convoy escort cancelled: the assigned hull is unavailable.")
+        elseif WC3Poc_ImportEscortNear(WC3PocImportEscortHull[n], convoy, 900.0) then
+            set WC3PocImportEscortMiss[n] = 0
+            set WC3PocImportEscortSamples[n] = WC3PocImportEscortSamples[n] + 1
+        else
+            set WC3PocImportEscortMiss[n] = WC3PocImportEscortMiss[n] + 1
+            if WC3PocImportEscortMiss[n] >= 3 then
+                call WC3Poc_ImportEscortEnd(n)
+                call WC3Poc_Say(Player(captain - 1), "Convoy escort cancelled: your ship was too far away at 3 consecutive checks.")
+            endif
+        endif
+    endif
+endfunction
+
+function WC3Poc_ImportEscortSettle takes integer n, unit convoy, boolean arrived returns nothing
+    local integer captain = WC3PocImportEscortCaptain[n]
+    local integer port = WC3PocImportTarget[n]
+    local player p = null
+    if captain > 0 then
+        set p = Player(captain - 1)
+        if arrived and WC3Poc_ImportEscortValid(n) and WC3PocImportEscortSamples[n] >= 2 and WC3Poc_ImportEscortNear(WC3PocImportEscortHull[n], convoy, 420.0) and WC3Poc_PoliticalTradeOpen(p, port) and WC3Poc_PoliticalTradeOpen(p, WC3PocImportSource[n]) then
+            call WC3Poc_StoryCost(p, -36, 0)
+            set WC3PocPortRespect[(captain - 1) * 32 + port] = WC3PocPortRespect[(captain - 1) * 32 + port] + 2
+            call WC3Poc_Say(p, "Convoy delivered: 36 gold and 2 destination trust. The convoy retained its own cargo.")
+        else
+            call WC3Poc_Say(p, "Escort ended without a reward. Successful delivery needs the assigned hull close to the convoy.")
+        endif
+        call WC3Poc_ImportEscortEnd(n)
+    endif
+    set p = null
+endfunction
+
 function WC3Poc_ImportClose takes integer n, boolean arrived returns nothing
     local unit u = WC3PocImportShip[n]
     if u == null then
@@ -16,6 +106,7 @@ function WC3Poc_ImportClose takes integer n, boolean arrived returns nothing
     endif
     set WC3PocImportShip[n] = null
     set WC3PocImportExpires[n] = 0
+    call WC3Poc_ImportEscortSettle(n, u, arrived)
     if arrived then
         set WC3PocImportDelivered[n] = WC3PocImportDelivered[n] + 1
     else
@@ -83,6 +174,7 @@ function WC3Poc_ImportStep takes integer n returns nothing
     elseif not WC3Poc_ImportLive(u) or WC3PocCouncilRounds >= WC3PocImportExpires[n] or not WC3Poc_ImportOpen(src, dst, WC3PocImportFromFaction[n], WC3PocImportToFaction[n]) then
         call WC3Poc_ImportClose(n, false)
     else
+        call WC3Poc_ImportEscortStep(n, u)
         set dx = GetUnitX(u) - WC3PocPortBerthX[dst]
         set dy = GetUnitY(u) - WC3PocPortBerthY[dst]
         if dx * dx + dy * dy <= 40000.0 then
@@ -106,7 +198,56 @@ function WC3Poc_ImportTick takes nothing returns nothing
     endloop
 endfunction
 
+function WC3Poc_ImportChat takes nothing returns nothing
+    local player p = GetTriggerPlayer()
+    local integer i = GetPlayerId(p)
+    local integer n = 1
+    local string cmd = GetEventPlayerChatString()
+    local string status = ""
+    if cmd == "-convoy" then
+        call WC3Poc_Say(p, "Use -convoy join N while your selected Escort is near a departing convoy. Stay close for 36 gold and 2 destination trust. Use -convoy leave to withdraw.")
+        loop
+            exitwhen n > WC3PocImportCount
+            if WC3PocEscortAssignment[i] == n then
+                set status = " [your escort]"
+            elseif WC3PocImportEscortCaptain[n] > 0 then
+                set status = " [escort assigned]"
+            elseif WC3Poc_ImportLive(WC3PocImportShip[n]) then
+                set status = " [sailing]"
+            else
+                set status = " [not sailing]"
+            endif
+            call WC3Poc_Say(p, I2S(n) + ". " + WC3PocPortName[WC3PocImportSource[n]] + " -> " + WC3PocPortName[WC3PocImportTarget[n]] + status)
+            set n = n + 1
+        endloop
+    elseif cmd == "-convoy leave" and WC3PocEscortAssignment[i] > 0 then
+        call WC3Poc_ImportEscortEnd(WC3PocEscortAssignment[i])
+        call WC3Poc_Say(p, "Escort withdrawn. The convoy continues independently.")
+    elseif SubString(cmd, 0, 13) == "-convoy join " then
+        set n = S2I(SubString(cmd, 13, StringLength(cmd)))
+        if cmd == "-convoy join " + I2S(n) then
+            if WC3Poc_ImportEscortJoin(p, i, n) then
+                call WC3Poc_Say(p, "Escort assigned to the exact convoy. Keep the selected hull nearby until unloading.")
+            else
+                call WC3Poc_Say(p, "Take an idle, living Escort to the route's open departure harbor before the unassigned convoy sails away.")
+            endif
+        endif
+    endif
+    set p = null
+endfunction
+
 function WC3Poc_ImportInit takes nothing returns nothing
+    local trigger chat = CreateTrigger()
+    local integer i = 0
     // @IMPORT_CATALOG@
+    loop
+        exitwhen i >= 12
+        if GetPlayerController(Player(i)) == MAP_CONTROL_USER and GetPlayerSlotState(Player(i)) == PLAYER_SLOT_STATE_PLAYING then
+            call TriggerRegisterPlayerChatEvent(chat, Player(i), "-convoy", false)
+        endif
+        set i = i + 1
+    endloop
+    call TriggerAddAction(chat, function WC3Poc_ImportChat)
     call TimerStart(CreateTimer(), 5.0, true, function WC3Poc_ImportTick)
+    set chat = null
 endfunction

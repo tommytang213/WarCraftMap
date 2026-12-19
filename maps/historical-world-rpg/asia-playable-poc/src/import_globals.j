@@ -10,3 +10,9 @@
     integer array WC3PocImportDelivered
     integer array WC3PocImportLost
     unit array WC3PocImportShip
+    integer array WC3PocImportEscortCaptain
+    integer array WC3PocImportEscortKey
+    integer array WC3PocImportEscortMiss
+    integer array WC3PocImportEscortSamples
+    unit array WC3PocImportEscortHull
+    integer array WC3PocEscortAssignment
