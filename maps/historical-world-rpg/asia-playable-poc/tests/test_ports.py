@@ -19,13 +19,13 @@ class PortCatalogTests(unittest.TestCase):
         result = compile_ports(self.data, self.src, self.milestones)
         self.assertNotIn(PORT_MARKER, result)
         self.assertIn(b"set WC3PocPortCount = 11", result)
-        self.assertIn(b"set WC3PocStoryCount = 99", result)
+        self.assertIn(b"set WC3PocStoryCount = 105", result)
         for row in self.data["stories"]:
             for side, route in enumerate(row["routes"]):
                 b = row["id"] * 2 + side
                 for k, val in (("Destination", route["destination"]), ("Respect", route["reputation"])):
                     self.assertEqual(result.count(f"set WC3PocStory{k}[{b}] = {val}\n".encode()), 1)
-        self.assertEqual(result.count(b"set WC3PocStoryOutcome["), 198)
+        self.assertEqual(result.count(b"set WC3PocStoryOutcome["), 210)
 
     def test_bad_data_rejected(self):
         def mutation(change):
@@ -329,3 +329,43 @@ class PortCatalogTests(unittest.TestCase):
             self.assertIn(f"set WC3PocStoryGateValue[{row['id']}] = {row['gate']['value']}".encode(),compiled)
         with self.assertRaises(ValueError):
             compile_ports(self.data,self.src,self.milestones,len(crews)-1)
+
+    def test_country_audiences_unlock_only_the_settling_captains_exact_aftermath(self):
+        from collections import defaultdict
+        import re
+        from jass_subset import run_functions
+
+        compiled = compile_ports(self.data, self.src, self.milestones).decode()
+        state = {"WC3PocStoryResult": defaultdict(int), "Player": int,
+                 "WC3PocOriginalRank": {0:5, 1:5, 2:5, 3:5, 4:5, 5:5}}
+        state.update(WC3Poc_StoryGateOpen=lambda _: False, WC3PocCrewCount=0,
+                     WC3PocCrewUnit={}, GetOwningPlayer=lambda _: None,
+                     GetWidgetLife=lambda _: 0, WC3PocCrewOath={},
+                     WC3PocLegacyWoodDelivered={})
+        allied = set()
+        state["IsPlayerAlly"] = lambda a,b: (a,b) in allied
+        for field in ("GateKind", "GateValue", "Port"):
+            state["WC3PocStory"+field] = defaultdict(int, {
+                int(k):int(v) for k,v in re.findall(rf"set WC3PocStory{field}\[(\d+)\] = (\d+)", compiled)
+            })
+        run_functions(state, [(HERE / "src/country_identity.j", "WC3Poc_OriginalSponsor"),
+                              (HERE / "src/country_identity.j", "WC3Poc_SponsorAudience"),
+                              (HERE / "src/ports.j", "WC3Poc_StoryPlayerGateOpen")])
+        open_gate = state["WC3Poc_StoryPlayerGateOpen"]
+        receipts = state["WC3PocStoryResult"]
+        for n,(parent,p,sponsor) in enumerate(((81,0,7),(82,2,10),(83,4,11))):
+            with self.subTest(parent=parent):
+                allied.add((p,sponsor))
+                self.assertFalse(open_gate(parent,p))
+                allied.add((sponsor,p))
+                self.assertTrue(open_gate(parent,p))
+                a,b = 100+2*n,101+2*n
+                for status, expected in ((0,(False,False)),(-1,(False,False)),
+                                         (2*parent,(True,False)), (2*parent+1,(False,True))):
+                    receipts[p*256+parent] = status
+                    self.assertEqual((open_gate(a,p),open_gate(b,p)), expected)
+                    self.assertFalse(open_gate(a,p+1))
+                    self.assertFalse(open_gate(b,p+1))
+                allied.remove((sponsor,p))
+                self.assertFalse(open_gate(parent,p))
+                self.assertTrue(open_gate(b,p))

@@ -3756,6 +3756,264 @@
           }
         }
       ]
+    },
+    {
+      "id": 100,
+      "port": 1,
+      "gate": {
+        "kind": "priorStory",
+        "value": {
+          "story": 81,
+          "side": 0
+        }
+      },
+      "title": "Rice Behind the Floodgate",
+      "brief": "Floodwater has reached the public rice shelf. The stallholders can move upstream, or salvage the dry sacks and reopen the landing before dark.",
+      "routes": [
+        {
+          "destination": 1,
+          "costGold": 13,
+          "costLumber": 3,
+          "rewardGold": 42,
+          "rewardLumber": 0,
+          "reputation": 5,
+          "label": "Secure the quay and reopen the landing",
+          "outcome": "The watch keeps the repaired quay open through the next flood warning.",
+          "impact": {
+            "kind": "defense",
+            "good": 0
+          }
+        },
+        {
+          "destination": 4,
+          "costGold": 17,
+          "costLumber": 0,
+          "rewardGold": 53,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Move the dry sacks and book space in Hangzhou",
+          "outcome": "Hangzhou buys locally to refill the displaced reserve instead of sending the flood-damaged sacks back.",
+          "impact": {
+            "kind": "demand",
+            "good": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": 101,
+      "port": 2,
+      "gate": {
+        "kind": "priorStory",
+        "value": {
+          "story": 81,
+          "side": 1
+        }
+      },
+      "title": "The Seed Rice Embargo",
+      "brief": "The independent Quanzhou buyers have found a shipment of seed rice. The villages need it before planting, but merchants want to sell it as food.",
+      "routes": [
+        {
+          "destination": 2,
+          "costGold": 12,
+          "costLumber": 2,
+          "rewardGold": 39,
+          "rewardLumber": 0,
+          "reputation": 5,
+          "label": "Buy eating rice and release the seed separately",
+          "outcome": "The new food order lets the buyers deliver the seed untouched to the villages.",
+          "impact": {
+            "kind": "demand",
+            "good": 1
+          }
+        },
+        {
+          "destination": 3,
+          "costGold": 18,
+          "costLumber": 0,
+          "rewardGold": 53,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Trade the shipment for seed at Wenzhou",
+          "outcome": "Wenzhou keeps the eating rice on sale and sends the agreed seed stock directly to the growers.",
+          "impact": {
+            "kind": "offer",
+            "good": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": 102,
+      "port": 11,
+      "gate": {
+        "kind": "priorStory",
+        "value": {
+          "story": 82,
+          "side": 0
+        }
+      },
+      "title": "A Bell in the Fog",
+      "brief": "One watch pilot went missing off the headland. The others refuse the new fee until someone pays for safe guidance in poor visibility.",
+      "routes": [
+        {
+          "destination": 11,
+          "costGold": 16,
+          "costLumber": 3,
+          "rewardGold": 47,
+          "rewardLumber": 0,
+          "reputation": 5,
+          "label": "Keep a staffed fog bell on the Nagasaki headland",
+          "outcome": "The watch takes the headland shift, giving incoming boats a fixed signal.",
+          "impact": {
+            "kind": "defense",
+            "good": 0
+          }
+        },
+        {
+          "destination": 6,
+          "costGold": 19,
+          "costLumber": 0,
+          "rewardGold": 55,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Fund Ryukyu canvas for the waiting pilot boats",
+          "outcome": "The pilots wait in sheltered water with newly rigged boats until the visibility improves.",
+          "impact": {
+            "kind": "demand",
+            "good": 4
+          }
+        }
+      ]
+    },
+    {
+      "id": 103,
+      "port": 6,
+      "gate": {
+        "kind": "priorStory",
+        "value": {
+          "story": 82,
+          "side": 1
+        }
+      },
+      "title": "The Cut of the Spare Sail",
+      "brief": "The jointly inspected canvas has arrived. Ryukyu sailmakers want one large export order, while local boat crews need narrow panels they can patch by hand.",
+      "routes": [
+        {
+          "destination": 6,
+          "costGold": 13,
+          "costLumber": 2,
+          "rewardGold": 43,
+          "rewardLumber": 0,
+          "reputation": 5,
+          "label": "Cut a local run of narrow replacement panels",
+          "outcome": "Small crews can buy a single panel rather than paying for an entire sail.",
+          "impact": {
+            "kind": "offer",
+            "good": 4
+          }
+        },
+        {
+          "destination": 5,
+          "costGold": 18,
+          "costLumber": 0,
+          "rewardGold": 52,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Take the large sail order to Tainan",
+          "outcome": "Tainan joins the canvas trade as a second paid buyer, at its own posted measurements.",
+          "impact": {
+            "kind": "demand",
+            "good": 4
+          }
+        }
+      ]
+    },
+    {
+      "id": 104,
+      "port": 9,
+      "gate": {
+        "kind": "priorStory",
+        "value": {
+          "story": 83,
+          "side": 0
+        }
+      },
+      "title": "The Vendors Close the Arcade",
+      "brief": "The open allotment has drawn a queue into the covered passage. The vendors refuse a private gatekeeper but cannot keep the passage open on their own.",
+      "routes": [
+        {
+          "destination": 9,
+          "costGold": 14,
+          "costLumber": 3,
+          "rewardGold": 45,
+          "rewardLumber": 0,
+          "reputation": 5,
+          "label": "Give the public watch a post at the arcade",
+          "outcome": "The gate stays public and the watch keeps the passage open without charging the vendors a private toll.",
+          "impact": {
+            "kind": "defense",
+            "good": 0
+          }
+        },
+        {
+          "destination": 10,
+          "costGold": 20,
+          "costLumber": 0,
+          "rewardGold": 55,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Commission a separate Pasalun allotment",
+          "outcome": "Pasalun guarantees its own allotment, so the whole coast no longer has to queue at one stall.",
+          "impact": {
+            "kind": "demand",
+            "good": 5
+          }
+        }
+      ]
+    },
+    {
+      "id": 105,
+      "port": 8,
+      "gate": {
+        "kind": "priorStory",
+        "value": {
+          "story": 83,
+          "side": 1
+        }
+      },
+      "title": "Cloves on the Strand",
+      "brief": "A storm has put the guaranteed Manila cargo ashore. The bond covers dry cloves only. You can sort the cargo in public or seek a new supplier across the water.",
+      "routes": [
+        {
+          "destination": 8,
+          "costGold": 15,
+          "costLumber": 2,
+          "rewardGold": 43,
+          "rewardLumber": 0,
+          "reputation": 5,
+          "label": "Dry and grade the surviving cloves in public",
+          "outcome": "Manila puts the verified dry cloves on sale without asking porters to guarantee the ruined sacks.",
+          "impact": {
+            "kind": "offer",
+            "good": 5
+          }
+        },
+        {
+          "destination": 7,
+          "costGold": 20,
+          "costLumber": 0,
+          "rewardGold": 56,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Buy a separate emergency consignment from Hue",
+          "outcome": "Hue accepts a replacement order. Manila's original bond only covers the surviving cargo, as agreed.",
+          "impact": {
+            "kind": "demand",
+            "good": 5
+          }
+        }
+      ]
     }
   ]
 }
