@@ -124,3 +124,9 @@ which reaches Pasalun as news on the original calendar. The local fictional
 case follows crew advances and title to a clove cargo, with separate decisions
 in Pasalun and Hue. A funded 1602 supply route can already change market
 conditions in 1619, before its later effect in 1666.
+
+Named recruits still get a point per native level 2–10. They now earn 2
+more at native levels 25 and 60. The 4-point cap per attribute still forces a
+choice: 11 points cannot max all 3. This does not change the original level
+cap, level curve, item bag unlocks, or revival price. Native pacing at these
+milestones is not yet verified.

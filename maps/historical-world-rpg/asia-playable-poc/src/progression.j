@@ -1,4 +1,4 @@
-function WC3Poc_ProgressEarned takes unit u returns integer
+function WC3Poc_ProgressFoundation takes unit u returns integer
     local integer level = GetHeroLevel(u)
     if level >= 10 then
         return 9
@@ -9,12 +9,22 @@ function WC3Poc_ProgressEarned takes unit u returns integer
     return 0
 endfunction
 
+function WC3Poc_ProgressEarned takes unit u returns integer
+    local integer level = GetHeroLevel(u)
+    if level >= 60 then
+        return 11
+    elseif level >= 25 then
+        return 10
+    endif
+    return WC3Poc_ProgressFoundation(u)
+endfunction
+
 function WC3Poc_ProgressSpend takes player p, unit u, integer key, integer stat returns nothing
     local integer spent = WC3PocProgressStr[key]+WC3PocProgressAgi[key]+WC3PocProgressInt[key]
     if not WC3Poc_CrewAlive(u, p) or not IsUnitType(u, UNIT_TYPE_HERO) then
         call WC3Poc_Say(p, "Only your living named recruit can allocate earned points.")
     elseif spent >= WC3Poc_ProgressEarned(u) then
-        call WC3Poc_Say(p, "No unspent points. Native hero levels 2-10 earn one each.")
+        call WC3Poc_Say(p, "No unspent points. Earn one at each native level 2-10, then one at 25 and 60.")
     elseif stat == 1 and WC3PocProgressStr[key] < 4 then
         call SetHeroStr(u, GetHeroStr(u, false)+1, true)
         set WC3PocProgressStr[key] = WC3PocProgressStr[key]+1
@@ -39,7 +49,7 @@ function WC3Poc_ProgressRevive takes player p, unit u, integer n returns nothing
     elseif WC3Poc_FindPortMatching(p, null, port) != port then
         call WC3Poc_Say(p, "Send another living unit to " + WC3PocPortName[port] + " to recover this recruit.")
     else
-        set gold = WC3Poc_FaithRelief(GetPlayerId(p), 2, gold + 5*WC3Poc_ProgressEarned(u))
+        set gold = WC3Poc_FaithRelief(GetPlayerId(p), 2, gold + 5*WC3Poc_ProgressFoundation(u))
         if not WC3Poc_StoryCost(p, gold, 8) then
             call WC3Poc_Say(p, "Recovery costs " + I2S(gold) + " gold / 8 lumber.")
         elseif ReviveHero(u, WC3PocCrewLandX[n], WC3PocCrewLandY[n], false) then
@@ -60,7 +70,7 @@ function WC3Poc_ProgressCommand takes nothing returns nothing
     local integer key
     local unit u = null
     if s == "-hero" then
-        call WC3Poc_Say(p, "-hero status | -hero str N | -hero agi N | -hero int N | -hero revive N | -hero unstuck N. One point per native level 2-10; max four into any stat.")
+        call WC3Poc_Say(p, "-hero status | -hero str N | -hero agi N | -hero int N | -hero revive N | -hero unstuck N. One point at each native level 2-10, then one at 25 and 60; max 4 per stat.")
     else
         loop
             exitwhen n > WC3PocCrewCount

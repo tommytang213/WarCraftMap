@@ -831,7 +831,6 @@
   ", AGI +": "，敏捷 +",
   ", standing ": "，信任 ",
   "-crew recruit N | -crew coat N 0/1/2 | -crew kit N 0/1/2 | -crew gear N. Marine set: STR; Pilot set: AGI. 0 removes a piece without losing it. -crew request N / finish N / oath N.": "-crew recruit N 招募 | -crew coat N 0/1/2 換外衣 | -crew kit N 0/1/2 換裝備 | -crew gear N 比較。水兵套裝加力量，領航套裝加敏捷，0 卸下但不銷毀。-crew request N / finish N / oath N 處理請求與盟誓。",
-  "-hero status | -hero str N | -hero agi N | -hero int N | -hero revive N | -hero unstuck N. One point per native level 2-10; max four into any stat.": "-hero status 查看 | -hero str N | -hero agi N | -hero int N 配點 | -hero revive N 復活 | -hero unstuck N 脫困。原版等級 2 至 10 每級得 1 點，每項屬性最多分配 4 點。",
   ". -civic charter / improve / collect.": "。-civic charter 領特許、improve 提升工程、collect 領收益。",
   ". -civic study costs ": "。-civic study 學費：",
   ". Candidate totals include matching pairs.": "。比較結果已計入成套加成。",
@@ -902,7 +901,6 @@
   "No active local bulletin. Visit a harbor named in the gazette to see its current bulletin.": "目前沒有生效中的港口公告。請到快報列出的港口查看。",
   "No eligible recruit of yours in that slot.": "該編號未有你可用的同伴。",
   "No steward revenue is available to you at this port.": "此港沒有可由你領取的管事收益。",
-  "No unspent points. Native hero levels 2-10 earn one each.": "沒有未分配點數；英雄原版等級 2 至 10，每級得 1 點。",
   "No verified stuck tile within 96 of this companion's home landing. No one was moved.": "在同伴的家鄉登岸點附近 96 範圍內，未能確認有可用的脫困位置。沒有移動任何人。",
   "Oathbound": "誓約相隨",
   "Only ": "只有",
@@ -1746,5 +1744,7 @@
   "Wenzhou holds a canvas reserve": "溫州留起一批帆布",
   "The ropewalk stewards put some canvas aside for ships stranded by the war. The market keeps its separate smaller allotment.": "繩索行留起部分帆布，供因戰事滯港的船隻使用；市集只保留另一批較小的公開份額。",
   "Hue repairs its river ferries": "順化修復渡船",
-  "River pilots put in a fresh order for hardwood ferry planks during the war. Other buyers face a smaller public lot.": "戰事期間，河道引水人新訂一批硬木板修渡船；其餘買家可購的公開份額因而減少。"
+  "River pilots put in a fresh order for hardwood ferry planks during the war. Other buyers face a smaller public lot.": "戰事期間，河道引水人新訂一批硬木板修渡船；其餘買家可購的公開份額因而減少。",
+  "-hero status | -hero str N | -hero agi N | -hero int N | -hero revive N | -hero unstuck N. One point at each native level 2-10, then one at 25 and 60; max 4 per stat.": "-hero status 查看 | -hero str N | -hero agi N | -hero int N 配點 | -hero revive N 復活 | -hero unstuck N 脫困。原版等級 2 至 10 每級得 1 點，25 級和 60 級各得 1 點，每項屬性最多分配 4 點。",
+  "No unspent points. Earn one at each native level 2-10, then one at 25 and 60.": "沒有未分配點數。原版等級 2 至 10 每級得 1 點，25 級和 60 級各得 1 點。"
 }
