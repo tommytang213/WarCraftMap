@@ -1,0 +1,98 @@
+from collections import defaultdict
+from pathlib import Path
+import unittest
+
+from jass_subset import run_functions
+
+
+SRC = Path(__file__).resolve().parents[1] / "src"
+
+
+class PrizeRuntimeTests(unittest.TestCase):
+    def setUp(self):
+        fields = (
+            "Allegiance PoliticalOwner CoastalWar Privateer PatrolShip PatrolPort Ship "
+            "PatrolRaider PrizeObservedTarget PrizeLastHit CargoUsed Carrier PrizePreviewAction "
+            "PrizePreviewTarget PrizePreviewOwner PrizePreviewFaction PrizePreviewCommission "
+            "PatrolCleared Cargo PortRespect"
+        )
+        self.s = {f"WC3Poc{name}": defaultdict(int) for name in fields.split()}
+        self.hitpoints = {"escort": 500.0, "raider": 150.0}
+        self.place = {"escort": 64.0, "raider": 128.0}
+        self.awards = []
+        self.lots = []
+        self.messages = []
+        self.s.update(
+            GetOwningPlayer=lambda unit: 0, GetWidgetLife=self.hitpoints.get,
+            GetUnitX=self.place.get, GetUnitY=lambda unit: 0.0,
+            BlzGetUnitMaxHP=lambda unit: 500, I2R=float,
+            WC3Poc_FindPortMatching=lambda p, unit, port: port,
+            WC3Poc_Say=lambda p, msg: self.messages.append(msg),
+            WC3Poc_LotAdd=lambda *entry: self.lots.append(entry),
+            WC3Poc_DoctrineSeaAward=lambda p, key: self.awards.append(key),
+            WC3Poc_EndPatrol=self.end,
+        )
+        entries = ("WC3Poc_PrizeCommission", "WC3Poc_PrizeReady", "WC3Poc_PrizePreview", "WC3Poc_PrizeConfirm")
+        run_functions(self.s, [(SRC / "prize.j", name) for name in entries])
+        self.s["WC3PocPatrolPort"][0] = 1
+        self.s["WC3PocPatrolShip"][0] = 1
+        self.s["WC3PocShip"][1] = "escort"
+        self.s["WC3PocPatrolRaider"][0] = "raider"
+        self.s["WC3PocPrizeObservedTarget"][0] = "raider"
+        self.s["WC3PocPrizeLastHit"][0] = "escort"
+        self.s["WC3PocAllegiance"][0] = 1
+        self.s["WC3PocCoastalWar"][1] = 2
+        self.s["WC3PocPoliticalOwner"][1] = 2
+        self.s["WC3PocPrivateer"][0] = 1
+
+    def end(self, i):
+        self.s["WC3PocPatrolPort"][i] = 0
+        self.s["WC3PocPatrolRaider"][i] = None
+
+    def preview(self, action=1):
+        self.s["WC3Poc_PrizePreview"](0, 0, action)
+
+    def commit(self):
+        self.s["WC3Poc_PrizeConfirm"](0, 0)
+
+    def test_preview_has_no_economic_effect_and_exact_seizure_only_once(self):
+        self.preview()
+        self.assertEqual(self.awards, [])
+        self.assertEqual(self.s["WC3PocPrivateer"][0], 1)
+        self.commit()
+        self.commit()
+        self.assertEqual(self.lots, [(0, 4, 0, 0)])
+        self.assertEqual(self.awards, [1])
+        self.assertEqual(self.s["WC3PocCargoUsed"][0], 1)
+        self.assertEqual(self.s["WC3PocCarrier"][0], "escort")
+        self.assertTrue(self.s["WC3PocPatrolCleared"][1])
+        self.assertEqual(self.s["WC3PocPrivateer"][0], 2)
+
+    def test_stale_war_authority_never_falls_back_to_a_new_kind(self):
+        self.preview()
+        self.s["WC3PocCoastalWar"][1] = 0
+        self.commit()
+        self.assertEqual(self.lots, [])
+        self.assertEqual(self.awards, [])
+        self.assertEqual(self.s["WC3PocPatrolPort"][0], 1)
+        self.assertFalse(self.s["WC3PocPatrolCleared"][1])
+
+    def test_changed_capacity_and_target_distance_reject(self):
+        self.preview()
+        self.s["WC3PocCargoUsed"][0] = 12
+        self.commit()
+        self.assertEqual(self.lots, [])
+        self.s["WC3PocCargoUsed"][0] = 0
+        self.preview()
+        self.place["raider"] = 1024.0
+        self.commit()
+        self.assertEqual(self.lots, [])
+        self.assertEqual(self.s["WC3PocPrivateer"][0], 1)
+
+    def test_release_never_creates_cargo_or_a_victory(self):
+        self.preview(2)
+        self.commit()
+        self.commit()
+        self.assertEqual(self.s["WC3PocPortRespect"][1], 2)
+        self.assertEqual(self.awards, [])
+        self.assertEqual(self.lots, [])

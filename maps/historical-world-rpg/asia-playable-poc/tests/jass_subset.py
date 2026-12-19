@@ -4,7 +4,7 @@ import re
 
 
 def run_functions(namespace, routines):
-    """Translate only the integer/Boolean subset present in selected routines."""
+    """Translate only the limited scalar subset present in selected routines."""
     payload = []
     for source, name in routines:
         definition = re.search(
@@ -22,10 +22,11 @@ def run_functions(namespace, routines):
             if not line or line.startswith("//"):
                 continue
             if line.startswith("local "):
-                data = re.fullmatch(r"local (?:integer|boolean) (\w+)(?: = (.+))?", line)
+                data = re.fullmatch(r"local (integer|boolean|unit|real|string) (\w+)(?: = (.+))?", line)
                 if not data:
                     raise ValueError(line)
-                line = f"{data[1]} = {data[2] or '0'}"
+                defaults = {"integer": "0", "boolean": "False", "unit": "None", "real": "0.0", "string": "''"}
+                line = f"{data[2]} = {data[3] or defaults[data[1]]}"
             elif line.startswith(("set ", "call ")):
                 line = line.split(" ", 1)[1]
             elif line == "loop":

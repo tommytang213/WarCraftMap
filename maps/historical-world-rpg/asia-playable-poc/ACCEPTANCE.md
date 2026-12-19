@@ -269,3 +269,9 @@ functions in a narrow JASS fixture with stubbed Warcraft bindings. It checks
 FIFO lot costs, realized profit, diminishing standing, lack of credit on
 uncosted cargo, and no mutation on embargo or capacity failures. This tests
 the logic itself, not native Warcraft execution, UI, or persistence.
+
+The isolated authored-logic suite also covers actual prize preview and
+confirmation with a stubbed encounter: duplicate claims, stale war authority,
+full holds, out-of-range targets and release outcomes. The gazette test
+checks the actual event tick applies a wartime price effect once, reverses
+it at peace, and cannot replay. These are not native combat or UI tests.
