@@ -120,6 +120,35 @@ def verify_original_sovereign_witness(script: bytes) -> None:
         raise ValueError("Manila original ownership witness changed")
 
 
+def record_original_diplomacy(script: bytes) -> bytes:
+    """Mirror only completed commands in the two original diplomacy dialogs."""
+    out = script
+    if b"set WC3PocOriginalDeclaredWar[" in out:
+        raise ValueError("original diplomacy bridge already present")
+    origin, other = b"GetTriggerPlayer()", b"ConvertedPlayer(bj_forLoopAIndex)"
+    first = b"call SetPlayerAllianceStateBJ(" + origin + b"," + other + b",bj_ALLIANCE_UNALLIED)"
+    second = b"call SetPlayerAllianceStateBJ(" + other + b"," + origin + b",bj_ALLIANCE_UNALLIED)"
+    war = first + b"\n" + second
+    peace = b"call SetPlayerAllianceStateBJ(" + origin + b"," + other + b",bj_ALLIANCE_ALLIED_VISION)"
+    key = b"GetPlayerId(" + origin + b") * 16 + GetPlayerId(" + other + b")"
+    reverse = b"GetPlayerId(" + other + b") * 16 + GetPlayerId(" + origin + b")"
+    write = lambda value: b"set WC3PocOriginalDeclaredWar[" + key + b"] = " + value + b"\nset WC3PocOriginalDeclaredWar[" + reverse + b"] = " + value
+    for n in (4, 5):
+        pattern = rb"(?ms)^function Trig_WaiJiao" + str(n).encode() + rb"Actions takes nothing returns nothing\n(.*?)^endfunction$"
+        matches = list(re.finditer(pattern, out))
+        if len(matches) != 1:
+            raise ValueError("original diplomacy action changed")
+        start, end = matches[0].span(1)
+        body = out[start:end]
+        if body.count(war) != 1 or body.count(peace) != 1:
+            raise ValueError("original diplomacy command witness changed")
+        mutual = b"if not IsPlayerEnemy(" + origin + b"," + other + b") and not IsPlayerEnemy(" + other + b"," + origin + b") then"
+        body = body.replace(war, war + b"\n" + write(b"true"))
+        body = body.replace(peace, peace + b"\n" + mutual + b"\n" + write(b"false") + b"\nendif")
+        out = out[:start] + body + out[end:]
+    return out
+
+
 def record_original_promotions(script: bytes) -> bytes:
     """Observe the original one-shot committed rank actions, not mutable player names."""
     if b"set WC3PocOriginalRank[" in script:
@@ -310,7 +339,7 @@ def build(source: Path, output: Path, src: Path = HERE / "src") -> dict:
     base_script = before.read("war3map.j")
     verify_original_sovereign_witness(base_script)
     legacy_observer = (src / "legacy_wood.j").read_bytes()
-    combined = record_original_promotions(inject_jass(base_script, declarations, gameplay))
+    combined = record_original_diplomacy(record_original_promotions(inject_jass(base_script, declarations, gameplay)))
     combined = replace_once(combined, b"\nendglobals\n",
                             b"\nendglobals\n\n" + legacy_observer.strip() + b"\n")
     replacements = {

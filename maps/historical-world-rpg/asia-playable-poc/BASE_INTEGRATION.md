@@ -172,3 +172,13 @@ before acceptance removes the open listing; an already committed trip
 remains settleable. Auditing the records in Manila or funding timber from
 Haojing opens a different follow-up only for the captain who finished that
 route. Neither outcome pays the inherited siege bounty again.
+
+At the 3 exactly matched original residences, a deliberate declaration in
+the inherited diplomacy dialogs now also blocks expansion services that use
+the common trade gate. Native enemy defaults alone do not count as declaring
+war. One-sided alliance does not reopen an enemy-held port; bilateral peace
+removes the inherited restriction, but an independent embargo or pirate
+ban may still block service. Neutral or unmapped ports keep their existing
+rules. Original diplomacy is not rewritten; the build verifies and observes
+both dialog handlers only after the original native calls. Native evidence
+pending.

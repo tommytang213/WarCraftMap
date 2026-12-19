@@ -33,5 +33,6 @@
     integer array WC3PocStoryWorldBranch
     integer array WC3PocStoryGateKind
     integer array WC3PocStoryGateValue
+    boolean array WC3PocOriginalDeclaredWar
     player array WC3PocOriginalOwner
     boolean array WC3PocLegacyWoodDelivered
