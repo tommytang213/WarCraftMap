@@ -1,6 +1,7 @@
 function WC3Poc_UsesBerth takes unit u returns boolean
     local integer raw = GetUnitTypeId(u)
-    return raw == 'hbsh' or raw == 'hbot'
+    // @FLOATING_UNITS@
+    return false
 endfunction
 
 function WC3Poc_FindPortMatching takes player p, unit bound, integer target returns integer

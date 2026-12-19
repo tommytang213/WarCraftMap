@@ -189,3 +189,11 @@ quotes the exact amount it charges, using the better of this credit and
 faith relief, never both. Location, local trust, prerequisite research
 and lumber still apply. The credit changes no original research level or
 combat bonus, and the same course cannot pay or charge repeatedly.
+
+Original floating vessels now use water-side berth checks when visiting the
+expansion ports. The build derives this from the verified base unit
+definitions and stock naval ancestry, not from unit names or where a unit
+happens to stand. Land and amphibious overrides do not inherit that berth
+classification. This changes docking recognition only: it does not replace
+the original ships, add equipment, or copy their inventory into the cargo
+ledger. Native evidence still needs an original hull approaching a berth.

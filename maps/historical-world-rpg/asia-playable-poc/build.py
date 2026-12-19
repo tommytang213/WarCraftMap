@@ -11,6 +11,7 @@ import sys
 from pathlib import Path
 
 from locale_tc import localize, read_catalog
+from original_vessels import compile_berths
 from port_catalog import compile_civic, compile_crews, compile_dispatches, compile_faith, compile_gazette, compile_history, compile_imports, compile_markets, compile_marches, compile_offices, compile_personal_stories, compile_polity_forms, compile_politics, compile_ports, compile_relics
 
 HERE = Path(__file__).resolve().parent
@@ -295,6 +296,7 @@ def build(source: Path, output: Path, src: Path = HERE / "src") -> dict:
     history_data = json.loads((src.parent / "scenario" / "chronicle.json").read_text(encoding="utf-8"))
     crew_data = json.loads((src.parent / "scenario" / "crew.json").read_text(encoding="utf-8"))
     ports = compile_ports(catalog, (src / "ports.j").read_bytes(), (event["id"] for event in history_data), len(crew_data["recruits"]))
+    ports = compile_berths(ports, before.read("war3map.w3u"))
     market_data = json.loads((src.parent / "scenario" / "markets.json").read_text(encoding="utf-8"))
     markets = compile_markets(market_data, (src / "market.j").read_bytes(), len(catalog["ports"]))
     crews = compile_crews(crew_data, (src / "crew.j").read_bytes(), catalog["ports"])
