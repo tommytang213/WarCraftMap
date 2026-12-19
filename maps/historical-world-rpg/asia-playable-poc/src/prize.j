@@ -256,6 +256,13 @@ function WC3Poc_PrizeChat takes nothing returns nothing
         call WC3Poc_Say(p, "Pirate infamy: " + I2S(WC3PocPirateInfamy[i]) + ". -ship raid launches an explicitly unlicensed sortie at eligible ports.")
         call WC3Poc_Say(p, "During a patrol: -prize take (cargo), -prize hull (keep the ship), -prize detain (captain), or -prize release. Preview first, then use -prize confirm.")
         call WC3Poc_CaptiveStatus(p, i)
+        call WC3Poc_HavenStatus(p, i)
+    elseif cmd == "-prize haven" then
+        call WC3Poc_HavenJoin(p, i, WC3Poc_LocalPort(p))
+    elseif cmd == "-prize patch" then
+        call WC3Poc_HavenRepair(p, i, WC3PocHavenPort[i])
+    elseif cmd == "-prize leavehaven" then
+        call WC3Poc_HavenLeave(p, i)
     elseif cmd == "-prize detain" then
         call WC3Poc_PrizePreview(p, i, 4)
     elseif cmd == "-prize ransom" then

@@ -19,3 +19,5 @@
     integer array WC3PocCaptiveUntil
     integer array WC3PocCaptiveAuthority
     integer array WC3PocPrizePreviewBroker
+    integer array WC3PocHavenPort
+    integer array WC3PocHavenRepairAfter

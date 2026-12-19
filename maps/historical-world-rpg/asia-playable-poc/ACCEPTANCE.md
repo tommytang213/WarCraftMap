@@ -380,7 +380,7 @@ reward and increases infamy; voluntary release does not award trust or loot.
 `-prize hull` can instead seize and register that exact damaged hull without
 cargo. The unlicensed choice incurs 5 infamy and up to 5 local trust lost in
 addition to the same timed closure. Legal privateering never converts to
-piracy automatically. Pirate havens and broader sovereignty are still open.
+piracy automatically. Broader political sovereignty is still open.
 Native checks open.
 
 Marked contraband now stays with its individual Sailcloth lot. Legal sales
@@ -485,3 +485,16 @@ Original map text, identifiers, command words, and native order tokens are
 unchanged. This gate checks the authored source and exact built archive;
 it does not substitute for checking the in-game font, color codes, length,
 or layout on a Traditional Chinese Reforged client.
+
+### Pirate haven service
+
+Wenzhou and Hue offer a single paid haven berth (50 gold) to unaffiliated
+captains with 6 infamy. The berth provides a +1 gold margin on an existing
+marked-cargo fence sale without removing the original restrictions or
+granting merchant credit. The selected live Escort must actually reach the
+member berth for a patch: 19 gold, 1 locally available hardwood lot, up to
+40% of maximum hull restored, once per 3 council rounds. The cooldown belongs
+to the captain; renouncing or moving the berth cannot reset it. Becoming a
+commissioned envoy or losing access suspends both benefits. The haven has no
+effect on inherited city ownership, commissions, or timed piracy bans.
+Native acceptance remains pending.

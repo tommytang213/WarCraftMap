@@ -129,17 +129,27 @@ function WC3Poc_FenceSale takes player p, integer i, integer port returns nothin
     local integer k = port * 16 + 4
     local integer dispatch = WC3PocDispatchActive[i]
     local integer reserved = 0
+    local integer price = 0
+    local integer premium = 0
     local unit carrier = WC3PocCarrier[i]
     if dispatch != 0 and WC3PocDispatchGood[dispatch] == 4 then
         set reserved = WC3PocDispatchLots[dispatch]
     endif
-    if (port != 3 and port != 7) or WC3PocPirateInfamy[i] < 3 or not WC3Poc_PoliticalTradeOpen(p, port) then
+    if not WC3Poc_HavenSite(port) or WC3PocPirateInfamy[i] < 3 or not WC3Poc_PoliticalTradeOpen(p, port) then
         call WC3Poc_Say(p, "Fences at Wenzhou and Hue deal with captains of at least 3 infamy and only while you have access to the harbor.")
     elseif carrier == null or WC3Poc_FindPortMatching(p, carrier, port) != port or WC3PocCargo[sailcloth] <= reserved or not WC3PocLotIllicit[WC3Poc_LotBase(i, 4) + reserved] then
         call WC3Poc_Say(p, "Bring your exact carrier; its oldest unreserved Sailcloth lot must be marked contraband.")
     elseif WC3PocMarketDemand[k] <= 0 then
         call WC3Poc_Say(p, "The fence cannot buy more Sailcloth right now.")
-    elseif WC3Poc_StoryCost(p, 0 - IMaxBJ(1, WC3Poc_Bid(i, port, k) / 2), 0) then
+    else
+        if WC3Poc_HavenMemberAt(p, i, port) then
+            set premium = 1
+        endif
+        set price = IMaxBJ(1, WC3Poc_Bid(i, port, k) / 2) + premium
+        if not WC3Poc_StoryCost(p, -price, 0) then
+            set carrier = null
+            return
+        endif
         call WC3Poc_LotUseRange(p, i, 4, reserved, 1, 0, 0)
         set WC3PocMarketDemand[k] = WC3PocMarketDemand[k] - 1
         set WC3PocCargo[sailcloth] = WC3PocCargo[sailcloth] - 1
@@ -147,7 +157,7 @@ function WC3Poc_FenceSale takes player p, integer i, integer port returns nothin
         if WC3PocCargoUsed[i] == 0 then
             set WC3PocCarrier[i] = null
         endif
-        call WC3Poc_Say(p, "Fenced 1 Sailcloth at half the ordinary bid (minimum 1 gold). No merchant profit credit or standing.")
+        call WC3Poc_Say(p, "Fenced 1 Sailcloth. No merchant profit credit or standing. Gold paid: " + I2S(price) + ".")
     endif
     set carrier = null
 endfunction

@@ -21,6 +21,7 @@ class MerchantRuntimeTests(unittest.TestCase):
         self.s.update(
             IMaxBJ=max, IMinBJ=min, I2S=str, GetPlayerId=lambda p: p,
             WC3Poc_Say=lambda p, message: None,
+            WC3Poc_HavenSite=lambda port: port in (3, 7), WC3Poc_HavenMemberAt=lambda *_: False,
             WC3Poc_StoryCost=self.cost, WC3Poc_FindPortMatching=lambda p, u, n: n,
             WC3PocMarketGoods=6, WC3PocCouncilRounds=0, WC3Poc_PoliticalTradeOpen=lambda p, port: self.open,
         )
@@ -141,3 +142,18 @@ class MerchantRuntimeTests(unittest.TestCase):
         self.trade(3, False)
         self.assertEqual(self.cash, 100)
         self.assertEqual(self.s["WC3PocCargo"][4], 1)
+
+    def test_haven_premium_never_launders_marked_lots(self):
+        self.prices(3, ask=15, bid=11)
+        self.s["WC3PocPirateInfamy"][0] = 6
+        self.s["WC3Poc_HavenMemberAt"] = lambda p, i, port: port == 3
+        self.s["WC3PocCarrier"][0] = "carrier"
+        self.s["WC3Poc_LotAdd"](0, 4, 0, 0)
+        self.s["WC3Poc_LotMarkIllicit"](0, 4)
+        self.s["WC3PocCargo"][4] = 1
+        self.s["WC3PocCargoUsed"][0] = 1
+        self.s["WC3Poc_FenceSale"](0, 0, 3)
+        self.assertEqual(self.cash, 106)
+        self.assertEqual(self.s["WC3PocMerchantProfit"][0], 0)
+        self.assertEqual(self.s["WC3PocMerchantScore"][0], 0)
+        self.assertEqual(self.s["WC3PocCargoUsed"][0], 0)
