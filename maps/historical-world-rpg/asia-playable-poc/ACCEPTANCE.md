@@ -510,3 +510,12 @@ release up to 2 rice lots into available capacity for 3 treasury gold each,
 once per council round. Returning the capital to its former faction ends
 the polity and clears its treasury. No changes to base-map faction or
 settlement unit ownership. Native game validation remains pending.
+
+A commonwealth may admit one more peripheral port using `-pact federate`.
+The founder must be physically present as steward of that port with tier 2
+works and 14 trust. Its existing faction must be at peace; faction seats
+cannot join. The agreement costs 140 gold/24 lumber and only transfers the
+POC's trade jurisdiction. Both ports contribute to the same capped public
+treasury and share the granary cooldown. Local `-pact secede` hands the
+member back when its former faction is at peace, without disturbing the
+capital's treasury. The capital cannot be returned while a member remains.

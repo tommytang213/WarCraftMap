@@ -44,3 +44,4 @@
     boolean array WC3PocCommonwealth
     integer array WC3PocCommonwealthTreasury
     integer array WC3PocCommonwealthReliefRound
+    integer array WC3PocCommonwealthMember

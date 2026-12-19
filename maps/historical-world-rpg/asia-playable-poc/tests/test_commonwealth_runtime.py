@@ -12,7 +12,9 @@ class CommonwealthTests(unittest.TestCase):
         self.s = {f"WC3Poc{k}": defaultdict(int, d) for k, d in {
             "FreePort": {0: 4}, "FreeFormerFaction": {4: 1}, "PoliticalOwner": {},
             "Steward": {4: 1}, "Allegiance": {}, "Commonwealth": {}, "CommonwealthTreasury": {},
-            "CommonwealthReliefRound": {}, "PirateBanUntil": {}, "CivicLevel": {4: 3}, "PortRespect": {4: 16},
+            "CommonwealthReliefRound": {}, "CommonwealthMember": {},
+            "FactionSeat": {2: 8}, "CoastalWar": {}, "PoliticalPressure": {}, "FreeReserve": {},
+            "PortName": {3: "Wenzhou", 4: "Hangzhou", 8: "Manila"}, "PirateBanUntil": {}, "CivicLevel": {4: 3}, "PortRespect": {4: 16},
             "OfferCap": {65: 5}, "MarketOffer": {65: 2},
         }.items()}
         self.charges = []
@@ -20,7 +22,7 @@ class CommonwealthTests(unittest.TestCase):
                       I2S=str, IMaxBJ=max, IMinBJ=min, WC3Poc_PoliticalTradeOpen=lambda *_: True,
                       WC3Poc_StoryCost=lambda *args: self.charges.append(args) or True)
         run_functions(self.s, [(SRC, f"WC3Poc_Commonwealth{name}") for name in
-                              ("Capital", "Close", "Found", "Levy", "Relief")])
+                              ("Capital", "Governs", "Federate", "Secede", "Close", "Found", "Levy", "Relief")])
         self.found = self.s["WC3Poc_CommonwealthFound"]
         self.levy = self.s["WC3Poc_CommonwealthLevy"]
         self.relief = self.s["WC3Poc_CommonwealthRelief"]
@@ -67,3 +69,36 @@ class CommonwealthTests(unittest.TestCase):
         self.assertEqual(self.s["WC3PocMarketOffer"][65], 5)
         self.assertEqual(self.cash[0], 3)
         self.assertEqual(self.charges, [(0, 185, 40)])
+
+    def test_two_ports_share_cap_funds_and_relief_cooldown(self):
+        self.found(0, 0, 4)
+        self.s["WC3PocPoliticalOwner"][3] = 2
+        self.s["WC3PocSteward"][3] = 1
+        self.s["WC3PocCivicLevel"][3] = 2
+        self.s["WC3PocPortRespect"][3] = 14
+        self.s["WC3PocCoastalWar"][2] = 1
+        self.s["WC3Poc_CommonwealthFederate"](0, 0, 3)
+        self.assertEqual(self.s["WC3PocPoliticalOwner"][3], 2)
+        self.s["WC3PocCoastalWar"][2] = 0
+        self.s["WC3Poc_CommonwealthFederate"](0, 0, 3)
+        self.s["WC3Poc_CommonwealthFederate"](0, 0, 3)
+        self.assertEqual(self.charges, [(0, 185, 40), (0, 140, 24)])
+        self.assertEqual(self.s["WC3PocPoliticalOwner"][3], 0)
+        self.assertEqual(self.s["WC3PocCommonwealthMember"][0], 3)
+        self.s["WC3PocOfferCap"][49] = 6
+        self.cash[0] = 11
+        self.assertEqual((self.levy(3, 6), self.levy(4, 9)), (4, 7))
+        self.relief(0, 0, 3)
+        self.relief(0, 0, 4)
+        self.assertEqual(self.s["WC3PocMarketOffer"][49], 2)
+        self.assertEqual(self.s["WC3PocMarketOffer"][65], 2)
+        self.assertEqual(self.cash[0], 9)
+        self.s["WC3PocCoastalWar"][2] = 1
+        self.s["WC3Poc_CommonwealthSecede"](0, 0, 3)
+        self.assertEqual(self.s["WC3PocCommonwealthMember"][0], 3)
+        self.s["WC3PocCoastalWar"][2] = 0
+        self.s["WC3Poc_CommonwealthSecede"](0, 0, 3)
+        self.assertEqual(self.s["WC3PocPoliticalOwner"][3], 2)
+        self.assertEqual(self.s["WC3PocCommonwealthMember"][0], 0)
+        self.assertEqual(self.levy(3, 6), 6)
+        self.assertEqual(self.cash[0], 9)

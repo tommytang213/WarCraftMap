@@ -398,11 +398,16 @@ function WC3Poc_FreePortAction takes player p, integer i, integer port, integer 
         else
             call WC3Poc_Say(p, "The compact requires 160 gold and 30 lumber.")
         endif
+    elseif action >= 3 and WC3Poc_CommonwealthGoverns(i, port) then
+        set WC3PocFreeReserve[port] = action == 3
+        call WC3Poc_Say(p, "Commonwealth reserve policy changed at this port.")
     elseif WC3PocFreePort[i] != port or WC3PocFreeFormerFaction[port] == 0 then
         call WC3Poc_Say(p, "You don't govern a free port here.")
     elseif action == 2 then
         set owner = WC3PocFreeFormerFaction[port]
-        if WC3PocCoastalWar[owner] != 0 then
+        if WC3PocCommonwealthMember[i] != 0 then
+            call WC3Poc_Say(p, "Release the federation member before returning the capital.")
+        elseif WC3PocCoastalWar[owner] != 0 then
             call WC3Poc_Say(p, "The former controller will not accept a return during a war.")
         else
             set WC3PocPoliticalOwner[port] = owner
@@ -434,6 +439,10 @@ function WC3Poc_PoliticsChat takes nothing returns nothing
         call WC3Poc_PoliticsBoard(p, port)
     elseif cmd == "-pact found" then
         call WC3Poc_CommonwealthFound(p, i, port)
+    elseif cmd == "-pact federate" then
+        call WC3Poc_CommonwealthFederate(p, i, port)
+    elseif cmd == "-pact secede" then
+        call WC3Poc_CommonwealthSecede(p, i, port)
     elseif cmd == "-pact granary" then
         call WC3Poc_CommonwealthRelief(p, i, port)
     elseif cmd == "-pact ally" then
