@@ -236,3 +236,37 @@ class CommonwealthTests(unittest.TestCase):
         self.assertEqual(self.cash[0],18)
         self.assertFalse(amend(0,0,4,3))
         self.assertFalse(s["WC3PocPirateCharter"][0])
+
+    def test_public_repair_spends_shared_funds_and_real_local_timber_once(self):
+        s = self.s
+        self.found(0,0,4)
+        s["WC3PocSteward"][3] = 1
+        s["WC3PocCommonwealthMember"][0] = 3
+        s["WC3PocFreeFormerFaction"][3] = 2
+        s["WC3PocCivicLevel"][3] = 2
+        s["WC3PocMarketOffer"][54] = 1
+        s["WC3PocMarketOffer"][70] = 2
+        s["WC3PocPortRepairUntil"] = {3:13,4:0}
+        s["WC3PocPortCount"] = 11
+        s["GetPlayerId"] = int
+        run_functions(s,[(SRC.with_name("civic.j"),"WC3Poc_"+fn) for fn in
+                        ("CivicCanRebuild","CivicRebuildPublic")])
+        repair = s["WC3Poc_CivicRebuildPublic"]
+        self.cash[0] = 7
+        self.assertFalse(repair(0,3))
+        self.cash[0] = 8
+        self.assertFalse(repair(0,4))
+        self.assertFalse(repair(1,3))
+        s["WC3PocPoliticalPressure"][3] = 5
+        self.assertFalse(repair(0,3))
+        s["WC3PocPoliticalPressure"][3] = 0
+        s["WC3PocMarketOffer"][54] = 0
+        self.assertFalse(repair(0,3))
+        self.assertEqual(self.cash[0],8)
+        s["WC3PocMarketOffer"][54] = 1
+        self.assertTrue(repair(0,3))
+        self.assertFalse(repair(0,3))
+        self.assertEqual(s["WC3PocPortRepairUntil"][3],10)
+        self.assertEqual(self.cash[0],0)
+        self.assertEqual((s["WC3PocMarketOffer"][54],s["WC3PocMarketOffer"][70]),(0,2))
+        self.assertEqual(self.charges,[(0,185,40)])

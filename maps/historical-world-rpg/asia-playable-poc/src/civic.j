@@ -150,6 +150,23 @@ function WC3Poc_CivicRebuildStore takes player p, integer port returns nothing
     endif
 endfunction
 
+function WC3Poc_CivicRebuildPublic takes player p, integer port returns boolean
+    local integer i = GetPlayerId(p)
+    local integer wood = port * 16 + 6
+    if not WC3Poc_CivicCanRebuild(p, port) or not WC3Poc_CommonwealthGoverns(i, port) then
+        call WC3Poc_Say(p, "Public reconstruction needs disrupted works at an open port governed by your commonwealth.")
+    elseif WC3PocCommonwealthTreasury[i] < 8 or WC3PocMarketOffer[wood] <= 0 then
+        call WC3Poc_Say(p, "Public reconstruction needs 8 treasury gold and 1 hardwood lot on sale here. Nothing taken.")
+    else
+        set WC3PocCommonwealthTreasury[i] = WC3PocCommonwealthTreasury[i] - 8
+        set WC3PocMarketOffer[wood] = WC3PocMarketOffer[wood] - 1
+        set WC3PocPortRepairUntil[port] = WC3PocCouncilRounds
+        call WC3Poc_Say(p, "Public reconstruction paid: 8 treasury gold and 1 local hardwood lot. Production resumes on the next work cycle.")
+        return true
+    endif
+    return false
+endfunction
+
 function WC3Poc_CivicMinute takes nothing returns nothing
     local integer port = 1
     local integer g = 0
@@ -230,6 +247,9 @@ function WC3Poc_CivicBoard takes player p, integer port returns nothing
         call WC3Poc_Say(p, "Works disrupted after capture. Recovery rounds left: " + I2S(WC3PocPortRepairUntil[port] - WC3PocCouncilRounds) + ". Stewards may use -civic rebuild (35 gold, 8 lumber).")
         call WC3Poc_Say(p, "-civic rebuild wood spends 1 original timber item from the selected unit plus 35 gold and 6 lumber. Do not use it for timber reserved for an original quest.")
         call WC3Poc_Say(p, "-civic rebuild store uses 1 private warehouse hardwood lot with the same gold and lumber cost.")
+        if WC3Poc_CommonwealthGoverns(i, port) then
+            call WC3Poc_Say(p, "-civic rebuild public uses 8 public gold and 1 lot from the local hardwood market.")
+        endif
     endif
     if school > 0 then
         call WC3Poc_Say(p, "Institution: " + WC3PocTechTitle[school] + ". -civic study costs " + I2S(WC3Poc_CivicStudyPrice(p, school)) + " gold / " + I2S(WC3PocTechLumber[school]) + " lumber. Your researched tier: " + I2S(WC3PocResearchStage[i]) + ".")
@@ -260,6 +280,8 @@ function WC3Poc_CivicChat takes nothing returns nothing
         call WC3Poc_CivicRebuild(p, port)
     elseif cmd == "-civic rebuild wood" then
         call WC3Poc_CivicRebuildWood(p, port)
+    elseif cmd == "-civic rebuild public" then
+        call WC3Poc_CivicRebuildPublic(p, port)
     elseif cmd == "-civic rebuild store" then
         call WC3Poc_CivicRebuildStore(p, port)
     elseif cmd == "-civic improve" then

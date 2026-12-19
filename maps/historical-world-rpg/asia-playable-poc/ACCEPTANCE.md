@@ -1206,3 +1206,11 @@ cap cannot silently delete or pay out gold: fund ordinary relief first.
 On the next production pass the installed constitution sets the levy;
 this never grants an extra batch of revenue. Native witness: change forms
 with a member port, an active relief cooldown and a live recognition deal.
+
+The commonwealth can also use `-civic rebuild public` at a disrupted open
+capital or member port. It pays 8 from the shared treasury and removes 1
+actual hardwood lot on sale at the destination. It uses the same once-only
+repair timer as private routes. No revenue or stock is invented, no
+private assets are touched, and it competes with relief for scarce public
+funds. Native witness should compare both harbors' markets and treasury
+before and after restoring the member port.
