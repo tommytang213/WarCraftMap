@@ -61,22 +61,85 @@ function WC3Poc_RecoveryChat takes nothing returns nothing
     set p = null
 endfunction
 
+function WC3Poc_RecoverySet takes player p, string cmd returns nothing
+    local integer i = GetPlayerId(p)
+    if i < 0 or i >= 12 or WC3PocRecoveryHumanSlots != 1 or GetPlayerController(p) != MAP_CONTROL_USER or GetPlayerSlotState(p) != PLAYER_SLOT_STATE_PLAYING then
+        call WC3Poc_Say(p, "Recovery protection is available only in a solo session.")
+        return
+    endif
+    if cmd == "-god on" then
+        set WC3PocRecoveryProtection[i] = true
+    elseif cmd == "-god off" then
+        set WC3PocRecoveryProtection[i] = false
+    elseif cmd == "-god" then
+        set WC3PocRecoveryProtection[i] = not WC3PocRecoveryProtection[i]
+    else
+        return
+    endif
+    if WC3PocRecoveryProtection[i] then
+        call WC3Poc_Say(p, "Recovery protection ON. Your units and buildings ignore normal damage. Scripted removals can still happen.")
+    else
+        call WC3Poc_Say(p, "Recovery protection OFF.")
+    endif
+endfunction
+
+function WC3Poc_RecoveryProtects takes unit u returns boolean
+    local integer i = 0
+    if u == null or WC3PocRecoveryHumanSlots != 1 then
+        return false
+    endif
+    set i = GetPlayerId(GetOwningPlayer(u))
+    return i >= 0 and i < 12 and WC3PocRecoveryProtection[i]
+endfunction
+
+function WC3Poc_RecoveryProtectDamage takes nothing returns nothing
+    if GetEventDamage() > 0.0 and WC3Poc_RecoveryProtects(BlzGetEventDamageTarget()) then
+        call BlzSetEventDamage(0.0)
+    endif
+endfunction
+
+function WC3Poc_RecoveryProtectionReset takes nothing returns nothing
+    local integer i = 0
+    loop
+        exitwhen i >= 12
+        set WC3PocRecoveryProtection[i] = false
+        set i = i + 1
+    endloop
+endfunction
+
+function WC3Poc_RecoveryProtectionChat takes nothing returns nothing
+    call WC3Poc_RecoverySet(GetTriggerPlayer(), GetEventPlayerChatString())
+endfunction
+
 function WC3Poc_RecoveryInit takes nothing returns nothing
     local trigger chat = CreateTrigger()
     local trigger damage = CreateTrigger()
+    local trigger prevent = CreateTrigger()
+    local trigger protection = CreateTrigger()
+    local trigger load = CreateTrigger()
     local integer i = 0
     set WC3PocRecentCombat = InitHashtable()
     loop
         exitwhen i >= 12
         if GetPlayerController(Player(i)) == MAP_CONTROL_USER and GetPlayerSlotState(Player(i)) == PLAYER_SLOT_STATE_PLAYING then
+            set WC3PocRecoveryHumanSlots = WC3PocRecoveryHumanSlots + 1
             call TriggerRegisterPlayerChatEvent(chat, Player(i), "-hero unstuck ", false)
+            call TriggerRegisterPlayerChatEvent(protection, Player(i), "-god", false)
         endif
         set i = i + 1
     endloop
     call TriggerAddAction(chat, function WC3Poc_RecoveryChat)
+    call TriggerAddAction(protection, function WC3Poc_RecoveryProtectionChat)
+    call TriggerRegisterAnyUnitEventBJ(prevent, EVENT_PLAYER_UNIT_DAMAGING)
+    call TriggerAddAction(prevent, function WC3Poc_RecoveryProtectDamage)
+    call TriggerRegisterGameEvent(load, EVENT_GAME_LOADED)
+    call TriggerAddAction(load, function WC3Poc_RecoveryProtectionReset)
     call TriggerRegisterAnyUnitEventBJ(damage, EVENT_PLAYER_UNIT_DAMAGED)
     call TriggerAddAction(damage, function WC3Poc_RecoveryCombat)
     call TimerStart(CreateTimer(), 1.0, true, function WC3Poc_RecoveryClockTick)
     set chat = null
     set damage = null
+    set prevent = null
+    set protection = null
+    set load = null
 endfunction

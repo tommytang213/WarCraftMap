@@ -26,7 +26,7 @@ their own runtime, not proof that a JASS map executes the mechanic.
 | Locked area | Current Harbor Trials | Reuse / adapt | Acceptance witness in Asia |
 | --- | --- | --- | --- |
 | Origin, allegiance, titles; historical characters | 3 selectable backgrounds, 5 allegiance/title paths, and 4 named recruits with port/standing/cost gates, individual authored voyages and earned loyalty | Reuse character profiles and dated origin data; adapt creation and recruitment | Distinct starting roles alter access or resources; allegiance changes title/permissions; companions obey eligibility and persist. |
-| Hero allocation, growth, defeat/recovery; recovery and god-mode lifecycle | Level-earned bounded allocation, paid same-handle hero revival, and local pathing recovery for a blocked named companion; privileged debugging and broader recovery remain open | Adapt hero progression and recovery from corresponding design docs/tests | Earn and spend points, reject invalid allocation, defeat and recover, exercise unstuck and access-restricted debugging, reload progression. |
+| Hero allocation, growth, defeat/recovery; recovery and god-mode lifecycle | Level-earned bounded allocation, paid same-handle hero revival, and local pathing recovery for a blocked named companion; solo damage recovery resets on engine load; privileged debugging and broader connectivity-aware recovery remain open | Adapt hero progression and recovery from corresponding design docs/tests | Earn and spend points, reject invalid allocation, defeat and recover, exercise unstuck and access-restricted debugging, reload progression. |
 | Equipment, rarity, comparisons, sets, inventory | 2 retainable gear slots and 2 functional stat sets, priced and compared at purchase/reequip; 14 unique quest accessories with rarities, minimum hero levels and same-harbor transfer; wider loot table and item-level progression remain | Reuse Asia-Pacific item definitions; adapt inventory and equip UI | Collect, equip and compare contextual gear; set threshold changes stats; enforce slot/level constraints, consume or transfer items, persist ownership. |
 | Vessel progression/refits; ownership and roster; land/naval combat | 3 commissionable vessel classes, individual hull/rigging/drill, repairs, and bounded escort patrol combat. Exact-vessel freight and patrol service advance bounded navigation or gunnery bonuses. 3 recruitable melee, ranged and mounted company roles have individually tracked rations bought from local markets. Command traditions are separate from personal and vessel progression. Independent native proof pending. | Reuse Asia-Pacific rosters, naval catalogue and effect bindings; adapt orders, experience and upgrade logic | Recruit contrasting units and ships, issue orders, exercise distinguishing combat effects; two same-class ships retain independent refits and progression. |
 | Geography, world representation, regional traversal and discovery | 11 named approaches with discoverable chart records and authored itineraries; no native route evidence | Reuse East/Southeast Asia, India and Pacific geographic data as applicable; adapt physical waypoints and map guidance | Travel between named distinct ports over valid routes; discover route/chart/landmark, unlock map knowledge, reject invalid crossings, and preserve player state through any included transition. |
@@ -508,6 +508,18 @@ Freight reserves its original FIFO prefix, not just a count. When a captain
 sells, fences or donates extra lots of the same commodity, the removal starts
 after the reserved prefix. The automated test proves the still-bonded lot
 keeps its original cost and origin and only the unreserved sale earns margin.
+
+### Solo recovery protection
+
+With one human slot, `-god on` protects the current owner's heroes,
+ordinary troops, summoned units, ships and structures from normal damage.
+The damage event checks current ownership, so possession and creation
+do not need a delayed sweep. `-god off` removes the effect without editing
+original invulnerability flags. The engine's load event clears it; this
+must be witnessed in Reforged. Scripted instant kills/removals, opposing
+units, and multiplayer are deliberately not protected. Test one normal
+attack, one triggered damage event and one ownership transfer, then
+native load and the first post-load hit. Native evidence: pending.
 
 ## Traditional Chinese release gate
 

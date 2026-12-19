@@ -1288,5 +1288,9 @@
   "This market is closed to you. Local stories and charting remain available.": "此市集暫不對你開放，仍可查看本地故事及記錄航圖。",
   "What can I do here?": "在這裡可以做甚麼？",
   " | rounds left: ": " | 餘下輪次：",
-  "Coastal merchant convoy": "沿岸商船隊"
+  "Coastal merchant convoy": "沿岸商船隊",
+  "Recovery protection is available only in a solo session.": "復原保護只限單人遊戲使用。",
+  "Recovery protection ON. Your units and buildings ignore normal damage. Scripted removals can still happen.": "已開啟復原保護。你的單位及建築不受一般傷害，但劇情指令仍可移除它們。",
+  "Recovery protection OFF.": "已關閉復原保護。",
+  "Solo recovery: -god on or -god off. It affects damage only and resets on load.": "單人復原保護：-god on 開啟，-god off 關閉。只影響傷害，讀檔後重設。"
 }

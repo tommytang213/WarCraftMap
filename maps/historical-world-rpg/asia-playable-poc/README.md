@@ -302,6 +302,10 @@ Use `-route` for active objectives and `-route story`, `freight`,
 harbor previously recorded through `-chart visit N`. Pins do not move
 units, uncover fog, or change the assigned traveler.
 
+In solo play, `-god on` or `-god off` toggles recovery protection against
+normal damage for your units and buildings. It does not block scripted
+removals or transfer protection to another player, and turns off on load.
+
 `-hero unstuck N` can recover a named companion from a blocked tile
 within 96 units of their home landing. Stop the hero and wait for combat
 to clear first. It cannot move active objective actors or heal anyone.
