@@ -45,3 +45,32 @@ class LogbookTests(unittest.TestCase):
         self.assertNotIn("Other", body)
         self.assertEqual(s["WC3PocCargoUsed"][1], 7)
         self.assertEqual(s["WC3PocCrewTrust"][9], 3)
+
+    def test_next_actions_show_current_scope_and_do_not_mutate_progress(self):
+        fields = ("DispatchActive DispatchTitle DispatchDeadline CurrentStory CurrentBranch StoryTitle StoryDestination "
+                  "StoryPort StoryResult ExploreActive ExploreTitle ExploreCharted PortName")
+        s = {f"WC3Poc{k}": defaultdict(int) for k in fields.split()}
+        s["WC3PocStoryPort"].update({1: 3, 2: 3, 3: 4, 4: 3})
+        s["WC3PocStoryResult"][4] = 9  # Completed story at current harbor.
+        s["WC3PocPortName"].update({3: "Here", 4: "Not visited"})
+        s["WC3PocDispatchTitle"][1] = "Rice delivery"
+        s["WC3PocDispatchDeadline"][0] = 16
+        lines = []
+        s.update(GetPlayerId=int, IMaxBJ=max, I2S=str, WC3PocCouncilRounds=13, WC3PocStoryCount=4,
+                 WC3Poc_StoryGateOpen=lambda _: True, WC3Poc_StoryIsOffered=lambda n: n != 2,
+                 WC3Poc_Say=lambda p, msg: lines.append((p, msg)),
+                 WC3Poc_PoliticalTradeOpen=lambda *_: False)
+        run_functions(s, [(SRC, "WC3Poc_NextAction")])
+        s["WC3Poc_NextAction"](0, 3)
+        messages = "\n".join(m for _, m in lines)
+        self.assertIn("1 open local stories.", messages)
+        self.assertIn("This market is closed", messages)
+        self.assertIn("-chart visit 3", messages)
+        self.assertNotIn("Not visited", messages)
+        self.assertEqual(s["WC3PocStoryResult"][4], 9)
+        lines.clear()
+        s["WC3PocDispatchActive"][0] = 1
+        s["WC3Poc_NextAction"](0, 3)
+        self.assertEqual(len(lines), 1)
+        self.assertIn("rounds left: 3", lines[0][1])
+        self.assertEqual(s["WC3PocDispatchActive"][0], 1)

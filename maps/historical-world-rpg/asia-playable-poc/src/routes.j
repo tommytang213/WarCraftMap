@@ -98,6 +98,53 @@ function WC3Poc_RoutesInit takes nothing returns nothing
     set chat = null
 endfunction
 
+function WC3Poc_NextAction takes player p, integer port returns nothing
+    local integer i = GetPlayerId(p)
+    local integer freight = WC3PocDispatchActive[i]
+    local integer story = WC3PocCurrentStory[i]
+    local integer branch = WC3PocCurrentBranch[i]
+    local integer clue = WC3PocExploreActive[i]
+    local integer count = 0
+    local integer n = 1
+    if freight > 0 then
+        call WC3Poc_Say(p, "Freight in progress: " + WC3PocDispatchTitle[freight] + " | rounds left: " + I2S(IMaxBJ(0, WC3PocDispatchDeadline[i] - WC3PocCouncilRounds)) + ". Mark -route freight; finish with -dispatch deliver.")
+    endif
+    if story > 0 and branch > 0 then
+        call WC3Poc_Say(p, "Story in progress: " + WC3PocStoryTitle[story] + " -> " + WC3PocPortName[WC3PocStoryDestination[branch]] + ". Mark -route story; finish with -port finish.")
+    elseif story > 0 and WC3PocStoryPort[story] == port and WC3Poc_StoryGateOpen(story) then
+        call WC3Poc_Say(p, "Open story: " + WC3PocStoryTitle[story] + ". Review it, then choose -port a or -port b.")
+    endif
+    if clue > 0 then
+        call WC3Poc_Say(p, "Clue in progress: " + WC3PocExploreTitle[clue] + ". Mark the next coast with -route clue.")
+    endif
+    if freight > 0 or (story > 0 and branch > 0) or clue > 0 then
+        return
+    endif
+    if port == 0 then
+        call WC3Poc_Say(p, "Move a land unit to a harbor or a ship to its berth for local opportunities.")
+        return
+    endif
+    call WC3Poc_Say(p, "At " + WC3PocPortName[port] + ":")
+    loop
+        exitwhen n > WC3PocStoryCount
+        if WC3PocStoryPort[n] == port and WC3PocStoryResult[i * 256 + n] == 0 and WC3Poc_StoryIsOffered(n) then
+            set count = count + 1
+        endif
+        set n = n + 1
+    endloop
+    if count > 0 then
+        call WC3Poc_Say(p, I2S(count) + " open local stories. Use -port to see the board.")
+    endif
+    if not WC3PocExploreCharted[i * 32 + port] then
+        call WC3Poc_Say(p, "Record this harbor: -chart visit " + I2S(port) + ".")
+    endif
+    if WC3Poc_PoliticalTradeOpen(p, port) then
+        call WC3Poc_Say(p, "Browse current prices with -market or local freight offers with -dispatch.")
+    else
+        call WC3Poc_Say(p, "This market is closed to you. Local stories and charting remain available.")
+    endif
+endfunction
+
 function WC3Poc_Logbook takes player p, integer mode returns nothing
     local integer i = GetPlayerId(p)
     local integer n = 1
@@ -194,6 +241,8 @@ function WC3Poc_HarborGuide takes nothing returns nothing
         call WC3Poc_Logbook(p, 2)
     elseif cmd == "-logbook companions" then
         call WC3Poc_Logbook(p, 3)
+    elseif cmd == "-harbor next" then
+        call WC3Poc_NextAction(p, WC3Poc_LocalPort(p))
     elseif cmd == "-harbor" then
         call WC3Poc_Say(p, "HARBOR TRIALS | QUICK GUIDE")
         call WC3Poc_Say(p, "Read local stories: -port. Chart discoveries: -chart. Objective pins: -route. Original contracts: -hc.")

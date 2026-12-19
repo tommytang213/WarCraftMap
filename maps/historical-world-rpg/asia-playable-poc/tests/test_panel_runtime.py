@@ -12,11 +12,12 @@ class PanelTests(unittest.TestCase):
         clicks, shows, pages = [], [], []
         active = {"player": 0, "dialog": "p0", "button": "fleet"}
         s = dict(WC3PocHarborPanel=defaultdict(lambda: None, {0: "p0", 1: "p1"}),
-                 WC3PocHarborPanelOption=defaultdict(lambda: None, {1: "fleet", 4: "close", 10: "their ports"}),
+                 WC3PocHarborPanelOption=defaultdict(lambda: None, {1: "fleet", 4: "next", 5: "close", 10: "their ports"}),
                  GetPlayerId=lambda p: p, GetTriggerPlayer=lambda: active["player"],
                  GetClickedDialog=lambda: active["dialog"], GetClickedButton=lambda: active["button"],
                  DialogDisplay=lambda *args: shows.append(args),
-                 WC3Poc_Logbook=lambda *args: pages.append(args))
+                 WC3Poc_Logbook=lambda *args: pages.append(args),
+                 WC3Poc_LocalPort=lambda p: 3, WC3Poc_NextAction=lambda *args: pages.append(("next", *args)))
         run_functions(s, [(SRC, "WC3Poc_Panel" + name) for name in ("Mode", "Open", "Click")])
         s["WC3Poc_PanelOpen"]()
         self.assertEqual(shows, [(0, "p0", True)])
@@ -31,3 +32,6 @@ class PanelTests(unittest.TestCase):
             s["WC3Poc_PanelClick"]()
         self.assertEqual(pages, [(0, 1)])
         self.assertEqual(shows.count((0, "p0", False)), 2)
+        active.update(dialog="p0", player=0, button="next")
+        s["WC3Poc_PanelClick"]()
+        self.assertEqual(pages[-1], ("next", 0, 3))

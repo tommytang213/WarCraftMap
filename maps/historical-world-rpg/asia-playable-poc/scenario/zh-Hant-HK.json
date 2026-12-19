@@ -1271,5 +1271,21 @@
   "Buy boots for the next roster in order": "依照下一班名冊採買冬靴",
   "The reserve can take its wet shifts without borrowing from shopkeepers or drawing on the next crop.": "後備人員能在雨天如常值勤，不用向商戶借款，也不用挪用下一造糧食。",
   "Buy a set of repair lasts from Ryukyu": "從琉球採買修靴楦",
-  "The quartermaster starts a repair bench. Existing pairs last longer, but new recruits must still wait.": "軍需官設立修靴工枱。舊靴襟用些，新兵仍要等候配發。"
+  "The quartermaster starts a repair bench. Existing pairs last longer, but new recruits must still wait.": "軍需官設立修靴工枱。舊靴襟用些，新兵仍要等候配發。",
+  "Freight in progress: ": "進行中的運單：",
+  ". Mark -route freight; finish with -dispatch deliver.": "。用 -route freight 標示航線；到達後用 -dispatch deliver 交貨。",
+  "Story in progress: ": "進行中的故事：",
+  ". Mark -route story; finish with -port finish.": "。用 -route story 標示路線，到達後輸入 -port finish 完成。",
+  "Open story: ": "已打開的故事：",
+  ". Review it, then choose -port a or -port b.": "。查看內容後，輸入 -port a 或 -port b 作選擇。",
+  "Clue in progress: ": "正在追查的線索：",
+  ". Mark the next coast with -route clue.": "。用 -route clue 標示下一段海岸。",
+  "Move a land unit to a harbor or a ship to its berth for local opportunities.": "把步行單位移到港口，或讓船隻駛到泊位，即可查看當地可做的事。",
+  "At ": "所在港口：",
+  " open local stories. Use -port to see the board.": " 則本地故事可接。輸入 -port 查看告示板。",
+  "Record this harbor: -chart visit ": "把此港記入航圖：-chart visit ",
+  "Browse current prices with -market or local freight offers with -dispatch.": "用 -market 查看市價，或用 -dispatch 查看當地運單。",
+  "This market is closed to you. Local stories and charting remain available.": "此市集暫不對你開放，仍可查看本地故事及記錄航圖。",
+  "What can I do here?": "在這裡可以做甚麼？",
+  " | rounds left: ": " | 餘下輪次："
 }

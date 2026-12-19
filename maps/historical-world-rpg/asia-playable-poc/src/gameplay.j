@@ -355,6 +355,7 @@ function WC3Poc_Init takes nothing returns nothing
         if GetPlayerController(Player(i)) == MAP_CONTROL_USER and GetPlayerSlotState(Player(i)) == PLAYER_SLOT_STATE_PLAYING then
             call TriggerRegisterPlayerChatEvent(chat, Player(i), "-hc", false)
             call TriggerRegisterPlayerChatEvent(guide, Player(i), "-harbor", true)
+            call TriggerRegisterPlayerChatEvent(guide, Player(i), "-harbor next", true)
             call TriggerRegisterPlayerChatEvent(guide, Player(i), "-logbook", false)
         endif
         set i = i + 1

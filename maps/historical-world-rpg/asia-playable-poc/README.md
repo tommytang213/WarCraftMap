@@ -180,6 +180,12 @@ Trade reduces buying prices at the partner's open markets. Non-aggression
 blocks either faction from starting a war against the other. These are
 separate agreements from defensive alliances.
 
+`-harbor next` shows your active work first, including freight deadlines
+and the commands to mark routes. With nothing active, it shows open
+stories, uncharted harbor status and current trade access. The native
+`-harbor menu` has the same panel under “在這裡可以做甚麼？”. It never
+accepts a contract, orders a unit or advances time.
+
 Use `-warehouse` to keep up to 8 lots per harbor once you have 6 merchant
 standing, or Warehouse Accounts and 4 local trust. `-warehouse store N`
 and `take N` move 1 lawful lot without selling it. The original purchase
