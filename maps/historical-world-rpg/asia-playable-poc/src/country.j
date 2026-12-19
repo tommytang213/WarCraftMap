@@ -69,3 +69,39 @@ function WC3Poc_DispatchWindow takes player p, integer good returns integer
     endif
     return 12
 endfunction
+
+function WC3Poc_SponsorWorksKind takes player p returns integer
+    local integer i = GetPlayerId(p)
+    local integer sponsor = WC3Poc_OriginalSponsor(i)
+    if sponsor < 0 or WC3PocOriginalRank[i] < 4 or WC3PocSponsorWorksSpent[i] then
+        return 0
+    endif
+    if not IsPlayerAlly(p, Player(sponsor)) or not IsPlayerAlly(Player(sponsor), p) then
+        return 0
+    endif
+    if sponsor == 7 then
+        return 6
+    elseif sponsor == 10 then
+        return 4
+    endif
+    return 2
+endfunction
+
+function WC3Poc_SponsorWorksPrice takes player p, integer good, integer gold returns integer
+    if good > 0 and gold > 20 and WC3Poc_SponsorWorksKind(p) == good then
+        return gold - 20
+    endif
+    return gold
+endfunction
+
+function WC3Poc_SponsorWorksPay takes player p, integer good, integer gold, integer lumber returns boolean
+    local integer quote = WC3Poc_SponsorWorksPrice(p, good, gold)
+    if not WC3Poc_StoryCost(p, quote, lumber) then
+        return false
+    endif
+    if quote != gold then
+        set WC3PocSponsorWorksSpent[GetPlayerId(p)] = true
+        call WC3Poc_Say(p, "Country works warrant redeemed: 20 gold off. No lumber discount.")
+    endif
+    return true
+endfunction

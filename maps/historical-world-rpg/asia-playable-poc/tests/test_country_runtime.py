@@ -91,3 +91,40 @@ class CountryWritTests(unittest.TestCase):
             self.assertEqual(self.s["WC3PocDispatchDeadline"][p],55)
             start(p,p,n)
             self.assertEqual(self.accounts[p],before-10)
+
+    def test_rank_four_works_warrant_keeps_prerequisites_and_debits_once(self):
+        civic = SRC.with_name("civic.j")
+        for field in ("SponsorWorksSpent Steward CivicLevel CivicGood CivicWorkName ResearchStage OfferCap MarketOffer GoodName TechTitle").split():
+            self.s["WC3Poc"+field] = defaultdict(int)
+        self.s["I2S"] = str
+        run_functions(self.s, [(SRC,"WC3Poc_"+fn) for fn in
+                               ("SponsorWorksKind","SponsorWorksPrice","SponsorWorksPay")] +
+                              [(civic,"WC3Poc_CivicImprove")])
+        works = self.s["WC3Poc_CivicImprove"]
+        for p,sponsor,good,port in ((0,7,6,5),(2,10,4,6),(4,11,2,9)):
+            self.accounts[p] = 39
+            self.ranks[p] = 4
+            self.allies.update({(p,sponsor),(sponsor,p)})
+            self.s["WC3PocSteward"][port] = p+1
+            self.s["WC3PocCivicGood"][port] = good
+            self.s["WC3PocCivicWorkName"][port] = "works"
+            self.s["WC3PocGoodName"][good] = "goods"
+            self.s["WC3PocTechTitle"][1] = "school"
+            self.assertEqual(self.s["WC3Poc_SponsorWorksPrice"](p,good,60),40)
+            self.assertEqual(self.s["WC3Poc_SponsorWorksPrice"](p,1,60),60)
+            works(p,port)  # Research hasn't happened.
+            self.s["WC3PocResearchStage"][p] = 1
+            works(p,port)  # 39 is short of 40.
+            self.assertEqual((self.accounts[p],self.s["WC3PocCivicLevel"][port]),(39,0))
+            self.assertFalse(self.s["WC3PocSponsorWorksSpent"][p])
+            self.accounts[p] = 40
+            self.allies.remove((sponsor,p))
+            works(p,port)
+            self.assertFalse(self.s["WC3PocSponsorWorksSpent"][p])
+            self.allies.add((sponsor,p))
+            works(p,port)
+            self.assertEqual((self.accounts[p],self.s["WC3PocCivicLevel"][port]),(0,1))
+            self.assertTrue(self.s["WC3PocSponsorWorksSpent"][p])
+            self.assertEqual(self.s["WC3PocOfferCap"][16*port+good],2)
+            self.ranks[p] = 5
+            self.assertEqual(self.s["WC3Poc_SponsorWorksPrice"](p,good,95),95)

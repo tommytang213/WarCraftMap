@@ -15,20 +15,21 @@ endfunction
 function WC3Poc_CivicImprove takes player p, integer port returns nothing
     local integer i = GetPlayerId(p)
     local integer level = WC3PocCivicLevel[port]
-    local integer marketKey = port * 16 + WC3PocCivicGood[port]
+    local integer good = WC3PocCivicGood[port]
+    local integer marketKey = port * 16 + good
     if WC3PocSteward[port] != i + 1 then
         call WC3Poc_Say(p, "Only the local steward can improve the works.")
     elseif level >= 3 then
         call WC3Poc_Say(p, "This site's production is fully improved.")
     elseif WC3PocResearchStage[i] < level + 1 then
         call WC3Poc_Say(p, "Fund " + WC3PocTechTitle[level + 1] + " first.")
-    elseif WC3Poc_StoryCost(p, 60 + 35 * level, 15 + 8 * level) then
+    elseif WC3Poc_SponsorWorksPay(p, good, 60 + 35 * level, 15 + 8 * level) then
         set WC3PocCivicLevel[port] = level + 1
         set WC3PocOfferCap[marketKey] = WC3PocOfferCap[marketKey] + 2
         set WC3PocMarketOffer[marketKey] = WC3PocMarketOffer[marketKey] + 1
         call WC3Poc_Say(p, WC3PocCivicWorkName[port] + " is now tier " + I2S(level + 1) + ". Larger "+ WC3PocGoodName[WC3PocCivicGood[port]] + " stocks and faster replenishment.")
     else
-        call WC3Poc_Say(p, "Works require " + I2S(60 + 35 * level) + " gold and " + I2S(15 + 8 * level) + " lumber.")
+        call WC3Poc_Say(p, "Works require " + I2S(WC3Poc_SponsorWorksPrice(p, good, 60 + 35 * level)) + " gold and " + I2S(15 + 8 * level) + " lumber.")
     endif
 endfunction
 

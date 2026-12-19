@@ -126,3 +126,9 @@ rounds instead of 12. Bond, cargo requirements, payout, and embargo still
 apply. The board quotes the actual window; accepted deadlines do not
 change with later promotions or alliance shifts. New bookings require
 the original bilateral alliance. No cash is awarded at promotion.
+
+Original tier 4 gives one works warrant for hardwood, sailcloth, or
+porcelain according to the allied sponsor. It takes 20 gold off one
+qualified production upgrade, with no change to lumber, local office,
+research, level limit, or access checks. Refused transactions leave
+the warrant intact, and a later promotion does not refill it.
