@@ -177,3 +177,33 @@ class ImportTrafficTests(unittest.TestCase):
                 self.assertEqual(g["WC3PocMarketOffer"][145],2)
                 self.assertEqual(self.raider_removals,1)
                 self.assertEqual(self.paid,[(0,-36,0)] if beaten else [])
+
+    def test_escort_readiness_is_private_read_only_and_matches_settlement_distance(self):
+        s = self.s
+        lines = []
+        s.update(WC3Poc_Say=lambda p,m:lines.append((p,m)), I2S=str, GetUnitName=str)
+        run_functions(s, [(SRC, "WC3Poc_EscortReadiness")])
+        report = s["WC3Poc_EscortReadiness"]
+        self.assertTrue(self.sail(1))
+        self.assertTrue(s["WC3Poc_ImportEscortJoin"](0,0,1))
+        report(1,1,1)
+        self.assertEqual(lines, [])
+        self.escort_x = self.x + 600.0
+        report(0,0,1)
+        self.assertIn("needs to be closer", lines[-1][1])
+        self.escort_x = self.x
+        report(0,0,1)
+        self.assertIn("2 checks", lines[-1][1])
+        s["WC3PocImportEscortSamples"][1] = 2
+        s["WC3PocImportThreat"][1] = "raider"
+        report(0,0,1)
+        self.assertIn("pursuer is still active", lines[-1][1])
+        self.raider_life = 0.0
+        report(0,0,1)
+        self.assertIn("conditions met for now", lines[-1][1])
+        s["WC3Poc_PoliticalTradeOpen"] = lambda p,port: port != 9
+        report(0,0,1)
+        self.assertIn("either endpoint is closed", lines[-1][1])
+        self.assertEqual(s["WC3PocImportEscortSamples"][1],2)
+        self.assertEqual(s["WC3PocEscortAssignment"][0],1)
+        self.assertEqual(self.paid, [])

@@ -1831,5 +1831,14 @@
   "Local stock cannot fill the whole order. Bring your own lawful cargo or wait for restocking.": "本地存貨不足以應付整張訂單。可自備合法貨物，或等候補貨。",
   "Buying the entire order here now: ": "若現在於此地買齊整批貨物，需付 ",
   " gold for cargo, plus a refundable 10 gold bond. Net after cargo: ": " 金貨款，另加可退還的 10 金按金。扣除貨款後淨額為 ",
-  " gold before travel costs.": " 金，未計航程開支。"
+  " gold before travel costs.": " 金，未計航程開支。",
+  "Your assigned convoy or Escort is unavailable. No reward is ready.": "指定商船或護航艦已無法執行任務，目前不可領取獎勵。",
+  "Your commission cannot claim an escort reward while either endpoint is closed to it.": "只要起港或目的港對你所屬勢力封鎖，便不能領取護航獎勵。",
+  "Assigned Escort: ": "指定護航艦：",
+  ". Use -route convoy to locate the convoy.": "。輸入 -route convoy 標記商船位置。",
+  "A pursuer is still active. Defeat it before the convoy unloads.": "追擊船仍在追趕。須在商船卸貨前擊退它。",
+  "Your Escort is falling behind. Consecutive missed checks: ": "護航艦已落後。連續查核未達距離要求：",
+  "Your Escort is close enough to follow, but needs to be closer when the cargo unloads.": "護航艦目前跟得上；商船卸貨時，護航艦還要再靠近一點。",
+  "Your Escort is close enough for unloading. Stay with the convoy for 2 checks.": "護航艦已夠近。請繼續跟隨商船，直至通過 2 次查核。",
+  "Escort conditions met for now. Stay close until the cargo unloads.": "目前符合護航條件。請保持距離，直至商船完成卸貨。"
 }

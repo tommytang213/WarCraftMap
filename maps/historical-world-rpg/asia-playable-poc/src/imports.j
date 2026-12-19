@@ -253,6 +253,37 @@ function WC3Poc_ImportTick takes nothing returns nothing
     endloop
 endfunction
 
+function WC3Poc_EscortReadiness takes player p, integer i, integer n returns nothing
+    local unit convoy = null
+    local unit escort = null
+    if n < 1 or n > WC3PocImportCount or WC3PocEscortAssignment[i] != n or WC3PocImportEscortCaptain[n] != i + 1 then
+        return
+    endif
+    set convoy = WC3PocImportShip[n]
+    set escort = WC3PocImportEscortHull[n]
+    if not WC3Poc_ImportLive(convoy) or not WC3Poc_ImportEscortValid(n) then
+        call WC3Poc_Say(p, "Your assigned convoy or Escort is unavailable. No reward is ready.")
+    elseif not WC3Poc_PoliticalTradeOpen(p, WC3PocImportSource[n]) or not WC3Poc_PoliticalTradeOpen(p, WC3PocImportTarget[n]) then
+        call WC3Poc_Say(p, "Your commission cannot claim an escort reward while either endpoint is closed to it.")
+    else
+        call WC3Poc_Say(p, "Assigned Escort: " + GetUnitName(escort) + ". Use -route convoy to locate the convoy.")
+        if not WC3Poc_ImportThreatBeaten(n) then
+            call WC3Poc_Say(p, "A pursuer is still active. Defeat it before the convoy unloads.")
+        endif
+        if not WC3Poc_ImportEscortNear(escort, convoy, 900.0) then
+            call WC3Poc_Say(p, "Your Escort is falling behind. Consecutive missed checks: " + I2S(WC3PocImportEscortMiss[n]) + "/3.")
+        elseif not WC3Poc_ImportEscortNear(escort, convoy, 420.0) then
+            call WC3Poc_Say(p, "Your Escort is close enough to follow, but needs to be closer when the cargo unloads.")
+        elseif WC3PocImportEscortSamples[n] < 2 then
+            call WC3Poc_Say(p, "Your Escort is close enough for unloading. Stay with the convoy for 2 checks.")
+        elseif WC3Poc_ImportThreatBeaten(n) then
+            call WC3Poc_Say(p, "Escort conditions met for now. Stay close until the cargo unloads.")
+        endif
+    endif
+    set escort = null
+    set convoy = null
+endfunction
+
 function WC3Poc_ImportChat takes nothing returns nothing
     local player p = GetTriggerPlayer()
     local integer i = GetPlayerId(p)
@@ -261,6 +292,7 @@ function WC3Poc_ImportChat takes nothing returns nothing
     local string status = ""
     if cmd == "-convoy" then
         call WC3Poc_Say(p, "Use -convoy join N while your selected Escort is near a departing convoy. Stay close for 36 gold and 2 destination trust. Use -convoy leave to withdraw.")
+        call WC3Poc_EscortReadiness(p, i, WC3PocEscortAssignment[i])
         loop
             exitwhen n > WC3PocImportCount
             if WC3PocEscortAssignment[i] == n then

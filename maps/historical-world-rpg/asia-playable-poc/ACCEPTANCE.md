@@ -1087,3 +1087,9 @@ refundable only on delivery. Neither quote nor insufficient stock changes
 the market. Closed destinations get no purchase prompt. A valid quote is
 not a reservation, proof of hold capacity, or a guarantee against later
 market changes. Native board text and timings still need verification.
+
+The convoy board now shows the enrolled captain why a reward is not yet
+ready: missing hull, blocked port, pursuing raider, insufficient distance
+or not enough checks together. It distinguishes following range from the
+closer unloading range. Refreshing the board neither moves the ship nor
+adds samples or pays rewards. A ready report is only a current snapshot.
