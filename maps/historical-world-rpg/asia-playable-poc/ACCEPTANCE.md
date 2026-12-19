@@ -308,3 +308,8 @@ Commissioned ships use nearby berths, land units keep their original
 approaches, and vessel-bound route pins indicate the berth. Runtime
 launch and uninterrupted navigation, particularly Nagasaki, still
 require native verification.
+
+The static water-route check also verifies all 22 moorings are connected
+to each other across water with a minimum 3-cell floatability clearance,
+including Nagasaki. It does not model Warcraft's runtime obstruction
+or vessel dimensions.

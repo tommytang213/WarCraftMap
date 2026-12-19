@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Read-only developer smoke: verify the exact private W3X, not native gameplay."""
 import argparse
+from collections import deque
 import hashlib
 import json
 import math
@@ -36,6 +37,35 @@ def terrain(w3e, wpm):
     require((pw, ph) == ((tw - 1) * 4, (th - 1) * 4) and len(wpm) == 16 + pw * ph,
             "WPM grid doesn't match W3E")
     return pw, ph, ox, oy, tw, offset+16
+
+
+def connected_moorings(width, height, pathing, water_center, points):
+    """Count destinations reachable by a 3-cell-wide, orthogonal static water route."""
+    width3 = lambda x: pathing[x-1] | pathing[x] | pathing[x+1]
+    clear = bytearray(width * height)
+    for y in range(1, height-1):
+        for x in range(1, width-1):
+            k = y * width + x
+            if (width3(k-width) | width3(k) | width3(k+width)) & 0x40 == 0 and water_center(x, y):
+                clear[k] = 1
+    targets = {y*width + x for x, y in points}
+    if not targets:
+        return 0
+    root = min(targets)
+    if not clear[root]:
+        return 0
+    seen = bytearray(len(clear))
+    seen[root] = 1
+    work = deque([root])
+    hits = 0
+    while work and hits < len(targets):
+        k = work.popleft()
+        hits += k in targets
+        for neighbor in (k-width, k-1, k+1, k+width):
+            if clear[neighbor] and not seen[neighbor]:
+                seen[neighbor] = 1
+                work.append(neighbor)
+    return hits
 
 
 def verify(candidate, expected_sha, ports, recruits=()):
@@ -86,8 +116,13 @@ def verify(candidate, expected_sha, ports, recruits=()):
                     for dx in (-1, 0, 1) for dy in (-1, 0, 1)),
                 f"recruit {index}: no clear 3 by 3 land landing")
     require(points, "empty port catalogue")
+    reachable = connected_moorings(pw, ph, wpm[16:],
+                                   lambda x, y: w3e[tiles+7*((y//4)*tw+x//4)+4] & 0x40,
+                                   naval_points)
+    require(reachable == len(naval_points),
+            f"only {reachable} of {len(naval_points)} moorings share a 3-cell water route")
     return {"candidateSha256": actual_sha, "portPointsChecked": len(points), "recruitSpawnsChecked": len(recruits),
-            "navalMooringsChecked": len(naval_points), "archiveJassTerrainPathing": "pass", "nativeReforged": "not_run"}
+            "navalMooringsChecked": len(naval_points), "connectedMoorings": reachable, "archiveJassTerrainPathing": "pass", "nativeReforged": "not_run"}
 
 
 if __name__ == "__main__":
