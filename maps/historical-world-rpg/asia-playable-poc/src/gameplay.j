@@ -317,7 +317,7 @@ endfunction
 function WC3Poc_HarborGuide takes nothing returns nothing
     local player p = GetTriggerPlayer()
     call WC3Poc_Say(p, "HARBOR TRIALS | QUICK GUIDE")
-    call WC3Poc_Say(p, "Read local stories: -port. Chart discoveries: -chart. Original contracts: -hc.")
+    call WC3Poc_Say(p, "Read local stories: -port. Chart discoveries: -chart. Objective pins: -route. Original contracts: -hc.")
     call WC3Poc_Say(p, "Trade goods: -market. Freight bonds: -dispatch. Current market news: -gazette.")
     call WC3Poc_Say(p, "Ships: -ship. Land companies and rations: -company. Local encounters: -watch. Boarding: -prize. Service doctrine: -doctrine.")
     call WC3Poc_Say(p, "Companions and equipment: -crew. Hero points and revival: -hero.")
@@ -351,6 +351,7 @@ function WC3Poc_Init takes nothing returns nothing
     call WC3Poc_WatchInit()
     call WC3Poc_DoctrineInit()
     call WC3Poc_GazetteInit()
+    call WC3Poc_RoutesInit()
     set chat = CreateTrigger()
     set guide = CreateTrigger()
     set deaths = CreateTrigger()

@@ -176,7 +176,7 @@ def build(source: Path, output: Path, src: Path = HERE / "src") -> dict:
     gameplay = compile_catalog(src.parent / "scenario" / "contracts.json", (src / "gameplay.j").read_bytes())
     anchor = b"function WC3Poc_Init takes nothing returns nothing"
     extensions = [(src / "loyalty.j").read_bytes(), ports, (src / "garrison.j").read_bytes(), politics, faith, gazette, (src / "merchant.j").read_bytes(), markets, (src / "doctrine.j").read_bytes(), (src / "naval.j").read_bytes(), (src / "prize.j").read_bytes(),
-                  crews, personal, (src / "company.j").read_bytes(), (src / "landwatch.j").read_bytes(), (src / "progression.j").read_bytes(), civic, (src / "explore.j").read_bytes(), dispatches]
+                  crews, personal, (src / "company.j").read_bytes(), (src / "landwatch.j").read_bytes(), (src / "progression.j").read_bytes(), civic, (src / "explore.j").read_bytes(), dispatches, (src / "routes.j").read_bytes()]
     gameplay = replace_once(gameplay, anchor, b"\n\n".join([*extensions, anchor]))
     declarations = b"\n".join((src / name).read_bytes() for name in (
         "globals.j", "port_globals.j", "market_globals.j", "naval_globals.j",

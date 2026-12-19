@@ -213,3 +213,8 @@ market's previous observed bid where it has changed.
 `-doctrine` shows the land and sea training that belongs to your command.
 Land bonuses apply when companies are supplied. Escort doctrine is
 separate from each vessel's victories and refits.
+
+Use `-route` for active objectives and `-route story`, `freight`,
+`clue`, or `crew N` for a private minimap pin. `-route N` pins a
+harbor previously recorded through `-chart visit N`. Pins do not move
+units, uncover fog, or change the assigned traveler.

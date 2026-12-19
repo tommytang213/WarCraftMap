@@ -246,3 +246,11 @@ still at its yard, and a Coastal Packet. The shared bonus applies to
 Escorts only; individual veterancy remains on the actual winning ship.
 Verify an unsuccessful sortie and a release do not count. Native
 evidence: pending.
+
+### Private objective pins
+
+Set an active story, freight bond, and companion voyage. Verify each pin
+lands at the intended approach without moving or rebinding the actor.
+Attempt to pin an uncharted harbor by number; it must not reveal a pin.
+Verify the hidden cache itself is not marked and a second native player
+does not see these private markers. Native evidence: pending.
