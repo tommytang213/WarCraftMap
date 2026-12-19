@@ -145,7 +145,7 @@ function WC3Poc_Trade takes player p, integer port, integer good, boolean buy re
         return
     endif
     if not WC3Poc_PoliticalTradeOpen(p, port) then
-        call WC3Poc_Say(p, "This market is closed to your captain because of faction war or a piracy ban.")
+        call WC3Poc_Say(p, WC3Poc_MarketClosedMessage(p, port))
         set carrier = null
         return
     endif
@@ -317,7 +317,7 @@ function WC3Poc_MarketChat takes nothing returns nothing
         if port == 0 then
             call WC3Poc_Say(p, "No harbor market in range. Use -market cargo for totals or -market manifest for lot records.")
         elseif not WC3Poc_PoliticalTradeOpen(p, port) then
-            call WC3Poc_Say(p, "This market is closed to your commission until peace.")
+            call WC3Poc_Say(p, WC3Poc_MarketClosedMessage(p, port))
         else
             call WC3Poc_Say(p, WC3PocPortName[port] + " market. -market buy <number> or -market sell <number> trades 1 lot.")
             call WC3Poc_Say(p, "Thin stock and siege pressure raise quotes; filled demand lowers quotes. Prices are recalculated for every lot.")

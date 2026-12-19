@@ -628,7 +628,6 @@
   "At peace.": "和平中。",
   "Carrier lost. Its trading cargo is lost with it.": "貨船已失，其貨艙內的交易貨物一併損失。",
   "Move a unit to a harbor and use -market to see the offers.": "請把單位移到港口，再輸入 -market 查看報價。",
-  "This market is closed to your captain because of faction war or a piracy ban.": "受勢力戰事或劫掠禁令影響，這個市場不向你的船長開放。",
   "Sold out for now. No charge.": "暫時售罄，沒有扣款。",
   "Not enough gold. Nothing changed.": "金幣不足，交易未有進行。",
   "Bought 1 lot of ": "已購入 1 批",
@@ -646,7 +645,6 @@
   ". Bring it to port to trade.": "。請駛到港口交易。",
   "Cargo lots: ": "貨物批數：",
   " x": " 數量：",
-  "This market is closed to your commission until peace.": "停戰前，本市場不向你所屬的勢力開放。",
   " market. -market buy <number> or -market sell <number> trades 1 lot.": "市場：-market buy <編號> 或 -market sell <編號>，每次交易 1 批。",
   " Last seen bid ": " 上次所見收購價 ",
   " | pay ": " | 買入價 ",
@@ -1717,5 +1715,9 @@
   "Ask the Manila watch to witness the berth contract": "請馬尼拉值守人見證泊位合約",
   "Both ports keep the same signed terms. No single buyer can quietly rewrite the landing fee on arrival.": "兩港各存一份簽妥條款，買家不能等貨到才暗改靠岸費。",
   "A Notice Read at Two Quays": "兩地碼頭同讀的告示",
-  "Hue financed the replacement cargo. The Manila buyer wants an exclusive landing, while the carriers ask whether a shared berth would settle the order sooner.": "順化已出資補貨。馬尼拉買家想包起一個泊位，船家卻問，共用泊位是否能更早完成交收。"
+  "Hue financed the replacement cargo. The Manila buyer wants an exclusive landing, while the carriers ask whether a shared berth would settle the order sooner.": "順化已出資補貨。馬尼拉買家想包起一個泊位，船家卻問，共用泊位是否能更早完成交收。",
+  "This market is closed by a local piracy ban. Council rounds remaining: ": "當地因海盜行為禁止你交易，剩餘議會輪數：",
+  "The original city owner bars trade after a declaration of war. A one-sided alliance does not reopen it.": "原有城主在宣戰後禁止交易，單方面結盟不能重開市集。",
+  "Your commission is at war with the local trade authority. An expansion truce can lift this restriction.": "你的委任勢力正與當地貿易當局交戰。雙方停戰可解除這項限制。",
+  "This market is currently closed to your captain.": "你的船長暫時不能在此交易。"
 }

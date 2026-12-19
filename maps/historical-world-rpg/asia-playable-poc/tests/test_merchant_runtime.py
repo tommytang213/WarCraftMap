@@ -20,7 +20,7 @@ class MerchantRuntimeTests(unittest.TestCase):
         self.open = True
         self.s.update(
             WC3Poc_HoldCapacity=lambda *_: 12, IMaxBJ=max, IMinBJ=min, I2S=str, GetPlayerId=lambda p: p,
-            WC3Poc_Say=lambda p, message: None,
+            WC3Poc_Say=lambda p, message: None, WC3Poc_MarketClosedMessage=lambda *_: "closed",
             WC3Poc_AccordTariff=lambda *_: 0, WC3Poc_RecognitionTariff=lambda *_: 0, WC3Poc_HavenSite=lambda port: port in (3, 7), WC3Poc_HavenMemberAt=lambda *_: False,
             WC3Poc_StoryCost=self.cost, WC3Poc_FindPortMatching=lambda p, u, n: n,
             WC3PocMarketGoods=6, WC3PocCouncilRounds=0, WC3Poc_PoliticalTradeOpen=lambda p, port: self.open,

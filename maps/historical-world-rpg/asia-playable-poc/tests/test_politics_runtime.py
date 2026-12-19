@@ -50,11 +50,11 @@ class PoliticsRuntimeTests(unittest.TestCase):
             "MarketOffer": {17: 8},
         }.items():
             s[f"WC3Poc{name}"].update(values)
-        names = ("PoliticalTradeOpen", "ChooseWarGoal", "FactionWar",
+        names = ("TradeRestriction", "PoliticalTradeOpen", "ChooseWarGoal", "FactionWar",
                  "FactionPeace", "PetitionWar", "CampaignSupply", "TreatyPaymentRound", "PeaceTerms", "PoliticalMinute", "WarObjective")
         s["WC3Poc_OfficeVacate"] = lambda *_: None
         s["WC3Poc_OriginalTradeRestricted"] = lambda *_: False
-        run_functions(s, [(SRC.parent / "trade_access.j" if name == "PoliticalTradeOpen" else SRC, f"WC3Poc_{name}") for name in names])
+        run_functions(s, [(SRC.parent / "trade_access.j" if name in ("TradeRestriction","PoliticalTradeOpen") else SRC, f"WC3Poc_{name}") for name in names])
         return s, notes, garrison
 
     def test_autonomous_war_capture_truce_and_trade(self):

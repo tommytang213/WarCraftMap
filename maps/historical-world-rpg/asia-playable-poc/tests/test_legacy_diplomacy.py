@@ -31,13 +31,19 @@ class LegacyDiplomacyTests(unittest.TestCase):
                      IsPlayerEnemy=lambda p,q:(p,q) in enemies, WC3PocOriginalDeclaredWar=defaultdict(bool),
                      WC3PocAllegiance=defaultdict(int), WC3PocPoliticalOwner={1:2,5:2,8:2},
                      WC3PocPirateBanUntil=defaultdict(int), WC3PocCoastalWar=defaultdict(int),
-                     WC3PocCouncilRounds=20)
-        names = ("WC3Poc_OriginalTradeRestricted","WC3Poc_PoliticalTradeOpen")
+                     WC3PocCouncilRounds=20,I2S=str)
+        names = ("WC3Poc_OriginalTradeRestricted","WC3Poc_PoliticalTradeOpen","WC3Poc_TradeRestriction","WC3Poc_MarketClosedMessage")
         run_functions(state, [(SOURCE,n) for n in names])
         trade=state[names[1]]
+        reason=state[names[3]]
         self.assertTrue(trade(0,1))  # Default enemies are not a declaration.
         state["WC3PocOriginalDeclaredWar"][7]=True
         self.assertFalse(trade(0,1))
+        self.assertIn("original city owner",reason(0,1))
+        state["WC3PocPirateBanUntil"][1]=22
+        self.assertIn("Council rounds remaining: 2",reason(0,1))
+        state["WC3PocPirateBanUntil"][1]=20
+        self.assertIn("original city owner",reason(0,1))
         self.assertTrue(trade(0,5))
         self.assertTrue(trade(0,8))
         enemies.remove((0,7))  # One-sided offer does not reopen the port.
@@ -55,3 +61,4 @@ class LegacyDiplomacyTests(unittest.TestCase):
         state["WC3PocAllegiance"][0]=1
         state["WC3PocCoastalWar"][1]=2
         self.assertFalse(trade(0,1))
+        self.assertIn("local trade authority",reason(0,1))

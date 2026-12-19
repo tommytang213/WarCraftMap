@@ -1010,3 +1010,8 @@ story number and shows the next page command if available. Use
 to reread an individual decision. Other captains' outcomes and unfinished
 stories are not shown. The list is read-only; check both settled and
 abandoned entries after native save/reload.
+
+Market list and transaction refusal now explain the controlling restriction:
+personal piracy ban with remaining council rounds, explicit original war, or
+expansion faction war. Clearing one reason does not clear the others. Closed
+ports still disclose no prices or stock through the market command.

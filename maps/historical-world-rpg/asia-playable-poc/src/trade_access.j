@@ -8,14 +8,34 @@ function WC3Poc_OriginalTradeRestricted takes player p, integer port returns boo
     return blocked
 endfunction
 
-function WC3Poc_PoliticalTradeOpen takes player p, integer port returns boolean
+// Return the first controlling reason without reading market prices or stock.
+function WC3Poc_TradeRestriction takes player p, integer port returns integer
     local integer f = WC3PocAllegiance[GetPlayerId(p)]
     local integer owner = WC3PocPoliticalOwner[port]
     if WC3PocPirateBanUntil[GetPlayerId(p) * 32 + port] > WC3PocCouncilRounds then
-        return false
+        return 1
     endif
     if WC3Poc_OriginalTradeRestricted(p, port) then
-        return false
+        return 2
     endif
-    return f == 0 or owner == f or WC3PocCoastalWar[f] != owner or owner == 0
+    if f > 0 and owner > 0 and owner != f and WC3PocCoastalWar[f] == owner then
+        return 3
+    endif
+    return 0
+endfunction
+
+function WC3Poc_PoliticalTradeOpen takes player p, integer port returns boolean
+    return WC3Poc_TradeRestriction(p, port) == 0
+endfunction
+
+function WC3Poc_MarketClosedMessage takes player p, integer port returns string
+    local integer reason = WC3Poc_TradeRestriction(p, port)
+    if reason == 1 then
+        return "This market is closed by a local piracy ban. Council rounds remaining: " + I2S(WC3PocPirateBanUntil[GetPlayerId(p) * 32 + port] - WC3PocCouncilRounds) + "."
+    elseif reason == 2 then
+        return "The original city owner bars trade after a declaration of war. A one-sided alliance does not reopen it."
+    elseif reason == 3 then
+        return "Your commission is at war with the local trade authority. An expansion truce can lift this restriction."
+    endif
+    return "This market is currently closed to your captain."
 endfunction
