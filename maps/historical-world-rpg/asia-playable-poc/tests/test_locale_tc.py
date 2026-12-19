@@ -1,0 +1,35 @@
+import tempfile
+import unittest
+from pathlib import Path
+
+from locale_tc import localize, read_catalog
+
+
+class TitledMapLocaleTests(unittest.TestCase):
+    def test_localization_changes_text_but_preserves_game_command_literals(self):
+        src = b'''function Example takes nothing returns nothing
+    if cmd == "-port" then
+        call WC3Poc_Say(p, "Visit Guangzhou with -port.")
+        call IssuePointOrder(u, "move", x, y)
+    endif
+    call TriggerRegisterPlayerChatEvent(t, p, "-port", false)
+    // "This comment should be left alone."
+endfunction
+'''
+        out, missing = localize(src, {"Visit Guangzhou with -port.": "到廣州後使用 -port。"})
+        self.assertIn("到廣州後使用 -port。".encode(), out)
+        self.assertIn(b'if cmd == "-port" then', out)
+        self.assertIn(b'IssuePointOrder(u, "move", x, y)', out)
+        self.assertEqual(missing, [])
+        for key in ("-port", "move", "This comment should be left alone."):
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                localize(src, {key: "不應替換"})
+
+    def test_catalog_rejects_control_injection_and_untranslated_english(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / "zh.json"
+            for content in ('{"hello":"中文\\n兩行"}', '{"hello":"en"}',
+                            '{"x":"繁體","x":"中文"}', '{"English | title":"中文標題"}'):
+                with self.subTest(content=content), self.assertRaises(ValueError):
+                    p.write_text(content)
+                    read_catalog(p)

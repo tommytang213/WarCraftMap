@@ -10,6 +10,7 @@ import struct
 import sys
 from pathlib import Path
 
+from locale_tc import localize, read_catalog
 from port_catalog import compile_civic, compile_crews, compile_dispatches, compile_faith, compile_gazette, compile_markets, compile_personal_stories, compile_politics, compile_ports, compile_relics
 
 HERE = Path(__file__).resolve().parent
@@ -19,7 +20,7 @@ from warcraft_campaign import (  # noqa: E402
 )
 
 BASE_SHA = "9b0ef14cf0f10ce23790d7fefb5dffe8c704ba76efaf792dcaf2c42121370904"
-MAP_NAME = b"Age of Sail Asia - Harbor Trials"
+MAP_NAME = "大航海時代亞洲篇：港灣試煉".encode("utf-8")
 MAIN = b"function main takes nothing returns nothing"
 CONFIG = b"function config takes nothing returns nothing"
 INIT = b"call WC3Poc_Init()"
@@ -71,7 +72,7 @@ def inject_jass(base: bytes, declarations: bytes, gameplay: bytes) -> bytes:
     if re.search(rb"(?m)^\s*(?:end)?globals\s*$", declarations + b"\n" + gameplay):
         raise ValueError("prototype must use the original map's globals block")
     declarations.decode("ascii")
-    gameplay.decode("ascii")
+    gameplay.decode("utf-8")
     out = replace_once(base, b"\nendglobals\n", b"\n" + declarations.strip() + b"\nendglobals\n")
     out = replace_once(out, b"\n" + MAIN + b"\n", b"\n" + gameplay.strip() + b"\n\n" + MAIN + b"\n")
     out = replace_once(out, b"\nendfunction\n" + CONFIG, b"\n" + INIT + b"\nendfunction\n" + CONFIG)
@@ -180,6 +181,7 @@ def build(source: Path, output: Path, src: Path = HERE / "src") -> dict:
     extensions = [(src / "loyalty.j").read_bytes(), ports, (src / "garrison.j").read_bytes(), politics, faith, gazette, (src / "merchant.j").read_bytes(), markets, (src / "doctrine.j").read_bytes(), (src / "naval.j").read_bytes(), (src / "prize.j").read_bytes(),
                   crews, personal, (src / "company.j").read_bytes(), (src / "landwatch.j").read_bytes(), (src / "progression.j").read_bytes(), civic, (src / "explore.j").read_bytes(), dispatches, (src / "routes.j").read_bytes(), (src / "recovery.j").read_bytes(), relics]
     gameplay = replace_once(gameplay, anchor, b"\n\n".join([*extensions, anchor]))
+    gameplay, untranslated = localize(gameplay, read_catalog(src.parent / "scenario" / "zh-Hant-HK.json"))
     declarations = b"\n".join((src / name).read_bytes() for name in (
         "globals.j", "port_globals.j", "market_globals.j", "naval_globals.j",
         "crew_globals.j", "progression_globals.j", "civic_globals.j", "explore_globals.j",
@@ -215,6 +217,7 @@ def build(source: Path, output: Path, src: Path = HERE / "src") -> dict:
         raise
     return {"baseSha256": BASE_SHA, "mapSha256": digest(payload), "bytes": len(payload),
             "changedMembers": list(MEMBERS), "preservedArchiveBlockRecords": len(after.blocks) - len(changed),
+            "language": "zh-Hant-HK", "untranslatedStrings": len(untranslated),
             "nativeReforged": "not_run"}
 
 

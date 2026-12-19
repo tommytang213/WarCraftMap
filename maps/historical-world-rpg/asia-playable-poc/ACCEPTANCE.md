@@ -404,3 +404,14 @@ Freight reserves its original FIFO prefix, not just a count. When a captain
 sells, fences or donates extra lots of the same commodity, the removal starts
 after the reserved prefix. The automated test proves the still-bonded lot
 keeps its original cost and origin and only the unreserved sale earns margin.
+
+## Traditional Chinese release gate
+
+The standalone candidate defaults to Traditional Chinese for newly authored
+player text. Keep the original base's Traditional Chinese content intact.
+The authored source remains reviewable in English; the builder applies the
+Hong Kong Traditional Chinese catalogue to authored strings only, and reports
+untranslated strings rather than hiding them. Command tokens, stable indices
+and native order strings are not localized. Current coverage is incomplete;
+all visible new menus, events, choices and outcomes must be localized and
+checked in Reforged before handoff.
