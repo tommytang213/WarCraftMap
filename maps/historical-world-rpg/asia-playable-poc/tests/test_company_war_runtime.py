@@ -248,3 +248,41 @@ class CompanyWarRuntimeTests(unittest.TestCase):
         supply(0,1)  # No rice at this private warehouse; leave other stores alone.
         self.assertEqual(s["WC3PocCompanyRations"][1],5)
         self.assertEqual([s["WC3PocWarehouseCount"][k] for k in (1, 2, 17)],[1,1,1])
+
+    def test_peaceful_harbor_watch_binds_exact_company_and_restores_shipping(self):
+        g = {f"WC3Poc{k}":defaultdict(int,v) for k,v in dict(
+            HarborWatchCompany={},HarborWatchKey={},HarborWatchPort={},HarborWatchReview={},HarborWatchAfter={},
+            CompanyUnit={1:"guard",2:"other"},CompanyRations={1:4,2:7},Steward={2:1},
+            PoliticalPressure={2:0},PiracyRiskUntil={2:18}).items()}
+        location = [2]
+        access = [True]
+        g.update(WC3PocCouncilRounds=10,WC3Poc_CrewAlive=lambda u,p:p==0 and u in ("guard","other"),
+                 WC3Poc_FindPort=lambda p,u:location[0],
+                 WC3Poc_FindPortMatching=lambda p,u,port:port if location[0]==port else 0,
+                 WC3Poc_PoliticalTradeOpen=lambda p,port:access[0],
+                 IMaxBJ=max,WC3Poc_Say=lambda *_:None)
+        run_functions(g,[(SRC,"WC3Poc_HarborWatch"+n) for n in ("Order","Review")]+
+                      [(SRC.with_name("politics.j"),"WC3Poc_PiracySuppress")])
+        order,review = g["WC3Poc_HarborWatchOrder"],g["WC3Poc_HarborWatchReview"]
+        access[0] = False
+        self.assertFalse(order(0,0,1))
+        access[0] = True
+        self.assertTrue(order(0,0,1))
+        self.assertFalse(order(0,0,2))
+        self.assertEqual(g["WC3PocCompanyRations"][1],2)
+        review(0,0)
+        self.assertEqual(g["WC3PocPiracyRiskUntil"][2],18)
+        g["WC3PocCouncilRounds"] = 11
+        g["WC3PocCompanyUnit"][1] = "other"
+        review(0,0)
+        self.assertEqual(g["WC3PocPiracyRiskUntil"][2],18)
+        self.assertFalse(order(0,0,2))
+        g["WC3PocCouncilRounds"] = 13
+        g["WC3PocPiracyRiskUntil"][2] = 20
+        self.assertTrue(order(0,0,2))
+        g["WC3PocCouncilRounds"] = 14
+        review(0,0)
+        review(0,0)
+        self.assertEqual(g["WC3PocPiracyRiskUntil"][2],17)
+        self.assertEqual(g["WC3PocCompanyRations"][2],5)
+        self.assertEqual(g["WC3PocHarborWatchPort"][0],0)

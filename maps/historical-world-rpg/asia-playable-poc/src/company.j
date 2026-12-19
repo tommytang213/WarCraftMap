@@ -179,6 +179,51 @@ function WC3Poc_CompanyStoreSupply takes player p, integer key returns nothing
     set u = null
 endfunction
 
+function WC3Poc_HarborWatchOrder takes player p, integer i, integer key returns boolean
+    local unit u = WC3PocCompanyUnit[key]
+    local integer port = 0
+    if WC3Poc_CrewAlive(u, p) then
+        set port = WC3Poc_FindPort(p, u)
+    endif
+    if key <= i * 8 or key > i * 8 + 4 or port <= 0 or WC3PocSteward[port] != i + 1 or WC3PocPoliticalPressure[port] >= 5 or not WC3Poc_PoliticalTradeOpen(p, port) then
+        call WC3Poc_Say(p, "Assign your living company at an open, unblocked harbor where you are steward.")
+    elseif WC3PocPiracyRiskUntil[port] <= WC3PocCouncilRounds or WC3PocHarborWatchAfter[port] > WC3PocCouncilRounds or WC3PocHarborWatchPort[i] != 0 then
+        call WC3Poc_Say(p, "No harbor watch is available: shipping risk must be active and the local watch must be ready.")
+    elseif WC3PocCompanyRations[key] < 4 then
+        call WC3Poc_Say(p, "A harbor watch needs at least 4 rations and spends 2 now.")
+    else
+        set WC3PocCompanyRations[key] = WC3PocCompanyRations[key] - 2
+        set WC3PocHarborWatchCompany[i] = u
+        set WC3PocHarborWatchKey[i] = key
+        set WC3PocHarborWatchPort[i] = port
+        set WC3PocHarborWatchReview[i] = WC3PocCouncilRounds + 1
+        set WC3PocHarborWatchAfter[port] = WC3PocCouncilRounds + 3
+        call WC3Poc_Say(p, "Harbor watch provisioned. Keep the named company local and supplied at the next review.")
+        set u = null
+        return true
+    endif
+    set u = null
+    return false
+endfunction
+
+function WC3Poc_HarborWatchReview takes player p, integer i returns nothing
+    local integer port = WC3PocHarborWatchPort[i]
+    local integer key = WC3PocHarborWatchKey[i]
+    local unit u = WC3PocHarborWatchCompany[i]
+    if port > 0 and WC3PocCouncilRounds >= WC3PocHarborWatchReview[i] then
+        set WC3PocHarborWatchPort[i] = 0
+        set WC3PocHarborWatchKey[i] = 0
+        set WC3PocHarborWatchReview[i] = 0
+        set WC3PocHarborWatchCompany[i] = null
+        if u != null and u == WC3PocCompanyUnit[key] and WC3Poc_CrewAlive(u, p) and WC3PocCompanyRations[key] > 0 and WC3PocSteward[port] == i + 1 and WC3PocPoliticalPressure[port] < 5 and WC3Poc_FindPortMatching(p, u, port) == port and WC3Poc_PiracySuppress(p, port) then
+            call WC3Poc_Say(p, "The harbor watch reduced shipping risk by up to 3 rounds. No bounty paid.")
+        else
+            call WC3Poc_Say(p, "The harbor watch ended without reducing risk. Assigned rations were already used.")
+        endif
+    endif
+    set u = null
+endfunction
+
 function WC3Poc_RationBurn takes integer role returns integer
     if role == 3 then
         return 2
@@ -193,6 +238,7 @@ function WC3Poc_CompanyMinute takes nothing returns nothing
     local unit u = null
     loop
         exitwhen i >= 12
+        call WC3Poc_HarborWatchReview(Player(i), i)
         set n = 1
         loop
             exitwhen n > 4
@@ -331,6 +377,10 @@ function WC3Poc_CompanyChat takes nothing returns nothing
         call WC3Poc_Say(p, "Contested inland post: -company reinforce N (infantry 4 rations, spends 2; lancers 6, spend 3). -route front marks the target.")
         call WC3Poc_Say(p, "-company cargo N uses 1 unreserved rice lot from your carrier at the same open harbor.")
         call WC3Poc_Say(p, "-company store N uses 1 rice lot from your private warehouse at this harbor.")
+        call WC3Poc_Say(p, "Stewards can use -company harbor N to reduce live shipping risk at the next review.")
+        if WC3PocHarborWatchPort[i] > 0 then
+            call WC3Poc_Say(p, "Harbor watch assigned at " + WC3PocPortName[WC3PocHarborWatchPort[i]] + ".")
+        endif
         call WC3Poc_Say(p, "-company lancer: fast mounted company, 105 gold / 18 lumber, double ration use.")
     elseif cmd == "-company guard" then
         call WC3Poc_CompanyHire(p, 1)
@@ -351,6 +401,9 @@ function WC3Poc_CompanyChat takes nothing returns nothing
                 exitwhen true
             elseif cmd == "-company store " + I2S(n) then
                 call WC3Poc_CompanyStoreSupply(p, i * 8 + n)
+                exitwhen true
+            elseif cmd == "-company harbor " + I2S(n) then
+                call WC3Poc_HarborWatchOrder(p, i, i * 8 + n)
                 exitwhen true
             elseif cmd == "-company assault " + I2S(n) then
                 call WC3Poc_CompanyWarOrder(p, i * 8 + n, true)

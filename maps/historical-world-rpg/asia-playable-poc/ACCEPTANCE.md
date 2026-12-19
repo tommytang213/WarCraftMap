@@ -1232,3 +1232,11 @@ Audit schema 21 additionally requires each captain's standing-order mode,
 closed without delivery has no renewal receipt, including when forfeited
 or returned for a partial refund. The fixture detects a lost cooldown
 without requiring a second actual payout.
+
+A steward can use `-company harbor N` to assign a real supplied company
+to an open, unblocked harbor's ongoing shipping risk. It spends 2 rations
+up front and reserves the harbor for 3 rounds. The same company, still
+supplied and present, must appear at the next qualifying review while the
+charter and access still hold. The watch shortens existing risk by up to 3
+rounds, which can unblock new convoy departures, but cannot pay a bounty,
+add defense points or erase a pirate ban. Native evidence pending.

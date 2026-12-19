@@ -5,3 +5,8 @@
     integer array WC3PocFrontSupportKey
     integer array WC3PocFrontSupportRound
     unit array WC3PocFrontSupportUnit
+    unit array WC3PocHarborWatchCompany
+    integer array WC3PocHarborWatchKey
+    integer array WC3PocHarborWatchPort
+    integer array WC3PocHarborWatchReview
+    integer array WC3PocHarborWatchAfter
