@@ -1,8 +1,16 @@
 function WC3Poc_RelicAvailable takes integer i, integer n returns boolean
-    if n <= 3 then
-        return WC3PocExploreFound[i * 8 + n]
+    local integer condition = WC3PocRelicGate[n]
+    local integer key = WC3PocRelicGateKey[n]
+    if condition == 1 then
+        return WC3PocExploreFound[i * 8 + key]
+    elseif condition == 2 then
+        return WC3PocWatchPaid[i * 32 + key]
+    elseif condition == 3 then
+        return WC3PocCrewPersonal[i * 8 + key] == 2
+    elseif condition == 4 then
+        return WC3PocFreePort[i] == key
     endif
-    return WC3PocWatchPaid[i * 32 + 8]
+    return false
 endfunction
 
 function WC3Poc_RelicStatLabel takes integer n returns string
@@ -85,7 +93,7 @@ function WC3Poc_RelicChat takes nothing returns nothing
         call WC3Poc_Say(p, "Accessories: -relic claim N, or -relic equip N C (companion C). Each companion wears 1 accessory in addition to coat and kit.")
     endif
     loop
-        exitwhen n > 4
+        exitwhen n > WC3PocRelicCount
         if cmd == "-relic" then
             set c = WC3PocRelicWearer[i * 8 + n]
             set state = WC3PocRelicSource[n]
@@ -118,34 +126,7 @@ endfunction
 function WC3Poc_RelicInit takes nothing returns nothing
     local trigger chat = CreateTrigger()
     local integer i = 0
-    set WC3PocRelicName[1] = "Engraved Tide Table"
-    set WC3PocRelicGrade[1] = "Fine"
-    set WC3PocRelicSource[1] = "Complete the 1st chart clue."
-    set WC3PocRelicPort[1] = 9
-    set WC3PocRelicLevel[1] = 2
-    set WC3PocRelicStat[1] = 3
-    set WC3PocRelicValue[1] = 3
-    set WC3PocRelicName[2] = "Surveyor's Brass Rule"
-    set WC3PocRelicGrade[2] = "Superior"
-    set WC3PocRelicSource[2] = "Complete the 2nd chart clue."
-    set WC3PocRelicPort[2] = 5
-    set WC3PocRelicLevel[2] = 3
-    set WC3PocRelicStat[2] = 2
-    set WC3PocRelicValue[2] = 4
-    set WC3PocRelicName[3] = "Cedar Courier Seal"
-    set WC3PocRelicGrade[3] = "Rare"
-    set WC3PocRelicSource[3] = "Complete the 3rd chart clue."
-    set WC3PocRelicPort[3] = 11
-    set WC3PocRelicLevel[3] = 3
-    set WC3PocRelicStat[3] = 3
-    set WC3PocRelicValue[3] = 5
-    set WC3PocRelicName[4] = "Manila Watch Signet"
-    set WC3PocRelicGrade[4] = "Rare"
-    set WC3PocRelicSource[4] = "Win Manila's land watch."
-    set WC3PocRelicPort[4] = 8
-    set WC3PocRelicLevel[4] = 2
-    set WC3PocRelicStat[4] = 1
-    set WC3PocRelicValue[4] = 3
+    // @RELIC_CATALOG@
     loop
         exitwhen i >= 12
         if GetPlayerController(Player(i)) == MAP_CONTROL_USER and GetPlayerSlotState(Player(i)) == PLAYER_SLOT_STATE_PLAYING then

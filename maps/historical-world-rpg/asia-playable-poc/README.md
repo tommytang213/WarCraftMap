@@ -223,7 +223,7 @@ units, uncover fog, or change the assigned traveler.
 within 96 units of their home landing. Stop the hero and wait for combat
 to clear first. It cannot move active objective actors or heal anyone.
 
-The `-relic` collection contains 4 named reward accessories earned from
-clues and Manila's watch. Each companion may wear 1. Claim and inspect
+The `-relic` collection contains 6 named reward accessories earned from
+clues, Manila's watch, a companion voyage, and a free-port compact. Each companion may wear 1. Claim and inspect
 them there; swaps and transfers work at an open harbor when both
 companions are present, without duplicating ownership or bonuses.

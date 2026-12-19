@@ -1,0 +1,55 @@
+from collections import defaultdict
+from pathlib import Path
+import json
+import unittest
+
+from jass_subset import run_functions
+from port_catalog import compile_relics
+
+
+HERE = Path(__file__).resolve().parents[1]
+SOURCE = HERE / "src/relics.j"
+
+
+class RelicTests(unittest.TestCase):
+    def test_catalog_is_bounded_and_local_unlocks_match_the_port(self):
+        rows = json.loads((HERE / "scenario/relics.json").read_text())
+        self.assertIn(b"WC3PocRelicCount = 6", compile_relics(rows, SOURCE.read_bytes(), 11, 4))
+        with self.assertRaises(ValueError):
+            compile_relics([*rows[:5], dict(rows[5], key=1)], SOURCE.read_bytes(), 11, 4)
+        with self.assertRaises(ValueError):
+            compile_relics(rows + rows[:2], SOURCE.read_bytes(), 11, 4)
+
+    def test_exact_transfer_conserves_single_bonus_and_rejects_wrong_port(self):
+        fields = "RelicWearer RelicOwned RelicAtCrew CrewUnit RelicLevel CrewName RelicName RelicValue RelicStat"
+        s = {f"WC3Poc{name}": defaultdict(int) for name in fields.split()}
+        s["WC3PocCrewUnit"].update({1:"a", 2:"b"})
+        s["WC3PocRelicOwned"][1] = True
+        s["WC3PocRelicValue"][1] = 3
+        s["WC3PocRelicStat"][1] = 3
+        s["WC3PocRelicLevel"][1] = 2
+        s["WC3PocRelicName"][1] = "Tide Table"
+        s["WC3PocCrewName"].update({1:"A", 2:"B"})
+        intellect = {"a": 10, "b": 8}
+        port = {"a": 1, "b": 4}
+        s.update(
+            WC3Poc_CrewAlive=lambda u, p: u in intellect,
+            WC3Poc_FindPort=lambda p, u: port[u],
+            WC3Poc_FindPortMatching=lambda p, u, n: port[u] if port[u] == n else 0,
+            WC3Poc_PoliticalTradeOpen=lambda p, n: True,
+            GetHeroLevel=lambda u: 2, WC3Poc_Say=lambda p, msg: None,
+            I2S=str, GetHeroInt=lambda u, bonus: intellect[u],
+            SetHeroInt=lambda u, value, hide: intellect.update({u:value}),
+            SetHeroStr=lambda *a: None, GetHeroStr=lambda *a: 0,
+            SetHeroAgi=lambda *a: None, GetHeroAgi=lambda *a: 0,
+        )
+        run_functions(s, [(SOURCE, "WC3Poc_RelicEffect"), (SOURCE, "WC3Poc_RelicEquip")])
+        equip = s["WC3Poc_RelicEquip"]
+        equip(0, 0, 1, 1)
+        equip(0, 0, 1, 2)
+        self.assertEqual(intellect, {"a": 13, "b": 8})
+        port["b"] = 1
+        equip(0, 0, 1, 2)
+        equip(0, 0, 1, 2)
+        self.assertEqual(intellect, {"a": 10, "b": 11})
+        self.assertEqual(s["WC3PocRelicWearer"][1], 2)

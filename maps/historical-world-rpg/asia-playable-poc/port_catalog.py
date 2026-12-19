@@ -356,3 +356,29 @@ def compile_gazette(rows, template, port_count, goods_count):
              "Title": _text(row["title"], 70), "Body": _text(row["body"], 190)}
         out.extend(f"    set WC3PocGazette{k}[{i}] = {val}" for k, val in v.items())
     return template.replace(marker, "\n".join(out).encode("ascii"))
+
+
+def compile_relics(rows, template, port_count, crew_count):
+    marker = b"    // @RELIC_CATALOG@"
+    if not isinstance(rows, list) or not 1 <= len(rows) <= 7 or template.count(marker) != 1:
+        raise ValueError("invalid relic count or catalog marker")
+    gates = {"clue": (1, 3), "watch": (2, port_count), "voyage": (3, crew_count), "free": (4, port_count)}
+    stats = {"STR": 1, "AGI": 2, "INT": 3}
+    names = set()
+    out = [f"    set WC3PocRelicCount = {len(rows)}"]
+    for i, row in enumerate(rows, 1):
+        if set(row) != {"name", "grade", "port", "level", "stat", "bonus", "gate", "key", "source"}:
+            raise ValueError("unexpected relic fields")
+        if row["name"] in names or row["grade"] not in ("Fine", "Superior", "Rare") or row["gate"] not in gates or row["stat"] not in stats:
+            raise ValueError("duplicate name or unknown relic classification")
+        names.add(row["name"])
+        gate, key_max = gates[row["gate"]]
+        port, key = _number(row["port"], 1, port_count), _number(row["key"], 1, key_max)
+        if row["gate"] in ("watch", "free") and key != port:
+            raise ValueError("local relic eligibility must reference its port")
+        v = {"Name": _text(row["name"], 45), "Grade": _text(row["grade"], 15),
+             "Source": _text(row["source"], 90), "Port": port,
+             "Level": _number(row["level"], 1, 10), "Stat": stats[row["stat"]],
+             "Value": _number(row["bonus"], 1, 6), "Gate": gate, "GateKey": key}
+        out.extend(f"    set WC3PocRelic{field}[{i}] = {value}" for field, value in v.items())
+    return template.replace(marker, "\n".join(out).encode("ascii"))

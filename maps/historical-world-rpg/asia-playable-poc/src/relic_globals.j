@@ -8,3 +8,6 @@
     boolean array WC3PocRelicOwned
     integer array WC3PocRelicWearer
     integer array WC3PocRelicAtCrew
+    integer WC3PocRelicCount = 0
+    integer array WC3PocRelicGate
+    integer array WC3PocRelicGateKey
