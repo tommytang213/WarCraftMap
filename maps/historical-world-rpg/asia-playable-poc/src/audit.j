@@ -246,6 +246,13 @@ function WC3Poc_Audit takes player p returns nothing
     call WC3Poc_AuditTradeAuthority(p, 5)
     call WC3Poc_AuditTradeAuthority(p, 8)
     call WC3Poc_AuditMerchantRoutes(p, i)
-    call WC3Poc_AuditRow(p, 99, 0, "17," + I2S(WC3PocAuditRows))
+    set n = 1
+    loop
+        exitwhen n > WC3PocPortCount
+        call WC3Poc_AuditRow(p, 29, n, I2S(WC3PocGranaryReady[n]) + "," + I2S(WC3Poc_ReserveCap(n)) + "," + I2S(WC3PocMarketOffer[n * 16 + 1]))
+        set n = n + 1
+    endloop
+    call WC3Poc_AuditRow(p, 30, 0, I2S(WC3PocCommonwealthReliefRound[i]))
+    call WC3Poc_AuditRow(p, 99, 0, "18," + I2S(WC3PocAuditRows))
     set u = null
 endfunction

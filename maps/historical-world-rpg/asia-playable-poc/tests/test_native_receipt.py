@@ -97,3 +97,17 @@ class NativeReceiptTests(unittest.TestCase):
         self.assertEqual(rows[2, 27, 1], "0"*13 + "3" + "0"*52)
         self.assertEqual(rows[2, 27, 3], "0"*5 + "2" + "0"*60)
         self.assertEqual(rows[2, 28, 0], "-5")
+
+    def test_rice_audit_detects_lost_capacity_stock_or_shared_cooldown(self):
+        authorities = "[#40] 26:1:7,2,0,0\n[#40] 26:5:-1,3,0,0\n[#40] 26:8:11,4,0,0\n"
+        routes = "".join(f"[#40] 27:{origin}:" + "0" * 66 + "\n" for origin in range(1, 12))
+        food = "[#40] 29:1:9,4,5\n" + "".join(f"[#40] 29:{p}:0,3,3\n" for p in range(2,12))
+        logs = authorities + routes + "[#40] 28:0:18\n" + food + "[#40] 30:0:11\n[#40] 99:0:18,49"
+        old = self.snapshot().replace("[#40] 99:0:15,22",logs)
+        self.assertEqual(compare(old,old),[])
+        new = old.replace("29:1:9,4,5","29:1:9,4,4").replace("30:0:11","30:0:0")
+        self.assertEqual([key for key, _, _ in compare(old,new)], [(29,1),(30,0)])
+        for damaged in (old.replace("29:1:9,4,5","29:1:0,4,5"),
+                        old.replace("[#40] 30:0:11\n","").replace("18,49","18,48")):
+            with self.assertRaises(ValueError):
+                compare(damaged,damaged)

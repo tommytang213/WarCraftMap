@@ -1121,3 +1121,11 @@ structure is complete and the port actually has at least 3 reserve units.
 Keeping relief under the local watch or contracting boats in Quanzhou
 unlocks a different follow-up for the exact captain who settled the
 choice. No clock advance or free rice is granted when the offer appears.
+
+Audit schema 18 includes each port's granary construction deadline,
+reserve capacity and actual rice stock, alongside the requesting
+commonwealth's shared relief deadline. Witness a pending build across
+save/reload, a completed granary replenished with paid rice, and a
+2-port transfer followed by a same-round refusal of a second delivery.
+Those steps and the exact native archive identity still require in-game
+evidence.
