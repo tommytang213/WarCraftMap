@@ -15,7 +15,7 @@ class ImportTrafficTests(unittest.TestCase):
     def setUp(self):
         fields = ("ImportSource ImportTarget ImportGood ImportInterval ImportFromFaction ImportToFaction "
                   "ImportExpires ImportLastDispatch ImportDelivered ImportLost ImportShip "
-                  "PoliticalOwner PoliticalPressure CoastalWar MarketOffer OfferCap PortBerthX PortBerthY")
+                  "PoliticalOwner PoliticalPressure PiracyRiskUntil CoastalWar MarketOffer OfferCap PortBerthX PortBerthY")
         self.s = {f"WC3Poc{k}": defaultdict(int) for k in fields.split()}
         self.s["WC3PocImportShip"] = defaultdict(lambda: None)
         for k, value in {
@@ -76,6 +76,19 @@ class ImportTrafficTests(unittest.TestCase):
         self.step(1)
         self.assertEqual(s["WC3PocMarketOffer"][145], 1)
         self.assertEqual((s["WC3PocImportLost"][1], s["WC3PocImportDelivered"][1]), (1, 0))
+
+    def test_severe_risk_delays_departure_without_confiscating_a_lot(self):
+        risk = self.s["WC3PocPiracyRiskUntil"]
+        risk[9] = 13
+        self.assertFalse(self.sail(1))
+        self.assertEqual(self.s["WC3PocMarketOffer"][17], 5)
+        self.s["WC3PocCouncilRounds"] = 8
+        self.assertTrue(self.sail(1))
+        risk[9] = 18  # A new raid does not erase cargo already on the water.
+        self.x = 500.0
+        self.step(1)
+        self.assertEqual(self.s["WC3PocImportDelivered"][1], 1)
+        self.assertEqual(self.s["WC3PocMarketOffer"][145], 2)
 
     def test_route_catalog_only_exports_a_real_surplus(self):
         market = json.loads((HERE / "scenario/markets.json").read_text())

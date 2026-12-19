@@ -427,6 +427,9 @@ function WC3Poc_ShipDeath takes nothing returns nothing
                         call WC3Poc_StoryCost(Player(i), -60, 0)
                         call WC3Poc_Say(Player(i), "Wartime bounty redeemed. Your letter is spent.")
                     endif
+                    if WC3Poc_FindPortMatching(Player(i), killer, port) == port and WC3Poc_PiracySuppress(Player(i), port) then
+                        call WC3Poc_Say(Player(i), "The local patrol cut 3 rounds of shipping risk. Personal trade bans are unchanged.")
+                    endif
                     call WC3Poc_Say(Player(i), "Patrol paid. Your escort gained experience and the port gained trust in you.")
                 else
                     call WC3Poc_Say(Player(i), "Raid cleared by someone else. No escort experience or reward.")

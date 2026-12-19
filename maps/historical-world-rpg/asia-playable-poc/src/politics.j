@@ -3,9 +3,17 @@ function WC3Poc_PiracyRecord takes player p, integer i, integer port, integer we
     set WC3PocPirateRaidSpent[k] = true
     set WC3PocPirateInfamy[i] = IMinBJ(30, WC3PocPirateInfamy[i] + weight)
     set WC3PocPirateBanUntil[k] = WC3PocCouncilRounds + 8
-    set WC3PocPiracyRiskUntil[port] = WC3PocCouncilRounds + 4
+    set WC3PocPiracyRiskUntil[port] = IMinBJ(WC3PocCouncilRounds + 10, IMaxBJ(WC3PocCouncilRounds + 4, WC3PocPiracyRiskUntil[port] + 3))
     set WC3PocPortRespect[k] = IMaxBJ(0, WC3PocPortRespect[k] - weight)
     call WC3Poc_Say(p, "Piracy recorded. Local trust fell and the victim harbor closes its services to you for 8 rounds.")
+endfunction
+
+function WC3Poc_PiracySuppress takes player p, integer port returns boolean
+    if WC3PocPiracyRiskUntil[port] <= WC3PocCouncilRounds or not WC3Poc_PoliticalTradeOpen(p, port) then
+        return false
+    endif
+    set WC3PocPiracyRiskUntil[port] = IMaxBJ(WC3PocCouncilRounds, WC3PocPiracyRiskUntil[port] - 3)
+    return true
 endfunction
 
 function WC3Poc_WorldAnnounce takes string msg returns nothing
@@ -370,6 +378,9 @@ function WC3Poc_PoliticsBoard takes player p, integer port returns nothing
     if port != 0 then
         call WC3Poc_Say(p, WC3PocPortName[port] + ": " + WC3PocFactionName[office] + ", defense " + I2S(WC3PocPoliticalDefense[port]) + ", company defense +" + I2S(WC3Poc_GarrisonStrength(port, office)) + ", pressure " + I2S(WC3PocPoliticalPressure[port]) + "/9.")
         call WC3Poc_Say(p, "Local reserve: " + I2S(WC3PocLocalReserve[port]) + "/" + I2S(WC3Poc_ReserveCap(port)) + " | campaign losses: " + I2S(WC3PocReserveLosses[port]))
+        if WC3PocPiracyRiskUntil[port] > WC3PocCouncilRounds then
+            call WC3Poc_Say(p, "Shipping risk at this harbor: " + I2S(WC3PocPiracyRiskUntil[port] - WC3PocCouncilRounds) + " rounds left. New convoys wait while at least 6 remain.")
+        endif
         call WC3Poc_Say(p, "-pact fortify (stewards), -pact truce (commission at seat), -pact letter (issue), -pact letters (status).")
         if WC3PocFreeFormerFaction[port] != 0 then
             call WC3Poc_CommonwealthStatus(p, i, port)

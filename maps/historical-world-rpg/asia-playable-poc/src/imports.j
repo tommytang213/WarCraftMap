@@ -39,6 +39,10 @@ function WC3Poc_ImportSail takes integer n returns boolean
     if WC3PocImportShip[n] != null or WC3PocCouncilRounds < WC3PocImportLastDispatch[n] + WC3PocImportInterval[n] or WC3PocMarketOffer[stock] < 3 or WC3PocMarketOffer[landing] >= WC3PocOfferCap[landing] or not WC3Poc_ImportOpen(src, dst, f, other) then
         return false
     endif
+    // High risk delays new departures, not a ship that has already reserved stock.
+    if WC3PocPiracyRiskUntil[src] - WC3PocCouncilRounds >= 6 or WC3PocPiracyRiskUntil[dst] - WC3PocCouncilRounds >= 6 then
+        return false
+    endif
     if IsTerrainPathable(WC3PocPortBerthX[src], WC3PocPortBerthY[src], PATHING_TYPE_FLOATABILITY) then
         return false
     endif

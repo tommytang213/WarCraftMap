@@ -780,3 +780,14 @@ a replacement letter. Check issue, wrong jurisdiction, expiry, truce,
 reissued-letter preview rejection, and a later native save/reload. A normal
 anti-raider patrol is not a historical simulation of prize court law.
 Native evidence: pending.
+
+### Cumulative shipping risk
+
+A first pirate incident creates 4 rounds of regional risk; repeated incidents
+extend it up to 10. Routes delay new departures at 6 or more rounds of risk
+at either end, without reserving stock early or cancelling a cargo already
+sailing just because of piracy. A qualified local patrol win shortens the
+risk by 3 rounds without modifying any offender's trade ban. Check
+two separate captains increasing risk, a route waiting while local stock is
+unchanged, and departures resuming after decay or lawful suppression.
+Native evidence: pending.

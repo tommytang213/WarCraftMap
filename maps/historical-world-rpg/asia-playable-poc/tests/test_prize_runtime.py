@@ -55,7 +55,7 @@ class PrizeRuntimeTests(unittest.TestCase):
                       [(SRC / "captives.j", f"WC3Poc_Captive{name}") for name in
                        ("Clear", "Aboard", "Tick", "Resolve", "Status")] +
                       [(SRC / "naval.j", "WC3Poc_RaidEligible"),
-                       (SRC / "politics.j", "WC3Poc_LetterValid"), (SRC / "politics.j", "WC3Poc_LetterIssue"), (SRC / "politics.j", "WC3Poc_PiracyRecord")])
+                       (SRC / "politics.j", "WC3Poc_LetterValid"), (SRC / "politics.j", "WC3Poc_LetterIssue"), (SRC / "politics.j", "WC3Poc_PiracyRecord"), (SRC / "politics.j", "WC3Poc_PiracySuppress")])
         self.s["WC3PocPatrolPort"][0] = 1
         self.s["WC3PocPatrolShip"][0] = 1
         self.s["WC3PocShip"][1] = "escort"
@@ -127,6 +127,21 @@ class PrizeRuntimeTests(unittest.TestCase):
                 self.assertFalse(self.costs)
                 self.assertEqual(self.s["WC3PocPrivateer"][0], 1)
                 self.assertEqual(self.s["WC3PocPatrolPort"][0], 1)
+
+    def test_raid_pressure_compounds_is_bounded_and_patrols_reduce_it(self):
+        g = self.s
+        g["WC3PocCouncilRounds"] = 40
+        for i, until in enumerate((44, 47, 50, 50)):
+            g["WC3Poc_PiracyRecord"](i, i, 1, 3)
+            self.assertEqual(g["WC3PocPiracyRiskUntil"][1], until)
+        g["WC3Poc_PoliticalTradeOpen"] = lambda *_: False
+        self.assertFalse(g["WC3Poc_PiracySuppress"](0, 1))
+        g["WC3Poc_PoliticalTradeOpen"] = lambda *_: True
+        self.assertTrue(g["WC3Poc_PiracySuppress"](8, 1))
+        self.assertEqual(g["WC3PocPiracyRiskUntil"][1], 47)
+        self.assertEqual(g["WC3PocPirateBanUntil"][1], 48)
+        g["WC3PocCouncilRounds"] = 47
+        self.assertFalse(g["WC3Poc_PiracySuppress"](8, 1))
 
     def test_letter_issue_binds_target_once_only_and_respects_expiry(self):
         issue, valid = self.s["WC3Poc_LetterIssue"], self.s["WC3Poc_LetterValid"]
