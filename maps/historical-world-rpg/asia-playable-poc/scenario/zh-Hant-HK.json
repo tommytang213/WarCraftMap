@@ -1403,7 +1403,7 @@
   "Convoy raider": "襲擊船隊的海盜",
   "A raider is pursuing your Escort. Drive it off before the convoy unloads to claim the escort reward.": "海盜正追擊你的護航艦。請在船隊卸貨前擊退海盜，方可領取護航賞金。",
   "Escort ended without a reward. The assigned hull must be close at unloading and any pursuing raider must be defeated.": "護航結束，未有賞金。卸貨時，指定護航船須在附近，並已擊退追兵。",
-  "Use -route story / freight / convoy / clue / war / front / captive, -route crew N, or -route N for a charted harbor.": "用 -route 配合 story、freight、convoy、clue、war、front 或 captive 標示目的地；-route crew N 標示同伴航程，-route N 標示已繪入海圖的港口。",
+  "Use -route story / freight / convoy / clue / war / front / captive / watch, -route company N / crew N, or -route N for a charted harbor.": "輸入 -route story、freight、convoy、clue、war、front、captive 或 watch 標記目的地；用 -route company N 標記第 N 支部隊、-route crew N 標記同伴航程，或 -route N 標記已記錄的港口。",
   "Your assigned convoy is marked at its current position.": "小地圖已標示你護航的船隊目前位置。",
   "You do not have a valid sailing convoy to mark.": "你沒有可標示的有效護航船隊。",
   "Escort in progress toward ": "正在護航前往",
@@ -2219,5 +2219,9 @@
   "Rations handed over: ": "已交接口糧：",
   "Cannot share: keep one minute of food with the donor and do not exceed 10 rations at the recipient.": "未能分糧：交糧部隊須保留 1 分鐘的口糧，收糧部隊最多可持有 10 份。",
   "Bring two different living companies you own within 300 range and unload them first.": "請先讓兩支由你指揮、仍然存活的不同部隊下船，並靠近至 300 距離以內。",
-  "-company share A B hands up to 3 rations from nearby company A to company B.": "輸入 -company share A B，讓附近的 A 部隊交最多 3 份口糧給 B 部隊。"
+  "-company share A B hands up to 3 rations from nearby company A to company B.": "輸入 -company share A B，讓附近的 A 部隊交最多 3 份口糧給 B 部隊。",
+  "Harbor watch": "港口巡守",
+  "No pending harbor watch with its original living company.": "沒有由原定在生部隊執行的待辦港口巡守。",
+  "Your company is marked at its current position.": "已在小地圖標記你的部隊目前的位置。",
+  "That company is missing, no longer yours or aboard a transport.": "該部隊已失蹤、不再由你指揮，或正在運輸船上。"
 }

@@ -12,12 +12,20 @@ class RouteTests(unittest.TestCase):
     def setUp(self):
         self.messages, self.pings = [], []
         self.cmd, self.war, self.captive = "-route front", 3, True
+        self.loaded = set()
+        self.owners = {"guard": 0, "other guard": 1}
         self.s = {
             "WC3PocCurrentBranch": defaultdict(int), "WC3PocDispatchActive": defaultdict(int),
             "WC3PocEscortAssignment": defaultdict(int), "WC3PocImportEscortCaptain": defaultdict(int),
             "WC3PocImportShip": {2:"convoy"}, "WC3Poc_ImportLive": lambda u:u=="convoy",
             "WC3Poc_ImportEscortValid": lambda n:n==2,
             "GetUnitX": lambda _: -4890.0, "GetUnitY": lambda _: -7100.0,
+            "WC3PocHarborWatchPort": defaultdict(int),
+            "WC3PocHarborWatchKey": defaultdict(int),
+            "WC3PocHarborWatchCompany": defaultdict(lambda: None),
+            "WC3PocCompanyUnit": defaultdict(lambda: None, {1: "guard", 9: "other guard"}),
+            "WC3Poc_CrewAlive": lambda u, p: self.owners.get(u) == p,
+            "IsUnitLoaded": lambda u: u in self.loaded,
             "WC3PocExploreActive": defaultdict(int), "WC3PocAllegiance": {0: 1}, "WC3PocPortCount": 11,
             "WC3PocFrontPostX": {3: 1232.0}, "WC3PocFrontPostY": {3: -4880.0},
             "WC3PocPortName": {1: "Guangzhou", 3: "Wenzhou", 9: "Haojing"},
@@ -73,3 +81,33 @@ class RouteTests(unittest.TestCase):
         self.s["WC3PocImportShip"][2]=None
         self.s["WC3Poc_RoutesChat"]()
         self.assertEqual(len(self.pings),1)
+
+    def test_field_pin_does_not_show_loaded_or_other_players_company(self):
+        self.cmd = "-route company 1"
+        query = self.s["WC3Poc_RoutesChat"]
+        query()
+        self.assertEqual(self.pings, [(0, -4890.0, -7100.0, 5.0)])
+        self.loaded.add("guard")
+        query()
+        self.loaded.clear()
+        self.s["WC3PocCompanyUnit"][1] = "other guard"
+        query()
+        self.cmd = "-route company 9"
+        query()
+        self.assertEqual(len(self.pings), 1)
+
+    def test_watch_pin_requires_exact_registered_company_not_replacement(self):
+        self.cmd = "-route watch"
+        query = self.s["WC3Poc_RoutesChat"]
+        query()
+        self.s["WC3PocHarborWatchPort"][0] = 1
+        self.s["WC3PocHarborWatchKey"][0] = 1
+        self.s["WC3PocHarborWatchCompany"][0] = "guard"
+        query()
+        self.assertEqual(self.pings, [(0, -6000.0, -7440.0, 5.0)])
+        self.s["WC3PocCompanyUnit"][1] = "replacement"
+        self.owners["replacement"] = 0
+        query()
+        self.s["WC3PocHarborWatchKey"][0] = 9
+        query()
+        self.assertEqual(len(self.pings), 1)

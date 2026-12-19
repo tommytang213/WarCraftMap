@@ -27,7 +27,7 @@ function WC3Poc_RoutesChat takes nothing returns nothing
     local integer c = 0
     local string cmd = GetEventPlayerChatString()
     if cmd == "-route" then
-        call WC3Poc_Say(p, "Use -route story / freight / convoy / clue / war / front / captive, -route crew N, or -route N for a charted harbor.")
+        call WC3Poc_Say(p, "Use -route story / freight / convoy / clue / war / front / captive / watch, -route company N / crew N, or -route N for a charted harbor.")
         if choice > 0 then
             call WC3Poc_Say(p, "Story: " + WC3PocStoryTitle[WC3PocCurrentStory[i]] + " -> " + WC3PocPortName[WC3PocStoryDestination[choice]] + ".")
         endif
@@ -81,6 +81,28 @@ function WC3Poc_RoutesChat takes nothing returns nothing
         endif
     elseif cmd == "-route clue" then
         call WC3Poc_RoutePing(p, WC3Poc_ExploreNextPort(i, clue), "Clue coast", WC3PocExploreScout[i])
+    elseif cmd == "-route watch" then
+        set port = WC3PocHarborWatchPort[i]
+        set c = WC3PocHarborWatchKey[i]
+        set ship = WC3PocHarborWatchCompany[i]
+        if port > 0 and c > i * 8 and c <= i * 8 + 4 and WC3Poc_CrewAlive(ship, p) and ship == WC3PocCompanyUnit[c] then
+            call WC3Poc_RoutePing(p, port, "Harbor watch", ship)
+        else
+            call WC3Poc_Say(p, "No pending harbor watch with its original living company.")
+        endif
+        set ship = null
+    elseif StringLength(cmd) == 16 and SubString(cmd, 0, 15) == "-route company " then
+        set c = S2I(SubString(cmd, 15, 16))
+        if c >= 1 and c <= 4 and cmd == "-route company " + I2S(c) then
+            set ship = WC3PocCompanyUnit[i * 8 + c]
+            if WC3Poc_CrewAlive(ship, p) and not IsUnitLoaded(ship) then
+                call PingMinimapForPlayer(p, GetUnitX(ship), GetUnitY(ship), 5.0)
+                call WC3Poc_Say(p, "Your company is marked at its current position.")
+            else
+                call WC3Poc_Say(p, "That company is missing, no longer yours or aboard a transport.")
+            endif
+        endif
+        set ship = null
     elseif SubString(cmd, 0, 12) == "-route crew " then
         set c = S2I(SubString(cmd, 12, StringLength(cmd)))
         if c >= 1 and c <= WC3PocCrewCount and cmd == "-route crew " + I2S(c) then

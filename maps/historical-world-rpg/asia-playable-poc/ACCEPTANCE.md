@@ -1264,3 +1264,9 @@ and both companies refresh their doctrine condition. Field sharing pays
 nothing, has no effect on trade stock and cannot substitute for hiring a
 local watch or meeting its existing requirements. Verify engine range and
 transport behavior in Reforged before handoff.
+
+The private `-route company N` pin finds an owned unloaded company at its
+current location, even inland. `-route watch` marks the assigned harbor's
+land approach and names the original assigned company. A replacement or
+foreign company's position is not revealed. The pins do not move units,
+spend rations, or resolve the watch.
