@@ -905,3 +905,14 @@ fee and requires higher trust abroad (12, not 8) for recognition.
 It never removes outstanding trade restrictions. Verify poor or unpaid
 cases cannot found, and save/reload at a recognized member port.
 Native evidence: pending.
+
+### Haven shipwrights
+
+At a live member berth in Wenzhou or Hue, `-prize rig` can fit the
+selected local Escort even without a standard Escort yard. The independent
+captain pays 85 gold and consumes 2 hardwood lots from that actual market.
+It lights the same permanent vessel flag as ordinary rigging and cannot
+be stacked with it. Distant, loaded, foreign, already upgraded, blocked,
+and assigned patrol/convoy hulls cannot receive the refit. Automated
+checks cover eligibility and transaction behavior; native speed and
+reload remain unverified.

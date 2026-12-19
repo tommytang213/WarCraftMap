@@ -169,6 +169,35 @@ function WC3Poc_VeteranFreight takes player p, unit u returns nothing
     endloop
 endfunction
 
+function WC3Poc_InstallRig takes integer key returns nothing
+    set WC3PocShipRigged[key] = true
+    call WC3Poc_VeteranUpdate(key)
+endfunction
+
+function WC3Poc_HavenRig takes player p, integer i returns nothing
+    local integer port = WC3PocHavenPort[i]
+    local integer key = WC3PocShipSelected[i]
+    local unit escort = WC3PocShip[key]
+    local integer timber = port * 16 + 6
+    local integer route = WC3PocEscortAssignment[i]
+    if not WC3Poc_HavenMemberAt(p, i, port) then
+        call WC3Poc_Say(p, "Rigging requires an active berth in this haven.")
+    elseif key <= i * 8 or key > i * 8 + 6 or WC3PocShipClass[key] != 2 or escort == null or GetUnitTypeId(escort) == 0 or GetOwningPlayer(escort) != p or GetWidgetLife(escort) <= 0.405 or IsUnitHidden(escort) or IsUnitLoaded(escort) or WC3Poc_FindPortMatching(p, escort, port) != port then
+        call WC3Poc_Say(p, "Bring your selected, living Escort to the haven berth.")
+    elseif (WC3PocPatrolPort[i] != 0 and WC3PocPatrolShip[i] == key) or (route > 0 and WC3PocImportEscortHull[route] == escort) then
+        call WC3Poc_Say(p, "Finish this Escort's current mission before fitting new rigging.")
+    elseif WC3PocShipRigged[key] then
+        call WC3Poc_Say(p, "This Escort already has upgraded rigging. Nothing charged.")
+    elseif WC3PocMarketOffer[timber] >= 2 and WC3Poc_StoryCost(p, 85, 0) then
+        set WC3PocMarketOffer[timber] = WC3PocMarketOffer[timber] - 2
+        call WC3Poc_InstallRig(key)
+        call WC3Poc_Say(p, "Haven rig fitted: the same +35 speed as standard rigging, up to the game cap.")
+    else
+        call WC3Poc_Say(p, "Haven rigging needs 85 gold and 2 lots of local hardwood.")
+    endif
+    set escort = null
+endfunction
+
 function WC3Poc_Refit takes player p, integer kind returns nothing
     local integer i = GetPlayerId(p)
     local integer key = WC3PocShipSelected[i]
@@ -198,8 +227,7 @@ function WC3Poc_Refit takes player p, integer kind returns nothing
         endif
     elseif kind == 2 and not WC3PocShipRigged[key] then
         if WC3Poc_StoryCost(p, 65, 9) then
-            set WC3PocShipRigged[key] = true
-            call WC3Poc_VeteranUpdate(key)
+            call WC3Poc_InstallRig(key)
             call WC3Poc_Say(p, "New rig set: +35 movement speed, up to the game cap.")
         else
             call WC3Poc_Say(p, "Rigging requires 65 gold and 9 lumber.")

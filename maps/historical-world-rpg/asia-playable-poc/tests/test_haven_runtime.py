@@ -13,19 +13,24 @@ class HavenTests(unittest.TestCase):
             "HavenPort": {}, "HavenRepairAfter": {}, "Allegiance": {}, "PirateInfamy": {0: 6},
             "ShipSelected": {0: 2}, "Ship": {2: "escort", 3: "packet"},
             "ShipClass": {2: 2, 3: 1}, "MarketOffer": {54: 2}, "PatrolPort": {},
+            "PatrolShip": {}, "EscortAssignment": {}, "ImportEscortHull": {}, "ShipRigged": {},
         }.items()}
         self.open, self.hp, self.funds, self.escort_port = True, 100.0, 100, 3
         self.costs = []
+        self.rig_updates = []
         self.s.update(
             WC3PocCouncilRounds=5, WC3Poc_PoliticalTradeOpen=lambda p, port: self.open,
             WC3Poc_Say=lambda *_: None, WC3Poc_StoryCost=self.pay,
             GetUnitTypeId=lambda u: 1, GetOwningPlayer=lambda u: 0,
+            IsUnitLoaded=lambda u: False, IsUnitHidden=lambda u: False,
+            WC3Poc_VeteranUpdate=self.rig_updates.append,
             GetWidgetLife=lambda u: self.hp, BlzGetUnitMaxHP=lambda u: 500,
             WC3Poc_FindPortMatching=lambda p, u, port: self.escort_port,
             SetWidgetLife=lambda u, hp: setattr(self, "hp", hp), I2R=float, RMinBJ=min,
         )
         run_functions(self.s, [(SRC, f"WC3Poc_Haven{name}") for name in
-                              ("Site", "MemberAt", "Join", "Leave", "Repair")])
+                              ("Site", "MemberAt", "Join", "Leave", "Repair")] +
+                      [(SRC.with_name("naval.j"), f"WC3Poc_{name}") for name in ("HavenRig", "InstallRig")])
 
     def pay(self, player, gold, lumber):
         if self.funds < gold:
@@ -78,3 +83,38 @@ class HavenTests(unittest.TestCase):
         repair(0, 0, 3)
         self.assertEqual(self.hp, 500.0)
         self.assertEqual(self.costs, [50, 19, 19])
+
+    def test_haven_rig_is_exact_paid_and_nonstacking(self):
+        s = self.s
+        rig = s["WC3Poc_HavenRig"]
+        s["WC3PocHavenPort"][0] = 3
+        self.escort_port = 7
+        rig(0, 0)
+        self.escort_port = 3
+        s["WC3PocShipSelected"][0] = 3
+        rig(0, 0)
+        s["WC3PocShipSelected"][0] = 2
+        s["WC3PocEscortAssignment"][0] = 1
+        s["WC3PocImportEscortHull"][1] = "escort"
+        rig(0, 0)
+        s["WC3PocEscortAssignment"][0] = 0
+        s["WC3PocPatrolPort"][0] = 3
+        s["WC3PocPatrolShip"][0] = 2
+        rig(0, 0)
+        s["WC3PocPatrolPort"][0] = 0
+        self.open = False
+        rig(0, 0)
+        self.open = True
+        s["WC3PocMarketOffer"][54] = 1
+        rig(0, 0)
+        s["WC3PocMarketOffer"][54] = 2
+        self.funds = 84
+        rig(0, 0)
+        self.assertEqual((self.costs, self.rig_updates, s["WC3PocMarketOffer"][54]), ([], [], 2))
+        self.funds = 500
+        rig(0, 0)
+        s["WC3PocMarketOffer"][54] = 2
+        rig(0, 0)
+        self.assertEqual((self.costs, self.rig_updates, s["WC3PocMarketOffer"][54]), ([85], [2], 2))
+        self.assertTrue(s["WC3PocShipRigged"][2])
+        self.assertFalse(s["WC3PocShipRigged"][3])

@@ -257,6 +257,8 @@ function WC3Poc_PrizeChat takes nothing returns nothing
         call WC3Poc_HavenJoin(p, i, WC3Poc_LocalPort(p))
     elseif cmd == "-prize patch" then
         call WC3Poc_HavenRepair(p, i, WC3PocHavenPort[i])
+    elseif cmd == "-prize rig" then
+        call WC3Poc_HavenRig(p, i)
     elseif cmd == "-prize leavehaven" then
         call WC3Poc_HavenLeave(p, i)
     elseif cmd == "-prize detain" then
