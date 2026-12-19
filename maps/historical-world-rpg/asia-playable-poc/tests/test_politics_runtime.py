@@ -46,6 +46,7 @@ class PoliticsRuntimeTests(unittest.TestCase):
             s[f"WC3Poc{name}"].update(values)
         names = ("PoliticalTradeOpen", "ChooseWarGoal", "FactionWar",
                  "FactionPeace", "CampaignSupply", "TreatyPaymentRound", "PeaceTerms", "PoliticalMinute", "WarObjective")
+        s["WC3Poc_OfficeVacate"] = lambda *_: None
         run_functions(s, [(SRC, f"WC3Poc_{name}") for name in names])
         return s, notes, garrison
 

@@ -23,6 +23,7 @@ function WC3Poc_CommonwealthFederate takes player p, integer i, integer port ret
         set WC3PocCommonwealthMember[i] = port
         set WC3PocFreeFormerFaction[port] = owner
         set WC3PocFreeReserve[port] = false
+        call WC3Poc_OfficeVacate(port)
         set WC3PocPoliticalOwner[port] = 0
         set WC3PocPoliticalPressure[port] = 0
         call WC3Poc_Say(p, WC3PocPortName[port] + " joined your commonwealth as a member harbor. The two ports share public revenue and relief.")
@@ -38,6 +39,7 @@ function WC3Poc_CommonwealthSecede takes player p, integer i, integer port retur
     elseif WC3PocCoastalWar[owner] != 0 then
         call WC3Poc_Say(p, "The former authority will not take the member port back while at war.")
     else
+        call WC3Poc_OfficeVacate(port)
         set WC3PocPoliticalOwner[port] = owner
         set WC3PocPoliticalPressure[port] = 0
         set WC3PocFreeFormerFaction[port] = 0

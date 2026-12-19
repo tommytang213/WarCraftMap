@@ -47,6 +47,7 @@ class SiegeIntegrationTests(unittest.TestCase):
             "politics": ("ChooseWarGoal", "FactionWar", "FactionPeace", "CampaignSupply", "TreatyPaymentRound", "PoliticalMinute"),
             "front": ("MarchKey", "FrontAlive", "FrontRemove", "FrontClear", "FrontDeploy", "FrontAtPost", "FrontRound"),
         }
+        s["WC3Poc_OfficeVacate"] = lambda *_: None
         run_functions(s, [(SRC / (file+".j"), f"WC3Poc_{name}") for file, names in routines.items() for name in names])
         self.s = s
         self.tick = s["WC3Poc_PoliticalMinute"]

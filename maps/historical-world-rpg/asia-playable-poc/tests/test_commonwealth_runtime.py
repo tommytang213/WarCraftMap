@@ -21,6 +21,7 @@ class CommonwealthTests(unittest.TestCase):
         self.s.update(WC3PocCouncilRounds=10, WC3Poc_Say=lambda *_: None,
                       I2S=str, IMaxBJ=max, IMinBJ=min, WC3Poc_PoliticalTradeOpen=lambda *_: True,
                       WC3Poc_StoryCost=lambda *args: self.charges.append(args) or True)
+        self.s["WC3Poc_OfficeVacate"] = lambda *_: None
         run_functions(self.s, [(SRC, f"WC3Poc_Commonwealth{name}") for name in
                               ("Capital", "Governs", "Federate", "Secede", "Close", "Found", "Levy", "Relief")])
         self.found = self.s["WC3Poc_CommonwealthFound"]

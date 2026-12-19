@@ -170,6 +170,14 @@ must stay outside public Git tracking. The source hierarchy is intentionally
 limited to new implementation, verification and documentation. The receipt's
 `nativeReforged` remains `not_run` until a separate client run is observed.
 
+All 11 harbors have a named resident official. Your steward charter stays
+yours if you appoint one of your own companions from the harbor with
+`-civic appoint <1–4>` (20 gold, 3 companion trust). Their specialty improves
+workshop output, income, or rice supplies. They serve only one harbor and
+can still travel without spawning a duplicate. `-civic release` returns the
+office to the resident. A change of political authority clears the
+appointment, not the charter. Named residents are fictional.
+
 The optional `-faith` board shows both regional communities, host harbors,
 influence and your current discount. Schools offer research relief and
 shrine networks offer companion recovery relief. Join at a host for 10

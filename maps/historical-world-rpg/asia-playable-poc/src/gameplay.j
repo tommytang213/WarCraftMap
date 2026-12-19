@@ -329,6 +329,7 @@ function WC3Poc_Init takes nothing returns nothing
     call WC3Poc_PrizeInit()
     call WC3Poc_CrewInit()
     call WC3Poc_CrewPersonalInit()
+    call WC3Poc_OfficeInit()
     call WC3Poc_CivicInit()
     call WC3Poc_ExploreInit()
     call WC3Poc_ProgressInit()

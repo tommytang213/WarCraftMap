@@ -11,7 +11,7 @@ import sys
 from pathlib import Path
 
 from locale_tc import localize, read_catalog
-from port_catalog import compile_civic, compile_crews, compile_dispatches, compile_faith, compile_gazette, compile_history, compile_markets, compile_marches, compile_personal_stories, compile_politics, compile_ports, compile_relics
+from port_catalog import compile_civic, compile_crews, compile_dispatches, compile_faith, compile_gazette, compile_history, compile_markets, compile_marches, compile_offices, compile_personal_stories, compile_politics, compile_ports, compile_relics
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "_shared" / "tooling"))
@@ -200,10 +200,12 @@ def build(source: Path, output: Path, src: Path = HERE / "src") -> dict:
     relics = compile_relics(relic_data, (src / "relics.j").read_bytes(), len(catalog["ports"]), len(crew_data["recruits"]), len(catalog["stories"]))
     doctrine_data = json.loads((src.parent / "scenario" / "doctrine.json").read_text(encoding="utf-8"))
     doctrine = compile_doctrine(doctrine_data, (src / "doctrine.j").read_bytes())
+    office_data = json.loads((src.parent / "scenario" / "offices.json").read_text(encoding="utf-8"))
+    offices = compile_offices(office_data, (src / "offices.j").read_bytes(), len(catalog["ports"]), len(crew_data["recruits"]))
     gameplay = compile_catalog(src.parent / "scenario" / "contracts.json", (src / "gameplay.j").read_bytes())
     anchor = b"function WC3Poc_Init takes nothing returns nothing"
     extensions = [(src / "loyalty.j").read_bytes(), ports, (src / "garrison.j").read_bytes(), marches, (src / "alliances.j").read_bytes(), (src / "commonwealth.j").read_bytes(), politics, faith, gazette, history, (src / "merchant.j").read_bytes(), (src / "haven.j").read_bytes(), markets, doctrine, (src / "naval.j").read_bytes(), (src / "captives.j").read_bytes(), (src / "prize.j").read_bytes(),
-                  crews, personal, (src / "company.j").read_bytes(), (src / "landwatch.j").read_bytes(), (src / "progression.j").read_bytes(), civic, (src / "explore.j").read_bytes(), dispatches, (src / "audit.j").read_bytes(), (src / "routes.j").read_bytes(), (src / "panel.j").read_bytes(), (src / "recovery.j").read_bytes(), relics]
+                  crews, personal, (src / "company.j").read_bytes(), (src / "landwatch.j").read_bytes(), (src / "progression.j").read_bytes(), offices, civic, (src / "explore.j").read_bytes(), dispatches, (src / "audit.j").read_bytes(), (src / "routes.j").read_bytes(), (src / "panel.j").read_bytes(), (src / "recovery.j").read_bytes(), relics]
     gameplay = replace_once(gameplay, anchor, b"\n\n".join([*extensions, anchor]))
     gameplay, untranslated = localize(gameplay, read_catalog(src.parent / "scenario" / "zh-Hant-HK.json"))
     if untranslated:
@@ -211,7 +213,7 @@ def build(source: Path, output: Path, src: Path = HERE / "src") -> dict:
     declarations = b"\n".join((src / name).read_bytes() for name in (
         "globals.j", "port_globals.j", "market_globals.j", "naval_globals.j", "panel_globals.j",
         "crew_globals.j", "progression_globals.j", "civic_globals.j", "explore_globals.j",
-        "politic_globals.j", "dispatch_globals.j", "faith_globals.j", "company_globals.j", "landwatch_globals.j", "gazette_globals.j", "history_globals.j", "prize_globals.j", "merchant_globals.j", "doctrine_globals.j", "recovery_globals.j", "relic_globals.j",
+        "politic_globals.j", "office_globals.j", "dispatch_globals.j", "faith_globals.j", "company_globals.j", "landwatch_globals.j", "gazette_globals.j", "history_globals.j", "prize_globals.j", "merchant_globals.j", "doctrine_globals.j", "recovery_globals.j", "relic_globals.j",
     ))
     replacements = {
         "war3map.j": inject_jass(before.read("war3map.j"),

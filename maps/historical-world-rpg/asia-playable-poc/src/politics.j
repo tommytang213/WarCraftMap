@@ -269,6 +269,7 @@ function WC3Poc_PoliticalMinute takes nothing returns nothing
                 endif
                 set WC3PocPoliticalPressure[port] = IMinBJ(9, IMaxBJ(0, WC3PocPoliticalPressure[port] + pressure))
                 if WC3PocPoliticalPressure[port] >= 9 and occupies then
+                    call WC3Poc_OfficeVacate(port)
                     set WC3PocPoliticalOwner[port] = f
                     set WC3PocPoliticalDefense[port] = 3
                     set WC3PocFactionLandService[f] = WC3PocFactionLandService[f] + 1
@@ -395,6 +396,7 @@ function WC3Poc_FreePortAction takes player p, integer i, integer port, integer 
             set WC3PocFreePort[i] = port
             set WC3PocFreeFormerFaction[port] = owner
             set WC3PocFreeReserve[port] = false
+            call WC3Poc_OfficeVacate(port)
             set WC3PocPoliticalOwner[port] = 0
             set WC3PocPoliticalPressure[port] = 0
             call WC3Poc_WorldAnnounce(WC3PocPortName[port] + " signed a free-port compact and now trades independently of coastal factions.")
@@ -413,6 +415,7 @@ function WC3Poc_FreePortAction takes player p, integer i, integer port, integer 
         elseif WC3PocCoastalWar[owner] != 0 then
             call WC3Poc_Say(p, "The former controller will not accept a return during a war.")
         else
+            call WC3Poc_OfficeVacate(port)
             set WC3PocPoliticalOwner[port] = owner
             call WC3Poc_CommonwealthClose(i)
             set WC3PocFreePort[i] = 0

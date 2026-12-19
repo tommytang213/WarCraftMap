@@ -1,0 +1,87 @@
+from collections import defaultdict
+import json
+from pathlib import Path
+import unittest
+
+from jass_subset import run_functions
+from port_catalog import compile_offices
+
+HERE = Path(__file__).resolve().parents[1]
+
+
+class OfficeTests(unittest.TestCase):
+    def setUp(self):
+        fields = (
+            "OfficeCaptain OfficeCompanion OfficeAtPort OfficeTurnover OfficeSince Steward "
+            "Governance CrewUnit CrewTrust OfficeSpecialty MarketOffer OfferCap "
+            "CivicLevel CivicGood FreeReserve CivicCredits PoliticalOwner"
+        )
+        self.s = {f"WC3Poc{k}": defaultdict(int) for k in fields.split()}
+        for field, vals in {
+            "Steward": {1: 1, 2: 1}, "Governance": {1: 2, 2: 3, 3: 3},
+            "CrewUnit": {1: "trade", 2: "engineer", 3: "supplier"}, "CrewTrust": {1: 3, 2: 3, 3: 3},
+            "OfficeSpecialty": {1: 1, 2: 2, 3: 3}, "PoliticalOwner": {1: 2},
+            "CivicLevel": {1: 2}, "CivicGood": {1: 3},
+            "MarketOffer": {17: 3, 19: 5}, "OfferCap": {17: 4, 19: 10},
+        }.items():
+            self.s[f"WC3Poc{field}"].update(vals)
+        self.location = {"trade": 1, "engineer": 1, "supplier": 1}
+        self.alive = set(self.location)
+        self.gold = 80
+        self.open = True
+        self.s.update(Player=int, GetPlayerId=int, IMinBJ=min, WC3PocPortCount=2,
+                      WC3PocCouncilRounds=7, WC3PocCrewCount=3,
+                      WC3Poc_CrewAlive=lambda u, p: u in self.alive and p == 0,
+                      WC3Poc_PoliticalTradeOpen=lambda p, port: self.open,
+                      WC3Poc_FindPortMatching=lambda p, u, port: self.location[u] if p == 0 else 0,
+                      WC3Poc_StoryCost=self.pay, WC3Poc_CommonwealthLevy=lambda p, credits: credits)
+        units = {"garrison": ("OfficeVacate",), "civic": ("CivicMinute",),
+                 "offices": ("OfficeEffective", "OfficeAppoint", "OfficeStock", "OfficeRevenue", "OfficeReserve")}
+        run_functions(self.s, [(HERE / ("src/" + file + ".j"), "WC3Poc_" + n)
+                               for file, names in units.items() for n in names])
+
+    def pay(self, p, gold, lumber):
+        if self.gold < gold:
+            return False
+        self.gold -= gold
+        return True
+
+    def test_names_roles_and_catalog_bounds(self):
+        doc = json.loads((HERE / "scenario/offices.json").read_text())
+        template = b"    // @OFFICE_CATALOG@"
+        cooked = compile_offices(doc, template, 11, 4)
+        self.assertEqual(cooked.count(b"set WC3PocDeputyName["), 11)
+        doc["officials"][-1]["name"] = doc["officials"][0]["name"]
+        with self.assertRaises(ValueError):
+            compile_offices(doc, template, 11, 4)
+
+    def test_cannot_duplicate_office_or_change_territory_and_losing_office_falls_back(self):
+        appoint, effective = self.s["WC3Poc_OfficeAppoint"], self.s["WC3Poc_OfficeEffective"]
+        self.assertFalse(appoint(1, 1, 1))
+        self.assertTrue(appoint(0, 1, 1))
+        self.assertFalse(appoint(0, 1, 1))
+        self.location["trade"] = 2
+        self.assertFalse(appoint(0, 2, 1))
+        self.assertEqual(self.gold, 60)
+        self.assertEqual(effective(1), 1)  # Valid while travelling, without a new unit.
+        self.alive.remove("trade")
+        self.assertEqual(effective(1), 0)
+        self.s["WC3Poc_OfficeVacate"](1)
+        self.assertEqual(self.s["WC3PocOfficeAtPort"][1], 0)
+        self.assertEqual(self.s["WC3PocPoliticalOwner"][1], 2)
+        self.assertEqual(self.s["WC3PocSteward"][1], 1)
+        self.assertEqual(self.s["WC3PocCrewTrust"][1], 3)
+
+    def test_three_roles_change_working_civic_market_and_respect_caps(self):
+        appoint, minute = self.s["WC3Poc_OfficeAppoint"], self.s["WC3Poc_CivicMinute"]
+        for role, credits, stock, rice in ((1, 7, 7, 3), (2, 6, 8, 3), (3, 4, 7, 4)):
+            self.s["WC3PocMarketOffer"].update({17: 3, 19: 5})
+            self.s["WC3PocCivicCredits"][1] = 0
+            self.assertTrue(appoint(0, 1, role))
+            minute()
+            self.assertEqual((self.s["WC3PocCivicCredits"][1],
+                              self.s["WC3PocMarketOffer"][19], self.s["WC3PocMarketOffer"][17]),
+                             (credits, stock, rice))
+        minute()
+        self.assertEqual(self.s["WC3PocCivicCredits"][1], 10)
+        self.assertEqual(self.s["WC3PocMarketOffer"][17], 4)

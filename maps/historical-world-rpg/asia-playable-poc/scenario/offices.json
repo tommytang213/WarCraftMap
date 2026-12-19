@@ -1,0 +1,72 @@
+{
+  "schema": 1,
+  "officials": [
+    {
+      "port": 1,
+      "name": "Li Wenjie",
+      "title": "Harbor Registrar"
+    },
+    {
+      "port": 2,
+      "name": "Su Shiming",
+      "title": "Quay Commissioner"
+    },
+    {
+      "port": 3,
+      "name": "Chen Xingyuan",
+      "title": "Harbor Registrar"
+    },
+    {
+      "port": 4,
+      "name": "Xu Mingde",
+      "title": "Canal Commissioner"
+    },
+    {
+      "port": 5,
+      "name": "Huang Shuntai",
+      "title": "Port Steward"
+    },
+    {
+      "port": 6,
+      "name": "Uehara Tomo",
+      "title": "Harbor Steward"
+    },
+    {
+      "port": 7,
+      "name": "Nguyen Van An",
+      "title": "Harbor Treasurer"
+    },
+    {
+      "port": 8,
+      "name": "Isabel de la Cruz",
+      "title": "Cabildo Clerk"
+    },
+    {
+      "port": 9,
+      "name": "Ines Pereira",
+      "title": "Harbor Steward"
+    },
+    {
+      "port": 10,
+      "name": "Liang Rong",
+      "title": "Harbor Registrar"
+    },
+    {
+      "port": 11,
+      "name": "Kawahara Masa",
+      "title": "Port Magistrate"
+    }
+  ],
+  "governance": [
+    2,
+    3,
+    3,
+    2
+  ],
+  "specialties": [
+    "trade",
+    "works",
+    "supply",
+    "trade"
+  ]
+}

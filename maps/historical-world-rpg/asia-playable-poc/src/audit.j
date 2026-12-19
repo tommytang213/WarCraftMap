@@ -121,6 +121,12 @@ function WC3Poc_Audit takes player p returns nothing
         call WC3Poc_AuditRow(p, 13, n, I2S(WC3PocFaithHistory[key + 1]) + "," + I2S(WC3PocFaithHistory[key + 2]) + "," + I2S(WC3PocFaithHistory[key + 3]) + "," + I2S(WC3PocFaithHistory[key + 4]) + "," + I2S(WC3PocFaithHistory[key + 5]) + "," + I2S(WC3PocFaithHistory[key + 6]))
         set n = n + 1
     endloop
-    call WC3Poc_AuditRow(p, 99, 0, "3")
+    set n = 1
+    loop
+        exitwhen n > WC3PocPortCount
+        call WC3Poc_AuditRow(p, 14, n, I2S(WC3PocSteward[n]) + "," + I2S(WC3PocOfficeCaptain[n]) + "," + I2S(WC3PocOfficeCompanion[n]) + "," + I2S(WC3PocOfficeTurnover[n]) + "," + I2S(WC3PocOfficeSince[n]))
+        set n = n + 1
+    endloop
+    call WC3Poc_AuditRow(p, 99, 0, "4")
     set u = null
 endfunction

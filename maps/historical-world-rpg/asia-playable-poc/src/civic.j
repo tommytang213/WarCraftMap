@@ -79,7 +79,7 @@ function WC3Poc_CivicMinute takes nothing returns nothing
     local integer g = 0
     local integer key = 0
     local integer cap = 0
-    local integer yield = 0
+    local integer output = 0
     local integer credits = 0
     loop
         exitwhen port > WC3PocPortCount
@@ -87,15 +87,17 @@ function WC3Poc_CivicMinute takes nothing returns nothing
             set g = WC3PocCivicGood[port]
             set key = port * 16 + g
             set cap = WC3PocOfferCap[key]
-            set yield = WC3PocCivicLevel[port]
-            set credits = yield * 3
-            if WC3PocFreeReserve[port] and WC3PocMarketOffer[key] + yield < cap then
-                set yield = yield + 1
+            set output = WC3PocCivicLevel[port]
+            set credits = WC3Poc_OfficeRevenue(port, WC3PocMarketOffer[key], cap, output * 3)
+            set output = WC3Poc_OfficeStock(port, output, cap, WC3PocMarketOffer[key])
+            if WC3PocFreeReserve[port] and WC3PocMarketOffer[key] + output < cap then
+                set output = output + 1
                 set credits = credits - 2
             endif
             if WC3PocMarketOffer[key] < cap then
-                set WC3PocMarketOffer[key] = IMinBJ(cap, WC3PocMarketOffer[key] + yield)
+                set WC3PocMarketOffer[key] = IMinBJ(cap, WC3PocMarketOffer[key] + output)
             endif
+            set credits = WC3Poc_OfficeReserve(port, credits)
             set credits = WC3Poc_CommonwealthLevy(port, credits)
             set WC3PocCivicCredits[port] = IMinBJ(60, WC3PocCivicCredits[port] + credits)
         endif
@@ -112,6 +114,7 @@ function WC3Poc_CivicBoard takes player p, integer port returns nothing
     endif
     call WC3Poc_Say(p, WC3PocCouncilName[port] + " | steward: " + held + " | local trust " + I2S(WC3PocPortRespect[i * 32 + port]) + ".")
     call WC3Poc_Say(p, WC3PocCivicWorkName[port] + " tier " + I2S(WC3PocCivicLevel[port]) + ". -civic charter / improve / collect.")
+    call WC3Poc_OfficeBoard(p, port)
     if school > 0 then
         call WC3Poc_Say(p, "Institution: " + WC3PocTechTitle[school] + ". -civic study costs " + I2S(WC3Poc_FaithRelief(i, 1, WC3PocTechGold[school])) + " gold / " + I2S(WC3PocTechLumber[school]) + " lumber. Your researched tier: " + I2S(WC3PocResearchStage[i]) + ".")
     endif
@@ -136,6 +139,20 @@ function WC3Poc_CivicChat takes nothing returns nothing
         call WC3Poc_CivicImprove(p, port)
     elseif cmd == "-civic study" then
         call WC3Poc_CivicStudy(p, port)
+    elseif cmd == "-civic release" then
+        if WC3PocOfficeCaptain[port] == i + 1 and WC3PocSteward[port] == i + 1 then
+            call WC3Poc_OfficeVacate(port)
+            call WC3Poc_Say(p, "The resident resumes office. You retain the charter.")
+        endif
+    elseif SubString(cmd, 0, 15) == "-civic appoint " then
+        set n = S2I(SubString(cmd, 15, StringLength(cmd)))
+        if cmd == "-civic appoint " + I2S(n) then
+            if WC3Poc_OfficeAppoint(p, port, n) then
+                call WC3Poc_OfficeBoard(p, port)
+            else
+                call WC3Poc_Say(p, "Appointment needs your charter, open services, 20 gold and your unassigned local companion with 3 trust.")
+            endif
+        endif
     elseif cmd == "-civic collect" then
         if WC3PocSteward[port] != i + 1 or WC3PocCivicCredits[port] == 0 then
             call WC3Poc_Say(p, "No steward revenue is available to you at this port.")

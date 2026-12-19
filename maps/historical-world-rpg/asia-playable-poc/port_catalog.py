@@ -368,6 +368,32 @@ def compile_faith(document, template, ports):
     return template
 
 
+def compile_offices(doc, template, port_count, crews):
+    marker = b"    // @OFFICE_CATALOG@"
+    if set(doc) != {"schema", "officials", "governance", "specialties"} or _number(doc["schema"], 1, 1) != 1:
+        raise ValueError("invalid office catalog schema")
+    if len(doc["officials"]) != port_count or len(doc["governance"]) != crews or len(doc["specialties"]) != crews or template.count(marker) != 1:
+        raise ValueError("each port and companion needs an office profile")
+    rows = []
+    names = set()
+    for port, row in enumerate(doc["officials"], 1):
+        if set(row) != {"port", "name", "title"} or _number(row["port"], port, port) != port:
+            raise ValueError("invalid automatic official")
+        if row["name"] in names:
+            raise ValueError("duplicate automatic official")
+        names.add(row["name"])
+        rows += [f'    set WC3PocDeputyName[{port}] = {_text(row["name"], 48)}',
+                 f'    set WC3PocOfficeTitle[{port}] = {_text(row["title"], 36)}']
+    spec = {"trade": 1, "works": 2, "supply": 3}
+    for index, (rating, specialty) in enumerate(zip(doc["governance"], doc["specialties"]), 1):
+        rating = _number(rating, 1, 3)
+        if not isinstance(specialty, str) or specialty not in spec:
+            raise ValueError("invalid administration specialty")
+        rows += [f"    set WC3PocGovernance[{index}] = {rating}",
+                 f"    set WC3PocOfficeSpecialty[{index}] = {spec[specialty]}"]
+    return template.replace(marker, "\n".join(rows).encode("ascii"))
+
+
 def compile_personal_stories(rows, template, crews, ports):
     marker = b"    // @PERSONAL_STORIES@"
     if not isinstance(rows, list) or len(rows) != len(crews) or template.count(marker) != 1:
