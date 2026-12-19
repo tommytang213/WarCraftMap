@@ -201,6 +201,7 @@ function WC3Poc_FenceSale takes player p, integer i, integer port returns nothin
             set carrier = null
             return
         endif
+        set WC3PocPiratePrizeProceeds[i] = WC3PocPiratePrizeProceeds[i] + price
         call WC3Poc_LotUseRange(p, i, 4, reserved, 1, 0, 0)
         set WC3PocMarketDemand[k] = WC3PocMarketDemand[k] - 1
         set WC3PocCargo[sailcloth] = WC3PocCargo[sailcloth] - 1

@@ -11,7 +11,7 @@ SRC = Path(__file__).resolve().parents[1] / "src"
 class MerchantRuntimeTests(unittest.TestCase):
     def setUp(self):
         fields = (
-            "LotBasis LotOrigin LotIllicit PirateInfamy Cargo CargoUsed MerchantProfit MerchantScore MerchantRoutes "
+            "LotBasis LotOrigin LotIllicit PirateInfamy PiratePrizeProceeds Cargo CargoUsed MerchantProfit MerchantScore MerchantRoutes "
             "PortRespect GazetteAskNow GazetteBidNow OfferPrice BidPrice MarketOffer MarketDemand "
             "Carrier PortVisitor DispatchActive DispatchGood DispatchLots GoodName PiracyRiskUntil OfferCap DemandCap PoliticalPressure"
         )

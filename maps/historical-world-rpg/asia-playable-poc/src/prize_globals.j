@@ -22,3 +22,5 @@
     integer array WC3PocPrizePreviewBroker
     integer array WC3PocHavenPort
     integer array WC3PocHavenRepairAfter
+    integer array WC3PocPiratePrizeCases
+    integer array WC3PocPiratePrizeProceeds

@@ -15,7 +15,7 @@ class PrizeRuntimeTests(unittest.TestCase):
             "PatrolRaider PrizeObservedTarget PrizeLastHit CargoUsed Carrier PrizePreviewAction "
             "PrizePreviewTarget PrizePreviewOwner PrizePreviewFaction PrizePreviewCommission "
             "PatrolCleared PatrolCampaign Cargo PortRespect PrizePreviewShip PrizePreviewCarrier PrizePreviewRegistry PrizePreviewBroker CaptiveEscort CaptiveSource CaptiveBroker CaptivePayer CaptiveUntil CaptiveAuthority FactionWarChest PortName "
-            "PrizePreviewPort PrizePreviewUsed PrizePreviewTargetHP PrizePreviewTargetMaxHP PatrolRaid MarketOffer PirateRaidSpent PirateInfamy PirateBanUntil PiracyRiskUntil"
+            "PrizePreviewPort PrizePreviewUsed PrizePreviewTargetHP PrizePreviewTargetMaxHP PatrolRaid MarketOffer PirateRaidSpent PirateInfamy PiratePrizeCases PiratePrizeProceeds PirateBanUntil PiracyRiskUntil"
         )
         self.s = {f"WC3Poc{name}": defaultdict(int) for name in fields.split()}
         self.hitpoints = {"escort": 500.0, "raider": 150.0}
@@ -245,6 +245,8 @@ class PrizeRuntimeTests(unittest.TestCase):
         self.assertEqual(self.s["WC3PocPirateBanUntil"][5], 12)
         self.assertEqual(self.s["WC3PocPiracyRiskUntil"][5], 8)
         self.assertTrue(self.s["WC3PocPirateRaidSpent"][5])
+        self.assertEqual(self.s["WC3PocPiratePrizeCases"][0],1)
+        self.assertEqual(self.s["WC3PocPiratePrizeProceeds"][0],0)
 
     def test_capture_registers_exact_hull_without_removing_or_healing_it(self):
         self.preview(3)
@@ -316,6 +318,7 @@ class PrizeRuntimeTests(unittest.TestCase):
         resolve(0, 0, 2)
         self.assertEqual(self.costs, [(0, -75, 0)])
         self.assertEqual(self.s["WC3PocFactionWarChest"][2], 2)
+        self.assertEqual(self.s["WC3PocPiratePrizeProceeds"][0],0)
 
     def test_lost_escort_and_expiration_prevent_payment(self):
         for expire in (False, True):
@@ -369,3 +372,17 @@ class PrizeRuntimeTests(unittest.TestCase):
         self.assertEqual(self.costs,[(0,-85,0),(0,-60,0)])
         self.assertEqual(self.awards,[1])
         self.assertEqual(g["WC3PocPrivateer"][0],2)
+
+    def test_illicit_ransom_realizes_proceeds_only_after_payment(self):
+        g=self.s
+        self.preview(4)
+        self.commit()
+        g["WC3PocCaptiveAuthority"][0]=3
+        settle=g["WC3Poc_CaptiveResolve"]
+        self.funds=False
+        settle(0,0,1)
+        self.assertEqual(g["WC3PocPiratePrizeProceeds"][0],0)
+        self.funds=True
+        settle(0,0,1)
+        settle(0,0,1)
+        self.assertEqual(g["WC3PocPiratePrizeProceeds"][0],45)

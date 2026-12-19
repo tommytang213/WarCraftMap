@@ -97,6 +97,9 @@ function WC3Poc_CaptiveResolve takes player p, integer i, integer term returns n
     endif
     if WC3Poc_StoryCost(p, -gold, 0) then
         set WC3PocFactionWarChest[payer] = WC3PocFactionWarChest[payer] - credit
+        if WC3PocCaptiveAuthority[i] == 3 then
+            set WC3PocPiratePrizeProceeds[i] = WC3PocPiratePrizeProceeds[i] + gold
+        endif
         call WC3Poc_CaptiveClear(i)
         call WC3Poc_Say(p, "Ransom settled. Received gold: " + I2S(gold) + ".")
     endif

@@ -135,6 +135,7 @@ function WC3Poc_PrizeKeepHull takes player p, integer i, integer port, integer c
     call WC3Poc_RegisterShip(p, slot, target, 2)
     if commission == 3 then
         call WC3Poc_PiracyRecord(p, i, port, 5)
+        set WC3PocPiratePrizeCases[i] = WC3PocPiratePrizeCases[i] + 1
     else
         set WC3PocPatrolCleared[i * 32 + port] = true
         if commission == 2 then
@@ -154,6 +155,7 @@ function WC3Poc_PrizeDetain takes player p, integer i, integer port, integer com
     set WC3PocCaptiveUntil[i] = WC3PocCouncilRounds + 8
     if commission == 3 then
         call WC3Poc_PiracyRecord(p, i, port, 4)
+        set WC3PocPiratePrizeCases[i] = WC3PocPiratePrizeCases[i] + 1
     else
         set WC3PocPatrolCleared[i * 32 + port] = true
         if commission == 2 then
@@ -214,6 +216,7 @@ function WC3Poc_PrizeConfirm takes player p, integer i returns nothing
             set WC3PocCargoUsed[i] = WC3PocCargoUsed[i] + 1
             set WC3PocMarketOffer[port * 16 + 4] = WC3PocMarketOffer[port * 16 + 4] - 1
             call WC3Poc_PiracyRecord(p, i, port, 3)
+            set WC3PocPiratePrizeCases[i] = WC3PocPiratePrizeCases[i] + 1
         else
             call WC3Poc_Say(p, "Released the courier without taking cargo. No rewards.")
         endif
@@ -245,6 +248,7 @@ function WC3Poc_PrizeChat takes nothing returns nothing
     local integer i = GetPlayerId(p)
     local string cmd = GetEventPlayerChatString()
     if cmd == "-prize" then
+        call WC3Poc_Say(p, "Recorded pirate prizes: " + I2S(WC3PocPiratePrizeCases[i]) + " | realized prize gold: " + I2S(WC3PocPiratePrizeProceeds[i]))
         call WC3Poc_Say(p, "Pirate infamy: " + I2S(WC3PocPirateInfamy[i]) + ". -ship raid launches an explicitly unlicensed sortie at eligible ports.")
         call WC3Poc_Say(p, "During a patrol: -prize take (cargo), -prize hull (keep the ship), -prize detain (captain), or -prize release. Preview first, then use -prize confirm.")
         call WC3Poc_CaptiveStatus(p, i)
