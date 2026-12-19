@@ -1,8 +1,28 @@
 # Age of Sail Asia: Harbor Trials
 
-Standalone Warcraft III sandbox for testing small gameplay additions on a supplied
-classic JASS map. Separate from the Age of Sail: The World campaign; neither the
-campaign source nor its save format or build workflows are changed.
+Standalone Warcraft III map built as a private derivative of the supplied
+Asia map. The original map and the Age of Sail: The World campaign are
+unchanged. The public branch stores authored source and build instructions,
+not the original map, a derived archive, or either game's save files.
+
+**Current status:** executable map script and deterministic archive pass static
+and simulated gameplay checks. The latest candidate has not been played or
+saved and reloaded in Reforged. This is not a player handoff.
+
+## Start here
+
+| Want to… | In-game commands |
+| --- | --- |
+| Read current quests and choose a branch | `-port`, `-port N`, `-port a` / `-port b` |
+| Browse progress in a clickable menu | `-harbor menu` |
+| Trade or book a voyage | `-market`, `-dispatch`, `-route freight` |
+| Commission units, explore and recruit | `-ship`, `-company`, `-chart`, `-crew` |
+| Learn why prices or political access changed | `-gazette`, `-chronicle`, `-pact` |
+| Board, release, keep a hull, or detain a captain | `-prize` |
+
+All new display text is Traditional Chinese. Commands keep their documented
+tokens. Normal Warcraft Save Game is the intended way to persist a session;
+chat help and the logbook never save, pause, or change world state.
 
 ## Development checkpoint: Harbor Ledger
 
@@ -23,18 +43,18 @@ contract may be active per player, each can be paid once, and none ends the map.
 The route contracts track the lowest-handle living hero owned at acceptance and
 discard large instant positional jumps. Losing the tracked hero voids the route.
 The charter must be purchased with three eligible contracts still unpaid.
-Ledger text is English; third-party base localization is unchanged.
+Ledger text is Traditional Chinese; third-party base localization is unchanged.
 Content and tuning live in `scenario/contracts.json`; the build compiles them into the map.
 
-These contracts prove a small travel, combat, and resource loop, not the full
-campaign systems. They do not yet add authored settlement actors, ships, item
-sets, or persistent companion recruiting. Developer playthroughs must verify rewards and route lengths before handoff.
+The 5 original POC contracts form a separate travel, combat, and resource loop.
+The additional systems below are not prerequisites for starting them. Developer
+playthroughs must verify rewards and route lengths before handoff.
 Current state lives in ordinary Warcraft game memory; save/reload, multiplayer
 and balance are not verified by the package build.
 
 ## Development checkpoint: Port stories
 
-The prototype adds 38 optional stories with 76 branches at 11 named harbors.
+The prototype adds 49 optional stories with 98 branches at 11 named harbors.
 At a harbor use `-port` for its board and `-port <number>` for the briefing.
 Choose `-port a` or `-port b` and pay listed costs at origin. At the listed
 destination, bring the exact unit named when you accepted. `-port finish`
@@ -44,8 +64,10 @@ instead use `-port abandon` to close it without a payout and lose 1 local trust.
 `-port journal` reports the number of closed stories and `-port log <number>`
 rereads an outcome. Resources, local trust and recorded outcomes change in
 game state; descriptive events don't claim to alter inherited scenery.
-Harbor approach points are based on verified water approach cells. Native
-in-game routes and save/reload behavior still need independent validation.
+11 newer stories appear only when local works, wartime conditions, independence,
+or a dated milestone make them relevant. The private candidate checks land
+approaches, ship berths and roadsteads separately. Native movement and
+save/reload still need independent validation.
 
 These systems are work in progress; this is not a full playtest handoff. See the
 [acceptance matrix](ACCEPTANCE.md) for remaining mechanics and evidence.
@@ -226,8 +248,9 @@ units, uncover fog, or change the assigned traveler.
 within 96 units of their home landing. Stop the hero and wait for combat
 to clear first. It cannot move active objective actors or heal anyone.
 
-The `-relic` collection contains 6 named reward accessories earned from
-clues, Manila's watch, a companion voyage, and a free-port compact. Each companion may wear 1. Claim and inspect
+The `-relic` collection contains 14 named reward accessories, earned from
+clues, watches, companion voyages, specific story branches, legal patrols,
+trade standing, and running or allying with a polity. Each companion may wear 1. Claim and inspect
 them there; swaps and transfers work at an open harbor when both
 companions are present, without duplicating ownership or bonuses.
 
@@ -237,3 +260,25 @@ campaign objective. Use `-company assault N` for your faction's attack or
 and each side can affect the objective once per council round.
 `-pact` lists the active objective, siege pressure and remaining resources;
 `-route war` pins it for either commissioned side. Neutral captains get no war pin.
+
+### Land conquest, piracy, and independent government
+
+The war objective is trade jurisdiction at a peripheral port, not ownership
+of original-map city units. Supply and treasury pressure alone are not
+enough: a company must reach and hold the inland post. 3 campaigns can
+march overland; the others land from a flotilla. A supplied defending
+company or an ally's rice shipments can prevent takeover. Use `-route front`
+to mark the post rather than the harbor.
+
+`-prize` previews cargo seizure, release, retaining the exact damaged hull,
+or taking a captain aboard the original Escort. Ransom is paid by the source
+authority at a named broker; you can request more if trusted there or release
+the prisoner without payment. A successful raid has distinct infamy and
+trade consequences. Wenzhou and Hue offer eligible captains haven berths,
+partial market-backed repairs, and a fencing premium.
+
+A steward can form a commonwealth from a free port, admit one member harbor,
+pool public income, and spend it on rice relief. Independently, commissioned
+captains may broker a mutual defensive alliance at a friendly faction seat.
+The 5 dated `-chronicle` milestones use historical years from the main campaign;
+their particular market outcomes vary in this standalone map.
