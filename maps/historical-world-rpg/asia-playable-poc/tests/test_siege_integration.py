@@ -50,6 +50,7 @@ class SiegeIntegrationTests(unittest.TestCase):
             "front": ("MarchKey", "FrontAlive", "FrontRemove", "FrontClear", "FrontDeploy", "FrontAtPost", "FrontMarchSustain", "FrontRound"),
         }
         s["WC3Poc_OfficeVacate"] = lambda *_: None
+        run_functions(s, [(SRC / "service_curve.j", "WC3Poc_EffectiveService")])
         run_functions(s, [(SRC / (file+".j"), f"WC3Poc_{name}") for file, names in routines.items() for name in names])
         self.s = s
         self.tick = s["WC3Poc_PoliticalMinute"]

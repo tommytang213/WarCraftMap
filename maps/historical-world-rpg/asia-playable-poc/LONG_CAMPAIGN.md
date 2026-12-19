@@ -104,3 +104,11 @@ different follow-ups in Nagasaki or Manila. Historical anchor:
 the player does not repeal the travel restrictions or reunite returning crews.
 Honoring the smaller Nagasaki silk contracts in the 1600 story also enables a
 different 1635 timber market outcome if the harbor watch is prepared.
+
+Service records keep counting victories through the late campaign. Raw
+training bonuses apply through the first 12 service marks, then taper toward
+24 effective marks for captains and factions alike. This limits repeatable
+patrol or AI wars from deciding a late campaign by accumulated stats alone.
+Rations, ship veterancy, and original map traditions still use their own
+rules. Early-game numbers are unchanged; native late-game balance remains
+to be tested.

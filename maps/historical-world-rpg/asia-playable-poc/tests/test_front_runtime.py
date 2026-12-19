@@ -26,6 +26,7 @@ class FrontRuntimeTests(unittest.TestCase):
                       GetUnitCurrentOrder=lambda _: 0,
                       IssuePointOrder=lambda *_: True,
                       WC3Poc_FrontDeploy=self.deploy, WC3Poc_ReserveWave=lambda *_: False, WC3Poc_FrontSupportBonus=lambda *_: 0.0)
+        run_functions(self.s, [(SRC.parent / "service_curve.j", "WC3Poc_EffectiveService")])
         run_functions(self.s, [(SRC, n) for n in ("WC3Poc_MarchKey", "WC3Poc_MarchAdvance", "WC3Poc_FrontMarchSustain", "WC3Poc_FrontRound", "WC3Poc_FrontClear")])
 
     def deploy(self, faction, rival, port):

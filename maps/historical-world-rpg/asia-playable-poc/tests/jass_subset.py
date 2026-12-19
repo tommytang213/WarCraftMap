@@ -80,17 +80,19 @@ def run_functions(namespace, routines):
                                           or node.func.id not in namespace
                                           and node.func.id not in {name for _, name in routines}):
             raise ValueError(f"unexpected test binding: {ast.dump(node.func)}")
-    class IntegerDivision(ast.NodeTransformer):
+    class NumericDivision(ast.NodeTransformer):
         def visit_BinOp(self, node):
             node = self.generic_visit(node)
             if isinstance(node.op, ast.Div):
-                return ast.copy_location(ast.Call(ast.Name("test_int_div", ast.Load()),
+                return ast.copy_location(ast.Call(ast.Name("test_jass_div", ast.Load()),
                                                  [node.left, node.right], []), node)
             return node
 
     def jdiv(a, b):
+        if isinstance(a, float) or isinstance(b, float):
+            return a / b
         return (abs(a) // abs(b)) * (-1 if (a < 0) != (b < 0) else 1)
 
-    namespace.update(__builtins__={}, test_int_div=jdiv, false=False, true=True, null=None)
-    exec(compile(ast.fix_missing_locations(IntegerDivision().visit(parsed)), "<selected-jass>", "exec"), namespace)
+    namespace.update(__builtins__={}, test_jass_div=jdiv, false=False, true=True, null=None)
+    exec(compile(ast.fix_missing_locations(NumericDivision().visit(parsed)), "<selected-jass>", "exec"), namespace)
     return namespace

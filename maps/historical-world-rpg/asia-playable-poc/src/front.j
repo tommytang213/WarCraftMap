@@ -75,7 +75,7 @@ function WC3Poc_FrontDeploy takes integer f, integer rival, integer port returns
     call SetUnitInvulnerable(a, true)
     call SetUnitInvulnerable(d, true)
     set WC3PocFrontStrength[f] = 4 + WC3PocFactionPower[f]
-    set WC3PocFrontResistance[f] = I2R(1 + WC3PocPoliticalDefense[port]) + I2R(WC3PocFactionLandService[rival]) * WC3PocFactionDefensePerService
+    set WC3PocFrontResistance[f] = I2R(1 + WC3PocPoliticalDefense[port]) + WC3Poc_EffectiveService(WC3PocFactionLandService[rival]) * WC3PocFactionDefensePerService
     set WC3PocFrontStage[f] = 1
     set WC3PocFrontMarchObserved[f] = -1
     if WC3PocMarchCount[road] == 0 then
@@ -229,7 +229,7 @@ function WC3Poc_FrontRound takes integer f, integer rival, integer port, boolean
         set damage = damage + 1.0
     endif
     if WC3PocFrontResistance[f] > 0.0 then
-        set damage = damage + I2R(WC3PocFactionLandService[f]) * WC3PocFactionAttackPerService + WC3Poc_FrontSupportBonus(f, port)
+        set damage = damage + WC3Poc_EffectiveService(WC3PocFactionLandService[f]) * WC3PocFactionAttackPerService + WC3Poc_FrontSupportBonus(f, port)
         set WC3PocFrontResistance[f] = RMaxBJ(0.0, WC3PocFrontResistance[f] - damage)
         if WC3PocFrontResistance[f] == 0.0 and WC3Poc_ReserveWave(f, rival, port) then
             set WC3PocFrontResistance[f] = 1.0

@@ -47,7 +47,7 @@ function WC3Poc_VeteranUpdate takes integer key returns nothing
     if WC3PocShipClass[key] == 1 or WC3PocShipClass[key] == 3 then
         set speed = speed * (1.0 + 0.01 * I2R(WC3Poc_VeteranBonus(WC3PocShipFreight[key])))
     else
-        set damage = damage + damage * WC3Poc_VeteranBonus(WC3PocShipXP[key]) / 100 + R2I(I2R(WC3PocSeaDrills[GetPlayerId(GetOwningPlayer(u))]) * WC3PocEscortDamagePerService)
+        set damage = damage + damage * WC3Poc_VeteranBonus(WC3PocShipXP[key]) / 100 + R2I(WC3Poc_EffectiveService(WC3PocSeaDrills[GetPlayerId(GetOwningPlayer(u))]) * WC3PocEscortDamagePerService)
         if WC3PocShipDrilled[key] then
             set damage = damage + 8
         endif
@@ -410,7 +410,7 @@ function WC3Poc_ShipScreen takes player p returns nothing
                 call BlzSetUnitName(rivalEscort, "Campaign Flotilla Guard")
                 call BlzSetUnitMaxHP(rivalEscort, 560)
                 call SetWidgetLife(rivalEscort, 560.0)
-                call BlzSetUnitBaseDamage(rivalEscort, 19 + R2I(I2R(WC3PocFactionSeaService[attacker]) * WC3PocFactionGuardDamagePerService), 0)
+                call BlzSetUnitBaseDamage(rivalEscort, 19 + R2I(WC3Poc_EffectiveService(WC3PocFactionSeaService[attacker]) * WC3PocFactionGuardDamagePerService), 0)
                 set WC3PocPatrolPort[i] = port
                 set WC3PocPatrolRaider[i] = rivalEscort
                 set WC3PocPatrolShip[i] = key

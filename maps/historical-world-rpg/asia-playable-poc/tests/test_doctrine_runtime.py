@@ -43,6 +43,7 @@ class DoctrineRuntimeTests(unittest.TestCase):
             self.s["WC3Poc" + name].update(data)
         names = {"doctrine": ("DoctrineLandApply", "DoctrineLandAward"),
                  "naval": ("VeteranBonus", "VeteranUpdate", "DoctrineSeaAward")}
+        run_functions(self.s, [(SRC / "service_curve.j", "WC3Poc_EffectiveService")])
         run_functions(self.s, [(SRC / (file + ".j"), "WC3Poc_" + name)
                                for file, functions in names.items() for name in functions])
 
@@ -75,6 +76,25 @@ class DoctrineRuntimeTests(unittest.TestCase):
         self.assertEqual(self.s["WC3PocShipXP"][2], 0)
         self.assertEqual(self.damage, {"One": 44, "Two": 40})
         self.assertNotIn("Packet", self.speed)
+
+    def test_long_campaign_service_tapers_without_erasing_record(self):
+        effective = self.s["WC3Poc_EffectiveService"]
+        for count in range(13):
+            self.assertEqual(effective(count), float(count))
+        self.assertAlmostEqual(effective(48), 18.0)
+        self.assertGreater(effective(200), effective(48))
+        self.assertLess(effective(200), 24.0)
+        self.s["WC3PocLandDrills"][0] = 199
+        self.s["WC3PocSeaDrills"][0] = 199
+        self.s["WC3PocShipXP"][1] = 7
+        self.s["WC3Poc_DoctrineLandAward"](0)
+        self.s["WC3Poc_DoctrineSeaAward"](0, 1)
+        self.assertEqual(self.s["WC3PocLandDrills"][0],200)
+        self.assertEqual(self.s["WC3PocSeaDrills"][0],200)
+        self.assertAlmostEqual(self.armor["Guard"],2 + effective(200)*0.5)
+        self.assertEqual(self.damage["Two"],30 + int(effective(200)*1.25))
+        self.assertGreater(self.damage["One"],self.damage["Two"])
+
 
 class LegacyTraditionViewTests(unittest.TestCase):
     def test_legacy_technology_panel_reads_native_values_for_exact_controller(self):

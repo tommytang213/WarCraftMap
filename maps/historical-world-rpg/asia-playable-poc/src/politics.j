@@ -74,7 +74,7 @@ function WC3Poc_FlotillaDispatch takes integer faction, integer goal returns not
         if flotilla != null then
             call BlzSetUnitName(flotilla, WC3PocFactionName[faction] + " Supply Flotilla")
             call SetUnitInvulnerable(flotilla, true)
-            call SetUnitMoveSpeed(flotilla, RMinBJ(522.0, GetUnitMoveSpeed(flotilla) + I2R(WC3PocFactionSeaService[faction]) * WC3PocFactionFlotillaSpeedPerService))
+            call SetUnitMoveSpeed(flotilla, RMinBJ(522.0, GetUnitMoveSpeed(flotilla) + WC3Poc_EffectiveService(WC3PocFactionSeaService[faction]) * WC3PocFactionFlotillaSpeedPerService))
             if IssuePointOrder(flotilla, "move", WC3PocPortRoadsteadX[goal], WC3PocPortRoadsteadY[goal]) then
                 set WC3PocFactionFlotilla[faction] = flotilla
             else

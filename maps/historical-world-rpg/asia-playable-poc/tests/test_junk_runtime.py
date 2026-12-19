@@ -36,6 +36,7 @@ class MerchantJunkTests(unittest.TestCase):
             I2R=float, R2I=int, I2S=str, IMinBJ=min, RMinBJ=min, WC3PocEscortDamagePerService=1.25,
         )
         names = ("ShipName", "Shipyard", "ShipCommission", "Refit", "InstallRig", "RegisterShip", "VeteranBonus", "VeteranUpdate", "VeteranFreight")
+        run_functions(self.s, [(SRC / "service_curve.j", "WC3Poc_EffectiveService")])
         run_functions(self.s, [(SRC / "naval.j", "WC3Poc_" + n) for n in names] +
                       [(SRC / "market.j", "WC3Poc_HoldCapacity")] +
                       [(SRC / "country_identity.j", "WC3Poc_OriginalSponsor")] +
