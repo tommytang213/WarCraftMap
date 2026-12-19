@@ -104,7 +104,7 @@ window when the original game actually changes its owner. A duplicate signal,
 wrong residence or destroyed seat does nothing. A customs-post takeover and a
 real owner change use the same maximum expiry rather than charging or paying
 twice. The legacy ownership, allies and awards remain unchanged. This is one
-authority-to-gameplay bridge; other original cities are intentionally unmapped.
+authority-to-gameplay bridge; unsupported cities remain unmapped.
 
 The original Portuguese starter timber turn-in now sends a one-way completion
 receipt after its original physical item debit and payout. It opens a new
@@ -113,3 +113,9 @@ cargo lot, conversion, rebate or repeated payout. The two exact base actions
 are build-checked and preserved apart from the appended observer. Native test:
 buy and deliver the original item normally, confirm the original reward once,
 then open the new branch; other captains must not gain its offer.
+
+Guangzhou is also mapped exactly: its named original siege trigger and
+capture announcement reference the same verified residence. Original
+ownership changes there open only Guangzhou's own reconstruction window.
+They do not change customs ownership or Tainan's window, and the original
+siege and post-capture actions still run independently.

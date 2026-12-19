@@ -1,10 +1,16 @@
 // Original campaign authority, not the expansion's customs controller.
-function WC3Poc_OriginalSovereign takes integer port returns player
-    local unit seat = null
-    local player result = null
-    if port == 5 then
-        set seat = gg_unit_h00T_0043
+function WC3Poc_OriginalResidence takes integer port returns unit
+    if port == 1 then
+        return gg_unit_h00T_0359
+    elseif port == 5 then
+        return gg_unit_h00T_0043
     endif
+    return null
+endfunction
+
+function WC3Poc_OriginalSovereign takes integer port returns player
+    local unit seat = WC3Poc_OriginalResidence(port)
+    local player result = null
     if seat != null and GetUnitTypeId(seat) == 'h00T' and GetWidgetLife(seat) > 0.405 then
         set result = GetOwningPlayer(seat)
     endif
@@ -35,33 +41,46 @@ function WC3Poc_SovereigntyRead takes player p, integer port returns nothing
 endfunction
 
 function WC3Poc_OriginalSeatChanged takes nothing returns nothing
-    local integer port = 5
+    local integer port = 0
     local unit seat = GetTriggerUnit()
     local player owner = null
-    if seat != gg_unit_h00T_0043 or seat == null then
+    if seat != null then
+        if seat == WC3Poc_OriginalResidence(1) then
+            set port = 1
+        elseif seat == WC3Poc_OriginalResidence(5) then
+            set port = 5
+        endif
+    endif
+    if port == 0 then
         set seat = null
         return
     endif
     set owner = WC3Poc_OriginalSovereign(port)
-    if owner != null and WC3PocTainanOriginalOwner != null and owner != WC3PocTainanOriginalOwner then
-        // Reuse the same reconstruction system. No tax transfer, second
-        // capture payout or alteration of the base unit or its event.
+    if owner != null and WC3PocOriginalOwner[port] != null and owner != WC3PocOriginalOwner[port] then
+        // Reuse the same reconstruction system without duplicating awards.
         set WC3PocPortRepairUntil[port] = IMaxBJ(WC3PocPortRepairUntil[port], WC3PocCouncilRounds + 4)
     endif
     if owner != null then
-        set WC3PocTainanOriginalOwner = owner
+        set WC3PocOriginalOwner[port] = owner
     endif
     set seat = null
     set owner = null
 endfunction
 
 function WC3Poc_SovereigntyInit takes nothing returns nothing
-    local trigger watch = null
-    set WC3PocTainanOriginalOwner = WC3Poc_OriginalSovereign(5)
-    if WC3PocTainanOriginalOwner != null and gg_unit_h00T_0043 != null then
-        set watch = CreateTrigger()
-        call TriggerRegisterUnitEvent(watch, gg_unit_h00T_0043, EVENT_UNIT_CHANGE_OWNER)
-        call TriggerAddAction(watch, function WC3Poc_OriginalSeatChanged)
-    endif
+    local trigger watch = CreateTrigger()
+    local integer port = 1
+    local unit seat = null
+    loop
+        exitwhen port > WC3PocPortCount
+        set seat = WC3Poc_OriginalResidence(port)
+        if seat != null then
+            set WC3PocOriginalOwner[port] = WC3Poc_OriginalSovereign(port)
+            call TriggerRegisterUnitEvent(watch, seat, EVENT_UNIT_CHANGE_OWNER)
+        endif
+        set port = port + 1
+    endloop
+    call TriggerAddAction(watch, function WC3Poc_OriginalSeatChanged)
+    set seat = null
     set watch = null
 endfunction

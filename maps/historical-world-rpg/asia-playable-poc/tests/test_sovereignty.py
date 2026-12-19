@@ -15,7 +15,17 @@ class SovereigntyTests(unittest.TestCase):
             b"function Trig_HCZZ_JIESHUConditions takes nothing returns boolean\n"
             b"return(((GetTriggerUnit()==gg_unit_h00T_0043)and(GetOwningPlayer(GetTriggerUnit())==Player(9))))\n"
         )
+        fixture += (
+            b"set gg_unit_h00T_0359=CreateUnit(p,'h00T',fixture)\n"
+            b"gg_trg_C_GUANGZHOU_JINGONG_KS,gg_unit_h00T_0359,EVENT_UNIT_CHANGE_OWNER\n"
+            b"function Trig_JCZZ_JIESHU1Conditions takes nothing returns boolean\n"
+            b"return(((GetTriggerUnit()==gg_unit_h00T_0359)and(GetOwningPlayer(GetTriggerUnit())==Player(6))))\n"
+            b"function Trig_JCZZ_JIESHU1Actions takes nothing returns nothing\n"
+            + 'call DisplayTextToForce(GetPlayersAll(),"廣州府被倭寇佔領！！")'.encode()
+        )
         verify_original_sovereign_witness(fixture)
+        with self.assertRaisesRegex(ValueError, "Guangzhou original ownership witness"):
+            verify_original_sovereign_witness(fixture.replace(b"Player(6)", b"Player(7)"))
         with self.assertRaisesRegex(ValueError, "ownership witness"):
             verify_original_sovereign_witness(fixture.replace(b"Player(9)", b"Player(7)"))
         with self.assertRaisesRegex(ValueError, "ownership witness"):
@@ -25,11 +35,11 @@ class SovereigntyTests(unittest.TestCase):
         owner = [7]
         life = [50.]
         lines = []
-        state = dict(gg_unit_h00T_0043="verified-town-seat", GetUnitTypeId=lambda u:"h00T", GetWidgetLife=lambda _:life[0],
+        state = dict(gg_unit_h00T_0359="guangzhou-seat", gg_unit_h00T_0043="verified-town-seat", GetUnitTypeId=lambda u:"h00T", GetWidgetLife=lambda _:life[0],
                      GetOwningPlayer=lambda u: owner[0], GetPlayerName=str, WC3PocPortCount=11,
                      WC3PocPoliticalOwner={5:2,6:0}, WC3PocPortName={5:"Tainan",6:"Ryukyu"},
                      WC3PocFactionName={2:"Customs"}, WC3Poc_Say=lambda p,text:lines.append((p,text)))
-        run_functions(state, [(SOURCE, "WC3Poc_"+n) for n in ("OriginalSovereign", "SovereigntyRead")])
+        run_functions(state, [(SOURCE, "WC3Poc_"+n) for n in ("OriginalResidence", "OriginalSovereign", "SovereigntyRead")])
         read = state["WC3Poc_SovereigntyRead"]
         read(0,5)
         owner[0] = 9
@@ -46,18 +56,18 @@ class SovereigntyTests(unittest.TestCase):
 
     def test_exact_owner_change_starts_existing_reconstruction_without_duplicate(self):
         target, owner, life = ["nearby"], [9], [50.]
-        s = dict(gg_unit_h00T_0043="legacy-seat", WC3PocTainanOriginalOwner=7,
-                 WC3PocCouncilRounds=40, WC3PocPortRepairUntil={5:0,6:9},
+        s = dict(gg_unit_h00T_0359="guangzhou-seat", gg_unit_h00T_0043="legacy-seat", WC3PocOriginalOwner={1:7,5:7},
+                 WC3PocCouncilRounds=40, WC3PocPortRepairUntil={1:0,5:0,6:9},
                  WC3PocPoliticalOwner={5:2,6:1}, IMaxBJ=max,
                  GetTriggerUnit=lambda:target[0], GetUnitTypeId=lambda u:"h00T",
                  GetWidgetLife=lambda u:life[0], GetOwningPlayer=lambda u:owner[0])
-        run_functions(s, [(SOURCE,"WC3Poc_"+n) for n in ("OriginalSovereign","OriginalSeatChanged")])
+        run_functions(s, [(SOURCE,"WC3Poc_"+n) for n in ("OriginalResidence", "OriginalSovereign","OriginalSeatChanged")])
         event=s["WC3Poc_OriginalSeatChanged"]
         event()
         self.assertEqual(s["WC3PocPortRepairUntil"][5],0)
         target[0]="legacy-seat"
         event()
-        self.assertEqual((s["WC3PocPortRepairUntil"][5],s["WC3PocTainanOriginalOwner"]),(44,9))
+        self.assertEqual((s["WC3PocPortRepairUntil"][5],s["WC3PocOriginalOwner"][5]),(44,9))
         s["WC3PocCouncilRounds"]=43
         event()
         self.assertEqual(s["WC3PocPortRepairUntil"][5],44)
@@ -68,5 +78,13 @@ class SovereigntyTests(unittest.TestCase):
         life[0]=50
         s["WC3PocPortRepairUntil"][5]=50
         event()
-        self.assertEqual(s["WC3PocPortRepairUntil"],{5:50,6:9})
+        self.assertEqual(s["WC3PocPortRepairUntil"],{1:0,5:50,6:9})
+        target[0]="guangzhou-seat"
+        owner[0]=6
+        event()
+        self.assertEqual(s["WC3PocPortRepairUntil"],{1:47,5:50,6:9})
+        self.assertEqual(s["WC3PocOriginalOwner"],{1:6,5:7})
+        s["WC3PocCouncilRounds"]=44
+        event()
+        self.assertEqual(s["WC3PocPortRepairUntil"][1],47)
         self.assertEqual(s["WC3PocPoliticalOwner"],{5:2,6:1})

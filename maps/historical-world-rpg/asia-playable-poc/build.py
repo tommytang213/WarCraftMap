@@ -95,6 +95,18 @@ def verify_original_sovereign_witness(script: bytes) -> None:
     )
     if any(script.count(witness) != 1 for witness in guards):
         raise ValueError("Tainan original ownership witness changed")
+    # Guangzhou independently ties its named siege event and capture outcome
+    # to the same exact residence. Never map a settlement by proximity.
+    guards = (
+        b"set gg_unit_h00T_0359=CreateUnit(p,'h00T',",
+        b"gg_trg_C_GUANGZHOU_JINGONG_KS,gg_unit_h00T_0359,EVENT_UNIT_CHANGE_OWNER",
+        b"function Trig_JCZZ_JIESHU1Conditions takes nothing returns boolean\n"
+        b"return(((GetTriggerUnit()==gg_unit_h00T_0359)and(GetOwningPlayer(GetTriggerUnit())==Player(6))))",
+        b"function Trig_JCZZ_JIESHU1Actions takes nothing returns nothing\n"
+        + 'call DisplayTextToForce(GetPlayersAll(),"廣州府被倭寇佔領！！")'.encode(),
+    )
+    if any(script.count(witness) != 1 for witness in guards):
+        raise ValueError("Guangzhou original ownership witness changed")
 
 
 def record_original_promotions(script: bytes) -> bytes:
