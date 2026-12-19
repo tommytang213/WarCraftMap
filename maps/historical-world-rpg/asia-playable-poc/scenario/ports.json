@@ -5148,6 +5148,172 @@
           }
         }
       ]
+    },
+    {
+      "id": 133,
+      "port": 5,
+      "gate": {
+        "kind": "milestone",
+        "value": "poc_tayouan_silk_dispute"
+      },
+      "title": "The Price Beside the Seal",
+      "brief": "A dispute over silk taxes has disrupted Dutch and Japanese trade. Local households want their undisputed silk back, but the broker tied it to a foreign guarantee.",
+      "routes": [
+        {
+          "destination": 5,
+          "costGold": 12,
+          "costLumber": 3,
+          "rewardGold": 44,
+          "rewardLumber": 0,
+          "reputation": 5,
+          "label": "Ask the Tayouan sellers to identify their own bales",
+          "outcome": "Only the verified lots go back on sale. The foreign guarantee is still in dispute.",
+          "impact": {
+            "kind": "offer",
+            "good": 3
+          }
+        },
+        {
+          "destination": 11,
+          "costGold": 20,
+          "costLumber": 0,
+          "rewardGold": 57,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Take a witnessed copy to the Nagasaki factors",
+          "outcome": "Nagasaki factors separate the old claim and post a new order. The copy remains in the merchant register.",
+          "impact": {
+            "kind": "demand",
+            "good": 3
+          }
+        }
+      ]
+    },
+    {
+      "id": 134,
+      "port": 5,
+      "gate": {
+        "kind": "priorStory",
+        "value": {
+          "story": 133,
+          "side": 0
+        }
+      },
+      "title": "A Shelf for Local Silk",
+      "brief": "The recognized lots sold, but the shelves still fill first with disputed cargo. A weaver wants room that is not tied to the next foreign order.",
+      "routes": [
+        {
+          "destination": 5,
+          "costGold": 15,
+          "costLumber": 2,
+          "rewardGold": 47,
+          "rewardLumber": 0,
+          "reputation": 5,
+          "label": "Keep the shelf under the local watch",
+          "outcome": "The quay watch keeps a separate tally and gives small sellers a visible place to wait.",
+          "impact": {
+            "kind": "defense",
+            "good": 0
+          }
+        },
+        {
+          "destination": 2,
+          "costGold": 20,
+          "costLumber": 0,
+          "rewardGold": 57,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Fund a separate cloth order from Quanzhou",
+          "outcome": "Quanzhou buys cloth independently while the old silk claim is still open.",
+          "impact": {
+            "kind": "demand",
+            "good": 4
+          }
+        }
+      ]
+    },
+    {
+      "id": 135,
+      "port": 11,
+      "gate": {
+        "kind": "priorStory",
+        "value": {
+          "story": 133,
+          "side": 1
+        }
+      },
+      "title": "The Buyer Who Was Not Named",
+      "brief": "The old guarantee is filed. A small buyer discovers his name was missing, though he paid into the same consignment. The broker asks you where to correct the record.",
+      "routes": [
+        {
+          "destination": 11,
+          "costGold": 14,
+          "costLumber": 2,
+          "rewardGold": 47,
+          "rewardLumber": 0,
+          "reputation": 5,
+          "label": "Post the buyer's witnessed receipt in Nagasaki",
+          "outcome": "Nagasaki buyers can place a new order without accepting liability for the old purchase.",
+          "impact": {
+            "kind": "demand",
+            "good": 3
+          }
+        },
+        {
+          "destination": 5,
+          "costGold": 19,
+          "costLumber": 0,
+          "rewardGold": 55,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Take the duplicate to the supplier in Tayouan",
+          "outcome": "Tayouan sellers release the verified silk while keeping the remaining claim open.",
+          "impact": {
+            "kind": "offer",
+            "good": 3
+          }
+        }
+      ]
+    },
+    {
+      "id": 136,
+      "port": 11,
+      "gate": {
+        "kind": "milestone",
+        "value": "poc_hirado_reopening"
+      },
+      "title": "A New Order, Not an Old Debt",
+      "brief": "Hirado's Dutch factory has reopened. A Nagasaki broker offers a fresh silk order but wants the boatmen to cover fees left on a closed account.",
+      "routes": [
+        {
+          "destination": 11,
+          "costGold": 16,
+          "costLumber": 2,
+          "rewardGold": 49,
+          "rewardLumber": 0,
+          "reputation": 5,
+          "label": "Put a fresh price at the Nagasaki quay",
+          "outcome": "The published order stands on its own terms. The old fee stays with its original claimants.",
+          "impact": {
+            "kind": "demand",
+            "good": 3
+          }
+        },
+        {
+          "destination": 5,
+          "costGold": 21,
+          "costLumber": 0,
+          "rewardGold": 57,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Contract Tayouan's sellers on a separate bill",
+          "outcome": "Tayouan releases silk under the new bill, leaving the former guarantee untouched.",
+          "impact": {
+            "kind": "offer",
+            "good": 3
+          }
+        }
+      ]
     }
   ]
 }

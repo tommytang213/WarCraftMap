@@ -228,3 +228,14 @@ market response. Separate the Manila stock from disputed bonds or take
 the claims to Haojing; each opens a different local follow-up and affects
 stock, buyer demand or the quay watch. This does not rewrite sovereign
 ownership, create a new treaty, or bypass actual trade-access checks.
+
+Two linked openings fill the former 1623–1635 gap. The [National Taiwan
+Museum’s collection record](https://collections.culture.tw/ntm_collectionsweb/Collection?GID=MLMSMFMLME)
+anchors the 1628 Tayouan silk-tax dispute. The [National Diet Library
+chronology](https://www.ndl.go.jp/nichiran/e/chronology.html) dates the
+Dutch factory’s reopening in Hirado to 1633, not its later move to
+Nagasaki. The playable reactions occur in Tayouan and Nagasaki; the local
+orders, exact in-game news dates, and separate claim records are fictional.
+A witnessed receipt actually completed in Nagasaki in the 1628 branch
+changes the 1633 silk-market terms, without rewriting the historical event
+or granting port access in a different faction's name.
