@@ -26,6 +26,8 @@ class PoliticsRuntimeTests(unittest.TestCase):
         s["WC3Poc_FlotillaClear"] = lambda *_: None
         s["WC3PocFactionLandService"] = defaultdict(int)
         s["WC3PocFactionSeaWinRecorded"] = defaultdict(bool)
+        s["WC3Poc_AccordLeft"] = lambda *_: 0
+        s["WC3Poc_AccordTradeEnd"] = lambda *_: None
         s["WC3Poc_ReserveMinute"] = lambda: None
         s["WC3PocLocalReserve"] = defaultdict(int)
         s["WC3PocReserveLastWave"] = defaultdict(int)
@@ -50,7 +52,7 @@ class PoliticsRuntimeTests(unittest.TestCase):
         names = ("PoliticalTradeOpen", "ChooseWarGoal", "FactionWar",
                  "FactionPeace", "CampaignSupply", "TreatyPaymentRound", "PeaceTerms", "PoliticalMinute", "WarObjective")
         s["WC3Poc_OfficeVacate"] = lambda *_: None
-        run_functions(s, [(SRC, f"WC3Poc_{name}") for name in names])
+        run_functions(s, [(SRC.parent / "trade_access.j" if name == "PoliticalTradeOpen" else SRC, f"WC3Poc_{name}") for name in names])
         return s, notes, garrison
 
     def test_autonomous_war_capture_truce_and_trade(self):

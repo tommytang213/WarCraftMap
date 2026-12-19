@@ -1,12 +1,3 @@
-function WC3Poc_PoliticalTradeOpen takes player p, integer port returns boolean
-    local integer f = WC3PocAllegiance[GetPlayerId(p)]
-    local integer owner = WC3PocPoliticalOwner[port]
-    if WC3PocPirateBanUntil[GetPlayerId(p) * 32 + port] > WC3PocCouncilRounds then
-        return false
-    endif
-    return f == 0 or owner == f or WC3PocCoastalWar[f] != owner or owner == 0
-endfunction
-
 function WC3Poc_PiracyRecord takes player p, integer i, integer port, integer weight returns nothing
     local integer k = i * 32 + port
     set WC3PocPirateRaidSpent[k] = true
@@ -99,13 +90,14 @@ function WC3Poc_FactionWar takes integer f, integer rival returns nothing
     if f == 0 or rival == 0 or WC3PocCoastalWar[f] != 0 or WC3PocCoastalWar[rival] != 0 then
         return
     endif
-    if WC3PocFactionWarChest[f] < 12 then
+    if WC3PocFactionWarChest[f] < 12 or WC3Poc_AccordLeft(f, rival, 2) > 0 then
         return
     endif
     set goal = WC3Poc_ChooseWarGoal(f, rival)
     if goal == 0 then
         return
     endif
+    call WC3Poc_AccordTradeEnd(f, rival)
     set WC3PocFactionCampaignGoal[f] = goal
     set WC3PocFactionCampaignGoal[rival] = 0
     set WC3PocFactionExhaustion[f] = 0
@@ -367,6 +359,7 @@ function WC3Poc_PoliticsBoard takes player p, integer port returns nothing
         call WC3Poc_Say(p, "Commission: " + WC3PocFactionTitle[f] + " | Service of " + WC3PocFactionName[f] + ". " + WC3PocCoastalBulletin[f])
         call WC3Poc_WarBrief(p, f)
         call WC3Poc_AllianceStatus(p, f)
+    call WC3Poc_AccordStatus(p, f)
         if WC3PocCoastalWar[f] != 0 and port == WC3PocFactionSeat[f] then
             call WC3Poc_Say(p, "Peace terms: -pact truce (95 gold/10 lumber, 8 rounds) or -pact armistice (145/18, 16 rounds). A pressured defender can use -pact tribute (55/6 plus faction payments).")
         endif
@@ -455,6 +448,18 @@ function WC3Poc_PoliticsChat takes nothing returns nothing
         call WC3Poc_CommonwealthSecede(p, i, port)
     elseif cmd == "-pact granary" then
         call WC3Poc_CommonwealthRelief(p, i, port)
+    elseif cmd == "-pact trade" then
+        if WC3Poc_AccordSign(p, i, port, 1) then
+            call WC3Poc_Say(p, "Trade accord signed: members save 1 gold per purchased lot at each other's open markets for 12 rounds.")
+        else
+            call WC3Poc_Say(p, "New accords require a commission, an open foreign seat, peace, 8 home trust, 6 trust here and the posted fee.")
+        endif
+    elseif cmd == "-pact nonaggression" then
+        if WC3Poc_AccordSign(p, i, port, 2) then
+            call WC3Poc_Say(p, "Non-aggression signed for 14 rounds. Neither faction can start a war against the other while it holds.")
+        else
+            call WC3Poc_Say(p, "New accords require a commission, an open foreign seat, peace, 8 home trust, 6 trust here and the posted fee.")
+        endif
     elseif cmd == "-pact ally" then
         call WC3Poc_AllianceSign(p, i, port)
     elseif cmd == "-pact merchant" then

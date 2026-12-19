@@ -9,7 +9,7 @@ class NativeReceiptTests(unittest.TestCase):
                          ("0:0:0,10", "1:0:41,82,1", "2:0:1,1,18,3,1",
                           "3:0:1,2,0,0,0,6,0,0", "4:0:0,0,0",
                           "5:1:2,375,600,3,1", "7:10:9=18,0", "8:1:3,2,4,7,6,2500,1,9,11",
-                          "9:0:0,1,0,0,0,0", "10:0:1,4", "10:1:3,2,1", "11:0:2,1,1,6", "12:0:430,420", "13:1:6,0,2,1,10,0", "14:1:1,1,3,2,6,2,1,7", "99:0:7"))
+                          "9:0:0,1,0,0,0,0", "10:0:1,4", "10:1:3,2,1", "11:0:2,1,1,6", "12:0:430,420", "13:1:6,0,2,1,10,0", "14:1:1,1,3,2,6,2,1,7", "99:0:8"))
 
     def test_identical_audit_and_detects_lost_actor_and_march(self):
         old = self.snapshot()
@@ -20,6 +20,6 @@ class NativeReceiptTests(unittest.TestCase):
     def test_no_incomplete_or_trailing_snapshot_allowed(self):
         old = self.snapshot()
         with self.assertRaises(ValueError):
-            last_snapshot(old.split("[#40] 99:0:7")[0])
+            last_snapshot(old.split("[#40] 99:0:8")[0])
         with self.assertRaises(ValueError):
             last_snapshot(old + "\n[#40] 0:0:0,11")

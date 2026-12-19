@@ -53,3 +53,4 @@
     integer array WC3PocReserveLastWave
     integer array WC3PocFrontReserveWaves
     integer array WC3PocReserveLosses
+    integer array WC3PocAccordEnd

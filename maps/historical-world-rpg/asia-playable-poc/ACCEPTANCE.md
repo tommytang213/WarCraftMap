@@ -615,6 +615,20 @@ treasury and share the granary cooldown. Local `-pact secede` hands the
 member back when its former faction is at peace, without disturbing the
 capital's treasury. The capital cannot be returned while a member remains.
 
+### Trade accords and non-aggression
+
+At a foreign faction seat, sign the two clauses separately as a commissioned
+envoy with 8 trust at home, 6 trust at the foreign seat, peace and access.
+A 12-round trade accord (70 gold, 10 lumber) lowers member buy quotes at the
+other faction's open markets by 1 gold. A 14-round non-aggression pact
+(85 gold, 12 lumber) prevents either faction from initiating a bilateral
+war. The signed state is one reciprocal pair; duplicates cannot charge.
+Verify that other factions can still start unrelated conflicts, that
+a trade accord alone does not prevent war, and that war clears the trade
+accord without overriding any existing embargo or pirate ban. Independent
+expiry and exact dates are included in audit receipts. Native evidence:
+pending.
+
 ### Dated chronicle
 
 The 5 sourced East/Southeast Asian milestones use event IDs and years from

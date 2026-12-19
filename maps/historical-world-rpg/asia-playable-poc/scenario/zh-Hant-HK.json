@@ -1215,5 +1215,11 @@
   ". No sale or profit was recorded.": "。未記作買賣，亦不計利潤。",
   "No lot moved. Check access, room, the exact local carrier and whether the lot is bonded or contraband.": "沒有移動貨物。請確認使用權、庫位及原有運輸單位是否在港；已作運單擔保的貨物或走私貨均不能入倉。",
   "Private port storage: -warehouse. Stock stays at that harbor.": "港口私人貨倉：-warehouse。貨物留在原港。",
-  "Thin stock and siege pressure raise quotes; filled demand lowers quotes. Prices are recalculated for every lot.": "存貨緊張或圍城壓力會推高價格，需求逐漸填滿時報價則下降。每批交易均按當時市況重新報價。"
+  "Thin stock and siege pressure raise quotes; filled demand lowers quotes. Prices are recalculated for every lot.": "存貨緊張或圍城壓力會推高價格，需求逐漸填滿時報價則下降。每批交易均按當時市況重新報價。",
+  " | trade accord rounds: ": " | 通商協定餘下輪次：",
+  " | non-aggression rounds: ": " | 互不侵犯協定餘下輪次：",
+  "Visit another seat in peacetime: -pact trade (70 gold, 10 lumber) or -pact nonaggression (85 gold, 12 lumber).": "和平時可前往另一勢力的首府：-pact trade（70 金、10 木材）或 -pact nonaggression（85 金、12 木材）。",
+  "Trade accord signed: members save 1 gold per purchased lot at each other's open markets for 12 rounds.": "已簽通商協定：12 輪內，雙方成員可在對方開放的市集每買 1 批貨節省 1 金。",
+  "New accords require a commission, an open foreign seat, peace, 8 home trust, 6 trust here and the posted fee.": "簽訂新協定須有委任、身處開放的外方首府、雙方處於和平，並有 8 點本方信任、6 點當地信任及足夠費用。",
+  "Non-aggression signed for 14 rounds. Neither faction can start a war against the other while it holds.": "已簽訂 14 輪互不侵犯協定。生效期間雙方均不得向對方開戰。"
 }

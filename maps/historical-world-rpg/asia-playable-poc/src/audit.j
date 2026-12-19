@@ -142,6 +142,20 @@ function WC3Poc_Audit takes player p returns nothing
         endloop
         set n = n + 1
     endloop
-    call WC3Poc_AuditRow(p, 99, 0, "7")
+    set n = 1
+    loop
+        exitwhen n > WC3PocFactionCount
+        set slot = n + 1
+        loop
+            exitwhen slot > WC3PocFactionCount
+            set row = WC3Poc_AccordKey(n, slot, 1)
+            if WC3PocAccordEnd[row] != 0 or WC3PocAccordEnd[row + 1] != 0 then
+                call WC3Poc_AuditRow(p, 16, n * 8 + slot, I2S(WC3PocAccordEnd[row]) + "," + I2S(WC3PocAccordEnd[row + 1]))
+            endif
+            set slot = slot + 1
+        endloop
+        set n = n + 1
+    endloop
+    call WC3Poc_AuditRow(p, 99, 0, "8")
     set u = null
 endfunction
