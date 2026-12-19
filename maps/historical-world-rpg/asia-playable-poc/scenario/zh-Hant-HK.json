@@ -665,8 +665,6 @@
   "The company can buy another 5 rations when it has 5 or fewer left.": "軍糧剩下不超過 5 份時，可再購買 5 份。",
   "The harbor is out of rice.": "本港已無米糧。",
   "Not enough gold for 1 lot of rice.": "金幣不足，無法購買 1 批米糧。",
-  "Rations bought: ": "已購買軍糧，現餘：",
-  " rations remain.": " 份軍糧。",
   " is out of rice and moving 20% slower.": "已耗盡米糧，行軍速度降低 20%。",
   "War orders require a local commissioned company with at least 3 rations and an active coastal war.": "戰時命令只適用於當地在役部隊，須至少有 3 份軍糧且沿岸戰事仍在進行。",
   "Your faction has no offensive objective at this port.": "你的勢力沒有在本港設定進攻目標。",
@@ -2028,5 +2026,10 @@
   "Return to Haojing with a duplicate and sell the spare crates": "帶副本回濠鏡，出售多出的貨箱",
   "The duplicate prevents an unexpected charge at the return berth. The crew can sell the spare porcelain openly.": "回程泊位不得另收意外費用，船員可公開出售多出的瓷器。",
   "Terms Read Aloud": "當眾讀出合約條款",
-  "Manila accepts the new order. Young crew members cannot read the broker's small print and ask you to choose where its fees should be read and witnessed.": "馬尼拉接下了新訂單。年輕船員看不清經紀的細字條款，想由你決定在哪裡當眾讀出收費並請人作證。"
+  "Manila accepts the new order. Young crew members cannot read the broker's small print and ask you to choose where its fees should be read and witnessed.": "馬尼拉接下了新訂單。年輕船員看不清經紀的細字條款，想由你決定在哪裡當眾讀出收費並請人作證。",
+  "Company rations remaining: ": "部隊口糧尚餘：",
+  "Bring the company and your exact cargo carrier to the same open harbor.": "請將該部隊和實際裝有貨物的載具帶到同一個開放港口。",
+  "The company already has more than 5 rations. No rice used.": "部隊口糧已有超過 5 份，未用掉米糧。",
+  "Bring lawful rice not reserved for a dispatch. Bonded and marked lots cannot feed the company.": "請準備沒有抵押予貨運委託的合法米糧；抵押貨物和標記走私貨不可用作軍糧。",
+  "-company cargo N uses 1 unreserved rice lot from your carrier at the same open harbor.": "輸入 -company cargo N 可讓第 N 支部隊用掉同一開放港口內、你的載具上未抵押的 1 批米。"
 }

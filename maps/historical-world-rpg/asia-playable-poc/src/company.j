@@ -91,6 +91,15 @@ function WC3Poc_CompanyHire takes player p, integer role returns nothing
     set u = null
 endfunction
 
+function WC3Poc_CompanyFeed takes player p, integer i, integer key, unit u returns nothing
+    if WC3PocCompanyRations[key] == 0 then
+        call SetUnitMoveSpeed(u, WC3PocCompanySpeed[key])
+    endif
+    set WC3PocCompanyRations[key] = WC3PocCompanyRations[key] + 5
+    call WC3Poc_DoctrineLandApply(i, key)
+    call WC3Poc_Say(p, "Company rations remaining: " + I2S(WC3PocCompanyRations[key]) + ".")
+endfunction
+
 function WC3Poc_CompanySupply takes player p, integer key returns nothing
     local unit u = WC3PocCompanyUnit[key]
     local integer i = GetPlayerId(p)
@@ -110,13 +119,39 @@ function WC3Poc_CompanySupply takes player p, integer key returns nothing
         call WC3Poc_Say(p, "Not enough gold for 1 lot of rice.")
     else
         set WC3PocMarketOffer[stock] = WC3PocMarketOffer[stock] - 1
-        if WC3PocCompanyRations[key] == 0 then
-            call SetUnitMoveSpeed(u, WC3PocCompanySpeed[key])
-        endif
-        set WC3PocCompanyRations[key] = WC3PocCompanyRations[key] + 5
-        call WC3Poc_DoctrineLandApply(i, key)
-        call WC3Poc_Say(p, "Rations bought: " + I2S(WC3PocCompanyRations[key]) + " rations remain.")
+        call WC3Poc_CompanyFeed(p, i, key, u)
     endif
+    set u = null
+endfunction
+
+function WC3Poc_CompanyCargoSupply takes player p, integer i, integer key returns nothing
+    local unit u = WC3PocCompanyUnit[key]
+    local unit carrier = WC3PocCarrier[i]
+    local integer port = 0
+    local integer dispatch = WC3PocDispatchActive[i]
+    local integer reserved = 0
+    if WC3Poc_CrewAlive(u, p) then
+        set port = WC3Poc_FindPort(p, u)
+    endif
+    if dispatch != 0 and WC3PocDispatchGood[dispatch] == 1 then
+        set reserved = WC3PocDispatchLots[dispatch]
+    endif
+    if port == 0 or not WC3Poc_PoliticalTradeOpen(p, port) or not WC3Poc_CrewAlive(carrier, p) or WC3Poc_FindPortMatching(p, carrier, port) != port then
+        call WC3Poc_Say(p, "Bring the company and your exact cargo carrier to the same open harbor.")
+    elseif WC3PocCompanyRations[key] > 5 then
+        call WC3Poc_Say(p, "The company already has more than 5 rations. No rice used.")
+    elseif WC3PocCargoUsed[i] <= 0 or not WC3Poc_LawfulCargoAt(i, 1, reserved) then
+        call WC3Poc_Say(p, "Bring lawful rice not reserved for a dispatch. Bonded and marked lots cannot feed the company.")
+    else
+        call WC3Poc_LotUseRange(p, i, 1, reserved, 1, 0, 0)
+        set WC3PocCargo[i * 16 + 1] = WC3PocCargo[i * 16 + 1] - 1
+        set WC3PocCargoUsed[i] = WC3PocCargoUsed[i] - 1
+        if WC3PocCargoUsed[i] == 0 then
+            set WC3PocCarrier[i] = null
+        endif
+        call WC3Poc_CompanyFeed(p, i, key, u)
+    endif
+    set carrier = null
     set u = null
 endfunction
 
@@ -270,6 +305,7 @@ function WC3Poc_CompanyChat takes nothing returns nothing
             set n = n + 1
         endloop
         call WC3Poc_Say(p, "Contested inland post: -company reinforce N (infantry 4 rations, spends 2; lancers 6, spend 3). -route front marks the target.")
+        call WC3Poc_Say(p, "-company cargo N uses 1 unreserved rice lot from your carrier at the same open harbor.")
         call WC3Poc_Say(p, "-company lancer: fast mounted company, 105 gold / 18 lumber, double ration use.")
     elseif cmd == "-company guard" then
         call WC3Poc_CompanyHire(p, 1)
@@ -284,6 +320,9 @@ function WC3Poc_CompanyChat takes nothing returns nothing
             exitwhen n > 4
             if cmd == "-company supply " + I2S(n) then
                 call WC3Poc_CompanySupply(p, i * 8 + n)
+                exitwhen true
+            elseif cmd == "-company cargo " + I2S(n) then
+                call WC3Poc_CompanyCargoSupply(p, i, i * 8 + n)
                 exitwhen true
             elseif cmd == "-company assault " + I2S(n) then
                 call WC3Poc_CompanyWarOrder(p, i * 8 + n, true)

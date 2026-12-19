@@ -164,3 +164,37 @@ class CompanyWarRuntimeTests(unittest.TestCase):
         self.assertEqual(s["WC3Poc_RationBurn"](2), 1)
         s["WC3PocCouncilRounds"] = 5
         self.assertEqual(bonus(1, 3), 2.0)
+
+    def test_company_can_use_brought_rice_but_only_at_matching_open_port_and_outside_bond(self):
+        fields=dict(CompanyUnit={1:"guard"}, Carrier={0:"ship"}, CompanyRations={1:0},
+                    CompanySpeed={1:250}, DispatchActive={0:3}, DispatchGood={3:1},
+                    DispatchLots={3:1}, Cargo={1:2}, CargoUsed={0:2})
+        s={"WC3Poc"+k:defaultdict(int,v) for k,v in fields.items()}
+        spent,speeds=[],[]
+        loc={"ship":2,"guard":1}
+        state={"open":True,"lawful":True}
+        s.update(WC3Poc_CrewAlive=lambda u,p:u in loc and p==0,
+                 WC3Poc_FindPort=lambda p,u:loc[u],
+                 WC3Poc_FindPortMatching=lambda p,u,port:port if loc[u]==port else 0,
+                 WC3Poc_PoliticalTradeOpen=lambda p,port:state["open"],
+                 WC3Poc_LawfulCargoAt=lambda i,g,slot:s["WC3PocCargo"][g]>slot and state["lawful"],
+                 WC3Poc_LotUseRange=lambda *args:spent.append(args),
+                 SetUnitMoveSpeed=lambda *args:speeds.append(args),
+                 WC3Poc_DoctrineLandApply=lambda *_:None,I2S=str,WC3Poc_Say=lambda *_:None)
+        run_functions(s,[(SRC,"WC3Poc_CompanyFeed"),(SRC,"WC3Poc_CompanyCargoSupply")])
+        supply=s["WC3Poc_CompanyCargoSupply"]
+        supply(0,0,1)
+        loc["ship"]=1
+        state["open"]=False
+        supply(0,0,1)
+        state.update(open=True,lawful=False)
+        supply(0,0,1)
+        self.assertEqual(spent,[])
+        state["lawful"]=True
+        supply(0,0,1)
+        supply(0,0,1)
+        self.assertEqual(spent,[(0,0,1,1,1,0,0)])
+        self.assertEqual(s["WC3PocCompanyRations"][1],5)
+        self.assertEqual(s["WC3PocCargo"][1],1)
+        self.assertEqual(s["WC3PocCarrier"][0],"ship")
+        self.assertEqual(speeds,[("guard",250)])

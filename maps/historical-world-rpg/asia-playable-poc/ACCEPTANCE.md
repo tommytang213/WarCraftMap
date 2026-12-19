@@ -1129,3 +1129,9 @@ save/reload, a completed granary replenished with paid rice, and a
 2-port transfer followed by a same-round refusal of a second delivery.
 Those steps and the exact native archive identity still require in-game
 evidence.
+
+A carrier can resupply a company from its own lawful cargo at the same
+open harbor. This consumes the exact first unreserved rice lot, preserves
+the bonded prefix, and restores 5 rations without changing local stock
+or awarding trade credit. A full company or closed harbor refuses it.
+Native cross-berth transfer and save/reload still need a witness.
