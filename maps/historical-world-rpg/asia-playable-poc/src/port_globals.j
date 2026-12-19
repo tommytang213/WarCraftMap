@@ -33,3 +33,4 @@
     integer array WC3PocStoryWorldBranch
     integer array WC3PocStoryGateKind
     integer array WC3PocStoryGateValue
+    player WC3PocTainanOriginalOwner = null

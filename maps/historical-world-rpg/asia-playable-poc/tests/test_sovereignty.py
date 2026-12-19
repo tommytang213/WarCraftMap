@@ -43,3 +43,30 @@ class SovereigntyTests(unittest.TestCase):
         self.assertIn((0,"Tainan | Original residence ownership not verified."),lines)
         self.assertIn((0,"Ryukyu | Original residence ownership not verified."),lines)
         self.assertEqual(state["WC3PocPoliticalOwner"],{5:2,6:0})
+
+    def test_exact_owner_change_starts_existing_reconstruction_without_duplicate(self):
+        target, owner, life = ["nearby"], [9], [50.]
+        s = dict(gg_unit_h00T_0043="legacy-seat", WC3PocTainanOriginalOwner=7,
+                 WC3PocCouncilRounds=40, WC3PocPortRepairUntil={5:0,6:9},
+                 WC3PocPoliticalOwner={5:2,6:1}, IMaxBJ=max,
+                 GetTriggerUnit=lambda:target[0], GetUnitTypeId=lambda u:"h00T",
+                 GetWidgetLife=lambda u:life[0], GetOwningPlayer=lambda u:owner[0])
+        run_functions(s, [(SOURCE,"WC3Poc_"+n) for n in ("OriginalSovereign","OriginalSeatChanged")])
+        event=s["WC3Poc_OriginalSeatChanged"]
+        event()
+        self.assertEqual(s["WC3PocPortRepairUntil"][5],0)
+        target[0]="legacy-seat"
+        event()
+        self.assertEqual((s["WC3PocPortRepairUntil"][5],s["WC3PocTainanOriginalOwner"]),(44,9))
+        s["WC3PocCouncilRounds"]=43
+        event()
+        self.assertEqual(s["WC3PocPortRepairUntil"][5],44)
+        life[0]=0
+        owner[0]=7
+        event()
+        self.assertEqual(s["WC3PocPortRepairUntil"][5],44)
+        life[0]=50
+        s["WC3PocPortRepairUntil"][5]=50
+        event()
+        self.assertEqual(s["WC3PocPortRepairUntil"],{5:50,6:9})
+        self.assertEqual(s["WC3PocPoliticalOwner"],{5:2,6:1})

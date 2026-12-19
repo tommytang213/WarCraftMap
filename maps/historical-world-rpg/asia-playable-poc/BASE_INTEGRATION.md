@@ -98,3 +98,10 @@ Reading ownership does not transfer title, change access or move taxes. Further
 ports and actual policy effects still need exact mapping and native verification.
 
 For the extended single-save campaign, see [Long-run campaign direction](LONG_CAMPAIGN.md).
+
+Tainan's verified residence now also opens the existing expansion reconstruction
+window when the original game actually changes its owner. A duplicate signal,
+wrong residence or destroyed seat does nothing. A customs-post takeover and a
+real owner change use the same maximum expiry rather than charging or paying
+twice. The legacy ownership, allies and awards remain unchanged. This is one
+authority-to-gameplay bridge; other original cities are intentionally unmapped.

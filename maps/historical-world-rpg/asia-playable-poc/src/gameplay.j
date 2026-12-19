@@ -335,6 +335,7 @@ function WC3Poc_Init takes nothing returns nothing
     call WC3Poc_ExploreInit()
     call WC3Poc_ProgressInit()
     call WC3Poc_PoliticsInit()
+    call WC3Poc_SovereigntyInit()
     call WC3Poc_ImportInit()
     call WC3Poc_HistoryInit()
     call WC3Poc_DispatchInit()

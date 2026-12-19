@@ -333,7 +333,7 @@ function WC3Poc_PoliticalMinute takes nothing returns nothing
                     call WC3Poc_OfficeVacate(port)
                     set WC3PocPoliticalOwner[port] = f
                     set WC3PocPoliticalDefense[port] = 3
-                    set WC3PocPortRepairUntil[port] = WC3PocCouncilRounds + 4
+                    set WC3PocPortRepairUntil[port] = IMaxBJ(WC3PocPortRepairUntil[port], WC3PocCouncilRounds + 4)
                     set WC3PocLocalReserve[port] = 0
                     set WC3PocReserveLastWave[port] = WC3PocCouncilRounds
                     set WC3PocFactionLandService[f] = WC3PocFactionLandService[f] + 1

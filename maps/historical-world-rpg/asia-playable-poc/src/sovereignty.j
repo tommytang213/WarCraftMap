@@ -33,3 +33,35 @@ function WC3Poc_SovereigntyRead takes player p, integer port returns nothing
     endif
     set owner = null
 endfunction
+
+function WC3Poc_OriginalSeatChanged takes nothing returns nothing
+    local integer port = 5
+    local unit seat = GetTriggerUnit()
+    local player owner = null
+    if seat != gg_unit_h00T_0043 or seat == null then
+        set seat = null
+        return
+    endif
+    set owner = WC3Poc_OriginalSovereign(port)
+    if owner != null and WC3PocTainanOriginalOwner != null and owner != WC3PocTainanOriginalOwner then
+        // Reuse the same reconstruction system. No tax transfer, second
+        // capture payout or alteration of the base unit or its event.
+        set WC3PocPortRepairUntil[port] = IMaxBJ(WC3PocPortRepairUntil[port], WC3PocCouncilRounds + 4)
+    endif
+    if owner != null then
+        set WC3PocTainanOriginalOwner = owner
+    endif
+    set seat = null
+    set owner = null
+endfunction
+
+function WC3Poc_SovereigntyInit takes nothing returns nothing
+    local trigger watch = null
+    set WC3PocTainanOriginalOwner = WC3Poc_OriginalSovereign(5)
+    if WC3PocTainanOriginalOwner != null and gg_unit_h00T_0043 != null then
+        set watch = CreateTrigger()
+        call TriggerRegisterUnitEvent(watch, gg_unit_h00T_0043, EVENT_UNIT_CHANGE_OWNER)
+        call TriggerAddAction(watch, function WC3Poc_OriginalSeatChanged)
+    endif
+    set watch = null
+endfunction
