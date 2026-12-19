@@ -66,6 +66,46 @@ function WC3Poc_CivicStudy takes player p, integer port returns nothing
     endif
 endfunction
 
+// The original monthly interest/debt policy is deliberately not applied to civic savings.
+function WC3Poc_OriginalBankPlayer takes integer i returns boolean
+    return i >= 0 and i <= 5
+endfunction
+
+function WC3Poc_OriginalBalance takes integer i returns integer
+    if WC3Poc_OriginalBankPlayer(i) then
+        return udg_ChunKuang[i]
+    endif
+    return 0
+endfunction
+
+function WC3Poc_FinanceStatement takes player p returns nothing
+    local integer i = GetPlayerId(p)
+    local integer port = 1
+    local integer amount = 0
+    local integer count = 0
+    call WC3Poc_Say(p, "Personal cash: " + I2S(GetPlayerState(p, PLAYER_STATE_RESOURCE_GOLD)) + " gold.")
+    if WC3Poc_OriginalBankPlayer(i) then
+        call WC3Poc_Say(p, "Original bank balance (negative means debt): " + I2S(WC3Poc_OriginalBalance(i)) + ". Use the original bank for its funds.")
+    else
+        call WC3Poc_Say(p, "No verified original bank account for this player slot.")
+    endif
+    loop
+        exitwhen port > WC3PocPortCount
+        set amount = WC3PocCivicSavings[i * 32 + port]
+        if amount > 0 then
+            set count = count + 1
+            call WC3Poc_Say(p, WC3PocPortName[port] + " | civic savings: " + I2S(amount) + " gold, withdraw at that harbor.")
+        endif
+        set port = port + 1
+    endloop
+    if count == 0 then
+        call WC3Poc_Say(p, "No personal civic deposits.")
+    endif
+    if WC3Poc_CommonwealthGoverns(i, WC3PocFreePort[i]) then
+        call WC3Poc_Say(p, "Commonwealth public treasury: " + I2S(WC3PocCommonwealthTreasury[i]) + " gold. Not personal savings.")
+    endif
+endfunction
+
 function WC3Poc_CivicBank takes player p, integer port, integer amount, boolean deposit returns nothing
     local integer key = GetPlayerId(p) * 32 + port
     if amount <= 0 or amount > 10000 then

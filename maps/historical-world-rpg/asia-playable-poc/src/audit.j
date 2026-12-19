@@ -304,6 +304,7 @@ function WC3Poc_Audit takes player p returns nothing
     call WC3Poc_AuditRow(p, 31, 0, I2S(WC3Poc_BoolAsInt(WC3PocDeedDone[n + 1])) + "," + I2S(WC3PocDeedRound[n + 1]) + "," + I2S(WC3Poc_BoolAsInt(WC3PocDeedDone[n + 2])) + "," + I2S(WC3PocDeedRound[n + 2]) + "," + I2S(WC3Poc_BoolAsInt(WC3PocDeedDone[n + 3])) + "," + I2S(WC3PocDeedRound[n + 3]))
     call WC3Poc_AuditPersonalProgress(p, i)
     call WC3Poc_AuditStandingFreight(p, i)
-    call WC3Poc_AuditRow(p, 99, 0, "21," + I2S(WC3PocAuditRows))
+    call WC3Poc_AuditRow(p, 35, 0, I2S(WC3Poc_BoolAsInt(WC3Poc_OriginalBankPlayer(i))) + "," + I2S(WC3Poc_OriginalBalance(i)))
+    call WC3Poc_AuditRow(p, 99, 0, "22," + I2S(WC3PocAuditRows))
     set u = null
 endfunction

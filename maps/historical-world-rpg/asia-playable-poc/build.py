@@ -85,6 +85,21 @@ def compile_doctrine(doc: dict, jass: bytes) -> bytes:
 RANK_STEPS = ("NANJUE", "ZIJUE", "BOJUE", "HOUJUE", "GONGJUE")
 
 
+def verify_original_bank_witness(script: bytes) -> None:
+    """Require exact native deposit/withdrawal/reporting routines; never call them."""
+    routines = {
+        b"Trig_CUNKUAN500Actions": "01174c18429e496d6b67ac53fae483cb6823bef3a5c68d62bd874791ae0ae99e",
+        b"Trig_QUKUAN500Actions": "e073e1a65230954d94998771c18fe777489b700bad41379dbd487e00df8f305e",
+        b"Trig_ShuaXingChunKuangActions": "82cf8c435c39628ca0d32ac3d5ca8ffc79923969e8110353a54ed3b7fc146ccb",
+    }
+    if len(re.findall(rb"(?m)^integer array udg_ChunKuang$", script)) != 1:
+        raise ValueError("original savings ledger witness changed")
+    for name, expected in routines.items():
+        matched = re.findall(rb"(?m)^function " + name + rb" takes[^\n]*\n.*?^endfunction$", script, re.S)
+        if len(matched) != 1 or digest(matched[0]) != expected:
+            raise ValueError("original bank routine witness changed")
+
+
 def verify_original_sovereign_witness(script: bytes) -> None:
     # Tainan is tied to the exact unit checked by the original Taiwan capture
     # reward. A nearby building or other unit of the same type is not evidence.
@@ -340,6 +355,7 @@ def build(source: Path, output: Path, src: Path = HERE / "src") -> dict:
     ))
     base_script = before.read("war3map.j")
     verify_original_sovereign_witness(base_script)
+    verify_original_bank_witness(base_script)
     if base_script.count(b"set udg_KeJiLeiXing[0]='R00F'") != 1:
         raise ValueError("original naval technology witness changed")
     legacy_observer = (src / "legacy_wood.j").read_bytes()

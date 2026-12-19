@@ -181,3 +181,19 @@ class NativeReceiptTests(unittest.TestCase):
                         old.replace(bitset + ",29", "0"*22 + ",29")):
             with self.assertRaises(ValueError):
                 compare(damaged,damaged)
+
+    def test_native_finance_distinguishes_verified_debt_and_unsupported_slot(self):
+        auth = "".join(f"[#40] 26:{n}:-1,0,0,0\n" for n in (1,5,8))
+        routes = "".join(f"[#40] 27:{n}:" + "0"*66 + "\n" for n in range(1,12))
+        food = "".join(f"[#40] 29:{n}:0,3,3\n" for n in range(1,12))
+        masks = ",".join("0"*n for n in (11,6,11,11,22))
+        standing = "0,"+"0"*22+",0"*22
+        body = auth+routes+"[#40] 28:0:0\n"+food+"[#40] 30:0:0\n[#40] 31:0:0,0,0,0,0,0\n"
+        body += f"[#40] 32:0:{masks}\n[#40] 33:0:0,0,0\n[#40] 34:0:{standing}\n"
+        old=self.snapshot().replace("[#40] 99:0:15,22",body+"[#40] 35:0:1,-52\n[#40] 99:0:22,54")
+        self.assertEqual(compare(old,old.replace("35:0:1,-52","35:0:1,-51")),[((35,0),"1,-52","1,-51")])
+        self.assertEqual(last_snapshot(old.replace("35:0:1,-52","35:0:0,0"))[35,0],"0,0")
+        with self.assertRaises(ValueError):
+            last_snapshot(old.replace("35:0:1,-52","35:0:0,-52"))
+        with self.assertRaises(ValueError):
+            last_snapshot(old.replace("[#40] 35:0:1,-52\n","").replace("22,54","22,53"))

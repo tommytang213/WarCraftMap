@@ -75,3 +75,30 @@ class CivicCatalogTests(unittest.TestCase):
         self.assertEqual(payments,[(0,73,12),(0,73,12)])
         self.assertEqual(g["WC3PocResearchStage"][0],2)
         self.assertEqual(native,{0:2,1:0})
+
+    def test_finance_statement_distinguishes_original_debt_and_local_public_money(self):
+        from collections import defaultdict
+        from jass_subset import run_functions
+        lines=[]
+        s=dict(udg_ChunKuang={0:500,1:-100}, WC3PocFreePort=defaultdict(int,{1:3}),
+               WC3PocCommonwealthTreasury={1:14}, WC3PocPortCount=3,
+               WC3PocCivicSavings=defaultdict(int,{1:119,33:21,35:34,193:7}),
+               WC3PocPortName={1:"First",2:"Second",3:"Third"},PLAYER_STATE_RESOURCE_GOLD=1,
+               GetPlayerId=int,GetPlayerState=lambda p,r:180,I2S=str,
+               WC3Poc_CommonwealthGoverns=lambda p,n:p==1 and n==3,
+               WC3Poc_Say=lambda p,m:lines.append((p,m)))
+        run_functions(s,[(HERE/"src/civic.j","WC3Poc_"+n) for n in ("OriginalBankPlayer","OriginalBalance","FinanceStatement")])
+        statement=s["WC3Poc_FinanceStatement"]
+        statement(1)
+        self.assertEqual(lines,[(1,"Personal cash: 180 gold."),
+             (1,"Original bank balance (negative means debt): -100. Use the original bank for its funds."),
+             (1,"First | civic savings: 21 gold, withdraw at that harbor."),
+             (1,"Third | civic savings: 34 gold, withdraw at that harbor."),
+             (1,"Commonwealth public treasury: 14 gold. Not personal savings.")])
+        lines.clear()
+        statement(6)
+        self.assertIn((6,"No verified original bank account for this player slot."),lines)
+        self.assertNotIn("debt","\n".join(m for _,m in lines))
+        self.assertEqual(s["udg_ChunKuang"],{0:500,1:-100})
+        self.assertEqual(s["WC3PocCivicSavings"][33],21)
+        self.assertEqual(s["WC3PocCommonwealthTreasury"],{1:14})

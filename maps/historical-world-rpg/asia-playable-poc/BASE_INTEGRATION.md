@@ -213,3 +213,12 @@ steward, disruption, service, and blockade checks still apply. All
 variants settle the same repair timer once; they do not consume freight
 reservations, original quest items, or another warehouse's stock. Native
 audit must see the exact paid lot removed and production resume.
+
+`-logbook finance` reads the authoritative signed original bank balance,
+private civic deposits by harbor, available cash, and the separate public
+treasury. They are not a combined spendable wallet. The build pins the
+native deposit, withdrawal and multiboard reporting functions that use
+the original ledger; it does not replace or execute them for this view.
+Only the 6 verified original captain slots read that system, and negative
+balances remain negative. Audit schema 22 distinguishes native debt from
+an unsupported player slot; deposits are already represented separately.

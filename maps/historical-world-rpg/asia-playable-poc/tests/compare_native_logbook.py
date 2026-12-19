@@ -14,6 +14,7 @@ FOOD_ROWS = {(29, port) for port in range(1, 12)} | {(30, 0)}
 DEED_ROWS = {(31, 0)}
 PERSONAL_ROWS = {(32, 0), (33, 0)}
 STANDING_FREIGHT_ROWS = {(34, 0)}
+ORIGINAL_BANK_ROWS = {(35, 0)}
 
 
 def last_snapshot(text):
@@ -78,25 +79,32 @@ def last_snapshot(text):
                     or not re.fullmatch(r"[01]{22}", parts[1]) or not all(n.isdigit() for n in parts[2:])
                     or any((f=="0") != (int(n)==0) for f,n in zip(parts[1],parts[2:]))):
                 raise ValueError(f"invalid standing freight row: {label}")
+        if label[0] == 35 and (label not in ORIGINAL_BANK_ROWS or len(parts) != 2
+                or parts[0] not in {"0", "1"} or not re.fullmatch(r"-?\d+", parts[1])
+                or (parts[0] == "0" and parts[1] != "0")):
+            raise ValueError(f"invalid original bank balance row: {label}")
         active[label] = data
         if label == (99, 0):
             version = parts[0]
-            mandatory = MANDATORY | (TRADE_AUTHORITY_ROWS if version in {"16", "17", "18", "19", "20", "21"} else set())
-            if version in {"17", "18", "19", "20", "21"}:
+            mandatory = MANDATORY | (TRADE_AUTHORITY_ROWS if version in {"16", "17", "18", "19", "20", "21", "22"} else set())
+            if version in {"17", "18", "19", "20", "21", "22"}:
                 mandatory |= MERCHANT_ROWS
-            if version in {"18", "19", "20", "21"}:
+            if version in {"18", "19", "20", "21", "22"}:
                 mandatory |= FOOD_ROWS
-            if version in {"19", "20", "21"}:
+            if version in {"19", "20", "21", "22"}:
                 mandatory |= DEED_ROWS
-            if version in {"20", "21"}:
+            if version in {"20", "21", "22"}:
                 mandatory |= PERSONAL_ROWS
-            if version == "21":
+            if version in {"21", "22"}:
                 mandatory |= STANDING_FREIGHT_ROWS
-            if (version not in {"15", "16", "17", "18", "19", "20", "21"} or not mandatory.issubset(active)
-                    or (version not in {"19", "20", "21"} and DEED_ROWS.intersection(active))
-                    or (version not in {"20", "21"} and PERSONAL_ROWS.intersection(active))
-                    or (version != "21" and STANDING_FREIGHT_ROWS.intersection(active))
-                    or (version not in {"18", "19", "20", "21"} and FOOD_ROWS.intersection(active))
+            if version == "22":
+                mandatory |= ORIGINAL_BANK_ROWS
+            if (version not in {"15", "16", "17", "18", "19", "20", "21", "22"} or not mandatory.issubset(active)
+                    or (version not in {"19", "20", "21", "22"} and DEED_ROWS.intersection(active))
+                    or (version not in {"20", "21", "22"} and PERSONAL_ROWS.intersection(active))
+                    or (version not in {"21", "22"} and STANDING_FREIGHT_ROWS.intersection(active))
+                    or (version != "22" and ORIGINAL_BANK_ROWS.intersection(active))
+                    or (version not in {"18", "19", "20", "21", "22"} and FOOD_ROWS.intersection(active))
                     or (version in {"15", "16"} and MERCHANT_ROWS.intersection(active))
                     or (version == "15" and TRADE_AUTHORITY_ROWS.intersection(active))
                     or data != f"{version},{len(active)-1}"):
