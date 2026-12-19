@@ -128,25 +128,31 @@ function WC3Poc_CivicMinute takes nothing returns nothing
     local integer cap = 0
     local integer output = 0
     local integer credits = 0
+    local integer stock = 0
+    local integer admitted = 0
     loop
         exitwhen port > WC3PocPortCount
         if WC3PocCivicLevel[port] > 0 then
             set g = WC3PocCivicGood[port]
             set key = port * 16 + g
             set cap = WC3PocOfferCap[key]
-            set output = WC3PocCivicLevel[port]
-            set credits = WC3Poc_OfficeRevenue(port, WC3PocMarketOffer[key], cap, output * 3)
-            set output = WC3Poc_OfficeStock(port, output, cap, WC3PocMarketOffer[key])
-            if WC3PocFreeReserve[port] and WC3PocMarketOffer[key] + output < cap then
-                set output = output + 1
-                set credits = credits - 2
-            endif
+            set stock = WC3PocMarketOffer[key]
+            set output = WC3Poc_OfficeStock(port, WC3PocCivicLevel[port], cap, stock)
+            set admitted = IMaxBJ(0, IMinBJ(output, cap - stock))
+            set credits = 0
             if WC3PocPortRepairUntil[port] > WC3PocCouncilRounds then
-                set output = IMaxBJ(0, output - 1)
-                set credits = 0
+                set admitted = IMaxBJ(0, IMinBJ(output - 1, cap - stock))
+            elseif admitted > 0 then
+                // Credits are earned only by base production actually admitted.
+                // Extra office output helps supply, not a second base payout.
+                set credits = WC3Poc_OfficeRevenue(port, stock, cap, IMinBJ(admitted, WC3PocCivicLevel[port]) * 3)
+                if WC3PocFreeReserve[port] and stock + admitted < cap and credits >= 2 then
+                    set admitted = admitted + 1
+                    set credits = credits - 2
+                endif
             endif
-            if WC3PocMarketOffer[key] < cap then
-                set WC3PocMarketOffer[key] = IMinBJ(cap, WC3PocMarketOffer[key] + output)
+            if admitted > 0 then
+                set WC3PocMarketOffer[key] = stock + admitted
             endif
             set credits = WC3Poc_OfficeReserve(port, credits)
             set credits = WC3Poc_CommonwealthLevy(port, credits)

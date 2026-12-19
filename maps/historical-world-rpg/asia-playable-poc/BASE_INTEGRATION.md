@@ -148,3 +148,10 @@ the physical item, never creates a virtual freight lot or awards original
 quest credit, and leaves the regular rebuild option untouched. Verify
 the item is lost only on successful commit and no duplicate reward exists
 when these paths are mixed; native save/reload remains required.
+
+Only base production that actually fits into stores now earns civic credits.
+Full stores generate no income, and room for one lot earns one base lot's
+credit rather than the full tier payout. Office and reserve effects still
+apply to real available space, recovery generates no credits, and historical
+bank deposits are untouched. This removes an idle-income loop; native
+playthrough pacing and payouts still need measurement.

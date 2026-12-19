@@ -107,3 +107,30 @@ class OfficeTests(unittest.TestCase):
         self.assertEqual((g["WC3PocMarketOffer"][19], g["WC3PocCivicCredits"][1]), (8,15))
         self.assertEqual(g["WC3PocCivicLevel"][1], 2)
         self.assertEqual(g["WC3PocCivicSavings"][1], 51)
+
+
+    def test_full_or_partial_stores_do_not_mint_unrealized_production(self):
+        g = self.s
+        minute = g["WC3Poc_CivicMinute"]
+        calls = []
+        g["WC3Poc_CommonwealthLevy"] = lambda port, credits: calls.append((port, credits)) or credits
+        g["WC3PocFreeReserve"][1] = True
+        g["WC3PocMarketOffer"][19] = 10
+        g["WC3PocCivicCredits"][1] = 9
+        minute()
+        minute()
+        self.assertEqual(g["WC3PocCivicCredits"][1],9)
+        self.assertEqual(calls,[(1,0),(1,0)])
+        g["WC3PocMarketOffer"][19] = 9
+        minute()
+        self.assertEqual(g["WC3PocMarketOffer"][19],10)
+        self.assertEqual(g["WC3PocCivicCredits"][1],12)
+        g["WC3PocMarketOffer"][19] = 5
+        minute()
+        self.assertEqual(g["WC3PocMarketOffer"][19],8)
+        self.assertEqual(g["WC3PocCivicCredits"][1],16)
+        g["WC3PocMarketOffer"][19] = 5
+        g["WC3PocPortRepairUntil"][1] = 10
+        minute()
+        self.assertEqual(g["WC3PocMarketOffer"][19],6)
+        self.assertEqual(g["WC3PocCivicCredits"][1],16)
