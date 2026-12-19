@@ -91,7 +91,7 @@ function WC3Poc_DispatchTick takes nothing returns nothing
 endfunction
 
 function WC3Poc_DispatchBoard takes player p, integer i returns nothing
-    local integer port = WC3Poc_MarketPort(p)
+    local integer port = WC3Poc_MarketPeekPort(p)
     local integer n = WC3PocDispatchActive[i]
     local integer shown = 0
     if n != 0 then

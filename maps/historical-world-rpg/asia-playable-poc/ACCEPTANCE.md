@@ -701,7 +701,9 @@ the same event.
 ### Native logbook menu
 
 `-harbor menu` opens a per-player Warcraft dialog with overview, fleet,
-territory, companion and next-action pages, and an explicit close action. The same pages
+territory, companion, next-action, local-story and freight pages, plus an
+explicit close action. Freight preview never drops cargo or changes the
+preferred carrier when looking at an invalid unit. The same pages
 remain available by command. A click never commits game actions, accesses
 another player's data, calls Save Game or pauses the match. In the native
 client, open and close the picker with mouse and hotkeys, verify it is

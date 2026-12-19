@@ -4,7 +4,7 @@ function WC3Poc_PanelMode takes integer i, dialog clicked, button choice returns
         return -1
     endif
     loop
-        exitwhen mode > 5
+        exitwhen mode > 7
         if choice == WC3PocHarborPanelOption[i * 8 + mode] then
             return mode
         endif
@@ -23,6 +23,10 @@ function WC3Poc_PanelClick takes nothing returns nothing
             call WC3Poc_Logbook(p, mode)
         elseif mode == 4 then
             call WC3Poc_NextAction(p, WC3Poc_LocalPort(p))
+        elseif mode == 6 then
+            call WC3Poc_PortBoard(p, i)
+        elseif mode == 7 then
+            call WC3Poc_DispatchBoard(p, i)
         endif
     endif
     set p = null
@@ -55,6 +59,8 @@ function WC3Poc_PanelInit takes nothing returns nothing
             set WC3PocHarborPanelOption[key + 2] = DialogAddButton(picker, "Ports and charters", 80)
             set WC3PocHarborPanelOption[key + 3] = DialogAddButton(picker, "Companions and gear", 67)
             set WC3PocHarborPanelOption[key + 4] = DialogAddButton(picker, "What can I do here?", 78)
+            set WC3PocHarborPanelOption[key + 6] = DialogAddButton(picker, "Local stories", 81)
+            set WC3PocHarborPanelOption[key + 7] = DialogAddButton(picker, "Freight offers", 84)
             set WC3PocHarborPanelOption[key + 5] = DialogAddButton(picker, "Back to the map", 27)
             call TriggerRegisterDialogEvent(click, picker)
             call TriggerRegisterPlayerChatEvent(chat, Player(i), "-harbor menu", true)

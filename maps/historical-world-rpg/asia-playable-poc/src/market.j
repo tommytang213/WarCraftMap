@@ -48,6 +48,24 @@ function WC3Poc_MarketPort takes player p returns integer
     return WC3Poc_FindPort(p, WC3PocPreferredCarrier[i])
 endfunction
 
+// Preview goods and freight without discarding inventory or changing the preferred carrier.
+function WC3Poc_MarketPeekPort takes player p returns integer
+    local integer i = GetPlayerId(p)
+    local unit u = WC3PocCarrier[i]
+    local integer port = 0
+    if WC3PocCargoUsed[i] > 0 and u != null and GetUnitTypeId(u) != 0 and GetWidgetLife(u) > 0.405 and GetOwningPlayer(u) == p then
+        set port = WC3Poc_FindPort(p, u)
+    else
+        set u = WC3PocPreferredCarrier[i]
+        if u != null and (GetOwningPlayer(u) != p or GetUnitTypeId(u) == 0 or GetWidgetLife(u) <= 0.405) then
+            set u = null
+        endif
+        set port = WC3Poc_FindPort(p, u)
+    endif
+    set u = null
+    return port
+endfunction
+
 function WC3Poc_MarketDeath takes nothing returns nothing
     local unit u = GetTriggerUnit()
     local integer i = 0
