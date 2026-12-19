@@ -119,3 +119,10 @@ capture announcement reference the same verified residence. Original
 ownership changes there open only Guangzhou's own reconstruction window.
 They do not change customs ownership or Tainan's window, and the original
 siege and post-capture actions still run independently.
+
+Original tier 3 grants a different freight privilege by sponsor: rice,
+silk, or cloves. An eligible bonded dispatch is booked for 15 council
+rounds instead of 12. Bond, cargo requirements, payout, and embargo still
+apply. The board quotes the actual window; accepted deadlines do not
+change with later promotions or alliance shifts. New bookings require
+the original bilateral alliance. No cash is awarded at promotion.

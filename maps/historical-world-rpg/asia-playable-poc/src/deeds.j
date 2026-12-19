@@ -75,6 +75,7 @@ function WC3Poc_RankRead takes nothing returns nothing
     local player p = GetTriggerPlayer()
     local integer i = GetPlayerId(p)
     local integer writ = WC3Poc_SponsorWritKind(p)
+    local integer freight = WC3Poc_SponsorDispatchKind(p)
     if WC3PocOriginalRank[i] > 0 then
         call WC3Poc_Say(p, "Original country promotion: tier " + I2S(WC3PocOriginalRank[i]) + "/5. The original country issues this rank.")
     else
@@ -90,6 +91,11 @@ function WC3Poc_RankRead takes nothing returns nothing
         call WC3Poc_Say(p, "Country writ ready: 15 gold off your next eligible broadside drill.")
     else
         call WC3Poc_Say(p, "Country refit writ requires original rank 2 and a current alliance with your original sponsor.")
+    endif
+    if freight > 0 then
+        call WC3Poc_Say(p, "Country freight privilege: " + WC3PocGoodName[freight] + " bookings receive 3 extra council rounds. The bond and payout stay the same.")
+    else
+        call WC3Poc_Say(p, "Country freight privilege requires rank 3 and a current alliance with your original sponsor.")
     endif
     set p = null
 endfunction

@@ -372,7 +372,6 @@
   "A dispatch requires a refundable 10 gold delivery bond.": "貨運委託須先繳 10 金按金，按時交貨後退回。",
   "Booked on ": "已登記貨船：",
   ". Keep the cargo aboard and use -dispatch deliver at ": "。請勿卸下貨物；前往",
-  " before the roughly 12-minute window ends.": "，在約 12 分鐘內輸入 -dispatch deliver 交貨。",
   "Active: ": "進行中：",
   ". Use -dispatch deliver or -dispatch abandon.": "。輸入 -dispatch deliver 交貨，或用 -dispatch abandon 放棄。",
   "Visit a harbor with your carrier, or start from a local berth.": "請駕貨船駛入港口，或從當地泊位開始。",
@@ -1615,5 +1614,11 @@
   "Open a chart desk staffed by pilots at Guangzhou": "在廣州設立由引水員當值的公用閱圖桌",
   "Pilots keep tide notes beside the watch register; common captains can consult them before setting out.": "引水員把潮汐筆記放在港衛簿冊旁，各船船長出航前都可以查閱。",
   "Commission a second set of observations through Hangzhou": "委託杭州再做一輪觀測",
-  "Hangzhou outfits sounding boats against a paid order, and the two sets of notes remain separately dated.": "杭州憑已付訂金的訂單裝備測深小艇，兩份筆記分開註明觀測日期。"
+  "Hangzhou outfits sounding boats against a paid order, and the two sets of notes remain separately dated.": "杭州憑已付訂金的訂單裝備測深小艇，兩份筆記分開註明觀測日期。",
+  " before the deadline. Time allowed in council rounds: ": "。限時為以下議會回合數：",
+  "Council rounds remaining: ": "剩餘議會回合：",
+  " Council rounds allowed: ": " 限時議會回合：",
+  "Country freight privilege: ": "國家貨運特權：",
+  " bookings receive 3 extra council rounds. The bond and payout stay the same.": "貨單可多用 3 個議會回合。保證金和酬金不變。",
+  "Country freight privilege requires rank 3 and a current alliance with your original sponsor.": "國家貨運特權需要原有官階達第 3 級，並仍與原有宗主互為盟友。"
 }

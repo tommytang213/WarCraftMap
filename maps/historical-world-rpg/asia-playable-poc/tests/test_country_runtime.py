@@ -53,3 +53,41 @@ class CountryWritTests(unittest.TestCase):
         self.assertFalse(self.spent[0])
         self.ranks[6] = 5
         self.assertEqual(kind(6), 0)
+
+    def test_freight_privilege_is_earned_and_committed_at_booking(self):
+        from collections import defaultdict
+        dispatch = SRC.with_name("dispatch.j")
+        for field in ("DispatchFrom DispatchTo DispatchActive DispatchCarrier DispatchClosed DispatchGood "
+                      "DispatchLots Carrier Cargo DispatchDeadline PortName").split():
+            self.s["WC3Poc"+field] = defaultdict(int)
+        self.s.update(WC3PocDispatchCount=3, WC3PocCouncilRounds=40,
+                      WC3Poc_DispatchOffer=lambda _:True, WC3Poc_MarketPort=lambda _:1,
+                      WC3Poc_PoliticalTradeOpen=lambda *_:True, WC3Poc_HasIllicitPrefix=lambda *_:False,
+                      GetUnitName=str, I2S=str)
+        run_functions(self.s, [(SRC,"WC3Poc_SponsorDispatchKind"),(SRC,"WC3Poc_DispatchWindow"),
+                               (dispatch,"WC3Poc_DispatchStart")])
+        window = self.s["WC3Poc_DispatchWindow"]
+        start = self.s["WC3Poc_DispatchStart"]
+        for n, (p,sponsor,g) in enumerate(((0,7,1),(2,10,3),(4,11,5)),1):
+            self.s["WC3PocDispatchFrom"][n] = 1
+            self.s["WC3PocDispatchTo"][n] = 2
+            self.s["WC3PocDispatchGood"][n] = g
+            self.s["WC3PocDispatchLots"][n] = 1
+            self.s["WC3PocPortName"][2] = "destination"
+            self.s["WC3PocCarrier"][p] = "ship"
+            self.s["WC3PocCargo"][p*16+g] = 1
+            self.ranks[p] = 2
+            self.allies.update({(p,sponsor), (sponsor,p)})
+            self.assertEqual(window(p,g),12)
+            self.ranks[p] = 3
+            self.assertEqual(window(p,g),15)
+            self.assertEqual(window(p,6),12)
+            before = self.accounts[p]
+            start(p,p,n)
+            self.assertEqual(self.accounts[p],before-10)
+            self.assertEqual(self.s["WC3PocDispatchDeadline"][p],55)
+            self.allies.remove((sponsor,p))
+            self.assertEqual(window(p,g),12)
+            self.assertEqual(self.s["WC3PocDispatchDeadline"][p],55)
+            start(p,p,n)
+            self.assertEqual(self.accounts[p],before-10)

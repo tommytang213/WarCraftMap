@@ -46,16 +46,17 @@ endfunction
 
 function WC3Poc_DispatchStart takes player p, integer i, integer n returns nothing
     local integer port
-    local integer from
+    local integer origin
+    local integer window = 0
     local unit u
     if n < 1 or n > WC3PocDispatchCount or WC3PocDispatchActive[i] != 0 then
         call WC3Poc_Say(p, "Pick one current offer while you have no active dispatch.")
         return
     endif
-    set from = WC3PocDispatchFrom[n]
+    set origin = WC3PocDispatchFrom[n]
     set port = WC3Poc_MarketPort(p)
     set u = WC3PocCarrier[i]
-    if port != from or not WC3Poc_DispatchOffer(n) or WC3PocDispatchClosed[i * 64 + n] then
+    if port != origin or not WC3Poc_DispatchOffer(n) or WC3PocDispatchClosed[i * 64 + n] then
         call WC3Poc_Say(p, "That offer is not open here. Check -dispatch.")
     elseif not WC3Poc_PoliticalTradeOpen(p, port) then
         call WC3Poc_Say(p, "The local board cannot engage an enemy commission.")
@@ -68,8 +69,9 @@ function WC3Poc_DispatchStart takes player p, integer i, integer n returns nothi
     else
         set WC3PocDispatchActive[i] = n
         set WC3PocDispatchCarrier[i] = u
-        set WC3PocDispatchDeadline[i] = WC3PocCouncilRounds + 12
-        call WC3Poc_Say(p, "Booked on " + GetUnitName(u) + ". Keep the cargo aboard and use -dispatch deliver at " + WC3PocPortName[WC3PocDispatchTo[n]] + " before the roughly 12-minute window ends.")
+        set window = WC3Poc_DispatchWindow(p, WC3PocDispatchGood[n])
+        set WC3PocDispatchDeadline[i] = WC3PocCouncilRounds + window
+        call WC3Poc_Say(p, "Booked on " + GetUnitName(u) + ". Keep the cargo aboard and use -dispatch deliver at " + WC3PocPortName[WC3PocDispatchTo[n]] + " before the deadline. Time allowed in council rounds: " + I2S(window) + ".")
     endif
     set u = null
 endfunction
@@ -94,8 +96,10 @@ function WC3Poc_DispatchBoard takes player p, integer i returns nothing
     local integer port = WC3Poc_MarketPeekPort(p)
     local integer n = WC3PocDispatchActive[i]
     local integer shown = 0
+    local integer good = 0
     if n != 0 then
         call WC3Poc_Say(p, "Active: " + WC3PocDispatchTitle[n] + " | destination: " + WC3PocPortName[WC3PocDispatchTo[n]] + ". Use -dispatch deliver or -dispatch abandon.")
+        call WC3Poc_Say(p, "Council rounds remaining: " + I2S(IMaxBJ(0, WC3PocDispatchDeadline[i] - WC3PocCouncilRounds)) + ".")
         return
     endif
     if port == 0 then
@@ -107,8 +111,9 @@ function WC3Poc_DispatchBoard takes player p, integer i returns nothing
         exitwhen n > WC3PocDispatchCount
         if WC3PocDispatchFrom[n] == port and WC3Poc_DispatchOffer(n) and not WC3PocDispatchClosed[i * 64 + n] then
             set shown = shown + 1
+            set good = WC3PocDispatchGood[n]
             call WC3Poc_Say(p, I2S(n) + ". " + WC3PocDispatchTitle[n] + ": " + WC3PocDispatchBrief[n])
-            call WC3Poc_Say(p, "-dispatch take " + I2S(n) + " | " + I2S(WC3PocDispatchLots[n]) + " " + WC3PocGoodName[WC3PocDispatchGood[n]] + " lots to " + WC3PocPortName[WC3PocDispatchTo[n]] + " | payout: " + I2S(WC3PocDispatchPay[n]) + " gold and 2 destination trust.")
+            call WC3Poc_Say(p, "-dispatch take " + I2S(n) + " | " + I2S(WC3PocDispatchLots[n]) + " " + WC3PocGoodName[WC3PocDispatchGood[n]] + " lots to " + WC3PocPortName[WC3PocDispatchTo[n]] + " | payout: " + I2S(WC3PocDispatchPay[n]) + " gold and 2 destination trust." + " Council rounds allowed: " + I2S(WC3Poc_DispatchWindow(p, good)) + ".")
         endif
         set n = n + 1
     endloop

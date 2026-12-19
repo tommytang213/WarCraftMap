@@ -44,3 +44,28 @@ function WC3Poc_SponsorRefitCost takes player p, integer kind, integer gold, int
     endif
     return true
 endfunction
+
+// Rank-three guild privileges bind only when a real bonded freight is booked.
+function WC3Poc_SponsorDispatchKind takes player p returns integer
+    local integer i = GetPlayerId(p)
+    local integer sponsor = WC3Poc_OriginalSponsor(i)
+    if sponsor < 0 or WC3PocOriginalRank[i] < 3 then
+        return 0
+    endif
+    if not IsPlayerAlly(p, Player(sponsor)) or not IsPlayerAlly(Player(sponsor), p) then
+        return 0
+    endif
+    if sponsor == 7 then
+        return 1
+    elseif sponsor == 10 then
+        return 3
+    endif
+    return 5
+endfunction
+
+function WC3Poc_DispatchWindow takes player p, integer good returns integer
+    if good > 0 and WC3Poc_SponsorDispatchKind(p) == good then
+        return 15
+    endif
+    return 12
+endfunction
