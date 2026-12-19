@@ -209,3 +209,7 @@ for purchased cargo. Profitable sales away from the original port earn
 standing; repeat exports taper. Seized cargo can be sold, but never
 counts as purchased profit or standing. Established merchants see a
 market's previous observed bid where it has changed.
+
+`-doctrine` shows the land and sea training that belongs to your command.
+Land bonuses apply when companies are supplied. Escort doctrine is
+separate from each vessel's victories and refits.

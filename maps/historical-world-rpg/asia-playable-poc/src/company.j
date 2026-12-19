@@ -49,6 +49,8 @@ function WC3Poc_CompanyHire takes player p, integer role returns nothing
     set u = WC3PocCompanyUnit[key]
     if u != null and GetUnitTypeId(u) != 0 and GetWidgetLife(u) > 0.405 then
         call SetUnitMoveSpeed(u, WC3PocCompanySpeed[key])
+        set WC3PocCompanyRations[key] = 0
+        call WC3Poc_DoctrineLandApply(i, key)
     endif
     set u = CreateUnit(p, raw, WC3PocCrewLandX[n], WC3PocCrewLandY[n], 270.0)
     if u == null then
@@ -58,7 +60,10 @@ function WC3Poc_CompanyHire takes player p, integer role returns nothing
         set WC3PocCompanyUnit[key] = u
         set WC3PocCompanyRole[key] = role
         set WC3PocCompanySpeed[key] = GetUnitMoveSpeed(u)
+        set WC3PocCompanyLaunchArmor[key] = BlzGetUnitArmor(u)
+        set WC3PocCompanyLaunchDamage[key] = BlzGetUnitBaseDamage(u, 0)
         set WC3PocCompanyRations[key] = 5
+        call WC3Poc_DoctrineLandApply(i, key)
         call BlzSetUnitName(u, WC3Poc_CompanyName(role) + " " + I2S(key - i * 8))
         call WC3Poc_Say(p, "Mustered " + GetUnitName(u) + " with 5 rations. The company consumes 1 ration each minute.")
     endif
@@ -88,6 +93,7 @@ function WC3Poc_CompanySupply takes player p, integer key returns nothing
             call SetUnitMoveSpeed(u, WC3PocCompanySpeed[key])
         endif
         set WC3PocCompanyRations[key] = WC3PocCompanyRations[key] + 5
+        call WC3Poc_DoctrineLandApply(i, key)
         call WC3Poc_Say(p, "Rations bought: " + I2S(WC3PocCompanyRations[key]) + " rations remain.")
     endif
     set u = null
@@ -109,6 +115,8 @@ function WC3Poc_CompanyMinute takes nothing returns nothing
                 if not WC3Poc_CrewAlive(u, Player(i)) then
                     if GetUnitTypeId(u) != 0 and GetWidgetLife(u) > 0.405 then
                         call SetUnitMoveSpeed(u, WC3PocCompanySpeed[key])
+                        set WC3PocCompanyRations[key] = 0
+                        call WC3Poc_DoctrineLandApply(i, key)
                     endif
                     set WC3PocCompanyUnit[key] = null
                     set WC3PocCompanyRations[key] = 0
@@ -116,6 +124,7 @@ function WC3Poc_CompanyMinute takes nothing returns nothing
                     set WC3PocCompanyRations[key] = WC3PocCompanyRations[key] - 1
                     if WC3PocCompanyRations[key] == 0 then
                         call SetUnitMoveSpeed(u, WC3PocCompanySpeed[key] * 0.80)
+                        call WC3Poc_DoctrineLandApply(i, key)
                         call WC3Poc_Say(Player(i), GetUnitName(u) + " is out of rice and moving 20% slower.")
                     endif
                 endif

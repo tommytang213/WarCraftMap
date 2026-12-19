@@ -73,6 +73,7 @@ function WC3Poc_WatchDeath takes nothing returns nothing
             set WC3PocWatchThreat[i] = null
             if killer == WC3PocWatchCaptain[i] and WC3Poc_CrewAlive(killer, Player(i)) and WC3Poc_FindPortMatching(Player(i), killer, port) == port then
                 set WC3PocWatchPaid[i * 32 + port] = true
+                call WC3Poc_DoctrineLandAward(Player(i))
                 set WC3PocPortRespect[i * 32 + port] = WC3PocPortRespect[i * 32 + port] + 2
                 call WC3Poc_StoryCost(Player(i), -50, 0)
                 call WC3Poc_Say(Player(i), "Land watch paid: 50 gold and 2 local trust.")

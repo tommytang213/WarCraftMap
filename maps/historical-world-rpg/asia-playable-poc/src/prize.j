@@ -96,8 +96,7 @@ function WC3Poc_PrizeConfirm takes player p, integer i returns nothing
         set WC3PocCarrier[i] = WC3PocShip[key]
         set WC3PocCargo[i * 16 + 4] = WC3PocCargo[i * 16 + 4] + 1
         set WC3PocCargoUsed[i] = WC3PocCargoUsed[i] + 1
-        set WC3PocShipXP[key] = WC3PocShipXP[key] + 1
-        call WC3Poc_VeteranUpdate(key)
+        call WC3Poc_DoctrineSeaAward(p, key)
         call WC3Poc_Say(p, "War prize recorded: 1 Sailcloth in the Escort's hold. Sortie closed.")
     else
         set WC3PocPortRespect[i * 32 + port] = WC3PocPortRespect[i * 32 + port] + 2

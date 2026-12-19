@@ -29,6 +29,50 @@ function WC3Poc_FindFreeShip takes player p returns integer
     return 0
 endfunction
 
+function WC3Poc_VeteranBonus takes integer service returns integer
+    if service <= 4 then
+        return 3 * service
+    endif
+    return IMinBJ(18, 8 + service)
+endfunction
+
+function WC3Poc_VeteranUpdate takes integer key returns nothing
+    local unit u = WC3PocShip[key]
+    local real speed = WC3PocShipLaunchSpeed[key]
+    local integer damage = WC3PocShipLaunchDamage[key]
+    if WC3PocShipClass[key] == 1 then
+        set speed = speed * (1.0 + 0.01 * I2R(WC3Poc_VeteranBonus(WC3PocShipFreight[key])))
+    else
+        set damage = damage + damage * WC3Poc_VeteranBonus(WC3PocShipXP[key]) / 100 + WC3Poc_DoctrineLevel(WC3PocSeaDrills[key / 8]) * 2
+        if WC3PocShipDrilled[key] then
+            set damage = damage + 8
+        endif
+        call BlzSetUnitBaseDamage(u, damage, 0)
+    endif
+    if WC3PocShipRigged[key] then
+        set speed = speed + 35.0
+    endif
+    call SetUnitMoveSpeed(u, RMinBJ(522.0, speed))
+    set u = null
+endfunction
+
+function WC3Poc_DoctrineSeaAward takes player p, integer winning returns nothing
+    local integer i = GetPlayerId(p)
+    local integer key = i * 8 + 1
+    local unit u = null
+    set WC3PocShipXP[winning] = WC3PocShipXP[winning] + 1
+    set WC3PocSeaDrills[i] = IMinBJ(3, WC3PocSeaDrills[i] + 1)
+    loop
+        exitwhen key > i * 8 + 6
+        set u = WC3PocShip[key]
+        if WC3PocShipClass[key] == 2 and u != null and GetOwningPlayer(u) == p and GetWidgetLife(u) > 0.405 then
+            call WC3Poc_VeteranUpdate(key)
+        endif
+        set key = key + 1
+    endloop
+    set u = null
+endfunction
+
 function WC3Poc_ShipCommission takes player p, integer class returns nothing
     local integer i = GetPlayerId(p)
     local integer port = WC3Poc_LocalPort(p)
@@ -74,36 +118,10 @@ function WC3Poc_ShipCommission takes player p, integer class returns nothing
     set WC3PocShipRigged[key] = false
     set WC3PocShipDrilled[key] = false
     set WC3PocShipSelected[i] = key
+    call WC3Poc_VeteranUpdate(key)
     call BlzSetUnitName(ship, WC3Poc_ShipName(class) + " " + I2S(key - i * 8))
     call WC3Poc_Say(p, "Launched " + GetUnitName(ship) + ". Use -ship for the registry.")
     set ship = null
-endfunction
-
-function WC3Poc_VeteranBonus takes integer service returns integer
-    if service <= 4 then
-        return 3 * service
-    endif
-    return IMinBJ(18, 8 + service)
-endfunction
-
-function WC3Poc_VeteranUpdate takes integer key returns nothing
-    local unit u = WC3PocShip[key]
-    local real speed = WC3PocShipLaunchSpeed[key]
-    local integer damage = WC3PocShipLaunchDamage[key]
-    if WC3PocShipClass[key] == 1 then
-        set speed = speed * (1.0 + 0.01 * I2R(WC3Poc_VeteranBonus(WC3PocShipFreight[key])))
-    else
-        set damage = damage + damage * WC3Poc_VeteranBonus(WC3PocShipXP[key]) / 100
-        if WC3PocShipDrilled[key] then
-            set damage = damage + 8
-        endif
-        call BlzSetUnitBaseDamage(u, damage, 0)
-    endif
-    if WC3PocShipRigged[key] then
-        set speed = speed + 35.0
-    endif
-    call SetUnitMoveSpeed(u, RMinBJ(522.0, speed))
-    set u = null
 endfunction
 
 function WC3Poc_VeteranFreight takes player p, unit u returns nothing
@@ -243,8 +261,7 @@ function WC3Poc_ShipDeath takes nothing returns nothing
             if dead == WC3PocPatrolRaider[i] then
                 if killer != null and killer == WC3PocShip[key] and GetOwningPlayer(killer) == Player(i) then
                     set WC3PocPatrolCleared[i * 32 + port] = true
-                    set WC3PocShipXP[key] = WC3PocShipXP[key] + 1
-                    call WC3Poc_VeteranUpdate(key)
+                    call WC3Poc_DoctrineSeaAward(Player(i), key)
                     set WC3PocPortRespect[i * 32 + port] = WC3PocPortRespect[i * 32 + port] + 3
                     call WC3Poc_StoryCost(Player(i), -85, 0)
                     if WC3PocPrivateer[i] == 1 and WC3PocCoastalWar[WC3PocAllegiance[i]] == WC3PocPoliticalOwner[port] then
