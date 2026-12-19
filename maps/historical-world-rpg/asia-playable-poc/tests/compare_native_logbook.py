@@ -9,6 +9,7 @@ MANDATORY = {(k, 0) for k in (0, 1, 2, 3, 4, 9, 10, 11, 12, 19, 20, 21, 22, 23, 
 
 
 TRADE_AUTHORITY_ROWS = {(26, port) for port in (1, 5, 8)}
+MERCHANT_ROWS = {(27, port) for port in range(1, 12)} | {(28, 0)}
 
 
 def last_snapshot(text):
@@ -38,11 +39,21 @@ def last_snapshot(text):
                     or closure not in (0, 1, 2, 3) or (original_war == 0 and closure == 2)
                     or (original_war == 1 and (native == -1 or closure not in (1, 2)))):
                 raise ValueError(f"invalid trade authority fields: {label}")
+        if label[0] == 27:
+            own_market = (label[1] - 1) * 6
+            if (label not in MERCHANT_ROWS or not re.fullmatch(r"[0-3]{66}", data)
+                    or data[own_market:own_market + 6] != "000000"):
+                raise ValueError(f"invalid merchant route row: {label}")
+        if label[0] == 28 and (label != (28, 0) or not re.fullmatch(r"-?\d+", data)):
+            raise ValueError(f"invalid merchant profit row: {label}")
         active[label] = data
         if label == (99, 0):
             version = parts[0]
-            mandatory = MANDATORY | (TRADE_AUTHORITY_ROWS if version == "16" else set())
-            if (version not in {"15", "16"} or not mandatory.issubset(active)
+            mandatory = MANDATORY | (TRADE_AUTHORITY_ROWS if version in {"16", "17"} else set())
+            if version == "17":
+                mandatory |= MERCHANT_ROWS
+            if (version not in {"15", "16", "17"} or not mandatory.issubset(active)
+                    or (version != "17" and MERCHANT_ROWS.intersection(active))
                     or (version == "15" and TRADE_AUTHORITY_ROWS.intersection(active))
                     or data != f"{version},{len(active)-1}"):
                 raise ValueError("incomplete native audit output")

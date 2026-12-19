@@ -65,3 +65,35 @@ class NativeReceiptTests(unittest.TestCase):
             last_snapshot(old.replace("[#40] 26:8:11,4,0,0\n","").replace("16,25","16,24"))
         with self.assertRaises(ValueError):
             last_snapshot(old.replace("26:1:7,2,1,2","26:1:7,2,0,2"))
+
+    def test_route_counters_must_all_be_present_even_if_both_logs_omit_a_row(self):
+        authorities = "[#40] 26:1:7,2,0,0\n[#40] 26:5:-1,3,0,0\n[#40] 26:8:11,4,0,0\n"
+        routes = "".join(f"[#40] 27:{origin}:" + "0" * 66 + "\n" for origin in range(1, 12))
+        settled = "[#40] 27:1:" + "0000001" + "0" * 59
+        empty = "[#40] 27:1:" + "0" * 66
+        old = self.snapshot().replace("[#40] 99:0:15,22", authorities + routes + "[#40] 28:0:-6\n[#40] 99:0:17,37")
+        changed = old.replace(empty, settled).replace("28:0:-6", "28:0:7")
+        self.assertEqual([key for key, _, _ in compare(old, changed)], [(27, 1), (28, 0)])
+        for invalid in (old.replace(empty + "\n","").replace("17,37","17,36"),
+                        old.replace(empty, "[#40] 27:1:1" + "0" * 65),
+                        old.replace(empty, "[#40] 27:1:" + "0" * 65 + "9")):
+            with self.subTest(invalid=invalid[-900:]), self.assertRaises(ValueError):
+                compare(invalid, invalid)
+
+    def test_runtime_rows_serialize_private_directed_routes_in_goods_order(self):
+        from pathlib import Path
+        from jass_subset import run_functions
+
+        src = Path(__file__).resolve().parents[1] / "src/audit.j"
+        holdings = {(2, 1*256+3*8+2):3, (2, 3*256+1*8+6):2, (1, 1*256+3*8+1):1}
+        rows = {}
+        state = dict(WC3PocPortCount=11, WC3PocMarketGoods=6, WC3PocMerchantRoutes=holdings,
+                     WC3PocMerchantProfit={2:-5}, I2S=str,
+                     LoadInteger=lambda data, p, route:data.get((p, route), 0),
+                     WC3Poc_AuditRow=lambda p, kind, key, data: rows.update({(p,kind,key):data}))
+        run_functions(state, [(src,"WC3Poc_AuditMerchantRoutes")])
+        state["WC3Poc_AuditMerchantRoutes"](2,2)
+        self.assertEqual(len(rows),12)
+        self.assertEqual(rows[2, 27, 1], "0"*13 + "3" + "0"*52)
+        self.assertEqual(rows[2, 27, 3], "0"*5 + "2" + "0"*60)
+        self.assertEqual(rows[2, 28, 0], "-5")

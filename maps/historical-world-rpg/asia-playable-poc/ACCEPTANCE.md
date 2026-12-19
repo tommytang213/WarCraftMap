@@ -1064,3 +1064,11 @@ aftermath honors the captain's completed work, not their current rank.
 Examples are flood relief for rice suppliers, fog signaling and sail cloth
 orders for pilots, and recovering a storm-damaged spice consignment.
 Native evidence pending.
+
+Audit schema 17 includes each captain's 11 exact directed merchant route
+rows (destination-major, 6 goods each, including explicit zero cells)
+and total trading profit. For the persistence witness, trade 2 different
+goods on one route and 1 of those goods on another route; save and reload
+without transacting between audits. Confirm the route rows survive, then
+resume each route and verify that only the repeated route's standing gain
+tapers. Matching receipt fixtures are not evidence of a native run.

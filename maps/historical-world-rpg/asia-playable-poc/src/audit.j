@@ -51,6 +51,33 @@ function WC3Poc_AuditTradeAuthority takes player p, integer port returns nothing
     set holder = null
 endfunction
 
+// One exact 66-digit row per origin. Group destinations in port order,
+// and the six cargo types in good order. Zeros are significant.
+function WC3Poc_AuditMerchantRoutes takes player p, integer i returns nothing
+    local integer origin = 1
+    local integer dest = 1
+    local integer good = 1
+    local string counts = ""
+    loop
+        exitwhen origin > WC3PocPortCount
+        set dest = 1
+        set counts = ""
+        loop
+            exitwhen dest > WC3PocPortCount
+            set good = 1
+            loop
+                exitwhen good > WC3PocMarketGoods
+                set counts = counts + I2S(LoadInteger(WC3PocMerchantRoutes, i, origin * 256 + dest * 8 + good))
+                set good = good + 1
+            endloop
+            set dest = dest + 1
+        endloop
+        call WC3Poc_AuditRow(p, 27, origin, counts)
+        set origin = origin + 1
+    endloop
+    call WC3Poc_AuditRow(p, 28, 0, I2S(WC3PocMerchantProfit[i]))
+endfunction
+
 function WC3Poc_Audit takes player p returns nothing
     local integer i = GetPlayerId(p)
     local integer n = 1
@@ -218,6 +245,7 @@ function WC3Poc_Audit takes player p returns nothing
     call WC3Poc_AuditTradeAuthority(p, 1)
     call WC3Poc_AuditTradeAuthority(p, 5)
     call WC3Poc_AuditTradeAuthority(p, 8)
-    call WC3Poc_AuditRow(p, 99, 0, "16," + I2S(WC3PocAuditRows))
+    call WC3Poc_AuditMerchantRoutes(p, i)
+    call WC3Poc_AuditRow(p, 99, 0, "17," + I2S(WC3PocAuditRows))
     set u = null
 endfunction
