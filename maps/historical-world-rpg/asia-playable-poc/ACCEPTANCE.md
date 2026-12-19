@@ -215,3 +215,14 @@ closest, is bound. Try a dead, absent, or transferred traveler before
 committing (no cost), and try to change the actor after payment (reject).
 Use the in-game command guide to discover the routes without developer
 instructions. Native evidence: pending.
+
+### Boarding confirmation playthrough
+
+During a native escort sortie, damage the exact raider to 35% or less and
+stop shooting. Preview seizure, then fill or change the hold, let another
+unit land the last hit, change the governing faction/letter, move out of
+boarding range, or let the encounter expire. Each changed condition rejects
+without touching cargo or granting the result. Compare a valid prize, a
+release, and a kill: only one can resolve the patrol and grant its benefit.
+No transfer of vessel ownership, prisoner handling, or unlicensed criminal
+route is claimed. Native evidence: pending.

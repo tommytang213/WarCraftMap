@@ -197,3 +197,9 @@ Type `-harbor` for a quick in-game command guide. Before committing to a
 local story, use `-port hero N` or `-port ship N` to choose that exact
 traveler, or `-port nearest` for the default. A named traveler who isn't
 at the origin blocks the choice rather than silently binding another unit.
+
+During a patrol, use `-prize take` for a cargo-seizure preview or
+`-prize release` for a release preview, then `-prize confirm` to commit.
+The exact raider must survive at 35% health or less and be close to the
+assigned Escort that last hit it. Stale previews and oversize holds reject
+without a disposition. This does not enable crime or unrestricted piracy.

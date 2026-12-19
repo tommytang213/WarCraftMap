@@ -1,0 +1,145 @@
+function WC3Poc_PrizeCommission takes integer i, integer port returns integer
+    local integer f = WC3PocAllegiance[i]
+    local integer owner = WC3PocPoliticalOwner[port]
+    if f != 0 and owner != 0 and WC3PocCoastalWar[f] == owner then
+        if WC3PocPrivateer[i] == 1 then
+            return 2
+        endif
+        return 0
+    endif
+    return 1
+endfunction
+
+function WC3Poc_PrizeReady takes player p, integer i, integer action returns boolean
+    local integer key = WC3PocPatrolShip[i]
+    local integer port = WC3PocPatrolPort[i]
+    local unit ship = WC3PocShip[key]
+    local unit target = WC3PocPatrolRaider[i]
+    local boolean ok = false
+    local real dx = 0.0
+    local real dy = 0.0
+    if ship != null and target != null then
+        set dx = GetUnitX(ship) - GetUnitX(target)
+        set dy = GetUnitY(ship) - GetUnitY(target)
+    endif
+    if dx * dx + dy * dy <= 65536.0 and port != 0 and target != null and ship != null and GetOwningPlayer(ship) == p and GetWidgetLife(ship) > 0.405 and GetWidgetLife(target) > 0.405 and GetWidgetLife(target) <= I2R(BlzGetUnitMaxHP(target)) * 0.35 and WC3PocPrizeObservedTarget[i] == target and WC3PocPrizeLastHit[i] == ship and WC3Poc_FindPortMatching(p, ship, port) == port and WC3Poc_PrizeCommission(i, port) > 0 then
+        if action != 1 then
+            set ok = true
+        else
+            set ok = WC3PocCargoUsed[i] < 12 and (WC3PocCargoUsed[i] == 0 or WC3PocCarrier[i] == ship)
+        endif
+    endif
+    set ship = null
+    set target = null
+    return ok
+endfunction
+
+function WC3Poc_PrizeHit takes nothing returns nothing
+    local unit target = BlzGetEventDamageTarget()
+    local integer i = 0
+    if GetEventDamage() > 0.0 then
+        loop
+            exitwhen i >= 12
+            if WC3PocPatrolRaider[i] != null and WC3PocPatrolRaider[i] == target then
+                set WC3PocPrizeObservedTarget[i] = target
+                set WC3PocPrizeLastHit[i] = GetEventDamageSource()
+                exitwhen true
+            endif
+            set i = i + 1
+        endloop
+    endif
+    set target = null
+endfunction
+
+function WC3Poc_PrizePreview takes player p, integer i, integer action returns nothing
+    local integer port = WC3PocPatrolPort[i]
+    set WC3PocPrizePreviewAction[i] = 0
+    set WC3PocPrizePreviewTarget[i] = null
+    if not WC3Poc_PrizeReady(p, i, action) then
+        call WC3Poc_Say(p, "Boarding needs your assigned Escort within boarding reach at the harbor, the raider alive at 35% health or less with the last hit from that Escort, and valid authority. Seizure also needs space in that same hold.")
+        return
+    endif
+    set WC3PocPrizePreviewAction[i] = action
+    set WC3PocPrizePreviewTarget[i] = WC3PocPatrolRaider[i]
+    set WC3PocPrizePreviewOwner[i] = WC3PocPoliticalOwner[port]
+    set WC3PocPrizePreviewFaction[i] = WC3PocAllegiance[i]
+    set WC3PocPrizePreviewCommission[i] = WC3Poc_PrizeCommission(i, port)
+    if action == 1 then
+        call WC3Poc_Say(p, "Preview: seize 1 lot of Sailcloth into the assigned Escort, end the sortie, earn 1 victory and no sink bounty. Type -prize confirm.")
+    else
+        call WC3Poc_Say(p, "Preview: release the disabled raider, end the sortie and earn 2 local trust. No prize cargo or sink bounty. Type -prize confirm.")
+    endif
+    if WC3PocPrizePreviewCommission[i] == 2 then
+        call WC3Poc_Say(p, "Either resolution spends your letter of marque. If it expires, reconfirm a new valid preview; nothing converts to piracy automatically.")
+    endif
+endfunction
+
+function WC3Poc_PrizeConfirm takes player p, integer i returns nothing
+    local integer action = WC3PocPrizePreviewAction[i]
+    local integer port = WC3PocPatrolPort[i]
+    local integer key = WC3PocPatrolShip[i]
+    local integer commission = WC3PocPrizePreviewCommission[i]
+    local unit target = WC3PocPrizePreviewTarget[i]
+    set WC3PocPrizePreviewAction[i] = 0
+    set WC3PocPrizePreviewTarget[i] = null
+    if action == 0 or target == null or target != WC3PocPatrolRaider[i] or WC3PocPoliticalOwner[port] != WC3PocPrizePreviewOwner[i] or WC3PocAllegiance[i] != WC3PocPrizePreviewFaction[i] or WC3Poc_PrizeCommission(i, port) != commission or not WC3Poc_PrizeReady(p, i, action) then
+        call WC3Poc_Say(p, "The preview is stale or conditions changed. No irreversible resolution. Preview again.")
+        set target = null
+        return
+    endif
+    set WC3PocPatrolCleared[i * 32 + port] = true
+    if commission == 2 then
+        set WC3PocPrivateer[i] = 2
+    endif
+    if action == 1 then
+        set WC3PocCarrier[i] = WC3PocShip[key]
+        set WC3PocCargo[i * 16 + 4] = WC3PocCargo[i * 16 + 4] + 1
+        set WC3PocCargoUsed[i] = WC3PocCargoUsed[i] + 1
+        set WC3PocShipXP[key] = WC3PocShipXP[key] + 1
+        call WC3Poc_VeteranUpdate(key)
+        call WC3Poc_Say(p, "War prize recorded: 1 Sailcloth in the Escort's hold. Sortie closed.")
+    else
+        set WC3PocPortRespect[i * 32 + port] = WC3PocPortRespect[i * 32 + port] + 2
+        call WC3Poc_Say(p, "Released the disabled raider. You gained 2 local trust. Sortie closed.")
+    endif
+    call WC3Poc_EndPatrol(i)
+    set target = null
+endfunction
+
+function WC3Poc_PrizeChat takes nothing returns nothing
+    local player p = GetTriggerPlayer()
+    local integer i = GetPlayerId(p)
+    local string cmd = GetEventPlayerChatString()
+    if cmd == "-prize" then
+        call WC3Poc_Say(p, "During a patrol: -prize take or -prize release to preview, then -prize confirm. For a preview only, do not confirm.")
+    elseif cmd == "-prize take" then
+        call WC3Poc_PrizePreview(p, i, 1)
+    elseif cmd == "-prize release" then
+        call WC3Poc_PrizePreview(p, i, 2)
+    elseif cmd == "-prize confirm" then
+        call WC3Poc_PrizeConfirm(p, i)
+    elseif cmd == "-prize cancel" then
+        set WC3PocPrizePreviewAction[i] = 0
+        set WC3PocPrizePreviewTarget[i] = null
+        call WC3Poc_Say(p, "Prize preview discarded. The patrol is unchanged.")
+    endif
+    set p = null
+endfunction
+
+function WC3Poc_PrizeInit takes nothing returns nothing
+    local trigger chat = CreateTrigger()
+    local trigger damage = CreateTrigger()
+    local integer i = 0
+    loop
+        exitwhen i >= 12
+        if GetPlayerController(Player(i)) == MAP_CONTROL_USER and GetPlayerSlotState(Player(i)) == PLAYER_SLOT_STATE_PLAYING then
+            call TriggerRegisterPlayerChatEvent(chat, Player(i), "-prize", false)
+        endif
+        set i = i + 1
+    endloop
+    call TriggerAddAction(chat, function WC3Poc_PrizeChat)
+    call TriggerRegisterAnyUnitEventBJ(damage, EVENT_PLAYER_UNIT_DAMAGED)
+    call TriggerAddAction(damage, function WC3Poc_PrizeHit)
+    set chat = null
+    set damage = null
+endfunction
