@@ -137,6 +137,9 @@ def compile_ports(document, template, history_ids=()):
             emit("StoryOutcome", j, outcome)
         if terms[0] == terms[1]:
             raise ValueError("choices must have materially distinct terms")
+        if (routes[0]["destination"] == routes[1]["destination"]
+                and routes[0].get("impact") == routes[1].get("impact")):
+            raise ValueError("currency and reputation alone do not distinguish a story choice")
     if len(populated) != len(ports):
         raise ValueError("each port must offer a story")
     if template.count(PORT_MARKER) != 1:
@@ -509,7 +512,7 @@ def compile_relics(rows, template, port_count, crew_count, story_count=0):
     return template.replace(marker, "\n".join(out).encode("ascii"))
 
 
-def compile_history(rows, template, region_history, port_count, goods_count):
+def compile_history(rows, template, region_history, port_count, goods_count, stories=()):
     marker = b"    // @HISTORY_CATALOG@"
     keys = {"id", "year", "round", "port", "good", "condition", "duration", "title", "open", "closed",
             "normalAsk", "normalBid", "divertedAsk", "divertedBid", "source"}
@@ -522,7 +525,7 @@ def compile_history(rows, template, region_history, port_count, goods_count):
     out = [f"    set WC3PocHistoryCount = {len(rows)}"]
     prior_year, prior_round = 0, 0
     for i, row in enumerate(rows, 1):
-        if set(row) != keys or row["id"] in used or parent_year.get(row["id"]) != row["year"]:
+        if set(row) - {"legacy"} != keys or row["id"] in used or parent_year.get(row["id"]) != row["year"]:
             raise ValueError("history must reference a distinct project event and its year")
         if not isinstance(row["source"], str) or not row["source"].startswith("https://"):
             raise ValueError("history needs a cited historical anchor")
@@ -540,6 +543,21 @@ def compile_history(rows, template, region_history, port_count, goods_count):
                  Open=_text(row["open"], 185), Closed=_text(row["closed"], 185))
         for key in ("normalAsk", "normalBid", "divertedAsk", "divertedBid"):
             v[key[0].upper() + key[1:]] = _number(row[key], -4, 4)
+        if "legacy" in row:
+            legacy = row["legacy"]
+            if not isinstance(legacy, dict) or set(legacy) != {"story", "side", "text", "ask", "bid"}:
+                raise ValueError("invalid historical alternate outcome")
+            story = _number(legacy["story"], 1, len(stories))
+            side = _number(legacy["side"], 0, 1)
+            branch = stories[story - 1]["routes"][side]
+            if branch["destination"] != row["port"] or not branch.get("impact"):
+                raise ValueError("historical alternate outcome must name an actual local consequence")
+            if legacy["text"] in (row["open"], row["closed"]) or (legacy["ask"], legacy["bid"]) in (
+                (row["normalAsk"], row["normalBid"]), (row["divertedAsk"], row["divertedBid"])
+            ):
+                raise ValueError("historical alternate outcome must change both text and markets")
+            v.update(LegacyBranch=2*story+side, LegacyText=_text(legacy["text"], 185),
+                     LegacyAsk=_number(legacy["ask"], -4, 4), LegacyBid=_number(legacy["bid"], -4, 4))
         out.extend(f"    set WC3PocHistory{k}[{i}] = {val}" for k, val in v.items())
     return template.replace(marker, "\n".join(out).encode("ascii"))
 

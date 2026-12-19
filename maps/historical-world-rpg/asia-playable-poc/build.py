@@ -240,7 +240,7 @@ def build(source: Path, output: Path, src: Path = HERE / "src") -> dict:
     gazette_data = json.loads((src.parent / "scenario" / "gazette.json").read_text(encoding="utf-8"))
     gazette = compile_gazette(gazette_data, (src / "gazette.j").read_bytes(), len(catalog["ports"]), len(market_data["goods"]))
     regional_history = json.loads((src.parent.parent / "age-of-sail-world" / "scenario" / "historical-events.json").read_text(encoding="utf-8"))
-    history = compile_history(history_data, (src / "history.j").read_bytes(), regional_history, len(catalog["ports"]), len(market_data["goods"]))
+    history = compile_history(history_data, (src / "history.j").read_bytes(), regional_history, len(catalog["ports"]), len(market_data["goods"]), catalog["stories"])
     relic_data = json.loads((src.parent / "scenario" / "relics.json").read_text(encoding="utf-8"))
     relics = compile_relics(relic_data, (src / "relics.j").read_bytes(), len(catalog["ports"]), len(crew_data["recruits"]), len(catalog["stories"]))
     doctrine_data = json.loads((src.parent / "scenario" / "doctrine.json").read_text(encoding="utf-8"))

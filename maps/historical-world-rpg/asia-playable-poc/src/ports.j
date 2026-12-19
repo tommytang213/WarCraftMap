@@ -164,6 +164,7 @@ function WC3Poc_StoryApplyImpact takes player p, integer n, integer b returns no
         return
     endif
     set WC3PocStoryImpactSettled[n] = true
+    set WC3PocStoryWorldBranch[n] = b
     if kind == 1 then
         set WC3PocOfferCap[k] = WC3PocOfferCap[k] + 1
         set WC3PocMarketOffer[k] = IMinBJ(WC3PocOfferCap[k], WC3PocMarketOffer[k] + 1)

@@ -72,7 +72,7 @@ class PortCatalogTests(unittest.TestCase):
     def test_shared_story_impact_applies_at_destination_once_across_players(self):
         from collections import defaultdict
         from jass_subset import run_functions
-        fields = ("StoryImpactType StoryImpactGood StoryDestination StoryImpactSettled "
+        fields = ("StoryImpactType StoryImpactGood StoryDestination StoryImpactSettled StoryWorldBranch "
                   "OfferCap DemandCap MarketOffer MarketDemand PoliticalDefense GoodName")
         s = {f"WC3Poc{k}": defaultdict(int) for k in fields.split()}
         s.update(IMinBJ=min, WC3Poc_Say=lambda *_: None)
@@ -234,3 +234,16 @@ class PortCatalogTests(unittest.TestCase):
             altered["stories"][67]["gate"]["value"][field]=value
             with self.assertRaises(ValueError):
                 compile_ports(altered,self.src,self.milestones)
+
+    def test_catalog_rejects_choices_that_only_change_payout_or_trust(self):
+        import copy
+        d = copy.deepcopy(self.data)
+        routes = d["stories"][0]["routes"]
+        routes[1]["destination"] = routes[0]["destination"]
+        if "impact" in routes[0]:
+            routes[1]["impact"] = routes[0]["impact"]
+        else:
+            routes[1].pop("impact",None)
+        routes[1]["rewardGold"] = routes[0]["rewardGold"] + 1
+        with self.assertRaisesRegex(ValueError, "currency and reputation"):
+            compile_ports(d,self.src,self.milestones)

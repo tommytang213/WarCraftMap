@@ -48,3 +48,13 @@ abandonment does not unlock the sequel. The historic anchor is the
 [Jinju National Museum's Imjin War gallery](https://jinju.museum.go.kr/eng/html/sub02/020101.html);
 the relief merchants, receipts and local consequences are original fiction,
 not claims about the historical record. Use this separation for future arcs.
+
+The earlier Ryukyu rice decision can now change the later 1609 milestone:
+retaining the rice arrangement as that quest's first world consequence, and
+still having an adequately defended port, produces a separately labeled
+alternate chronicle outcome and a different sailcloth market. The historical
+anchor is unchanged. A trade-only branch, no branch, or an undefended port
+takes a different path. The outcome is recorded once and not retroactively
+changed when the quest is completed later. Every authored quest must have a
+distinct destination or world effect, not just a different sum of gold or trust;
+this is a baseline, not proof that the tradeoffs feel good in play.

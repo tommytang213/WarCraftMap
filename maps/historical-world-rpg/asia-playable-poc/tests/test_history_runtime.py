@@ -15,11 +15,12 @@ class HistoryTests(unittest.TestCase):
     def test_catalog_rejects_drift_from_regional_year_and_timing(self):
         history = json.loads((HERE.parent / "age-of-sail-world/scenario/historical-events.json").read_text())
         data = json.loads((HERE / "scenario/chronicle.json").read_text())
-        result = compile_history(data, SRC.read_bytes(), history, 11, 6)
+        stories = json.loads((HERE / "scenario/ports.json").read_text())["stories"]
+        result = compile_history(data, SRC.read_bytes(), history, 11, 6, stories)
         self.assertIn(b"set WC3PocHistoryCount = 8", result)
         data[1]["year"] += 1
         with self.assertRaises(ValueError):
-            compile_history(data, SRC.read_bytes(), history, 11, 6)
+            compile_history(data, SRC.read_bytes(), history, 11, 6, stories)
 
     def test_preparation_locks_one_outcome_and_removes_only_its_modifier(self):
         s = {
@@ -33,9 +34,9 @@ class HistoryTests(unittest.TestCase):
             ).items()
         }
         notes = []
-        s.update(WC3PocHistoryCount=1, WC3PocCouncilRounds=11, WC3Poc_WorldAnnounce=notes.append,
+        s.update(WC3PocHistoryCount=1, WC3PocHistoryLegacyBranch=defaultdict(int), WC3PocStoryWorldBranch=defaultdict(int), WC3PocCouncilRounds=11, WC3Poc_WorldAnnounce=notes.append,
                  WC3Poc_GarrisonStrength=lambda *_: 0, udg_Date=[1591, 1, 10])
-        run_functions(s, [(SRC, "WC3Poc_History" + n) for n in ("Prepared", "Date", "Tick")])
+        run_functions(s, [(SRC, "WC3Poc_History" + n) for n in ("Prepared", "LegacyReady", "Date", "Tick")])
         tick = s["WC3Poc_HistoryTick"]
         tick()
         self.assertEqual(notes, [])
@@ -66,9 +67,9 @@ class HistoryTests(unittest.TestCase):
             "GazetteAskNow": {}, "GazetteBidNow": {}, "PoliticalOwner": {}, "CoastalWar": {},
         }.items()}
         announced = []
-        s.update(WC3PocHistoryCount=1, WC3PocCouncilRounds=600, udg_Date=[0, 0, 0],
+        s.update(WC3PocHistoryCount=1, WC3PocHistoryLegacyBranch=defaultdict(int), WC3PocStoryWorldBranch=defaultdict(int), WC3PocCouncilRounds=600, udg_Date=[0, 0, 0],
                  WC3Poc_WorldAnnounce=announced.append, WC3Poc_GarrisonStrength=lambda *_: 0)
-        run_functions(s, [(SRC, "WC3Poc_History" + n) for n in ("Prepared", "Date", "Tick")])
+        run_functions(s, [(SRC, "WC3Poc_History" + n) for n in ("Prepared", "LegacyReady", "Date", "Tick")])
         tick = s["WC3Poc_HistoryTick"]
         for date in ([0, 0, 0], [1601, 12, 30]):
             s["udg_Date"] = date
@@ -81,3 +82,38 @@ class HistoryTests(unittest.TestCase):
         self.assertEqual(s["WC3PocHistoryOccurredOn"][1], 16020101)
         self.assertEqual(len(announced), 1)
         self.assertEqual(s["WC3PocHistoryUntil"][1], 605)
+
+    def test_exact_prior_world_choice_changes_later_history_once(self):
+        def resolve(world_branch, defense):
+            state = {f"WC3Poc{k}": defaultdict(int, v) for k,v in {
+                "HistoryPort": {1: 6}, "HistoryGood": {1: 4}, "HistoryYear": {1: 1609},
+                "HistoryRound": {1: 36}, "HistoryOutcome": {}, "HistoryOccurredOn": {},
+                "HistoryAsk": {}, "HistoryBid": {}, "HistoryNormalAsk": {1: 0}, "HistoryNormalBid": {1: 1},
+                "HistoryDivertedAsk": {1: 3}, "HistoryDivertedBid": {1: 1}, "HistoryCondition": {1: 3},
+                "HistoryDuration": {1: 6}, "HistoryUntil": {}, "HistoryTitle": {1: "Ryukyu"},
+                "HistoryLegacyBranch": {1: 138}, "HistoryLegacyAsk": {1: -2}, "HistoryLegacyBid": {1: 2},
+                "StoryWorldBranch": {69: world_branch}, "PoliticalOwner": {6: 3},
+                "PoliticalDefense": {6:defense}, "GazetteAskNow": {}, "GazetteBidNow": {},
+            }.items()}
+            announcements = []
+            state.update(WC3PocHistoryCount=1, WC3PocCouncilRounds=600, udg_Date=[1608,12,30],
+                         WC3Poc_WorldAnnounce=announcements.append, WC3Poc_GarrisonStrength=lambda *_: 0)
+            run_functions(state, [(SRC,"WC3Poc_History"+n) for n in ("Prepared","LegacyReady","Date","Tick")])
+            tick=state["WC3Poc_HistoryTick"]
+            tick()
+            self.assertEqual(announcements,[])
+            state["udg_Date"]=[1609,1,1]
+            tick()
+            result=(state["WC3PocHistoryOutcome"][1],state["WC3PocGazetteAskNow"][100],state["WC3PocGazetteBidNow"][100])
+            state["WC3PocStoryWorldBranch"][69]=138
+            tick()
+            self.assertEqual(state["WC3PocHistoryOutcome"][1],result[0])
+            self.assertEqual(len(announcements),1)
+            state["WC3PocCouncilRounds"] = 606
+            tick()
+            self.assertEqual((state["WC3PocGazetteAskNow"][100],state["WC3PocGazetteBidNow"][100]),(0,0))
+            return result
+        self.assertEqual(resolve(138,4),(3,-2,2))
+        self.assertEqual(resolve(139,4),(1,0,1))
+        self.assertEqual(resolve(138,2),(2,3,1))
+        self.assertEqual(resolve(0,4),(1,0,1))

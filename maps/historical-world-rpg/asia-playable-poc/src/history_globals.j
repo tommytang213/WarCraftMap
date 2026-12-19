@@ -17,3 +17,7 @@
     integer array WC3PocHistoryBid
     integer array WC3PocHistoryUntil
     integer array WC3PocHistoryOccurredOn
+    integer array WC3PocHistoryLegacyBranch
+    string array WC3PocHistoryLegacyText
+    integer array WC3PocHistoryLegacyAsk
+    integer array WC3PocHistoryLegacyBid
