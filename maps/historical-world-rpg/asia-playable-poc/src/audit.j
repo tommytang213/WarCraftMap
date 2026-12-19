@@ -155,6 +155,24 @@ function WC3Poc_AuditAlliances takes player p returns nothing
     endloop
 endfunction
 
+function WC3Poc_AuditMastery takes player p, integer i returns nothing
+    local integer n = 1
+    local integer key = 0
+    local unit u = null
+    loop
+        exitwhen n > WC3PocCrewCount
+        set key = i * 8 + n
+        set u = WC3PocCrewUnit[key]
+        if u != null and GetUnitTypeId(u) != 0 and GetOwningPlayer(u) == p then
+            call WC3Poc_AuditRow(p, 39, n, I2S(GetHeroLevel(u)) + "," + I2S(WC3PocProgressStr[key]) + "," + I2S(WC3PocProgressAgi[key]) + "," + I2S(WC3PocProgressInt[key]) + "," + I2S(WC3PocProgressMastery[key]) + "," + I2S(GetHeroStr(u, false)) + "," + I2S(GetHeroAgi(u, false)) + "," + I2S(GetHeroInt(u, false)))
+        else
+            call WC3Poc_AuditRow(p, 39, n, "0,0,0,0,0,0,0,0")
+        endif
+        set n = n + 1
+    endloop
+    set u = null
+endfunction
+
 function WC3Poc_Audit takes player p returns nothing
     local integer i = GetPlayerId(p)
     local integer n = 1
@@ -337,6 +355,7 @@ function WC3Poc_Audit takes player p returns nothing
     call WC3Poc_AuditRow(p, 35, 0, I2S(WC3Poc_BoolAsInt(WC3Poc_OriginalBankPlayer(i))) + "," + I2S(WC3Poc_OriginalBalance(i)))
     call WC3Poc_AuditHarborWatch(p, i)
     call WC3Poc_AuditAlliances(p)
-    call WC3Poc_AuditRow(p, 99, 0, "24," + I2S(WC3PocAuditRows))
+    call WC3Poc_AuditMastery(p, i)
+    call WC3Poc_AuditRow(p, 99, 0, "25," + I2S(WC3PocAuditRows))
     set u = null
 endfunction

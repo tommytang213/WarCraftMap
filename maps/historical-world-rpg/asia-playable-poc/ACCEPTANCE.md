@@ -1288,3 +1288,11 @@ recorded bids for one good at previously observed open markets. It shows
 age in council rounds so a stale bid is not mistaken for a live remote
 quote or a guarantee of demand. Viewing notes does not refresh the
 quotes, record a visit, affect stock, or grant trade access.
+
+Native audit schema 25 adds all 4 companion progression records, including
+empty slots. Each record captures the native level, bound allocations,
+mastery and actual base attributes without item bonuses. The exact
+before/after readback detects either a ledger rollback or a lost native
+attribute after reload. Verify a fallen companion's same-handle recovery
+and an accessory transfer in the native witness; fixtures do not
+substitute for an actual save.

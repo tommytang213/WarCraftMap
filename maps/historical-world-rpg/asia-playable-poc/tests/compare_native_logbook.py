@@ -17,6 +17,7 @@ STANDING_FREIGHT_ROWS = {(34, 0)}
 ORIGINAL_BANK_ROWS = {(35, 0)}
 HARBOR_WATCH_ROWS = {(36, 0)} | {(37, port) for port in range(1, 12)}
 ALLIANCE_ROWS = {(38, faction) for faction in range(1, 6)}
+MASTERY_ROWS = {(39, recruit) for recruit in range(1, 5)}
 VERSION_ROWS = {
     16: TRADE_AUTHORITY_ROWS,
     17: MERCHANT_ROWS,
@@ -27,6 +28,7 @@ VERSION_ROWS = {
     22: ORIGINAL_BANK_ROWS,
     23: HARBOR_WATCH_ROWS,
     24: ALLIANCE_ROWS,
+    25: MASTERY_ROWS,
 }
 
 
@@ -115,10 +117,24 @@ def last_snapshot(text):
                     or (partner == 0 and (expiry > 0 or spent > 0))
                     or (partner > 0 and expiry == 0)):
                 raise ValueError(f"invalid alliance state: {label}")
+        if label[0] == 39:
+            if label not in MASTERY_ROWS or len(parts) != 8 or not all(v.isdigit() for v in parts):
+                raise ValueError(f"invalid mastery fields: {label}")
+            level, strength, agility, intellect, mastery, *attributes = map(int, parts)
+            allocations = (strength, agility, intellect)
+            earned = min(9, max(0, level - 1)) + (level >= 25) + (level >= 60) + (level >= 90)
+            if (not 0 <= level <= 100 or not 0 <= mastery <= 3
+                    or sum(allocations) > earned
+                    or (level == 0 and any(attributes))
+                    or (mastery > 0 and level < 90)
+                    or (sum(allocations) == 12 and not mastery)
+                    or any(value > (5 if mastery == stat else 4) or (mastery == stat and value != 5)
+                           for stat, value in enumerate(allocations, 1))):
+                raise ValueError(f"invalid mastery state: {label}")
         active[label] = data
         if label == (99, 0):
             version = parts[0]
-            if version not in {str(n) for n in range(15, 25)}:
+            if version not in {str(n) for n in range(15, 26)}:
                 raise ValueError("incomplete native audit output")
             mandatory = MANDATORY.copy()
             unexpected = set()
