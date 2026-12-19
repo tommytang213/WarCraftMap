@@ -34,7 +34,7 @@ def compile_ports(document, template):
 
     seen_locations, seen_names, populated = set(), set(), set()
     for i, port in enumerate(ports, 1):
-        if set(port) != {"id", "name", "x", "y"} or _number(port["id"], i, i) != i:
+        if set(port) != {"id", "name", "x", "y", "berthX", "berthY", "roadsteadX", "roadsteadY"} or _number(port["id"], i, i) != i:
             raise ValueError("ports must have contiguous IDs")
         name = _text(port["name"], 40)
         x = _number(port["x"], -32768, 32767)
@@ -46,6 +46,14 @@ def compile_ports(document, template):
         emit("PortName", i, name)
         emit("PortX", i, f"{x}.0")
         emit("PortY", i, f"{y}.0")
+        bx, by, rx, ry = [_number(port[key], -32768, 32767) for key in
+                          ("berthX", "berthY", "roadsteadX", "roadsteadY")]
+        if not 128**2 <= (bx-rx)**2 + (by-ry)**2 <= 240**2:
+            raise ValueError("port roadstead must be near, but distinct from, the berth")
+        if (x-bx)**2 + (y-by)**2 > 600**2:
+            raise ValueError("port berth must be near its land approach")
+        for key, value in (("BerthX", bx), ("BerthY", by), ("RoadsteadX", rx), ("RoadsteadY", ry)):
+            emit("Port" + key, i, f"{value}.0")
     titles, outcomes = set(), set()
     numbers = {"destination": ("Destination", 1, len(ports)),
                "costGold": ("CostGold", 0, 1000),

@@ -98,11 +98,15 @@ function WC3Poc_ShipCommission takes player p, integer class returns nothing
             return
         endif
     endif
+    if IsTerrainPathable(WC3PocPortBerthX[port], WC3PocPortBerthY[port], PATHING_TYPE_FLOATABILITY) then
+        call WC3Poc_Say(p, "The launch berth is blocked. Nothing charged.")
+        return
+    endif
     if not WC3Poc_StoryCost(p, g, l) then
         call WC3Poc_Say(p, "The yard needs " + I2S(g) + " gold and " + I2S(l) + " lumber. Nothing charged.")
         return
     endif
-    set ship = CreateUnit(p, raw, WC3PocPortX[port], WC3PocPortY[port], 270.0)
+    set ship = CreateUnit(p, raw, WC3PocPortBerthX[port], WC3PocPortBerthY[port], 270.0)
     if ship == null then
         call WC3Poc_StoryCost(p, -g, -l)
         call WC3Poc_Say(p, "The ship could not be launched. The yard refunded the order.")
@@ -230,8 +234,10 @@ function WC3Poc_ShipPatrol takes player p returns nothing
         call WC3Poc_Say(p, "One patrol per port, one sortie at a time.")
     elseif not IsPlayerEnemy(Player(PLAYER_NEUTRAL_AGGRESSIVE), p) then
         call WC3Poc_Say(p, "The raider faction cannot engage under the current diplomacy.")
+    elseif IsTerrainPathable(WC3PocPortRoadsteadX[port], WC3PocPortRoadsteadY[port], PATHING_TYPE_FLOATABILITY) then
+        call WC3Poc_Say(p, "The patrol roadstead is blocked. No sortie was started.")
     else
-        set raider = CreateUnit(Player(PLAYER_NEUTRAL_AGGRESSIVE), 'hbsh', WC3PocPortX[port] + 96.0, WC3PocPortY[port], 90.0)
+        set raider = CreateUnit(Player(PLAYER_NEUTRAL_AGGRESSIVE), 'hbsh', WC3PocPortRoadsteadX[port], WC3PocPortRoadsteadY[port], 90.0)
         if raider != null then
             call BlzSetUnitName(raider, "Port Raider")
             call BlzSetUnitMaxHP(raider, 480)

@@ -35,7 +35,7 @@ def terrain(w3e, wpm):
     require(math.isfinite(ox) and math.isfinite(oy), "invalid W3E origin")
     require((pw, ph) == ((tw - 1) * 4, (th - 1) * 4) and len(wpm) == 16 + pw * ph,
             "WPM grid doesn't match W3E")
-    return pw, ph, ox, oy
+    return pw, ph, ox, oy, tw, offset+16
 
 
 def verify(candidate, expected_sha, ports, recruits=()):
@@ -44,10 +44,11 @@ def verify(candidate, expected_sha, ports, recruits=()):
     mpq = MpqReader(candidate)
     jass, w3e, wpm = (mpq.read(name) for name in
                       ("war3map.j", "war3map.w3e", "war3map.wpm"))
-    pw, ph, ox, oy = terrain(w3e, wpm)
+    pw, ph, ox, oy, tw, tiles = terrain(w3e, wpm)
     require(len(re.findall(rb"(?m)^\s*call WC3Poc_Init\(\)\s*$", jass)) == 1,
             "JASS initializer call missing or duplicated")
     points = set()
+    naval_points = set()
     for port in ports:
         index = port["id"]
         x, y = port["x"], port["y"]
@@ -59,6 +60,20 @@ def verify(candidate, expected_sha, ports, recruits=()):
         for axis, value in (("X", x), ("Y", y)):
             expr = fr"(?m)^\s*set\s+WC3PocPort{axis}\[{index}\]\s*=\s*{value}\.0\s*$"
             require(re.search(expr.encode(), jass), f"port {index}: baked JASS {axis} differs")
+        for marker in ("berth", "roadstead"):
+            x, y = port[marker+"X"], port[marker+"Y"]
+            ix, iy = math.floor((x - ox) / 32), math.floor((y - oy) / 32)
+            require(1 <= ix < pw-1 and 1 <= iy < ph-1, f"port {index}: {marker} outside water grid")
+            require((ix, iy) not in naval_points, f"port {index}: overlapping naval mooring")
+            naval_points.add((ix, iy))
+            for yy in range(iy-1, iy+2):
+                for xx in range(ix-1, ix+2):
+                    require(w3e[tiles + 7*((yy//4)*tw + xx//4) + 4] & 0x40
+                            and not wpm[16 + yy*pw + xx] & 0x40,
+                            f"port {index}: {marker} lacks a 3 by 3 static floatable water area")
+            for axis, value in (("X", x), ("Y", y)):
+                expr = fr"(?m)^\s*set\s+WC3PocPort{marker.title()}{axis}\[{index}\]\s*=\s*{value}\.0\s*$"
+                require(re.search(expr.encode(), jass), f"port {index}: baked {marker} {axis} differs")
     for recruit in recruits:
         index = recruit["id"]
         for axis, value in (("X", recruit["landX"]), ("Y", recruit["landY"])):
@@ -72,7 +87,7 @@ def verify(candidate, expected_sha, ports, recruits=()):
                 f"recruit {index}: no clear 3 by 3 land landing")
     require(points, "empty port catalogue")
     return {"candidateSha256": actual_sha, "portPointsChecked": len(points), "recruitSpawnsChecked": len(recruits),
-            "archiveJassTerrainPathing": "pass", "nativeReforged": "not_run"}
+            "navalMooringsChecked": len(naval_points), "archiveJassTerrainPathing": "pass", "nativeReforged": "not_run"}
 
 
 if __name__ == "__main__":

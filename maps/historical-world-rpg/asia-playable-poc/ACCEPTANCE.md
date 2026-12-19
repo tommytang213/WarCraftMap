@@ -301,3 +301,10 @@ not embargoed, and that garrison strength can deter a war or prevent
 capture until exhaustion. It also checks the truce resets involvement
 and opens trade. Garrison strength and Warcraft bindings are stubbed;
 physical battles and native persistence are not covered by this fixture.
+
+The private archive check now verifies separate launch berths and patrol
+roadsteads: 22 distinct water points with clear 3×3 static floatability.
+Commissioned ships use nearby berths, land units keep their original
+approaches, and vessel-bound route pins indicate the berth. Runtime
+launch and uninterrupted navigation, particularly Nagasaki, still
+require native verification.

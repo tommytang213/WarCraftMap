@@ -7,7 +7,11 @@ function WC3Poc_RoutePing takes player p, integer port, string label, unit trave
         else
             call WC3Poc_Say(p, label + ": take " + GetUnitName(traveler) + " to " + WC3PocPortName[port] + ". Landing marked on your minimap.")
         endif
-        call PingMinimapForPlayer(p, WC3PocPortX[port], WC3PocPortY[port], 5.0)
+        if traveler != null and WC3Poc_UsesBerth(traveler) then
+            call PingMinimapForPlayer(p, WC3PocPortBerthX[port], WC3PocPortBerthY[port], 5.0)
+        else
+            call PingMinimapForPlayer(p, WC3PocPortX[port], WC3PocPortY[port], 5.0)
+        endif
     endif
 endfunction
 

@@ -1,3 +1,8 @@
+function WC3Poc_UsesBerth takes unit u returns boolean
+    local integer raw = GetUnitTypeId(u)
+    return raw == 'hbsh' or raw == 'hbot'
+endfunction
+
 function WC3Poc_FindPortMatching takes player p, unit bound, integer target returns integer
     local group g = CreateGroup()
     local unit u = null
@@ -7,6 +12,7 @@ function WC3Poc_FindPortMatching takes player p, unit bound, integer target retu
     local real dx
     local real dy
     local real d
+    local boolean naval = false
     local real best = 400.0 * 400.0
     set WC3PocPortVisitor[i] = null
     if bound == null then
@@ -19,11 +25,17 @@ function WC3Poc_FindPortMatching takes player p, unit bound, integer target retu
         exitwhen u == null
         call GroupRemoveUnit(g, u)
         if GetWidgetLife(u) > 0.405 and not IsUnitHidden(u) and not IsUnitLoaded(u) and not IsUnitIllusion(u) and not IsUnitType(u, UNIT_TYPE_STRUCTURE) and not IsUnitType(u, UNIT_TYPE_FLYING) then
+            set naval = WC3Poc_UsesBerth(u)
             set n = 1
             loop
                 exitwhen n > WC3PocPortCount
-                set dx = GetUnitX(u) - WC3PocPortX[n]
-                set dy = GetUnitY(u) - WC3PocPortY[n]
+                if naval then
+                    set dx = GetUnitX(u) - WC3PocPortBerthX[n]
+                    set dy = GetUnitY(u) - WC3PocPortBerthY[n]
+                else
+                    set dx = GetUnitX(u) - WC3PocPortX[n]
+                    set dy = GetUnitY(u) - WC3PocPortY[n]
+                endif
                 set d = dx * dx + dy * dy
                 if (target == 0 or n == target) and (d < best or (d == best and (port == 0 or n < port or (n == port and GetHandleId(u) < GetHandleId(WC3PocPortVisitor[i]))))) then
                     set port = n

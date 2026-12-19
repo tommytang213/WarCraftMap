@@ -33,6 +33,9 @@ class PortCatalogTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 compile_ports(altered, self.src)
         mutation(lambda d: d["ports"][0].update(x=True))
+        mutation(lambda d: d["ports"][0].update(berthX=True))
+        mutation(lambda d: d["ports"][0].update(roadsteadX=d["ports"][0]["berthX"],
+                                               roadsteadY=d["ports"][0]["berthY"]))
         mutation(lambda d: d["stories"][0]["routes"][0].update(destination=12))
         mutation(lambda d: d["stories"][0]["routes"][0].update(rewardGold=-1))
         mutation(lambda d: d["stories"][0].update(brief='injected"'))

@@ -4,67 +4,111 @@
       "id": 1,
       "name": "Guangzhou",
       "x": -6000,
-      "y": -7440
+      "y": -7440,
+      "berthX": -6000,
+      "berthY": -7600,
+      "roadsteadX": -6128,
+      "roadsteadY": -7600
     },
     {
       "id": 2,
       "name": "Quanzhou",
       "x": -496,
-      "y": -7792
+      "y": -7792,
+      "berthX": -336,
+      "berthY": -7760,
+      "roadsteadX": -336,
+      "roadsteadY": -7632
     },
     {
       "id": 3,
       "name": "Wenzhou",
       "x": 1552,
-      "y": -4880
+      "y": -4880,
+      "berthX": 1712,
+      "berthY": -4912,
+      "roadsteadX": 1712,
+      "roadsteadY": -5040
     },
     {
       "id": 4,
       "name": "Hangzhou",
       "x": 784,
-      "y": -2576
+      "y": -2576,
+      "berthX": 1072,
+      "berthY": -2576,
+      "roadsteadX": 1072,
+      "roadsteadY": -2704
     },
     {
       "id": 5,
       "name": "Tainan",
       "x": 1392,
-      "y": -8848
+      "y": -8848,
+      "berthX": 1232,
+      "berthY": -8848,
+      "roadsteadX": 1232,
+      "roadsteadY": -8976
     },
     {
       "id": 6,
       "name": "Ryukyu",
       "x": 10192,
-      "y": -4720
+      "y": -4720,
+      "berthX": 10192,
+      "berthY": -4560,
+      "roadsteadX": 10064,
+      "roadsteadY": -4560
     },
     {
       "id": 7,
       "name": "Hue",
       "x": -9712,
-      "y": -17520
+      "y": -17520,
+      "berthX": -9552,
+      "berthY": -17520,
+      "roadsteadX": -9552,
+      "roadsteadY": -17648
     },
     {
       "id": 8,
       "name": "Manila",
       "x": 1520,
-      "y": -21520
+      "y": -21520,
+      "berthX": 1360,
+      "berthY": -21552,
+      "roadsteadX": 1488,
+      "roadsteadY": -21680
     },
     {
       "id": 9,
       "name": "Haojing",
       "x": -4464,
-      "y": -9872
+      "y": -9872,
+      "berthX": -4304,
+      "berthY": -10096,
+      "roadsteadX": -4176,
+      "roadsteadY": -9904
     },
     {
       "id": 10,
       "name": "Pasalun",
       "x": 3344,
-      "y": -16112
+      "y": -16112,
+      "berthX": 3344,
+      "berthY": -15952,
+      "roadsteadX": 3216,
+      "roadsteadY": -15952
     },
     {
       "id": 11,
       "name": "Nagasaki",
       "x": 13680,
-      "y": 432
+      "y": 432,
+      "berthX": 13264,
+      "berthY": 816,
+      "roadsteadX": 13392,
+      "roadsteadY": 944
     }
   ],
   "stories": [

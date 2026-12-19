@@ -3,6 +3,10 @@
     string array WC3PocPortName
     real array WC3PocPortX
     real array WC3PocPortY
+    real array WC3PocPortBerthX
+    real array WC3PocPortBerthY
+    real array WC3PocPortRoadsteadX
+    real array WC3PocPortRoadsteadY
     integer array WC3PocStoryPort
     string array WC3PocStoryTitle
     string array WC3PocStoryBrief
