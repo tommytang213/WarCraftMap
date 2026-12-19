@@ -67,5 +67,5 @@ function WC3Poc_HavenStatus takes player p, integer i returns nothing
     else
         call WC3Poc_Say(p, "No haven berth. Wenzhou and Hue offer a berth to unaffiliated captains with 6 infamy.")
     endif
-    call WC3Poc_Say(p, "Use -prize haven (50 gold), -prize patch (19 gold, hardwood, 3-round cooldown), -prize rig (85 gold and 2 hardwood), or -prize leavehaven.")
+    call WC3Poc_Say(p, "Use -prize haven (50 gold), -prize patch (19 gold, hardwood, 3-round cooldown), -prize rig (85 gold and 2 hardwood), -prize report, or -prize leavehaven.")
 endfunction

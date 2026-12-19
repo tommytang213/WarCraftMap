@@ -243,6 +243,31 @@ function WC3Poc_PrizeConfirm takes player p, integer i returns nothing
     set target = null
 endfunction
 
+function WC3Poc_HavenReport takes player p, integer i, integer port returns nothing
+    local integer target = 3
+    local integer demand = 0
+    local integer price = 0
+    if not WC3Poc_HavenMemberAt(p, i, port) then
+        call WC3Poc_Say(p, "Ask for a haven report at your own active berth.")
+        return
+    endif
+    loop
+        exitwhen target > 7
+        if WC3Poc_PoliticalTradeOpen(p, target) then
+            set demand = WC3PocMarketDemand[target * 16 + 4]
+            set price = 0
+            if demand > 0 then
+                set price = WC3Poc_FencePrice(p, i, target)
+            endif
+            call WC3Poc_Say(p, WC3PocPortName[target] + " | fence demand: " + I2S(demand) + " | indicative gold per lot: " + I2S(price) + " | hardwood: " + I2S(WC3PocMarketOffer[target * 16 + 6]) + " | shipping risk rounds: " + I2S(IMaxBJ(0, WC3PocPiracyRiskUntil[target] - WC3PocCouncilRounds)))
+        else
+            call WC3Poc_Say(p, WC3PocPortName[target] + " | inaccessible. No market figures available.")
+        endif
+        set target = target + 4
+    endloop
+    call WC3Poc_Say(p, "This report reserves nothing. Prices and stock can change before you arrive.")
+endfunction
+
 function WC3Poc_PrizeChat takes nothing returns nothing
     local player p = GetTriggerPlayer()
     local integer i = GetPlayerId(p)
@@ -257,6 +282,8 @@ function WC3Poc_PrizeChat takes nothing returns nothing
         call WC3Poc_HavenJoin(p, i, WC3Poc_LocalPort(p))
     elseif cmd == "-prize patch" then
         call WC3Poc_HavenRepair(p, i, WC3PocHavenPort[i])
+    elseif cmd == "-prize report" then
+        call WC3Poc_HavenReport(p, i, WC3Poc_LocalPort(p))
     elseif cmd == "-prize rig" then
         call WC3Poc_HavenRig(p, i)
     elseif cmd == "-prize leavehaven" then

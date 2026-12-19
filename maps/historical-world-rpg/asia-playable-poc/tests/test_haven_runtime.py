@@ -13,14 +13,18 @@ class HavenTests(unittest.TestCase):
             "HavenPort": {}, "HavenRepairAfter": {}, "Allegiance": {}, "PirateInfamy": {0: 6},
             "ShipSelected": {0: 2}, "Ship": {2: "escort", 3: "packet"},
             "ShipClass": {2: 2, 3: 1}, "MarketOffer": {54: 2}, "PatrolPort": {},
-            "PatrolShip": {}, "EscortAssignment": {}, "ImportEscortHull": {}, "ShipRigged": {},
+            "MarketDemand": {52: 2, 116: 1}, "PiracyRiskUntil": {3: 1, 7: 10},
+            "PortName": {3: "Wenzhou", 7: "Hue"}, "PatrolShip": {}, "EscortAssignment": {}, "ImportEscortHull": {}, "ShipRigged": {},
         }.items()}
         self.open, self.hp, self.funds, self.escort_port = True, 100.0, 100, 3
         self.costs = []
         self.rig_updates = []
+        self.messages = []
+        self.closed_ports = set()
         self.s.update(
-            WC3PocCouncilRounds=5, WC3Poc_PoliticalTradeOpen=lambda p, port: self.open,
-            WC3Poc_Say=lambda *_: None, WC3Poc_StoryCost=self.pay,
+            WC3PocCouncilRounds=5, WC3Poc_PoliticalTradeOpen=lambda p, port: self.open and port not in self.closed_ports,
+            WC3Poc_Say=lambda p, msg: self.messages.append(msg), WC3Poc_StoryCost=self.pay,
+            WC3Poc_Bid=lambda *_: 14, IMaxBJ=max, I2S=str,
             GetUnitTypeId=lambda u: 1, GetOwningPlayer=lambda u: 0,
             IsUnitLoaded=lambda u: False, IsUnitHidden=lambda u: False,
             WC3Poc_VeteranUpdate=self.rig_updates.append,
@@ -30,7 +34,8 @@ class HavenTests(unittest.TestCase):
         )
         run_functions(self.s, [(SRC, f"WC3Poc_Haven{name}") for name in
                               ("Site", "MemberAt", "Join", "Leave", "Repair")] +
-                      [(SRC.with_name("naval.j"), f"WC3Poc_{name}") for name in ("HavenRig", "InstallRig")])
+                      [(SRC.with_name("naval.j"), f"WC3Poc_{name}") for name in ("HavenRig", "InstallRig")] +
+                      [(SRC.with_name("market.j"), "WC3Poc_FencePrice"), (SRC.with_name("prize.j"), "WC3Poc_HavenReport")])
 
     def pay(self, player, gold, lumber):
         if self.funds < gold:
@@ -118,3 +123,22 @@ class HavenTests(unittest.TestCase):
         self.assertEqual((self.costs, self.rig_updates, s["WC3PocMarketOffer"][54]), ([85], [2], 2))
         self.assertTrue(s["WC3PocShipRigged"][2])
         self.assertFalse(s["WC3PocShipRigged"][3])
+
+    def test_member_report_matches_fence_quote_without_reserving_or_charging(self):
+        s = self.s
+        report = s["WC3Poc_HavenReport"]
+        report(0, 0, 3)
+        self.assertEqual(self.messages, ["Ask for a haven report at your own active berth."])
+        s["WC3PocHavenPort"][0] = 3
+        self.messages.clear()
+        report(0, 0, 3)
+        self.assertIn("Wenzhou | fence demand: 2 | indicative gold per lot: 8 | hardwood: 2 | shipping risk rounds: 0", self.messages)
+        self.assertIn("Hue | fence demand: 1 | indicative gold per lot: 7 | hardwood: 0 | shipping risk rounds: 5", self.messages)
+        self.closed_ports.add(7)
+        self.messages.clear()
+        report(0, 0, 3)
+        self.assertIn("Hue | inaccessible. No market figures available.", self.messages)
+        self.assertFalse(any(msg.startswith("Hue | fence") for msg in self.messages))
+        self.assertEqual(self.costs, [])
+        self.assertEqual(s["WC3PocMarketDemand"][52], 2)
+        self.assertEqual(s["WC3PocMarketOffer"][54], 2)

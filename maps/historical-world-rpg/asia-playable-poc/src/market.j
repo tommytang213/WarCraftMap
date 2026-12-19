@@ -175,13 +175,20 @@ function WC3Poc_Trade takes player p, integer port, integer good, boolean buy re
     set carrier = null
 endfunction
 
+function WC3Poc_FencePrice takes player p, integer i, integer port returns integer
+    local integer price = IMaxBJ(1, WC3Poc_Bid(i, port, port * 16 + 4) / 2)
+    if WC3Poc_HavenMemberAt(p, i, port) then
+        return price + 1
+    endif
+    return price
+endfunction
+
 function WC3Poc_FenceSale takes player p, integer i, integer port returns nothing
     local integer sailcloth = i * 16 + 4
     local integer k = port * 16 + 4
     local integer dispatch = WC3PocDispatchActive[i]
     local integer reserved = 0
     local integer price = 0
-    local integer premium = 0
     local unit carrier = WC3PocCarrier[i]
     if dispatch != 0 and WC3PocDispatchGood[dispatch] == 4 then
         set reserved = WC3PocDispatchLots[dispatch]
@@ -193,10 +200,7 @@ function WC3Poc_FenceSale takes player p, integer i, integer port returns nothin
     elseif WC3PocMarketDemand[k] <= 0 then
         call WC3Poc_Say(p, "The fence cannot buy more Sailcloth right now.")
     else
-        if WC3Poc_HavenMemberAt(p, i, port) then
-            set premium = 1
-        endif
-        set price = IMaxBJ(1, WC3Poc_Bid(i, port, k) / 2) + premium
+        set price = WC3Poc_FencePrice(p, i, port)
         if not WC3Poc_StoryCost(p, -price, 0) then
             set carrier = null
             return

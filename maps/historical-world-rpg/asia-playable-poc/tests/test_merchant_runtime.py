@@ -26,7 +26,7 @@ class MerchantRuntimeTests(unittest.TestCase):
             WC3PocMarketGoods=6, WC3PocCouncilRounds=0, WC3Poc_PoliticalTradeOpen=lambda p, port: self.open,
         )
         units = ((SRC / "merchant.j", name) for name in ("LotBase", "LotUse", "LotUseRange", "LotAdd", "LotMarkIllicit", "HasIllicitPrefix"))
-        market = ((SRC / "market.j", name) for name in ("MarketPressure", "BuyPrice", "Bid", "Trade", "FenceSale"))
+        market = ((SRC / "market.j", name) for name in ("MarketPressure", "BuyPrice", "Bid", "Trade", "FencePrice", "FenceSale"))
         run_functions(self.s, [(file, "WC3Poc_" + name) for file, name in (*units, *market)])
 
     def cost(self, player, gold, lumber):

@@ -918,3 +918,9 @@ be stacked with it. Distant, loaded, foreign, already upgraded, blocked,
 and assigned patrol/convoy hulls cannot receive the refit. Automated
 checks cover eligibility and transaction behavior; native speed and
 reload remain unverified.
+
+At the active member berth, `-prize report` compares the 2 havens'
+current fence demand and indicative payout, hardwood availability, and
+local shipping risk. Unavailable markets disclose no figures. The quote
+uses the same function as actual settlement, including the home haven
+premium. It is read-only and grants no reservation, gold, or supply.

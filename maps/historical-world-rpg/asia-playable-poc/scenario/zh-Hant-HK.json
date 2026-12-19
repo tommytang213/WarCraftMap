@@ -997,7 +997,7 @@
   "Your haven berth: ": "你的庇護港泊位：",
   ". A commission or loss of harbor access suspends the perks.": "。接受勢力任命或失去港口通行權後，待遇會暫停。",
   "No haven berth. Wenzhou and Hue offer a berth to unaffiliated captains with 6 infamy.": "你沒有庇護港泊位。溫州和順化會接納惡名達 6 的中立船長。",
-  "Use -prize haven (50 gold), -prize patch (19 gold, hardwood, 3-round cooldown), -prize rig (85 gold and 2 hardwood), or -prize leavehaven.": "輸入 -prize haven 登記（50 金）、-prize patch 修補（19 金及硬木，須冷卻 3 輪），-prize rig 改裝帆索（85 金及 2 批硬木），或 -prize leavehaven 離開。",
+  "Use -prize haven (50 gold), -prize patch (19 gold, hardwood, 3-round cooldown), -prize rig (85 gold and 2 hardwood), -prize report, or -prize leavehaven.": "輸入 -prize haven 登記（50 金）、-prize patch 修補（19 金及硬木，須冷卻 3 輪），-prize rig 改裝帆索（85 金及 2 批硬木），-prize report 查問行情，或 -prize leavehaven 離開。",
   "Fenced 1 Sailcloth. No merchant profit credit or standing. Gold paid: ": "已銷贓 1 批帆布。不計商業利潤或商譽。已收金幣：",
   "Found a commonwealth only as the neutral steward present at your own free port.": "只有親身在自己自由港的中立管事，才可建立自治邦。",
   "This free port already has a commonwealth government.": "此自由港已成立自治邦政府。",
@@ -1421,5 +1421,12 @@
   "Finish this Escort's current mission before fitting new rigging.": "請先完成這艘護航艦目前的任務，再改裝帆索。",
   "This Escort already has upgraded rigging. Nothing charged.": "這艘護航艦已改裝帆索，沒有扣款。",
   "Haven rig fitted: the same +35 speed as standard rigging, up to the game cap.": "已換上庇護港帆索。與一般帆索改裝相同，航速提高 35，上限依遊戲設定。",
-  "Haven rigging needs 85 gold and 2 lots of local hardwood.": "庇護港改裝帆索須付 85 金，並消耗本港 2 批硬木。"
+  "Haven rigging needs 85 gold and 2 lots of local hardwood.": "庇護港改裝帆索須付 85 金，並消耗本港 2 批硬木。",
+  "Ask for a haven report at your own active berth.": "請到你持有有效泊位的庇護港查問行情。",
+  " | fence demand: ": " | 銷贓商尚可收購： ",
+  " | indicative gold per lot: ": " | 每批參考金價： ",
+  " | hardwood: ": " | 硬木批數： ",
+  " | shipping risk rounds: ": " | 航道風險剩餘輪數： ",
+  " | inaccessible. No market figures available.": " | 你目前無法使用此港，未有行情。",
+  "This report reserves nothing. Prices and stock can change before you arrive.": "行情不會預留貨物或買額。抵達前，價格與存貨仍可能改變。"
 }
