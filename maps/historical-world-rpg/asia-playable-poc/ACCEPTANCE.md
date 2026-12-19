@@ -313,3 +313,14 @@ The static water-route check also verifies all 22 moorings are connected
 to each other across water with a minimum 3-cell floatability clearance,
 including Nagasaki. It does not model Warcraft's runtime obstruction
 or vessel dimensions.
+
+### Active company orders in coastal wars
+
+At the targeted harbor, use a supplied commissioned company to assist either
+side. An attacking company spends 2 rations for up to 2 pressure (capped at
+8 before council review). A defending company spends 2 rations to remove up
+to 3 pressure. Each side gets 1 intervention per local objective per round,
+regardless of how many companies or players it has. Neutral and remote units
+cannot intervene, and the order never captures a port outright. The isolated
+JASS fixture verifies these gates and deductions; this does not implement
+roaming faction armies or verify native warfare persistence.

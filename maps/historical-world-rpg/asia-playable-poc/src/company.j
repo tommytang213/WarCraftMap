@@ -136,6 +136,42 @@ function WC3Poc_CompanyMinute takes nothing returns nothing
     set u = null
 endfunction
 
+function WC3Poc_CompanyWarOrder takes player p, integer key, boolean assault returns nothing
+    local integer i = GetPlayerId(p)
+    local integer faction = WC3PocAllegiance[i]
+    local integer rival = WC3PocCoastalWar[faction]
+    local integer port = 0
+    local integer round = WC3PocCouncilRounds + 1
+    local unit u = WC3PocCompanyUnit[key]
+    if faction != 0 and rival != 0 and WC3PocCoastalWar[rival] == faction and WC3Poc_CrewAlive(u, p) then
+        set port = WC3Poc_FindPort(p, u)
+    endif
+    if port == 0 or WC3PocCompanyRations[key] < 3 then
+        call WC3Poc_Say(p, "War orders require a local commissioned company with at least 3 rations and an active coastal war.")
+    elseif assault then
+        if WC3PocFactionCampaignGoal[faction] != port or WC3PocPoliticalOwner[port] != rival then
+            call WC3Poc_Say(p, "Your faction has no offensive objective at this port.")
+        elseif WC3PocPoliticalSortieRound[port] == round or WC3PocPoliticalPressure[port] >= 8 then
+            call WC3Poc_Say(p, "No additional assault is available before council review.")
+        else
+            set WC3PocPoliticalSortieRound[port] = round
+            set WC3PocPoliticalPressure[port] = IMinBJ(8, WC3PocPoliticalPressure[port] + 2)
+            set WC3PocCompanyRations[key] = WC3PocCompanyRations[key] - 2
+            call WC3Poc_Say(p, "Company secured the harbor road for 2 rations. Only the next council review can change trade control.")
+        endif
+    elseif WC3PocFactionCampaignGoal[rival] != port or WC3PocPoliticalOwner[port] != faction then
+        call WC3Poc_Say(p, "Relief is only available at a friendly harbor under a rival campaign.")
+    elseif WC3PocPoliticalReliefRound[port] == round or WC3PocPoliticalPressure[port] <= 0 then
+        call WC3Poc_Say(p, "No further relief is needed or available before council review.")
+    else
+        set WC3PocPoliticalReliefRound[port] = round
+        set WC3PocPoliticalPressure[port] = IMaxBJ(0, WC3PocPoliticalPressure[port] - 3)
+        set WC3PocCompanyRations[key] = WC3PocCompanyRations[key] - 2
+        call WC3Poc_Say(p, "Company delivered relief for 2 rations. Rival pressure fell, but the campaign continues.")
+    endif
+    set u = null
+endfunction
+
 function WC3Poc_CompanyChat takes nothing returns nothing
     local player p = GetTriggerPlayer()
     local integer i = GetPlayerId(p)
@@ -143,7 +179,7 @@ function WC3Poc_CompanyChat takes nothing returns nothing
     local integer key = 0
     local string cmd = GetEventPlayerChatString()
     if cmd == "-company" then
-        call WC3Poc_Say(p, "Land companies: -company guard (45 gold/9 lumber), -company bow (60 gold/12 lumber), -company supply N (1 local rice lot).")
+        call WC3Poc_Say(p, "Land companies: -company guard (45 gold/9 lumber), -company bow (60 gold/12 lumber), -company supply N (1 local rice lot). Wartime: -company assault N / relief N (2 rations).")
         loop
             exitwhen n > 4
             set key = i * 8 + n
@@ -161,6 +197,12 @@ function WC3Poc_CompanyChat takes nothing returns nothing
             exitwhen n > 4
             if cmd == "-company supply " + I2S(n) then
                 call WC3Poc_CompanySupply(p, i * 8 + n)
+                exitwhen true
+            elseif cmd == "-company assault " + I2S(n) then
+                call WC3Poc_CompanyWarOrder(p, i * 8 + n, true)
+                exitwhen true
+            elseif cmd == "-company relief " + I2S(n) then
+                call WC3Poc_CompanyWarOrder(p, i * 8 + n, false)
                 exitwhen true
             endif
             set n = n + 1
