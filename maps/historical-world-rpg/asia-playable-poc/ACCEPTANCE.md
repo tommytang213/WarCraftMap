@@ -815,3 +815,13 @@ member port. It does not stack with other accords or open closed markets.
 War suspends the benefit without extending the clock, unrelated factions
 get no discount, and dissolution cancels every recognition. Native evidence:
 pending.
+
+### Lost or stalled land column
+
+A column loses strength during unsupplied rounds even while marching. After
+an initial progress sample, 3 council reviews without meaningful forward
+movement withdraw a stuck force, and losing its exact unit immediately ends
+that front on the next review. Cleanup removes only units still owned by
+the campaign and never transfers port control or grants a defense victory
+for a stalled route. The 3 verified overland routes remain; other targets
+still require a flotilla. Native evidence: pending.

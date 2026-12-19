@@ -13,7 +13,7 @@ class FrontRuntimeTests(unittest.TestCase):
         self.a, self.d = "landing unit", "post guard"
         self.arrived, self.defenders, self.removed = False, 0, []
         self.s = {f"WC3Poc{k}": defaultdict(int) for k in
-                  "FrontStage FrontStrength FrontResistance PoliticalSortieRound FrontPostX FrontPostY FrontMarchStep MarchCount MarchX MarchY FactionLandService FrontReserveWaves FrontSupportKey FrontSupportRound FrontSupportUnit".split()}
+                  "FrontStage FrontStrength FrontResistance PoliticalSortieRound FrontPostX FrontPostY FrontMarchStep FrontMarchObserved FrontStalled FrontMarchDistance MarchCount MarchX MarchY FactionLandService FrontReserveWaves FrontSupportKey FrontSupportRound FrontSupportUnit".split()}
         self.s["WC3PocFrontAssault"] = {1: self.a}
         self.s["WC3PocFrontGuard"] = {1: self.d}
         self.s.update(IMaxBJ=max, IMinBJ=min, RMaxBJ=max, I2R=float,
@@ -26,11 +26,12 @@ class FrontRuntimeTests(unittest.TestCase):
                       GetUnitCurrentOrder=lambda _: 0,
                       IssuePointOrder=lambda *_: True,
                       WC3Poc_FrontDeploy=self.deploy, WC3Poc_ReserveWave=lambda *_: False, WC3Poc_FrontSupportBonus=lambda *_: 0.0)
-        run_functions(self.s, [(SRC, n) for n in ("WC3Poc_MarchKey", "WC3Poc_MarchAdvance", "WC3Poc_FrontRound", "WC3Poc_FrontClear")])
+        run_functions(self.s, [(SRC, n) for n in ("WC3Poc_MarchKey", "WC3Poc_MarchAdvance", "WC3Poc_FrontMarchSustain", "WC3Poc_FrontRound", "WC3Poc_FrontClear")])
 
     def deploy(self, faction, rival, port):
         self.assertEqual((faction, rival, port), (1, 2, 3))
         self.s["WC3PocFrontStage"][1] = 1
+        self.s["WC3PocFrontMarchObserved"][1] = -1
         self.s["WC3PocFrontStrength"][1] = 8
         self.s["WC3PocFrontResistance"][1] = 3
         return True
@@ -90,3 +91,30 @@ class FrontRuntimeTests(unittest.TestCase):
         self.assertEqual(self.s["WC3PocFrontMarchStep"][1], 3)
         self.assertFalse(self.step(landed=0))
         self.assertEqual(self.s["WC3PocFrontResistance"][1], 1)
+
+    def test_blocked_column_withdraws_and_removes_both_units_without_capture(self):
+        g = self.s
+        g["WC3PocFrontPostX"][3] = 320.0
+        self.assertFalse(self.step())
+        self.assertFalse(self.step())
+        self.assertFalse(self.step())
+        g["GetUnitX"] = lambda _: 120.0
+        self.assertFalse(self.step())
+        self.assertEqual(g["WC3PocFrontStalled"][1], 0)
+        for _ in range(3):
+            self.assertFalse(self.step())
+        self.assertEqual(g["WC3PocFrontStage"][1], 4)
+        self.assertEqual(self.removed, [self.a, self.d])
+
+    def test_en_route_supply_attrition_and_destroyed_column_cleanup(self):
+        g = self.s
+        self.step()
+        g["WC3PocFrontStrength"][1] = 1
+        self.assertFalse(self.step(supplied=False))
+        self.assertEqual(g["WC3PocFrontStage"][1], 4)
+        self.setUp()
+        self.step()
+        self.s["WC3Poc_FrontAlive"] = lambda _: False
+        self.assertFalse(self.step())
+        self.assertEqual(self.s["WC3PocFrontStage"][1], 4)
+        self.assertEqual(self.removed, [self.a, self.d])

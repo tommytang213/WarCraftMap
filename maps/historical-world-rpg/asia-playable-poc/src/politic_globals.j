@@ -54,6 +54,9 @@
     real array WC3PocMarchX
     real array WC3PocMarchY
     integer array WC3PocFrontMarchStep
+    integer array WC3PocFrontMarchObserved
+    integer array WC3PocFrontStalled
+    real array WC3PocFrontMarchDistance
     integer array WC3PocLocalReserve
     integer array WC3PocReserveLastWave
     integer array WC3PocFrontReserveWaves

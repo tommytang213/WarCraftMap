@@ -15,7 +15,7 @@ class SiegeIntegrationTests(unittest.TestCase):
             "FactionTributeUntil FactionTributeTo FactionSupplyReserve CoastalWar CoastalTruce CoastalBulletin "
             "PoliticalOwner PoliticalDefense PoliticalPressure PoliticalSortieRound PortName MarketOffer Privateer Allegiance "
             "FrontAssault FrontGuard FrontStage FrontStrength FrontResistance FrontLandingX FrontLandingY FrontPostX FrontPostY "
-            "FrontMarchStep MarchCount MarchX MarchY FactionLandService FactionSeaWinRecorded LocalReserve ReserveLastWave FrontReserveWaves ReserveLosses FrontSupportKey FrontSupportRound FrontSupportUnit"
+            "FrontMarchStep FrontMarchObserved FrontStalled FrontMarchDistance MarchCount MarchX MarchY FactionLandService FactionSeaWinRecorded LocalReserve ReserveLastWave FrontReserveWaves ReserveLosses FrontSupportKey FrontSupportRound FrontSupportUnit"
         )
         s = {f"WC3Poc{field}": defaultdict(int) for field in fields.split()}
         self.units, self.orders, self.removed = {}, {}, []
@@ -47,7 +47,7 @@ class SiegeIntegrationTests(unittest.TestCase):
         routines = {
             "politics": ("ChooseWarGoal", "FactionWar", "FactionPeace", "CampaignSupply", "TreatyPaymentRound", "PoliticalMinute"),
             "garrison": ("ReserveCap", "ReserveWave", "ReserveRecruit", "ReserveMinute"),
-            "front": ("MarchKey", "FrontAlive", "FrontRemove", "FrontClear", "FrontDeploy", "FrontAtPost", "FrontRound"),
+            "front": ("MarchKey", "FrontAlive", "FrontRemove", "FrontClear", "FrontDeploy", "FrontAtPost", "FrontMarchSustain", "FrontRound"),
         }
         s["WC3Poc_OfficeVacate"] = lambda *_: None
         run_functions(s, [(SRC / (file+".j"), f"WC3Poc_{name}") for file, names in routines.items() for name in names])

@@ -24,6 +24,9 @@ function WC3Poc_FrontClear takes integer f returns nothing
     set WC3PocFrontGuard[f] = null
     set WC3PocFrontStage[f] = 0
     set WC3PocFrontMarchStep[f] = 0
+    set WC3PocFrontMarchObserved[f] = -1
+    set WC3PocFrontStalled[f] = 0
+    set WC3PocFrontMarchDistance[f] = 0.0
     set WC3PocFrontReserveWaves[f] = 0
     set WC3PocFrontSupportKey[f] = 0
     set WC3PocFrontSupportRound[f] = 0
@@ -74,6 +77,7 @@ function WC3Poc_FrontDeploy takes integer f, integer rival, integer port returns
     set WC3PocFrontStrength[f] = 4 + WC3PocFactionPower[f]
     set WC3PocFrontResistance[f] = I2R(1 + WC3PocPoliticalDefense[port]) + I2R(WC3PocFactionLandService[rival]) * WC3PocFactionDefensePerService
     set WC3PocFrontStage[f] = 1
+    set WC3PocFrontMarchObserved[f] = -1
     if WC3PocMarchCount[road] == 0 then
         call IssuePointOrder(a, "move", gx, gy)
     else
@@ -132,6 +136,35 @@ function WC3Poc_MarchTick takes nothing returns nothing
     endloop
 endfunction
 
+function WC3Poc_FrontMarchSustain takes integer f, integer port, integer length, boolean supplied returns nothing
+    local integer step = WC3PocFrontMarchStep[f]
+    local integer key = WC3Poc_MarchKey(f, port) * 16 + step
+    local unit u = WC3PocFrontAssault[f]
+    local real dx = GetUnitX(u) - WC3PocFrontPostX[port]
+    local real dy = GetUnitY(u) - WC3PocFrontPostY[port]
+    local real distance = 0.0
+    if step > 0 and step < length then
+        set dx = GetUnitX(u) - WC3PocMarchX[key]
+        set dy = GetUnitY(u) - WC3PocMarchY[key]
+    endif
+    set distance = dx * dx + dy * dy
+    if step != WC3PocFrontMarchObserved[f] or distance + 4096.0 < WC3PocFrontMarchDistance[f] then
+        set WC3PocFrontMarchObserved[f] = step
+        set WC3PocFrontMarchDistance[f] = distance
+        set WC3PocFrontStalled[f] = 0
+    else
+        set WC3PocFrontStalled[f] = WC3PocFrontStalled[f] + 1
+    endif
+    if not supplied then
+        set WC3PocFrontStrength[f] = WC3PocFrontStrength[f] - 1
+    endif
+    if WC3PocFrontStalled[f] >= 3 or WC3PocFrontStrength[f] <= 0 then
+        call WC3Poc_FrontClear(f)
+        set WC3PocFrontStage[f] = 4
+    endif
+    set u = null
+endfunction
+
 function WC3Poc_FrontRound takes integer f, integer rival, integer port, boolean supplied, integer landed returns boolean
     local integer stage = WC3PocFrontStage[f]
     local integer length = WC3PocMarchCount[WC3Poc_MarchKey(f, port)]
@@ -145,20 +178,30 @@ function WC3Poc_FrontRound takes integer f, integer rival, integer port, boolean
         set a = null
         return false
     endif
-    if stage == 4 or not WC3Poc_FrontAlive(a) then
+    if stage == 4 then
+        set a = null
+        return false
+    endif
+    if not WC3Poc_FrontAlive(a) then
+        call WC3Poc_FrontClear(f)
+        set WC3PocFrontStage[f] = 4
         set a = null
         return false
     endif
     if length > 0 and WC3PocFrontMarchStep[f] < length then
+        call WC3Poc_FrontMarchSustain(f, port, length, supplied)
         set a = null
         return false
     endif
     if not WC3Poc_FrontAtPost(a, port) then
         set WC3PocFrontStage[f] = IMinBJ(2, stage)
         call IssuePointOrder(a, "move", WC3PocFrontPostX[port], WC3PocFrontPostY[port])
+        call WC3Poc_FrontMarchSustain(f, port, length, supplied)
         set a = null
         return false
     endif
+    set WC3PocFrontStalled[f] = 0
+    set WC3PocFrontMarchObserved[f] = -1
     set defenders = WC3Poc_FrontGarrison(port, rival)
     if not supplied or stage <= 2 or defenders > 0 then
         set WC3PocFrontStrength[f] = WC3PocFrontStrength[f] - 1 - defenders
