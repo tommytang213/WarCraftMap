@@ -942,3 +942,13 @@ reject without charge. A successful petition starts the same AI campaign
 as an autonomous declaration: it does not move any unit to the objective,
 award a capture, or alter the original map's faction control. Native
 evidence: pending.
+
+### Flotilla order recovery
+
+An idle, still-live supply flotilla that has not reached its actual
+roadstead may receive its movement order again while its exact campaign
+is active. It cannot teleport, regenerate a lost ship, or count as landed
+early. Active, already-arrived, foreign-owned, and stale-campaign units
+get no order. Withdrawal clears tracked flotillas but does not delete a
+unit that no longer belongs to the campaign. Native pathfinding and the
+reissued order after native reload are unverified.

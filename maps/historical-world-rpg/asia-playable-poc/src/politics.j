@@ -50,10 +50,14 @@ function WC3Poc_ChooseWarGoal takes integer f, integer rival returns integer
     return goal
 endfunction
 
+function WC3Poc_FlotillaLive takes unit flotilla returns boolean
+    return flotilla != null and GetUnitTypeId(flotilla) != 0 and GetWidgetLife(flotilla) > 0.405 and GetOwningPlayer(flotilla) == Player(PLAYER_NEUTRAL_PASSIVE) and not IsUnitHidden(flotilla) and not IsUnitLoaded(flotilla)
+endfunction
+
 function WC3Poc_FlotillaClear takes integer faction returns nothing
     local unit flotilla = WC3PocFactionFlotilla[faction]
     set WC3PocFactionFlotilla[faction] = null
-    if flotilla != null then
+    if flotilla != null and GetUnitTypeId(flotilla) != 0 and GetOwningPlayer(flotilla) == Player(PLAYER_NEUTRAL_PASSIVE) then
         call RemoveUnit(flotilla)
     endif
     set flotilla = null
@@ -86,7 +90,7 @@ function WC3Poc_FlotillaBonus takes integer faction, integer port returns intege
     local real dx = 0.0
     local real dy = 0.0
     local integer result = 0
-    if flotilla != null and GetUnitTypeId(flotilla) != 0 and GetWidgetLife(flotilla) > 0.405 and GetOwningPlayer(flotilla) == Player(PLAYER_NEUTRAL_PASSIVE) and not IsUnitHidden(flotilla) and not IsUnitLoaded(flotilla) then
+    if WC3Poc_FlotillaLive(flotilla) then
         set dx = GetUnitX(flotilla) - WC3PocPortRoadsteadX[port]
         set dy = GetUnitY(flotilla) - WC3PocPortRoadsteadY[port]
         if dx * dx + dy * dy <= 16384.0 then
@@ -95,6 +99,25 @@ function WC3Poc_FlotillaBonus takes integer faction, integer port returns intege
     endif
     set flotilla = null
     return result
+endfunction
+
+function WC3Poc_FlotillaResume takes integer f returns nothing
+    local integer rival = WC3PocCoastalWar[f]
+    local integer port = WC3PocFactionCampaignGoal[f]
+    local unit flotilla = WC3PocFactionFlotilla[f]
+    if rival > 0 and port > 0 and WC3PocCoastalWar[rival] == f and WC3PocPoliticalOwner[port] == rival and WC3Poc_FlotillaLive(flotilla) and GetUnitCurrentOrder(flotilla) == 0 and WC3Poc_FlotillaBonus(f, port) == 0 then
+        call IssuePointOrder(flotilla, "move", WC3PocPortRoadsteadX[port], WC3PocPortRoadsteadY[port])
+    endif
+    set flotilla = null
+endfunction
+
+function WC3Poc_FlotillaTick takes nothing returns nothing
+    local integer f = 1
+    loop
+        exitwhen f > WC3PocFactionCount
+        call WC3Poc_FlotillaResume(f)
+        set f = f + 1
+    endloop
 endfunction
 
 function WC3Poc_FactionWar takes integer f, integer rival returns nothing
@@ -658,5 +681,6 @@ function WC3Poc_PoliticsInit takes nothing returns nothing
     call TimerStart(CreateTimer(), 12.0, false, function WC3Poc_PoliticsIntro)
     call TimerStart(CreateTimer(), 60.0, true, function WC3Poc_PoliticalMinute)
     call TimerStart(CreateTimer(), 1.0, true, function WC3Poc_MarchTick)
+    call TimerStart(CreateTimer(), 5.0, true, function WC3Poc_FlotillaTick)
     set chat = null
 endfunction

@@ -150,8 +150,11 @@ class PoliticsRuntimeTests(unittest.TestCase):
 
     def test_flotilla_bonus_requires_live_correct_unit_at_roadstead_and_clear_removes_it(self):
         flotilla = "packet"
-        removed = []
+        removed, orders = [], []
         s = {
+            "WC3PocFactionCampaignGoal": {1: 3}, "WC3PocCoastalWar": {1: 2, 2: 1},
+            "WC3PocPoliticalOwner": {3: 2}, "GetUnitCurrentOrder": lambda u: 0,
+            "IssuePointOrder": lambda *order: orders.append(order),
             "WC3PocFactionFlotilla": {1: flotilla}, "WC3PocPortRoadsteadX": {3: 500.0},
             "WC3PocPortRoadsteadY": {3: 100.0}, "PLAYER_NEUTRAL_PASSIVE": 15,
             "Player": lambda p: p, "GetUnitTypeId": lambda u: 1,
@@ -160,15 +163,32 @@ class PoliticsRuntimeTests(unittest.TestCase):
             "GetUnitX": lambda u: 100.0, "GetUnitY": lambda u: 100.0,
             "RemoveUnit": removed.append,
         }
-        run_functions(s, [(SRC, "WC3Poc_FlotillaBonus"), (SRC, "WC3Poc_FlotillaClear")])
+        run_functions(s, [(SRC, "WC3Poc_Flotilla" + name) for name in ("Live", "Bonus", "Clear", "Resume")])
+        resume = s["WC3Poc_FlotillaResume"]
         self.assertEqual(s["WC3Poc_FlotillaBonus"](1, 3), 0)
+        resume(1)
+        self.assertEqual(orders, [(flotilla, "move", 500.0, 100.0)])
+        s["GetUnitCurrentOrder"] = lambda u: 851986
+        resume(1)
+        s["GetUnitCurrentOrder"] = lambda u: 0
+        s["WC3PocCoastalWar"][2] = 0
+        resume(1)
+        s["WC3PocCoastalWar"][2] = 1
         s["GetUnitX"] = lambda u: 400.0
+        resume(1)
+        self.assertEqual(len(orders), 1)
         self.assertEqual(s["WC3Poc_FlotillaBonus"](1, 3), 1)
         s["GetOwningPlayer"] = lambda u: 0
         self.assertEqual(s["WC3Poc_FlotillaBonus"](1, 3), 0)
+        resume(1)
+        self.assertEqual(len(orders), 1)
+        s["WC3Poc_FlotillaClear"](1)
+        self.assertEqual(removed, [])
+        s["WC3PocFactionFlotilla"][1] = "campaign-owned"
+        s["GetOwningPlayer"] = lambda u: 15
         s["WC3Poc_FlotillaClear"](1)
         s["WC3Poc_FlotillaClear"](1)
-        self.assertEqual(removed, [flotilla])
+        self.assertEqual(removed, ["campaign-owned"])
 
     def test_peace_options_have_distinct_costs_terms_and_no_duplicate_debit(self):
         for term, expected_cost, duration in ((1, (95, 10), 8), (2, (145, 18), 16), (3, (55, 6), 8)):
