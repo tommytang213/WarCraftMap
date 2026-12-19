@@ -982,3 +982,16 @@ their existing traveler and settlement terms.
 Tainan and Haojing have separate 2-choice reconstruction stories. Their
 boards open only while the disruption is active; a repaired port does not
 offer an obsolete bargain, while an accepted delivery remains valid.
+
+### Open-ended original victory milestones
+
+Defeating the original sea dragon, holding six original palace cores with
+allied recognition, and reaching the original 5,000 gold threshold now
+record non-terminal milestones. Read them with `-milestones`. The original
+script's gold display uses the engine's lumber resource for this particular
+threshold; the separate expansion gold purse is not substituted.
+Reaching a goal does not pause the game, eject any participant, pay bonus
+resources, or reset the world. The 3 original victory action callbacks are
+replaced at derivative startup; original event conditions, unrelated defeat
+and access rules, and the private source file are not changed.
+Native witness required for all 3 goals, ongoing gameplay and save/reload.

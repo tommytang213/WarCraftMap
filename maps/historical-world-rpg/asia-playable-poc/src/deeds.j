@@ -1,0 +1,95 @@
+function WC3Poc_DeedTitle takes integer deed returns string
+    if deed == 1 then
+        return "Defeated the sea dragon"
+    elseif deed == 2 then
+        return "Held six palaces with your alliance"
+    endif
+    return "Reached 5,000 gold in the original treasury"
+endfunction
+
+function WC3Poc_DeedRecord takes player p, integer deed returns boolean
+    local integer i = GetPlayerId(p)
+    local integer key = i * 4 + deed
+    if deed < 1 or deed > 3 or GetPlayerController(p) != MAP_CONTROL_USER or GetPlayerSlotState(p) != PLAYER_SLOT_STATE_PLAYING or WC3PocDeedDone[key] then
+        return false
+    endif
+    set WC3PocDeedDone[key] = true
+    set WC3PocDeedRound[key] = WC3PocCouncilRounds
+    call WC3Poc_Say(p, "Milestone reached: " + WC3Poc_DeedTitle(deed) + ". Your voyage continues.")
+    return true
+endfunction
+
+function WC3Poc_DragonDeed takes nothing returns nothing
+    local integer i = 0
+    loop
+        exitwhen i >= 16
+        call WC3Poc_DeedRecord(Player(i), 1)
+        set i = i + 1
+    endloop
+endfunction
+
+function WC3Poc_PalaceDeed takes nothing returns nothing
+    local player ruler = GetOwningPlayer(GetTriggerUnit())
+    local integer i = 0
+    local player other = null
+    if ruler != null and GetPlayerId(ruler) < 16 and YDWECountLivingPlayerUnitsOfTypeIdNull('h006', ruler) >= 6 then
+        loop
+            exitwhen i >= 16
+            set other = Player(i)
+            if other == ruler or IsPlayerAlly(other, ruler) then
+                call WC3Poc_DeedRecord(other, 2)
+            endif
+            set i = i + 1
+        endloop
+    endif
+    set ruler = null
+    set other = null
+endfunction
+
+function WC3Poc_TreasuryDeed takes nothing returns nothing
+    local player p = GetTriggerPlayer()
+    // The original interface labels this resource gold. The engine stores it in RESOURCE_LUMBER.
+    if GetPlayerState(p, PLAYER_STATE_RESOURCE_LUMBER) >= 5000 then
+        call WC3Poc_DeedRecord(p, 3)
+    endif
+    set p = null
+endfunction
+
+function WC3Poc_DeedChat takes nothing returns nothing
+    local player p = GetTriggerPlayer()
+    local integer base = GetPlayerId(p) * 4
+    local integer n = 1
+    loop
+        exitwhen n > 3
+        if WC3PocDeedDone[base + n] then
+            call WC3Poc_Say(p, WC3Poc_DeedTitle(n) + " | achieved in council round " + I2S(WC3PocDeedRound[base + n]) + ".")
+        else
+            call WC3Poc_Say(p, WC3Poc_DeedTitle(n) + " | not yet achieved.")
+        endif
+        set n = n + 1
+    endloop
+    set p = null
+endfunction
+
+function WC3Poc_DeedsInit takes nothing returns nothing
+    local trigger chat = CreateTrigger()
+    local integer i = 0
+    // Retain the base events and their conditions, changing only the three goal actions.
+    call TriggerClearActions(gg_trg_SHENGLITIAOJIAN1)
+    call TriggerAddAction(gg_trg_SHENGLITIAOJIAN1, function WC3Poc_DragonDeed)
+    call TriggerClearActions(gg_trg_SHENGLITOAOJIAN2)
+    call TriggerAddAction(gg_trg_SHENGLITOAOJIAN2, function WC3Poc_PalaceDeed)
+    call TriggerClearActions(gg_trg_SHENGLITOAOJIAN3)
+    call TriggerAddAction(gg_trg_SHENGLITOAOJIAN3, function WC3Poc_TreasuryDeed)
+    // The original finale timer is only armed by the replaced cinematic actions.
+    call DisableTrigger(gg_trg_SHENGLITIAOJIAN9)
+    loop
+        exitwhen i >= 16
+        if GetPlayerController(Player(i)) == MAP_CONTROL_USER and GetPlayerSlotState(Player(i)) == PLAYER_SLOT_STATE_PLAYING then
+            call TriggerRegisterPlayerChatEvent(chat, Player(i), "-milestones", true)
+        endif
+        set i = i + 1
+    endloop
+    call TriggerAddAction(chat, function WC3Poc_DeedChat)
+    set chat = null
+endfunction

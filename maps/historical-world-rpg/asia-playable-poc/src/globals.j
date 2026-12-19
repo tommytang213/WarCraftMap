@@ -19,3 +19,5 @@
     integer array WC3PocLumberPay
     integer array WC3PocTarget
     integer WC3PocAuditRows = 0
+    boolean array WC3PocDeedDone
+    integer array WC3PocDeedRound

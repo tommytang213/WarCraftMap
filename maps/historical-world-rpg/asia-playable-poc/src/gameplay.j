@@ -347,6 +347,7 @@ function WC3Poc_Init takes nothing returns nothing
     call WC3Poc_PanelInit()
     call WC3Poc_RecoveryInit()
     call WC3Poc_RelicInit()
+    call WC3Poc_DeedsInit()
     set chat = CreateTrigger()
     set guide = CreateTrigger()
     set deaths = CreateTrigger()
