@@ -2354,6 +2354,86 @@
           }
         }
       ]
+    },
+    {
+      "id": 66,
+      "port": 11,
+      "gate": {
+        "kind": "milestone",
+        "value": "imjin_war_pressure"
+      },
+      "title": "Rice for the Unlisted",
+      "brief": "The granary clerk lists households, not the sailors stranded on the quay. A broker wants to reuse their ration slips as collateral.",
+      "routes": [
+        {
+          "destination": 11,
+          "costGold": 13,
+          "costLumber": 0,
+          "rewardGold": 47,
+          "rewardLumber": 0,
+          "reputation": 4,
+          "label": "Pay to open a public ration shelf at the quay",
+          "outcome": "The clerk opens a small public rice shelf. Families and stranded sailors can buy from the same stock.",
+          "impact": {
+            "kind": "offer",
+            "good": 1
+          }
+        },
+        {
+          "destination": 6,
+          "costGold": 16,
+          "costLumber": 0,
+          "rewardGold": 56,
+          "rewardLumber": 2,
+          "reputation": 2,
+          "label": "Take a paid rice order to Ryukyu instead",
+          "outcome": "Ryukyu posts the signed rice order. Nagasaki keeps its remaining grain, but the relief shipment must still cross the water.",
+          "impact": {
+            "kind": "demand",
+            "good": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": 67,
+      "port": 4,
+      "gate": {
+        "kind": "milestone",
+        "value": "imjin_war_pressure"
+      },
+      "title": "Letters at the Weigh House",
+      "brief": "News from across the sea brings two requests: rice for civilian relief and a safe weighing station for returning crews.",
+      "routes": [
+        {
+          "destination": 2,
+          "costGold": 18,
+          "costLumber": 0,
+          "rewardGold": 59,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Take the relief rice order to Quanzhou",
+          "outcome": "Quanzhou posts a public rice order with a named payer. Growers can commit a shipment without putting the loss on the crews.",
+          "impact": {
+            "kind": "demand",
+            "good": 1
+          }
+        },
+        {
+          "destination": 4,
+          "costGold": 0,
+          "costLumber": 7,
+          "rewardGold": 42,
+          "rewardLumber": 1,
+          "reputation": 4,
+          "label": "Repair the local weighing shelter for the returning crews",
+          "outcome": "A repaired shelter gives the harbor watch a place to inspect manifests without leaving rice sacks out in the rain.",
+          "impact": {
+            "kind": "defense",
+            "good": 0
+          }
+        }
+      ]
     }
   ]
 }

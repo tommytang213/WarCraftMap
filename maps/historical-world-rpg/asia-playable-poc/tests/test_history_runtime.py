@@ -16,7 +16,7 @@ class HistoryTests(unittest.TestCase):
         history = json.loads((HERE.parent / "age-of-sail-world/scenario/historical-events.json").read_text())
         data = json.loads((HERE / "scenario/chronicle.json").read_text())
         result = compile_history(data, SRC.read_bytes(), history, 11, 6)
-        self.assertIn(b"set WC3PocHistoryCount = 7", result)
+        self.assertIn(b"set WC3PocHistoryCount = 8", result)
         data[1]["year"] += 1
         with self.assertRaises(ValueError):
             compile_history(data, SRC.read_bytes(), history, 11, 6)

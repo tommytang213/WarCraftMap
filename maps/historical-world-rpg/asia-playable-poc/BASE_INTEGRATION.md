@@ -75,3 +75,10 @@ and cannot bypass normal yard, ship, mission, or drill-experience checks. A fail
 payment preserves it; later promotions do not refill it. Native verification
 must exercise defection and save/reload before and after redemption. This is
 the first country reward, not the complete rank-reward catalog.
+
+The first new event within the early original calendar is the 1592 Imjin War
+news, grounded in the Jinju National Museum account. The Nagasaki market
+outcome is fictional and depends on its actual in-game defenses, not a historical
+claim about rice prices. It opens original-calendar-gated relief and dockwork
+choices in Nagasaki and Hangzhou, using the same demand, offer, and defense
+paths as other port stories. No parallel story clock or legacy event rewrite.
