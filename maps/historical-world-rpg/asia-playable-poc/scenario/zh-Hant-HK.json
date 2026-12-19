@@ -1780,5 +1780,9 @@
   "The selected hull must be alive and at an open water berth.": "所選船隻必須仍可航行，並停靠在開放的水上泊位。",
   "Next ledger cargo will be loaded onto ": "下一批帳冊貨物將裝上 ",
   ". No items or money moved.": "。沒有轉移物品或款項。",
-  "Select one ship and use -market select to load your next purchase onto it.": "選取一艘船並輸入 -market select，下一次購買的帳冊貨物便會裝上該船。"
+  "Select one ship and use -market select to load your next purchase onto it.": "選取一艘船並輸入 -market select，下一次購買的帳冊貨物便會裝上該船。",
+  "No such chronicle page. Last page: ": "沒有這一頁港口紀事。最後一頁：",
+  "Chronicle page ": "港口紀事頁次 ",
+  "Read older entries: -chronicle ": "查看較早紀事：-chronicle ",
+  "Use -chronicle or a page number from 1 to 5.": "請輸入 -chronicle，或加上 1 至 5 的頁碼。"
 }

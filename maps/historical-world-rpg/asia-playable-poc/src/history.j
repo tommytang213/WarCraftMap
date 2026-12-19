@@ -68,10 +68,10 @@ function WC3Poc_HistoryTick takes nothing returns nothing
     endloop
 endfunction
 
-function WC3Poc_HistoryRead takes nothing returns nothing
-    local player p = GetTriggerPlayer()
-    local integer n = 1
-    local boolean seen = false
+function WC3Poc_HistoryPage takes player p, integer page returns nothing
+    local integer n = WC3PocHistoryCount
+    local integer seen = 0
+    local integer start = (page - 1) * 4
     local string outcome = ""
     local integer date = WC3Poc_HistoryDate()
     local string title = ""
@@ -81,28 +81,53 @@ function WC3Poc_HistoryRead takes nothing returns nothing
         call WC3Poc_Say(p, "The original campaign calendar has not started.")
     endif
     loop
-        exitwhen n > WC3PocHistoryCount
+        exitwhen n < 1
         if WC3PocHistoryOutcome[n] != 0 then
-            set seen = true
-            set outcome = WC3PocHistoryClosed[n]
-            if WC3PocHistoryOutcome[n] == 1 then
-                set outcome = WC3PocHistoryOpen[n]
-            elseif WC3PocHistoryOutcome[n] == 3 then
-                set outcome = WC3PocHistoryLegacyText[n]
-            endif
-            set title = WC3PocHistoryTitle[n]
-            if WC3PocHistoryYear[n] < 1591 then
-                set title = "Revisiting the history of " + I2S(WC3PocHistoryYear[n]) + ": " + title
-            endif
-            call WC3Poc_Say(p, WC3Poc_HistoryDateText(WC3PocHistoryOccurredOn[n]) + " | " + title + ": " + outcome)
-            if WC3PocHistoryUntil[n] != 0 then
-                call WC3Poc_Say(p, WC3PocPortName[WC3PocHistoryPort[n]] + " | Active buy/sell price change: " + I2S(WC3PocHistoryAsk[n]) + "/" + I2S(WC3PocHistoryBid[n]) + ".")
+            set seen = seen + 1
+            if seen > start and seen <= start + 4 then
+                set outcome = WC3PocHistoryClosed[n]
+                if WC3PocHistoryOutcome[n] == 1 then
+                    set outcome = WC3PocHistoryOpen[n]
+                elseif WC3PocHistoryOutcome[n] == 3 then
+                    set outcome = WC3PocHistoryLegacyText[n]
+                endif
+                set title = WC3PocHistoryTitle[n]
+                if WC3PocHistoryYear[n] < 1591 then
+                    set title = "Revisiting the history of " + I2S(WC3PocHistoryYear[n]) + ": " + title
+                endif
+                call WC3Poc_Say(p, WC3Poc_HistoryDateText(WC3PocHistoryOccurredOn[n]) + " | " + title + ": " + outcome)
+                if WC3PocHistoryUntil[n] > WC3PocCouncilRounds then
+                    call WC3Poc_Say(p, WC3PocPortName[WC3PocHistoryPort[n]] + " | Active buy/sell price change: " + I2S(WC3PocHistoryAsk[n]) + "/" + I2S(WC3PocHistoryBid[n]) + ".")
+                endif
             endif
         endif
-        set n = n + 1
+        set n = n - 1
     endloop
-    if not seen then
+    if seen == 0 then
         call WC3Poc_Say(p, "No dated milestones have resolved yet.")
+    elseif seen <= start then
+        call WC3Poc_Say(p, "No such chronicle page. Last page: " + I2S((seen + 3) / 4) + ".")
+    else
+        call WC3Poc_Say(p, "Chronicle page " + I2S(page) + "/" + I2S((seen + 3) / 4) + ".")
+        if seen > start + 4 then
+            call WC3Poc_Say(p, "Read older entries: -chronicle " + I2S(page + 1))
+        endif
+    endif
+endfunction
+
+function WC3Poc_HistoryRead takes nothing returns nothing
+    local player p = GetTriggerPlayer()
+    local string cmd = GetEventPlayerChatString()
+    local integer page = 0
+    if cmd == "-chronicle" then
+        call WC3Poc_HistoryPage(p, 1)
+    elseif SubString(cmd, 0, 11) == "-chronicle " then
+        set page = S2I(SubString(cmd, 11, StringLength(cmd)))
+        if page >= 1 and page <= 5 and cmd == "-chronicle " + I2S(page) then
+            call WC3Poc_HistoryPage(p, page)
+        else
+            call WC3Poc_Say(p, "Use -chronicle or a page number from 1 to 5.")
+        endif
     endif
     set p = null
 endfunction
@@ -114,7 +139,7 @@ function WC3Poc_HistoryInit takes nothing returns nothing
     loop
         exitwhen i >= 12
         if GetPlayerController(Player(i)) == MAP_CONTROL_USER and GetPlayerSlotState(Player(i)) == PLAYER_SLOT_STATE_PLAYING then
-            call TriggerRegisterPlayerChatEvent(chat, Player(i), "-chronicle", true)
+            call TriggerRegisterPlayerChatEvent(chat, Player(i), "-chronicle", false)
         endif
         set i = i + 1
     endloop

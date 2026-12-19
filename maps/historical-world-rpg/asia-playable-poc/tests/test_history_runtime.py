@@ -127,3 +127,30 @@ class HistoryTests(unittest.TestCase):
         self.assertEqual(resolve(139,4),(1,0,1))
         self.assertEqual(resolve(138,2),(2,3,1))
         self.assertEqual(resolve(0,4),(1,0,1))
+
+    def test_chronicle_pages_only_resolved_history_and_omit_expired_market_modifier(self):
+        fields={
+            "HistoryOutcome":{1:1,2:1,3:2,4:1,5:3},
+            "HistoryYear":{i:1590+i for i in range(1,7)},
+            "HistoryOccurredOn":{i:(1590+i)*10000+101 for i in range(1,6)},
+            "HistoryTitle":{i:f"event {i}" for i in range(1,7)},
+            "HistoryOpen":{i:"open" for i in range(1,6)},
+            "HistoryClosed":{i:"closed" for i in range(1,6)},
+            "HistoryLegacyText":{5:"alternate"}, "HistoryPort":{5:1},
+            "HistoryUntil":{5:24}, "HistoryAsk":{5:3}, "HistoryBid":{5:-1}, "PortName":{1:"port"}
+        }
+        s={f"WC3Poc{name}":defaultdict(int,values) for name,values in fields.items()}
+        messages=[]
+        s.update(WC3PocHistoryCount=6,WC3PocCouncilRounds=24,udg_Date=[1595,2,4],
+                 I2S=str, ModuloInteger=lambda a,b:a%b,WC3Poc_Say=lambda p,msg:messages.append(msg))
+        run_functions(s,[(SRC,"WC3Poc_History"+n) for n in ("Date","DateText","Page")])
+        page=s["WC3Poc_HistoryPage"]
+        page(0,1)
+        self.assertEqual([m.split(" | ")[1] for m in messages if "event" in m],
+                         ["event 5: alternate","event 4: open","event 3: closed","event 2: open"])
+        self.assertFalse(any("Active buy/sell" in m for m in messages))
+        self.assertIn("Read older entries: -chronicle 2",messages)
+        messages.clear()
+        page(0,2)
+        self.assertEqual([m.split(" | ")[1] for m in messages if "event" in m],["event 1: open"])
+        self.assertIn("Chronicle page 2/2.",messages)

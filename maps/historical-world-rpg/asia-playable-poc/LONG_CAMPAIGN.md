@@ -130,3 +130,7 @@ more at native levels 25 and 60. The 4-point cap per attribute still forces a
 choice: 11 points cannot max all 3. This does not change the original level
 cap, level curve, item bag unlocks, or revival price. Native pacing at these
 milestones is not yet verified.
+
+`-chronicle` presents the 4 latest resolved events. Use the shown page
+command to revisit earlier outcomes. Unresolved developments are not
+listed, and expired price adjustments are not reported as active.
