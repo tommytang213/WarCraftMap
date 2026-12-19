@@ -34,6 +34,52 @@ function WC3Poc_ChooseWarGoal takes integer f, integer rival returns integer
     return goal
 endfunction
 
+function WC3Poc_FlotillaClear takes integer faction returns nothing
+    local unit flotilla = WC3PocFactionFlotilla[faction]
+    set WC3PocFactionFlotilla[faction] = null
+    if flotilla != null then
+        call RemoveUnit(flotilla)
+    endif
+    set flotilla = null
+endfunction
+
+function WC3Poc_FlotillaDispatch takes integer faction, integer goal returns nothing
+    local integer seat = WC3PocFactionSeat[faction]
+    local unit flotilla = null
+    if seat == 0 or goal == 0 or WC3PocFactionFlotilla[faction] != null then
+        return
+    endif
+    if not IsTerrainPathable(WC3PocPortBerthX[seat], WC3PocPortBerthY[seat], PATHING_TYPE_FLOATABILITY) and not IsTerrainPathable(WC3PocPortRoadsteadX[goal], WC3PocPortRoadsteadY[goal], PATHING_TYPE_FLOATABILITY) then
+        set flotilla = CreateUnit(Player(PLAYER_NEUTRAL_PASSIVE), 'hbot', WC3PocPortBerthX[seat], WC3PocPortBerthY[seat], 270.0)
+        if flotilla != null then
+            call BlzSetUnitName(flotilla, WC3PocFactionName[faction] + " Supply Flotilla")
+            call SetUnitInvulnerable(flotilla, true)
+            if IssuePointOrder(flotilla, "move", WC3PocPortRoadsteadX[goal], WC3PocPortRoadsteadY[goal]) then
+                set WC3PocFactionFlotilla[faction] = flotilla
+            else
+                call RemoveUnit(flotilla)
+            endif
+        endif
+    endif
+    set flotilla = null
+endfunction
+
+function WC3Poc_FlotillaBonus takes integer faction, integer port returns integer
+    local unit flotilla = WC3PocFactionFlotilla[faction]
+    local real dx = 0.0
+    local real dy = 0.0
+    local integer result = 0
+    if flotilla != null and GetUnitTypeId(flotilla) != 0 and GetWidgetLife(flotilla) > 0.405 and GetOwningPlayer(flotilla) == Player(PLAYER_NEUTRAL_PASSIVE) and not IsUnitHidden(flotilla) and not IsUnitLoaded(flotilla) then
+        set dx = GetUnitX(flotilla) - WC3PocPortRoadsteadX[port]
+        set dy = GetUnitY(flotilla) - WC3PocPortRoadsteadY[port]
+        if dx * dx + dy * dy <= 16384.0 then
+            set result = 1
+        endif
+    endif
+    set flotilla = null
+    return result
+endfunction
+
 function WC3Poc_FactionWar takes integer f, integer rival returns nothing
     local integer goal = 0
     if f == 0 or rival == 0 or WC3PocCoastalWar[f] != 0 or WC3PocCoastalWar[rival] != 0 then
@@ -54,6 +100,7 @@ function WC3Poc_FactionWar takes integer f, integer rival returns nothing
     set WC3PocCoastalWar[rival] = f
     set WC3PocCoastalBulletin[f] = "War aim: take the trade administration of " + WC3PocPortName[goal] + "."
     set WC3PocCoastalBulletin[rival] = "War with " + WC3PocFactionName[f] + ". Rival markets bar commissioned members."
+    call WC3Poc_FlotillaDispatch(f, goal)
     call WC3Poc_WorldAnnounce(WC3PocFactionName[f] + " and " + WC3PocFactionName[rival] + " are in a coastal war. Neutral captains may still trade.")
 endfunction
 
@@ -63,6 +110,8 @@ function WC3Poc_FactionPeace takes integer f, integer rival returns nothing
     if f == 0 or rival == 0 or WC3PocCoastalWar[f] != rival then
         return
     endif
+    call WC3Poc_FlotillaClear(f)
+    call WC3Poc_FlotillaClear(rival)
     set WC3PocCoastalWar[f] = 0
     set WC3PocCoastalWar[rival] = 0
     set WC3PocFactionCampaignGoal[f] = 0
@@ -132,7 +181,7 @@ function WC3Poc_PoliticalMinute takes nothing returns nothing
                 set WC3PocFactionWarChest[f] = WC3PocFactionWarChest[f] - 2
                 set WC3PocFactionExhaustion[f] = WC3PocFactionExhaustion[f] + 1
                 if WC3Poc_CampaignSupply(f) then
-                    set pressure = WC3PocFactionPower[f] - WC3PocPoliticalDefense[port] - WC3Poc_GarrisonStrength(port, rival)
+                    set pressure = WC3PocFactionPower[f] - WC3PocPoliticalDefense[port] - WC3Poc_GarrisonStrength(port, rival) + WC3Poc_FlotillaBonus(f, port)
                 else
                     set pressure = -1
                 endif
@@ -207,6 +256,11 @@ function WC3Poc_WarBrief takes player p, integer faction returns nothing
     endif
     call WC3Poc_Say(p, "War objective: " + WC3PocPortName[port] + " | pressure " + I2S(WC3PocPoliticalPressure[port]) + "/9 | attacker treasury " + I2S(WC3PocFactionWarChest[attacker]) + " | campaign rounds left " + I2S(IMaxBJ(0, 6 - WC3PocFactionExhaustion[attacker])) + ".")
     call WC3Poc_Say(p, "Use -route war to mark the objective, then -company " + role + " N with a supplied local company.")
+    if WC3Poc_FlotillaBonus(attacker, port) == 1 then
+        call WC3Poc_Say(p, "The supply flotilla reached the roadstead: +1 pressure on supplied council rounds.")
+    elseif WC3PocFactionFlotilla[attacker] != null then
+        call WC3Poc_Say(p, "The supply flotilla is underway. It adds no pressure until it reaches the roadstead.")
+    endif
     if attacker == faction then
         call WC3Poc_Say(p, "Rice reserve: " + I2S(WC3PocFactionSupplyReserve[faction]) + "/3. If empty, each round draws 1 rice lot from the faction seat. Deliver unreserved rice there with -company convoy.")
     endif

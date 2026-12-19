@@ -334,3 +334,13 @@ requires the exact cargo carrier at the seat and does not spend a freight
 reservation or credit merchant progress. Reserve capacity is 3 lots and
 unused reserves are dissolved at peace. The isolated fixtures cover the
 stock and pressure transitions; native convoy play and save/reload are open.
+
+### Autonomous supply flotilla
+
+When an AI campaign opens, it orders 1 visible supply flotilla to sail from
+its seat toward the contested harbor. If the unit reaches the roadstead,
+it adds 1 pressure on each supplied council round; an en-route unit or an
+unfed army adds no flotilla bonus. At peace the campaign removes its own vessel.
+This noncombat projection does not modify base-map alliances or transfer
+neutral units. The isolated suite verifies the presence gate and despawn;
+actual automated sailing, long voyages and load recovery remain native checks.

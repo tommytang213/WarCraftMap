@@ -23,3 +23,4 @@
     integer array WC3PocPoliticalReliefRound
     integer array WC3PocPoliticalSortieRound
     integer array WC3PocFactionSupplyReserve
+    unit array WC3PocFactionFlotilla

@@ -20,6 +20,9 @@ class PoliticsRuntimeTests(unittest.TestCase):
                  ModuloInteger=lambda a, b: a % b)
         notes = []
         s["WC3Poc_WorldAnnounce"] = notes.append
+        s["WC3Poc_FlotillaBonus"] = lambda *_: 0
+        s["WC3Poc_FlotillaDispatch"] = lambda *_: None
+        s["WC3Poc_FlotillaClear"] = lambda *_: None
         garrison = {3: defense}
         s["WC3Poc_GarrisonStrength"] = lambda p, f: garrison.get(p, 0)
         for name, values in {
@@ -106,3 +109,37 @@ class PoliticsRuntimeTests(unittest.TestCase):
         tick()
         self.assertEqual(s["WC3PocPoliticalPressure"][3], 5)
         self.assertEqual(s["WC3PocPoliticalOwner"][3], 2)
+
+
+    def test_stationed_flotilla_advances_only_supplied_attacks(self):
+        s, _, _ = self.setup_war()
+        tick = s["WC3Poc_PoliticalMinute"]
+        tick()
+        s["WC3Poc_FlotillaBonus"] = lambda f, p: int(f == 1 and p == 3)
+        s["WC3PocMarketOffer"][17] = 1
+        tick()
+        self.assertEqual(s["WC3PocPoliticalPressure"][3], 4)
+        tick()
+        self.assertEqual(s["WC3PocPoliticalPressure"][3], 3)
+
+    def test_flotilla_bonus_requires_live_correct_unit_at_roadstead_and_clear_removes_it(self):
+        flotilla = "packet"
+        removed = []
+        s = {
+            "WC3PocFactionFlotilla": {1: flotilla}, "WC3PocPortRoadsteadX": {3: 500.0},
+            "WC3PocPortRoadsteadY": {3: 100.0}, "PLAYER_NEUTRAL_PASSIVE": 15,
+            "Player": lambda p: p, "GetUnitTypeId": lambda u: 1,
+            "GetWidgetLife": lambda u: 10, "GetOwningPlayer": lambda u: 15,
+            "IsUnitHidden": lambda u: False, "IsUnitLoaded": lambda u: False,
+            "GetUnitX": lambda u: 100.0, "GetUnitY": lambda u: 100.0,
+            "RemoveUnit": removed.append,
+        }
+        run_functions(s, [(SRC, "WC3Poc_FlotillaBonus"), (SRC, "WC3Poc_FlotillaClear")])
+        self.assertEqual(s["WC3Poc_FlotillaBonus"](1, 3), 0)
+        s["GetUnitX"] = lambda u: 400.0
+        self.assertEqual(s["WC3Poc_FlotillaBonus"](1, 3), 1)
+        s["GetOwningPlayer"] = lambda u: 0
+        self.assertEqual(s["WC3Poc_FlotillaBonus"](1, 3), 0)
+        s["WC3Poc_FlotillaClear"](1)
+        s["WC3Poc_FlotillaClear"](1)
+        self.assertEqual(removed, [flotilla])
