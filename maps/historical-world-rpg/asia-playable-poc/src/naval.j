@@ -106,6 +106,10 @@ function WC3Poc_ShipCommission takes player p, integer hullClass returns nothing
         call WC3Poc_Say(p, "The current harbor cannot commission that class.")
         return
     endif
+    if not WC3Poc_PoliticalTradeOpen(p, port) then
+        call WC3Poc_Say(p, "This harbor has closed its shipyard to you. Nothing charged.")
+        return
+    endif
     if key == 0 then
         call WC3Poc_Say(p, "Your registry is full. Limit: 6 commissioned ships.")
         return
@@ -121,7 +125,7 @@ function WC3Poc_ShipCommission takes player p, integer hullClass returns nothing
     elseif hullClass == 3 then
         set g = 290
         set l = 35
-        if WC3PocPortRespect[i * 32 + port] < 6 or WC3PocResearchStage[i] < 2 or not WC3Poc_PoliticalTradeOpen(p, port) then
+        if WC3PocPortRespect[i * 32 + port] < 6 or WC3PocResearchStage[i] < 2 then
             call WC3Poc_Say(p, "A Merchant Junk needs open yard services, Coastal Pilotage and 6 local trust.")
             return
         endif
@@ -179,6 +183,10 @@ function WC3Poc_Refit takes player p, integer kind returns nothing
     set port = WC3Poc_FindPort(p, u)
     if port == 0 or not WC3Poc_Shipyard(port, WC3PocShipClass[key]) then
         call WC3Poc_Say(p, "Bring your selected ship to a yard that supports this class.")
+    elseif not WC3Poc_PoliticalTradeOpen(p, port) then
+        call WC3Poc_Say(p, "This harbor has closed its shipyard to you. Nothing charged.")
+    elseif WC3PocPatrolPort[i] != 0 and WC3PocPatrolShip[i] == key then
+        call WC3Poc_Say(p, "The assigned Escort cannot refit or repair until its sortie ends.")
     elseif kind == 1 and not WC3PocShipBraced[key] then
         if WC3Poc_StoryCost(p, 95, 18) then
             set WC3PocShipBraced[key] = true

@@ -10,15 +10,17 @@ SRC = Path(__file__).resolve().parents[1] / "src"
 class MerchantJunkTests(unittest.TestCase):
     def setUp(self):
         keys = ("Ship ShipClass PortRespect ResearchStage PortBerthX PortBerthY ShipXP ShipFreight "
-                "ShipLaunchDamage ShipLaunchSpeed ShipBraced ShipRigged ShipDrilled ShipSelected SeaDrills")
+                "ShipLaunchDamage ShipLaunchSpeed ShipBraced ShipRigged ShipDrilled ShipSelected SeaDrills PatrolPort PatrolShip")
         self.s = {f"WC3Poc{k}": defaultdict(int) for k in keys.split()}
         self.s["WC3PocPortRespect"][2] = 6
         self.gold, self.lumber, self.near, self.disallow = 500, 60, 2, False
+        self.open = True
         self.hp, self.life, self.speed, self.name = 450, 450.0, 300.0, ""
         self.s.update(
             GetPlayerId=int, Player=int, GetOwningPlayer=lambda u: 0, GetUnitTypeId=lambda u: 1,
             GetWidgetLife=lambda u: self.life, WC3Poc_LocalPort=lambda p: self.near,
-            WC3Poc_FindFreeShip=lambda p: 1, WC3Poc_PoliticalTradeOpen=lambda *_: True,
+            WC3Poc_FindFreeShip=lambda p: 1, WC3Poc_PoliticalTradeOpen=lambda *_: self.open,
+            WC3Poc_FindPort=lambda p,u: self.near,
             IsTerrainPathable=lambda *_: self.disallow, PATHING_TYPE_FLOATABILITY=1,
             WC3Poc_StoryCost=self.pay, WC3Poc_Say=lambda *_: None,
             BlzGetUnitMaxHP=lambda _: self.hp, BlzSetUnitMaxHP=lambda u, n: setattr(self, "hp", n),
@@ -27,9 +29,13 @@ class MerchantJunkTests(unittest.TestCase):
             BlzGetUnitBaseDamage=lambda u, attack: 0, BlzSetUnitBaseDamage=lambda *_: None,
             GetUnitMoveSpeed=lambda _: self.speed, SetUnitMoveSpeed=lambda u, n: setattr(self, "speed", n),
             BlzSetUnitName=lambda u, name: setattr(self, "name", name),
+            BlzGetUnitArmor=lambda *_: 0.0, BlzSetUnitArmor=lambda *_: None,
+            BlzGetUnitAttackCooldown=lambda *_: 2.0, BlzSetUnitAttackCooldown=lambda *_: None,
+            RMaxBJ=max,
+
             I2R=float, R2I=int, I2S=str, IMinBJ=min, RMinBJ=min, WC3PocEscortDamagePerService=1.25,
         )
-        names = ("ShipName", "Shipyard", "ShipCommission", "RegisterShip", "VeteranBonus", "VeteranUpdate", "VeteranFreight")
+        names = ("ShipName", "Shipyard", "ShipCommission", "Refit", "RegisterShip", "VeteranBonus", "VeteranUpdate", "VeteranFreight")
         run_functions(self.s, [(SRC / "naval.j", "WC3Poc_" + n) for n in names] +
                       [(SRC / "market.j", "WC3Poc_HoldCapacity")])
 
@@ -59,3 +65,26 @@ class MerchantJunkTests(unittest.TestCase):
         s["WC3Poc_VeteranFreight"](0, "junk")
         self.assertAlmostEqual(self.speed, 247.2)
         self.assertEqual(s["WC3PocSeaDrills"][0], 0)
+
+    def test_restricted_yard_never_commissions_or_repairs_and_sortie_keeps_damage(self):
+        g = self.s
+        g["WC3PocResearchStage"][0] = 2
+        self.open = False
+        for hull_class in (1,2,3):
+            g["WC3Poc_ShipCommission"](0,hull_class)
+        self.assertEqual((self.gold,self.lumber),(500,60))
+        self.assertFalse(g["WC3PocShipSelected"][0])
+        self.open = True
+        g["WC3Poc_ShipCommission"](0,2)
+        self.life = 300
+        self.open = False
+        g["WC3Poc_Refit"](0,4)
+        self.assertEqual((self.gold,self.life),(140,300))
+        self.open = True
+        g["WC3PocPatrolPort"][0] = 2
+        g["WC3PocPatrolShip"][0] = 1
+        g["WC3Poc_Refit"](0,4)
+        self.assertEqual((self.gold,self.life),(140,300))
+        g["WC3PocPatrolPort"][0] = 0
+        g["WC3Poc_Refit"](0,4)
+        self.assertEqual((self.gold,self.life),(124,450.0))
