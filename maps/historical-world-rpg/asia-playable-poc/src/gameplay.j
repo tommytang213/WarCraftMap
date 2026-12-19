@@ -331,6 +331,7 @@ function WC3Poc_Init takes nothing returns nothing
     call WC3Poc_ProgressInit()
     call WC3Poc_PoliticsInit()
     call WC3Poc_DispatchInit()
+    call WC3Poc_FaithInit()
     set chat = CreateTrigger()
     set deaths = CreateTrigger()
     // @HARBOR_CONTRACT_CATALOG@

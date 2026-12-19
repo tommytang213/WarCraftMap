@@ -283,3 +283,31 @@ def compile_dispatches(document, template, markets):
     if template.count(marker) != 1:
         raise ValueError("expected one dispatch marker")
     return template.replace(marker, "\n".join(rows).encode("ascii"), 1)
+
+
+def compile_faith(document, template, ports):
+    if set(document) != {"networks"} or len(document["networks"]) != 2:
+        raise ValueError("expected 2 faith networks")
+    port_names = {p["id"]: p["name"] for p in ports}
+    rows, help_rows, used = [], [], set()
+    for index, (network, benefit) in enumerate(zip(document["networks"], ("Research gold relief", "Recruit recovery gold relief")), 1):
+        if set(network) != {"id", "name", "ports"} or _number(network["id"], index, index) != index:
+            raise ValueError("unexpected faith network fields or ID")
+        name = _text(network["name"], 45)
+        locations = network["ports"]
+        if not isinstance(locations, list) or not 1 <= len(locations) <= 3:
+            raise ValueError("expected 1..3 hosts per network")
+        rows.append(f"    set WC3PocFaithName[{index}] = {name}")
+        for port in locations:
+            _number(port, 1, len(port_names))
+            if port not in port_names or port in used:
+                raise ValueError("missing or duplicate faith host")
+            used.add(port)
+            rows.append(f"    set WC3PocFaithHost[{port}] = {index}")
+        hosts = ", ".join(port_names[port] for port in locations)
+        help_rows.append(f'        call WC3Poc_Say(p, {_text(benefit + ": " + network["name"] + " (" + hosts + ").")})')
+    for marker, values in ((b"    // @FAITH_CATALOG@", rows), (b"        // @FAITH_HELP@", help_rows)):
+        if template.count(marker) != 1:
+            raise ValueError("expected single faith insertion marker")
+        template = template.replace(marker, "\n".join(values).encode("ascii"))
+    return template

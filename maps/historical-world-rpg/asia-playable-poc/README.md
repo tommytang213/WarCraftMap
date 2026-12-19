@@ -147,3 +147,9 @@ units, abilities, doodads and pathing. Third-party base and derivative packages
 must stay outside public Git tracking. The source hierarchy is intentionally
 limited to new implementation, verification and documentation. The receipt's
 `nativeReforged` remains `not_run` until a separate client run is observed.
+
+The optional `-faith` board shows regional affiliations and host harbors.
+Buddhist monastic schools offer research relief; Mazu shrine networks offer
+recruit recovery relief. `-faith join` at a host requires 5 local trust.
+`-faith support` funds either of 2 optional support tiers. `-faith leave`
+ends benefits without a refund. No affiliation is required to play.

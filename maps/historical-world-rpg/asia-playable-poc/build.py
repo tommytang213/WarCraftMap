@@ -10,7 +10,7 @@ import struct
 import sys
 from pathlib import Path
 
-from port_catalog import compile_civic, compile_crews, compile_dispatches, compile_markets, compile_politics, compile_ports
+from port_catalog import compile_civic, compile_crews, compile_dispatches, compile_faith, compile_markets, compile_politics, compile_ports
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "_shared" / "tooling"))
@@ -167,15 +167,17 @@ def build(source: Path, output: Path, src: Path = HERE / "src") -> dict:
     politics = compile_politics(politics_data, (src / "politics.j").read_bytes(), len(catalog["ports"]))
     dispatch_data = json.loads((src.parent / "scenario" / "dispatches.json").read_text(encoding="utf-8"))
     dispatches = compile_dispatches(dispatch_data, (src / "dispatch.j").read_bytes(), market_data)
+    faith_data = json.loads((src.parent / "scenario" / "faith.json").read_text(encoding="utf-8"))
+    faith = compile_faith(faith_data, (src / "faith.j").read_bytes(), catalog["ports"])
     gameplay = compile_catalog(src.parent / "scenario" / "contracts.json", (src / "gameplay.j").read_bytes())
     anchor = b"function WC3Poc_Init takes nothing returns nothing"
-    extensions = [ports, politics, markets, (src / "naval.j").read_bytes(),
+    extensions = [ports, politics, faith, markets, (src / "naval.j").read_bytes(),
                   crews, (src / "progression.j").read_bytes(), civic, (src / "explore.j").read_bytes(), dispatches]
     gameplay = replace_once(gameplay, anchor, b"\n\n".join([*extensions, anchor]))
     declarations = b"\n".join((src / name).read_bytes() for name in (
         "globals.j", "port_globals.j", "market_globals.j", "naval_globals.j",
         "crew_globals.j", "progression_globals.j", "civic_globals.j", "explore_globals.j",
-        "politic_globals.j", "dispatch_globals.j",
+        "politic_globals.j", "dispatch_globals.j", "faith_globals.j",
     ))
     replacements = {
         "war3map.j": inject_jass(before.read("war3map.j"),
