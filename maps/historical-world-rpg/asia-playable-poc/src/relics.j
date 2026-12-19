@@ -2,7 +2,7 @@ function WC3Poc_RelicAvailable takes integer i, integer n returns boolean
     local integer condition = WC3PocRelicGate[n]
     local integer key = WC3PocRelicGateKey[n]
     if condition == 1 then
-        return WC3PocExploreFound[i * 8 + key]
+        return WC3PocExploreFound[i * 16 + key]
     elseif condition == 2 then
         return WC3PocWatchPaid[i * 32 + key]
     elseif condition == 3 then
@@ -181,6 +181,35 @@ function WC3Poc_RelicSlots takes player p, integer c returns nothing
     set u = null
 endfunction
 
+// Display only the attribute change from the accessory slot, not a guess
+// at the hero's final native item, aura, or ability effects.
+function WC3Poc_RelicSlotStat takes integer i, integer n, integer attribute returns integer
+    if n > 0 and WC3PocRelicStat[n] == attribute then
+        return WC3PocRelicValue[n] + WC3PocRelicRefined[i * 16 + n]
+    endif
+    return 0
+endfunction
+
+function WC3Poc_RelicCompare takes player p, integer i, integer n, integer c returns nothing
+    local unit u = WC3PocCrewUnit[i * 8 + c]
+    local integer worn = WC3PocRelicAtCrew[i * 8 + c]
+    local integer current = WC3PocRelicWearer[i * 16 + n]
+    if not WC3Poc_CrewAlive(u, p) or not WC3PocRelicOwned[i * 16 + n] then
+        call WC3Poc_Say(p, "Compare an owned accessory against the gear of your living companion.")
+    else
+        call WC3Poc_Say(p, WC3PocRelicName[n] + " | required level " + I2S(WC3PocRelicLevel[n]) + ", companion level " + I2S(GetHeroLevel(u)) + ".")
+        call WC3Poc_Say(p, "Preview accessory slot only, change to STR / AGI / INT: " + I2S(WC3Poc_RelicSlotStat(i, n, 1) - WC3Poc_RelicSlotStat(i, worn, 1)) + " / " + I2S(WC3Poc_RelicSlotStat(i, n, 2) - WC3Poc_RelicSlotStat(i, worn, 2)) + " / " + I2S(WC3Poc_RelicSlotStat(i, n, 3) - WC3Poc_RelicSlotStat(i, worn, 3)) + ".")
+        if worn == n then
+            call WC3Poc_Say(p, "That companion already wears the accessory.")
+        elseif current > 0 then
+            call WC3Poc_Say(p, "Its current wearer: " + WC3PocCrewName[current] + ". Actual transfer requires both living companions at the same open port.")
+        else
+            call WC3Poc_Say(p, "This preview does not equip anything. Equipping requires an open port and the listed level.")
+        endif
+    endif
+    set u = null
+endfunction
+
 function WC3Poc_RelicChat takes nothing returns nothing
     local player p = GetTriggerPlayer()
     local integer i = GetPlayerId(p)
@@ -199,6 +228,7 @@ function WC3Poc_RelicChat takes nothing returns nothing
     endloop
     if cmd == "-relic" then
         call WC3Poc_Say(p, "Use -relic slots C to see the actual bag and separate gear of companion C.")
+        call WC3Poc_Say(p, "Use -relic compare N C to preview exact accessory changes before equipping.")
         call WC3Poc_Say(p, "Accessories: -relic claim N, -relic equip N C (companion C), -relic store N, or -relic refine N. Each companion wears 1 accessory.")
     endif
     loop
@@ -224,7 +254,10 @@ function WC3Poc_RelicChat takes nothing returns nothing
             set c = 1
             loop
                 exitwhen c > WC3PocCrewCount
-                if cmd == "-relic equip " + I2S(n) + " " + I2S(c) then
+                if cmd == "-relic compare " + I2S(n) + " " + I2S(c) then
+                    call WC3Poc_RelicCompare(p, i, n, c)
+                    exitwhen true
+                elseif cmd == "-relic equip " + I2S(n) + " " + I2S(c) then
                     call WC3Poc_RelicEquip(p, i, n, c)
                     exitwhen true
                 endif

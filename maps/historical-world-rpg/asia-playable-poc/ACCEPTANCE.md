@@ -1184,3 +1184,11 @@ hulls or completed escorts aboard escort hulls; the layout is unchanged.
 A lost, substituted, out-of-position or otherwise unpaid hull earns
 nothing. A native witness should escort with one of two otherwise identical
 ships and compare movement, damage, progress and save/reload.
+
+`-relic compare N C` previews all 3 signed changes from the accessory
+slot alone, including refinement and the loss of the previous accessory.
+It reads the actual companion level and the current wearer, but makes no
+equipment, original-bag, cargo, or attribute change. This also corrects
+the cache reward lookup to the exact explorer’s 16-slot receipt row so
+another captain cannot claim a recovered treasure accessory. Native
+evidence needs 2 captains completing different caches and a real swap.

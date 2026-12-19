@@ -133,3 +133,40 @@ class RelicTests(unittest.TestCase):
         report(0,5)
         self.assertEqual(calls, [(1,"Inventory is available for your own living companion.")])
         self.assertEqual(bag, ["Quest letter",None,"Map"])
+
+    def test_chart_unlock_reads_only_the_exact_captains_cache_receipt(self):
+        s = dict(WC3PocRelicGate={1:1}, WC3PocRelicGateKey={1:4},
+                 WC3PocExploreFound=defaultdict(bool), WC3Poc_CommonwealthGoverns=lambda *_:False, WC3Poc_AllyOf=lambda *_:0)
+        run_functions(s,[(SOURCE,"WC3Poc_RelicAvailable")])
+        gate = s["WC3Poc_RelicAvailable"]
+        s["WC3PocExploreFound"][20] = True
+        self.assertTrue(gate(1,1))
+        self.assertFalse(gate(2,1))
+        self.assertFalse(gate(0,1))
+        s["WC3PocExploreFound"][36] = True
+        self.assertTrue(gate(2,1))
+
+    def test_accessory_comparison_shows_both_signed_deltas_without_mutation(self):
+        s = {f"WC3Poc{k}":defaultdict(int,v) for k,v in dict(
+            CrewUnit={1:"pilot",2:"guard"}, CrewName={1:"Pilot",2:"Guard"},
+            RelicAtCrew={1:1,2:2}, RelicOwned={1:True,2:True},
+            RelicWearer={1:1,2:2}, RelicStat={1:1,2:3}, RelicValue={1:3,2:4},
+            RelicRefined={1:1,2:1}, RelicName={1:"Coat pin",2:"Archive seal"},
+            RelicLevel={2:6},
+        ).items()}
+        messages = []
+        s.update(WC3Poc_CrewAlive=lambda u,p:u in ("pilot","guard") and p==0,
+                 GetHeroLevel=lambda u:4,I2S=str,WC3Poc_Say=lambda p,m:messages.append((p,m)))
+        run_functions(s,[(SOURCE,"WC3Poc_Relic"+name) for name in ("SlotStat","Compare")])
+        compare = s["WC3Poc_RelicCompare"]
+        compare(0,0,2,1)
+        self.assertEqual(messages,[(0,"Archive seal | required level 6, companion level 4."),
+            (0,"Preview accessory slot only, change to STR / AGI / INT: -4 / 0 / 5."),
+            (0,"Its current wearer: Guard. Actual transfer requires both living companions at the same open port.")])
+        compare(0,0,2,2)
+        self.assertIn((0,"Preview accessory slot only, change to STR / AGI / INT: 0 / 0 / 0."),messages)
+        compare(1,1,2,1)
+        self.assertEqual(messages[-1][0],1)
+        self.assertNotIn("Seal",messages[-1][1])
+        self.assertEqual(dict(s["WC3PocRelicWearer"]),{1:1,2:2,18:0})
+        self.assertEqual(dict(s["WC3PocRelicRefined"]),{1:1,2:1})
