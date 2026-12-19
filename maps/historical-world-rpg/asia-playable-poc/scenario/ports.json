@@ -2194,6 +2194,86 @@
           }
         }
       ]
+    },
+    {
+      "id": 62,
+      "port": 4,
+      "gate": {
+        "kind": "civicGrant",
+        "value": 0
+      },
+      "title": "One Roof, Two Keys",
+      "brief": "The open grant bought a drying room, but its two custodians cannot agree who should keep its only key. A morning rain is already on the canal.",
+      "routes": [
+        {
+          "destination": 4,
+          "costGold": 0,
+          "costLumber": 5,
+          "rewardGold": 37,
+          "rewardLumber": 2,
+          "reputation": 4,
+          "label": "Pay for a second lock and a public key ledger",
+          "outcome": "The door opens on time. Both custodians sign the key ledger, and the joiners post a fresh order for hardwood.",
+          "impact": {
+            "kind": "demand",
+            "good": 6
+          }
+        },
+        {
+          "destination": 2,
+          "costGold": 13,
+          "costLumber": 0,
+          "rewardGold": 42,
+          "rewardLumber": 2,
+          "reputation": 2,
+          "label": "Send the soaked notebooks to the Quanzhou copyists",
+          "outcome": "The copyists save the legible pages first, then put in an order for hardwood drying racks. Neither custodian has to surrender a seal.",
+          "impact": {
+            "kind": "demand",
+            "good": 6
+          }
+        }
+      ]
+    },
+    {
+      "id": 63,
+      "port": 3,
+      "gate": {
+        "kind": "civicGrant",
+        "value": 0
+      },
+      "title": "The Breakfast Bell",
+      "brief": "The new grant set up a shared breakfast kitchen. Two bells ring before dawn, and boats cannot hear which signal is an invitation and which warns them off the landing.",
+      "routes": [
+        {
+          "destination": 3,
+          "costGold": 9,
+          "costLumber": 2,
+          "rewardGold": 36,
+          "rewardLumber": 1,
+          "reputation": 3,
+          "label": "Have the harbor pilots agree on a separate kitchen signal",
+          "outcome": "A handbell takes the kitchen's place in the morning. The harbor posts a new order for rice without losing its navigation warning.",
+          "impact": {
+            "kind": "demand",
+            "good": 1
+          }
+        },
+        {
+          "destination": 4,
+          "costGold": 0,
+          "costLumber": 3,
+          "rewardGold": 43,
+          "rewardLumber": 2,
+          "reputation": 2,
+          "label": "Carry the meal ledger to Hangzhou and borrow a clerk",
+          "outcome": "A visiting clerk posts opening times where fishing crews can read them. Hangzhou releases a small surplus of rice for future deliveries.",
+          "impact": {
+            "kind": "offer",
+            "good": 1
+          }
+        }
+      ]
     }
   ]
 }

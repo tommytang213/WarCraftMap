@@ -19,13 +19,13 @@ class PortCatalogTests(unittest.TestCase):
         result = compile_ports(self.data, self.src, self.milestones)
         self.assertNotIn(PORT_MARKER, result)
         self.assertIn(b"set WC3PocPortCount = 11", result)
-        self.assertIn(b"set WC3PocStoryCount = 61", result)
+        self.assertIn(b"set WC3PocStoryCount = 63", result)
         for row in self.data["stories"]:
             for side, route in enumerate(row["routes"]):
                 b = row["id"] * 2 + side
                 for k, val in (("Destination", route["destination"]), ("Respect", route["reputation"])):
                     self.assertEqual(result.count(f"set WC3PocStory{k}[{b}] = {val}\n".encode()), 1)
-        self.assertEqual(result.count(b"set WC3PocStoryOutcome["), 122)
+        self.assertEqual(result.count(b"set WC3PocStoryOutcome["), 126)
 
     def test_bad_data_rejected(self):
         def mutation(change):
@@ -165,3 +165,25 @@ class PortCatalogTests(unittest.TestCase):
             compile_ports(self.data,self.src,self.milestones[:-1])
         with self.assertRaisesRegex(ValueError,"invalid milestone references"):
             compile_ports(self.data,self.src,[*self.milestones,self.milestones[0]])
+
+    def test_civic_grant_story_requires_actual_stable_government(self):
+        from collections import defaultdict
+        from jass_subset import run_functions
+        s = {f"WC3Poc{name}": defaultdict(int, v) for name, v in {
+            "StoryGateKind": {62: 10}, "StoryGateValue": {}, "StoryPort": {62: 4},
+            "PoliticalOwner": {}, "Steward": {4: 1}, "FreeFormerFaction": {4: 1},
+            "FreePort": {0: 4}, "Commonwealth": {0: True}, "Allegiance": {},
+            "FaithCivicGrant": {}, "PoliticalPressure": {},
+        }.items()}
+        s.update(GetUnitTypeId=lambda u: 1, GetWidgetLife=lambda u: 50.0,
+                 GetOwningPlayer=lambda u: 0, Player=int, IMinBJ=min, IMaxBJ=max)
+        run_functions(s, [(HERE / "src/ports.j", "WC3Poc_StoryGateOpen")])
+        gate = s["WC3Poc_StoryGateOpen"]
+        self.assertFalse(gate(62))
+        s["WC3PocFaithCivicGrant"][0] = True
+        self.assertTrue(gate(62))
+        s["WC3PocPoliticalPressure"][4] = 5
+        self.assertFalse(gate(62))
+        s["WC3PocPoliticalPressure"][4] = 0
+        s["WC3PocPoliticalOwner"][4] = 1
+        self.assertFalse(gate(62))
