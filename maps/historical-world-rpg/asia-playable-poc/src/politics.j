@@ -620,6 +620,8 @@ function WC3Poc_PoliticsChat takes nothing returns nothing
         call WC3Poc_PetitionWar(p, i, port)
     elseif cmd == "-pact ally" then
         call WC3Poc_AllianceSign(p, i, port)
+    elseif cmd == "-pact renewalliance" then
+        call WC3Poc_AllianceRenew(p, i, port)
     elseif cmd == "-pact endalliance" then
         call WC3Poc_AllianceWithdraw(p, i, port)
     elseif cmd == "-pact merchant" then

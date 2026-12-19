@@ -86,10 +86,36 @@ function WC3Poc_AllianceWithdraw takes player p, integer i, integer seat returns
     call WC3Poc_Say(p, "Defensive alliance ended on both sides. Independent trade accords and truces are unchanged.")
 endfunction
 
+function WC3Poc_AllianceRenew takes player p, integer i, integer seat returns boolean
+    local integer f = WC3PocAllegiance[i]
+    local integer partner = WC3Poc_AllyOf(f)
+    local integer home = WC3PocFactionSeat[f]
+    local integer foreign = WC3PocFactionSeat[partner]
+    local integer ending = IMinBJ(WC3PocFactionAllyUntil[f], WC3PocFactionAllyUntil[partner])
+    if partner == 0 or seat <= 0 or foreign <= 0 or seat != home or WC3PocPoliticalOwner[home] != f or WC3PocPoliticalOwner[foreign] != partner or WC3PocPortRespect[i * 32 + home] < 8 or WC3PocPortRespect[i * 32 + foreign] < 5 then
+        call WC3Poc_Say(p, "Renew from your own seat with the same allied faction, 8 home trust and 5 trust at its seat.")
+        return false
+    endif
+    if ending <= WC3PocCouncilRounds or ending > WC3PocCouncilRounds + 4 or WC3PocCoastalWar[f] != 0 or WC3PocCoastalWar[partner] != 0 or not WC3Poc_PoliticalTradeOpen(p, home) or not WC3Poc_PoliticalTradeOpen(p, foreign) then
+        call WC3Poc_Say(p, "Renew only in the final 4 rounds, with both seats open and both factions at peace.")
+        return false
+    endif
+    if not WC3Poc_StoryCost(p, 65, 10) then
+        call WC3Poc_Say(p, "Extending a defensive alliance costs 65 gold and 10 lumber.")
+        return false
+    endif
+    // Continue the reciprocal pact; spent relief is not replenished.
+    set WC3PocFactionAllyUntil[f] = ending + 12
+    set WC3PocFactionAllyUntil[partner] = ending + 12
+    call WC3Poc_Say(p, "Defensive alliance extended by 12 rounds. Used relief deliveries are not restored.")
+    return true
+endfunction
+
 function WC3Poc_AllianceStatus takes player p, integer f returns nothing
     local integer partner = WC3Poc_AllyOf(f)
     if partner != 0 then
         call WC3Poc_Say(p, "Defensive ally: " + WC3PocFactionName[partner] + " | Rounds left: " + I2S(WC3PocFactionAllyUntil[f] - WC3PocCouncilRounds) + " | Relief still available from ally: " + I2S(4 - WC3PocFactionAidSpent[partner]) + ".")
+        call WC3Poc_Say(p, "In the final 4 rounds use -pact renewalliance at home (65 gold, 10 lumber). Spent relief stays spent.")
         call WC3Poc_Say(p, "At your own seat in peacetime: -pact endalliance. Withdrawal ends relief in both directions.")
     else
         call WC3Poc_Say(p, "No defensive ally. Visit a non-rival faction seat and use -pact ally to sign for 105 gold and 15 lumber.")

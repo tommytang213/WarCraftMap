@@ -20,9 +20,9 @@ class AllianceTests(unittest.TestCase):
         self.s = {f"WC3Poc{k}": defaultdict(int, v) for k, v in stocks.items()}
         self.charges = []
         self.closed = set()
-        self.s.update(WC3PocCouncilRounds=7, WC3Poc_PoliticalTradeOpen=lambda p,port:port not in self.closed, WC3Poc_Say=lambda *_: None,
+        self.s.update(WC3PocCouncilRounds=7, IMinBJ=min, WC3Poc_PoliticalTradeOpen=lambda p,port:port not in self.closed, WC3Poc_Say=lambda *_: None,
                       WC3Poc_StoryCost=lambda *args: self.charges.append(args) or True)
-        funcs = ("AllyOf", "AllianceClear", "AllianceSign", "AlliedRelief", "AllianceWithdraw")
+        funcs = ("AllyOf", "AllianceClear", "AllianceSign", "AlliedRelief", "AllianceWithdraw", "AllianceRenew")
         run_functions(self.s, [(SRC, f"WC3Poc_{f}") for f in funcs])
         self.sign = self.s["WC3Poc_AllianceSign"]
         self.relief = self.s["WC3Poc_AlliedRelief"]
@@ -110,3 +110,25 @@ class AllianceTests(unittest.TestCase):
         self.assertEqual(self.s["WC3PocAccordEnd"], {4:25, 7:26})
         self.assertEqual(self.s["WC3PocFactionPeaceUntil"], {1:14, 3:16})
         self.assertEqual(self.charges, [(0,105,15)])
+
+    def test_last_four_rounds_extension_preserves_relief_and_needs_both_seats(self):
+        self.sign(0,0,3)
+        renew = self.s["WC3Poc_AllianceRenew"]
+        self.s["WC3PocFactionAidSpent"].update({1: 1, 3: 4})
+        self.assertFalse(renew(0,0,1))
+        self.s["WC3PocCouncilRounds"] = 19
+        self.assertFalse(renew(0,0,3))
+        self.closed.add(3)
+        self.assertFalse(renew(0,0,1))
+        self.closed.clear()
+        self.s["WC3PocCoastalWar"][3] = 2
+        self.assertFalse(renew(0,0,1))
+        self.s["WC3PocCoastalWar"][3] = 0
+        self.assertTrue(renew(0,0,1))
+        self.assertFalse(renew(0,0,1))
+        self.assertEqual((self.ally(1),self.ally(3)), (3,1))
+        self.assertEqual([self.s["WC3PocFactionAllyUntil"][i] for i in (1,3)], [35,35])
+        self.assertEqual([self.s["WC3PocFactionAidSpent"][i] for i in (1,3)], [1,4])
+        self.assertEqual(self.charges, [(0,105,15), (0,65,10)])
+        self.s["WC3PocCouncilRounds"] = 35
+        self.assertFalse(renew(0,0,1))

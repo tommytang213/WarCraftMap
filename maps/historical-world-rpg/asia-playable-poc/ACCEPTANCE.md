@@ -1270,3 +1270,10 @@ current location, even inland. `-route watch` marks the assigned harbor's
 land approach and names the original assigned company. A replacement or
 foreign company's position is not revealed. The pins do not move units,
 spend rations, or resolve the watch.
+
+`-pact renewalliance` extends the existing reciprocal alliance by 12
+rounds for 65 gold and 10 lumber. It requires its final 4 live rounds,
+both sides at peace, both original seats still held by their factions
+and open to the captain, and 8 home / 5 partner-seat trust. It does
+not reset either side's spent relief allowance or alter unrelated
+treaties. Expired alliances must be negotiated normally.
