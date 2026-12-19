@@ -28,6 +28,9 @@ class WarehouseRuntimeTests(unittest.TestCase):
                       WC3Poc_FindPortMatching=lambda p, u, port: port if self.locations.get(u) == (p, port) else 0)
         routines = {"warehouse": ("WarehouseRow", "WarehouseAccess", "WarehouseDeposit", "WarehouseWithdraw"),
                     "merchant": ("LotBase", "LotAdd", "LotUseRange")}
+        self.s["WC3PocMerchantRoutes"] = {}
+        self.s["LoadInteger"] = lambda db, owner, route: db.get((owner, route), 0)
+        self.s["SaveInteger"] = lambda db, owner, route, n: db.update({(owner, route):n})
         run_functions(self.s, [(SRC / (file + ".j"), "WC3Poc_" + n)
                                for file, names in routines.items() for n in names])
         self.deposit = self.s["WC3Poc_WarehouseDeposit"]

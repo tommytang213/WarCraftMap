@@ -652,7 +652,6 @@
   " wanted).": " 批需求）。",
   "Merchant standing: ": "商譽：",
   " | Realized chosen sales: ": " | 已完成的交易： ",
-  " gold net on purchased lots. Repeating the same export earns less standing.": " 金購入貨物淨利。反覆出口同類貨物，商譽升幅會降低。",
   "Harbor Guard": "港灣守衛",
   "Coastal Bowman": "沿岸弓兵",
   "Recruit from a friendly or neutral harbor with 2 local trust.": "請到友好或中立的港口徵募部隊，並取得 2 點當地信任。",
@@ -1786,5 +1785,6 @@
   "Read older entries: -chronicle ": "查看較早紀事：-chronicle ",
   "Use -chronicle or a page number from 1 to 5.": "請輸入 -chronicle，或加上 1 至 5 的頁碼。",
   "Your first unreserved rice lot is contraband. The campaign reserve will not take it.": "第一批未抵押的米屬走私貨，軍需儲備不會收取。",
-  "This port must be open to you to sign a compact or change its market reserve.": "港口須對你開放，才可以簽訂協約或更改市集儲備。"
+  "This port must be open to you to sign a compact or change its market reserve.": "港口須對你開放，才可以簽訂協約或更改市集儲備。",
+  " gold net on purchased lots. Repeating the same good between the same two ports earns less standing.": " 金；同一貨物若反覆走相同的起訖港，所得商譽會逐次減少。"
 }

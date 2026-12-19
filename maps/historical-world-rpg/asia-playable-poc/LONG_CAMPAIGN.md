@@ -134,3 +134,9 @@ milestones is not yet verified.
 `-chronicle` presents the 4 latest resolved events. Use the shown page
 command to revisit earlier outcomes. Unresolved developments are not
 listed, and expired price adjustments are not reported as active.
+
+Merchant standing now tapers per good and directional port pair. A
+captain can seek a new buyer for the same supplier's cargo and earn
+standing again; returning to a saturated route does not reset its own
+record. Actual gold and per-port market limits are unchanged. Native
+save/reload still needs to verify persistence of the per-route record.

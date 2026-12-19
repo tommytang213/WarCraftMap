@@ -27,6 +27,9 @@ class MerchantRuntimeTests(unittest.TestCase):
         )
         units = ((SRC / "merchant.j", name) for name in ("LotBase", "LotUse", "LotUseRange", "LotAdd", "LotMarkIllicit", "HasIllicitPrefix"))
         market = ((SRC / "market.j", name) for name in ("MarketPressure", "BuyPrice", "Bid", "Trade", "FencePrice", "FenceSale"))
+        self.s["WC3PocMerchantRoutes"] = {}
+        self.s["LoadInteger"] = lambda db, owner, route: db.get((owner, route), 0)
+        self.s["SaveInteger"] = lambda db, owner, route, n: db.update({(owner, route):n})
         run_functions(self.s, [(file, "WC3Poc_" + name) for file, name in (*units, *market)])
 
     def cost(self, player, gold, lumber):
@@ -203,3 +206,20 @@ class MerchantRuntimeTests(unittest.TestCase):
         self.assertEqual(s["WC3PocCargoUsed"][0], 16)
         self.assertEqual(s["WC3PocCargo"][4], 16)
         self.assertEqual(s["WC3PocLotBasis"][80], 44)
+
+    def test_new_destination_has_its_own_standing_even_for_same_source_and_good(self):
+        self.prices(1, ask=5, bid=3)
+        for port in (2,3):
+            self.prices(port, ask=18, bid=15)
+        for _ in range(4):
+            self.trade(1,True)
+            self.trade(2,False)
+        self.assertEqual(self.s["WC3PocMerchantScore"][0],6)
+        self.trade(1,True)
+        self.trade(3,False)
+        self.assertEqual(self.s["WC3PocMerchantScore"][0],9)
+        self.trade(1,True)
+        self.trade(2,False)
+        self.assertEqual(self.s["WC3PocMerchantScore"][0],9)
+        self.assertEqual(self.s["WC3PocMerchantProfit"][0],60)
+        self.assertEqual(self.s["WC3PocMerchantRoutes"],{(0,276):3,(0,284):1})

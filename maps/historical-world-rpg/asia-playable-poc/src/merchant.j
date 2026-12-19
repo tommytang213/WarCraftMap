@@ -42,19 +42,21 @@ function WC3Poc_LotUseRange takes player p, integer i, integer good, integer off
     local integer origin = 0
     local integer route = 0
     local integer points = 0
+    local integer repetitions = 0
     local integer profit = 0
     if offset < 0 or count < 1 or offset + count > actual then
         return
     endif
     set basis = WC3PocLotBasis[base+offset]
     set origin = WC3PocLotOrigin[base+offset]
-    set route = i * 256 + origin * 8 + good
+    set route = origin * 256 + sellerPort * 8 + good
     set profit = price - basis
     if sellerPort != 0 and basis > 0 and origin != 0 and not WC3PocLotIllicit[base+offset] then
         set WC3PocMerchantProfit[i] = WC3PocMerchantProfit[i] + profit
         if profit > 0 and origin != sellerPort then
-            set points = IMaxBJ(0, IMinBJ(3, 1 + profit / 4) - WC3PocMerchantRoutes[route])
-            set WC3PocMerchantRoutes[route] = IMinBJ(3, WC3PocMerchantRoutes[route] + 1)
+            set repetitions = LoadInteger(WC3PocMerchantRoutes, i, route)
+            set points = IMaxBJ(0, IMinBJ(3, 1 + profit / 4) - repetitions)
+            call SaveInteger(WC3PocMerchantRoutes, i, route, IMinBJ(3, repetitions + 1))
             if points > 0 then
                 set WC3PocMerchantScore[i] = IMinBJ(200, WC3PocMerchantScore[i] + points)
                 call WC3Poc_Say(p, "Legitimate trade: " + I2S(profit) + " gold profit; merchant standing " + I2S(WC3PocMerchantScore[i]) + ".")

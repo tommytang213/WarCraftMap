@@ -364,7 +364,7 @@ function WC3Poc_MarketChat takes nothing returns nothing
     elseif cmd == "-market fence" then
         call WC3Poc_FenceSale(p, i, WC3Poc_MarketPort(p))
     elseif cmd == "-market standing" then
-        call WC3Poc_Say(p, "Merchant standing: " + I2S(WC3PocMerchantScore[i]) + " | Realized chosen sales: " + I2S(WC3PocMerchantProfit[i]) + " gold net on purchased lots. Repeating the same export earns less standing.")
+        call WC3Poc_Say(p, "Merchant standing: " + I2S(WC3PocMerchantScore[i]) + " | Realized chosen sales: " + I2S(WC3PocMerchantProfit[i]) + " gold net on purchased lots. Repeating the same good between the same two ports earns less standing.")
     elseif SubString(cmd, 0, 12) == "-market buy " then
         set g = S2I(SubString(cmd, 12, StringLength(cmd)))
         if g > 0 and cmd == "-market buy " + I2S(g) then
@@ -405,6 +405,7 @@ function WC3Poc_MarketInit takes nothing returns nothing
     local integer i = 0
     local trigger chat = CreateTrigger()
     local trigger deaths = CreateTrigger()
+    set WC3PocMerchantRoutes = InitHashtable()
     // @PORT_MARKET_CATALOG@
     loop
         exitwhen i >= 12
