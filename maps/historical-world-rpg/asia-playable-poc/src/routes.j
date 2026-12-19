@@ -186,6 +186,8 @@ function WC3Poc_HarborGuide takes nothing returns nothing
     local string cmd = GetEventPlayerChatString()
     if cmd == "-logbook" then
         call WC3Poc_Logbook(p, 0)
+    elseif cmd == "-logbook audit" then
+        call WC3Poc_Audit(p)
     elseif cmd == "-logbook fleet" then
         call WC3Poc_Logbook(p, 1)
     elseif cmd == "-logbook territory" then

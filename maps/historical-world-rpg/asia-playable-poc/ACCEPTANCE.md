@@ -583,3 +583,17 @@ The market stress fixture combines every active and inactive quote modifier
 at the highest normal trader discount. A shared event cannot make the same
 port buy at or above its own sale price. This caught and removed a zero-spread
 overlap between the Ryukyu surplus and dated event.
+
+### Native save-comparison evidence
+
+The developer command `-logbook audit` prints private numbered rows for the
+current player and public campaign state. It makes no changes and emits no
+unit handles, player names, or chat history. Actor fields use stable map
+registry slots; -1 means a live named registry slot could not be established.
+Record snapshots immediately before saving and after loading the same native
+game without advancing its council tick. Save the 2 transcriptions privately
+and compare with `python3 tests/compare_native_logbook.py before.txt after.txt`.
+Record the native client version, exact map SHA-256, and actual actions
+and results alongside the comparison. A matching transcript is useful
+but does not prove which client or artifact produced it, and synthetic
+fixtures are never native evidence.

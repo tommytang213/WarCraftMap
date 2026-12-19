@@ -1,0 +1,102 @@
+function WC3Poc_AuditRow takes player p, integer kind, integer key, string payload returns nothing
+    call WC3Poc_Say(p, "[#40] " + I2S(kind) + ":" + I2S(key) + ":" + payload)
+endfunction
+
+function WC3Poc_AuditShipSlot takes integer i, unit u returns integer
+    local integer n = 1
+    if u == null then
+        return 0
+    endif
+    loop
+        exitwhen n > 6
+        if WC3PocShip[i * 8 + n] == u and GetOwningPlayer(u) == Player(i) and GetWidgetLife(u) > 0.405 then
+            return n
+        endif
+        set n = n + 1
+    endloop
+    return -1
+endfunction
+
+function WC3Poc_AuditActor takes integer i, unit u returns integer
+    local integer slot = WC3Poc_AuditShipSlot(i, u)
+    local integer c = 1
+    if slot >= 0 then
+        return slot
+    endif
+    loop
+        exitwhen c > WC3PocCrewCount
+        if WC3PocCrewUnit[i * 8 + c] == u and GetOwningPlayer(u) == Player(i) and GetWidgetLife(u) > 0.405 then
+            return 10 + c
+        endif
+        set c = c + 1
+    endloop
+    return -1
+endfunction
+
+function WC3Poc_Audit takes player p returns nothing
+    local integer i = GetPlayerId(p)
+    local integer n = 1
+    local integer key = 0
+    local integer result = 0
+    local integer basin = 0
+    local string chunk = ""
+    local unit u = null
+    call WC3Poc_AuditRow(p, 0, 0, I2S(i) + "," + I2S(WC3PocCouncilRounds))
+    call WC3Poc_AuditRow(p, 1, 0, I2S(WC3PocCurrentStory[i]) + "," + I2S(WC3PocCurrentBranch[i]) + "," + I2S(WC3Poc_AuditActor(i, WC3PocStoryTraveler[i])))
+    call WC3Poc_AuditRow(p, 2, 0, I2S(WC3PocDispatchActive[i]) + "," + I2S(WC3Poc_AuditActor(i, WC3PocDispatchCarrier[i])) + "," + I2S(WC3PocDispatchDeadline[i]) + "," + I2S(WC3PocCargoUsed[i]) + "," + I2S(WC3Poc_AuditActor(i, WC3PocCarrier[i])))
+    call WC3Poc_AuditRow(p, 3, 0, I2S(WC3PocAllegiance[i]) + "," + I2S(WC3PocResearchStage[i]) + "," + I2S(WC3PocFreePort[i]) + "," + I2S(WC3PocCommonwealthMember[i]) + "," + I2S(WC3PocCommonwealthTreasury[i]) + "," + I2S(WC3PocMerchantScore[i]) + "," + I2S(WC3PocPirateInfamy[i]) + "," + I2S(WC3PocHavenPort[i]))
+    call WC3Poc_AuditRow(p, 4, 0, I2S(WC3PocCaptiveBroker[i]) + "," + I2S(WC3Poc_AuditShipSlot(i, WC3PocCaptiveEscort[i])) + "," + I2S(WC3PocCaptiveUntil[i]))
+    loop
+        exitwhen n > 6
+        set key = i * 8 + n
+        set u = WC3PocShip[key]
+        if u != null and GetOwningPlayer(u) == p and GetWidgetLife(u) > 0.405 then
+            call WC3Poc_AuditRow(p, 5, n, I2S(WC3PocShipClass[key]) + "," + I2S(R2I(GetWidgetLife(u))) + "," + I2S(BlzGetUnitMaxHP(u)) + "," + I2S(WC3PocShipXP[key]) + "," + I2S(WC3PocShipFreight[key]))
+        endif
+        set n = n + 1
+    endloop
+    set n = 1
+    loop
+        exitwhen n > WC3PocCrewCount
+        set key = i * 8 + n
+        set u = WC3PocCrewUnit[key]
+        if u != null and GetOwningPlayer(u) == p then
+            call WC3Poc_AuditRow(p, 6, n, I2S(GetHeroLevel(u)) + "," + I2S(WC3PocCrewTrust[key]) + "," + I2S(WC3PocCrewPersonal[key]) + "," + I2S(WC3PocCrewCoat[key]) + "," + I2S(WC3PocCrewKit[key]) + "," + I2S(WC3PocRelicAtCrew[key]))
+        endif
+        set n = n + 1
+    endloop
+    set n = 1
+    loop
+        exitwhen n > WC3PocStoryCount
+        set result = WC3PocStoryResult[i * 256 + n]
+        if result != 0 then
+            set chunk = chunk + I2S(n) + "=" + I2S(result) + ","
+        endif
+        if ModuloInteger(n, 10) == 0 or n == WC3PocStoryCount then
+            if StringLength(chunk) > 0 then
+                call WC3Poc_AuditRow(p, 7, n, chunk + "0")
+                set chunk = ""
+            endif
+        endif
+        set n = n + 1
+    endloop
+    set n = 1
+    loop
+        exitwhen n > WC3PocFactionCount
+        set basin = WC3PocFactionCampaignGoal[n]
+        if basin != 0 then
+            call WC3Poc_AuditRow(p, 8, n, I2S(basin) + "," + I2S(WC3PocFrontStage[n]) + "," + I2S(WC3PocFrontMarchStep[n]) + "," + I2S(WC3PocPoliticalPressure[basin]))
+        endif
+        set n = n + 1
+    endloop
+    set n = 1
+    set chunk = ""
+    loop
+        exitwhen n > WC3PocHistoryCount
+        set chunk = chunk + I2S(WC3PocHistoryOutcome[n]) + ","
+        set n = n + 1
+    endloop
+    call WC3Poc_AuditRow(p, 9, 0, chunk + "0")
+    call WC3Poc_AuditRow(p, 99, 0, "1")
+    set u = null
+endfunction
