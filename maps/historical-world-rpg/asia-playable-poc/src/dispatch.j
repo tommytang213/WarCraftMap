@@ -2,6 +2,13 @@ function WC3Poc_DispatchOffer takes integer n returns boolean
     return ModuloInteger(n + WC3PocCouncilRounds / 3, 2) == 1
 endfunction
 
+function WC3Poc_DispatchRenewable takes integer i, integer n returns boolean
+    local integer key = i * 64 + n
+    local integer port = WC3PocDispatchFrom[n]
+    local integer stock = WC3PocDispatchTo[n] * 16 + WC3PocDispatchGood[n]
+    return WC3PocDispatchFulfilled[key] and WC3PocResearchStage[i] >= 1 and WC3PocPortRespect[i * 32 + port] >= 8 and WC3PocDispatchRenewAfter[key] <= WC3PocCouncilRounds and WC3PocMarketOffer[stock] + WC3PocDispatchLots[n] <= WC3PocOfferCap[stock]
+endfunction
+
 function WC3Poc_DispatchClose takes player p, integer i, boolean deliver returns nothing
     local integer n = WC3PocDispatchActive[i]
     local integer port = WC3PocDispatchTo[n]
@@ -10,12 +17,14 @@ function WC3Poc_DispatchClose takes player p, integer i, boolean deliver returns
     local integer goodsKey = i * 16 + kind
     local integer stock = port * 16 + kind
     local integer released = 0
+    local boolean recurring = WC3PocDispatchRenewing[i]
     local unit u = WC3PocDispatchCarrier[i]
     if n == 0 then
         call WC3Poc_Say(p, "No dispatch is active.")
     elseif deliver and WC3PocCouncilRounds >= WC3PocDispatchDeadline[i] then
         set WC3PocDispatchClosed[i * 64 + n] = true
         set WC3PocDispatchActive[i] = 0
+        set WC3PocDispatchRenewing[i] = false
         set WC3PocDispatchCarrier[i] = null
         call WC3Poc_Say(p, "Delivery window closed. The sponsor retained the bond.")
     elseif deliver and (u == null or WC3PocCarrier[i] != u or WC3PocCargo[goodsKey] < lots or WC3Poc_FindPortMatching(p, u, port) == 0) then
@@ -27,6 +36,7 @@ function WC3Poc_DispatchClose takes player p, integer i, boolean deliver returns
     else
         set WC3PocDispatchClosed[i * 64 + n] = true
         set WC3PocDispatchActive[i] = 0
+        set WC3PocDispatchRenewing[i] = false
         set WC3PocDispatchCarrier[i] = null
         if deliver then
             call WC3Poc_LotUse(p, i, kind, lots, 0, 0)
@@ -42,10 +52,17 @@ function WC3Poc_DispatchClose takes player p, integer i, boolean deliver returns
             if WC3PocCargoUsed[i] == 0 then
                 set WC3PocCarrier[i] = null
             endif
-            call WC3Poc_StoryCost(p, -WC3PocDispatchPay[n] - 10, 0)
             call WC3Poc_VeteranFreight(p, u)
-            set WC3PocPortRespect[i * 32 + port] = WC3PocPortRespect[i * 32 + port] + 2
-            call WC3Poc_Say(p, "Delivered: " + WC3PocDispatchTitle[n] + ". Paid " + I2S(WC3PocDispatchPay[n]) + " gold plus your 10 gold bond, and gained 2 local trust.")
+            if recurring then
+                call WC3Poc_StoryCost(p, 0 - WC3PocDispatchPay[n] - 2, 0)
+                call WC3Poc_Say(p, "Standing order delivered. Paid " + I2S(WC3PocDispatchPay[n] - 8) + " gold plus your 10 gold bond. No bonus trust.")
+            else
+                call WC3Poc_StoryCost(p, -WC3PocDispatchPay[n] - 10, 0)
+                set WC3PocDispatchFulfilled[i * 64 + n] = true
+                set WC3PocDispatchRenewAfter[i * 64 + n] = WC3PocCouncilRounds + 6
+                set WC3PocPortRespect[i * 32 + port] = WC3PocPortRespect[i * 32 + port] + 2
+                call WC3Poc_Say(p, "Delivered: " + WC3PocDispatchTitle[n] + ". Paid " + I2S(WC3PocDispatchPay[n]) + " gold plus your 10 gold bond, and gained 2 local trust.")
+            endif
         else
             call WC3Poc_Say(p, "Dispatch closed without delivery. The sponsor retained the bond.")
         endif
@@ -67,6 +84,7 @@ function WC3Poc_DispatchReturn takes player p, integer i returns boolean
     elseif WC3Poc_StoryCost(p, -6, 0) then
         set WC3PocDispatchClosed[i * 64 + n] = true
         set WC3PocDispatchActive[i] = 0
+        set WC3PocDispatchRenewing[i] = false
         set WC3PocDispatchCarrier[i] = null
         call WC3Poc_Say(p, "Order closed after the port closure. The sponsor returned 6 of your 10 gold bond; you kept the goods.")
         set u = null
@@ -76,7 +94,7 @@ function WC3Poc_DispatchReturn takes player p, integer i returns boolean
     return false
 endfunction
 
-function WC3Poc_DispatchStart takes player p, integer i, integer n returns nothing
+function WC3Poc_DispatchBook takes player p, integer i, integer n, boolean recurring returns nothing
     local integer port
     local integer origin
     local integer window = 0
@@ -88,7 +106,7 @@ function WC3Poc_DispatchStart takes player p, integer i, integer n returns nothi
     set origin = WC3PocDispatchFrom[n]
     set port = WC3Poc_MarketPort(p)
     set u = WC3PocCarrier[i]
-    if port != origin or not WC3Poc_DispatchOffer(n) or WC3PocDispatchClosed[i * 64 + n] then
+    if port != origin or not WC3Poc_DispatchOffer(n) or (not recurring and WC3PocDispatchClosed[i * 64 + n]) then
         call WC3Poc_Say(p, "That offer is not open here. Check -dispatch.")
     elseif not WC3Poc_PoliticalTradeOpen(p, port) then
         call WC3Poc_Say(p, "The local board cannot engage an enemy commission.")
@@ -98,16 +116,26 @@ function WC3Poc_DispatchStart takes player p, integer i, integer n returns nothi
         call WC3Poc_Say(p, "Load the requested goods before posting a dispatch bond.")
     elseif WC3Poc_HasIllicitPrefix(i, WC3PocDispatchGood[n], WC3PocDispatchLots[n]) then
         call WC3Poc_Say(p, "A bonded dispatch requires unmarked cargo first in the hold.")
+    elseif recurring and not WC3Poc_DispatchRenewable(i, n) then
+        call WC3Poc_Say(p, "Standing freight needs a completed first delivery, Warehouse Accounts, 8 origin trust, an elapsed cooldown and room at the destination.")
     elseif not WC3Poc_StoryCost(p, 10, 0) then
         call WC3Poc_Say(p, "A dispatch requires a refundable 10 gold delivery bond.")
     else
         set WC3PocDispatchActive[i] = n
+        set WC3PocDispatchRenewing[i] = recurring
+        if recurring then
+            set WC3PocDispatchRenewAfter[i * 64 + n] = WC3PocCouncilRounds + 18
+        endif
         set WC3PocDispatchCarrier[i] = u
         set window = WC3Poc_DispatchWindow(p, WC3PocDispatchGood[n])
         set WC3PocDispatchDeadline[i] = WC3PocCouncilRounds + window
         call WC3Poc_Say(p, "Booked on " + GetUnitName(u) + ". Keep the cargo aboard and use -dispatch deliver at " + WC3PocPortName[WC3PocDispatchTo[n]] + " before the deadline. Time allowed in council rounds: " + I2S(window) + ".")
     endif
     set u = null
+endfunction
+
+function WC3Poc_DispatchStart takes player p, integer i, integer n returns nothing
+    call WC3Poc_DispatchBook(p, i, n, false)
 endfunction
 
 function WC3Poc_DispatchTick takes nothing returns nothing
@@ -170,6 +198,13 @@ function WC3Poc_DispatchBoard takes player p, integer i returns nothing
                     call WC3Poc_Say(p, "Buying the entire order here now: " + I2S(quote) + " gold for cargo, plus a refundable 10 gold bond. Net after cargo: " + I2S(WC3PocDispatchPay[n] - quote) + " gold before travel costs.")
                 endif
             endif
+        elseif WC3PocDispatchFrom[n] == port and WC3Poc_DispatchOffer(n) and WC3Poc_DispatchRenewable(i, n) and WC3Poc_PoliticalTradeOpen(p, WC3PocDispatchTo[n]) then
+            set shown = shown + 1
+            set quote = WC3Poc_MarketLotEstimate(i, port, WC3PocDispatchGood[n], WC3PocDispatchLots[n])
+            call WC3Poc_Say(p, "-dispatch charter " + I2S(n) + " | " + I2S(WC3PocDispatchLots[n]) + " " + WC3PocGoodName[WC3PocDispatchGood[n]] + " lots to " + WC3PocPortName[WC3PocDispatchTo[n]] + " | standing payout: " + I2S(WC3PocDispatchPay[n] - 8) + ".")
+            if quote >= 0 then
+                call WC3Poc_Say(p, "Net after purchasing all lots locally: " + I2S(WC3PocDispatchPay[n] - 8 - quote) + " gold before travel. Refundable bond: 10 gold.")
+            endif
         endif
         set n = n + 1
     endloop
@@ -191,6 +226,11 @@ function WC3Poc_DispatchChat takes nothing returns nothing
         call WC3Poc_DispatchReturn(p, i)
     elseif cmd == "-dispatch abandon" then
         call WC3Poc_DispatchClose(p, i, false)
+    elseif SubString(cmd, 0, 18) == "-dispatch charter " then
+        set n = S2I(SubString(cmd, 18, StringLength(cmd)))
+        if n > 0 and cmd == "-dispatch charter " + I2S(n) then
+            call WC3Poc_DispatchBook(p, i, n, true)
+        endif
     elseif SubString(cmd, 0, 15) == "-dispatch take " then
         set n = S2I(SubString(cmd, 15, StringLength(cmd)))
         if n > 0 and cmd == "-dispatch take " + I2S(n) then

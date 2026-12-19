@@ -10,3 +10,6 @@
     integer array WC3PocDispatchActive
     unit array WC3PocDispatchCarrier
     integer array WC3PocDispatchDeadline
+    boolean array WC3PocDispatchFulfilled
+    boolean array WC3PocDispatchRenewing
+    integer array WC3PocDispatchRenewAfter

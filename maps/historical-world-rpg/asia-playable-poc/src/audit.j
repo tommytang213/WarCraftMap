@@ -111,6 +111,20 @@ function WC3Poc_AuditPersonalProgress takes player p, integer i returns nothing
     call WC3Poc_AuditRow(p, 33, 0, I2S(WC3PocExploreActive[i]) + "," + I2S(WC3Poc_BoolAsInt(WC3PocExploreWaypointSeen[i])) + "," + I2S(WC3Poc_AuditActor(i, WC3PocExploreScout[i])))
 endfunction
 
+function WC3Poc_AuditStandingFreight takes player p, integer i returns nothing
+    local integer n = 1
+    local integer key = i * 64
+    local string done = ""
+    local string dates = ""
+    loop
+        exitwhen n > WC3PocDispatchCount
+        set done = done + I2S(WC3Poc_BoolAsInt(WC3PocDispatchFulfilled[key + n]))
+        set dates = dates + "," + I2S(WC3PocDispatchRenewAfter[key + n])
+        set n = n + 1
+    endloop
+    call WC3Poc_AuditRow(p, 34, 0, I2S(WC3Poc_BoolAsInt(WC3PocDispatchRenewing[i])) + "," + done + dates)
+endfunction
+
 function WC3Poc_Audit takes player p returns nothing
     local integer i = GetPlayerId(p)
     local integer n = 1
@@ -289,6 +303,7 @@ function WC3Poc_Audit takes player p returns nothing
     set n = i * 4
     call WC3Poc_AuditRow(p, 31, 0, I2S(WC3Poc_BoolAsInt(WC3PocDeedDone[n + 1])) + "," + I2S(WC3PocDeedRound[n + 1]) + "," + I2S(WC3Poc_BoolAsInt(WC3PocDeedDone[n + 2])) + "," + I2S(WC3PocDeedRound[n + 2]) + "," + I2S(WC3Poc_BoolAsInt(WC3PocDeedDone[n + 3])) + "," + I2S(WC3PocDeedRound[n + 3]))
     call WC3Poc_AuditPersonalProgress(p, i)
-    call WC3Poc_AuditRow(p, 99, 0, "20," + I2S(WC3PocAuditRows))
+    call WC3Poc_AuditStandingFreight(p, i)
+    call WC3Poc_AuditRow(p, 99, 0, "21," + I2S(WC3PocAuditRows))
     set u = null
 endfunction

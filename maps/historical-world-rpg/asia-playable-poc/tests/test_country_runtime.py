@@ -59,15 +59,15 @@ class CountryWritTests(unittest.TestCase):
         from collections import defaultdict
         dispatch = SRC.with_name("dispatch.j")
         for field in ("DispatchFrom DispatchTo DispatchActive DispatchCarrier DispatchClosed DispatchGood "
-                      "DispatchLots Carrier Cargo DispatchDeadline PortName").split():
+                      "DispatchLots Carrier Cargo DispatchDeadline DispatchRenewing DispatchRenewAfter PortName").split():
             self.s["WC3Poc"+field] = defaultdict(int)
         unavailable = set()
         self.s.update(WC3PocDispatchCount=3, WC3PocCouncilRounds=40,
-                      WC3Poc_DispatchOffer=lambda _:True, WC3Poc_MarketPort=lambda _:1,
+                      WC3Poc_DispatchOffer=lambda _:True, WC3Poc_DispatchRenewable=lambda *_:False, WC3Poc_MarketPort=lambda _:1,
                       WC3Poc_PoliticalTradeOpen=lambda _,port:port not in unavailable, WC3Poc_HasIllicitPrefix=lambda *_:False,
                       GetUnitName=str, I2S=str)
         run_functions(self.s, [(SRC,"WC3Poc_SponsorDispatchKind"),(SRC,"WC3Poc_DispatchWindow"),
-                               (dispatch,"WC3Poc_DispatchStart")])
+                               (dispatch,"WC3Poc_DispatchBook"),(dispatch,"WC3Poc_DispatchStart")])
         window = self.s["WC3Poc_DispatchWindow"]
         start = self.s["WC3Poc_DispatchStart"]
         for n, (p,sponsor,g) in enumerate(((0,7,1),(2,10,3),(4,11,5)),1):

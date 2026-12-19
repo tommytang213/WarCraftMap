@@ -1214,3 +1214,21 @@ repair timer as private routes. No revenue or stock is invented, no
 private assets are touched, and it competes with relief for scarce public
 funds. Native witness should compare both harbors' markets and treasury
 before and after restoring the member port.
+
+Freight does not run out once all first commissions are cleared. A verified
+first delivery can become a repeatable standing order after 6 rounds, with
+Warehouse Accounts, 8 trust at origin, a current board listing and real
+room for the full lot at the destination. Accepting sets a separate 18-round
+route cooldown even on loss or abandonment. Each trip still requires the
+same new lawful goods, live carrier, open endpoints at booking and a 10
+gold bond. Standing orders pay 8 less than the first delivery and grant no
+trust; market stock and individual ship experience still use the real
+delivery. Quote changes after accepting are not retroactive amendments.
+Native save/reload of route cooldown and qualifying first delivery remains
+to be verified.
+
+Audit schema 21 additionally requires each captain's standing-order mode,
+22 first-delivery flags, and 22 exact route cooldowns. A first commission
+closed without delivery has no renewal receipt, including when forfeited
+or returned for a partial refund. The fixture detects a lost cooldown
+without requiring a second actual payout.

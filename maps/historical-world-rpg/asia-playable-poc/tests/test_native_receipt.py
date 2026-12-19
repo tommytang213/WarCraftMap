@@ -164,3 +164,20 @@ class NativeReceiptTests(unittest.TestCase):
         self.assertEqual(rows[2,32,0],",".join(["1"+"0"*10,"0"*5+"1","01"+"0"*9,"1"+"0"*10,"01"+"0"*20]))
         self.assertEqual(rows[2,33,0],"5,1,13")
         self.assertEqual(set(rows),{(2,32,0),(2,33,0)})
+
+    def test_standing_freight_requires_exact_success_flags_and_cooldowns(self):
+        authorities = "[#40] 26:1:7,2,0,0\n[#40] 26:5:-1,3,0,0\n[#40] 26:8:11,4,0,0\n"
+        routes = "".join(f"[#40] 27:{origin}:" + "0" * 66 + "\n" for origin in range(1, 12))
+        food = "".join(f"[#40] 29:{p}:0,3,3\n" for p in range(1,12))
+        personal = "[#40] 32:0:" + ",".join("0"*n for n in (11,6,11,11,22)) + "\n[#40] 33:0:0,0,0\n"
+        prior = authorities + routes + "[#40] 28:0:18\n" + food + "[#40] 30:0:11\n[#40] 31:0:1,0,1,9,0,0\n" + personal
+        bitset = "1" + "0"*21
+        record = "[#40] 34:0:1," + bitset + ",29" + ",0"*21 + "\n"
+        old = self.snapshot().replace("[#40] 99:0:15,22",prior + record + "[#40] 99:0:21,53")
+        revised = old.replace(bitset + ",29",bitset + ",30")
+        self.assertEqual([key for key,_,_ in compare(old,revised)],[(34,0)])
+        for damaged in (old.replace(record,"").replace("21,53","21,52"),
+                        old.replace(bitset + ",29",bitset + ",0"),
+                        old.replace(bitset + ",29", "0"*22 + ",29")):
+            with self.assertRaises(ValueError):
+                compare(damaged,damaged)

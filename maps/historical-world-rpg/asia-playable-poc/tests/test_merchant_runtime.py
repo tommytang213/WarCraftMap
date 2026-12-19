@@ -13,7 +13,7 @@ class MerchantRuntimeTests(unittest.TestCase):
         fields = (
             "LotBasis LotOrigin LotIllicit PirateInfamy PiratePrizeProceeds Cargo CargoUsed MerchantProfit MerchantScore MerchantRoutes "
             "PortRespect GazetteAskNow GazetteBidNow OfferPrice BidPrice MarketOffer MarketDemand "
-            "Carrier PortVisitor DispatchActive DispatchGood DispatchLots GoodName PiracyRiskUntil OfferCap DemandCap PoliticalPressure"
+            "Carrier PortVisitor DispatchActive DispatchGood DispatchLots DispatchRenewing DispatchRenewAfter DispatchFulfilled ResearchStage GoodName PiracyRiskUntil OfferCap DemandCap PoliticalPressure"
         )
         self.s = {f"WC3Poc{name}": defaultdict(int) for name in fields.split()}
         self.cash = 100
@@ -258,7 +258,7 @@ class MerchantRuntimeTests(unittest.TestCase):
                     s["WC3Poc_FindPortMatching"]=lambda p, hull, port: port if hull=="carrier" and location[0]==port else 0
                     s["WC3PocPortVisitor"][0]="carrier"
                     run_functions(s,[(seed,"SeedMarket"),(seed,"SeedFreight")] +
-                                  [(SRC/"dispatch.j","WC3Poc_Dispatch"+n) for n in ("Offer","Start","Close")])
+                                  [(SRC/"dispatch.j","WC3Poc_Dispatch"+n) for n in ("Offer","Renewable","Book","Start","Close")])
                     s["SeedMarket"]()
                     s["SeedFreight"]()
                     start,close=s["WC3Poc_DispatchStart"],s["WC3Poc_DispatchClose"]
@@ -343,7 +343,7 @@ class MerchantRuntimeTests(unittest.TestCase):
                  WC3Poc_FindPortMatching=lambda p,u,port: port if u=="real-carrier" and location[0]==port else 0,
                  WC3Poc_PoliticalTradeOpen=lambda p,port:port not in closed,
                  WC3Poc_DispatchWindow=lambda *_:12, GetUnitName=str)
-        run_functions(s,[(SRC/"dispatch.j","WC3Poc_Dispatch"+name) for name in ("Start","Return")])
+        run_functions(s,[(SRC/"dispatch.j","WC3Poc_Dispatch"+name) for name in ("Renewable","Book","Start","Return")])
         s["WC3Poc_DispatchStart"](0,0,3)
         cancel = s["WC3Poc_DispatchReturn"]
         self.assertEqual(self.cash,90)
@@ -378,3 +378,78 @@ class MerchantRuntimeTests(unittest.TestCase):
         self.assertEqual(s["WC3PocCarrier"][0],"real-carrier")
         self.assertEqual([s["WC3PocLotBasis"][lot+j] for j in range(2)],[6,8])
         self.assertEqual(s["WC3PocMerchantScore"][0],0)
+
+    def test_standing_freight_needs_actual_first_delivery_and_cannot_farm_trust(self):
+        s = self.s
+        for k, initial in {"DispatchFrom":{1:1,2:1}, "DispatchTo":{1:2,2:2},
+                           "DispatchPay":{1:48,2:48}, "DispatchTitle":{1:"porcelain"},
+                           "DispatchClosed":{}, "DispatchDeadline":{}, "DispatchCarrier":{},
+                           "PortName":{1:"origin",2:"destination"}}.items():
+            s["WC3Poc"+k] = defaultdict(int,initial)
+        s["WC3PocDispatchCount"] = 2
+        s["WC3PocDispatchGood"].update({1:4,2:4})
+        s["WC3PocDispatchLots"].update({1:1,2:1})
+        s["WC3PocPortRespect"][1] = 8
+        s["WC3PocOfferCap"][36] = 3
+        port, closed, visits = [1], set(), []
+        s.update(WC3Poc_DispatchOffer=lambda n:True, WC3Poc_MarketPort=lambda p:port[0],
+                 WC3Poc_DispatchWindow=lambda *_:12,GetUnitName=str,
+                 WC3Poc_VeteranFreight=lambda *a:visits.append(a),
+                 WC3Poc_FindPortMatching=lambda p,u,dst:dst if u=="ship" and port[0]==dst else 0,
+                 WC3Poc_PoliticalTradeOpen=lambda p,dst:dst not in closed)
+        run_functions(s,[(SRC/"dispatch.j","WC3Poc_Dispatch"+n) for n in ("Renewable","Book","Start","Close")])
+        book,close = s["WC3Poc_DispatchBook"],s["WC3Poc_DispatchClose"]
+        def cargo():
+            self.assertEqual(s["WC3PocCargoUsed"][0],0)
+            s["WC3Poc_LotAdd"](0,4,12,1)
+            s["WC3PocCargo"][4] = s["WC3PocCargoUsed"][0] = 1
+            s["WC3PocCarrier"][0] = "ship"
+        cargo()
+        s["WC3PocResearchStage"][0] = 1
+        book(0,0,2,False)
+        close(0,0,False)  # An abandoned initial booking doesn't unlock the line.
+        self.assertTrue(s["WC3PocDispatchClosed"][2])
+        book(0,0,2,True)
+        book(0,0,1,True)
+        self.assertEqual(self.cash,90)
+        book(0,0,1,False)
+        port[0] = 2
+        close(0,0,True)
+        self.assertEqual(self.cash,138)
+        self.assertEqual(s["WC3PocPortRespect"][2],2)
+        self.assertTrue(s["WC3PocDispatchFulfilled"][1])
+        self.assertEqual(s["WC3PocDispatchRenewAfter"][1],6)
+        port[0] = 1
+        cargo()
+        book(0,0,1,True)
+        s["WC3PocCouncilRounds"] = 6
+        s["WC3PocResearchStage"][0] = 0
+        book(0,0,1,True)
+        s["WC3PocResearchStage"][0] = 1
+        s["WC3PocMarketOffer"][36] = 3
+        book(0,0,1,True)
+        s["WC3PocMarketOffer"][36] = 1
+        closed.add(2)
+        book(0,0,1,True)
+        closed.clear()
+        self.assertEqual(self.cash,138)
+        book(0,0,1,True)
+        self.assertEqual(self.cash,128)
+        self.assertTrue(s["WC3PocDispatchRenewing"][0])
+        self.assertEqual(s["WC3PocDispatchRenewAfter"][1],24)
+        port[0] = 2
+        close(0,0,True)
+        close(0,0,True)
+        self.assertEqual(self.cash,178)
+        self.assertEqual(s["WC3PocPortRespect"][2],2)
+        self.assertEqual(s["WC3PocMarketOffer"][36],2)
+        self.assertEqual(visits,[(0,"ship"),(0,"ship")])
+        self.assertEqual(s["WC3PocMerchantScore"][0],0)
+        self.assertFalse(s["WC3PocDispatchRenewing"][0])
+        port[0] = 1
+        cargo()
+        book(0,0,1,True)
+        self.assertEqual(self.cash,178)
+        s["WC3PocCouncilRounds"] = 24
+        book(0,0,1,True)
+        self.assertEqual(self.cash,168)
