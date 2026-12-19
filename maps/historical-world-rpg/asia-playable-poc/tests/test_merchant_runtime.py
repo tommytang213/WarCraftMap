@@ -265,6 +265,12 @@ class MerchantRuntimeTests(unittest.TestCase):
                     origin,dest,g=contract["origin"],contract["destination"],contract["good"]
                     key=origin*16+g
                     starting_stock=s["WC3PocMarketOffer"][key]
+                    landing=dest*16+g
+                    cap=s["WC3PocOfferCap"][landing]
+                    # Sample full and partly empty receiving markets.
+                    room=min(cap, (contract["id"]-1) % (contract["lots"]+1))
+                    s["WC3PocMarketOffer"][landing]=cap-room
+                    demand=s["WC3PocMarketDemand"][landing]
                     for _ in range(contract["lots"]):
                         s["WC3Poc_Trade"](0,origin,g,True)
                     purchase=300-self.cash
@@ -285,9 +291,15 @@ class MerchantRuntimeTests(unittest.TestCase):
                     close(0,0,True)
                     self.assertEqual(self.cash,290-purchase)
                     self.assertEqual(s["WC3PocCargoUsed"][0],contract["lots"])
+                    self.assertEqual(s["WC3PocMarketOffer"][landing],cap-room)
                     closed.clear()
                     close(0,0,True)
+                    arrived=cap-room+min(room,contract["lots"])
+                    self.assertEqual(s["WC3PocMarketOffer"][landing],arrived)
+                    self.assertEqual(s["WC3PocMarketDemand"][landing],demand)
+                    self.assertEqual(s["WC3PocMarketOffer"][key],starting_stock-contract["lots"])
                     close(0,0,True)
+                    self.assertEqual(s["WC3PocMarketOffer"][landing],arrived)
                     self.assertEqual(self.cash,300-purchase+contract["gold"])
                     self.assertEqual(s["WC3PocCargoUsed"][0],0)
                     self.assertEqual(s["WC3PocPortRespect"][dest],2)

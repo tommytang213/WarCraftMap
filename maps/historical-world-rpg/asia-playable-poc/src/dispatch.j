@@ -8,6 +8,8 @@ function WC3Poc_DispatchClose takes player p, integer i, boolean deliver returns
     local integer kind = WC3PocDispatchGood[n]
     local integer lots = WC3PocDispatchLots[n]
     local integer goodsKey = i * 16 + kind
+    local integer stock = port * 16 + kind
+    local integer released = 0
     local unit u = WC3PocDispatchCarrier[i]
     if n == 0 then
         call WC3Poc_Say(p, "No dispatch is active.")
@@ -30,6 +32,13 @@ function WC3Poc_DispatchClose takes player p, integer i, boolean deliver returns
             call WC3Poc_LotUse(p, i, kind, lots, 0, 0)
             set WC3PocCargo[goodsKey] = WC3PocCargo[goodsKey] - lots
             set WC3PocCargoUsed[i] = WC3PocCargoUsed[i] - lots
+            // The sponsor releases the delivery locally up to warehouse capacity.
+            // Excess stays with the consignee; it is not a second seller payout.
+            set released = IMaxBJ(0, IMinBJ(lots, WC3PocOfferCap[stock] - WC3PocMarketOffer[stock]))
+            if released > 0 then
+                set WC3PocMarketOffer[stock] = WC3PocMarketOffer[stock] + released
+                call WC3Poc_Say(p, "Lots released to the destination market: " + I2S(released) + ".")
+            endif
             if WC3PocCargoUsed[i] == 0 then
                 set WC3PocCarrier[i] = null
             endif

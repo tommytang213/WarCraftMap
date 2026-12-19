@@ -1141,3 +1141,12 @@ victory goals converted to milestones. Each has a distinct completion
 flag and its original achieved round. Earning one in round 0 is not the
 same as losing its saved state. Continuing, saving and reloading after
 each goal remains a native acceptance step.
+
+Paid freight now supplies the receiving market with the exact delivered
+good up to its existing offer cap. The named carrier surrenders the whole
+bonded order to the consignee; goods that cannot fit stay with that
+consignee and never reappear on the ship. Payment and the refunded bond
+are unchanged. No ordinary sale, route standing, or new local demand is
+recorded. Verify wrong-port and embargoed deliveries do not add stock;
+then deliver successfully, purchase from the replenished market, and
+check the inventory and contract across a native save/reload.
