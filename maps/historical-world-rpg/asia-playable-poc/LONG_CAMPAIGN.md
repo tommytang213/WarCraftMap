@@ -204,3 +204,8 @@ year-end news date and the port decisions are fictional.
 
 The largest remaining gap is 1644 to the 1656 Quanzhou chapter, about
 9.75 unpaused hours on the unchanged clock.
+
+The chronicle can now hold up to 32 dated openings. Older resolved items
+remain reachable past page 5 as the catalog grows; future outcomes stay
+hidden. This expands authoring space without moving the original calendar
+or adding an ending. The actual last authored opening remains 1708.

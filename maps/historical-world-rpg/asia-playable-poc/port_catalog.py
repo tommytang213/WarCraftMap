@@ -3,6 +3,7 @@ import json
 import re
 
 
+MAX_HISTORY = 32
 PORT_MARKER = b"    // @PORT_STORY_CATALOG@"
 
 
@@ -20,7 +21,7 @@ def _text(value, limit=190):
 
 def compile_ports(document, template, history_ids=(), crew_count=4):
     history_ids = tuple(history_ids)
-    if (len(history_ids) > 20 or any(not isinstance(event, str) or
+    if (len(history_ids) > MAX_HISTORY or any(not isinstance(event, str) or
            not re.fullmatch(r"[a-z0-9_]{1,72}", event) for event in history_ids)
            or len(set(history_ids)) != len(history_ids)):
         raise ValueError("invalid milestone references")
@@ -521,7 +522,7 @@ def compile_history(rows, template, region_history, port_count, goods_count, sto
     marker = b"    // @HISTORY_CATALOG@"
     keys = {"id", "year", "round", "port", "good", "condition", "duration", "title", "open", "closed",
             "normalAsk", "normalBid", "divertedAsk", "divertedBid", "source"}
-    if not isinstance(rows, list) or not 1 <= len(rows) <= 20 or template.count(marker) != 1:
+    if not isinstance(rows, list) or not 1 <= len(rows) <= MAX_HISTORY or template.count(marker) != 1:
         raise ValueError("invalid history catalog")
     parent_date = {e["id"]: e["date"] for e in region_history["events"]
                    if e["region"] in ("east_asia", "southeast_asia")}

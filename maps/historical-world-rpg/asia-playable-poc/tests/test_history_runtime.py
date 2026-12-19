@@ -171,3 +171,17 @@ class HistoryTests(unittest.TestCase):
         page(0,2)
         self.assertEqual([m.split(" | ")[1] for m in messages if "event" in m],["event 1: open"])
         self.assertIn("Chronicle page 2/2.",messages)
+
+    def test_old_chronicle_pages_remain_reachable_after_more_than_twenty_milestones(self):
+        requested = []
+        message = []
+        env = dict(GetTriggerPlayer=lambda:1, GetEventPlayerChatString=lambda:env["cmd"],
+                   SubString=lambda t,start,end:t[start:end], StringLength=len, I2S=str, S2I=int,
+                   WC3PocHistoryCount=24, WC3Poc_HistoryPage=lambda p,n:requested.append((p,n)),
+                   WC3Poc_Say=lambda p,line:message.append((p,line)), cmd="-chronicle 6")
+        run_functions(env, [(SRC,"WC3Poc_HistoryRead")])
+        for cmd in ("-chronicle 6","-chronicle 7","-chronicle 0","-chronicle 06","-chronicle"):
+            env["cmd"]=cmd
+            env["WC3Poc_HistoryRead"]()
+        self.assertEqual(requested,[(1,6),(1,1)])
+        self.assertEqual(len(message),3)

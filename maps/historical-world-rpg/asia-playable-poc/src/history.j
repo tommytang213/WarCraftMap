@@ -123,10 +123,10 @@ function WC3Poc_HistoryRead takes nothing returns nothing
         call WC3Poc_HistoryPage(p, 1)
     elseif SubString(cmd, 0, 11) == "-chronicle " then
         set page = S2I(SubString(cmd, 11, StringLength(cmd)))
-        if page >= 1 and page <= 5 and cmd == "-chronicle " + I2S(page) then
+        if page >= 1 and page <= (WC3PocHistoryCount + 3) / 4 and cmd == "-chronicle " + I2S(page) then
             call WC3Poc_HistoryPage(p, page)
         else
-            call WC3Poc_Say(p, "Use -chronicle or a page number from 1 to 5.")
+            call WC3Poc_Say(p, "Use -chronicle followed by a visible chronicle page number.")
         endif
     endif
     set p = null
