@@ -36,3 +36,42 @@ class CivicCatalogTests(unittest.TestCase):
         bypass["research"][2]["requires"] = 0
         with self.assertRaises(ValueError):
             compile_civic(bypass, self.src, 11, 6)
+
+    def test_pilotage_uses_live_original_tech_but_cannot_skip_or_repeat_study(self):
+        from jass_subset import run_functions
+        treasury = [72]
+        payments = []
+        native = {0:2,1:0}
+        relief = [6]
+        def pay(p,g,l):
+            payments.append((p,g,l))
+            return g <= treasury[0]
+        g = dict(GetPlayerId=int,I2S=str,IMinBJ=min,udg_KeJiLeiXing={0:99},
+                 GetPlayerTechCount=lambda p, code, specific: native[p] if (code,specific)==(99,True) else 0,
+                 WC3PocCivicSchool={6:2}, WC3PocTechGold={1:45,2:85,3:130},
+                 WC3PocTechTitle={1:"Warehouse",2:"Pilotage"}, WC3PocTechRequires={2:1},
+                 WC3PocTechLumber={2:12},WC3PocTechTrust={2:3},WC3PocPortRespect={6:3},
+                 WC3PocResearchStage={0:0}, WC3Poc_FaithRelief=lambda p,k,b:b-relief[0],
+                 WC3Poc_Say=lambda *_:None, WC3Poc_StoryCost=pay)
+        run_functions(g, [(HERE/"src/civic.j", "WC3Poc_"+n)
+                          for n in ("PilotageCredit","CivicStudyPrice","CivicStudy")])
+        price, study=g["WC3Poc_CivicStudyPrice"],g["WC3Poc_CivicStudy"]
+        self.assertEqual((price(0,2),price(1,2),price(0,3)),(73,79,124))
+        relief[0]=14
+        self.assertEqual(price(0,2),71)  # Not 59; never stack relief.
+        relief[0]=6
+        study(0,6)
+        self.assertEqual(payments,[])
+        g["WC3PocResearchStage"][0]=1
+        g["WC3PocPortRespect"][6]=2
+        study(0,6)
+        self.assertEqual(payments,[])
+        g["WC3PocPortRespect"][6]=3
+        study(0,6)
+        self.assertEqual(g["WC3PocResearchStage"][0],1)
+        treasury[0]=73
+        study(0,6)
+        study(0,6)
+        self.assertEqual(payments,[(0,73,12),(0,73,12)])
+        self.assertEqual(g["WC3PocResearchStage"][0],2)
+        self.assertEqual(native,{0:2,1:0})

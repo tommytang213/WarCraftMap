@@ -33,10 +33,23 @@ function WC3Poc_CivicImprove takes player p, integer port returns nothing
     endif
 endfunction
 
+function WC3Poc_PilotageCredit takes player p, integer tier returns integer
+    local integer naval = udg_KeJiLeiXing[0]
+    if tier == 2 and naval != 0 and GetPlayerTechCount(p, naval, true) >= 2 then
+        return 12
+    endif
+    return 0
+endfunction
+
+function WC3Poc_CivicStudyPrice takes player p, integer tier returns integer
+    local integer base = WC3PocTechGold[tier]
+    return IMinBJ(WC3Poc_FaithRelief(GetPlayerId(p), 1, base), base - WC3Poc_PilotageCredit(p, tier))
+endfunction
+
 function WC3Poc_CivicStudy takes player p, integer port returns nothing
     local integer i = GetPlayerId(p)
     local integer n = WC3PocCivicSchool[port]
-    local integer gold = WC3Poc_FaithRelief(i, 1, WC3PocTechGold[n])
+    local integer gold = WC3Poc_CivicStudyPrice(p, n)
     if n == 0 then
         call WC3Poc_Say(p, "This council does not host a research institution.")
     elseif WC3PocResearchStage[i] >= n then
@@ -177,7 +190,10 @@ function WC3Poc_CivicBoard takes player p, integer port returns nothing
         call WC3Poc_Say(p, "-civic rebuild wood spends 1 original timber item from the selected unit plus 35 gold and 6 lumber. Do not use it for timber reserved for an original quest.")
     endif
     if school > 0 then
-        call WC3Poc_Say(p, "Institution: " + WC3PocTechTitle[school] + ". -civic study costs " + I2S(WC3Poc_FaithRelief(i, 1, WC3PocTechGold[school])) + " gold / " + I2S(WC3PocTechLumber[school]) + " lumber. Your researched tier: " + I2S(WC3PocResearchStage[i]) + ".")
+        call WC3Poc_Say(p, "Institution: " + WC3PocTechTitle[school] + ". -civic study costs " + I2S(WC3Poc_CivicStudyPrice(p, school)) + " gold / " + I2S(WC3PocTechLumber[school]) + " lumber. Your researched tier: " + I2S(WC3PocResearchStage[i]) + ".")
+        if school == 2 and WC3PocResearchStage[i] < school then
+            call WC3Poc_Say(p, "Original naval technology tier 2 qualifies for a 12-gold pilotage credit. Only the better research discount applies.")
+        endif
     endif
     call WC3Poc_Say(p, "Local bank: " + I2S(WC3PocCivicSavings[i * 32 + port]) + " gold. -civic deposit <amount> / -civic withdraw <amount>.")
 endfunction

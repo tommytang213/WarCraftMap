@@ -338,6 +338,8 @@ def build(source: Path, output: Path, src: Path = HERE / "src") -> dict:
     ))
     base_script = before.read("war3map.j")
     verify_original_sovereign_witness(base_script)
+    if base_script.count(b"set udg_KeJiLeiXing[0]='R00F'") != 1:
+        raise ValueError("original naval technology witness changed")
     legacy_observer = (src / "legacy_wood.j").read_bytes()
     combined = record_original_diplomacy(record_original_promotions(inject_jass(base_script, declarations, gameplay)))
     combined = replace_once(combined, b"\nendglobals\n",

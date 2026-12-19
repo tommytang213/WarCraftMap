@@ -182,3 +182,10 @@ ban may still block service. Neutral or unmapped ports keep their existing
 rules. Original diplomacy is not rewritten; the build verifies and observes
 both dialog handlers only after the original native calls. Native evidence
 pending.
+
+Coastal Pilotage now recognizes the original captain's verified naval
+technology at tier 2 or higher for a 12-gold tuition credit. The school
+quotes the exact amount it charges, using the better of this credit and
+faith relief, never both. Location, local trust, prerequisite research
+and lumber still apply. The credit changes no original research level or
+combat bonus, and the same course cannot pay or charge repeatedly.
