@@ -198,6 +198,7 @@ function WC3Poc_HarborGuide takes nothing returns nothing
         call WC3Poc_Say(p, "HARBOR TRIALS | QUICK GUIDE")
         call WC3Poc_Say(p, "Read local stories: -port. Chart discoveries: -chart. Objective pins: -route. Original contracts: -hc.")
         call WC3Poc_Say(p, "Trade goods: -market. Freight bonds: -dispatch. Current market news: -gazette.")
+        call WC3Poc_Say(p, "Private port storage: -warehouse. Stock stays at that harbor.")
         call WC3Poc_Say(p, "Ships: -ship. Land companies and rations: -company. Local encounters: -watch. Boarding: -prize. Service doctrine: -doctrine.")
         call WC3Poc_Say(p, "Companions and gear: -crew. Rare accessories: -relic. Hero points and revival: -hero.")
         call WC3Poc_Say(p, "Charters, research, and banks: -civic. Factions and free ports: -pact. Optional affiliation: -faith.")

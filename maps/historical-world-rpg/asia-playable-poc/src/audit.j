@@ -46,6 +46,8 @@ function WC3Poc_Audit takes player p returns nothing
     local integer key = 0
     local integer result = 0
     local integer basin = 0
+    local integer slot = 0
+    local integer row = 0
     local string chunk = ""
     local unit u = null
     call WC3Poc_AuditRow(p, 0, 0, I2S(i) + "," + I2S(WC3PocCouncilRounds))
@@ -127,6 +129,19 @@ function WC3Poc_Audit takes player p returns nothing
         call WC3Poc_AuditRow(p, 14, n, I2S(WC3PocSteward[n]) + "," + I2S(WC3PocOfficeCaptain[n]) + "," + I2S(WC3PocOfficeCompanion[n]) + "," + I2S(WC3PocOfficeTurnover[n]) + "," + I2S(WC3PocOfficeSince[n]) + "," + I2S(WC3PocLocalReserve[n]) + "," + I2S(WC3PocReserveLosses[n]) + "," + I2S(WC3PocReserveLastWave[n]))
         set n = n + 1
     endloop
-    call WC3Poc_AuditRow(p, 99, 0, "6")
+    set n = 1
+    loop
+        exitwhen n > WC3PocPortCount
+        set row = WC3Poc_WarehouseRow(i, n)
+        set slot = 0
+        loop
+            exitwhen slot >= WC3PocWarehouseCount[row]
+            set key = row * 8 + slot
+            call WC3Poc_AuditRow(p, 15, n * 8 + slot, I2S(WC3PocWarehouseGood[key]) + "," + I2S(WC3PocWarehouseBasis[key]) + "," + I2S(WC3PocWarehouseOrigin[key]))
+            set slot = slot + 1
+        endloop
+        set n = n + 1
+    endloop
+    call WC3Poc_AuditRow(p, 99, 0, "7")
     set u = null
 endfunction

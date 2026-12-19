@@ -9,3 +9,7 @@
     unit array WC3PocCarrier
     integer array WC3PocOfferCap
     integer array WC3PocDemandCap
+    integer array WC3PocWarehouseCount
+    integer array WC3PocWarehouseGood
+    integer array WC3PocWarehouseBasis
+    integer array WC3PocWarehouseOrigin

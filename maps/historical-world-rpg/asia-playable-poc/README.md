@@ -170,6 +170,13 @@ must stay outside public Git tracking. The source hierarchy is intentionally
 limited to new implementation, verification and documentation. The receipt's
 `nativeReforged` remains `not_run` until a separate client run is observed.
 
+Use `-warehouse` to keep up to 8 lots per harbor once you have 6 merchant
+standing, or Warehouse Accounts and 4 local trust. `-warehouse store N`
+and `take N` move 1 lawful lot without selling it. The original purchase
+basis and origin are preserved, active freight reservations remain
+aboard, and stored goods survive losing the ship. Retrieval is local
+and still requires open trade and room on the visiting carrier.
+
 All 11 harbors have a named resident official. Your steward charter stays
 yours if you appoint one of your own companions from the harbor with
 `-civic appoint <1–4>` (20 gold, 3 companion trust). Their specialty improves

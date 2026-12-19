@@ -1,0 +1,81 @@
+from collections import defaultdict
+from pathlib import Path
+import unittest
+
+from jass_subset import run_functions
+
+SRC = Path(__file__).resolve().parents[1] / "src"
+
+
+class WarehouseRuntimeTests(unittest.TestCase):
+    def setUp(self):
+        keys = ("WarehouseCount WarehouseGood WarehouseBasis WarehouseOrigin Cargo CargoUsed Carrier "
+                "MerchantScore ResearchStage PortRespect PortVisitor DispatchActive DispatchGood "
+                "DispatchLots LotIllicit LotBasis LotOrigin")
+        self.s = {f"WC3Poc{k}": defaultdict(int) for k in keys.split()}
+        for key, value in {
+            "Cargo": {1: 2}, "CargoUsed": {0: 2}, "Carrier": {0: "original"},
+            "MerchantScore": {0: 6, 1: 6}, "PortVisitor": {0: "replacement", 1: "other"},
+            "DispatchActive": {0: 1}, "DispatchGood": {1: 1}, "DispatchLots": {1: 1},
+            "LotBasis": {16: 7, 17: 10}, "LotOrigin": {16: 4, 17: 5},
+        }.items():
+            self.s[f"WC3Poc{key}"].update(value)
+        self.locations = {"original": (0, 1), "replacement": (0, 1), "other": (1, 1)}
+        self.access = True
+        self.s.update(GetPlayerId=int, WC3PocPortCount=11, WC3PocMarketGoods=6,
+                      IMinBJ=min, IMaxBJ=max, I2S=str, WC3Poc_Say=lambda *_: None,
+                      WC3Poc_PoliticalTradeOpen=lambda *_: self.access,
+                      WC3Poc_FindPortMatching=lambda p, u, port: port if self.locations.get(u) == (p, port) else 0)
+        routines = {"warehouse": ("WarehouseRow", "WarehouseAccess", "WarehouseDeposit", "WarehouseWithdraw"),
+                    "merchant": ("LotBase", "LotAdd", "LotUseRange")}
+        run_functions(self.s, [(SRC / (file + ".j"), "WC3Poc_" + n)
+                               for file, names in routines.items() for n in names])
+        self.deposit = self.s["WC3Poc_WarehouseDeposit"]
+        self.withdraw = self.s["WC3Poc_WarehouseWithdraw"]
+
+    def test_reserved_original_is_untouched_and_deposited_lot_preserves_basis(self):
+        s = self.s
+        self.assertTrue(self.deposit(0, 1, 1))
+        self.assertFalse(self.deposit(0, 1, 1))
+        self.assertEqual((s["WC3PocLotBasis"][16], s["WC3PocLotOrigin"][16]), (7, 4))
+        self.assertEqual((s["WC3PocWarehouseBasis"][8], s["WC3PocWarehouseOrigin"][8]), (10, 5))
+        self.assertFalse(self.withdraw(1, 1, 1))
+        self.assertFalse(self.withdraw(0, 2, 1))
+        self.assertTrue(self.withdraw(0, 1, 1))
+        self.assertEqual(s["WC3PocCargoUsed"][0], 2)
+        self.assertEqual(s["WC3PocCarrier"][0], "original")
+        self.assertEqual((s["WC3PocLotBasis"][17], s["WC3PocLotOrigin"][17]), (10, 5))
+
+    def test_cannot_move_contraband_or_trade_through_wrong_or_blocked_port(self):
+        s = self.s
+        s["WC3PocLotIllicit"][17] = True
+        self.assertFalse(self.deposit(0, 1, 1))
+        s["WC3PocLotIllicit"][17] = False
+        self.locations["original"] = (0, 2)
+        self.assertFalse(self.deposit(0, 1, 1))
+        self.locations["original"] = (0, 1)
+        self.assertTrue(self.deposit(0, 1, 1))
+        self.access = False
+        self.assertFalse(self.withdraw(0, 1, 1))
+        self.assertEqual(s["WC3PocWarehouseCount"][1], 1)
+
+    def test_new_exact_carrier_can_retrieve_after_old_cargo_is_lost(self):
+        s = self.s
+        self.assertTrue(self.deposit(0, 1, 1))
+        s["WC3PocCargoUsed"][0] = s["WC3PocCargo"][1] = 0
+        s["WC3PocCarrier"][0] = None
+        s["WC3PocDispatchActive"][0] = 0
+        self.assertTrue(self.withdraw(0, 1, 1))
+        self.assertFalse(self.withdraw(0, 1, 1))
+        self.assertEqual(s["WC3PocCarrier"][0], "replacement")
+        self.assertEqual((s["WC3PocLotBasis"][16], s["WC3PocLotOrigin"][16]), (10, 5))
+
+    def test_warehouse_and_carrier_caps_do_not_move_a_lot(self):
+        s = self.s
+        s["WC3PocWarehouseCount"][1] = 8
+        self.assertFalse(self.deposit(0, 1, 1))
+        s["WC3PocWarehouseCount"][1] = 0
+        self.assertTrue(self.deposit(0, 1, 1))
+        s["WC3PocCargoUsed"][0] = 12
+        self.assertFalse(self.withdraw(0, 1, 1))
+        self.assertEqual(s["WC3PocWarehouseCount"][1], 1)
