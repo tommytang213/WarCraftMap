@@ -3344,6 +3344,132 @@
           }
         }
       ]
+    },
+    {
+      "id": 90,
+      "port": 8,
+      "gate": {
+        "kind": "milestone",
+        "value": "siamese_revolution"
+      },
+      "title": "A Seal from the Old Court",
+      "brief": "Word from Ayutthaya unsettles a Manila timber credit backed by an old seal. The merchants must pay for cut wood while they wait to learn which orders the new court recognizes.",
+      "routes": [
+        {
+          "destination": 8,
+          "costGold": 16,
+          "costLumber": 3,
+          "rewardGold": 48,
+          "rewardLumber": 0,
+          "reputation": 5,
+          "label": "Open the local reserve without touching crew wages",
+          "outcome": "The yard sells the cleared lots against cash. Laborers keep their pay and the contested foreign order stays on a separate page.",
+          "impact": {
+            "kind": "offer",
+            "good": 6
+          }
+        },
+        {
+          "destination": 7,
+          "costGold": 22,
+          "costLumber": 0,
+          "rewardGold": 59,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Finance a new timber order through Hue",
+          "outcome": "Hue posts a separately funded order. Buyers can replace the cargo without asserting that the old seal still binds the court.",
+          "impact": {
+            "kind": "demand",
+            "good": 6
+          }
+        }
+      ]
+    },
+    {
+      "id": 91,
+      "port": 8,
+      "gate": {
+        "kind": "priorStory",
+        "value": {
+          "story": 90,
+          "side": 0
+        }
+      },
+      "title": "The Weight on Both Pages",
+      "brief": "The local reserve has sold. On the duplicate page, a contractor has recorded the same beams as a second delivery. The mill needs an honest correction before opening its next order.",
+      "routes": [
+        {
+          "destination": 8,
+          "costGold": 12,
+          "costLumber": 2,
+          "rewardGold": 40,
+          "rewardLumber": 0,
+          "reputation": 5,
+          "label": "Strike the duplicate while both tally clerks are present",
+          "outcome": "The watch keeps the counter-signed correction. Future suppliers can verify weights before committing a cut.",
+          "impact": {
+            "kind": "defense",
+            "good": 0
+          }
+        },
+        {
+          "destination": 9,
+          "costGold": 16,
+          "costLumber": 0,
+          "rewardGold": 50,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Ask Haojing to buy the next lot against separate receipts",
+          "outcome": "Haojing solicits its own weighed lots. The disputed Manila claim stays visible without delaying the fresh purchase.",
+          "impact": {
+            "kind": "demand",
+            "good": 6
+          }
+        }
+      ]
+    },
+    {
+      "id": 92,
+      "port": 7,
+      "gate": {
+        "kind": "priorStory",
+        "value": {
+          "story": 90,
+          "side": 1
+        }
+      },
+      "title": "A Notice Read at Two Quays",
+      "brief": "Hue financed the replacement cargo. The Manila buyer wants an exclusive landing, while the carriers ask whether a shared berth would settle the order sooner.",
+      "routes": [
+        {
+          "destination": 7,
+          "costGold": 11,
+          "costLumber": 3,
+          "rewardGold": 42,
+          "rewardLumber": 0,
+          "reputation": 5,
+          "label": "Open a shared timber berth in Hue",
+          "outcome": "The harbor releases spare timber and posts a berth rotation all carriers can read.",
+          "impact": {
+            "kind": "offer",
+            "good": 6
+          }
+        },
+        {
+          "destination": 8,
+          "costGold": 18,
+          "costLumber": 0,
+          "rewardGold": 54,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Ask the Manila watch to witness the berth contract",
+          "outcome": "Both ports keep the same signed terms. No single buyer can quietly rewrite the landing fee on arrival.",
+          "impact": {
+            "kind": "defense",
+            "good": 0
+          }
+        }
+      ]
     }
   ]
 }

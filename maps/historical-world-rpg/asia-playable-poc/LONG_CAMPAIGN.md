@@ -112,3 +112,9 @@ patrol or AI wars from deciding a late campaign by accumulated stats alone.
 Rations, ship veterancy, and original map traditions still use their own
 rules. Early-game numbers are unchanged; native late-game balance remains
 to be tested.
+
+News of [Siam’s 1688 court crisis](https://en.chateauversailles.fr/long-read/exhibition-visitors-to-versailles/kosa-pan)
+creates a fictional timber-credit dispute in Manila. The old route that paid
+crew wages outright in the 1635 arc can change the 1688 price outcome at a
+prepared harbor. The new case opens distinct follow-up stories in Manila and
+Hue; Siam itself is historical context, not a new playable location.
