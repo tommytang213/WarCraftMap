@@ -5,3 +5,9 @@
     integer array WC3PocPrizePreviewOwner
     integer array WC3PocPrizePreviewCommission
     integer array WC3PocPrizePreviewFaction
+    unit array WC3PocPrizePreviewShip
+    unit array WC3PocPrizePreviewCarrier
+    integer array WC3PocPrizePreviewPort
+    integer array WC3PocPrizePreviewUsed
+    real array WC3PocPrizePreviewTargetHP
+    integer array WC3PocPrizePreviewTargetMaxHP

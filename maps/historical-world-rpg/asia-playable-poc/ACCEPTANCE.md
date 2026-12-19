@@ -222,7 +222,7 @@ instructions. Native evidence: pending.
 ### Boarding confirmation playthrough
 
 During a native escort sortie, damage the exact raider to 35% or less and
-stop shooting. Preview seizure, then fill or change the hold, let another
+stop shooting. Preview seizure, then change hold occupancy or raider health while still eligible, let another
 unit land the last hit, change the governing faction/letter, move out of
 boarding range, or let the encounter expire. Each changed condition rejects
 without touching cargo or granting the result. Compare a valid prize, a

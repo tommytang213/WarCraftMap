@@ -14,7 +14,8 @@ class PrizeRuntimeTests(unittest.TestCase):
             "Allegiance PoliticalOwner CoastalWar Privateer PatrolShip PatrolPort Ship "
             "PatrolRaider PrizeObservedTarget PrizeLastHit CargoUsed Carrier PrizePreviewAction "
             "PrizePreviewTarget PrizePreviewOwner PrizePreviewFaction PrizePreviewCommission "
-            "PatrolCleared Cargo PortRespect"
+            "PatrolCleared Cargo PortRespect PrizePreviewShip PrizePreviewCarrier "
+            "PrizePreviewPort PrizePreviewUsed PrizePreviewTargetHP PrizePreviewTargetMaxHP"
         )
         self.s = {f"WC3Poc{name}": defaultdict(int) for name in fields.split()}
         self.hitpoints = {"escort": 500.0, "raider": 150.0}
@@ -32,7 +33,7 @@ class PrizeRuntimeTests(unittest.TestCase):
             WC3Poc_DoctrineSeaAward=lambda p, key: self.awards.append(key),
             WC3Poc_EndPatrol=self.end,
         )
-        entries = ("WC3Poc_PrizeCommission", "WC3Poc_PrizeReady", "WC3Poc_PrizePreview", "WC3Poc_PrizeConfirm")
+        entries = ("WC3Poc_PrizeClear", "WC3Poc_PrizeCommission", "WC3Poc_PrizeReady", "WC3Poc_PrizePreview", "WC3Poc_PrizeConfirm")
         run_functions(self.s, [(SRC / "prize.j", name) for name in entries])
         self.s["WC3PocPatrolPort"][0] = 1
         self.s["WC3PocPatrolShip"][0] = 1
@@ -96,3 +97,21 @@ class PrizeRuntimeTests(unittest.TestCase):
         self.assertEqual(self.s["WC3PocPortRespect"][1], 2)
         self.assertEqual(self.awards, [])
         self.assertEqual(self.lots, [])
+
+
+    def test_needs_new_preview_after_nonfull_hold_or_target_condition_changes(self):
+        self.preview()
+        self.s["WC3PocCargoUsed"][0] = 1
+        self.s["WC3PocCarrier"][0] = "escort"
+        self.commit()
+        self.assertFalse(self.lots)
+        self.assertEqual(self.s["WC3PocPrivateer"][0], 1)
+        self.preview()
+        self.hitpoints["raider"] -= 1
+        self.commit()
+        self.assertFalse(self.lots)
+        self.assertIsNone(self.s["WC3PocPrizePreviewShip"][0])
+        self.assertIsNone(self.s["WC3PocPrizePreviewCarrier"][0])
+        self.preview()
+        self.commit()
+        self.assertEqual(self.lots, [(0, 4, 0, 0)])

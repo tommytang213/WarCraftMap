@@ -1,3 +1,10 @@
+function WC3Poc_PrizeClear takes integer i returns nothing
+    set WC3PocPrizePreviewAction[i] = 0
+    set WC3PocPrizePreviewTarget[i] = null
+    set WC3PocPrizePreviewShip[i] = null
+    set WC3PocPrizePreviewCarrier[i] = null
+endfunction
+
 function WC3Poc_PrizeCommission takes integer i, integer port returns integer
     local integer f = WC3PocAllegiance[i]
     local integer owner = WC3PocPoliticalOwner[port]
@@ -53,14 +60,19 @@ endfunction
 
 function WC3Poc_PrizePreview takes player p, integer i, integer action returns nothing
     local integer port = WC3PocPatrolPort[i]
-    set WC3PocPrizePreviewAction[i] = 0
-    set WC3PocPrizePreviewTarget[i] = null
+    call WC3Poc_PrizeClear(i)
     if not WC3Poc_PrizeReady(p, i, action) then
         call WC3Poc_Say(p, "Boarding needs your assigned Escort within boarding reach at the harbor, the raider alive at 35% health or less with the last hit from that Escort, and valid authority. Seizure also needs space in that same hold.")
         return
     endif
     set WC3PocPrizePreviewAction[i] = action
     set WC3PocPrizePreviewTarget[i] = WC3PocPatrolRaider[i]
+    set WC3PocPrizePreviewShip[i] = WC3PocShip[WC3PocPatrolShip[i]]
+    set WC3PocPrizePreviewCarrier[i] = WC3PocCarrier[i]
+    set WC3PocPrizePreviewPort[i] = port
+    set WC3PocPrizePreviewUsed[i] = WC3PocCargoUsed[i]
+    set WC3PocPrizePreviewTargetHP[i] = GetWidgetLife(WC3PocPatrolRaider[i])
+    set WC3PocPrizePreviewTargetMaxHP[i] = BlzGetUnitMaxHP(WC3PocPatrolRaider[i])
     set WC3PocPrizePreviewOwner[i] = WC3PocPoliticalOwner[port]
     set WC3PocPrizePreviewFaction[i] = WC3PocAllegiance[i]
     set WC3PocPrizePreviewCommission[i] = WC3Poc_PrizeCommission(i, port)
@@ -80,9 +92,18 @@ function WC3Poc_PrizeConfirm takes player p, integer i returns nothing
     local integer key = WC3PocPatrolShip[i]
     local integer commission = WC3PocPrizePreviewCommission[i]
     local unit target = WC3PocPrizePreviewTarget[i]
-    set WC3PocPrizePreviewAction[i] = 0
-    set WC3PocPrizePreviewTarget[i] = null
-    if action == 0 or target == null or target != WC3PocPatrolRaider[i] or WC3PocPoliticalOwner[port] != WC3PocPrizePreviewOwner[i] or WC3PocAllegiance[i] != WC3PocPrizePreviewFaction[i] or WC3Poc_PrizeCommission(i, port) != commission or not WC3Poc_PrizeReady(p, i, action) then
+    local boolean valid = action != 0 and target != null and target == WC3PocPatrolRaider[i] and WC3PocPrizePreviewPort[i] == port and WC3PocPrizePreviewShip[i] == WC3PocShip[key]
+    if valid then
+        set valid = WC3PocPoliticalOwner[port] == WC3PocPrizePreviewOwner[i] and WC3PocAllegiance[i] == WC3PocPrizePreviewFaction[i] and WC3Poc_PrizeCommission(i, port) == commission and WC3Poc_PrizeReady(p, i, action)
+    endif
+    if valid then
+        set valid = GetWidgetLife(target) == WC3PocPrizePreviewTargetHP[i] and BlzGetUnitMaxHP(target) == WC3PocPrizePreviewTargetMaxHP[i]
+    endif
+    if valid and action == 1 then
+        set valid = WC3PocCarrier[i] == WC3PocPrizePreviewCarrier[i] and WC3PocCargoUsed[i] == WC3PocPrizePreviewUsed[i]
+    endif
+    call WC3Poc_PrizeClear(i)
+    if not valid then
         call WC3Poc_Say(p, "The preview is stale or conditions changed. No irreversible resolution. Preview again.")
         set target = null
         return
@@ -119,8 +140,7 @@ function WC3Poc_PrizeChat takes nothing returns nothing
     elseif cmd == "-prize confirm" then
         call WC3Poc_PrizeConfirm(p, i)
     elseif cmd == "-prize cancel" then
-        set WC3PocPrizePreviewAction[i] = 0
-        set WC3PocPrizePreviewTarget[i] = null
+        call WC3Poc_PrizeClear(i)
         call WC3Poc_Say(p, "Prize preview discarded. The patrol is unchanged.")
     endif
     set p = null

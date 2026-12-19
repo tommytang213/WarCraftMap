@@ -203,6 +203,8 @@ function WC3Poc_EndPatrol takes integer i returns nothing
     set WC3PocPrizeLastHit[i] = null
     set WC3PocPrizeObservedTarget[i] = null
     set WC3PocPrizePreviewTarget[i] = null
+    set WC3PocPrizePreviewShip[i] = null
+    set WC3PocPrizePreviewCarrier[i] = null
     set WC3PocPrizePreviewAction[i] = 0
     set WC3PocPatrolShip[i] = 0
     set WC3PocPatrolPort[i] = 0
