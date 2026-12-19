@@ -288,3 +288,13 @@ opens a different follow-up. Neither confers the historical charter on
 the player nor changes native trade-authority checks.
 
 Current largest dated gap: 1592–1600, about 6.73 unpaused clock hours.
+
+The [Jinju National Museum's 1597 Jeongyu exhibition](https://jinju.museum.go.kr/kor/html/sub02/0202.html?mng_no=78&mode=V)
+anchors a second civilian chapter after the 1592 outbreak. September is
+the fictional Quanzhou board date. Keeping a named payer on the earlier
+relief order can improve the 1597 rice terms. The new chapter lets the
+captain keep Quanzhou's civilian account independent or fund another in
+Hangzhou, each with a distinct follow-up and market or civic consequence.
+It does not replay the historical battle or change native ownership.
+
+Current largest dated gap: 1699–1708, about 6.66 unpaused clock hours.

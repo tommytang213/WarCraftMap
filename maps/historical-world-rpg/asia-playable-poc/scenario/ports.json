@@ -6242,6 +6242,132 @@
           }
         }
       ]
+    },
+    {
+      "id": 159,
+      "port": 2,
+      "gate": {
+        "kind": "milestone",
+        "value": "poc_jeongyu_relief_orders"
+      },
+      "title": "The Payer on the New Order",
+      "brief": "The news brings families to the Quanzhou rice quay. A broker will assemble a shipment only if somebody signs for the loss. The growers ask for a named payer, not a promise.",
+      "routes": [
+        {
+          "destination": 2,
+          "costGold": 15,
+          "costLumber": 0,
+          "rewardGold": 45,
+          "rewardLumber": 0,
+          "reputation": 4,
+          "label": "Put a named payer on the Quanzhou civil account",
+          "outcome": "The quay releases household rice separately so growers need not finance the shipping risk.",
+          "impact": {
+            "kind": "offer",
+            "good": 1
+          }
+        },
+        {
+          "destination": 4,
+          "costGold": 20,
+          "costLumber": 0,
+          "rewardGold": 56,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Fund a separate Hangzhou relief order",
+          "outcome": "Hangzhou orders its own rice and leaves the old guarantees with their signatories.",
+          "impact": {
+            "kind": "demand",
+            "good": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": 160,
+      "port": 2,
+      "gate": {
+        "kind": "priorStory",
+        "value": {
+          "story": 159,
+          "side": 0
+        }
+      },
+      "title": "Receipts Held on Market Day",
+      "brief": "Rice came back on sale, but late buyers cannot tell which stalls have already released their allotment. The original payer will put receipts on public view.",
+      "routes": [
+        {
+          "destination": 2,
+          "costGold": 15,
+          "costLumber": 0,
+          "rewardGold": 45,
+          "rewardLumber": 0,
+          "reputation": 4,
+          "label": "Post the remaining rice allocations at the quay",
+          "outcome": "The remaining local allotments go to the ordinary queue rather than the first broker through the gate.",
+          "impact": {
+            "kind": "offer",
+            "good": 1
+          }
+        },
+        {
+          "destination": 6,
+          "costGold": 20,
+          "costLumber": 0,
+          "rewardGold": 56,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Open a replacement ration order in Ryukyu",
+          "outcome": "Ryukyu growers sell through a separately funded order with its own claims.",
+          "impact": {
+            "kind": "demand",
+            "good": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": 161,
+      "port": 4,
+      "gate": {
+        "kind": "priorStory",
+        "value": {
+          "story": 159,
+          "side": 1
+        }
+      },
+      "title": "Dry Paper for the Rice Counter",
+      "brief": "Hangzhou has its own rice order. The lane to the weighing house floods during rain, leaving household receipts soaked. The night watch offers a dry counter.",
+      "routes": [
+        {
+          "destination": 4,
+          "costGold": 15,
+          "costLumber": 3,
+          "rewardGold": 45,
+          "rewardLumber": 0,
+          "reputation": 4,
+          "label": "Set up the dry counter beside the watch",
+          "outcome": "The watch keeps the rice counter open and identifies each household on a separate copy.",
+          "impact": {
+            "kind": "defense",
+            "good": 0
+          }
+        },
+        {
+          "destination": 3,
+          "costGold": 20,
+          "costLumber": 0,
+          "rewardGold": 56,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Instruct Wenzhou to hold a separate rice lot",
+          "outcome": "Wenzhou offers a replacement lot without redirecting rice already assigned to Hangzhou.",
+          "impact": {
+            "kind": "offer",
+            "good": 1
+          }
+        }
+      ]
     }
   ]
 }
