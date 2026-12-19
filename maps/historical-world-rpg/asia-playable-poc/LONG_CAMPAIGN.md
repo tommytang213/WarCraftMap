@@ -156,3 +156,12 @@ completed 1641 public repair berth can change the 1699 market response.
 Choose whether to guard the sealed cargo in Haojing or finance a separate
 Manila shipment; specific follow-ups follow each choice. The documented
 change of ruler is not a playable outcome.
+
+The private archive smoke now verifies the original 8-second day and
+30-day month, then computes dated spacing from the actual packaged
+catalog. At that unchanged clock, 1591 to the 1708 opening takes about
+93.6 unpaused hours. The largest authored gap is currently April 1644 to
+December 1666, about 18.1 unpaused hours without a new **dated** opening.
+Other mechanics and non-calendar stories can still run in that interval.
+Treat the gap as a content priority, not as claimed gameplay time or
+evidence from a native playthrough.

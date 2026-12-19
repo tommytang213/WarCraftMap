@@ -87,6 +87,28 @@ def land_front_reachable(start, post, clear, max_steps=15):
     return False
 
 
+def calendar_pacing(jass):
+    """Measure authored dates against the verified original daily tick."""
+    timers = re.findall(rb"(?m)^\s*call TriggerRegisterTimerEventPeriodic\(gg_trg_MeiGuoYiTian,([0-9.]+)\)\s*$", jass)
+    require(timers == [b"8."], "original daily timer changed")
+    for pattern in (rb"(?m)^set udg_Date\[0\]=1591$", rb"(?m)^if\(\(udg_Date\[2\]==31\)\)then$",
+                    rb"(?m)^if\(\(udg_Date\[1\]==13\)\)then$"):
+        require(len(re.findall(pattern, jass)) == 1, "original calendar boundary changed")
+    dates = [int(value) for value in re.findall(rb"(?m)^\s*set WC3PocHistoryStartDate\[\d+\] = (\d{8})\s*$", jass)]
+    dates = sorted(date for date in dates if date >= 15910101)
+    require(dates, "authored campaign dates not found")
+
+    def days(date):
+        return (date // 10000 - 1591) * 360 + (date // 100 % 100 - 1) * 30 + date % 100 - 1
+
+    intervals = list(zip([15910101, *dates], dates))
+    a,b=max(intervals,key=lambda pair:days(pair[1])-days(pair[0]))
+    return {"originalSecondsPerCampaignDay": 8, "latestAuthoredDate": dates[-1],
+            "unpausedHoursToLatestAuthoredDate": round(days(dates[-1])*8/3600,2),
+            "longestDatedGap": [a,b],
+            "longestDatedGapUnpausedHours": round((days(b)-days(a))*8/3600,2)}
+
+
 def verify(candidate, expected_sha, ports, recruits=(), fronts=(), marches=(), factions=()):
     actual_sha = hashlib.sha256(candidate.read_bytes()).hexdigest()
     require(actual_sha == expected_sha, "candidate SHA-256 mismatch")
@@ -176,7 +198,7 @@ def verify(candidate, expected_sha, ports, recruits=(), fronts=(), marches=(), f
     require(reachable == len(naval_points),
             f"only {reachable} of {len(naval_points)} moorings share a 3-cell water route")
     return {"candidateSha256": actual_sha, "portPointsChecked": len(points), "recruitSpawnsChecked": len(recruits), "landFrontsChecked": len(fronts), "overlandMarchesChecked": len(marches),
-            "navalMooringsChecked": len(naval_points), "connectedMoorings": reachable, "archiveJassTerrainPathing": "pass", "nativeReforged": "not_run"}
+            "navalMooringsChecked": len(naval_points), "connectedMoorings": reachable, "archiveJassTerrainPathing": "pass", "calendarPacing": calendar_pacing(jass), "nativeReforged": "not_run"}
 
 
 if __name__ == "__main__":
