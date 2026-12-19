@@ -5314,6 +5314,258 @@
           }
         }
       ]
+    },
+    {
+      "id": 137,
+      "port": 11,
+      "gate": {
+        "kind": "milestone",
+        "value": "poc_kaempfer_notes"
+      },
+      "title": "Two Hands on the Interpreter's Ledger",
+      "brief": "The company physician has come to Japan. At the quay, a local interpreter needs help keeping the boatmen's terms legible to both sides.",
+      "routes": [
+        {
+          "destination": 11,
+          "costGold": 14,
+          "costLumber": 2,
+          "rewardGold": 48,
+          "rewardLumber": 0,
+          "reputation": 5,
+          "label": "Pay for a translation register at the quay",
+          "outcome": "Named sellers keep a second record of their own cloth. The first cleared lots go back on sale.",
+          "impact": {
+            "kind": "offer",
+            "good": 4
+          }
+        },
+        {
+          "destination": 6,
+          "costGold": 20,
+          "costLumber": 0,
+          "rewardGold": 57,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Ask the Ryukyu crews to check their own terms",
+          "outcome": "The Ryukyu brokers post a separate cloth order using locally verified measures.",
+          "impact": {
+            "kind": "demand",
+            "good": 4
+          }
+        }
+      ]
+    },
+    {
+      "id": 138,
+      "port": 11,
+      "gate": {
+        "kind": "priorStory",
+        "value": {
+          "story": 137,
+          "side": 0
+        }
+      },
+      "title": "The Lamp at the Reading Desk",
+      "brief": "Day laborers now have receipts, but the last boat home leaves before the public reading. You can keep the desk open or deliver copies to another harbor.",
+      "routes": [
+        {
+          "destination": 11,
+          "costGold": 13,
+          "costLumber": 3,
+          "rewardGold": 46,
+          "rewardLumber": 0,
+          "reputation": 5,
+          "label": "Put a lamp and a witness at the late desk",
+          "outcome": "Late crews can check the figures in front of the same watch that clears their loads.",
+          "impact": {
+            "kind": "defense",
+            "good": 0
+          }
+        },
+        {
+          "destination": 2,
+          "costGold": 20,
+          "costLumber": 0,
+          "rewardGold": 57,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Carry the copies to the Quanzhou boatmen",
+          "outcome": "Quanzhou's boatmen order their next sailcloth directly and carry a copy of its terms home.",
+          "impact": {
+            "kind": "demand",
+            "good": 4
+          }
+        }
+      ]
+    },
+    {
+      "id": 139,
+      "port": 6,
+      "gate": {
+        "kind": "priorStory",
+        "value": {
+          "story": 137,
+          "side": 1
+        }
+      },
+      "title": "A Measure Kept at Home",
+      "brief": "The first local order used the new measure faithfully. A broker now wants the only copy sent away on a returning ship.",
+      "routes": [
+        {
+          "destination": 6,
+          "costGold": 13,
+          "costLumber": 3,
+          "rewardGold": 45,
+          "rewardLumber": 0,
+          "reputation": 5,
+          "label": "Keep a witnessed copy on the Ryukyu quay",
+          "outcome": "Small boat crews can buy cloth on the same terms without sailing to prove the measure.",
+          "impact": {
+            "kind": "offer",
+            "good": 4
+          }
+        },
+        {
+          "destination": 11,
+          "costGold": 19,
+          "costLumber": 0,
+          "rewardGold": 55,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Bring the verified cloth order back to Nagasaki",
+          "outcome": "Nagasaki sailmakers open a new order in their own book without erasing the Ryukyu record.",
+          "impact": {
+            "kind": "demand",
+            "good": 4
+          }
+        }
+      ]
+    },
+    {
+      "id": 140,
+      "port": 11,
+      "gate": {
+        "kind": "milestone",
+        "value": "poc_nagasaki_kaisho"
+      },
+      "title": "The First Porcelain Entry",
+      "brief": "The trading office is open. Two porcelain crates arrived together, but only one owner has ready paperwork. A clerk offers to register them as one load.",
+      "routes": [
+        {
+          "destination": 11,
+          "costGold": 14,
+          "costLumber": 2,
+          "rewardGold": 48,
+          "rewardLumber": 0,
+          "reputation": 5,
+          "label": "Register the owners separately at Nagasaki",
+          "outcome": "The verified crates enter public sale; the missing document holds only its own crate.",
+          "impact": {
+            "kind": "offer",
+            "good": 2
+          }
+        },
+        {
+          "destination": 9,
+          "costGold": 21,
+          "costLumber": 0,
+          "rewardGold": 58,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Bring an independent copy to Haojing buyers",
+          "outcome": "Haojing buyers accept a fresh porcelain order without forcing the original owners to share a claim.",
+          "impact": {
+            "kind": "demand",
+            "good": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": 141,
+      "port": 11,
+      "gate": {
+        "kind": "priorStory",
+        "value": {
+          "story": 140,
+          "side": 0
+        }
+      },
+      "title": "The Owner of the Second Crate",
+      "brief": "A boatman brings the missing document, but the clerk's copy is smudged. You can fund a local witness or check the seal with the supplier.",
+      "routes": [
+        {
+          "destination": 11,
+          "costGold": 15,
+          "costLumber": 2,
+          "rewardGold": 46,
+          "rewardLumber": 0,
+          "reputation": 5,
+          "label": "Read the bill in front of the Nagasaki watch",
+          "outcome": "The watch records the lawful release and keeps the disputed file separate.",
+          "impact": {
+            "kind": "defense",
+            "good": 0
+          }
+        },
+        {
+          "destination": 2,
+          "costGold": 20,
+          "costLumber": 0,
+          "rewardGold": 58,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Verify the seal with the Quanzhou supplier",
+          "outcome": "The supplier confirms only the second crate, then posts a separate local porcelain lot.",
+          "impact": {
+            "kind": "offer",
+            "good": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": 142,
+      "port": 9,
+      "gate": {
+        "kind": "priorStory",
+        "value": {
+          "story": 140,
+          "side": 1
+        }
+      },
+      "title": "The Crate That Has Its Own Bill",
+      "brief": "The Haojing buyers agree to a fresh order but want the boatmen to carry an old debt home. The captain can settle a clean sale or return with a verified duplicate.",
+      "routes": [
+        {
+          "destination": 9,
+          "costGold": 14,
+          "costLumber": 3,
+          "rewardGold": 47,
+          "rewardLumber": 0,
+          "reputation": 5,
+          "label": "Keep the Haojing sale independent",
+          "outcome": "Only cleared porcelain enters the market. The old debt is not attached to it.",
+          "impact": {
+            "kind": "offer",
+            "good": 2
+          }
+        },
+        {
+          "destination": 11,
+          "costGold": 22,
+          "costLumber": 0,
+          "rewardGold": 60,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Give the duplicate to the Nagasaki clerk",
+          "outcome": "The clerk opens a fresh purchasing line rather than trying to collect the old debt twice.",
+          "impact": {
+            "kind": "demand",
+            "good": 2
+          }
+        }
+      ]
     }
   ]
 }

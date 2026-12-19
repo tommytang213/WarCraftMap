@@ -239,3 +239,15 @@ orders, exact in-game news dates, and separate claim records are fictional.
 A witnessed receipt actually completed in Nagasaki in the 1628 branch
 changes the 1633 silk-market terms, without rewriting the historical event
 or granting port access in a different faction's name.
+
+The late Nagasaki chapters now link Kaempfer's 1690 arrival as a physician
+for the Dutch East India Company ([National Diet Library collection
+guide](https://www.ndl.go.jp/nichiran/e/s2/s2_1.html)) and the 1698 founding
+of the Nagasaki Kaisho trading office ([Nagasaki Customs
+chronology](https://www.customs.go.jp/nagasaki/english/history.htm)).
+A witnessed interpretation register completed in 1690 changes how
+porcelain consignments clear in the alternate 1698 local result. The
+captain's decision sends distinct follow-ups to Nagasaki, Ryukyu,
+Quanzhou, or Haojing. The named historical person is not recruited,
+the game does not claim the player founded the office, and the exact
+fictional news dates and terms do not change native market permissions.

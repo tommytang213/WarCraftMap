@@ -19,13 +19,13 @@ class PortCatalogTests(unittest.TestCase):
         result = compile_ports(self.data, self.src, self.milestones)
         self.assertNotIn(PORT_MARKER, result)
         self.assertIn(b"set WC3PocPortCount = 11", result)
-        self.assertIn(b"set WC3PocStoryCount = 136", result)
+        self.assertIn(b"set WC3PocStoryCount = 142", result)
         for row in self.data["stories"]:
             for side, route in enumerate(row["routes"]):
                 b = row["id"] * 2 + side
                 for k, val in (("Destination", route["destination"]), ("Respect", route["reputation"])):
                     self.assertEqual(result.count(f"set WC3PocStory{k}[{b}] = {val}\n".encode()), 1)
-        self.assertEqual(result.count(b"set WC3PocStoryOutcome["), 272)
+        self.assertEqual(result.count(b"set WC3PocStoryOutcome["), 284)
 
     def test_bad_data_rejected(self):
         def mutation(change):
@@ -163,7 +163,7 @@ class PortCatalogTests(unittest.TestCase):
         milestones = self.milestones
         expected = compile_ports(fixture,self.src,milestones)
         with_insert = compile_ports(fixture,self.src,["earlier_test_event",*milestones])
-        for story, event in ((49, "sakoku_edicts"), (66, "imjin_war_pressure"), (67, "imjin_war_pressure"), (75, "dutch_voc_founded"), (80, "kangxi_atlas"), (130, "poc_munster_manila"), (133, "poc_tayouan_silk_dispute"), (136, "poc_hirado_reopening")):
+        for story, event in ((49, "sakoku_edicts"), (66, "imjin_war_pressure"), (67, "imjin_war_pressure"), (75, "dutch_voc_founded"), (80, "kangxi_atlas"), (130, "poc_munster_manila"), (133, "poc_tayouan_silk_dispute"), (136, "poc_hirado_reopening"), (137, "poc_kaempfer_notes"), (140, "poc_nagasaki_kaisho")):
             index = milestones.index(event) + 1
             self.assertIn(f"set WC3PocStoryGateValue[{story}] = {index}\n".encode(), expected)
             self.assertIn(f"set WC3PocStoryGateValue[{story}] = {index+1}\n".encode(), with_insert)
