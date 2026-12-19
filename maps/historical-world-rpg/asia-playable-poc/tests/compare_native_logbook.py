@@ -8,6 +8,9 @@ ROW = re.compile(r"(?:^|\s)\[#40\] (\d+):(\d+):(-?\d+(?:[=,]-?\d+)*)(?:\s|$)")
 MANDATORY = {(k, 0) for k in (0, 1, 2, 3, 4, 9, 10, 11, 12, 19, 20, 21, 22, 23, 24, 25, 99)}
 
 
+TRADE_AUTHORITY_ROWS = {(26, port) for port in (1, 5, 8)}
+
+
 def last_snapshot(text):
     result = None
     active = {}
@@ -27,9 +30,21 @@ def last_snapshot(text):
                 (label == (24, 0) and not data.isdigit()) or
                 (label == (25, 0) and (len(parts) != 3 or not all(x.isdigit() for x in parts) or parts[0] not in {"0", "1"}))):
             raise ValueError(f"invalid audit fields: {label}")
+        if label[0] == 26:
+            if label not in TRADE_AUTHORITY_ROWS or len(parts) != 4 or not all(p.lstrip("-").isdigit() for p in parts):
+                raise ValueError(f"invalid trade authority row: {label}")
+            native, customs, original_war, closure = map(int, parts)
+            if (not -1 <= native <= 31 or not 0 <= customs <= 15 or original_war not in (0, 1)
+                    or closure not in (0, 1, 2, 3) or (original_war == 0 and closure == 2)
+                    or (original_war == 1 and (native == -1 or closure not in (1, 2)))):
+                raise ValueError(f"invalid trade authority fields: {label}")
         active[label] = data
         if label == (99, 0):
-            if not MANDATORY.issubset(active) or data != f"15,{len(active)-1}":
+            version = parts[0]
+            mandatory = MANDATORY | (TRADE_AUTHORITY_ROWS if version == "16" else set())
+            if (version not in {"15", "16"} or not mandatory.issubset(active)
+                    or (version == "15" and TRADE_AUTHORITY_ROWS.intersection(active))
+                    or data != f"{version},{len(active)-1}"):
                 raise ValueError("incomplete native audit output")
             result = active.copy()
             active = {}

@@ -54,3 +54,14 @@ class NativeReceiptTests(unittest.TestCase):
             last_snapshot(old.replace("25:0:1,0,6", "25:0:1,6"))
         with self.assertRaises(ValueError):
             last_snapshot(old.replace("5:1:2,375,600,3,1,1,1,0", "5:1:2,375,600,3,1,1,0"))
+
+    def test_trade_authority_rows_are_required_and_detect_a_changed_war_gate(self):
+        rows = ("[#40] 26:1:7,2,1,2\n[#40] 26:5:-1,3,0,1\n"
+                "[#40] 26:8:11,4,0,0\n")
+        old = self.snapshot().replace("[#40] 99:0:15,22", rows + "[#40] 99:0:16,25")
+        changed = old.replace("26:1:7,2,1,2","26:1:7,2,0,0")
+        self.assertEqual(compare(old,changed), [((26,1),"7,2,1,2","7,2,0,0")])
+        with self.assertRaises(ValueError):
+            last_snapshot(old.replace("[#40] 26:8:11,4,0,0\n","").replace("16,25","16,24"))
+        with self.assertRaises(ValueError):
+            last_snapshot(old.replace("26:1:7,2,1,2","26:1:7,2,0,2"))

@@ -62,3 +62,16 @@ class LegacyDiplomacyTests(unittest.TestCase):
         state["WC3PocCoastalWar"][1]=2
         self.assertFalse(trade(0,1))
         self.assertIn("local trade authority",reason(0,1))
+
+    def test_live_trade_authority_audit_rows_do_not_conflate_sovereign_and_customs(self):
+        rows = []
+        state = dict(WC3Poc_OriginalSovereign={1:7, 5:None, 8:11}.get,
+                     GetPlayerId=int, I2S=str, WC3PocPoliticalOwner={1:2,5:4,8:4},
+                     WC3Poc_OriginalTradeRestricted=lambda p,port:port == 1,
+                     WC3Poc_TradeRestriction=lambda p,port:{1:2,5:1,8:0}[port],
+                     WC3Poc_AuditRow=lambda *row:rows.append(row))
+        audit = SOURCE.parent / "audit.j"
+        run_functions(state, [(audit,n) for n in ("WC3Poc_BoolAsInt", "WC3Poc_AuditTradeAuthority")])
+        for port in (1,5,8):
+            state["WC3Poc_AuditTradeAuthority"](0,port)
+        self.assertEqual(rows,[(0,26,1,"7,2,1,2"),(0,26,5,"-1,4,0,1"),(0,26,8,"11,4,0,0")])

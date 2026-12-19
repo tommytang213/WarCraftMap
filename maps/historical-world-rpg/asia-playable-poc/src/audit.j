@@ -41,6 +41,16 @@ function WC3Poc_AuditActor takes integer i, unit u returns integer
     return -1
 endfunction
 
+function WC3Poc_AuditTradeAuthority takes player p, integer port returns nothing
+    local player holder = WC3Poc_OriginalSovereign(port)
+    local integer nativeId = -1
+    if holder != null then
+        set nativeId = GetPlayerId(holder)
+    endif
+    call WC3Poc_AuditRow(p, 26, port, I2S(nativeId) + "," + I2S(WC3PocPoliticalOwner[port]) + "," + I2S(WC3Poc_BoolAsInt(WC3Poc_OriginalTradeRestricted(p, port))) + "," + I2S(WC3Poc_TradeRestriction(p, port)))
+    set holder = null
+endfunction
+
 function WC3Poc_Audit takes player p returns nothing
     local integer i = GetPlayerId(p)
     local integer n = 1
@@ -205,6 +215,9 @@ function WC3Poc_Audit takes player p returns nothing
     call WC3Poc_AuditRow(p, 23, 0, chunk + "0")
     call WC3Poc_AuditRow(p, 24, 0, I2S(WC3PocHavenRepairAfter[i]))
     call WC3Poc_AuditRow(p, 25, 0, I2S(WC3Poc_BoolAsInt(WC3PocFaithCivicGrant[i])) + "," + I2S(WC3Poc_FaithPercent(i, 1)) + "," + I2S(WC3Poc_FaithPercent(i, 2)))
-    call WC3Poc_AuditRow(p, 99, 0, "15," + I2S(WC3PocAuditRows))
+    call WC3Poc_AuditTradeAuthority(p, 1)
+    call WC3Poc_AuditTradeAuthority(p, 5)
+    call WC3Poc_AuditTradeAuthority(p, 8)
+    call WC3Poc_AuditRow(p, 99, 0, "16," + I2S(WC3PocAuditRows))
     set u = null
 endfunction

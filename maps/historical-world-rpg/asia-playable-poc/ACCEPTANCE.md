@@ -1015,3 +1015,10 @@ Market list and transaction refusal now explain the controlling restriction:
 personal piracy ban with remaining council rounds, explicit original war, or
 expansion faction war. Clearing one reason does not clear the others. Closed
 ports still disclose no prices or stock through the market command.
+
+Audit schema 16 adds rows `26:1`, `26:5`, and `26:8` for the 3 matched
+ports. Each records the live original owner (or -1), expansion customs
+authority, original war restriction, and controlling trade closure reason.
+Both native receipts must contain all 3 rows, even if their states are
+open or the residence was destroyed. This is a witness recipe, not an
+observed native save/reload result.
