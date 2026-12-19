@@ -283,7 +283,10 @@ function WC3Poc_PoliticalMinute takes nothing returns nothing
         set rival = WC3PocCoastalWar[f]
         set port = WC3PocFactionCampaignGoal[f]
         if rival != 0 and port != 0 then
-            if WC3PocPoliticalOwner[port] != rival or WC3PocFactionWarChest[f] < 2 or WC3PocFactionExhaustion[f] >= 6 then
+            if WC3PocFrontStage[f] == 4 then
+                call WC3Poc_FactionPeace(f, rival)
+                set WC3PocCoastalBulletin[f] = "The field column withdrew. The campaign closed without a capture."
+            elseif WC3PocPoliticalOwner[port] != rival or WC3PocFactionWarChest[f] < 2 or WC3PocFactionExhaustion[f] >= 6 then
                 call WC3Poc_FactionPeace(f, rival)
             else
                 set WC3PocFactionWarChest[f] = WC3PocFactionWarChest[f] - 2
@@ -294,7 +297,9 @@ function WC3Poc_PoliticalMinute takes nothing returns nothing
                     set landed = WC3Poc_FlotillaBonus(f, port)
                 endif
                 set occupies = WC3Poc_FrontRound(f, rival, port, supplied, landed)
-                if supplied then
+                if WC3PocFrontStage[f] == 4 then
+                    set pressure = -1
+                elseif supplied then
                     set pressure = WC3PocFactionPower[f] - WC3PocPoliticalDefense[port] - WC3Poc_GarrisonStrength(port, rival) + landed
                     set pressure = pressure - WC3Poc_AlliedRelief(rival, f, port, pressure)
                 else

@@ -831,7 +831,10 @@ an initial progress sample, 3 council reviews without meaningful forward
 movement withdraw a stuck force, and losing its exact unit immediately ends
 that front on the next review. Cleanup removes only units still owned by
 the campaign and never transfers port control or grants a defense victory
-for a stalled route. The 3 verified overland routes remain; other targets
+for a stalled route. A routed or withdrawn column loses pressure immediately,
+and the council closes the remaining campaign at its next review without
+charging another round of rice, treasury credits or allied relief.
+The 3 verified overland routes remain; other targets
 still require a flotilla. Native evidence: pending.
 
 ### Post-capture reconstruction

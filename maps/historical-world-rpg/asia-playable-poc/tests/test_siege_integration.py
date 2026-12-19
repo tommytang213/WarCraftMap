@@ -165,7 +165,15 @@ class SiegeIntegrationTests(unittest.TestCase):
         self.assertEqual(self.s["WC3PocPoliticalOwner"][3], 2)
         self.assertEqual(self.s["WC3PocFrontStage"][1], 4)
         self.assertEqual(self.units, {})
+        chest = self.s["WC3PocFactionWarChest"][1]
+        rice = self.s["WC3PocMarketOffer"][17]
         self.tick()
+        self.assertEqual(self.s["WC3PocCoastalWar"][1], 0)
+        self.assertEqual(self.s["WC3PocCoastalWar"][2], 0)
+        self.assertEqual(self.s["WC3PocFactionWarChest"][1], chest)
+        self.assertEqual(self.s["WC3PocMarketOffer"][17], rice)
+        self.assertEqual(self.s["WC3PocPoliticalPressure"][3], 0)
+        self.assertEqual(self.s["WC3PocPortRepairUntil"][3], 0)
         self.assertEqual(len(self.removed), 2)
         self.assertEqual(self.s["WC3PocFactionLandService"][1], 0)
         self.assertEqual(self.s["WC3PocFactionLandService"][2], 1)

@@ -11,7 +11,7 @@ class PoliticsRuntimeTests(unittest.TestCase):
     def setup_war(self, defense=0, funds=12):
         fields = (
             "Allegiance PoliticalOwner CoastalWar FactionSeat FactionPower PoliticalDefense MarchCount "
-            "FactionWarChest FactionCampaignGoal FactionExhaustion CoastalBulletin "
+            "FactionWarChest FactionCampaignGoal FactionExhaustion FrontStage CoastalBulletin "
             "PortName FactionName CoastalTruce PoliticalPressure PortRepairUntil Privateer FactionRival MarketOffer FactionSupplyReserve FactionTributeTo FactionTributeUntil PortRespect PirateBanUntil"
         )
         s = {f"WC3Poc{name}": defaultdict(int) for name in fields.split()}
