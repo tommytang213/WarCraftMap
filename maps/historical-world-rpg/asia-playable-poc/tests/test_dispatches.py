@@ -1,0 +1,28 @@
+import json
+from pathlib import Path
+import unittest
+
+from port_catalog import compile_dispatches
+
+HERE = Path(__file__).resolve().parents[1]
+
+
+class DispatchTests(unittest.TestCase):
+    def setUp(self):
+        self.data = json.loads((HERE / "scenario/dispatches.json").read_text())
+        self.markets = json.loads((HERE / "scenario/markets.json").read_text())
+        self.src = (HERE / "src/dispatch.j").read_bytes()
+
+    def test_11_paired_offers_with_unique_terms_compiled(self):
+        built = compile_dispatches(self.data, self.src, self.markets)
+        self.assertIn(b"set WC3PocDispatchCount = 22", built)
+        self.assertEqual(built.count(b"set WC3PocDispatchPay["), 22)
+        self.assertEqual({row["origin"] for row in self.data["dispatches"]}, set(range(1, 12)))
+
+    def test_reject_local_route_and_stock_unavailable(self):
+        self.data["dispatches"][0]["destination"] = 1
+        with self.assertRaises(ValueError):
+            compile_dispatches(self.data, self.src, self.markets)
+        self.data["dispatches"][0].update(destination=6, good=2)
+        with self.assertRaises(ValueError):
+            compile_dispatches(self.data, self.src, self.markets)

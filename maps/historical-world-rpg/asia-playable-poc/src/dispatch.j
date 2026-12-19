@@ -1,0 +1,148 @@
+function WC3Poc_DispatchOffer takes integer n returns boolean
+    return ModuloInteger(n + WC3PocCouncilRounds / 3, 2) == 1
+endfunction
+
+function WC3Poc_DispatchClose takes player p, integer i, boolean deliver returns nothing
+    local integer n = WC3PocDispatchActive[i]
+    local integer port = WC3PocDispatchTo[n]
+    local integer kind = WC3PocDispatchGood[n]
+    local integer lots = WC3PocDispatchLots[n]
+    local integer goodsKey = i * 16 + kind
+    local unit u = WC3PocDispatchCarrier[i]
+    if n == 0 then
+        call WC3Poc_Say(p, "No dispatch is active.")
+    elseif deliver and WC3PocCouncilRounds >= WC3PocDispatchDeadline[i] then
+        set WC3PocDispatchClosed[i * 64 + n] = true
+        set WC3PocDispatchActive[i] = 0
+        set WC3PocDispatchCarrier[i] = null
+        call WC3Poc_Say(p, "Delivery window closed. The sponsor retained the bond.")
+    elseif deliver and (u == null or WC3PocCarrier[i] != u or WC3PocCargo[goodsKey] < lots or WC3Poc_FindPortMatching(p, u, port) == 0) then
+        call WC3Poc_Say(p, "Bring the named carrier and the reserved goods to " + WC3PocPortName[port] + ".")
+    elseif deliver and not WC3Poc_PoliticalTradeOpen(p, port) then
+        call WC3Poc_Say(p, "Wartime embargo blocks the delivery. Seek a truce while time remains.")
+    else
+        set WC3PocDispatchClosed[i * 64 + n] = true
+        set WC3PocDispatchActive[i] = 0
+        set WC3PocDispatchCarrier[i] = null
+        if deliver then
+            set WC3PocCargo[goodsKey] = WC3PocCargo[goodsKey] - lots
+            set WC3PocCargoUsed[i] = WC3PocCargoUsed[i] - lots
+            if WC3PocCargoUsed[i] == 0 then
+                set WC3PocCarrier[i] = null
+            endif
+            call WC3Poc_StoryCost(p, -WC3PocDispatchPay[n] - 10, 0)
+            set WC3PocPortRespect[i * 32 + port] = WC3PocPortRespect[i * 32 + port] + 2
+            call WC3Poc_Say(p, "Delivered: " + WC3PocDispatchTitle[n] + ". Paid " + I2S(WC3PocDispatchPay[n]) + " gold plus your 10 gold bond, and gained 2 local trust.")
+        else
+            call WC3Poc_Say(p, "Dispatch closed without delivery. The sponsor retained the bond.")
+        endif
+    endif
+    set u = null
+endfunction
+
+function WC3Poc_DispatchStart takes player p, integer i, integer n returns nothing
+    local integer port
+    local integer from
+    local unit u
+    if n < 1 or n > WC3PocDispatchCount or WC3PocDispatchActive[i] != 0 then
+        call WC3Poc_Say(p, "Pick one current offer while you have no active dispatch.")
+        return
+    endif
+    set from = WC3PocDispatchFrom[n]
+    set port = WC3Poc_MarketPort(p)
+    set u = WC3PocCarrier[i]
+    if port != from or not WC3Poc_DispatchOffer(n) or WC3PocDispatchClosed[i * 64 + n] then
+        call WC3Poc_Say(p, "That offer is not open here. Check -dispatch.")
+    elseif not WC3Poc_PoliticalTradeOpen(p, port) then
+        call WC3Poc_Say(p, "The local board cannot engage an enemy commission.")
+    elseif u == null or WC3PocCargo[i * 16 + WC3PocDispatchGood[n]] < WC3PocDispatchLots[n] then
+        call WC3Poc_Say(p, "Load the requested goods before posting a dispatch bond.")
+    elseif not WC3Poc_StoryCost(p, 10, 0) then
+        call WC3Poc_Say(p, "A dispatch requires a refundable 10 gold delivery bond.")
+    else
+        set WC3PocDispatchActive[i] = n
+        set WC3PocDispatchCarrier[i] = u
+        set WC3PocDispatchDeadline[i] = WC3PocCouncilRounds + 12
+        call WC3Poc_Say(p, "Booked on " + GetUnitName(u) + ". Keep the cargo aboard and use -dispatch deliver at " + WC3PocPortName[WC3PocDispatchTo[n]] + " before the roughly 12-minute window ends.")
+    endif
+    set u = null
+endfunction
+
+function WC3Poc_DispatchTick takes nothing returns nothing
+    local integer i = 0
+    local unit u = null
+    loop
+        exitwhen i >= 12
+        if WC3PocDispatchActive[i] != 0 then
+            set u = WC3PocDispatchCarrier[i]
+            if WC3PocCouncilRounds >= WC3PocDispatchDeadline[i] or u == null or GetUnitTypeId(u) == 0 or GetWidgetLife(u) <= 0.405 or GetOwningPlayer(u) != Player(i) or u != WC3PocCarrier[i] then
+                call WC3Poc_DispatchClose(Player(i), i, false)
+            endif
+        endif
+        set i = i + 1
+    endloop
+    set u = null
+endfunction
+
+function WC3Poc_DispatchBoard takes player p, integer i returns nothing
+    local integer port = WC3Poc_MarketPort(p)
+    local integer n = WC3PocDispatchActive[i]
+    local integer shown = 0
+    if n != 0 then
+        call WC3Poc_Say(p, "Active: " + WC3PocDispatchTitle[n] + " to " + WC3PocPortName[WC3PocDispatchTo[n]] + ". Use -dispatch deliver or -dispatch abandon.")
+        return
+    endif
+    if port == 0 then
+        call WC3Poc_Say(p, "Visit a harbor with your carrier, or start from a local berth.")
+        return
+    endif
+    set n = 1
+    loop
+        exitwhen n > WC3PocDispatchCount
+        if WC3PocDispatchFrom[n] == port and WC3Poc_DispatchOffer(n) and not WC3PocDispatchClosed[i * 64 + n] then
+            set shown = shown + 1
+            call WC3Poc_Say(p, I2S(n) + ". " + WC3PocDispatchTitle[n] + ": " + WC3PocDispatchBrief[n])
+            call WC3Poc_Say(p, "-dispatch take " + I2S(n) + " | " + I2S(WC3PocDispatchLots[n]) + " " + WC3PocGoodName[WC3PocDispatchGood[n]] + " lots to " + WC3PocPortName[WC3PocDispatchTo[n]] + " for " + I2S(WC3PocDispatchPay[n]) + " gold and 2 destination trust.")
+        endif
+        set n = n + 1
+    endloop
+    if shown == 0 then
+        call WC3Poc_Say(p, "No open offers at this harbor. Board listings rotate every 3 minutes.")
+    endif
+endfunction
+
+function WC3Poc_DispatchChat takes nothing returns nothing
+    local player p = GetTriggerPlayer()
+    local integer i = GetPlayerId(p)
+    local string cmd = GetEventPlayerChatString()
+    local integer n = 0
+    if cmd == "-dispatch" then
+        call WC3Poc_DispatchBoard(p, i)
+    elseif cmd == "-dispatch deliver" then
+        call WC3Poc_DispatchClose(p, i, true)
+    elseif cmd == "-dispatch abandon" then
+        call WC3Poc_DispatchClose(p, i, false)
+    elseif SubString(cmd, 0, 15) == "-dispatch take " then
+        set n = S2I(SubString(cmd, 15, StringLength(cmd)))
+        if n > 0 and cmd == "-dispatch take " + I2S(n) then
+            call WC3Poc_DispatchStart(p, i, n)
+        endif
+    endif
+    set p = null
+endfunction
+
+function WC3Poc_DispatchInit takes nothing returns nothing
+    local trigger chat = CreateTrigger()
+    local integer i = 0
+    // @DISPATCH_CATALOG@
+    loop
+        exitwhen i >= 12
+        if GetPlayerController(Player(i)) == MAP_CONTROL_USER and GetPlayerSlotState(Player(i)) == PLAYER_SLOT_STATE_PLAYING then
+            call TriggerRegisterPlayerChatEvent(chat, Player(i), "-dispatch", false)
+        endif
+        set i = i + 1
+    endloop
+    call TriggerAddAction(chat, function WC3Poc_DispatchChat)
+    call TimerStart(CreateTimer(), 10.0, true, function WC3Poc_DispatchTick)
+    set chat = null
+endfunction

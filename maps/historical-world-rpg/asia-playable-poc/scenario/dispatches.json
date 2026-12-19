@@ -1,0 +1,224 @@
+{
+  "dispatches": [
+    {
+      "id": 1,
+      "origin": 1,
+      "destination": 6,
+      "good": 1,
+      "lots": 3,
+      "gold": 64,
+      "title": "Rice for the Island Watch",
+      "brief": "Harbor cook Iha needs a rice reserve before the patrol returns."
+    },
+    {
+      "id": 2,
+      "origin": 1,
+      "destination": 8,
+      "good": 3,
+      "lots": 3,
+      "gold": 99,
+      "title": "Bolts for the Festival",
+      "brief": "Manila dyer Pilar needs matching silk before the guild procession."
+    },
+    {
+      "id": 3,
+      "origin": 2,
+      "destination": 8,
+      "good": 2,
+      "lots": 4,
+      "gold": 108,
+      "title": "Bowls for the New Ward",
+      "brief": "Infirmary steward Ramon needs intact bowls for the expanded ward."
+    },
+    {
+      "id": 4,
+      "origin": 2,
+      "destination": 9,
+      "good": 2,
+      "lots": 3,
+      "gold": 63,
+      "title": "Haojing Table Order",
+      "brief": "Beatriz Lau asks for plain porcelain she can replace easily after the next convoy."
+    },
+    {
+      "id": 5,
+      "origin": 3,
+      "destination": 7,
+      "good": 4,
+      "lots": 4,
+      "gold": 96,
+      "title": "Weather Canvas for the Ferry",
+      "brief": "Pham Son wants cloth to cover the stretch that always floods."
+    },
+    {
+      "id": 6,
+      "origin": 3,
+      "destination": 5,
+      "good": 4,
+      "lots": 3,
+      "gold": 66,
+      "title": "Three New Awning Rolls",
+      "brief": "Tan Suyin will repair the auction shelter before the fishermen return."
+    },
+    {
+      "id": 7,
+      "origin": 4,
+      "destination": 10,
+      "good": 3,
+      "lots": 4,
+      "gold": 112,
+      "title": "Silk for the Exchange",
+      "brief": "Suri Ahmad has arranged delivery of four workshop bolts at the coastal exchange."
+    },
+    {
+      "id": 8,
+      "origin": 4,
+      "destination": 8,
+      "good": 3,
+      "lots": 3,
+      "gold": 89,
+      "title": "Pilar's Second Order",
+      "brief": "The dyer needs a second color for a client who rejected the original batch."
+    },
+    {
+      "id": 9,
+      "origin": 5,
+      "destination": 6,
+      "good": 1,
+      "lots": 3,
+      "gold": 64,
+      "title": "Rice for the Night Shift",
+      "brief": "Pilot Nami wants rice set aside for crews delayed on the outer bank."
+    },
+    {
+      "id": 10,
+      "origin": 5,
+      "destination": 11,
+      "good": 6,
+      "lots": 3,
+      "gold": 75,
+      "title": "Hardwood for Aki",
+      "brief": "Carpenter Aki Noma has a dry spot ready for three lots of shutter timber."
+    },
+    {
+      "id": 11,
+      "origin": 6,
+      "destination": 7,
+      "good": 4,
+      "lots": 3,
+      "gold": 79,
+      "title": "The River Awning",
+      "brief": "Mai Quyen needs sailcloth before the wet stretch of the quay reopens."
+    },
+    {
+      "id": 12,
+      "origin": 6,
+      "destination": 1,
+      "good": 4,
+      "lots": 3,
+      "gold": 72,
+      "title": "Canvas for the Weighing House",
+      "brief": "Wen Shuo wants thicker canvas to shelter the tally books."
+    },
+    {
+      "id": 13,
+      "origin": 7,
+      "destination": 6,
+      "good": 1,
+      "lots": 3,
+      "gold": 72,
+      "title": "Three Lots Against the Wind",
+      "brief": "Sada asks for rice to keep his workshop open during a long spell of headwinds."
+    },
+    {
+      "id": 14,
+      "origin": 7,
+      "destination": 11,
+      "good": 6,
+      "lots": 4,
+      "gold": 105,
+      "title": "Sound Timber for the Slip",
+      "brief": "Mori Asa needs uniform timber to replace the worn loading platform."
+    },
+    {
+      "id": 15,
+      "origin": 8,
+      "destination": 11,
+      "good": 6,
+      "lots": 4,
+      "gold": 110,
+      "title": "Hardwood Across the Strait",
+      "brief": "Aki Noma wants pregraded timber so the new shutters do not warp."
+    },
+    {
+      "id": 16,
+      "origin": 8,
+      "destination": 6,
+      "good": 6,
+      "lots": 3,
+      "gold": 80,
+      "title": "Quartermaster's Timber",
+      "brief": "Chinen Matsu wants stock that will not split under salt spray."
+    },
+    {
+      "id": 17,
+      "origin": 9,
+      "destination": 8,
+      "good": 2,
+      "lots": 3,
+      "gold": 88,
+      "title": "Signed Crates for Isabel",
+      "brief": "Isabel Cruz can vouch for the manifest if the correct porcelain arrives."
+    },
+    {
+      "id": 18,
+      "origin": 9,
+      "destination": 7,
+      "good": 4,
+      "lots": 3,
+      "gold": 76,
+      "title": "Cloth for Son's Ferry",
+      "brief": "A ferry supplier asks for a matching batch rather than leftover scraps."
+    },
+    {
+      "id": 19,
+      "origin": 10,
+      "destination": 4,
+      "good": 5,
+      "lots": 4,
+      "gold": 118,
+      "title": "Spices for the Canal Fair",
+      "brief": "Mu Ning has buyers for dried cloves but no room for damp stock."
+    },
+    {
+      "id": 20,
+      "origin": 10,
+      "destination": 11,
+      "good": 6,
+      "lots": 3,
+      "gold": 82,
+      "title": "Dry Staves for Nagasaki",
+      "brief": "Aki Noma will test each bundle before it enters the watch sheds."
+    },
+    {
+      "id": 21,
+      "origin": 11,
+      "destination": 7,
+      "good": 4,
+      "lots": 4,
+      "gold": 101,
+      "title": "Sailcloth for the Flood Season",
+      "brief": "Mai Quyen asks for four measured lots to finish the covered walk."
+    },
+    {
+      "id": 22,
+      "origin": 11,
+      "destination": 2,
+      "good": 4,
+      "lots": 3,
+      "gold": 72,
+      "title": "Sealed Sailcloth for Quanzhou",
+      "brief": "Lin Zhi can store three rolls in the loft before his shipment goes out."
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 # Asia playable POC: acceptance coverage
 
-**Current disposition: integrated stories, markets, fleet, crew, civic, exploration and factions checkpoint; not accepted for the expanded brief.**
+**Current disposition: integrated stories, markets, fleet, crew, civic, exploration, factions and freight checkpoint; not accepted for the expanded brief.**
 The supplied private Warcraft III base is not an implementation witness for a
 locked campaign mechanic. The new JASS implements the Harbor Ledger, optional localized branching stories, and a
 bounded coastal market with mixed cargo, ship commissioning/refits, patrols,
@@ -32,7 +32,7 @@ their own runtime, not proof that a JASS map executes the mechanic.
 | Geography, world representation, regional traversal and discovery | 11 named approaches with discoverable chart records and authored itineraries; no native route evidence | Reuse East/Southeast Asia, India and Pacific geographic data as applicable; adapt physical waypoints and map guidance | Travel between named distinct ports over valid routes; discover route/chart/landmark, unlock map knowledge, reject invalid crossings, and preserve player state through any included transition. |
 | World hierarchy; settlements, political offices, administration, local defense, capture | 11 steward charters, permission gates and 3 tiers of works; political capture affects trade jurisdiction, not inherited city units | Reuse regional settlement/polity IDs; adapt controllership, defense and admin UI | Civilians/authority/defenses respond consistently to governance, conflict and capture; capture changes controller and service permissions; remote orders respect authority. |
 | AI territorial warfare; controller traditions; religion and faith | AI war pressure, capture and truces affect local services. World campaign army AI, traditions and faith effects remain open. | Reuse doctrine/catalogue scenarios; adapt local AI/state effects | AI performs bounded autonomous warfare and persists outcomes; different controllers and faiths produce distinct specified effects, not merely display labels. |
-| Economy, playable markets, standing, trade, logistics and production | 11 differentiated limited markets, 6 goods, unit-bound mixed cargo, per-port prices and supply/demand, standing modifiers, same-port banking, works output and bounded local revenue. Wider logistics still open. | Reuse regional goods/markets and economic fixtures; adapt transactions/services | Buy/sell across markets with differentiated prices and stock, run mixed cargo and supply, demonstrate standing/service gates and real production effects without balance exploits. |
+| Economy, playable markets, standing, trade, logistics and production | 11 differentiated limited markets, 6 goods, unit-bound mixed cargo, per-port prices and supply/demand, standing modifiers, same-port banking, works output and bounded local revenue. 22 rotating freight dispatches reserve mixed cargo and settle only with the exact carrier; army logistics are still open. | Reuse regional goods/markets and economic fixtures; adapt transactions/services | Buy/sell across markets with differentiated prices and stock, run mixed cargo and supply, demonstrate standing/service gates and real production effects without balance exploits. |
 | Technology, institutions and history | 3 sequential institution-based research tiers gate industry improvements; no dated world-history outcomes yet | Reuse chronology, event bindings and costs; adapt unlock/effects | Prerequisite/eligibility/cost gating; research actually changes gameplay and survives reload; trigger distinct history outcomes on documented conditions. |
 | Diplomacy, negotiated peace, piracy/privateering/free polities | Wartime diplomacy, trade embargoes, paid truces and privateering bounties implemented. Open: deeper free-polity administration and piracy systems. | Adapt WarCraft country-interaction, piracy and settlement-war contracts | Assert positive and negative authority cases for peace, war, privateering and independent state changes; costs and consequences visible and persistent. |
 | Treasure, local random side quests, contributions, quest guidance | Five contracts plus 27 optional stories with 54 authored branches, one-time rewards, recorded outcomes and local trust. 3 exact-scout cache routes and chart records. Random offers and wider map guidance still open. | Reuse regional quest/treasure catalogue and fixture logic; adapt actor and journal integration | Find a clue and resolve treasure condition; intentionally seed repeatable tests for varied settlement offers, deterministic payout and no duplicate claim; update journal/map and grant concrete contribution reward. |
@@ -104,3 +104,12 @@ fund a truce and check trade opens, privateer letters clear and pressure
 resets. Separately level a recruit, spend 1 point, attempt a second spend with
 no points, and revive the fallen recruit at the correct harbor. Compare saved
 before/after combat and gear effects. Native evidence: pending.
+
+### Developer freight playthrough
+
+Load a board's required lots, post the bond and verify that reserved cargo
+cannot be sold at origin or at a stop on the way. Deliver with the actual
+carrier within the window, check the exact cash, trust and cargo debits, and
+attempt a second claim. Verify no rewards for a different unit, expiration,
+carrier loss, or an embargoed political route. Compare contract state after
+save/reload. Native evidence: pending.

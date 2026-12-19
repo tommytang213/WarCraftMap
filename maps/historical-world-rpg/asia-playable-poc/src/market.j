@@ -62,6 +62,7 @@ function WC3Poc_Trade takes player p, integer port, integer good, boolean buy re
     local integer k = port * 16 + good
     local integer cargo = i * 16 + good
     local integer price = 0
+    local integer dispatch = WC3PocDispatchActive[i]
     if port == 0 or good <= 0 or good > WC3PocMarketGoods then
         call WC3Poc_Say(p, "Move a unit to a harbor and use -market to see the offers.")
         return
@@ -89,6 +90,8 @@ function WC3Poc_Trade takes player p, integer port, integer good, boolean buy re
         endif
     elseif WC3PocCargo[cargo] <= 0 then
         call WC3Poc_Say(p, "You have no cargo of that kind.")
+    elseif dispatch != 0 and WC3PocDispatchGood[dispatch] == good and WC3PocCargo[cargo] <= WC3PocDispatchLots[dispatch] then
+        call WC3Poc_Say(p, "Those lots are reserved for your active dispatch.")
     elseif WC3PocMarketDemand[k] <= 0 then
         call WC3Poc_Say(p, "This market is not buying that good right now.")
     else

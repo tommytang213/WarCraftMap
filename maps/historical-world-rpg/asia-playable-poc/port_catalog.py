@@ -248,3 +248,38 @@ def compile_politics(document, template, port_count):
     if template.count(marker) != 1:
         raise ValueError("expected one politics marker")
     return template.replace(marker, "\n".join(rows).encode("ascii"), 1)
+
+
+def compile_dispatches(document, template, markets):
+    ports = markets["ports"]
+    goods = markets["goods"]
+    if set(document) != {"dispatches"} or not isinstance(document["dispatches"], list):
+        raise ValueError("unexpected dispatch catalog")
+    entries = document["dispatches"]
+    if len(entries) != 2 * len(ports) or not 1 <= len(entries) <= 63:
+        raise ValueError("each market requires two rotating dispatches")
+    rows = [f"    set WC3PocDispatchCount = {len(entries)}"]
+    names = set()
+    for i, entry in enumerate(entries, 1):
+        if set(entry) != {"id", "origin", "destination", "good", "lots", "gold", "title", "brief"} or _number(entry["id"], i, i) != i:
+            raise ValueError("dispatch IDs must be contiguous")
+        origin = _number(entry["origin"], (i + 1) // 2, (i + 1) // 2)
+        destination = _number(entry["destination"], 1, len(ports))
+        g = _number(entry["good"], 1, len(goods))
+        lots = _number(entry["lots"], 1, 5)
+        if origin == destination or (g not in ports[origin - 1]["surplus"] and lots > 2):
+            raise ValueError("dispatch must be a voyage and origin must stock enough")
+        pay = _number(entry["gold"], 1, 200)
+        if pay <= (ports[origin - 1]["offer"][g - 1] + 2) * lots:
+            raise ValueError("delivery must cover the wholesale outlay at low trust")
+        title = _text(entry["title"], 64)
+        if title.lower() in names:
+            raise ValueError("duplicate dispatch title")
+        names.add(title.lower())
+        for sym, val in {"From": origin, "To": destination, "Good": g, "Lots": lots,
+                         "Pay": pay, "Title": title, "Brief": _text(entry["brief"])}.items():
+            rows.append(f"    set WC3PocDispatch{sym}[{i}] = {val}")
+    marker = b"    // @DISPATCH_CATALOG@"
+    if template.count(marker) != 1:
+        raise ValueError("expected one dispatch marker")
+    return template.replace(marker, "\n".join(rows).encode("ascii"), 1)

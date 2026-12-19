@@ -113,6 +113,16 @@ hero levels, with a bounded per-stat cap. `-hero revive <id>` is a paid service
 at that companion's home port and attempts to revive the original hero handle.
 The exact client must still verify that revival preserves gear and stats.
 
+## Development checkpoint: Freight dispatches
+
+`-dispatch` shows the current board. There are 22 authored freight orders at
+11 ports, two offers per port that alternate every 3 game minutes. Load the
+specified goods, post a 10 gold bond, and deliver with the same carrier.
+The board reserves the required lots and won't let you sell them elsewhere.
+On-time delivery consumes the cargo, returns the bond, pays the offered gold
+and grants destination trust. An embargo can prevent a delivery; a missed
+window, abandoned order or lost carrier closes the offer without paying out.
+
 ## Build and verify
 
 Requires Python 3 and the original map supplied privately. Its SHA-256 must be
@@ -121,6 +131,14 @@ Requires Python 3 and the original map supplied privately. Its SHA-256 must be
 ```sh
 python3 -m unittest discover -s tests -v
 python3 build.py /path/to/private-base.w3x ./_private/AgeOfSailAsia-HarborTrials.w3x
+```
+
+Use the exact hash from the build receipt for the separate source and pathing
+checks. Provide trusted local `pjass`, `common.j` and `Blizzard.j` files:
+
+```sh
+python3 tests/verify_private_candidate.py PRIVATE_CANDIDATE EXACT_SHA256
+python3 tests/verify_jass.py PRIVATE_CANDIDATE EXACT_SHA256 --pjass PJASS --common COMMON_J --blizzard BLIZZARD_J
 ```
 
 The build writes a new archive, never in place. It patches two members, reloads
