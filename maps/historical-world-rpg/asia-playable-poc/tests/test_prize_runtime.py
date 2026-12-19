@@ -15,7 +15,7 @@ class PrizeRuntimeTests(unittest.TestCase):
             "PatrolRaider PrizeObservedTarget PrizeLastHit CargoUsed Carrier PrizePreviewAction "
             "PrizePreviewTarget PrizePreviewOwner PrizePreviewFaction PrizePreviewCommission "
             "PatrolCleared PatrolCampaign Cargo PortRespect PrizePreviewShip PrizePreviewCarrier "
-            "PrizePreviewPort PrizePreviewUsed PrizePreviewTargetHP PrizePreviewTargetMaxHP"
+            "PrizePreviewPort PrizePreviewUsed PrizePreviewTargetHP PrizePreviewTargetMaxHP PatrolRaid MarketOffer PirateRaidSpent PirateInfamy PirateBanUntil PiracyRiskUntil"
         )
         self.s = {f"WC3Poc{name}": defaultdict(int) for name in fields.split()}
         self.hitpoints = {"escort": 500.0, "raider": 150.0}
@@ -31,10 +31,12 @@ class PrizeRuntimeTests(unittest.TestCase):
             WC3Poc_Say=lambda p, msg: self.messages.append(msg),
             WC3Poc_LotAdd=lambda *entry: self.lots.append(entry),
             WC3Poc_DoctrineSeaAward=lambda p, key: self.awards.append(key),
-            WC3Poc_EndPatrol=self.end,
+            WC3Poc_EndPatrol=self.end, WC3PocCouncilRounds=4, IMinBJ=min, IMaxBJ=max,
         )
-        entries = ("WC3Poc_PrizeClear", "WC3Poc_PrizeCommission", "WC3Poc_PrizeReady", "WC3Poc_PrizePreview", "WC3Poc_PrizeConfirm")
-        run_functions(self.s, [(SRC / "prize.j", name) for name in entries])
+        entries = ("WC3Poc_PrizeClear", "WC3Poc_PrizeCommission", "WC3Poc_PrizeAuthority", "WC3Poc_PrizeReady", "WC3Poc_PrizePreview", "WC3Poc_PrizeConfirm")
+        run_functions(self.s, [(SRC / "prize.j", name) for name in entries] +
+                      [(SRC / "naval.j", "WC3Poc_RaidEligible"),
+                       (SRC / "politics.j", "WC3Poc_PiracyRecord")])
         self.s["WC3PocPatrolPort"][0] = 1
         self.s["WC3PocPatrolShip"][0] = 1
         self.s["WC3PocShip"][1] = "escort"
@@ -122,3 +124,28 @@ class PrizeRuntimeTests(unittest.TestCase):
         self.commit()
         self.assertEqual(self.lots, [])
         self.assertEqual(self.s["WC3PocPrivateer"][0], 1)
+
+    def test_illicit_prize_consumes_stock_once_without_legitimate_credit(self):
+        self.s["WC3PocPatrolPort"][0] = 5
+        self.s["WC3PocPoliticalOwner"][5] = 2
+        self.s["WC3PocAllegiance"][0] = 0
+        self.s["WC3PocPatrolRaid"][0] = True
+        self.s["WC3PocMarketOffer"][84] = 1
+        self.s["WC3PocPortRespect"][5] = 8
+        self.preview()
+        self.assertFalse(self.lots)
+        self.s["WC3PocMarketOffer"][84] = 0
+        self.commit()
+        self.assertFalse(self.lots)
+        self.s["WC3PocMarketOffer"][84] = 1
+        self.preview()
+        self.commit()
+        self.commit()
+        self.assertEqual(self.lots, [(0, 4, 0, 0)])
+        self.assertFalse(self.awards)
+        self.assertEqual(self.s["WC3PocMarketOffer"][84], 0)
+        self.assertEqual(self.s["WC3PocPortRespect"][5], 5)
+        self.assertEqual(self.s["WC3PocPirateInfamy"][0], 3)
+        self.assertEqual(self.s["WC3PocPirateBanUntil"][5], 12)
+        self.assertEqual(self.s["WC3PocPiracyRiskUntil"][5], 8)
+        self.assertTrue(self.s["WC3PocPirateRaidSpent"][5])

@@ -1,7 +1,20 @@
 function WC3Poc_PoliticalTradeOpen takes player p, integer port returns boolean
     local integer f = WC3PocAllegiance[GetPlayerId(p)]
     local integer owner = WC3PocPoliticalOwner[port]
+    if WC3PocPirateBanUntil[GetPlayerId(p) * 32 + port] > WC3PocCouncilRounds then
+        return false
+    endif
     return f == 0 or owner == f or WC3PocCoastalWar[f] != owner or owner == 0
+endfunction
+
+function WC3Poc_PiracyRecord takes player p, integer i, integer port, integer weight returns nothing
+    local integer k = i * 32 + port
+    set WC3PocPirateRaidSpent[k] = true
+    set WC3PocPirateInfamy[i] = IMinBJ(30, WC3PocPirateInfamy[i] + weight)
+    set WC3PocPirateBanUntil[k] = WC3PocCouncilRounds + 8
+    set WC3PocPiracyRiskUntil[port] = WC3PocCouncilRounds + 4
+    set WC3PocPortRespect[k] = IMaxBJ(0, WC3PocPortRespect[k] - weight)
+    call WC3Poc_Say(p, "Piracy recorded. Local trust fell and the victim harbor closes its services to you for 8 rounds.")
 endfunction
 
 function WC3Poc_WorldAnnounce takes string msg returns nothing

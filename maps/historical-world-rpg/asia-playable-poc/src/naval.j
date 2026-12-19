@@ -208,6 +208,7 @@ function WC3Poc_EndPatrol takes integer i returns nothing
         set WC3PocCampaignChallenger[faction] = 0
     endif
     set WC3PocPatrolCampaign[i] = 0
+    set WC3PocPatrolRaid[i] = false
     set WC3PocPatrolRaider[i] = null
     set WC3PocPrizeLastHit[i] = null
     set WC3PocPrizeObservedTarget[i] = null
@@ -312,6 +313,46 @@ function WC3Poc_ShipScreen takes player p returns nothing
     set rivalEscort = null
 endfunction
 
+function WC3Poc_RaidEligible takes integer i, integer port returns boolean
+    return (port == 5 or port == 9 or port == 10) and WC3PocAllegiance[i] == 0 and WC3PocPoliticalOwner[port] != 0 and not WC3PocPirateRaidSpent[i * 32 + port]
+endfunction
+
+function WC3Poc_ShipRaid takes player p returns nothing
+    local integer i = GetPlayerId(p)
+    local integer key = WC3PocShipSelected[i]
+    local unit ship = WC3PocShip[key]
+    local unit courier = null
+    local integer port = 0
+    if key != 0 and WC3PocShipClass[key] == 2 and ship != null then
+        set port = WC3Poc_FindPort(p, ship)
+    endif
+    if not WC3Poc_RaidEligible(i, port) or WC3PocPatrolPort[i] != 0 then
+        call WC3Poc_Say(p, "An unaffiliated captain with a local Harbor Escort can raid once each at Tainan, Haojing and Pasalun. Close any current sortie first.")
+    elseif WC3PocMarketOffer[port * 16 + 4] == 0 or not IsPlayerEnemy(Player(PLAYER_NEUTRAL_AGGRESSIVE), p) or IsTerrainPathable(WC3PocPortRoadsteadX[port], WC3PocPortRoadsteadY[port], PATHING_TYPE_FLOATABILITY) then
+        call WC3Poc_Say(p, "No eligible cargo courier can depart here now.")
+    else
+        set courier = CreateUnit(Player(PLAYER_NEUTRAL_AGGRESSIVE), 'hbsh', WC3PocPortRoadsteadX[port], WC3PocPortRoadsteadY[port], 90.0)
+        if courier != null then
+            if IssueTargetOrder(courier, "attack", ship) then
+                call BlzSetUnitName(courier, "Bonded Sailcloth Courier")
+                call BlzSetUnitMaxHP(courier, 400)
+                call SetWidgetLife(courier, 400.0)
+                call BlzSetUnitBaseDamage(courier, 12, 0)
+                set WC3PocPatrolPort[i] = port
+                set WC3PocPatrolRaider[i] = courier
+                set WC3PocPatrolShip[i] = key
+                set WC3PocPatrolSeconds[i] = 90
+                set WC3PocPatrolRaid[i] = true
+                call WC3Poc_Say(p, "Unlicensed raid: disable the courier, then use -prize take to preview the consequences or -prize release to withdraw. Sinking pays nothing and raises infamy.")
+            else
+                call RemoveUnit(courier)
+            endif
+        endif
+    endif
+    set ship = null
+    set courier = null
+endfunction
+
 function WC3Poc_ShipDeath takes nothing returns nothing
     local integer i = 0
     local integer key = 0
@@ -324,7 +365,12 @@ function WC3Poc_ShipDeath takes nothing returns nothing
         set port = WC3PocPatrolPort[i]
         if port != 0 then
             if dead == WC3PocPatrolRaider[i] then
-                if WC3PocPatrolCampaign[i] != 0 then
+                if WC3PocPatrolRaid[i] then
+                    if killer != null and killer == WC3PocShip[key] and GetOwningPlayer(killer) == Player(i) and WC3Poc_RaidEligible(i, port) then
+                        call WC3Poc_PiracyRecord(Player(i), i, port, 4)
+                    endif
+                    call WC3Poc_Say(Player(i), "The courier sank. No cargo, bounty or experience paid.")
+                elseif WC3PocPatrolCampaign[i] != 0 then
                     if killer != null and killer == WC3PocShip[key] and WC3Poc_ScreenResolve(Player(i), i, WC3PocPatrolCampaign[i], port, killer) then
                         call WC3Poc_DoctrineSeaAward(Player(i), key)
                         call WC3Poc_Say(Player(i), "The supply flotilla dispersed. Rival pressure fell and you gained 2 local trust.")
@@ -429,6 +475,8 @@ function WC3Poc_ShipChat takes nothing returns nothing
         call WC3Poc_ShipPatrol(p)
     elseif cmd == "-ship screen" then
         call WC3Poc_ShipScreen(p)
+    elseif cmd == "-ship raid" then
+        call WC3Poc_ShipRaid(p)
     elseif SubString(cmd, 0, 10) == "-ship use " then
         set s = S2I(SubString(cmd, 10, StringLength(cmd)))
         if s > 0 and s <= 6 and cmd == "-ship use " + I2S(s) then

@@ -362,3 +362,15 @@ Tribute transfers 1 available faction treasury credit per round for 6 rounds
 (no payment if the source is empty or the destination is full); it doesn't
 pay the player or create credits. The isolated suite verifies the distinct
 fees, expiry and repeat prevention. Native save/load remains open.
+
+### Unlicensed courier piracy
+
+Neutral captains at Tainan, Haojing and Pasalun can explicitly raid a bonded
+courier. A confirmed seizure takes 1 available sailcloth lot from that
+market, puts it in the same Escort without purchase provenance, raises
+personal infamy, lowers local trust and bars trade there for 8 rounds.
+The public spread widens by 1 in each direction for 4 rounds. The exact
+courier and actor are verified again on confirmation. Sinking grants no
+reward and increases infamy; voluntary release does not award trust or loot.
+This does not convert legal privateering into piracy, transfer a vessel,
+or implement ransoms, pirate havens or broader sovereignty. Native checks open.

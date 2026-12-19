@@ -12,7 +12,7 @@ class PoliticsRuntimeTests(unittest.TestCase):
         fields = (
             "Allegiance PoliticalOwner CoastalWar FactionSeat FactionPower PoliticalDefense "
             "FactionWarChest FactionCampaignGoal FactionExhaustion CoastalBulletin "
-            "PortName FactionName CoastalTruce PoliticalPressure Privateer FactionRival MarketOffer FactionSupplyReserve FactionTributeTo FactionTributeUntil PortRespect"
+            "PortName FactionName CoastalTruce PoliticalPressure Privateer FactionRival MarketOffer FactionSupplyReserve FactionTributeTo FactionTributeUntil PortRespect PirateBanUntil"
         )
         s = {f"WC3Poc{name}": defaultdict(int) for name in fields.split()}
         s.update(WC3PocPortCount=3, WC3PocFactionCount=2, WC3PocCouncilRounds=3,
@@ -179,3 +179,14 @@ class PoliticsRuntimeTests(unittest.TestCase):
         self.assertEqual(s["WC3PocFactionWarChest"][1], 18)
         self.assertEqual(s["WC3PocFactionWarChest"][2], 3)
         self.assertEqual(s["WC3PocFactionTributeTo"][2], 0)
+
+    def test_local_piracy_ban_expires_and_does_not_follow_the_captain(self):
+        s, _, _ = self.setup_war()
+        s["WC3PocPirateBanUntil"][2 * 32 + 3] = 12
+        s["WC3PocCouncilRounds"] = 11
+        trade = s["WC3Poc_PoliticalTradeOpen"]
+        self.assertFalse(trade(2, 3))
+        self.assertTrue(trade(2, 2))
+        self.assertTrue(trade(1, 3))
+        s["WC3PocCouncilRounds"] = 12
+        self.assertTrue(trade(2, 3))

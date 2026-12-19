@@ -13,7 +13,7 @@ class MerchantRuntimeTests(unittest.TestCase):
         fields = (
             "LotBasis LotOrigin Cargo CargoUsed MerchantProfit MerchantScore MerchantRoutes "
             "PortRespect GazetteAskNow GazetteBidNow OfferPrice BidPrice MarketOffer MarketDemand "
-            "Carrier PortVisitor DispatchActive DispatchGood DispatchLots GoodName"
+            "Carrier PortVisitor DispatchActive DispatchGood DispatchLots GoodName PiracyRiskUntil"
         )
         self.s = {f"WC3Poc{name}": defaultdict(int) for name in fields.split()}
         self.cash = 100
@@ -22,7 +22,7 @@ class MerchantRuntimeTests(unittest.TestCase):
             IMaxBJ=max, IMinBJ=min, I2S=str, GetPlayerId=lambda p: p,
             WC3Poc_Say=lambda p, message: None,
             WC3Poc_StoryCost=self.cost,
-            WC3PocMarketGoods=6, WC3Poc_PoliticalTradeOpen=lambda p, port: self.open,
+            WC3PocMarketGoods=6, WC3PocCouncilRounds=0, WC3Poc_PoliticalTradeOpen=lambda p, port: self.open,
         )
         units = ((SRC / "merchant.j", name) for name in ("LotBase", "LotUse", "LotAdd"))
         market = ((SRC / "market.j", name) for name in ("BuyPrice", "Bid", "Trade"))
@@ -85,3 +85,14 @@ class MerchantRuntimeTests(unittest.TestCase):
         self.assertEqual(self.cash, 100)
         self.assertEqual(self.s["WC3PocMarketOffer"][20], 20)
         self.assertEqual(self.s["WC3PocCargo"][4], 0)
+
+    def test_piracy_widens_quotes_at_one_harbor_until_expiry(self):
+        for port in (1, 2):
+            self.prices(port, ask=8, bid=5)
+        self.s["WC3PocPiracyRiskUntil"][1] = 4
+        price = self.s["WC3Poc_BuyPrice"]
+        bid = self.s["WC3Poc_Bid"]
+        self.assertEqual((price(0, 1, 20), bid(0, 1, 20)), (9, 4))
+        self.assertEqual((price(0, 2, 36), bid(0, 2, 36)), (8, 5))
+        self.s["WC3PocCouncilRounds"] = 4
+        self.assertEqual((price(0, 1, 20), bid(0, 1, 20)), (8, 5))

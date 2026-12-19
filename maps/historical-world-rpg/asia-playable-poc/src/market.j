@@ -44,6 +44,9 @@ endfunction
 function WC3Poc_BuyPrice takes integer i, integer port, integer k returns integer
     local integer base = WC3PocOfferPrice[k] + WC3PocGazetteAskNow[k]
     local integer rep = WC3PocPortRespect[i * 32 + port]
+    if WC3PocPiracyRiskUntil[port] > WC3PocCouncilRounds then
+        set base = base + 1
+    endif
     if rep >= 8 then
         return IMaxBJ(1, base - 2)
     elseif rep <= -4 then
@@ -54,6 +57,9 @@ endfunction
 
 function WC3Poc_Bid takes integer i, integer port, integer k returns integer
     local integer base = WC3PocBidPrice[k] + WC3PocGazetteBidNow[k]
+    if WC3PocPiracyRiskUntil[port] > WC3PocCouncilRounds then
+        set base = base - 1
+    endif
     if WC3PocPortRespect[i * 32 + port] >= 8 then
         return IMaxBJ(1, base + 1)
     endif
@@ -71,7 +77,7 @@ function WC3Poc_Trade takes player p, integer port, integer good, boolean buy re
         return
     endif
     if not WC3Poc_PoliticalTradeOpen(p, port) then
-        call WC3Poc_Say(p, "This market is closed to enemy commissions until peace.")
+        call WC3Poc_Say(p, "This market is closed to your captain because of faction war or a piracy ban.")
         return
     endif
     if buy then

@@ -26,3 +26,6 @@
     unit array WC3PocFactionFlotilla
     integer array WC3PocFactionTributeTo
     integer array WC3PocFactionTributeUntil
+    integer array WC3PocPirateInfamy
+    integer array WC3PocPirateBanUntil
+    integer array WC3PocPiracyRiskUntil
