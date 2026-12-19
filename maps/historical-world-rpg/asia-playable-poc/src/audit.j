@@ -125,6 +125,27 @@ function WC3Poc_AuditStandingFreight takes player p, integer i returns nothing
     call WC3Poc_AuditRow(p, 34, 0, I2S(WC3Poc_BoolAsInt(WC3PocDispatchRenewing[i])) + "," + done + dates)
 endfunction
 
+// Preserve the scheduled slot and whether the originally assigned handle
+// still matches that slot. A dead or replaced company can remain pending
+// until its review, so do not infer a valid order from the slot alone.
+function WC3Poc_AuditHarborWatch takes player p, integer i returns nothing
+    local integer port = WC3PocHarborWatchPort[i]
+    local integer key = WC3PocHarborWatchKey[i]
+    local integer n = 1
+    local unit u = WC3PocHarborWatchCompany[i]
+    if port > 0 then
+        call WC3Poc_AuditRow(p, 36, 0, I2S(port) + "," + I2S(key - i * 8) + "," + I2S(WC3PocHarborWatchReview[i]) + "," + I2S(WC3Poc_BoolAsInt(u != null and u == WC3PocCompanyUnit[key])) + "," + I2S(WC3Poc_BoolAsInt(u != null and WC3Poc_CrewAlive(u, p))))
+    else
+        call WC3Poc_AuditRow(p, 36, 0, "0,0,0,0,0")
+    endif
+    loop
+        exitwhen n > WC3PocPortCount
+        call WC3Poc_AuditRow(p, 37, n, I2S(WC3PocHarborWatchAfter[n]) + "," + I2S(WC3PocPiracyRiskUntil[n]))
+        set n = n + 1
+    endloop
+    set u = null
+endfunction
+
 function WC3Poc_Audit takes player p returns nothing
     local integer i = GetPlayerId(p)
     local integer n = 1
@@ -305,6 +326,7 @@ function WC3Poc_Audit takes player p returns nothing
     call WC3Poc_AuditPersonalProgress(p, i)
     call WC3Poc_AuditStandingFreight(p, i)
     call WC3Poc_AuditRow(p, 35, 0, I2S(WC3Poc_BoolAsInt(WC3Poc_OriginalBankPlayer(i))) + "," + I2S(WC3Poc_OriginalBalance(i)))
-    call WC3Poc_AuditRow(p, 99, 0, "22," + I2S(WC3PocAuditRows))
+    call WC3Poc_AuditHarborWatch(p, i)
+    call WC3Poc_AuditRow(p, 99, 0, "23," + I2S(WC3PocAuditRows))
     set u = null
 endfunction

@@ -1247,3 +1247,11 @@ It rejects clicks originating from another player’s dialog or a button
 from the wrong page. Opening/back/close has no clock, ownership, save,
 story-selection or transaction effects. Verify readable button layout and
 private menus inside Reforged before user handoff.
+
+Native audit schema 23 adds the captain's pending harbor-watch order,
+including its company slot, original-handle match, liveness and review
+round. It also records the exact watch cooldown and shipping-risk deadlines
+at all 11 ports. Compare both sides of a reload before the review, then
+observe a valid watch clear its assignment and reduce risk without paying
+gold. The parser rejects missing port rows even with a corrected footer
+count; automated fixtures are not native save evidence.

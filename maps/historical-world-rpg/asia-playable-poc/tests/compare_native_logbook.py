@@ -15,6 +15,17 @@ DEED_ROWS = {(31, 0)}
 PERSONAL_ROWS = {(32, 0), (33, 0)}
 STANDING_FREIGHT_ROWS = {(34, 0)}
 ORIGINAL_BANK_ROWS = {(35, 0)}
+HARBOR_WATCH_ROWS = {(36, 0)} | {(37, port) for port in range(1, 12)}
+VERSION_ROWS = {
+    16: TRADE_AUTHORITY_ROWS,
+    17: MERCHANT_ROWS,
+    18: FOOD_ROWS,
+    19: DEED_ROWS,
+    20: PERSONAL_ROWS,
+    21: STANDING_FREIGHT_ROWS,
+    22: ORIGINAL_BANK_ROWS,
+    23: HARBOR_WATCH_ROWS,
+}
 
 
 def last_snapshot(text):
@@ -83,30 +94,29 @@ def last_snapshot(text):
                 or parts[0] not in {"0", "1"} or not re.fullmatch(r"-?\d+", parts[1])
                 or (parts[0] == "0" and parts[1] != "0")):
             raise ValueError(f"invalid original bank balance row: {label}")
+        if label[0] == 36:
+            if (label != (36, 0) or len(parts) != 5 or not all(v.isdigit() for v in parts)
+                    or any(v not in {"0", "1"} for v in parts[3:])):
+                raise ValueError(f"invalid harbor watch assignment: {label}")
+            port, slot, review = map(int, parts[:3])
+            if not (data == "0,0,0,0,0" or (1 <= port <= 11 and 1 <= slot <= 4 and review > 0)):
+                raise ValueError(f"invalid harbor watch assignment: {label}")
+        if label[0] == 37 and (label not in HARBOR_WATCH_ROWS or len(parts) != 2
+                or not all(v.isdigit() for v in parts)):
+            raise ValueError(f"invalid harbor watch deadline: {label}")
         active[label] = data
         if label == (99, 0):
             version = parts[0]
-            mandatory = MANDATORY | (TRADE_AUTHORITY_ROWS if version in {"16", "17", "18", "19", "20", "21", "22"} else set())
-            if version in {"17", "18", "19", "20", "21", "22"}:
-                mandatory |= MERCHANT_ROWS
-            if version in {"18", "19", "20", "21", "22"}:
-                mandatory |= FOOD_ROWS
-            if version in {"19", "20", "21", "22"}:
-                mandatory |= DEED_ROWS
-            if version in {"20", "21", "22"}:
-                mandatory |= PERSONAL_ROWS
-            if version in {"21", "22"}:
-                mandatory |= STANDING_FREIGHT_ROWS
-            if version == "22":
-                mandatory |= ORIGINAL_BANK_ROWS
-            if (version not in {"15", "16", "17", "18", "19", "20", "21", "22"} or not mandatory.issubset(active)
-                    or (version not in {"19", "20", "21", "22"} and DEED_ROWS.intersection(active))
-                    or (version not in {"20", "21", "22"} and PERSONAL_ROWS.intersection(active))
-                    or (version not in {"21", "22"} and STANDING_FREIGHT_ROWS.intersection(active))
-                    or (version != "22" and ORIGINAL_BANK_ROWS.intersection(active))
-                    or (version not in {"18", "19", "20", "21", "22"} and FOOD_ROWS.intersection(active))
-                    or (version in {"15", "16"} and MERCHANT_ROWS.intersection(active))
-                    or (version == "15" and TRADE_AUTHORITY_ROWS.intersection(active))
+            if version not in {str(n) for n in range(15, 24)}:
+                raise ValueError("incomplete native audit output")
+            mandatory = MANDATORY.copy()
+            unexpected = set()
+            for introduced, rows in VERSION_ROWS.items():
+                if int(version) >= introduced:
+                    mandatory |= rows
+                else:
+                    unexpected |= rows
+            if (not mandatory.issubset(active) or unexpected.intersection(active)
                     or data != f"{version},{len(active)-1}"):
                 raise ValueError("incomplete native audit output")
             result = active.copy()
