@@ -36,7 +36,8 @@ def localize(authored_jass: bytes, translations: dict[str, str]):
         code = line.lstrip()
         if code.startswith("//"):
             continue
-        if COMMAND.search(code) or NATIVE.search(code):
+        outside_text = TOKEN.sub('""', code)
+        if COMMAND.search(outside_text) or NATIVE.search(outside_text):
             protected.update(TOKEN.findall(code))
     overlap = protected.intersection(translations)
     if overlap:

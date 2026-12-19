@@ -47,3 +47,28 @@ endfunction
                 for route in story["routes"]:
                     self.assertIn(route["label"], translations)
                     self.assertIn(route["outcome"], translations)
+
+    def test_condition_words_inside_player_facing_strings_are_not_code(self):
+        source = b'    call WC3Poc_Say(p, "The cargo pays if it arrives.")\n'
+        line = "貨物抵達後才可領賞。"
+        result, missing = localize(source, {"The cargo pays if it arrives.": line})
+        self.assertIn(line.encode(), result)
+        self.assertEqual(missing, [])
+
+    def test_freight_and_harbor_catalogs_have_traditional_text(self):
+        import json
+        scenario = Path(__file__).resolve().parents[1] / "scenario"
+        translations = read_catalog(scenario / "zh-Hant-HK.json")
+        for name, groups in (
+            ("dispatches", {"dispatches": ("title", "brief")}),
+            ("civic", {"ports": ("council", "work"), "research": ("title",)}),
+            ("crew", {"recruits": ("name",)}),
+            ("politics", {"factions": ("name", "title")}),
+            ("faith", {"networks": ("name",)}),
+        ):
+            data = json.loads((scenario / f"{name}.json").read_text())
+            for group, keys in groups.items():
+                for record in data[group]:
+                    for key in keys:
+                        with self.subTest(catalog=name, field=key, name=record[key]):
+                            self.assertTrue(record[key] in translations, record[key])

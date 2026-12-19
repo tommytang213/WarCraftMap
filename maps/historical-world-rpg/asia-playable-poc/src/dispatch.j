@@ -95,7 +95,7 @@ function WC3Poc_DispatchBoard takes player p, integer i returns nothing
     local integer n = WC3PocDispatchActive[i]
     local integer shown = 0
     if n != 0 then
-        call WC3Poc_Say(p, "Active: " + WC3PocDispatchTitle[n] + " to " + WC3PocPortName[WC3PocDispatchTo[n]] + ". Use -dispatch deliver or -dispatch abandon.")
+        call WC3Poc_Say(p, "Active: " + WC3PocDispatchTitle[n] + " | destination: " + WC3PocPortName[WC3PocDispatchTo[n]] + ". Use -dispatch deliver or -dispatch abandon.")
         return
     endif
     if port == 0 then
@@ -108,7 +108,7 @@ function WC3Poc_DispatchBoard takes player p, integer i returns nothing
         if WC3PocDispatchFrom[n] == port and WC3Poc_DispatchOffer(n) and not WC3PocDispatchClosed[i * 64 + n] then
             set shown = shown + 1
             call WC3Poc_Say(p, I2S(n) + ". " + WC3PocDispatchTitle[n] + ": " + WC3PocDispatchBrief[n])
-            call WC3Poc_Say(p, "-dispatch take " + I2S(n) + " | " + I2S(WC3PocDispatchLots[n]) + " " + WC3PocGoodName[WC3PocDispatchGood[n]] + " lots to " + WC3PocPortName[WC3PocDispatchTo[n]] + " for " + I2S(WC3PocDispatchPay[n]) + " gold and 2 destination trust.")
+            call WC3Poc_Say(p, "-dispatch take " + I2S(n) + " | " + I2S(WC3PocDispatchLots[n]) + " " + WC3PocGoodName[WC3PocDispatchGood[n]] + " lots to " + WC3PocPortName[WC3PocDispatchTo[n]] + " | payout: " + I2S(WC3PocDispatchPay[n]) + " gold and 2 destination trust.")
         endif
         set n = n + 1
     endloop
