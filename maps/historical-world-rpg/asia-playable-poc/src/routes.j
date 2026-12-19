@@ -25,7 +25,7 @@ function WC3Poc_RoutesChat takes nothing returns nothing
     local integer c = 0
     local string cmd = GetEventPlayerChatString()
     if cmd == "-route" then
-        call WC3Poc_Say(p, "Use -route story / freight / clue, -route crew N, or -route N for a harbor already in your chart.")
+        call WC3Poc_Say(p, "Use -route story / freight / clue / war, -route crew N, or -route N for a harbor already in your chart.")
         if choice > 0 then
             call WC3Poc_Say(p, "Story: " + WC3PocStoryTitle[WC3PocCurrentStory[i]] + " -> " + WC3PocPortName[WC3PocStoryDestination[choice]] + ".")
         endif
@@ -39,6 +39,13 @@ function WC3Poc_RoutesChat takes nothing returns nothing
         call WC3Poc_RoutePing(p, WC3PocStoryDestination[choice], "Story", WC3PocStoryTraveler[i])
     elseif cmd == "-route freight" then
         call WC3Poc_RoutePing(p, WC3PocDispatchTo[freight], "Freight", WC3PocDispatchCarrier[i])
+    elseif cmd == "-route war" then
+        set port = WC3Poc_WarObjective(WC3PocAllegiance[i])
+        if port != 0 then
+            call WC3Poc_RoutePing(p, port, "War objective", null)
+        else
+            call WC3Poc_Say(p, "No current objective for your faction commission.")
+        endif
     elseif cmd == "-route clue" then
         call WC3Poc_RoutePing(p, WC3Poc_ExploreNextPort(i, clue), "Clue coast", WC3PocExploreScout[i])
     elseif SubString(cmd, 0, 12) == "-route crew " then

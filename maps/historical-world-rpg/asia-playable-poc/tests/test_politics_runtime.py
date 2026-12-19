@@ -35,7 +35,7 @@ class PoliticsRuntimeTests(unittest.TestCase):
         }.items():
             s[f"WC3Poc{name}"].update(values)
         names = ("PoliticalTradeOpen", "ChooseWarGoal", "FactionWar",
-                 "FactionPeace", "PoliticalMinute")
+                 "FactionPeace", "PoliticalMinute", "WarObjective")
         run_functions(s, [(SRC, f"WC3Poc_{name}") for name in names])
         return s, notes, garrison
 
@@ -45,6 +45,9 @@ class PoliticsRuntimeTests(unittest.TestCase):
         trade = s["WC3Poc_PoliticalTradeOpen"]
         tick()
         self.assertEqual(s["WC3PocFactionCampaignGoal"][1], 3)
+        self.assertEqual(s["WC3Poc_WarObjective"](1), 3)
+        self.assertEqual(s["WC3Poc_WarObjective"](2), 3)
+        self.assertEqual(s["WC3Poc_WarObjective"](0), 0)
         self.assertFalse(trade(0, 3))
         self.assertTrue(trade(2, 3))  # Neutral trader.
         s["WC3PocPrivateer"].update({0: 1, 1: 1, 2: 3})
@@ -58,6 +61,8 @@ class PoliticsRuntimeTests(unittest.TestCase):
         self.assertEqual(s["WC3PocFactionWarChest"][1], 7)
         self.assertEqual(s["WC3PocCoastalWar"][1], 0)
         self.assertEqual(s["WC3PocCoastalWar"][2], 0)
+        self.assertEqual(s["WC3Poc_WarObjective"](1), 0)
+        self.assertEqual(s["WC3Poc_WarObjective"](2), 0)
         self.assertEqual(s["WC3PocPoliticalPressure"][3], 0)
         self.assertEqual([s["WC3PocPrivateer"][p] for p in range(3)], [0, 0, 3])
         self.assertTrue(trade(1, 3))

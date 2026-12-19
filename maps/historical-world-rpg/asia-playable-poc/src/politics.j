@@ -154,6 +154,38 @@ function WC3Poc_ChooseOrigin takes player p, integer kind returns nothing
     endif
 endfunction
 
+function WC3Poc_WarObjective takes integer faction returns integer
+    local integer rival = WC3PocCoastalWar[faction]
+    local integer port = WC3PocFactionCampaignGoal[faction]
+    if faction <= 0 or rival <= 0 or faction == rival or WC3PocCoastalWar[rival] != faction then
+        return 0
+    endif
+    if port != 0 and WC3PocPoliticalOwner[port] == rival then
+        return port
+    endif
+    set port = WC3PocFactionCampaignGoal[rival]
+    if port != 0 and WC3PocPoliticalOwner[port] == faction then
+        return port
+    endif
+    return 0
+endfunction
+
+function WC3Poc_WarBrief takes player p, integer faction returns nothing
+    local integer rival = WC3PocCoastalWar[faction]
+    local integer port = WC3Poc_WarObjective(faction)
+    local integer attacker = faction
+    local string role = "assault"
+    if port == 0 then
+        return
+    endif
+    if WC3PocPoliticalOwner[port] == faction then
+        set attacker = rival
+        set role = "relief"
+    endif
+    call WC3Poc_Say(p, "War objective: " + WC3PocPortName[port] + " | pressure " + I2S(WC3PocPoliticalPressure[port]) + "/9 | attacker treasury " + I2S(WC3PocFactionWarChest[attacker]) + " | campaign rounds left " + I2S(IMaxBJ(0, 6 - WC3PocFactionExhaustion[attacker])) + ".")
+    call WC3Poc_Say(p, "Use -route war to mark the objective, then -company " + role + " N with a supplied local company.")
+endfunction
+
 function WC3Poc_PoliticsBoard takes player p, integer port returns nothing
     local integer i = GetPlayerId(p)
     local integer f = WC3PocAllegiance[i]
@@ -165,6 +197,7 @@ function WC3Poc_PoliticsBoard takes player p, integer port returns nothing
         call WC3Poc_Say(p, "No political commission. Remain neutral, or use -pact join at a faction seat with 5 local trust.")
     else
         call WC3Poc_Say(p, "Commission: " + WC3PocFactionTitle[f] + " for " + WC3PocFactionName[f] + ". " + WC3PocCoastalBulletin[f])
+        call WC3Poc_WarBrief(p, f)
     endif
     if port != 0 then
         call WC3Poc_Say(p, WC3PocPortName[port] + ": " + WC3PocFactionName[office] + ", defense " + I2S(WC3PocPoliticalDefense[port]) + ", company defense +" + I2S(WC3Poc_GarrisonStrength(port, office)) + ", pressure " + I2S(WC3PocPoliticalPressure[port]) + "/9.")

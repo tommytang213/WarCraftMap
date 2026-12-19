@@ -235,3 +235,5 @@ During a coastal war, bring a company with at least 3 rations to the actual
 campaign objective. Use `-company assault N` for your faction's attack or
 `-company relief N` to support the defending faction. Each costs 2 rations,
 and each side can affect the objective once per council round.
+`-pact` lists the active objective, siege pressure and remaining resources;
+`-route war` pins it for either commissioned side. Neutral captains get no war pin.
