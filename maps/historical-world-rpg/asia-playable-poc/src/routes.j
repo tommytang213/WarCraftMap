@@ -5,7 +5,7 @@ function WC3Poc_RoutePing takes player p, integer port, string label, unit trave
         if traveler == null then
             call WC3Poc_Say(p, label + ": " + WC3PocPortName[port] + " marked on your minimap.")
         else
-            call WC3Poc_Say(p, label + ": take " + GetUnitName(traveler) + " to " + WC3PocPortName[port] + ". Landing marked on your minimap.")
+            call WC3Poc_Say(p, label + ": take " + GetUnitName(traveler) + " to " + WC3PocPortName[port] + ". Approach marked on your minimap.")
         endif
         if traveler != null and WC3Poc_UsesBerth(traveler) then
             call PingMinimapForPlayer(p, WC3PocPortBerthX[port], WC3PocPortBerthY[port], 5.0)
@@ -35,6 +35,12 @@ function WC3Poc_RoutesChat takes nothing returns nothing
         if clue > 0 then
             call WC3Poc_Say(p, "Clue: " + WC3PocExploreTitle[clue] + ". The pin marks the port, not the hidden cache.")
         endif
+    elseif cmd == "-route start" then
+        call WC3Poc_RoutePing(p, 1, "Starting harbor", null)
+        call WC3Poc_Say(p, "Arrive by land and type -port. For a ship berth use -route start sea.")
+    elseif cmd == "-route start sea" then
+        call PingMinimapForPlayer(p, WC3PocPortBerthX[1], WC3PocPortBerthY[1], 5.0)
+        call WC3Poc_Say(p, "Guangzhou's ship berth is marked. Arrive aboard and type -port.")
     elseif cmd == "-route story" then
         call WC3Poc_RoutePing(p, WC3PocStoryDestination[choice], "Story", WC3PocStoryTraveler[i])
     elseif cmd == "-route freight" then
@@ -121,7 +127,7 @@ function WC3Poc_NextAction takes player p, integer port returns nothing
         return
     endif
     if port == 0 then
-        call WC3Poc_Say(p, "Move a land unit to a harbor or a ship to its berth for local opportunities.")
+        call WC3Poc_Say(p, "New to these waters? Use -route start for a land approach or -route start sea for a berth, then visit and type -port.")
         return
     endif
     call WC3Poc_Say(p, "At " + WC3PocPortName[port] + ":")

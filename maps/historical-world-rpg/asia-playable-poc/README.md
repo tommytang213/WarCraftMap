@@ -55,6 +55,8 @@ and balance are not verified by the package build.
 ## Development checkpoint: Port stories
 
 The prototype adds 59 optional stories with 118 branches at 11 named harbors.
+Start at Guangzhou with a private land or water pin (`-route start` or
+`-route start sea`); the pin does not reveal chart rewards or move units.
 At a harbor use `-port` for its board and `-port <number>` for the briefing.
 Choose `-port a` or `-port b` and pay listed costs at origin. At the listed
 destination, bring the exact unit named when you accepted. `-port finish`

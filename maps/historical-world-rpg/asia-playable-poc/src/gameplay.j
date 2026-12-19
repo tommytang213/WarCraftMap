@@ -307,7 +307,7 @@ function WC3Poc_Intro takes nothing returns nothing
     loop
         exitwhen i >= 12
         if GetPlayerController(Player(i)) == MAP_CONTROL_USER and GetPlayerSlotState(Player(i)) == PLAYER_SLOT_STATE_PLAYING then
-            call WC3Poc_Say(Player(i), "Type -harbor for your command guide. Visit a named harbor and type -port for local stories.")
+            call WC3Poc_Say(Player(i), "Start with -route start (land) or -route start sea (ship). Use -harbor for the guide, or -port when you arrive.")
         endif
         set i = i + 1
     endloop

@@ -16,9 +16,11 @@ class RouteTests(unittest.TestCase):
             "WC3PocCurrentBranch": defaultdict(int), "WC3PocDispatchActive": defaultdict(int),
             "WC3PocExploreActive": defaultdict(int), "WC3PocAllegiance": {0: 1}, "WC3PocPortCount": 11,
             "WC3PocFrontPostX": {3: 1232.0}, "WC3PocFrontPostY": {3: -4880.0},
-            "WC3PocPortName": {3: "Wenzhou", 9: "Haojing"},
+            "WC3PocPortName": {1: "Guangzhou", 3: "Wenzhou", 9: "Haojing"},
             "WC3PocCaptiveBroker": {0: 9}, "WC3PocCaptiveEscort": {0: "escort"},
-            "WC3PocPortBerthX": {9: -4304.0}, "WC3PocPortBerthY": {9: -10096.0},
+            "WC3PocPortX": {1: -6000.0}, "WC3PocPortY": {1: -7440.0},
+            "WC3PocExploreCharted": defaultdict(int),
+            "WC3PocPortBerthX": {1: -6000.0, 9: -4304.0}, "WC3PocPortBerthY": {1: -7600.0, 9: -10096.0},
             "GetTriggerPlayer": lambda: 0, "GetPlayerId": lambda p: p,
             "GetEventPlayerChatString": lambda: self.cmd,
             "GetUnitName": lambda unit: unit, "WC3Poc_UsesBerth": lambda unit: unit == "escort",
@@ -46,3 +48,11 @@ class RouteTests(unittest.TestCase):
         self.s["WC3Poc_RoutesChat"]()
         self.assertEqual(len(self.pings), 1)
         self.assertEqual(self.s["WC3PocCaptiveBroker"][0], 9)
+
+    def test_start_marks_exact_approach_without_marking_chart_as_completed(self):
+        self.cmd = "-route start"
+        self.s["WC3Poc_RoutesChat"]()
+        self.cmd = "-route start sea"
+        self.s["WC3Poc_RoutesChat"]()
+        self.assertEqual(self.pings, [(0,-6000.0,-7440.0,5.0),(0,-6000.0,-7600.0,5.0)])
+        self.assertEqual(dict(self.s["WC3PocExploreCharted"]), {})

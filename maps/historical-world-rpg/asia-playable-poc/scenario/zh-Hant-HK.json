@@ -583,7 +583,7 @@
   " marked on your minimap.": "已在小地圖標記。",
   ": take ": "：請帶",
   " to ": "前往",
-  ". Landing marked on your minimap.": "。登岸位置已在小地圖標記。",
+  ". Approach marked on your minimap.": "。小地圖已標示前往位置。",
   "Use -route story / freight / clue / war / front / captive, -route crew N, or -route N for a charted harbor.": "路線可用 -route story / freight / clue / war / front / captive；也可用 -route crew N，或輸入 -route N 標記已記入海圖的港口。",
   "Story: ": "故事：",
   "Freight: ": "貨運：",
@@ -769,7 +769,7 @@
   "The watch is clear. Type -hc claim to receive payment.": "值更已完成。輸入 -hc claim 領賞。",
   "Beacon sighted. Bring your captain back to the starting point.": "已看見航標，請帶船長返回起點。",
   "Route complete. Type -hc claim to receive payment.": "路線已完成。輸入 -hc claim 領賞。",
-  "Type -harbor for your command guide. Visit a named harbor and type -port for local stories.": "輸入 -harbor 查閱指令指南。前往具名港口後，可輸入 -port 閱讀本地故事。",
+  "Start with -route start (land) or -route start sea (ship). Use -harbor for the guide, or -port when you arrive.": "由 -route start（陸路）或 -route start sea（船隻）開始。用 -harbor 看指南，到埗後輸入 -port。",
   "Chart recorded: ": "已記入海圖：",
   "This cache has already paid out.": "這處藏寶已領取過獎勵。",
   "Finish or release your existing clue (-chart abandon).": "請先完成或放棄原有線索（-chart abandon）。",
@@ -1277,7 +1277,7 @@
   ". Review it, then choose -port a or -port b.": "。查看內容後，輸入 -port a 或 -port b 作選擇。",
   "Clue in progress: ": "正在追查的線索：",
   ". Mark the next coast with -route clue.": "。用 -route clue 標示下一段海岸。",
-  "Move a land unit to a harbor or a ship to its berth for local opportunities.": "把步行單位移到港口，或讓船隻駛到泊位，即可查看當地可做的事。",
+  "New to these waters? Use -route start for a land approach or -route start sea for a berth, then visit and type -port.": "初到這片海域？用 -route start 標示陸路入口，或用 -route start sea 標示泊位。到埗後輸入 -port。",
   "At ": "所在港口：",
   " open local stories. Use -port to see the board.": " 則本地故事可接。輸入 -port 查看告示板。",
   "Record this harbor: -chart visit ": "把此港記入航圖：-chart visit ",
@@ -1350,5 +1350,8 @@
   "Reconstruction funded. Normal production resumes on the next work cycle.": "已撥款修復，下一個生產周期恢復正常。",
   "Early reconstruction costs 35 gold and 8 lumber. Otherwise the works reopen when the recovery period ends.": "提前修復需付 35 金及 8 木材；不付款，工坊會在復原期完結後重開。",
   "Works disrupted after capture. Recovery rounds left: ": "港口易手後工坊受損，復原尚餘輪數：",
-  ". Stewards may use -civic rebuild (35 gold, 8 lumber).": "。管事可用 -civic rebuild 提前修復（35 金、8 木材）。"
+  ". Stewards may use -civic rebuild (35 gold, 8 lumber).": "。管事可用 -civic rebuild 提前修復（35 金、8 木材）。",
+  "Starting harbor": "起步港口",
+  "Arrive by land and type -port. For a ship berth use -route start sea.": "徒步到埗後輸入 -port；要標示船隻泊位，用 -route start sea。",
+  "Guangzhou's ship berth is marked. Arrive aboard and type -port.": "小地圖已標示廣州泊位。乘船到埗後輸入 -port。"
 }
