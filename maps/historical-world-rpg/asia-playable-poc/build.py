@@ -10,7 +10,7 @@ import struct
 import sys
 from pathlib import Path
 
-from port_catalog import compile_civic, compile_crews, compile_dispatches, compile_faith, compile_markets, compile_politics, compile_ports
+from port_catalog import compile_civic, compile_crews, compile_dispatches, compile_faith, compile_markets, compile_personal_stories, compile_politics, compile_ports
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "_shared" / "tooling"))
@@ -161,6 +161,8 @@ def build(source: Path, output: Path, src: Path = HERE / "src") -> dict:
     markets = compile_markets(market_data, (src / "market.j").read_bytes(), len(catalog["ports"]))
     crew_data = json.loads((src.parent / "scenario" / "crew.json").read_text(encoding="utf-8"))
     crews = compile_crews(crew_data, (src / "crew.j").read_bytes(), catalog["ports"])
+    personal_data = json.loads((src.parent / "scenario" / "crew-stories.json").read_text(encoding="utf-8"))
+    personal = compile_personal_stories(personal_data, (src / "crew_stories.j").read_bytes(), crew_data["recruits"], catalog["ports"])
     civic_data = json.loads((src.parent / "scenario" / "civic.json").read_text(encoding="utf-8"))
     civic = compile_civic(civic_data, (src / "civic.j").read_bytes(), len(catalog["ports"]), len(market_data["goods"]))
     politics_data = json.loads((src.parent / "scenario" / "politics.json").read_text(encoding="utf-8"))
@@ -171,8 +173,8 @@ def build(source: Path, output: Path, src: Path = HERE / "src") -> dict:
     faith = compile_faith(faith_data, (src / "faith.j").read_bytes(), catalog["ports"])
     gameplay = compile_catalog(src.parent / "scenario" / "contracts.json", (src / "gameplay.j").read_bytes())
     anchor = b"function WC3Poc_Init takes nothing returns nothing"
-    extensions = [ports, (src / "garrison.j").read_bytes(), politics, faith, markets, (src / "naval.j").read_bytes(),
-                  crews, (src / "company.j").read_bytes(), (src / "progression.j").read_bytes(), civic, (src / "explore.j").read_bytes(), dispatches]
+    extensions = [(src / "loyalty.j").read_bytes(), ports, (src / "garrison.j").read_bytes(), politics, faith, markets, (src / "naval.j").read_bytes(),
+                  crews, personal, (src / "company.j").read_bytes(), (src / "progression.j").read_bytes(), civic, (src / "explore.j").read_bytes(), dispatches]
     gameplay = replace_once(gameplay, anchor, b"\n\n".join([*extensions, anchor]))
     declarations = b"\n".join((src / name).read_bytes() for name in (
         "globals.j", "port_globals.j", "market_globals.j", "naval_globals.j",

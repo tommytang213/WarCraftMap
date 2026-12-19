@@ -15,3 +15,11 @@
     integer array WC3PocEquipmentLumber
     integer array WC3PocEquipmentPiece
     integer array WC3PocEquipmentPair
+    integer array WC3PocCrewTrust
+    integer array WC3PocCrewPersonal
+    boolean array WC3PocCrewOath
+    integer array WC3PocCrewAffinityBonus
+    integer array WC3PocCrewPersonalTo
+    string array WC3PocCrewPersonalTitle
+    string array WC3PocCrewPersonalBrief
+    string array WC3PocCrewPersonalEnd

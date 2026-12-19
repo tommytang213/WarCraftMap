@@ -25,7 +25,7 @@ their own runtime, not proof that a JASS map executes the mechanic.
 
 | Locked area | Current Harbor Trials | Reuse / adapt | Acceptance witness in Asia |
 | --- | --- | --- | --- |
-| Origin, allegiance, titles; historical characters | 3 selectable backgrounds, 5 allegiance/title paths, and 4 named recruits with port/standing/cost gates | Reuse character profiles and dated origin data; adapt creation and recruitment | Distinct starting roles alter access or resources; allegiance changes title/permissions; companions obey eligibility and persist. |
+| Origin, allegiance, titles; historical characters | 3 selectable backgrounds, 5 allegiance/title paths, and 4 named recruits with port/standing/cost gates, individual authored voyages and earned loyalty | Reuse character profiles and dated origin data; adapt creation and recruitment | Distinct starting roles alter access or resources; allegiance changes title/permissions; companions obey eligibility and persist. |
 | Hero allocation, growth, defeat/recovery; recovery and god-mode lifecycle | Level-earned bounded allocation and paid same-handle hero revival; unstuck and recovery tools not shipped | Adapt hero progression and recovery from corresponding design docs/tests | Earn and spend points, reject invalid allocation, defeat and recover, exercise unstuck and access-restricted debugging, reload progression. |
 | Equipment, rarity, comparisons, sets, inventory | 2 replaceable slots and 2 functional stat sets; no broader inventory, transfer, rarity, or loot rules yet | Reuse Asia-Pacific item definitions; adapt inventory and equip UI | Collect, equip and compare contextual gear; set threshold changes stats; enforce slot/level constraints, consume or transfer items, persist ownership. |
 | Vessel progression/refits; ownership and roster; land/naval combat | 2 commissionable vessels, individual hull/rigging/drill, repairs, and bounded escort patrol combat. Exact-vessel freight and patrol service advance bounded navigation or gunnery bonuses. 2 recruitable melee/ranged land companies have individually tracked rations bought from local markets. Controller traditions and independent native proof pending. | Reuse Asia-Pacific rosters, naval catalogue and effect bindings; adapt orders, experience and upgrade logic | Recruit contrasting units and ships, issue orders, exercise distinguishing combat effects; two same-class ships retain independent refits and progression. |
@@ -156,3 +156,14 @@ counts. Check that a successful occupation or exhausted campaign ends conflict;
 confirm capital seats cannot be selected and trading permissions reflect the
 actual controller. Native evidence: pending. This is competition over trade
 administration, not physical movement of faction armies or control of base units.
+
+### Companion loyalty playthrough
+
+Recruit 2 different heroes. Start a home-port request with one, then try to
+complete it with the other. Complete the personal voyage with the correct
+hero, check that only that hero gains trust and the first affinity bonus,
+and confirm the request and payout cannot be repeated. Settle 4 different
+local stories with the same hero, return home, and pledge the oath. Test the
+attribute bonus against worn gear and allocated hero points before and after
+revival. Save and fully reopen the client; compare quest completion, trust,
+oath, gear and all 3 attributes. Native evidence: pending.

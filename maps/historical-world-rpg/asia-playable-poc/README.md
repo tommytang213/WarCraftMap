@@ -168,3 +168,8 @@ Factions now pick one viable peripheral trade objective instead of attacking
 every rival port. War funds and exhaustion limit campaigns. A commissioned
 captain can move up to 2 supplied companies into a friendly controller's port
 radius to add local defense. The local `-pact` board shows the extra defense.
+
+Each named companion now has a personal voyage: `-crew request N` at home,
+then `-crew finish N` at the destination. The companion who actually finishes
+an ordinary local story earns trust too. Return home with 8 trust and a
+resolved personal request to become Oathbound with `-crew oath N`.

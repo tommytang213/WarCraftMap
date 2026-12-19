@@ -311,3 +311,23 @@ def compile_faith(document, template, ports):
             raise ValueError("expected single faith insertion marker")
         template = template.replace(marker, "\n".join(values).encode("ascii"))
     return template
+
+
+def compile_personal_stories(rows, template, crews, ports):
+    marker = b"    // @PERSONAL_STORIES@"
+    if not isinstance(rows, list) or len(rows) != len(crews) or template.count(marker) != 1:
+        raise ValueError("each companion needs 1 personal story and one catalog marker")
+    crew_ports = {r["id"]: r["port"] for r in crews}
+    valid_ports, seen, out = {r["id"] for r in ports}, set(), []
+    for row in rows:
+        if set(row) != {"crew", "destination", "title", "brief", "outcome"}:
+            raise ValueError("unexpected companion story fields")
+        key = _number(row["crew"], 1, len(crews))
+        dest = _number(row["destination"], 1, len(ports))
+        if key in seen or key not in crew_ports or dest not in valid_ports or dest == crew_ports[key]:
+            raise ValueError("duplicate companion or unresolved personal itinerary")
+        seen.add(key)
+        out.append(f"    set WC3PocCrewPersonalTo[{key}] = {dest}")
+        for field, name in (("title", "Title"), ("brief", "Brief"), ("outcome", "End")):
+            out.append(f"    set WC3PocCrewPersonal{name}[{key}] = {_text(row[field], 200)}")
+    return template.replace(marker, "\n".join(out).encode("ascii"))

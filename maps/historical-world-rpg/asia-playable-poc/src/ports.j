@@ -115,6 +115,7 @@ function WC3Poc_StoryClose takes player p, integer i, boolean finish returns not
             set WC3PocPortRespect[key] = WC3PocPortRespect[key] + WC3PocStoryRespect[b]
             call WC3Poc_StoryCost(p, -WC3PocStoryRewardGold[b], -WC3PocStoryRewardLumber[b])
             call WC3Poc_Say(p, WC3PocStoryOutcome[b])
+            call WC3Poc_CrewBondCredit(p, traveler, 1)
             call WC3Poc_Say(p, "Payout: " + I2S(WC3PocStoryRewardGold[b]) + " gold / " + I2S(WC3PocStoryRewardLumber[b]) + " lumber. Local trust is now " + I2S(WC3PocPortRespect[key]) + ".")
         else
             set WC3PocStoryResult[i * 256 + n] = -1

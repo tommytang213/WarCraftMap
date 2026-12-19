@@ -98,7 +98,7 @@ function WC3Poc_CrewCommand takes nothing returns nothing
     local integer key = 0
     local string id = ""
     if s == "-crew" then
-        call WC3Poc_Say(p, "-crew recruit N | -crew coat N 1/2 | -crew kit N 1/2. Marine set: STR; Pilot set: AGI. Pieces replace the occupied slot.")
+        call WC3Poc_Say(p, "-crew recruit N | -crew coat N 1/2 | -crew kit N 1/2. Marine set: STR; Pilot set: AGI. Pieces replace the occupied slot. -crew request N / finish N / oath N.")
     endif
     loop
         exitwhen n > WC3PocCrewCount
@@ -108,7 +108,7 @@ function WC3Poc_CrewCommand takes nothing returns nothing
             if WC3PocCrewUnit[key] == null then
                 call WC3Poc_Say(p, id + ". " + WC3PocCrewName[n] + ": " + WC3PocPortName[WC3PocCrewPort[n]] + ", standing " + I2S(WC3PocCrewRespect[n]) + ", " + I2S(WC3PocCrewGold[n]) + " gold / " + I2S(WC3PocCrewLumber[n]) + " lumber.")
             else
-                call WC3Poc_Say(p, id + ". " + WC3PocCrewName[n] + " recruited; coat / kit: " + I2S(WC3PocCrewCoat[key]) + " / " + I2S(WC3PocCrewKit[key]))
+                call WC3Poc_Say(p, id + ". " + WC3PocCrewName[n] + " recruited; coat / kit: " + I2S(WC3PocCrewCoat[key]) + " / " + I2S(WC3PocCrewKit[key]) + " | " + WC3Poc_CrewBondLabel(key) + " " + I2S(WC3PocCrewTrust[key]) + "/8")
             endif
         elseif s == "-crew recruit " + id then
             call WC3Poc_CrewRecruit(p, n, key)
