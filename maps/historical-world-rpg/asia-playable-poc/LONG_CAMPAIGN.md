@@ -149,3 +149,10 @@ charging twice keeps the returning crews' supplies moving. The new choice
 changes either the public repair berth at Haojing or a separate timber
 order in Tainan, with a different sequel at each port. The player never
 travels to an off-map Malacca.
+
+News of [Johor's 1699 succession](https://sejarah-nusantara.anri.go.id/hartakarun/item/07/introduction)
+opens a late-century fictional shipping dispute in Haojing. A captain's
+completed 1641 public repair berth can change the 1699 market response.
+Choose whether to guard the sealed cargo in Haojing or finance a separate
+Manila shipment; specific follow-ups follow each choice. The documented
+change of ruler is not a playable outcome.

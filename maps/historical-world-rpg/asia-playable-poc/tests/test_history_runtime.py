@@ -17,7 +17,7 @@ class HistoryTests(unittest.TestCase):
         data = json.loads((HERE / "scenario/chronicle.json").read_text())
         stories = json.loads((HERE / "scenario/ports.json").read_text())["stories"]
         result = compile_history(data, SRC.read_bytes(), history, 11, 6, stories)
-        self.assertIn(b"set WC3PocHistoryCount = 15", result)
+        self.assertIn(b"set WC3PocHistoryCount = 16", result)
         self.assertIn(b"set WC3PocHistoryStartDate[9] = 16190530", result)
         self.assertIn(b"set WC3PocHistoryLegacyBranch[9] = 153", result)
         self.assertIn(b"set WC3PocHistoryLegacyBranch[10] = 142", result)
@@ -26,10 +26,12 @@ class HistoryTests(unittest.TestCase):
         self.assertIn(b"set WC3PocHistoryStartDate[13] = 16661219", result)
         self.assertIn(b"set WC3PocHistoryLegacyBranch[14] = 172", result)
         self.assertIn(b"set WC3PocHistoryStartDate[14] = 16880601", result)
-        self.assertIn(b"set WC3PocHistoryLegacyBranch[15] = 156", result)
-        self.assertIn(b"set WC3PocHistoryYear[15] = 1708", result)
+        self.assertIn(b"set WC3PocHistoryLegacyBranch[16] = 156", result)
+        self.assertIn(b"set WC3PocHistoryYear[16] = 1708", result)
         self.assertIn(b"set WC3PocHistoryStartDate[11] = 16410114", result)
         self.assertIn(b"set WC3PocHistoryLegacyBranch[11] = 178", result)
+        self.assertIn(b"set WC3PocHistoryStartDate[15] = 16990903", result)
+        self.assertIn(b"set WC3PocHistoryLegacyBranch[15] = 212", result)
         data[1]["year"] += 1
         with self.assertRaises(ValueError):
             compile_history(data, SRC.read_bytes(), history, 11, 6, stories)

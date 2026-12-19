@@ -4266,6 +4266,132 @@
           }
         }
       ]
+    },
+    {
+      "id": 112,
+      "port": 9,
+      "gate": {
+        "kind": "milestone",
+        "value": "johor_riau_network"
+      },
+      "title": "The Broken Counterseal",
+      "brief": "A shipment arrives with two competing signatures. One broker wants to turn the whole lot away. The porters have already made their own inventory.",
+      "routes": [
+        {
+          "destination": 9,
+          "costGold": 20,
+          "costLumber": 4,
+          "rewardGold": 55,
+          "rewardLumber": 0,
+          "reputation": 5,
+          "label": "Give the watch a place to keep sealed disputed cargo",
+          "outcome": "The watch accepts the warehouse inventory and keeps the sealed cargo away from private seizure.",
+          "impact": {
+            "kind": "defense",
+            "good": 0
+          }
+        },
+        {
+          "destination": 8,
+          "costGold": 25,
+          "costLumber": 0,
+          "rewardGold": 64,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Book only the clear lots with a Manila buyer",
+          "outcome": "Manila signs for the undisputed crates. The crew holds the rest under the original inventory.",
+          "impact": {
+            "kind": "demand",
+            "good": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": 113,
+      "port": 9,
+      "gate": {
+        "kind": "priorStory",
+        "value": {
+          "story": 112,
+          "side": 0
+        }
+      },
+      "title": "The Crates Under Seal",
+      "brief": "The watch sorted the seals. Some crates can be sold, but the workers who counted them ask that disputed boxes stay off the auction floor.",
+      "routes": [
+        {
+          "destination": 9,
+          "costGold": 13,
+          "costLumber": 3,
+          "rewardGold": 45,
+          "rewardLumber": 0,
+          "reputation": 5,
+          "label": "Offer only the cleared crates at Haojing",
+          "outcome": "The cleared crates reach open sale. The signed claims stay with the sealed cargo, not the auctioneer.",
+          "impact": {
+            "kind": "offer",
+            "good": 2
+          }
+        },
+        {
+          "destination": 2,
+          "costGold": 20,
+          "costLumber": 0,
+          "rewardGold": 56,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Ask a Quanzhou kiln to fill the disputed order separately",
+          "outcome": "Quanzhou takes a fresh order. The two claims can be heard without making the consignee wait for a replacement.",
+          "impact": {
+            "kind": "demand",
+            "good": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": 114,
+      "port": 8,
+      "gate": {
+        "kind": "priorStory",
+        "value": {
+          "story": 112,
+          "side": 1
+        }
+      },
+      "title": "Who Pays the Holding Fee",
+      "brief": "Manila received its crates. A shipping factor still wants the returning crew to pay rent on the sealed Haojing cargo.",
+      "routes": [
+        {
+          "destination": 8,
+          "costGold": 14,
+          "costLumber": 3,
+          "rewardGold": 46,
+          "rewardLumber": 0,
+          "reputation": 5,
+          "label": "Have the Manila watch witness separate charges",
+          "outcome": "Only the settled shipment appears on the crew's return bill. The other claim remains open at Haojing.",
+          "impact": {
+            "kind": "defense",
+            "good": 0
+          }
+        },
+        {
+          "destination": 9,
+          "costGold": 18,
+          "costLumber": 0,
+          "rewardGold": 52,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Bring the signed bill back and reopen lawful sales",
+          "outcome": "Haojing releases the uncontested surplus and leaves the rent dispute attached to the actual claimant.",
+          "impact": {
+            "kind": "offer",
+            "good": 2
+          }
+        }
+      ]
     }
   ]
 }
