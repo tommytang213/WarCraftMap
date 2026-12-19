@@ -72,3 +72,14 @@ endfunction
                     for key in keys:
                         with self.subTest(catalog=name, field=key, name=record[key]):
                             self.assertTrue(record[key] in translations, record[key])
+
+    def test_military_menus_and_status_leave_no_untranslated_player_text(self):
+        here = Path(__file__).resolve().parents[1]
+        translations = read_catalog(here / "scenario/zh-Hant-HK.json")
+        from locale_tc import TOKEN
+        for name in ("naval", "landwatch", "prize", "captives", "front"):
+            source = (here / f"src/{name}.j").read_bytes()
+            # Localize under the same rules without requiring keys from other modules.
+            keys = set(TOKEN.findall(source.decode("ascii")))
+            _, missing = localize(source, {k: v for k, v in translations.items() if k in keys})
+            self.assertEqual(missing, [], name)
