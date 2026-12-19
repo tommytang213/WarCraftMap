@@ -804,3 +804,14 @@ living wearer to be present. Store it only at an open harbor, then refit it
 or transfer it and confirm the old wearer keeps no bonus. Compare the
 private refinement row before/after native save/reload. Native evidence:
 pending.
+
+### Commercial recognition of a commonwealth
+
+A founder with a governed capital and 8 trust at an open, peaceful foreign
+seat can buy recognition there. For 12 council rounds, the founder and
+commissioned members of the recognizing faction get the same 1-gold-per-lot
+tariff benefit at each other's eligible ports, including a valid commonwealth
+member port. It does not stack with other accords or open closed markets.
+War suspends the benefit without extending the clock, unrelated factions
+get no discount, and dissolution cancels every recognition. Native evidence:
+pending.

@@ -50,8 +50,14 @@ function WC3Poc_CommonwealthSecede takes player p, integer i, integer port retur
 endfunction
 
 function WC3Poc_CommonwealthClose takes integer i returns nothing
+    local integer f = 1
     set WC3PocCommonwealth[i] = false
     set WC3PocCommonwealthTreasury[i] = 0
+    loop
+        exitwhen f > WC3PocFactionCount
+        set WC3PocRecognitionUntil[i * 16 + f] = 0
+        set f = f + 1
+    endloop
 endfunction
 
 function WC3Poc_CommonwealthFound takes player p, integer i, integer port returns nothing
@@ -105,7 +111,58 @@ function WC3Poc_CommonwealthRelief takes player p, integer i, integer port retur
     endif
 endfunction
 
+function WC3Poc_RecognitionLeft takes integer i, integer f returns integer
+    if f <= 0 or f > WC3PocFactionCount or not WC3Poc_CommonwealthGoverns(i, WC3PocFreePort[i]) or WC3PocCoastalWar[f] != 0 or WC3PocPoliticalOwner[WC3PocFactionSeat[f]] != f then
+        return 0
+    endif
+    return IMaxBJ(0, WC3PocRecognitionUntil[i * 16 + f] - WC3PocCouncilRounds)
+endfunction
+
+function WC3Poc_RecognitionTariff takes integer i, integer port returns integer
+    local integer f = WC3PocPoliticalOwner[port]
+    local integer steward = WC3PocSteward[port] - 1
+    if f > 0 and WC3Poc_RecognitionLeft(i, f) > 0 then
+        return 1
+    endif
+    if f == 0 and steward >= 0 and steward < 12 and WC3Poc_CommonwealthGoverns(steward, port) and WC3Poc_RecognitionLeft(steward, WC3PocAllegiance[i]) > 0 then
+        return 1
+    endif
+    return 0
+endfunction
+
+function WC3Poc_RecognitionSign takes player p, integer i, integer port returns nothing
+    local integer f = WC3PocPoliticalOwner[port]
+    local integer slot = i * 16 + f
+    if not WC3Poc_CommonwealthGoverns(i, WC3PocFreePort[i]) or f <= 0 or port != WC3PocFactionSeat[f] or WC3PocCoastalWar[f] != 0 or WC3PocPortRespect[i * 32 + port] < 8 or not WC3Poc_PoliticalTradeOpen(p, port) then
+        call WC3Poc_Say(p, "Recognition needs your established commonwealth and your presence at an open foreign seat at peace, with 8 local trust.")
+    elseif WC3PocRecognitionUntil[slot] > WC3PocCouncilRounds then
+        call WC3Poc_Say(p, "That faction already recognizes your commonwealth.")
+    elseif WC3Poc_StoryCost(p, 28, 4) then
+        set WC3PocRecognitionUntil[slot] = WC3PocCouncilRounds + 12
+        call WC3Poc_Say(p, "Commercial recognition signed for 12 rounds. Both sides save 1 gold per lot at the other's open markets; war suspends this agreement.")
+    else
+        call WC3Poc_Say(p, "Seeking recognition costs 28 gold and 4 lumber.")
+    endif
+endfunction
+
 function WC3Poc_CommonwealthStatus takes player p, integer i, integer port returns nothing
+    local integer f = 1
+    local integer left = 0
+    if WC3Poc_CommonwealthGoverns(i, WC3PocFreePort[i]) then
+        call WC3Poc_Say(p, "Seek commercial recognition with -pact recognize (28 gold, 4 lumber) at a foreign seat.")
+        loop
+            exitwhen f > WC3PocFactionCount
+            if WC3PocRecognitionUntil[i * 16 + f] > WC3PocCouncilRounds then
+                set left = WC3Poc_RecognitionLeft(i, f)
+                if left > 0 then
+                    call WC3Poc_Say(p, WC3PocFactionName[f] + " | recognition rounds left: " + I2S(left))
+                else
+                    call WC3Poc_Say(p, WC3PocFactionName[f] + " | recognition suspended.")
+                endif
+            endif
+            set f = f + 1
+        endloop
+    endif
     if WC3Poc_CommonwealthGoverns(i, port) then
         call WC3Poc_Say(p, "Commonwealth treasury: " + I2S(WC3PocCommonwealthTreasury[i]) + "/18. Use -pact granary for up to 2 lots of rice at 3 treasury gold each.")
         if WC3PocCommonwealthMember[i] != 0 then

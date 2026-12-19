@@ -49,6 +49,7 @@
     integer array WC3PocCommonwealthTreasury
     integer array WC3PocCommonwealthReliefRound
     integer array WC3PocCommonwealthMember
+    integer array WC3PocRecognitionUntil
     integer array WC3PocMarchCount
     real array WC3PocMarchX
     real array WC3PocMarchY

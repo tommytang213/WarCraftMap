@@ -13,17 +13,17 @@ class CommonwealthTests(unittest.TestCase):
             "FreePort": {0: 4}, "FreeFormerFaction": {4: 1}, "PoliticalOwner": {},
             "Steward": {4: 1}, "Allegiance": {}, "Commonwealth": {}, "CommonwealthTreasury": {},
             "CommonwealthReliefRound": {}, "CommonwealthMember": {},
-            "FactionSeat": {2: 8}, "CoastalWar": {}, "PoliticalPressure": {}, "FreeReserve": {},
+            "FactionSeat": {2: 8}, "RecognitionUntil": {}, "CoastalWar": {}, "PoliticalPressure": {}, "FreeReserve": {},
             "PortName": {3: "Wenzhou", 4: "Hangzhou", 8: "Manila"}, "PirateBanUntil": {}, "CivicLevel": {4: 3}, "PortRespect": {4: 16},
             "OfferCap": {65: 5}, "MarketOffer": {65: 2},
         }.items()}
         self.charges = []
-        self.s.update(WC3PocCouncilRounds=10, WC3Poc_Say=lambda *_: None,
+        self.s.update(WC3PocFactionCount=4, WC3PocCouncilRounds=10, WC3Poc_Say=lambda *_: None,
                       I2S=str, IMaxBJ=max, IMinBJ=min, WC3Poc_PoliticalTradeOpen=lambda *_: True,
                       WC3Poc_StoryCost=lambda *args: self.charges.append(args) or True)
         self.s["WC3Poc_OfficeVacate"] = lambda *_: None
         run_functions(self.s, [(SRC, f"WC3Poc_Commonwealth{name}") for name in
-                              ("Capital", "Governs", "Federate", "Secede", "Close", "Found", "Levy", "Relief")])
+                              ("Capital", "Governs", "Federate", "Secede", "Close", "Found", "Levy", "Relief")] + [(SRC, "WC3Poc_"+n) for n in ("RecognitionLeft", "RecognitionTariff", "RecognitionSign")])
         self.found = self.s["WC3Poc_CommonwealthFound"]
         self.levy = self.s["WC3Poc_CommonwealthLevy"]
         self.relief = self.s["WC3Poc_CommonwealthRelief"]
@@ -103,3 +103,29 @@ class CommonwealthTests(unittest.TestCase):
         self.assertEqual(self.s["WC3PocCommonwealthMember"][0], 0)
         self.assertEqual(self.levy(3, 6), 6)
         self.assertEqual(self.cash[0], 9)
+
+    def test_recognition_reciprocal_only_for_exact_parties_and_while_live(self):
+        g = self.s
+        g["WC3PocPoliticalOwner"].update({8:2, 9:2, 5:3})
+        g["WC3PocAllegiance"][1] = 2
+        g["WC3PocAllegiance"][2] = 3
+        g["WC3PocPortRespect"][8] = 8
+        sign, tariff = g["WC3Poc_RecognitionSign"], g["WC3Poc_RecognitionTariff"]
+        sign(0, 0, 8)
+        self.assertEqual(self.charges, [])
+        self.found(0, 0, 4)
+        sign(0, 0, 9)
+        sign(0, 0, 8)
+        sign(0, 0, 8)
+        self.assertEqual(self.charges, [(0,185,40),(0,28,4)])
+        self.assertEqual([tariff(0,9),tariff(1,4),tariff(0,5),tariff(2,4)], [1,1,0,0])
+        g["WC3PocCoastalWar"][2] = 3
+        self.assertEqual(tariff(0,9),0)
+        g["WC3PocCoastalWar"][2] = 0
+        self.assertEqual(tariff(0,9),1)
+        g["WC3PocCouncilRounds"] = 22
+        self.assertEqual(tariff(1,4),0)
+        sign(0, 0, 8)
+        g["WC3Poc_CommonwealthClose"](0)
+        self.found(0, 0, 4)
+        self.assertEqual(tariff(0,9),0)

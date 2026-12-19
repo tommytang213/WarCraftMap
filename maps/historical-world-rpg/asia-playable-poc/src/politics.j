@@ -489,6 +489,8 @@ function WC3Poc_PoliticsChat takes nothing returns nothing
         call WC3Poc_PoliticsBoard(p, port)
     elseif cmd == "-pact found" then
         call WC3Poc_CommonwealthFound(p, i, port)
+    elseif cmd == "-pact recognize" then
+        call WC3Poc_RecognitionSign(p, i, port)
     elseif cmd == "-pact federate" then
         call WC3Poc_CommonwealthFederate(p, i, port)
     elseif cmd == "-pact secede" then

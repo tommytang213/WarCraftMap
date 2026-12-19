@@ -85,7 +85,7 @@ function WC3Poc_MarketPressure takes integer port, integer k returns integer
 endfunction
 
 function WC3Poc_BuyPrice takes integer i, integer port, integer k returns integer
-    local integer base = WC3PocOfferPrice[k] + WC3PocGazetteAskNow[k] + WC3Poc_MarketPressure(port, k) - WC3Poc_AccordTariff(i, port)
+    local integer base = WC3PocOfferPrice[k] + WC3PocGazetteAskNow[k] + WC3Poc_MarketPressure(port, k) - IMaxBJ(WC3Poc_AccordTariff(i, port), WC3Poc_RecognitionTariff(i, port))
     local integer rep = WC3PocPortRespect[i * 32 + port]
     if WC3PocPiracyRiskUntil[port] > WC3PocCouncilRounds then
         set base = base + 1
