@@ -853,7 +853,6 @@
   "A storm-delayed shipment finally brings in extra canvas. Sailmakers clear their stocks ahead of the next convoy.": "受風暴延誤的貨船終於運到額外帆布。帆匠趕在下趟船隊出發前清理存貨。",
   "AGI": "敏捷",
   "Affiliation: ": "所屬結社：",
-  "Allocations cap at four points per stat.": "每項屬性最多分配 4 點。",
   "Already recruited. A fallen companion cannot be bought twice.": "這名同伴已招募，陣亡後不可重複購買。",
   "At Haojing, the pilots produce the names from a waxed notebook. Lin reads each name aloud before taking the ledger home.": "濠鏡領航員從一冊上蠟的簿裡查到名字。林守義逐一讀出，才把帳簿帶回家鄉。",
   "Beacon and Back": "抵達航標再返航",
@@ -1796,8 +1795,6 @@
   "The ropewalk stewards put some canvas aside for ships stranded by the war. The market keeps its separate smaller allotment.": "繩索行留起部分帆布，供因戰事滯港的船隻使用；市集只保留另一批較小的公開份額。",
   "Hue repairs its river ferries": "順化修復渡船",
   "River pilots put in a fresh order for hardwood ferry planks during the war. Other buyers face a smaller public lot.": "戰事期間，河道引水人新訂一批硬木板修渡船；其餘買家可購的公開份額因而減少。",
-  "-hero status | -hero str N | -hero agi N | -hero int N | -hero revive N | -hero unstuck N. One point at each native level 2-10, then one at 25 and 60; max 4 per stat.": "-hero status 查看 | -hero str N | -hero agi N | -hero int N 配點 | -hero revive N 復活 | -hero unstuck N 脫困。原版等級 2 至 10 每級得 1 點，25 級和 60 級各得 1 點，每項屬性最多分配 4 點。",
-  "No unspent points. Earn one at each native level 2-10, then one at 25 and 60.": "沒有未分配點數。原版等級 2 至 10 每級得 1 點，25 級和 60 級各得 1 點。",
   "An alliance needs both seats open to your captain. Nothing charged.": "你的船長須獲准進入兩地議會，才可締結同盟。沒有扣款。",
   "Bring the living oathbound companion to accept and travel. No substitute may take this commission.": "接下並完成委託的必須是仍然健在的立誓同伴，不能由其他單位代辦。",
   "Required companion: ": "指定同行者：",
@@ -2371,5 +2368,10 @@
   "Return the separate repair order to Nagasaki": "把獨立修繕訂單帶回長崎",
   "The Nagasaki yard places a new wood order without accepting the other buyer's debt.": "長崎船廠另開木材訂單，不接手另一名買家的債。",
   "Timber on the Far Side of the Shed": "棚房另一邊的木材",
-  "The repair wood is paid for. The last disputed question is whether local repair crews may buy small offcuts without weakening the paid shipment.": "修繕木材已付款。最後的爭議是，能否讓本地修船戶購買少量餘料，又不減少已付款的那批貨。"
+  "The repair wood is paid for. The last disputed question is whether local repair crews may buy small offcuts without weakening the paid shipment.": "修繕木材已付款。最後的爭議是，能否讓本地修船戶購買少量餘料，又不減少已付款的那批貨。",
+  "No unspent points. Earn one at each native level 2-10, then one at 25, 60 and 90.": "沒有可分配的點數。原版英雄等級 2 至 10 每級得 1 點，25、60 和 90 各加 1 點。",
+  "Allocations cap at 4 per stat, or 5 in one mastery chosen from native level 90.": "每項屬性最多分配 4 點。原版英雄達 90 級後，只有 1 項專精屬性可分配至 5 點。",
+  "Spend the final point on a stat already at 4. This commits that recruit's mastery.": "最後 1 點須投放在已有 4 點的屬性，藉此確定這位同伴的專精。",
+  "Mastery recorded. This recruit can only specialize in one stat.": "已記錄專精，每位同伴只可專精 1 項屬性。",
+  "-hero status | -hero str N | -hero agi N | -hero int N | -hero revive N | -hero unstuck N. Points at native levels 2-10, 25, 60 and 90. At 90, only one stat can exceed 4.": "-hero status | -hero str N | -hero agi N | -hero int N | -hero revive N | -hero unstuck N。原版等級 2 至 10、25、60 及 90 得點；90 級後只可有 1 項屬性超過 4 點。"
 }

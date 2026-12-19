@@ -125,11 +125,10 @@ case follows crew advances and title to a clove cargo, with separate decisions
 in Pasalun and Hue. A funded 1602 supply route can already change market
 conditions in 1619, before its later effect in 1666.
 
-Named recruits still get a point per native level 2–10. They now earn 2
-more at native levels 25 and 60. The 4-point cap per attribute still forces a
-choice: 11 points cannot max all 3. This does not change the original level
-cap, level curve, item bag unlocks, or revival price. Native pacing at these
-milestones is not yet verified.
+Named recruits get a point per native level 2–10, another at 25 and 60,
+and a final point at 90 that allows one 5-point mastery. The original
+level cap, level curve, bag unlocks, and revival price do not change.
+Native pacing at these milestones is not yet verified.
 
 `-chronicle` presents the 4 latest resolved events. Use the shown page
 command to revisit earlier outcomes. Unresolved developments are not
@@ -309,3 +308,11 @@ Ryukyu repair-timber order produces a distinct follow-up; no earthquake
 is simulated on the map.
 
 Current largest dated gap: 1648–1656, about 6.2 unpaused clock hours.
+
+Named expansion companions now have a final allocation at original hero
+level 90. Spending it in a stat that already has 4 points commits a
+single mastery; one stat may reach 5, the others cannot. A captain can
+choose mastery with any unspent point after reaching 90, but cannot spend
+all 12 points without choosing one. Level cap 100, experience tables,
+original captain/bag logic and the revival price curve are unchanged.
+The balance of this small bonus still needs native play verification.

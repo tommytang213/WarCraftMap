@@ -25,12 +25,13 @@ class ProgressionRuntimeTests(unittest.TestCase):
                  SetHeroStr=lambda *a:changes.append(("str",a)),
                  SetHeroAgi=lambda *a:changes.append(("agi",a)),
                  SetHeroInt=lambda *a:changes.append(("int",a)))
-        for stat in ("Str","Agi","Int"):
+        for stat in ("Str","Agi","Int","Mastery"):
             g["WC3PocProgress"+stat]=defaultdict(int)
         run_functions(g,[(SRC,"WC3Poc_Progress"+n) for n in ("Foundation","Earned","Spend","Revive")])
-        for lv,points in ((1,0),(2,1),(9,8),(10,9),(24,9),(25,10),(59,10),(60,11),(100,11)):
+        for lv,points in ((1,0),(2,1),(9,8),(10,9),(24,9),(25,10),(59,10),(60,11),(89,11),(90,12),(100,12)):
             level[0]=lv
             self.assertEqual(g["WC3Poc_ProgressEarned"]("hero"),points)
+        level[0] = 89
         spend=g["WC3Poc_ProgressSpend"]
         spend(1,"hero",1,1)
         self.assertEqual(changes,[])
@@ -39,5 +40,13 @@ class ProgressionRuntimeTests(unittest.TestCase):
                 spend(0,"hero",1,stat)
         self.assertEqual([g["WC3PocProgress"+s][1] for s in ("Str","Agi","Int")],[4,4,3])
         self.assertEqual(len(changes),11)
+        level[0] = 90
+        spend(0, "hero", 1, 3)
+        self.assertEqual(len(changes), 11)
+        spend(0, "hero", 1, 2)
+        spend(0, "hero", 1, 1)
+        self.assertEqual([g["WC3PocProgress"+s][1] for s in ("Str","Agi","Int")], [4,5,3])
+        self.assertEqual(g["WC3PocProgressMastery"][1], 2)
+        self.assertEqual(len(changes), 12)
         g["WC3Poc_ProgressRevive"](0,"hero",1)
         self.assertEqual(price,[(90,8)])

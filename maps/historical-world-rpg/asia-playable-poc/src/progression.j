@@ -11,7 +11,9 @@ endfunction
 
 function WC3Poc_ProgressEarned takes unit u returns integer
     local integer level = GetHeroLevel(u)
-    if level >= 60 then
+    if level >= 90 then
+        return 12
+    elseif level >= 60 then
         return 11
     elseif level >= 25 then
         return 10
@@ -21,21 +23,44 @@ endfunction
 
 function WC3Poc_ProgressSpend takes player p, unit u, integer key, integer stat returns nothing
     local integer spent = WC3PocProgressStr[key]+WC3PocProgressAgi[key]+WC3PocProgressInt[key]
+    local integer current = 0
+    local integer discipline = WC3PocProgressMastery[key]
     if not WC3Poc_CrewAlive(u, p) or not IsUnitType(u, UNIT_TYPE_HERO) then
         call WC3Poc_Say(p, "Only your living named recruit can allocate earned points.")
+        return
     elseif spent >= WC3Poc_ProgressEarned(u) then
-        call WC3Poc_Say(p, "No unspent points. Earn one at each native level 2-10, then one at 25 and 60.")
-    elseif stat == 1 and WC3PocProgressStr[key] < 4 then
-        call SetHeroStr(u, GetHeroStr(u, false)+1, true)
-        set WC3PocProgressStr[key] = WC3PocProgressStr[key]+1
-    elseif stat == 2 and WC3PocProgressAgi[key] < 4 then
-        call SetHeroAgi(u, GetHeroAgi(u, false)+1, true)
-        set WC3PocProgressAgi[key] = WC3PocProgressAgi[key]+1
-    elseif stat == 3 and WC3PocProgressInt[key] < 4 then
-        call SetHeroInt(u, GetHeroInt(u, false)+1, true)
-        set WC3PocProgressInt[key] = WC3PocProgressInt[key]+1
+        call WC3Poc_Say(p, "No unspent points. Earn one at each native level 2-10, then one at 25, 60 and 90.")
+        return
+    endif
+    if stat == 1 then
+        set current = WC3PocProgressStr[key]
+    elseif stat == 2 then
+        set current = WC3PocProgressAgi[key]
+    elseif stat == 3 then
+        set current = WC3PocProgressInt[key]
     else
-        call WC3Poc_Say(p, "Allocations cap at four points per stat.")
+        return
+    endif
+    if current >= 4 and (current != 4 or discipline != 0 or GetHeroLevel(u) < 90) then
+        call WC3Poc_Say(p, "Allocations cap at 4 per stat, or 5 in one mastery chosen from native level 90.")
+        return
+    elseif spent == 11 and discipline == 0 and current < 4 then
+        call WC3Poc_Say(p, "Spend the final point on a stat already at 4. This commits that recruit's mastery.")
+        return
+    endif
+    if stat == 1 then
+        call SetHeroStr(u, GetHeroStr(u, false)+1, true)
+        set WC3PocProgressStr[key] = current + 1
+    elseif stat == 2 then
+        call SetHeroAgi(u, GetHeroAgi(u, false)+1, true)
+        set WC3PocProgressAgi[key] = current + 1
+    else
+        call SetHeroInt(u, GetHeroInt(u, false)+1, true)
+        set WC3PocProgressInt[key] = current + 1
+    endif
+    if current == 4 then
+        set WC3PocProgressMastery[key] = stat
+        call WC3Poc_Say(p, "Mastery recorded. This recruit can only specialize in one stat.")
     endif
 endfunction
 
@@ -70,7 +95,7 @@ function WC3Poc_ProgressCommand takes nothing returns nothing
     local integer key
     local unit u = null
     if s == "-hero" then
-        call WC3Poc_Say(p, "-hero status | -hero str N | -hero agi N | -hero int N | -hero revive N | -hero unstuck N. One point at each native level 2-10, then one at 25 and 60; max 4 per stat.")
+        call WC3Poc_Say(p, "-hero status | -hero str N | -hero agi N | -hero int N | -hero revive N | -hero unstuck N. Points at native levels 2-10, 25, 60 and 90. At 90, only one stat can exceed 4.")
     else
         loop
             exitwhen n > WC3PocCrewCount
