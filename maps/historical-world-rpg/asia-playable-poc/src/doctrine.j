@@ -1,22 +1,13 @@
-function WC3Poc_DoctrineLevel takes integer wins returns integer
-    if wins >= 3 then
-        return 2
-    elseif wins >= 1 then
-        return 1
-    endif
-    return 0
-endfunction
-
 function WC3Poc_DoctrineLandApply takes integer i, integer key returns nothing
     local unit u = WC3PocCompanyUnit[key]
-    local integer tier = WC3Poc_DoctrineLevel(WC3PocLandDrills[i])
+    local real service = I2R(WC3PocLandDrills[i])
     if WC3PocCompanyRations[key] <= 0 then
-        set tier = 0
+        set service = 0.0
     endif
     if WC3PocCompanyRole[key] == 1 then
-        call BlzSetUnitArmor(u, WC3PocCompanyLaunchArmor[key] + I2R(tier))
+        call BlzSetUnitArmor(u, WC3PocCompanyLaunchArmor[key] + service * WC3PocGuardArmorPerService)
     else
-        call BlzSetUnitBaseDamage(u, WC3PocCompanyLaunchDamage[key] + tier * 2, 0)
+        call BlzSetUnitBaseDamage(u, WC3PocCompanyLaunchDamage[key] + R2I(service * WC3PocBowDamagePerService), 0)
     endif
     set u = null
 endfunction
@@ -26,9 +17,6 @@ function WC3Poc_DoctrineLandAward takes player p returns nothing
     local integer n = 1
     local integer key = 0
     local unit u = null
-    if WC3PocLandDrills[i] >= 3 then
-        return
-    endif
     set WC3PocLandDrills[i] = WC3PocLandDrills[i] + 1
     loop
         exitwhen n > 4
@@ -45,17 +33,24 @@ endfunction
 function WC3Poc_DoctrineChat takes nothing returns nothing
     local player p = GetTriggerPlayer()
     local integer i = GetPlayerId(p)
-    local integer land = WC3Poc_DoctrineLevel(WC3PocLandDrills[i])
-    local integer sea = WC3Poc_DoctrineLevel(WC3PocSeaDrills[i])
-    call WC3Poc_Say(p, "Land doctrine tier " + I2S(land) + "/2. Supplied Guards receive +" + I2S(land) + " armor, Bowmen +" + I2S(land * 2) + " base damage.")
-    call WC3Poc_Say(p, "Sea doctrine tier " + I2S(sea) + "/2. All your Escorts receive +" + I2S(sea * 2) + " base damage, separate from individual veterancy.")
-    call WC3Poc_Say(p, "Earn tiers on your first and third paid land watches or qualifying patrol victories. Doctrine belongs to your command, not to a single surviving unit.")
+    local integer land = WC3PocLandDrills[i]
+    local integer sea = WC3PocSeaDrills[i]
+    local integer f = 1
+    call WC3Poc_Say(p, "Land service: " + I2S(land) + ". Supplied Guards gain " + R2SW(I2R(land) * WC3PocGuardArmorPerService, 1, 1) + " armor; Bowmen gain " + I2S(R2I(I2R(land) * WC3PocBowDamagePerService)) + " base damage for Bowmen.")
+    call WC3Poc_Say(p, "Sea service: " + I2S(sea) + ". All your Escorts gain " + I2S(R2I(I2R(sea) * WC3PocEscortDamagePerService)) + " damage, separate from individual veterancy.")
+    call WC3Poc_Say(p, "Paid land watches and qualifying patrol victories train your command. A faction's land service changes its future inland posts and supplied assaults.")
+    loop
+        exitwhen f > WC3PocFactionCount
+        call WC3Poc_Say(p, WC3PocFactionName[f] + " | land service: " + I2S(WC3PocFactionLandService[f]))
+        set f = f + 1
+    endloop
     set p = null
 endfunction
 
 function WC3Poc_DoctrineInit takes nothing returns nothing
     local trigger chat = CreateTrigger()
     local integer i = 0
+    // @DOCTRINE_COEFFICIENTS@
     loop
         exitwhen i >= 12
         if GetPlayerController(Player(i)) == MAP_CONTROL_USER and GetPlayerSlotState(Player(i)) == PLAYER_SLOT_STATE_PLAYING then

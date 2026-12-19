@@ -269,6 +269,7 @@ function WC3Poc_PoliticalMinute takes nothing returns nothing
                 if WC3PocPoliticalPressure[port] >= 9 and occupies then
                     set WC3PocPoliticalOwner[port] = f
                     set WC3PocPoliticalDefense[port] = 3
+                    set WC3PocFactionLandService[f] = WC3PocFactionLandService[f] + 1
                     call WC3Poc_WorldAnnounce(WC3PocFactionName[f] + " captured the inland post and took over trade administration in " + WC3PocPortName[port] + ".")
                     call WC3Poc_FactionPeace(f, rival)
                 endif

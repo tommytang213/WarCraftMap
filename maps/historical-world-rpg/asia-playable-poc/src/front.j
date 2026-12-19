@@ -25,7 +25,7 @@ function WC3Poc_FrontClear takes integer f returns nothing
     set WC3PocFrontStage[f] = 0
     set WC3PocFrontMarchStep[f] = 0
     set WC3PocFrontStrength[f] = 0
-    set WC3PocFrontResistance[f] = 0
+    set WC3PocFrontResistance[f] = 0.0
 endfunction
 
 function WC3Poc_FrontDeploy takes integer f, integer rival, integer port returns boolean
@@ -68,7 +68,7 @@ function WC3Poc_FrontDeploy takes integer f, integer rival, integer port returns
     call SetUnitInvulnerable(a, true)
     call SetUnitInvulnerable(d, true)
     set WC3PocFrontStrength[f] = 4 + WC3PocFactionPower[f]
-    set WC3PocFrontResistance[f] = 1 + WC3PocPoliticalDefense[port]
+    set WC3PocFrontResistance[f] = I2R(1 + WC3PocPoliticalDefense[port]) + I2R(WC3PocFactionLandService[rival]) * WC3PocFactionDefensePerService
     set WC3PocFrontStage[f] = 1
     if WC3PocMarchCount[road] == 0 then
         call IssuePointOrder(a, "move", gx, gy)
@@ -131,7 +131,7 @@ endfunction
 function WC3Poc_FrontRound takes integer f, integer rival, integer port, boolean supplied, integer landed returns boolean
     local integer stage = WC3PocFrontStage[f]
     local integer length = WC3PocMarchCount[WC3Poc_MarchKey(f, port)]
-    local integer damage = 1
+    local real damage = 1.0
     local integer defenders = 0
     local unit a = WC3PocFrontAssault[f]
     if stage == 0 then
@@ -159,6 +159,9 @@ function WC3Poc_FrontRound takes integer f, integer rival, integer port, boolean
     if not supplied or stage <= 2 or defenders > 0 then
         set WC3PocFrontStrength[f] = WC3PocFrontStrength[f] - 1 - defenders
         if WC3PocFrontStrength[f] <= 0 then
+            if supplied and (stage <= 2 or defenders > 0) then
+                set WC3PocFactionLandService[rival] = WC3PocFactionLandService[rival] + 1
+            endif
             call WC3Poc_FrontClear(f)
             set WC3PocFrontStage[f] = 4
             set a = null
@@ -173,14 +176,15 @@ function WC3Poc_FrontRound takes integer f, integer rival, integer port, boolean
         return false
     endif
     if defenders == 0 then
-        set damage = 2
+        set damage = 2.0
     endif
     if WC3PocPoliticalSortieRound[port] == WC3PocCouncilRounds and defenders < 2 then
-        set damage = damage + 1
+        set damage = damage + 1.0
     endif
-    if WC3PocFrontResistance[f] > 0 then
-        set WC3PocFrontResistance[f] = IMaxBJ(0, WC3PocFrontResistance[f] - damage)
-        if WC3PocFrontResistance[f] == 0 then
+    if WC3PocFrontResistance[f] > 0.0 then
+        set damage = damage + I2R(WC3PocFactionLandService[f]) * WC3PocFactionAttackPerService
+        set WC3PocFrontResistance[f] = RMaxBJ(0.0, WC3PocFrontResistance[f] - damage)
+        if WC3PocFrontResistance[f] == 0.0 then
             call WC3Poc_FrontRemove(WC3PocFrontGuard[f])
             set WC3PocFrontGuard[f] = null
             set WC3PocFrontStage[f] = 3

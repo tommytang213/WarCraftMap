@@ -64,6 +64,22 @@ def compile_catalog(path: Path, jass: bytes) -> bytes:
     return replace_once(jass, b"    // @HARBOR_CONTRACT_CATALOG@", "\n".join(lines).encode("ascii"))
 
 
+def compile_doctrine(doc: dict, jass: bytes) -> bytes:
+    fields = {
+        "guard_armor": "GuardArmor", "bow_damage": "BowDamage", "escort_damage": "EscortDamage",
+        "faction_attack": "FactionAttack", "faction_defense": "FactionDefense",
+    }
+    if set(doc) != {"schema", *fields} or type(doc["schema"]) is not int or doc["schema"] != 1:
+        raise ValueError("unexpected doctrine coefficient schema")
+    lines = []
+    for key, name in fields.items():
+        value = doc[key]
+        if type(value) is not int or not 1 <= value <= 5000:
+            raise ValueError(f"invalid doctrine coefficient: {key}")
+        lines.append(f"    set WC3Poc{name}PerService = {value // 1000}.{value % 1000:03}")
+    return replace_once(jass, b"    // @DOCTRINE_COEFFICIENTS@", "\n".join(lines).encode("ascii"))
+
+
 def inject_jass(base: bytes, declarations: bytes, gameplay: bytes) -> bytes:
     if b"WC3Poc_" in base:
         raise ValueError("prototype already present in source map")
@@ -181,9 +197,11 @@ def build(source: Path, output: Path, src: Path = HERE / "src") -> dict:
     history = compile_history(history_data, (src / "history.j").read_bytes(), regional_history, len(catalog["ports"]), len(market_data["goods"]))
     relic_data = json.loads((src.parent / "scenario" / "relics.json").read_text(encoding="utf-8"))
     relics = compile_relics(relic_data, (src / "relics.j").read_bytes(), len(catalog["ports"]), len(crew_data["recruits"]), len(catalog["stories"]))
+    doctrine_data = json.loads((src.parent / "scenario" / "doctrine.json").read_text(encoding="utf-8"))
+    doctrine = compile_doctrine(doctrine_data, (src / "doctrine.j").read_bytes())
     gameplay = compile_catalog(src.parent / "scenario" / "contracts.json", (src / "gameplay.j").read_bytes())
     anchor = b"function WC3Poc_Init takes nothing returns nothing"
-    extensions = [(src / "loyalty.j").read_bytes(), ports, (src / "garrison.j").read_bytes(), marches, (src / "alliances.j").read_bytes(), (src / "commonwealth.j").read_bytes(), politics, faith, gazette, history, (src / "merchant.j").read_bytes(), (src / "haven.j").read_bytes(), markets, (src / "doctrine.j").read_bytes(), (src / "naval.j").read_bytes(), (src / "captives.j").read_bytes(), (src / "prize.j").read_bytes(),
+    extensions = [(src / "loyalty.j").read_bytes(), ports, (src / "garrison.j").read_bytes(), marches, (src / "alliances.j").read_bytes(), (src / "commonwealth.j").read_bytes(), politics, faith, gazette, history, (src / "merchant.j").read_bytes(), (src / "haven.j").read_bytes(), markets, doctrine, (src / "naval.j").read_bytes(), (src / "captives.j").read_bytes(), (src / "prize.j").read_bytes(),
                   crews, personal, (src / "company.j").read_bytes(), (src / "landwatch.j").read_bytes(), (src / "progression.j").read_bytes(), civic, (src / "explore.j").read_bytes(), dispatches, (src / "audit.j").read_bytes(), (src / "routes.j").read_bytes(), (src / "panel.j").read_bytes(), (src / "recovery.j").read_bytes(), relics]
     gameplay = replace_once(gameplay, anchor, b"\n\n".join([*extensions, anchor]))
     gameplay, untranslated = localize(gameplay, read_catalog(src.parent / "scenario" / "zh-Hant-HK.json"))

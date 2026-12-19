@@ -1,0 +1,77 @@
+"""Controller progression in actual JASS with mocked stat and unit natives."""
+from collections import defaultdict
+from pathlib import Path
+import unittest
+
+from jass_subset import run_functions
+from build import compile_doctrine
+
+SRC = Path(__file__).resolve().parents[1] / "src"
+
+
+class DoctrineRuntimeTests(unittest.TestCase):
+    def setUp(self):
+        raw = dict(schema=1, guard_armor=500, bow_damage=1250, escort_damage=1250,
+                   faction_attack=150, faction_defense=250)
+        self.raw = raw
+        self.s = {f"WC3Poc{k}": defaultdict(int) for k in (
+            "CompanyUnit CompanyRations CompanyRole CompanyLaunchArmor CompanyLaunchDamage "
+            "LandDrills SeaDrills Ship ShipXP ShipClass ShipFreight ShipLaunchSpeed "
+            "ShipLaunchDamage ShipDrilled ShipRigged"
+        ).split()}
+        self.owner = {"Guard": 0, "Bow": 0, "Other": 1, "One": 0, "Two": 0, "Packet": 0, "Foreign": 1}
+        self.armor, self.damage, self.speed = {}, {}, {}
+        self.s.update(
+            GetPlayerId=int, GetOwningPlayer=self.owner.get, GetWidgetLife=lambda _: 100.0,
+            I2R=float, R2I=int, IMinBJ=min, RMinBJ=min,
+            WC3PocGuardArmorPerService=0.5, WC3PocBowDamagePerService=1.25,
+            WC3PocEscortDamagePerService=1.25,
+            BlzSetUnitArmor=lambda u, v: self.armor.update({u: v}),
+            BlzSetUnitBaseDamage=lambda u, v, a: self.damage.update({u: v}),
+            SetUnitMoveSpeed=lambda u, v: self.speed.update({u: v}),
+        )
+        for name, data in {
+            "CompanyUnit": {1: "Guard", 2: "Bow", 9: "Other"},
+            "CompanyRole": {1: 1, 2: 2, 9: 1},
+            "CompanyRations": {1: 1, 2: 1, 9: 1}, "CompanyLaunchArmor": {1: 2, 9: 3},
+            "CompanyLaunchDamage": {2: 20},
+            "Ship": {1: "One", 2: "Two", 3: "Packet", 9: "Foreign"},
+            "ShipClass": {1: 2, 2: 2, 3: 1, 9: 2},
+            "ShipLaunchDamage": {1: 30, 2: 30, 9: 30},
+            "ShipLaunchSpeed": {1: 260.0, 2: 260.0, 3: 250.0, 9: 260.0},
+        }.items():
+            self.s["WC3Poc" + name].update(data)
+        names = {"doctrine": ("DoctrineLandApply", "DoctrineLandAward"),
+                 "naval": ("VeteranBonus", "VeteranUpdate", "DoctrineSeaAward")}
+        run_functions(self.s, [(SRC / (file + ".j"), "WC3Poc_" + name)
+                               for file, functions in names.items() for name in functions])
+
+    def test_doctrine_coefficient_catalog_rejects_bool_and_outlier(self):
+        template = b"    // @DOCTRINE_COEFFICIENTS@"
+        self.assertIn(b"WC3PocFactionAttackPerService = 0.150", compile_doctrine(self.raw, template))
+        for value in (True, 0, 5.5, 5001):
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                compile_doctrine(dict(self.raw, guard_armor=value), template)
+
+    def test_land_growth_continues_beyond_old_cap_and_keeps_exact_base_stats(self):
+        for _ in range(9):
+            self.s["WC3Poc_DoctrineLandAward"](0)
+        self.assertEqual(self.s["WC3PocLandDrills"][0], 9)
+        self.assertEqual(self.armor, {"Guard": 6.5})
+        self.assertEqual(self.damage, {"Bow": 31})
+        self.s["WC3PocCompanyRations"][1] = 0
+        self.s["WC3Poc_DoctrineLandApply"](0, 1)
+        self.assertEqual(self.armor["Guard"], 2)
+        self.s["WC3PocCompanyRations"][1] = 1
+        self.s["WC3Poc_DoctrineLandApply"](0, 1)
+        self.s["WC3Poc_DoctrineLandApply"](0, 1)
+        self.assertEqual(self.armor["Guard"], 6.5)
+
+    def test_naval_growth_is_shared_with_escorts_only_and_veterancy_is_individual(self):
+        for _ in range(8):
+            self.s["WC3Poc_DoctrineSeaAward"](0, 1)
+        self.assertEqual(self.s["WC3PocSeaDrills"][0], 8)
+        self.assertEqual(self.s["WC3PocShipXP"][1], 8)
+        self.assertEqual(self.s["WC3PocShipXP"][2], 0)
+        self.assertEqual(self.damage, {"One": 44, "Two": 40})
+        self.assertNotIn("Packet", self.speed)

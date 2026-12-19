@@ -15,7 +15,7 @@ class SiegeIntegrationTests(unittest.TestCase):
             "FactionTributeUntil FactionTributeTo FactionSupplyReserve CoastalWar CoastalTruce CoastalBulletin "
             "PoliticalOwner PoliticalDefense PoliticalPressure PoliticalSortieRound PortName MarketOffer Privateer Allegiance "
             "FrontAssault FrontGuard FrontStage FrontStrength FrontResistance FrontLandingX FrontLandingY FrontPostX FrontPostY "
-            "FrontMarchStep MarchCount MarchX MarchY"
+            "FrontMarchStep MarchCount MarchX MarchY FactionLandService"
         )
         s = {f"WC3Poc{field}": defaultdict(int) for field in fields.split()}
         self.units, self.orders, self.removed = {}, {}, []
@@ -27,7 +27,8 @@ class SiegeIntegrationTests(unittest.TestCase):
             WC3Poc_FlotillaBonus=lambda *_: self.landed, WC3Poc_FlotillaClear=lambda *_: None,
             WC3Poc_FlotillaDispatch=lambda *_: None,
             Player=lambda f: f, PLAYER_NEUTRAL_PASSIVE=15, PATHING_TYPE_WALKABILITY=0,
-            IsTerrainPathable=lambda *_: False, IMaxBJ=max, IMinBJ=min, ModuloInteger=lambda a,b: a%b,
+            IsTerrainPathable=lambda *_: False, IMaxBJ=max, IMinBJ=min, RMaxBJ=max, I2R=float,
+            WC3PocFactionAttackPerService=0.15, WC3PocFactionDefensePerService=0.25, ModuloInteger=lambda a,b: a%b,
             CreateUnit=self.create, RemoveUnit=self.remove, GetOwningPlayer=lambda u: 15,
             GetUnitTypeId=lambda u: int(u in self.units), GetWidgetLife=lambda u: 100.0 if u in self.units else 0.0,
             IsUnitLoaded=lambda u: False, IsUnitHidden=lambda u: False, GetUnitX=lambda u: self.units[u][0],
@@ -87,6 +88,26 @@ class SiegeIntegrationTests(unittest.TestCase):
         self.assertEqual(self.s["WC3PocCoastalWar"][1], 0)
         self.assertEqual(self.units, {})
         self.assertEqual(len(self.removed), 2)
+        self.assertEqual(dict(self.s["WC3PocFactionLandService"]), {1: 1, 2: 0})
+
+    def test_controller_experience_changes_subsequent_front_only(self):
+        self.s["WC3PocFactionLandService"].update({1: 4, 2: 3})
+        self.tick()
+        self.landed = 1
+        self.tick()
+        attacker = self.s["WC3PocFrontAssault"][1]
+        self.assertAlmostEqual(self.s["WC3PocFrontResistance"][1], 2.75)
+        self.units[attacker] = self.orders[attacker]
+        self.tick()
+        self.assertAlmostEqual(self.s["WC3PocFrontResistance"][1], 0.15)
+        self.assertEqual(self.s["WC3PocFactionLandService"][1], 4)
+        self.assertEqual(self.s["WC3PocFactionLandService"][2], 3)
+        self.assertEqual(self.s["WC3PocPoliticalOwner"][3], 2)
+        self.tick()
+        self.assertEqual(self.s["WC3PocFrontStage"][1], 3)
+        self.tick()
+        self.assertEqual(self.s["WC3PocPoliticalOwner"][3], 1)
+        self.assertEqual(self.s["WC3PocFactionLandService"][1], 5)
 
     def test_supplied_local_companies_rout_an_attacking_front(self):
         self.tick()
@@ -102,3 +123,5 @@ class SiegeIntegrationTests(unittest.TestCase):
         self.assertEqual(self.units, {})
         self.tick()
         self.assertEqual(len(self.removed), 2)
+        self.assertEqual(self.s["WC3PocFactionLandService"][1], 0)
+        self.assertEqual(self.s["WC3PocFactionLandService"][2], 1)

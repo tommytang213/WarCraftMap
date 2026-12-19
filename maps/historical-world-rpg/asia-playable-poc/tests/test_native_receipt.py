@@ -8,18 +8,18 @@ class NativeReceiptTests(unittest.TestCase):
         return "\n".join(f"[#40] {piece}" for piece in
                          ("0:0:0,10", "1:0:41,82,1", "2:0:1,1,18,3,1",
                           "3:0:1,2,0,0,0,6,0,0", "4:0:0,0,0",
-                          "5:1:2,375,600,3,1", "7:10:9=18,0", "8:1:3,2,4,7",
-                          "9:0:0,1,0,0,0,0", "99:0:1"))
+                          "5:1:2,375,600,3,1", "7:10:9=18,0", "8:1:3,2,4,7,6,2500",
+                          "9:0:0,1,0,0,0,0", "10:0:1,4", "10:1:3", "99:0:2"))
 
     def test_identical_audit_and_detects_lost_actor_and_march(self):
         old = self.snapshot()
         self.assertEqual(compare(old, old), [])
-        new = old.replace("1:0:41,82,1", "1:0:41,82,0").replace("8:1:3,2,4,7", "8:1:3,1,1,7")
+        new = old.replace("1:0:41,82,1", "1:0:41,82,0").replace("8:1:3,2,4,7,6,2500", "8:1:3,1,1,7,6,2500")
         self.assertEqual([key for key, _, _ in compare(old, new)], [(1,0), (8,1)])
 
     def test_no_incomplete_or_trailing_snapshot_allowed(self):
         old = self.snapshot()
         with self.assertRaises(ValueError):
-            last_snapshot(old.split("[#40] 99:0:1")[0])
+            last_snapshot(old.split("[#40] 99:0:2")[0])
         with self.assertRaises(ValueError):
             last_snapshot(old + "\n[#40] 0:0:0,11")

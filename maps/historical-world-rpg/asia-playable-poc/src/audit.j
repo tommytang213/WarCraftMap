@@ -80,12 +80,14 @@ function WC3Poc_Audit takes player p returns nothing
         endif
         set n = n + 1
     endloop
+    call WC3Poc_AuditRow(p, 10, 0, I2S(WC3PocLandDrills[i]) + "," + I2S(WC3PocSeaDrills[i]))
     set n = 1
     loop
         exitwhen n > WC3PocFactionCount
+        call WC3Poc_AuditRow(p, 10, n, I2S(WC3PocFactionLandService[n]))
         set basin = WC3PocFactionCampaignGoal[n]
         if basin != 0 then
-            call WC3Poc_AuditRow(p, 8, n, I2S(basin) + "," + I2S(WC3PocFrontStage[n]) + "," + I2S(WC3PocFrontMarchStep[n]) + "," + I2S(WC3PocPoliticalPressure[basin]))
+            call WC3Poc_AuditRow(p, 8, n, I2S(basin) + "," + I2S(WC3PocFrontStage[n]) + "," + I2S(WC3PocFrontMarchStep[n]) + "," + I2S(WC3PocPoliticalPressure[basin]) + "," + I2S(WC3PocFrontStrength[n]) + "," + I2S(R2I(WC3PocFrontResistance[n] * 1000.0)))
         endif
         set n = n + 1
     endloop
@@ -97,6 +99,6 @@ function WC3Poc_Audit takes player p returns nothing
         set n = n + 1
     endloop
     call WC3Poc_AuditRow(p, 9, 0, chunk + "0")
-    call WC3Poc_AuditRow(p, 99, 0, "1")
+    call WC3Poc_AuditRow(p, 99, 0, "2")
     set u = null
 endfunction

@@ -31,7 +31,7 @@ their own runtime, not proof that a JASS map executes the mechanic.
 | Vessel progression/refits; ownership and roster; land/naval combat | 2 commissionable vessels, individual hull/rigging/drill, repairs, and bounded escort patrol combat. Exact-vessel freight and patrol service advance bounded navigation or gunnery bonuses. 2 recruitable melee/ranged land companies have individually tracked rations bought from local markets. Command traditions are separate from personal and vessel progression. Independent native proof pending. | Reuse Asia-Pacific rosters, naval catalogue and effect bindings; adapt orders, experience and upgrade logic | Recruit contrasting units and ships, issue orders, exercise distinguishing combat effects; two same-class ships retain independent refits and progression. |
 | Geography, world representation, regional traversal and discovery | 11 named approaches with discoverable chart records and authored itineraries; no native route evidence | Reuse East/Southeast Asia, India and Pacific geographic data as applicable; adapt physical waypoints and map guidance | Travel between named distinct ports over valid routes; discover route/chart/landmark, unlock map knowledge, reject invalid crossings, and preserve player state through any included transition. |
 | World hierarchy; settlements, political offices, administration, local defense, capture | 11 steward charters, permission gates and 3 tiers of works; political capture affects trade jurisdiction, not inherited city units | Reuse regional settlement/polity IDs; adapt controllership, defense and admin UI | Civilians/authority/defenses respond consistently to governance, conflict and capture; capture changes controller and service permissions; remote orders respect authority. |
-| AI territorial warfare; controller traditions; religion and faith | Autonomous wars require funded inland occupation, reached on 3 verified overland routes or after a flotilla lands. Camps use scripted opposition and end on capture, truce, or exhaustion. Up to 2 nearby supplied companies defend when commissioned by the current controller. Capture affects local services. 2 optional regional faith networks give bounded research or recovery gold relief. Player land and sea doctrine has 2 earned tiers; independent polity-level doctrines and full world campaign army AI and faith policy remain open. | Reuse doctrine/catalogue scenarios; adapt local AI/state effects | AI performs bounded autonomous warfare and persists outcomes; different controllers and faiths produce distinct specified effects, not merely display labels. |
+| AI territorial warfare; controller traditions; religion and faith | Autonomous wars require funded inland occupation, reached on 3 verified overland routes or after a flotilla lands. Camps use scripted opposition and end on capture, truce, or exhaustion. Up to 2 nearby supplied companies defend when commissioned by the current controller. Capture affects local services. 2 optional regional faith networks give bounded research or recovery gold relief. Player land and naval training increase with every qualifying victory. Faction land experience raises future post resistance or supplied assault damage; faction naval progression, full world army AI and faith policy remain open. | Reuse doctrine/catalogue scenarios; adapt local AI/state effects | AI performs bounded autonomous warfare and persists outcomes; different controllers and faiths produce distinct specified effects, not merely display labels. |
 | Economy, playable markets, standing, trade, logistics and production | 11 differentiated limited markets, 6 goods, unit-bound mixed cargo, per-port prices and supply/demand, standing modifiers, same-port banking, works output and bounded local revenue. 22 rotating freight dispatches reserve mixed cargo and settle only with the exact carrier; individual land company rice supply is wired to market stock. Wider army logistics remain open. | Reuse regional goods/markets and economic fixtures; adapt transactions/services | Buy/sell across markets with differentiated prices and stock, run mixed cargo and supply, demonstrate standing/service gates and real production effects without balance exploits. |
 | Technology, institutions and history | 3 sequential institution-based research tiers gate industry improvements; 6 reactive local gazettes and 5 dated regional milestones can modify prices; each milestone records its resolved branch | Reuse chronology, event bindings and costs; adapt unlock/effects | Prerequisite/eligibility/cost gating; research actually changes gameplay and survives reload; trigger distinct history outcomes on documented conditions. |
 | Diplomacy, negotiated peace, piracy/privateering/free polities | Truces, tribute, alliances, embargoes, exact hull capture, captives and ransoms, pirate-haven services, and a 2-port commonwealth with shared treasury are implemented. Full multilateral treaties are not claimed. | Adapt WarCraft country-interaction, piracy and settlement-war contracts | Assert positive and negative authority cases for peace, war, privateering and independent state changes; costs and consequences visible and persistent. |
@@ -246,13 +246,22 @@ basis, and standings after restart. Native evidence: pending.
 
 ### Command doctrine playthrough
 
-After 1 then 3 paid watch contracts, compare a supplied Guard and Bowman
-to the same stock units without training. Verify losing supply removes
-only the doctrine bonus and buying rice restores it once. After 1 then
-3 qualifying patrol victories, compare a fighting Escort, a second escort
-still at its yard, and a Coastal Packet. The shared bonus applies to
-Escorts only; individual veterancy remains on the actual winning ship.
-Verify an unsuccessful sortie and a release do not count. Native
+After 1, then 4 or more paid watches, compare a supplied Guard and Bowman
+with their stock statistics. The Guard earns 0.5 armor per service;
+Bowmen earn 1.25 damage per service, rounded down only when writing the
+engine's integer base-damage stat. Losing supply removes the doctrine
+bonus; resupplying restores it without stacking. Repeat with qualifying
+patrols: both Escorts gain 1.25 base damage per service (rounded down),
+but only the winning hull gains its own veterancy. Coastal Packets do not
+gain gunnery. Verify an unsuccessful sortie and a release do not count.
+
+A faction earns 1 land service on capturing a post or routing a supplied
+attacker in real inland combat. Merely waiting at sea or timing out does
+not count. Each service adds 0.25 resistance to newly deployed defending
+posts and 0.15 damage per supplied assault round. It does not confer
+ownership and does not replace the march, supply or hold gates. Faction
+and player tracks remain separate. Compare the version 2 audit snapshots
+across save/reload, then replay the stat and occupation checks. Native
 evidence: pending.
 
 ### Private objective pins
@@ -420,8 +429,7 @@ player text. Keep the original base's Traditional Chinese content intact.
 The authored source remains reviewable in English; the builder applies the
 Hong Kong Traditional Chinese catalogue to authored strings only, and reports
 untranslated strings rather than hiding them. Command tokens, stable indices
-and native order strings are not localized. Current coverage is incomplete;
-all visible new menus, events, choices and outcomes must be localized and
+and native order strings are not localized. Authored localization must pass the strict build check and still be
 checked in Reforged before handoff.
 
 ### Land conquest: physical objective gate (native verification pending)

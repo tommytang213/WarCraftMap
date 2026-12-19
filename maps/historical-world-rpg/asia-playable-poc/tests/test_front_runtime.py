@@ -13,10 +13,11 @@ class FrontRuntimeTests(unittest.TestCase):
         self.a, self.d = "landing unit", "post guard"
         self.arrived, self.defenders, self.removed = False, 0, []
         self.s = {f"WC3Poc{k}": defaultdict(int) for k in
-                  "FrontStage FrontStrength FrontResistance PoliticalSortieRound FrontPostX FrontPostY FrontMarchStep MarchCount MarchX MarchY".split()}
+                  "FrontStage FrontStrength FrontResistance PoliticalSortieRound FrontPostX FrontPostY FrontMarchStep MarchCount MarchX MarchY FactionLandService".split()}
         self.s["WC3PocFrontAssault"] = {1: self.a}
         self.s["WC3PocFrontGuard"] = {1: self.d}
-        self.s.update(IMaxBJ=max, IMinBJ=min, WC3PocCouncilRounds=5,
+        self.s.update(IMaxBJ=max, IMinBJ=min, RMaxBJ=max, I2R=float,
+                      WC3PocFactionAttackPerService=0.15, WC3PocFactionDefensePerService=0.25, WC3PocCouncilRounds=5,
                       WC3Poc_FrontAlive=lambda u: u == self.a,
                       WC3Poc_FrontAtPost=lambda a, p: a == self.a and p == 3 and self.arrived,
                       WC3Poc_FrontGarrison=lambda p, rival: self.defenders,

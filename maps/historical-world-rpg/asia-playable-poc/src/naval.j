@@ -43,7 +43,7 @@ function WC3Poc_VeteranUpdate takes integer key returns nothing
     if WC3PocShipClass[key] == 1 then
         set speed = speed * (1.0 + 0.01 * I2R(WC3Poc_VeteranBonus(WC3PocShipFreight[key])))
     else
-        set damage = damage + damage * WC3Poc_VeteranBonus(WC3PocShipXP[key]) / 100 + WC3Poc_DoctrineLevel(WC3PocSeaDrills[key / 8]) * 2
+        set damage = damage + damage * WC3Poc_VeteranBonus(WC3PocShipXP[key]) / 100 + R2I(I2R(WC3PocSeaDrills[GetPlayerId(GetOwningPlayer(u))]) * WC3PocEscortDamagePerService)
         if WC3PocShipDrilled[key] then
             set damage = damage + 8
         endif
@@ -61,7 +61,7 @@ function WC3Poc_DoctrineSeaAward takes player p, integer winning returns nothing
     local integer key = i * 8 + 1
     local unit u = null
     set WC3PocShipXP[winning] = WC3PocShipXP[winning] + 1
-    set WC3PocSeaDrills[i] = IMinBJ(3, WC3PocSeaDrills[i] + 1)
+    set WC3PocSeaDrills[i] = WC3PocSeaDrills[i] + 1
     loop
         exitwhen key > i * 8 + 6
         set u = WC3PocShip[key]
