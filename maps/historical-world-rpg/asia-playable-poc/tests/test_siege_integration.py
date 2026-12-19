@@ -1,0 +1,104 @@
+"""Couple the actual council and ground-front JASS with fake unit natives."""
+from collections import defaultdict
+from pathlib import Path
+import unittest
+
+from jass_subset import run_functions
+
+SRC = Path(__file__).resolve().parents[1] / "src"
+
+
+class SiegeIntegrationTests(unittest.TestCase):
+    def setUp(self):
+        fields = (
+            "FactionWarChest FactionCampaignGoal FactionExhaustion FactionSeat FactionPower FactionRival FactionName "
+            "FactionTributeUntil FactionTributeTo FactionSupplyReserve CoastalWar CoastalTruce CoastalBulletin "
+            "PoliticalOwner PoliticalDefense PoliticalPressure PoliticalSortieRound PortName MarketOffer Privateer Allegiance "
+            "FrontAssault FrontGuard FrontStage FrontStrength FrontResistance FrontLandingX FrontLandingY FrontPostX FrontPostY "
+            "FrontMarchStep MarchCount MarchX MarchY"
+        )
+        s = {f"WC3Poc{field}": defaultdict(int) for field in fields.split()}
+        self.units, self.orders, self.removed = {}, {}, []
+        self.landed, self.guards = 0, 0
+        s.update(
+            WC3PocCouncilRounds=3, WC3PocPortCount=3, WC3PocFactionCount=2,
+            WC3Poc_WorldAnnounce=lambda *_: None, WC3Poc_AlliedRelief=lambda *_: 0,
+            WC3Poc_GarrisonStrength=lambda p, f: self.guards, WC3Poc_FrontGarrison=lambda p, f: self.guards,
+            WC3Poc_FlotillaBonus=lambda *_: self.landed, WC3Poc_FlotillaClear=lambda *_: None,
+            WC3Poc_FlotillaDispatch=lambda *_: None,
+            Player=lambda f: f, PLAYER_NEUTRAL_PASSIVE=15, PATHING_TYPE_WALKABILITY=0,
+            IsTerrainPathable=lambda *_: False, IMaxBJ=max, IMinBJ=min, ModuloInteger=lambda a,b: a%b,
+            CreateUnit=self.create, RemoveUnit=self.remove, GetOwningPlayer=lambda u: 15,
+            GetUnitTypeId=lambda u: int(u in self.units), GetWidgetLife=lambda u: 100.0 if u in self.units else 0.0,
+            IsUnitLoaded=lambda u: False, IsUnitHidden=lambda u: False, GetUnitX=lambda u: self.units[u][0],
+            GetUnitY=lambda u: self.units[u][1], BlzSetUnitName=lambda *_: None, SetUnitAcquireRange=lambda *_: None,
+            SetUnitInvulnerable=lambda *_: None, IssuePointOrder=self.order,
+        )
+        for key, value in {
+            "FactionWarChest": {1: 16, 2: 12}, "FactionSeat": {1: 1, 2: 2},
+            "FactionPower": {1: 4, 2: 4}, "FactionRival": {1: 2, 2: 1},
+            "FactionName": {1: "East", 2: "West"}, "PortName": {3: "Trade Port"},
+            "PoliticalOwner": {1: 1, 2: 2, 3: 2}, "PoliticalDefense": {1: 4, 2: 4, 3: 1},
+            "MarketOffer": {17: 20}, "FrontLandingX": {3: 64.0}, "FrontPostX": {3: 384.0},
+        }.items():
+            s[f"WC3Poc{key}"].update(value)
+        routines = {
+            "politics": ("ChooseWarGoal", "FactionWar", "FactionPeace", "CampaignSupply", "TreatyPaymentRound", "PoliticalMinute"),
+            "front": ("MarchKey", "FrontAlive", "FrontRemove", "FrontClear", "FrontDeploy", "FrontAtPost", "FrontRound"),
+        }
+        run_functions(s, [(SRC / (file+".j"), f"WC3Poc_{name}") for file, names in routines.items() for name in names])
+        self.s = s
+        self.tick = s["WC3Poc_PoliticalMinute"]
+
+    def create(self, player, code, x, y, facing):
+        unit = f"campaign unit {len(self.units) + len(self.removed)}"
+        self.units[unit] = (x, y)
+        return unit
+
+    def order(self, unit, order, x, y):
+        self.orders[unit] = (x, y)
+        return True
+
+    def remove(self, unit):
+        del self.units[unit]
+        self.removed.append(unit)
+
+    def test_blockade_can_max_pressure_without_transferring_until_occupied(self):
+        self.tick()  # Start the war against weakest eligible territory.
+        self.assertEqual(self.s["WC3PocFactionCampaignGoal"][1], 3)
+        for _ in range(3):
+            self.tick()
+        self.assertEqual(self.s["WC3PocPoliticalPressure"][3], 9)
+        self.assertEqual(self.s["WC3PocPoliticalOwner"][3], 2)
+        self.assertEqual(self.units, {})
+        self.landed = 1
+        self.tick()  # Creates exactly the attacking and defending handles.
+        infantry = self.s["WC3PocFrontAssault"][1]
+        self.assertEqual(self.units[infantry], (64.0, 0))
+        self.assertEqual(self.orders[infantry], (384.0, 0))
+        self.assertEqual(self.s["WC3PocPoliticalOwner"][3], 2)
+        self.units[infantry] = self.orders[infantry]  # Native movement witness is simulated.
+        self.tick()  # Supplied skirmish clears the garrison.
+        self.assertEqual(self.s["WC3PocFrontStage"][1], 3)
+        self.assertEqual(self.s["WC3PocPoliticalOwner"][3], 2)
+        self.tick()  # Hold through a second supplied review.
+        self.assertEqual(self.s["WC3PocPoliticalOwner"][3], 1)
+        self.assertEqual(self.s["WC3PocPoliticalOwner"][2], 2)
+        self.assertEqual(self.s["WC3PocCoastalWar"][1], 0)
+        self.assertEqual(self.units, {})
+        self.assertEqual(len(self.removed), 2)
+
+    def test_supplied_local_companies_rout_an_attacking_front(self):
+        self.tick()
+        self.landed = 1
+        self.tick()
+        infantry = self.s["WC3PocFrontAssault"][1]
+        self.units[infantry] = self.orders[infantry]
+        self.guards = 2
+        for _ in range(3):
+            self.tick()
+        self.assertEqual(self.s["WC3PocPoliticalOwner"][3], 2)
+        self.assertEqual(self.s["WC3PocFrontStage"][1], 4)
+        self.assertEqual(self.units, {})
+        self.tick()
+        self.assertEqual(len(self.removed), 2)
