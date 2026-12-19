@@ -171,7 +171,7 @@ def build(source: Path, output: Path, src: Path = HERE / "src") -> dict:
     faith = compile_faith(faith_data, (src / "faith.j").read_bytes(), catalog["ports"])
     gameplay = compile_catalog(src.parent / "scenario" / "contracts.json", (src / "gameplay.j").read_bytes())
     anchor = b"function WC3Poc_Init takes nothing returns nothing"
-    extensions = [ports, politics, faith, markets, (src / "naval.j").read_bytes(),
+    extensions = [ports, (src / "garrison.j").read_bytes(), politics, faith, markets, (src / "naval.j").read_bytes(),
                   crews, (src / "company.j").read_bytes(), (src / "progression.j").read_bytes(), civic, (src / "explore.j").read_bytes(), dispatches]
     gameplay = replace_once(gameplay, anchor, b"\n\n".join([*extensions, anchor]))
     declarations = b"\n".join((src / name).read_bytes() for name in (

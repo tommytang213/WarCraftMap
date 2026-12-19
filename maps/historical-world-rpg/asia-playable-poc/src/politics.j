@@ -15,13 +15,44 @@ function WC3Poc_WorldAnnounce takes string msg returns nothing
     endloop
 endfunction
 
+function WC3Poc_ChooseWarGoal takes integer f, integer rival returns integer
+    local integer port = 1
+    local integer goal = 0
+    local integer score = 0
+    local integer best = 0
+    loop
+        exitwhen port > WC3PocPortCount
+        if WC3PocPoliticalOwner[port] == rival and port != WC3PocFactionSeat[rival] and port != WC3PocFactionSeat[f] then
+            set score = WC3PocFactionPower[f] - WC3PocPoliticalDefense[port] - WC3Poc_GarrisonStrength(port, rival)
+            if score > best then
+                set goal = port
+                set best = score
+            endif
+        endif
+        set port = port + 1
+    endloop
+    return goal
+endfunction
+
 function WC3Poc_FactionWar takes integer f, integer rival returns nothing
+    local integer goal = 0
     if f == 0 or rival == 0 or WC3PocCoastalWar[f] != 0 or WC3PocCoastalWar[rival] != 0 then
         return
     endif
+    if WC3PocFactionWarChest[f] < 12 then
+        return
+    endif
+    set goal = WC3Poc_ChooseWarGoal(f, rival)
+    if goal == 0 then
+        return
+    endif
+    set WC3PocFactionCampaignGoal[f] = goal
+    set WC3PocFactionCampaignGoal[rival] = 0
+    set WC3PocFactionExhaustion[f] = 0
+    set WC3PocFactionExhaustion[rival] = 0
     set WC3PocCoastalWar[f] = rival
     set WC3PocCoastalWar[rival] = f
-    set WC3PocCoastalBulletin[f] = "War with " + WC3PocFactionName[rival] + ". Rival markets bar commissioned members."
+    set WC3PocCoastalBulletin[f] = "War aim: take the trade administration of " + WC3PocPortName[goal] + "."
     set WC3PocCoastalBulletin[rival] = "War with " + WC3PocFactionName[f] + ". Rival markets bar commissioned members."
     call WC3Poc_WorldAnnounce(WC3PocFactionName[f] + " and " + WC3PocFactionName[rival] + " are in a coastal war. Neutral captains may still trade.")
 endfunction
@@ -34,6 +65,8 @@ function WC3Poc_FactionPeace takes integer f, integer rival returns nothing
     endif
     set WC3PocCoastalWar[f] = 0
     set WC3PocCoastalWar[rival] = 0
+    set WC3PocFactionCampaignGoal[f] = 0
+    set WC3PocFactionCampaignGoal[rival] = 0
     set WC3PocCoastalTruce[f] = WC3PocCouncilRounds + 8
     set WC3PocCoastalTruce[rival] = WC3PocCouncilRounds + 8
     set WC3PocCoastalBulletin[f] = "Truce with " + WC3PocFactionName[rival] + "."
@@ -58,45 +91,43 @@ endfunction
 function WC3Poc_PoliticalMinute takes nothing returns nothing
     local integer f = 1
     local integer rival = 0
-    local integer port = 1
-    local integer holder = 0
+    local integer port = 0
     local integer pressure = 0
     set WC3PocCouncilRounds = WC3PocCouncilRounds + 1
-    if WC3PocCouncilRounds >= 4 then
-        loop
-            exitwhen f > WC3PocFactionCount
-            set rival = WC3PocFactionRival[f]
-            if rival > f then
-                if WC3PocCoastalWar[f] == rival then
-                    if ModuloInteger(WC3PocCouncilRounds + f, 9) == 0 then
-                        call WC3Poc_FactionPeace(f, rival)
-                    endif
-                elseif WC3PocCouncilRounds > WC3PocCoastalTruce[f] and WC3PocCouncilRounds > WC3PocCoastalTruce[rival] and ModuloInteger(WC3PocCouncilRounds + f, 5) == 0 then
-                    call WC3Poc_FactionWar(f, rival)
+    loop
+        exitwhen f > WC3PocFactionCount
+        if WC3PocCoastalWar[f] == 0 then
+            set WC3PocFactionWarChest[f] = IMinBJ(20, WC3PocFactionWarChest[f] + 1)
+        endif
+        set f = f + 1
+    endloop
+    set f = 1
+    loop
+        exitwhen f > WC3PocFactionCount
+        set rival = WC3PocCoastalWar[f]
+        set port = WC3PocFactionCampaignGoal[f]
+        if rival != 0 and port != 0 then
+            if WC3PocPoliticalOwner[port] != rival or WC3PocFactionWarChest[f] < 2 or WC3PocFactionExhaustion[f] >= 6 then
+                call WC3Poc_FactionPeace(f, rival)
+            else
+                set WC3PocFactionWarChest[f] = WC3PocFactionWarChest[f] - 2
+                set WC3PocFactionExhaustion[f] = WC3PocFactionExhaustion[f] + 1
+                set pressure = WC3PocFactionPower[f] - WC3PocPoliticalDefense[port] - WC3Poc_GarrisonStrength(port, rival)
+                set WC3PocPoliticalPressure[port] = IMaxBJ(0, WC3PocPoliticalPressure[port] + pressure)
+                if WC3PocPoliticalPressure[port] >= 9 then
+                    set WC3PocPoliticalOwner[port] = f
+                    set WC3PocPoliticalDefense[port] = 3
+                    call WC3Poc_WorldAnnounce(WC3PocFactionName[f] + " took over trade administration in " + WC3PocPortName[port] + ".")
+                    call WC3Poc_FactionPeace(f, rival)
                 endif
             endif
-            set f = f + 1
-        endloop
-    endif
-    loop
-        exitwhen port > WC3PocPortCount
-        set holder = WC3PocPoliticalOwner[port]
-        set rival = WC3PocCoastalWar[holder]
-        if rival != 0 and port != WC3PocFactionSeat[holder] and port != WC3PocFactionSeat[rival] then
-            set pressure = WC3PocFactionPower[rival] - WC3PocPoliticalDefense[port]
-            if pressure > 0 then
-                set WC3PocPoliticalPressure[port] = WC3PocPoliticalPressure[port] + pressure
-                if WC3PocPoliticalPressure[port] >= 9 then
-                    set WC3PocPoliticalOwner[port] = rival
-                    set WC3PocPoliticalPressure[port] = 0
-                    set WC3PocPoliticalDefense[port] = 3
-                    call WC3Poc_WorldAnnounce(WC3PocFactionName[rival] + " took over trade administration in " + WC3PocPortName[port] + ". Its wartime trade terms now apply.")
-                endif
-            elseif WC3PocPoliticalPressure[port] > 0 then
-                set WC3PocPoliticalPressure[port] = WC3PocPoliticalPressure[port] - 1
+        elseif rival == 0 and WC3PocCouncilRounds >= 4 then
+            set rival = WC3PocFactionRival[f]
+            if rival != 0 and WC3PocCouncilRounds > WC3PocCoastalTruce[f] and WC3PocCouncilRounds > WC3PocCoastalTruce[rival] and ModuloInteger(WC3PocCouncilRounds + f, 5) == 0 then
+                call WC3Poc_FactionWar(f, rival)
             endif
         endif
-        set port = port + 1
+        set f = f + 1
     endloop
 endfunction
 
@@ -136,7 +167,7 @@ function WC3Poc_PoliticsBoard takes player p, integer port returns nothing
         call WC3Poc_Say(p, "Commission: " + WC3PocFactionTitle[f] + " for " + WC3PocFactionName[f] + ". " + WC3PocCoastalBulletin[f])
     endif
     if port != 0 then
-        call WC3Poc_Say(p, WC3PocPortName[port] + ": " + WC3PocFactionName[office] + ", defense " + I2S(WC3PocPoliticalDefense[port]) + ", pressure " + I2S(WC3PocPoliticalPressure[port]) + "/9.")
+        call WC3Poc_Say(p, WC3PocPortName[port] + ": " + WC3PocFactionName[office] + ", defense " + I2S(WC3PocPoliticalDefense[port]) + ", company defense +" + I2S(WC3Poc_GarrisonStrength(port, office)) + ", pressure " + I2S(WC3PocPoliticalPressure[port]) + "/9.")
         call WC3Poc_Say(p, "-pact fortify (stewards), -pact truce (commission at seat), -pact letter (wartime).")
     endif
 endfunction
@@ -213,6 +244,12 @@ function WC3Poc_PoliticsInit takes nothing returns nothing
     local trigger chat = CreateTrigger()
     local integer i = 0
     // @POLITIC_CATALOG@
+    loop
+        exitwhen i > WC3PocFactionCount
+        set WC3PocFactionWarChest[i] = 8 + WC3PocFactionPower[i]
+        set i = i + 1
+    endloop
+    set i = 0
     loop
         exitwhen i >= 12
         if GetPlayerController(Player(i)) == MAP_CONTROL_USER and GetPlayerSlotState(Player(i)) == PLAYER_SLOT_STATE_PLAYING then

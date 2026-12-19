@@ -14,3 +14,6 @@
     integer array WC3PocAllegiance
     integer array WC3PocBackground
     integer array WC3PocPrivateer
+    integer array WC3PocFactionWarChest
+    integer array WC3PocFactionCampaignGoal
+    integer array WC3PocFactionExhaustion
