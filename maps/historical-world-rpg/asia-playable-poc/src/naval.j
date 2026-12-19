@@ -249,10 +249,40 @@ function WC3Poc_EndPatrol takes integer i returns nothing
     set WC3PocPatrolShip[i] = 0
     set WC3PocPatrolPort[i] = 0
     set WC3PocPatrolSeconds[i] = 0
+    set WC3PocPatrolAuthority[i] = 0
     if raider != null and GetWidgetLife(raider) > 0.405 then
         call RemoveUnit(raider)
     endif
     set raider = null
+endfunction
+
+function WC3Poc_PatrolAuthorityNow takes player p, integer i, integer port returns integer
+    local integer f = WC3PocAllegiance[i]
+    local integer owner = WC3PocPoliticalOwner[port]
+    if port <= 0 or WC3PocPirateBanUntil[i * 32 + port] > WC3PocCouncilRounds then
+        return 0
+    endif
+    if f != 0 and owner != 0 and WC3PocCoastalWar[f] == owner then
+        if WC3Poc_LetterValid(i, owner) then
+            return 2
+        endif
+        return 0
+    endif
+    if WC3Poc_PoliticalTradeOpen(p, port) then
+        return 1
+    endif
+    return 0
+endfunction
+
+function WC3Poc_ActivePatrolAuthority takes player p, integer i, integer port returns integer
+    local integer mode = WC3PocPatrolAuthority[i]
+    if mode == 0 or WC3PocPatrolPort[i] != port or WC3PocPatrolIssuer[i] != WC3PocAllegiance[i] or WC3PocPatrolJurisdiction[i] != WC3PocPoliticalOwner[port] or WC3Poc_PatrolAuthorityNow(p, i, port) != mode then
+        return 0
+    endif
+    if mode == 2 and WC3PocPatrolLetter[i] != WC3PocLetterSerial[i] then
+        return 0
+    endif
+    return mode
 endfunction
 
 function WC3Poc_ShipPatrol takes player p returns nothing
@@ -261,11 +291,15 @@ function WC3Poc_ShipPatrol takes player p returns nothing
     local unit ship = WC3PocShip[key]
     local unit raider = null
     local integer port = 0
+    local integer mode = 0
     if key != 0 and WC3PocShipClass[key] == 2 and ship != null and GetWidgetLife(ship) > 0.405 then
         set port = WC3Poc_FindPort(p, ship)
     endif
+    set mode = WC3Poc_PatrolAuthorityNow(p, i, port)
     if port == 0 or not WC3Poc_Shipyard(port, 2) then
         call WC3Poc_Say(p, "Bring your selected Harbor Escort to a supporting shipyard.")
+    elseif mode == 0 then
+        call WC3Poc_Say(p, "This patrol needs an open harbor or a valid letter against its wartime controller. Personal bans still apply.")
     elseif WC3PocPatrolPort[i] != 0 or WC3PocPatrolCleared[i * 32 + port] then
         call WC3Poc_Say(p, "One patrol per port, one sortie at a time.")
     elseif not IsPlayerEnemy(Player(PLAYER_NEUTRAL_AGGRESSIVE), p) then
@@ -281,6 +315,10 @@ function WC3Poc_ShipPatrol takes player p returns nothing
             call BlzSetUnitBaseDamage(raider, 16, 0)
             set WC3PocPatrolPort[i] = port
             set WC3PocPatrolRaider[i] = raider
+            set WC3PocPatrolAuthority[i] = mode
+            set WC3PocPatrolIssuer[i] = WC3PocAllegiance[i]
+            set WC3PocPatrolJurisdiction[i] = WC3PocPoliticalOwner[port]
+            set WC3PocPatrolLetter[i] = WC3PocLetterSerial[i]
             set WC3PocPatrolShip[i] = key
             set WC3PocPatrolSeconds[i] = 120
             call IssueTargetOrder(raider, "attack", ship)
@@ -425,22 +463,22 @@ function WC3Poc_ShipDeath takes nothing returns nothing
                     else
                         call WC3Poc_Say(Player(i), "The assigned Escort did not win locally during the active campaign. No screening reward.")
                     endif
-                elseif killer != null and killer == WC3PocShip[key] and GetOwningPlayer(killer) == Player(i) then
+                elseif killer != null and killer == WC3PocShip[key] and GetOwningPlayer(killer) == Player(i) and WC3Poc_FindPortMatching(Player(i), killer, port) == port and WC3Poc_ActivePatrolAuthority(Player(i), i, port) != 0 then
                     set WC3PocPatrolCleared[i * 32 + port] = true
                     call WC3Poc_DoctrineSeaAward(Player(i), key)
                     set WC3PocPortRespect[i * 32 + port] = WC3PocPortRespect[i * 32 + port] + 3
                     call WC3Poc_StoryCost(Player(i), -85, 0)
-                    if WC3Poc_LetterValid(i, WC3PocPoliticalOwner[port]) and WC3Poc_FindPortMatching(Player(i), killer, port) == port then
+                    if WC3PocPatrolAuthority[i] == 2 then
                         set WC3PocPrivateer[i] = 2
                         call WC3Poc_StoryCost(Player(i), -60, 0)
                         call WC3Poc_Say(Player(i), "Wartime bounty redeemed. Your letter is spent.")
                     endif
-                    if WC3Poc_FindPortMatching(Player(i), killer, port) == port and WC3Poc_PiracySuppress(Player(i), port) then
+                    if WC3Poc_PiracySuppress(Player(i), port) then
                         call WC3Poc_Say(Player(i), "The local patrol cut 3 rounds of shipping risk. Personal trade bans are unchanged.")
                     endif
                     call WC3Poc_Say(Player(i), "Patrol paid. Your escort gained experience and the port gained trust in you.")
                 else
-                    call WC3Poc_Say(Player(i), "Raid cleared by someone else. No escort experience or reward.")
+                    call WC3Poc_Say(Player(i), "The assigned Escort must win at the harbor under the original authority. No experience or reward paid.")
                 endif
                 call WC3Poc_EndPatrol(i)
             elseif dead == WC3PocShip[key] then

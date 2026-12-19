@@ -11,7 +11,7 @@ SRC = Path(__file__).resolve().parents[1] / "src"
 class PrizeRuntimeTests(unittest.TestCase):
     def setUp(self):
         fields = (
-            "Allegiance PoliticalOwner CoastalWar Privateer LetterIssuer LetterTarget LetterExpires LetterSerial PrizePreviewLetter FactionSeat FactionName PatrolShip PatrolPort Ship "
+            "Allegiance PoliticalOwner CoastalWar Privateer LetterIssuer LetterTarget LetterExpires LetterSerial PrizePreviewLetter FactionSeat FactionName PatrolShip PatrolPort PatrolAuthority PatrolIssuer PatrolJurisdiction PatrolLetter Ship "
             "PatrolRaider PrizeObservedTarget PrizeLastHit CargoUsed Carrier PrizePreviewAction "
             "PrizePreviewTarget PrizePreviewOwner PrizePreviewFaction PrizePreviewCommission "
             "PatrolCleared PatrolCampaign Cargo PortRespect PrizePreviewShip PrizePreviewCarrier PrizePreviewRegistry PrizePreviewBroker CaptiveEscort CaptiveSource CaptiveBroker CaptivePayer CaptiveUntil CaptiveAuthority FactionWarChest PortName "
@@ -43,6 +43,8 @@ class PrizeRuntimeTests(unittest.TestCase):
             GetUnitX=self.place.get, GetUnitY=lambda unit: 0.0,
             BlzGetUnitMaxHP=lambda unit: 500, I2R=float,
             WC3Poc_FindPortMatching=lambda p, unit, port: port if self.escort_port is None else self.escort_port,
+            GetTriggerUnit=lambda: "raider", GetKillingUnit=lambda: "escort",
+            WC3Poc_ScreenResolve=lambda *_: False, WC3Poc_FlotillaGuardWin=lambda *_: None,
             WC3Poc_Say=lambda p, msg: self.messages.append(msg),
             WC3Poc_LotAdd=lambda *entry: self.lots.append(entry),
             WC3Poc_LotMarkIllicit=lambda *_: None,
@@ -50,13 +52,18 @@ class PrizeRuntimeTests(unittest.TestCase):
             WC3Poc_DoctrineSeaAward=lambda p, key: self.awards.append(key),
             WC3Poc_EndPatrol=self.end, WC3PocCouncilRounds=4, IMinBJ=min, IMaxBJ=max,
         )
-        entries = ("WC3Poc_PrizeHullEligible", "WC3Poc_PrizeKeepHull", "WC3Poc_PrizeDetain", "WC3Poc_PrizeClear", "WC3Poc_PrizeCommission", "WC3Poc_PrizeAuthority", "WC3Poc_PrizeReady", "WC3Poc_PrizePreview", "WC3Poc_PrizeConfirm")
+        entries = ("WC3Poc_PrizeHullEligible", "WC3Poc_PrizeKeepHull", "WC3Poc_PrizeDetain", "WC3Poc_PrizeClear", "WC3Poc_PrizeAuthority", "WC3Poc_PrizeReady", "WC3Poc_PrizePreview", "WC3Poc_PrizeConfirm")
         run_functions(self.s, [(SRC / "prize.j", name) for name in entries] +
                       [(SRC / "captives.j", f"WC3Poc_Captive{name}") for name in
                        ("Clear", "Aboard", "Tick", "Resolve", "Status")] +
-                      [(SRC / "naval.j", "WC3Poc_RaidEligible"),
+                      [(SRC / "naval.j", name) for name in ("WC3Poc_RaidEligible", "WC3Poc_PatrolAuthorityNow", "WC3Poc_ActivePatrolAuthority", "WC3Poc_ShipDeath")] +
+                      [
                        (SRC / "politics.j", "WC3Poc_LetterValid"), (SRC / "politics.j", "WC3Poc_LetterIssue"), (SRC / "politics.j", "WC3Poc_PiracyRecord"), (SRC / "politics.j", "WC3Poc_PiracySuppress")])
         self.s["WC3PocPatrolPort"][0] = 1
+        self.s["WC3PocPatrolAuthority"][0] = 2
+        self.s["WC3PocPatrolIssuer"][0] = 1
+        self.s["WC3PocPatrolJurisdiction"][0] = 2
+        self.s["WC3PocPatrolLetter"][0] = 1
         self.s["WC3PocPatrolShip"][0] = 1
         self.s["WC3PocShip"][1] = "escort"
         self.s["WC3PocPatrolRaider"][0] = "raider"
@@ -334,3 +341,31 @@ class PrizeRuntimeTests(unittest.TestCase):
         self.s["WC3Poc_CaptiveResolve"](0, 0, 0)
         self.assertEqual(self.s["WC3PocCaptiveBroker"][0], 0)
         self.assertEqual(self.s["WC3PocPortRespect"][3], 2)
+
+    def test_reward_depends_on_exact_local_live_patrol_authority(self):
+        for obstacle in ("expiry", "peace", "reissued", "displaced", "personal ban"):
+            with self.subTest(obstacle=obstacle):
+                self.setUp()
+                g=self.s
+                if obstacle == "expiry":
+                    g["WC3PocCouncilRounds"]=12
+                elif obstacle == "peace":
+                    g["WC3PocCoastalWar"][1]=0
+                elif obstacle == "reissued":
+                    g["WC3PocLetterSerial"][0]=2
+                elif obstacle == "displaced":
+                    self.escort_port=3
+                else:
+                    g["WC3PocPirateBanUntil"][1]=5
+                g["WC3Poc_ShipDeath"]()
+                self.assertEqual((self.costs,self.awards),([],[]))
+                self.assertFalse(g["WC3PocPatrolCleared"][1])
+                self.assertEqual(g["WC3PocPatrolPort"][0],0)
+
+        self.setUp()
+        g=self.s
+        g["WC3Poc_ShipDeath"]()
+        g["WC3Poc_ShipDeath"]()
+        self.assertEqual(self.costs,[(0,-85,0),(0,-60,0)])
+        self.assertEqual(self.awards,[1])
+        self.assertEqual(g["WC3PocPrivateer"][0],2)

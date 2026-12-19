@@ -7,18 +7,6 @@ function WC3Poc_PrizeClear takes integer i returns nothing
     set WC3PocPrizePreviewCarrier[i] = null
 endfunction
 
-function WC3Poc_PrizeCommission takes integer i, integer port returns integer
-    local integer f = WC3PocAllegiance[i]
-    local integer owner = WC3PocPoliticalOwner[port]
-    if f != 0 and owner != 0 and WC3PocCoastalWar[f] == owner then
-        if WC3Poc_LetterValid(i, owner) then
-            return 2
-        endif
-        return 0
-    endif
-    return 1
-endfunction
-
 function WC3Poc_PrizeAuthority takes integer i, integer port returns integer
     if WC3PocPatrolRaid[i] then
         if WC3Poc_RaidEligible(i, port) then
@@ -26,7 +14,7 @@ function WC3Poc_PrizeAuthority takes integer i, integer port returns integer
         endif
         return 0
     endif
-    return WC3Poc_PrizeCommission(i, port)
+    return WC3Poc_ActivePatrolAuthority(Player(i), i, port)
 endfunction
 
 function WC3Poc_PrizeHullEligible takes unit target returns boolean

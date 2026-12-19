@@ -448,7 +448,6 @@
   "The assigned Escort did not win locally during the active campaign. No screening reward.": "指定護航艦未能在戰役進行期間於本地取勝。沒有攔截獎勵。",
   "Wartime bounty redeemed. Your letter is spent.": "已領取戰時賞金，私掠許可已用完。",
   "Patrol paid. Your escort gained experience and the port gained trust in you.": "巡邏獎金已發放。護航艦獲得經驗，當地對你的信任也增加。",
-  "Raid cleared by someone else. No escort experience or reward.": "襲擊船由其他人擊敗；你的護航艦沒有經驗或獎勵。",
   "The assigned escort was lost. Patrol failed.": "指定護航艦已失，巡邏失敗。",
   "The campaign or supply presence changed. Screening ended without reward.": "戰役或補給船隊狀態已變，攔截結束，沒有獎勵。",
   "Patrol ended without settlement.": "巡邏無果而終。",
@@ -1357,5 +1356,7 @@
   "Cargo moved onto your selected ship. Lot quantities and purchase records are unchanged.": "貨物已轉到選定船隻，批數及買入紀錄不變。",
   "Transfer needs both living ships at the same open harbor, a large enough hold, lawful cargo, and no active freight or patrol.": "兩艘船須仍可用並同泊可通商的港口，貨艙要夠大、貨物須合法，而且不能有進行中的貨運合約或巡邏。",
   "This harbor has closed its shipyard to you. Nothing charged.": "本港船廠不對你開放，沒有扣款。",
-  "The assigned Escort cannot refit or repair until its sortie ends.": "執行戰務的護航艦須等任務結束，才可改裝或修理。"
+  "The assigned Escort cannot refit or repair until its sortie ends.": "執行戰務的護航艦須等任務結束，才可改裝或修理。",
+  "This patrol needs an open harbor or a valid letter against its wartime controller. Personal bans still apply.": "巡邏須在開放港口進行，或持有針對戰時管治方的有效私掠許可；個別禁令仍然生效。",
+  "The assigned Escort must win at the harbor under the original authority. No experience or reward paid.": "指定護航艦須在本港依原有許可取得勝利。沒有發放經驗或賞金。"
 }

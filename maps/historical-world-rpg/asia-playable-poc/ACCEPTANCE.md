@@ -844,3 +844,14 @@ freight bonds, active patrols, contraband and foreign hulls reject the move.
 No lot is recreated, repriced or credited. Verify that selling at a later
 port uses original provenance, and that loss of the old empty ship no longer
 drops cargo on the new hull. Native evidence: pending.
+
+### Patrol authority from launch through settlement
+
+Normal anti-raider patrols start at open yards. A captain at war with the
+yard's controller needs a valid letter against that faction, without a
+personal trade ban. The original authorization, captain's commission,
+port controller and, when applicable, letter serial must still match on
+boarding or sinking. The assigned escort must win locally. Peace, expiry,
+reissue, a changed controller or a different hull cannot pay either bounty
+or grant victory credit. The explicitly unlicensed pirate raid and optional
+supply-flotilla screening paths remain separate. Native evidence: pending.

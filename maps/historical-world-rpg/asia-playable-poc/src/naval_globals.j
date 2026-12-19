@@ -10,6 +10,10 @@
     integer array WC3PocPatrolPort
     integer array WC3PocPatrolShip
     integer array WC3PocPatrolSeconds
+    integer array WC3PocPatrolAuthority
+    integer array WC3PocPatrolIssuer
+    integer array WC3PocPatrolJurisdiction
+    integer array WC3PocPatrolLetter
     integer array WC3PocShipFreight
     integer array WC3PocShipLaunchDamage
     real array WC3PocShipLaunchSpeed
