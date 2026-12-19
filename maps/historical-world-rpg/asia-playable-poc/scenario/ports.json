@@ -1482,7 +1482,7 @@
       "brief": "New inspections threatened the rigging yard's spare mast. The apprentices want it to stay available to rescue crews.",
       "gate": {
         "kind": "milestone",
-        "value": 4
+        "value": 6
       },
       "routes": [
         {
@@ -1562,7 +1562,7 @@
       "brief": "Two port factors drafted different priorities for the convoy. A group of small traders is absent from both copies.",
       "gate": {
         "kind": "milestone",
-        "value": 3
+        "value": 4
       },
       "routes": [
         {
@@ -1682,7 +1682,7 @@
       "brief": "A new inspection stamp creates two queues. The outside boats cannot tell whether their timber has been cleared.",
       "gate": {
         "kind": "milestone",
-        "value": 5
+        "value": 7
       },
       "routes": [
         {
@@ -2111,6 +2111,86 @@
           "impact": {
             "kind": "demand",
             "good": 6
+          }
+        }
+      ]
+    },
+    {
+      "id": 60,
+      "port": 2,
+      "gate": {
+        "kind": "milestone",
+        "value": 2
+      },
+      "title": "The Pieces Without a Slip",
+      "brief": "A crate bound for licensed Yuegang has no slip matching its wrapped pieces. A porter remembers which two workshops shared it.",
+      "routes": [
+        {
+          "destination": 2,
+          "costGold": 19,
+          "costLumber": 1,
+          "rewardGold": 33,
+          "rewardLumber": 3,
+          "reputation": 5,
+          "label": "Unpack and make two signed lists",
+          "outcome": "The original shippers receive separate receipts. Quanzhou keeps a small lot of sound replacements on sale.",
+          "impact": {
+            "kind": "offer",
+            "good": 2
+          }
+        },
+        {
+          "destination": 1,
+          "costGold": 0,
+          "costLumber": 0,
+          "rewardGold": 43,
+          "rewardLumber": 1,
+          "reputation": 1,
+          "label": "Ask Guangzhou to buy the loose replacements",
+          "outcome": "The buyer posts a separate price for loose pieces; the original consignment remains sealed for its next inspection.",
+          "impact": {
+            "kind": "demand",
+            "good": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": 61,
+      "port": 8,
+      "gate": {
+        "kind": "milestone",
+        "value": 5
+      },
+      "title": "The Price Before the Quote",
+      "brief": "The new charter is still only news here. Two brokers disagree about paying island suppliers today or waiting until a ship is committed.",
+      "routes": [
+        {
+          "destination": 8,
+          "costGold": 16,
+          "costLumber": 0,
+          "rewardGold": 36,
+          "rewardLumber": 2,
+          "reputation": 4,
+          "label": "Post a modest quote backed by ready funds",
+          "outcome": "Sellers take an honest smaller order. Manila posts a bid it can keep through the next market day.",
+          "impact": {
+            "kind": "demand",
+            "good": 5
+          }
+        },
+        {
+          "destination": 10,
+          "costGold": 0,
+          "costLumber": 2,
+          "rewardGold": 47,
+          "rewardLumber": 2,
+          "reputation": 1,
+          "label": "Ask Pasalun to release its oldest stock first",
+          "outcome": "The island agent agrees to sell his oldest crates locally. The Manila brokers gain time, not an exclusive contract.",
+          "impact": {
+            "kind": "offer",
+            "good": 5
           }
         }
       ]

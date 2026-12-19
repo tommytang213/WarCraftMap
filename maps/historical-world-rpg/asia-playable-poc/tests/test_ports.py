@@ -15,16 +15,16 @@ class PortCatalogTests(unittest.TestCase):
         self.src = (HERE / "src/ports.j").read_bytes()
 
     def test_all_authored_branches_are_emitted_with_distinct_indices(self):
-        result = compile_ports(self.data, self.src, 5)
+        result = compile_ports(self.data, self.src, 7)
         self.assertNotIn(PORT_MARKER, result)
         self.assertIn(b"set WC3PocPortCount = 11", result)
-        self.assertIn(b"set WC3PocStoryCount = 59", result)
+        self.assertIn(b"set WC3PocStoryCount = 61", result)
         for row in self.data["stories"]:
             for side, route in enumerate(row["routes"]):
                 b = row["id"] * 2 + side
                 for k, val in (("Destination", route["destination"]), ("Respect", route["reputation"])):
                     self.assertEqual(result.count(f"set WC3PocStory{k}[{b}] = {val}\n".encode()), 1)
-        self.assertEqual(result.count(b"set WC3PocStoryOutcome["), 118)
+        self.assertEqual(result.count(b"set WC3PocStoryOutcome["), 122)
 
     def test_bad_data_rejected(self):
         def mutation(change):
