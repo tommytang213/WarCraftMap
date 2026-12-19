@@ -176,3 +176,12 @@ bonus is removed and the other piece, loyalty, and allocated stats remain.
 Reject a second purchase of the equipped piece. Compare each advertised gear
 total to the native attributes and verify all ownership after a full restart.
 Native evidence: pending.
+
+### Local land watch playthrough
+
+At a muster port send the specific supplied company on watch. Defeat the
+threat with that company within 90 seconds and inside the port radius.
+Confirm the 50 gold and 2 trust bounty pays once, but no bounty is paid
+for a different company, dragged-outside-port kills, expired pursuit, or
+a company lost during the encounter. Check the 3-attempt cap and the active
+encounter after a client restart. Native evidence: pending.

@@ -177,3 +177,7 @@ resolved personal request to become Oathbound with `-crew oath N`.
 `-crew gear N` compares current and proposed gear bonuses and shows which
 pieces that companion owns. Buying is once per piece; re-equipping and
 removing owned pieces at the companion's home port do not discard them.
+
+`-watch N` opens a timed land encounter at a muster port for the supplied
+company numbered N. Defeat the threat locally with that company to earn a
+single bounty, with at most 3 attempts per harbor.
