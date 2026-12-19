@@ -410,3 +410,38 @@ def compile_relics(rows, template, port_count, crew_count):
              "Value": _number(row["bonus"], 1, 6), "Gate": gate, "GateKey": key}
         out.extend(f"    set WC3PocRelic{field}[{i}] = {value}" for field, value in v.items())
     return template.replace(marker, "\n".join(out).encode("ascii"))
+
+
+def compile_history(rows, template, region_history, port_count, goods_count):
+    marker = b"    // @HISTORY_CATALOG@"
+    keys = {"id", "year", "round", "port", "good", "condition", "duration", "title", "open", "closed",
+            "normalAsk", "normalBid", "divertedAsk", "divertedBid", "source"}
+    if not isinstance(rows, list) or not 1 <= len(rows) <= 20 or template.count(marker) != 1:
+        raise ValueError("invalid history catalog")
+    parent_year = {e["id"]: int(e["date"][:4]) for e in region_history["events"]
+                   if e["region"] in ("east_asia", "southeast_asia")}
+    kinds = {"works": 1, "peace": 2, "defended": 3}
+    used = set()
+    out = [f"    set WC3PocHistoryCount = {len(rows)}"]
+    prior_year, prior_round = 0, 0
+    for i, row in enumerate(rows, 1):
+        if set(row) != keys or row["id"] in used or parent_year.get(row["id"]) != row["year"]:
+            raise ValueError("history must reference a distinct project event and its year")
+        if not isinstance(row["source"], str) or not row["source"].startswith("https://"):
+            raise ValueError("history needs a cited historical anchor")
+        year = _number(row["year"], 1450, 1820)
+        round_ = _number(row["round"], 1, 120)
+        if year < prior_year or round_ < prior_round or (prior_year and (year == prior_year) != (round_ == prior_round)):
+            raise ValueError("history years and rounds must advance together")
+        if row["condition"] not in kinds or row["open"] == row["closed"]:
+            raise ValueError("history needs a state gate and distinct outcomes")
+        used.add(row["id"])
+        prior_year, prior_round = year, round_
+        v = dict(Year=year, Round=round_, Port=_number(row["port"], 1, port_count),
+                 Good=_number(row["good"], 1, goods_count), Condition=kinds[row["condition"]],
+                 Duration=_number(row["duration"], 1, 15), Title=_text(row["title"], 75),
+                 Open=_text(row["open"], 185), Closed=_text(row["closed"], 185))
+        for key in ("normalAsk", "normalBid", "divertedAsk", "divertedBid"):
+            v[key[0].upper() + key[1:]] = _number(row[key], -4, 4)
+        out.extend(f"    set WC3PocHistory{k}[{i}] = {val}" for k, val in v.items())
+    return template.replace(marker, "\n".join(out).encode("ascii"))

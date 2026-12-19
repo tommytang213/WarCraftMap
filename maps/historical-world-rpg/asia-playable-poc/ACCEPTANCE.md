@@ -519,3 +519,14 @@ POC's trade jurisdiction. Both ports contribute to the same capped public
 treasury and share the granary cooldown. Local `-pact secede` hands the
 member back when its former faction is at peace, without disturbing the
 capital's treasury. The capital cannot be returned while a member remains.
+
+### Dated chronicle
+
+The 5 sourced East/Southeast Asian milestones use event IDs and years from
+the main campaign catalog without changing it. Market prices in the POC
+are alternate gameplay outcomes, not historical claims. The chronicle
+commits one outcome on each scheduled council round using current harbor
+works, peace, or defense. `-chronicle` retains that outcome once the market
+modifier expires. Verify both prepared and disrupted conditions, independent
+expiration alongside ordinary gazettes, and save/reload without replaying
+the same event.

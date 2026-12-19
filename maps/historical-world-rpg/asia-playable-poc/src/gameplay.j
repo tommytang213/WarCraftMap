@@ -333,6 +333,7 @@ function WC3Poc_Init takes nothing returns nothing
     call WC3Poc_ExploreInit()
     call WC3Poc_ProgressInit()
     call WC3Poc_PoliticsInit()
+    call WC3Poc_HistoryInit()
     call WC3Poc_DispatchInit()
     call WC3Poc_FaithInit()
     call WC3Poc_CompanyInit()
