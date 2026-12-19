@@ -924,3 +924,14 @@ current fence demand and indicative payout, hardwood availability, and
 local shipping risk. Unavailable markets disclose no figures. The quote
 uses the same function as actual settlement, including the home haven
 premium. It is read-only and grants no reservation, gold, or supply.
+
+### Envoy's war petition
+
+A commissioned envoy with 12 trust at their open home seat can use
+`-pact petition` to bring forward a campaign against the designated rival
+for 55 gold and 10 lumber. Starting before the council is ready, an active
+war, a truce, a non-aggression pact, missing funds or no viable target all
+reject without charge. A successful petition starts the same AI campaign
+as an autonomous declaration: it does not move any unit to the objective,
+award a capture, or alter the original map's faction control. Native
+evidence: pending.

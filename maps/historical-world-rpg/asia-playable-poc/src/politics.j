@@ -119,6 +119,29 @@ function WC3Poc_FactionWar takes integer f, integer rival returns nothing
     call WC3Poc_WorldAnnounce(WC3PocFactionName[f] + " and " + WC3PocFactionName[rival] + " are in a coastal war. Neutral captains may still trade.")
 endfunction
 
+function WC3Poc_PetitionWar takes player p, integer i, integer port returns boolean
+    local integer f = WC3PocAllegiance[i]
+    local integer rival = WC3PocFactionRival[f]
+    if f == 0 or port == 0 or port != WC3PocFactionSeat[f] or WC3PocPoliticalOwner[port] != f or WC3PocPortRespect[i * 32 + port] < 12 or not WC3Poc_PoliticalTradeOpen(p, port) then
+        call WC3Poc_Say(p, "An envoy petitions only at their own open faction seat with 12 local trust.")
+        return false
+    endif
+    if rival == 0 or WC3PocCouncilRounds < 4 or WC3PocCoastalWar[f] != 0 or WC3PocCoastalWar[rival] != 0 or WC3PocCouncilRounds <= WC3PocCoastalTruce[f] or WC3PocCouncilRounds <= WC3PocCoastalTruce[rival] or WC3Poc_AccordLeft(f, rival, 2) > 0 then
+        call WC3Poc_Say(p, "The council cannot open a war during a truce or pact, while either side is at war, or without a designated rival.")
+        return false
+    endif
+    if WC3PocFactionWarChest[f] < 12 or WC3Poc_ChooseWarGoal(f, rival) == 0 then
+        call WC3Poc_Say(p, "The council needs 12 treasury credits and a vulnerable rival port before opening a front.")
+        return false
+    endif
+    if not WC3Poc_StoryCost(p, 55, 10) then
+        call WC3Poc_Say(p, "A war petition costs 55 gold and 10 lumber.")
+        return false
+    endif
+    call WC3Poc_FactionWar(f, rival)
+    return true
+endfunction
+
 function WC3Poc_FactionPeace takes integer f, integer rival returns nothing
     local integer port = 1
     local integer i = 0
@@ -489,6 +512,9 @@ function WC3Poc_PoliticsChat takes nothing returns nothing
     local integer form = 0
     if cmd == "-pact" then
         call WC3Poc_PoliticsBoard(p, port)
+        if f > 0 and port > 0 and port == WC3PocFactionSeat[f] then
+            call WC3Poc_Say(p, "-pact petition asks your council to open a lawful front against its rival (55 gold, 10 lumber, 12 local trust).")
+        endif
     elseif cmd == "-pact found" then
         call WC3Poc_CommonwealthFound(p, i, port, 1, false)
     elseif SubString(cmd, 0, 12) == "-pact found " then
@@ -521,6 +547,8 @@ function WC3Poc_PoliticsChat takes nothing returns nothing
         else
             call WC3Poc_Say(p, "New accords require a commission, an open foreign seat, peace, 8 home trust, 6 trust here and the posted fee.")
         endif
+    elseif cmd == "-pact petition" then
+        call WC3Poc_PetitionWar(p, i, port)
     elseif cmd == "-pact ally" then
         call WC3Poc_AllianceSign(p, i, port)
     elseif cmd == "-pact merchant" then

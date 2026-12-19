@@ -50,7 +50,7 @@ class PoliticsRuntimeTests(unittest.TestCase):
         }.items():
             s[f"WC3Poc{name}"].update(values)
         names = ("PoliticalTradeOpen", "ChooseWarGoal", "FactionWar",
-                 "FactionPeace", "CampaignSupply", "TreatyPaymentRound", "PeaceTerms", "PoliticalMinute", "WarObjective")
+                 "FactionPeace", "PetitionWar", "CampaignSupply", "TreatyPaymentRound", "PeaceTerms", "PoliticalMinute", "WarObjective")
         s["WC3Poc_OfficeVacate"] = lambda *_: None
         run_functions(s, [(SRC.parent / "trade_access.j" if name == "PoliticalTradeOpen" else SRC, f"WC3Poc_{name}") for name in names])
         return s, notes, garrison
@@ -214,3 +214,37 @@ class PoliticsRuntimeTests(unittest.TestCase):
         self.assertTrue(trade(1, 3))
         s["WC3PocCouncilRounds"] = 12
         self.assertTrue(trade(2, 3))
+
+    def test_envoy_petition_respects_treaties_authority_and_cost(self):
+        s, _, garrison = self.setup_war()
+        petition = s["WC3Poc_PetitionWar"]
+        charges = []
+        s["WC3Poc_StoryCost"] = lambda p, gold, lumber: charges.append((p, gold, lumber)) is None
+        s["WC3PocPortRespect"][1] = 12
+        s["WC3PocCouncilRounds"] = 4
+        self.assertFalse(petition(0, 0, 3))
+        self.assertFalse(petition(2, 2, 1))
+        s["WC3PocCoastalTruce"][2] = 4
+        self.assertFalse(petition(0, 0, 1))
+        s["WC3PocCoastalTruce"][2] = 0
+        s["WC3Poc_AccordLeft"] = lambda *_: 4
+        self.assertFalse(petition(0, 0, 1))
+        s["WC3Poc_AccordLeft"] = lambda *_: 0
+        garrison[3] = 3
+        self.assertFalse(petition(0, 0, 1))
+        garrison[3] = 0
+        s["WC3PocFactionWarChest"][1] = 11
+        self.assertFalse(petition(0, 0, 1))
+        s["WC3PocFactionWarChest"][1] = 12
+        self.assertEqual(charges, [])
+        pay = s["WC3Poc_StoryCost"]
+        s["WC3Poc_StoryCost"] = lambda *_: False
+        self.assertFalse(petition(0, 0, 1))
+        self.assertEqual(s["WC3PocCoastalWar"][1], 0)
+        s["WC3Poc_StoryCost"] = pay
+        self.assertTrue(petition(0, 0, 1))
+        self.assertFalse(petition(0, 0, 1))
+        self.assertEqual(charges, [(0, 55, 10)])
+        self.assertEqual((s["WC3PocCoastalWar"][1], s["WC3PocCoastalWar"][2]), (2, 1))
+        self.assertEqual(s["WC3PocFactionCampaignGoal"][1], 3)
+        self.assertEqual(s["WC3PocPoliticalOwner"][3], 2)

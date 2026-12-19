@@ -1428,5 +1428,10 @@
   " | hardwood: ": " | 硬木批數： ",
   " | shipping risk rounds: ": " | 航道風險剩餘輪數： ",
   " | inaccessible. No market figures available.": " | 你目前無法使用此港，未有行情。",
-  "This report reserves nothing. Prices and stock can change before you arrive.": "行情不會預留貨物或買額。抵達前，價格與存貨仍可能改變。"
+  "This report reserves nothing. Prices and stock can change before you arrive.": "行情不會預留貨物或買額。抵達前，價格與存貨仍可能改變。",
+  "An envoy petitions only at their own open faction seat with 12 local trust.": "使節須在己方仍開放的首府，並有 12 點當地信任，才可呈請。",
+  "The council cannot open a war during a truce or pact, while either side is at war, or without a designated rival.": "休戰或互不侵犯協定仍然生效、任何一方已參戰，或沒有指定對手時，議會不會開戰。",
+  "The council needs 12 treasury credits and a vulnerable rival port before opening a front.": "議會須備有至少 12 點軍費，並找到防守薄弱的敵方港口，才會開闢戰線。",
+  "A war petition costs 55 gold and 10 lumber.": "呈請開戰須付 55 金及 10 木材。",
+  "-pact petition asks your council to open a lawful front against its rival (55 gold, 10 lumber, 12 local trust).": "輸入 -pact petition，向議會呈請對指定對手開戰（55 金、10 木材，須有 12 點當地信任）。"
 }
