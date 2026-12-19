@@ -105,3 +105,11 @@ wrong residence or destroyed seat does nothing. A customs-post takeover and a
 real owner change use the same maximum expiry rather than charging or paying
 twice. The legacy ownership, allies and awards remain unchanged. This is one
 authority-to-gameplay bridge; other original cities are intentionally unmapped.
+
+The original Portuguese starter timber turn-in now sends a one-way completion
+receipt after its original physical item debit and payout. It opens a new
+Tainan trade story only for that captain. The receipt is not a freestanding
+cargo lot, conversion, rebate or repeated payout. The two exact base actions
+are build-checked and preserved apart from the appended observer. Native test:
+buy and deliver the original item normally, confirm the original reward once,
+then open the new branch; other captains must not gain its offer.

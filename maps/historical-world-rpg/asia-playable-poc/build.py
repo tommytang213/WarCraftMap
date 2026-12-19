@@ -126,6 +126,27 @@ def record_original_promotions(script: bytes) -> bytes:
     return out
 
 
+def record_legacy_wood_delivery(script: bytes) -> bytes:
+    """Observe only the two legacy turn-ins after their physical item is removed."""
+    take = b"call RemoveItem(YDWEGetItemOfTypeFromUnitBJNull(GetTriggerUnit(),'I014'))"
+    reward = b"call AdjustPlayerStateBJ(180,GetOwningPlayer(GetTriggerUnit()),PLAYER_STATE_RESOURCE_GOLD)"
+    note = b"call WC3Poc_ObserveLegacyWood(GetOwningPlayer(GetTriggerUnit()))"
+    for suffix in (b"", b"_______u"):
+        root = b"Trig_P_XINSHOURENWU2S" + suffix
+        cond = root + b"Conditions"
+        action = root + b"Actions"
+        condition = re.search(rb"(?ms)^function " + cond + rb" takes nothing returns boolean\n(.*?)^endfunction$", script)
+        actions = list(re.finditer(rb"(?ms)^function " + action + rb" takes nothing returns nothing\n(.*?)^endfunction$", script))
+        if not condition or b"GetItemTypeId" not in condition[1] or b"'I014'" not in condition[1] or len(actions) != 1:
+            raise ValueError("legacy wood delivery witness changed")
+        start, end = actions[0].span(1)
+        body = script[start:end]
+        if body.count(take) != 1 or body.count(reward) != 1 or body.index(take) >= body.index(reward) or note in body:
+            raise ValueError("legacy wood delivery is not an exact original debit and reward")
+        script = script[:start] + body.replace(reward, reward + b"\n" + note) + script[end:]
+    return script
+
+
 def inject_jass(base: bytes, declarations: bytes, gameplay: bytes) -> bytes:
     if b"WC3Poc_" in base:
         raise ValueError("prototype already present in source map")
@@ -265,9 +286,12 @@ def build(source: Path, output: Path, src: Path = HERE / "src") -> dict:
     ))
     base_script = before.read("war3map.j")
     verify_original_sovereign_witness(base_script)
+    legacy_observer = (src / "legacy_wood.j").read_bytes()
+    combined = record_original_promotions(inject_jass(base_script, declarations, gameplay))
+    combined = replace_once(combined, b"\nendglobals\n",
+                            b"\nendglobals\n\n" + legacy_observer.strip() + b"\n")
     replacements = {
-        "war3map.j": record_original_promotions(inject_jass(base_script,
-                               declarations, gameplay)),
+        "war3map.j": record_legacy_wood_delivery(combined),
         "war3map.w3i": map_info_name(before.read("war3map.w3i")),
     }
     payload = replace_members(before, replacements)

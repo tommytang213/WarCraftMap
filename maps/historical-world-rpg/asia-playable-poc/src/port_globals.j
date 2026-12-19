@@ -34,3 +34,4 @@
     integer array WC3PocStoryGateKind
     integer array WC3PocStoryGateValue
     player WC3PocTainanOriginalOwner = null
+    boolean array WC3PocLegacyWoodDelivered

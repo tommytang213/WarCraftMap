@@ -2520,6 +2520,46 @@
           }
         }
       ]
+    },
+    {
+      "id": 70,
+      "port": 5,
+      "gate": {
+        "kind": "legacyWood",
+        "value": 0
+      },
+      "title": "A Second Entry in the Timber Book",
+      "brief": "The first timber consignment already paid out. The Tainan clerk offers a new job: keep the quay supplied or introduce its sawyers to a new buyer.",
+      "routes": [
+        {
+          "destination": 5,
+          "costGold": 12,
+          "costLumber": 3,
+          "rewardGold": 47,
+          "rewardLumber": 0,
+          "reputation": 4,
+          "label": "Arrange a standing timber supply for the local quay",
+          "outcome": "The sawyers agree to reserve part of their output for Tainan. The first timber consignment is not paid a second time.",
+          "impact": {
+            "kind": "offer",
+            "good": 6
+          }
+        },
+        {
+          "destination": 2,
+          "costGold": 17,
+          "costLumber": 0,
+          "rewardGold": 57,
+          "rewardLumber": 2,
+          "reputation": 2,
+          "label": "Take the sawyers an order from a Quanzhou buyer",
+          "outcome": "Quanzhou posts an order against its own deposit. It is a new transaction, not a second claim on the original lumber.",
+          "impact": {
+            "kind": "demand",
+            "good": 6
+          }
+        }
+      ]
     }
   ]
 }

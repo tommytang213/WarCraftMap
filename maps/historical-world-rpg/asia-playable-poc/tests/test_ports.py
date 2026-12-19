@@ -19,13 +19,13 @@ class PortCatalogTests(unittest.TestCase):
         result = compile_ports(self.data, self.src, self.milestones)
         self.assertNotIn(PORT_MARKER, result)
         self.assertIn(b"set WC3PocPortCount = 11", result)
-        self.assertIn(b"set WC3PocStoryCount = 69", result)
+        self.assertIn(b"set WC3PocStoryCount = 70", result)
         for row in self.data["stories"]:
             for side, route in enumerate(row["routes"]):
                 b = row["id"] * 2 + side
                 for k, val in (("Destination", route["destination"]), ("Respect", route["reputation"])):
                     self.assertEqual(result.count(f"set WC3PocStory{k}[{b}] = {val}\n".encode()), 1)
-        self.assertEqual(result.count(b"set WC3PocStoryOutcome["), 138)
+        self.assertEqual(result.count(b"set WC3PocStoryOutcome["), 140)
 
     def test_bad_data_rejected(self):
         def mutation(change):
@@ -247,3 +247,22 @@ class PortCatalogTests(unittest.TestCase):
         routes[1]["rewardGold"] = routes[0]["rewardGold"] + 1
         with self.assertRaisesRegex(ValueError, "currency and reputation"):
             compile_ports(d,self.src,self.milestones)
+
+    def test_legacy_followup_only_opens_for_player_with_original_receipt(self):
+        from collections import defaultdict
+        from jass_subset import run_functions
+        s = dict(WC3PocStoryGateKind={70:13},WC3PocStoryGateValue={70:0},
+                 WC3PocLegacyWoodDelivered=defaultdict(bool),GetPlayerId=int, WC3Poc_StoryGateOpen=lambda _:False)
+        run_functions(s, [(HERE / "src/legacy_wood.j","WC3Poc_ObserveLegacyWood"),
+                          (HERE / "src/ports.j","WC3Poc_StoryPlayerGateOpen")])
+        gate=s["WC3Poc_StoryPlayerGateOpen"]
+        record=s["WC3Poc_ObserveLegacyWood"]
+        self.assertFalse(gate(70,2))
+        record(2)
+        record(2)
+        record(1)
+        self.assertTrue(gate(70,2))
+        self.assertFalse(gate(70,3))
+        self.assertFalse(gate(70,1))
+        record(3)
+        self.assertTrue(gate(70,3))

@@ -97,6 +97,25 @@ class BuildTests(unittest.TestCase):
                 build.build(src, src)
             self.assertEqual(src.read_bytes(), b"not the requested map")
 
+    def test_legacy_receipt_observes_committed_original_turnin_without_removing_code(self):
+        import re
+        rows = []
+        debit = b"call RemoveItem(YDWEGetItemOfTypeFromUnitBJNull(GetTriggerUnit(),'I014'))"
+        paid = b"call AdjustPlayerStateBJ(180,GetOwningPlayer(GetTriggerUnit()),PLAYER_STATE_RESOURCE_GOLD)"
+        for suffix in (b"", b"_______u"):
+            root = b"Trig_P_XINSHOURENWU2S" + suffix
+            rows += [b"function " + root + b"Conditions takes nothing returns boolean\n",
+                     b"return(GetItemTypeId(it)=='I014')\nendfunction\n",
+                     b"function " + root + b"Actions takes nothing returns nothing\n",
+                     debit+b"\n"+paid+b"\nendfunction\n"]
+        old = b"".join(rows)
+        annotated = build.record_legacy_wood_delivery(old)
+        self.assertEqual(annotated.count(paid+b"\ncall WC3Poc_ObserveLegacyWood("),2)
+        self.assertEqual(re.sub(rb"(?m)^call WC3Poc_ObserveLegacyWood.*\n",b"",annotated),old)
+        for drift in (old.replace(debit,b"call FakeDebit()",1), old.replace(paid,b"call FakePayment()",1), annotated):
+            with self.assertRaises(ValueError):
+                build.record_legacy_wood_delivery(drift)
+
 
 if __name__ == '__main__':
     unittest.main()
