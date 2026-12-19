@@ -97,3 +97,10 @@ a historical 31st is observed on the 30th in this 30-day-month map. Earlier
 history remains an arrival-time retrospective rather than advancing time
 out of order. The story and its market response become available together
 once both the date and the existing readiness round are reached.
+
+The 1635 Nagasaki restrictions now open a fictional crew-wage case with
+different follow-ups in Nagasaki or Manila. Historical anchor:
+[Japan's National Diet Library](https://www.ndl.go.jp/nichiran/e/chronology.html);
+the player does not repeal the travel restrictions or reunite returning crews.
+Honoring the smaller Nagasaki silk contracts in the 1600 story also enables a
+different 1635 timber market outcome if the harbor watch is prepared.

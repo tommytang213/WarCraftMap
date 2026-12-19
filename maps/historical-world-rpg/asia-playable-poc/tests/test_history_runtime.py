@@ -18,6 +18,7 @@ class HistoryTests(unittest.TestCase):
         stories = json.loads((HERE / "scenario/ports.json").read_text())["stories"]
         result = compile_history(data, SRC.read_bytes(), history, 11, 6, stories)
         self.assertIn(b"set WC3PocHistoryCount = 12", result)
+        self.assertIn(b"set WC3PocHistoryLegacyBranch[9] = 142", result)
         self.assertIn(b"set WC3PocHistoryLegacyBranch[11] = 153", result)
         self.assertIn(b"set WC3PocHistoryYear[11] = 1666", result)
         self.assertIn(b"set WC3PocHistoryStartDate[11] = 16661219", result)

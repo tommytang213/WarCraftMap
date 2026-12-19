@@ -3092,6 +3092,132 @@
           }
         }
       ]
+    },
+    {
+      "id": 84,
+      "port": 11,
+      "gate": {
+        "kind": "milestone",
+        "value": "sakoku_edicts"
+      },
+      "title": "The Names Left at Sea",
+      "brief": "The new rules bar Japanese crews abroad from coming home. In this voyage a Nagasaki clerk must settle their timber shares without treating absence as surrender.",
+      "routes": [
+        {
+          "destination": 11,
+          "costGold": 14,
+          "costLumber": 3,
+          "rewardGold": 44,
+          "rewardLumber": 0,
+          "reputation": 5,
+          "label": "Seal a public claims book at the Nagasaki watch",
+          "outcome": "The watch reads every share out loud and posts a witnessed duplicate. A missing name can no longer be rubbed out unnoticed.",
+          "impact": {
+            "kind": "defense",
+            "good": 0
+          }
+        },
+        {
+          "destination": 8,
+          "costGold": 22,
+          "costLumber": 0,
+          "rewardGold": 60,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Pay the Manila factor to settle abroad",
+          "outcome": "Manila posts a separate timber order to finance the recognized shares locally. The record is settled abroad, without promising anyone passage home.",
+          "impact": {
+            "kind": "demand",
+            "good": 6
+          }
+        }
+      ]
+    },
+    {
+      "id": 85,
+      "port": 11,
+      "gate": {
+        "kind": "priorStory",
+        "value": {
+          "story": 84,
+          "side": 0
+        }
+      },
+      "title": "The Book Outside the Gate",
+      "brief": "The public book has witnesses, but it lives behind a gate shut during unloading. A shipwright can fund a public counter or commission copies at a second port.",
+      "routes": [
+        {
+          "destination": 11,
+          "costGold": 10,
+          "costLumber": 3,
+          "rewardGold": 38,
+          "rewardLumber": 0,
+          "reputation": 5,
+          "label": "Open a common counter and release the unclaimed surplus",
+          "outcome": "The counter takes claims before the gate opens. Only the confirmed surplus enters the Nagasaki market.",
+          "impact": {
+            "kind": "offer",
+            "good": 6
+          }
+        },
+        {
+          "destination": 2,
+          "costGold": 17,
+          "costLumber": 0,
+          "rewardGold": 51,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Bring signed copies and a standing order to Quanzhou",
+          "outcome": "Quanzhou takes an open timber order under a second copy. Suppliers can challenge a disputed claim without closing the Nagasaki counter.",
+          "impact": {
+            "kind": "demand",
+            "good": 6
+          }
+        }
+      ]
+    },
+    {
+      "id": 86,
+      "port": 8,
+      "gate": {
+        "kind": "priorStory",
+        "value": {
+          "story": 84,
+          "side": 1
+        }
+      },
+      "title": "A Wage Kept in Manila",
+      "brief": "The foreign settlement can pay, but the factor proposes advances against future work. The crews ask whether their old wages must be tied to another voyage.",
+      "routes": [
+        {
+          "destination": 8,
+          "costGold": 13,
+          "costLumber": 2,
+          "rewardGold": 43,
+          "rewardLumber": 0,
+          "reputation": 5,
+          "label": "Pay the old wages separately and sell the surplus",
+          "outcome": "The crews sign paid receipts with no new obligation. The timber left after settlement goes on public sale in Manila.",
+          "impact": {
+            "kind": "offer",
+            "good": 6
+          }
+        },
+        {
+          "destination": 9,
+          "costGold": 19,
+          "costLumber": 0,
+          "rewardGold": 54,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Ask a Haojing buyer to guarantee the voluntary contracts",
+          "outcome": "Haojing offers to pay for a new lot. Each crew can refuse the next trip and still collect its old wages.",
+          "impact": {
+            "kind": "demand",
+            "good": 6
+          }
+        }
+      ]
     }
   ]
 }
