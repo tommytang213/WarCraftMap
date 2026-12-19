@@ -12,7 +12,7 @@ class PoliticsRuntimeTests(unittest.TestCase):
         fields = (
             "Allegiance PoliticalOwner CoastalWar FactionSeat FactionPower PoliticalDefense "
             "FactionWarChest FactionCampaignGoal FactionExhaustion CoastalBulletin "
-            "PortName FactionName CoastalTruce PoliticalPressure Privateer FactionRival"
+            "PortName FactionName CoastalTruce PoliticalPressure Privateer FactionRival MarketOffer FactionSupplyReserve"
         )
         s = {f"WC3Poc{name}": defaultdict(int) for name in fields.split()}
         s.update(WC3PocPortCount=3, WC3PocFactionCount=2, WC3PocCouncilRounds=3,
@@ -32,10 +32,11 @@ class PoliticsRuntimeTests(unittest.TestCase):
             "PortName": {3: "Peripheral Port"},
             "FactionName": {1: "East", 2: "West"},
             "FactionRival": {1: 2},
+            "MarketOffer": {17: 8},
         }.items():
             s[f"WC3Poc{name}"].update(values)
         names = ("PoliticalTradeOpen", "ChooseWarGoal", "FactionWar",
-                 "FactionPeace", "PoliticalMinute", "WarObjective")
+                 "FactionPeace", "CampaignSupply", "PoliticalMinute", "WarObjective")
         run_functions(s, [(SRC, f"WC3Poc_{name}") for name in names])
         return s, notes, garrison
 
@@ -88,3 +89,20 @@ class PoliticsRuntimeTests(unittest.TestCase):
         self.assertEqual(s["WC3PocPoliticalOwner"][3], 2)
         self.assertEqual(s["WC3PocPoliticalPressure"][3], 0)
         self.assertTrue(s["WC3Poc_PoliticalTradeOpen"](0, 3))
+
+    def test_campaign_uses_donated_or_market_rice_and_recedes_without_supply(self):
+        s, _, _ = self.setup_war()
+        tick = s["WC3Poc_PoliticalMinute"]
+        tick()
+        s["WC3PocFactionSupplyReserve"][1] = 1
+        s["WC3PocMarketOffer"][17] = 1
+        tick()
+        self.assertEqual(s["WC3PocFactionSupplyReserve"][1], 0)
+        self.assertEqual(s["WC3PocMarketOffer"][17], 1)
+        self.assertEqual(s["WC3PocPoliticalPressure"][3], 3)
+        tick()
+        self.assertEqual(s["WC3PocMarketOffer"][17], 0)
+        self.assertEqual(s["WC3PocPoliticalPressure"][3], 6)
+        tick()
+        self.assertEqual(s["WC3PocPoliticalPressure"][3], 5)
+        self.assertEqual(s["WC3PocPoliticalOwner"][3], 2)

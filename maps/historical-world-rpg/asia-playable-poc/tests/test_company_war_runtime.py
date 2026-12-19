@@ -50,3 +50,33 @@ class CompanyWarRuntimeTests(unittest.TestCase):
         order(0, 2, True)
         self.assertEqual(pressure[3], 7)
         self.assertEqual(rations[2], 5)
+
+    def test_convoy_requires_exact_carrier_and_unreserved_rice(self):
+        fields = (
+            "Allegiance FactionSeat DispatchActive DispatchGood DispatchLots Carrier "
+            "PoliticalOwner CoastalWar FactionCampaignGoal FactionSupplyReserve Cargo CargoUsed PortName"
+        )
+        s = {f"WC3Poc{field}": defaultdict(int) for field in fields.split()}
+        for field, values in {
+            "Allegiance": {0: 1}, "FactionSeat": {1: 1},
+            "DispatchActive": {0: 4}, "DispatchGood": {4: 1}, "DispatchLots": {4: 1},
+            "Carrier": {0: "packet"}, "PoliticalOwner": {1: 1, 3: 2},
+            "CoastalWar": {1: 2}, "FactionCampaignGoal": {1: 3},
+            "Cargo": {1: 2}, "CargoUsed": {0: 2}, "PortName": {1: "Seat"},
+        }.items():
+            s[f"WC3Poc{field}"].update(values)
+        spent, local = [], {"packet": 0, "bystander": 1}
+        s.update(WC3Poc_FindPortMatching=lambda p, u, n: local[u],
+                 WC3Poc_LotUse=lambda *args: spent.append(args), WC3Poc_Say=lambda *_: None,
+                 WC3Poc_WarObjective=lambda _: 3)
+        run_functions(s, [(SRC, "WC3Poc_CompanyConvoy")])
+        deliver = s["WC3Poc_CompanyConvoy"]
+        deliver(0, 0)
+        self.assertFalse(spent)
+        local["packet"] = 1
+        deliver(0, 0)
+        deliver(0, 0)
+        self.assertEqual(spent, [(0, 0, 1, 1, 0, 0)])
+        self.assertEqual(s["WC3PocCargo"][1], 1)
+        self.assertEqual(s["WC3PocFactionSupplyReserve"][1], 1)
+        self.assertEqual(s["WC3PocCarrier"][0], "packet")

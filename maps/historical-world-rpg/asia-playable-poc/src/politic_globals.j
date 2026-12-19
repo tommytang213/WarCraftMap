@@ -22,3 +22,4 @@
     boolean array WC3PocFreeReserve
     integer array WC3PocPoliticalReliefRound
     integer array WC3PocPoliticalSortieRound
+    integer array WC3PocFactionSupplyReserve

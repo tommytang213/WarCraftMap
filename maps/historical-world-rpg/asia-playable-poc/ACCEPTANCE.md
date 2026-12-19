@@ -324,3 +324,13 @@ regardless of how many companies or players it has. Neutral and remote units
 cannot intervene, and the order never captures a port outright. The isolated
 JASS fixture verifies these gates and deductions; this does not implement
 roaming faction armies or verify native warfare persistence.
+
+### Campaign rice logistics
+
+Each attacking council round consumes 1 donated rice lot first, or 1 lot
+from the faction seat's public rice stock. If neither is available, campaign
+pressure falls by 1 while treasury and exhaustion still advance. Donating
+requires the exact cargo carrier at the seat and does not spend a freight
+reservation or credit merchant progress. Reserve capacity is 3 lots and
+unused reserves are dissolved at peace. The isolated fixtures cover the
+stock and pressure transitions; native convoy play and save/reload are open.

@@ -67,6 +67,8 @@ function WC3Poc_FactionPeace takes integer f, integer rival returns nothing
     set WC3PocCoastalWar[rival] = 0
     set WC3PocFactionCampaignGoal[f] = 0
     set WC3PocFactionCampaignGoal[rival] = 0
+    set WC3PocFactionSupplyReserve[f] = 0
+    set WC3PocFactionSupplyReserve[rival] = 0
     set WC3PocCoastalTruce[f] = WC3PocCouncilRounds + 8
     set WC3PocCoastalTruce[rival] = WC3PocCouncilRounds + 8
     set WC3PocCoastalBulletin[f] = "Truce with " + WC3PocFactionName[rival] + "."
@@ -86,6 +88,23 @@ function WC3Poc_FactionPeace takes integer f, integer rival returns nothing
         set i = i + 1
     endloop
     call WC3Poc_WorldAnnounce("A truce reopens " + WC3PocFactionName[f] + " and " + WC3PocFactionName[rival] + " markets.")
+endfunction
+
+function WC3Poc_CampaignSupply takes integer faction returns boolean
+    local integer seat = WC3PocFactionSeat[faction]
+    local integer stock = seat * 16 + 1
+    if seat == 0 or WC3PocPoliticalOwner[seat] != faction then
+        return false
+    endif
+    if WC3PocFactionSupplyReserve[faction] > 0 then
+        set WC3PocFactionSupplyReserve[faction] = WC3PocFactionSupplyReserve[faction] - 1
+        return true
+    endif
+    if WC3PocMarketOffer[stock] <= 0 then
+        return false
+    endif
+    set WC3PocMarketOffer[stock] = WC3PocMarketOffer[stock] - 1
+    return true
 endfunction
 
 function WC3Poc_PoliticalMinute takes nothing returns nothing
@@ -112,7 +131,11 @@ function WC3Poc_PoliticalMinute takes nothing returns nothing
             else
                 set WC3PocFactionWarChest[f] = WC3PocFactionWarChest[f] - 2
                 set WC3PocFactionExhaustion[f] = WC3PocFactionExhaustion[f] + 1
-                set pressure = WC3PocFactionPower[f] - WC3PocPoliticalDefense[port] - WC3Poc_GarrisonStrength(port, rival)
+                if WC3Poc_CampaignSupply(f) then
+                    set pressure = WC3PocFactionPower[f] - WC3PocPoliticalDefense[port] - WC3Poc_GarrisonStrength(port, rival)
+                else
+                    set pressure = -1
+                endif
                 set WC3PocPoliticalPressure[port] = IMaxBJ(0, WC3PocPoliticalPressure[port] + pressure)
                 if WC3PocPoliticalPressure[port] >= 9 then
                     set WC3PocPoliticalOwner[port] = f
@@ -184,6 +207,9 @@ function WC3Poc_WarBrief takes player p, integer faction returns nothing
     endif
     call WC3Poc_Say(p, "War objective: " + WC3PocPortName[port] + " | pressure " + I2S(WC3PocPoliticalPressure[port]) + "/9 | attacker treasury " + I2S(WC3PocFactionWarChest[attacker]) + " | campaign rounds left " + I2S(IMaxBJ(0, 6 - WC3PocFactionExhaustion[attacker])) + ".")
     call WC3Poc_Say(p, "Use -route war to mark the objective, then -company " + role + " N with a supplied local company.")
+    if attacker == faction then
+        call WC3Poc_Say(p, "Rice reserve: " + I2S(WC3PocFactionSupplyReserve[faction]) + "/3. If empty, each round draws 1 rice lot from the faction seat. Deliver unreserved rice there with -company convoy.")
+    endif
 endfunction
 
 function WC3Poc_PoliticsBoard takes player p, integer port returns nothing

@@ -172,6 +172,35 @@ function WC3Poc_CompanyWarOrder takes player p, integer key, boolean assault ret
     set u = null
 endfunction
 
+function WC3Poc_CompanyConvoy takes player p, integer i returns nothing
+    local integer faction = WC3PocAllegiance[i]
+    local integer seat = WC3PocFactionSeat[faction]
+    local integer dispatch = WC3PocDispatchActive[i]
+    local integer reserved = 0
+    local integer cargo = i * 16 + 1
+    local unit carrier = WC3PocCarrier[i]
+    if dispatch != 0 and WC3PocDispatchGood[dispatch] == 1 then
+        set reserved = WC3PocDispatchLots[dispatch]
+    endif
+    if faction == 0 or seat == 0 or WC3PocPoliticalOwner[seat] != faction or WC3PocCoastalWar[faction] == 0 or WC3Poc_WarObjective(faction) != WC3PocFactionCampaignGoal[faction] or WC3PocFactionCampaignGoal[faction] == 0 then
+        call WC3Poc_Say(p, "Your commission has no active offensive campaign to supply.")
+    elseif WC3PocFactionSupplyReserve[faction] >= 3 then
+        call WC3Poc_Say(p, "The campaign reserve is full.")
+    elseif WC3PocCargo[cargo] <= reserved or WC3PocCargoUsed[i] <= 0 or carrier == null or WC3Poc_FindPortMatching(p, carrier, seat) != seat then
+        call WC3Poc_Say(p, "Bring your exact cargo carrier and 1 unreserved rice lot to " + WC3PocPortName[seat] + ".")
+    else
+        call WC3Poc_LotUse(p, i, 1, 1, 0, 0)
+        set WC3PocCargo[cargo] = WC3PocCargo[cargo] - 1
+        set WC3PocCargoUsed[i] = WC3PocCargoUsed[i] - 1
+        if WC3PocCargoUsed[i] == 0 then
+            set WC3PocCarrier[i] = null
+        endif
+        set WC3PocFactionSupplyReserve[faction] = WC3PocFactionSupplyReserve[faction] + 1
+        call WC3Poc_Say(p, "Donated 1 lot of rice to the campaign reserve. No trade or freight rewards apply.")
+    endif
+    set carrier = null
+endfunction
+
 function WC3Poc_CompanyChat takes nothing returns nothing
     local player p = GetTriggerPlayer()
     local integer i = GetPlayerId(p)
@@ -192,6 +221,8 @@ function WC3Poc_CompanyChat takes nothing returns nothing
         call WC3Poc_CompanyHire(p, 1)
     elseif cmd == "-company bow" then
         call WC3Poc_CompanyHire(p, 2)
+    elseif cmd == "-company convoy" then
+        call WC3Poc_CompanyConvoy(p, i)
     else
         loop
             exitwhen n > 4
