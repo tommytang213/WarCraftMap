@@ -40,3 +40,32 @@ class OriginalVesselTests(unittest.TestCase):
                     fixture([(b"hdes",b"ship",None),(b"hfoo",b"ship",None)])):
             with self.assertRaises(ValueError):
                 floating_types(bad)
+
+    def test_selected_original_hull_can_carry_next_purchase_but_never_moves_current_cargo(self):
+        selection={0:1}
+        owner={"old":0,"land":0,"foreign":1}
+        messages=[]
+        coal={0:3}
+        g=dict(GetPlayerId=int,GetUnitTypeId=lambda u:1,GetOwningPlayer=owner.get,
+               GetUnitName=str,WC3PocCivicWoodActor={0:"old"},WC3PocCivicSelectionCount=selection,
+               WC3PocCargoUsed={0:0},WC3PocDispatchActive={0:0},
+               WC3PocPreferredCarrier={0:None},WC3PocCarrier={0:None},WC3PocCargo=coal,
+               WC3Poc_UsesBerth=lambda ship:ship!="land",
+               WC3Poc_FindPort=lambda p,ship:1,
+               WC3Poc_PoliticalTradeOpen=lambda p,port:True,
+               WC3Poc_Say=lambda p,m:messages.append(m))
+        run_functions(g,[(SRC.with_name("market.j"),"WC3Poc_MarketSelectHull")])
+        select=g["WC3Poc_MarketSelectHull"]
+        for actor,count,mode in (("old",2,"ok"),("land",1,"ok"),("foreign",1,"ok"),("old",1,"closed"),("old",1,"loaded"),("old",1,"booked")):
+            g["WC3PocCivicWoodActor"][0]=actor
+            selection[0]=count
+            g["WC3Poc_PoliticalTradeOpen"]=lambda p,port:mode!="closed"
+            g["WC3PocCargoUsed"][0]=int(mode=="loaded")
+            g["WC3PocDispatchActive"][0]=int(mode=="booked")
+            select(0)
+            self.assertIsNone(g["WC3PocPreferredCarrier"][0])
+        g["WC3PocDispatchActive"][0]=0
+        select(0)
+        self.assertEqual(g["WC3PocPreferredCarrier"][0],"old")
+        self.assertIsNone(g["WC3PocCarrier"][0])
+        self.assertEqual(coal,{0:3})

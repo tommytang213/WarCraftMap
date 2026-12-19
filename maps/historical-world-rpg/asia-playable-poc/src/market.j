@@ -281,6 +281,26 @@ function WC3Poc_Manifest takes player p returns nothing
     set carrier = null
 endfunction
 
+function WC3Poc_MarketSelectHull takes player p returns nothing
+    local integer i = GetPlayerId(p)
+    local unit ship = WC3PocCivicWoodActor[i]
+    local integer port = 0
+    if WC3PocCargoUsed[i] > 0 or WC3PocDispatchActive[i] != 0 then
+        call WC3Poc_Say(p, "Unload or transfer your current ledger cargo before choosing another hull.")
+    elseif WC3PocCivicSelectionCount[i] != 1 or ship == null or GetOwningPlayer(ship) != p or GetUnitTypeId(ship) == 0 or not WC3Poc_UsesBerth(ship) then
+        call WC3Poc_Say(p, "Select one owned sailing hull at its water berth. Existing physical cargo stays aboard.")
+    else
+        set port = WC3Poc_FindPort(p, ship)
+        if port == 0 or not WC3Poc_PoliticalTradeOpen(p, port) then
+            call WC3Poc_Say(p, "The selected hull must be alive and at an open water berth.")
+        else
+            set WC3PocPreferredCarrier[i] = ship
+            call WC3Poc_Say(p, "Next ledger cargo will be loaded onto " + GetUnitName(ship) + ". No items or money moved.")
+        endif
+    endif
+    set ship = null
+endfunction
+
 function WC3Poc_MarketChat takes nothing returns nothing
     local player p = GetTriggerPlayer()
     local integer i = GetPlayerId(p)
@@ -294,10 +314,14 @@ function WC3Poc_MarketChat takes nothing returns nothing
     local string trend = ""
     if cmd == "-market manifest" then
         call WC3Poc_Manifest(p)
+    elseif cmd == "-market select" then
+        call WC3Poc_MarketSelectHull(p)
     elseif cmd == "-market cargo" then
         set port = WC3Poc_MarketPort(p)
         if WC3PocCarrier[i] != null then
             call WC3Poc_Say(p, "Carrier: " + GetUnitName(WC3PocCarrier[i]) + ". Bring it to port to trade.")
+        else
+            call WC3Poc_Say(p, "Select one ship and use -market select to load your next purchase onto it.")
         endif
         if WC3PocCargoUsed[i] > 0 then
             call WC3Poc_Say(p, "Cargo lots: " + I2S(WC3PocCargoUsed[i]) + " | hold limit " + I2S(WC3Poc_HoldCapacity(i, WC3PocCarrier[i])) + ".")

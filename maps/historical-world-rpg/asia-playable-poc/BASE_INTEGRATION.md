@@ -197,3 +197,10 @@ happens to stand. Land and amphibious overrides do not inherit that berth
 classification. This changes docking recognition only: it does not replace
 the original ships, add equipment, or copy their inventory into the cargo
 ledger. Native evidence still needs an original hull approaching a berth.
+
+Select one eligible original or commissioned hull at an open berth and
+type `-market select` to choose it for the next purchase. It does not move
+existing ledger cargo or the original physical inventory; an active
+freight bond or loaded hold rejects the selection. Ambiguous selection,
+foreign units and closed berths also reject. Native selection event sync
+and physical boarding/unloading still need a client witness.
