@@ -204,6 +204,7 @@ function WC3Poc_Audit takes player p returns nothing
     endloop
     call WC3Poc_AuditRow(p, 23, 0, chunk + "0")
     call WC3Poc_AuditRow(p, 24, 0, I2S(WC3PocHavenRepairAfter[i]))
-    call WC3Poc_AuditRow(p, 99, 0, "14," + I2S(WC3PocAuditRows))
+    call WC3Poc_AuditRow(p, 25, 0, I2S(WC3Poc_BoolAsInt(WC3PocFaithCivicGrant[i])) + "," + I2S(WC3Poc_FaithPercent(i, 1)) + "," + I2S(WC3Poc_FaithPercent(i, 2)))
+    call WC3Poc_AuditRow(p, 99, 0, "15," + I2S(WC3PocAuditRows))
     set u = null
 endfunction
