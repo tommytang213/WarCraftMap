@@ -99,6 +99,7 @@ function WC3Poc_DispatchBoard takes player p, integer i returns nothing
     local integer n = WC3PocDispatchActive[i]
     local integer shown = 0
     local integer good = 0
+    local integer quote = 0
     local string status = ""
     if n != 0 then
         call WC3Poc_Say(p, "Active: " + WC3PocDispatchTitle[n] + " | destination: " + WC3PocPortName[WC3PocDispatchTo[n]] + ". Use -dispatch deliver or -dispatch abandon.")
@@ -128,6 +129,14 @@ function WC3Poc_DispatchBoard takes player p, integer i returns nothing
             endif
             call WC3Poc_Say(p, I2S(n) + ". " + WC3PocDispatchTitle[n] + ": " + WC3PocDispatchBrief[n])
             call WC3Poc_Say(p, "-dispatch take " + I2S(n) + " | " + I2S(WC3PocDispatchLots[n]) + " " + WC3PocGoodName[WC3PocDispatchGood[n]] + " lots to " + WC3PocPortName[WC3PocDispatchTo[n]] + " | payout: " + I2S(WC3PocDispatchPay[n]) + " gold and 2 destination trust." + " Council rounds allowed: " + I2S(WC3Poc_DispatchWindow(p, good)) + "." + status)
+            if status == "" then
+                set quote = WC3Poc_MarketLotEstimate(i, port, good, WC3PocDispatchLots[n])
+                if quote < 0 then
+                    call WC3Poc_Say(p, "Local stock cannot fill the whole order. Bring your own lawful cargo or wait for restocking.")
+                else
+                    call WC3Poc_Say(p, "Buying the entire order here now: " + I2S(quote) + " gold for cargo, plus a refundable 10 gold bond. Net after cargo: " + I2S(WC3PocDispatchPay[n] - quote) + " gold before travel costs.")
+                endif
+            endif
         endif
         set n = n + 1
     endloop

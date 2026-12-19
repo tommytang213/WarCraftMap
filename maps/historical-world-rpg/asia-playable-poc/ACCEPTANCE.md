@@ -1079,3 +1079,11 @@ sides are at peace. This removes mutual relief without canceling a trade
 accord or truce; it is not available during a siege to deny promised aid.
 For the native witness, compare both faction boards before and after the
 withdrawal, then through save/reload. Native evidence pending.
+
+The freight board quotes the cost of buying a complete order from the
+current market, including the stepped price of later lots, and shows the
+net payout before travel. The bond is displayed separately because it is
+refundable only on delivery. Neither quote nor insufficient stock changes
+the market. Closed destinations get no purchase prompt. A valid quote is
+not a reservation, proof of hold capacity, or a guarantee against later
+market changes. Native board text and timings still need verification.

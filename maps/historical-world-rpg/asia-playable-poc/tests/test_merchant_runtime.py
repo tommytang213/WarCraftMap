@@ -26,7 +26,7 @@ class MerchantRuntimeTests(unittest.TestCase):
             WC3PocMarketGoods=6, WC3PocCouncilRounds=0, WC3Poc_PoliticalTradeOpen=lambda p, port: self.open,
         )
         units = ((SRC / "merchant.j", name) for name in ("LotBase", "LotUse", "LotUseRange", "LotAdd", "LotMarkIllicit", "HasIllicitPrefix"))
-        market = ((SRC / "market.j", name) for name in ("MarketPressure", "BuyPrice", "Bid", "Trade", "FencePrice", "FenceSale"))
+        market = ((SRC / "market.j", name) for name in ("MarketPressureAtStock", "MarketPressure", "BuyPriceAtStock", "BuyPrice", "MarketLotEstimate", "Bid", "Trade", "FencePrice", "FenceSale"))
         self.s["WC3PocMerchantRoutes"] = {}
         self.s["LoadInteger"] = lambda db, owner, route: db.get((owner, route), 0)
         self.s["SaveInteger"] = lambda db, owner, route, n: db.update({(owner, route):n})
@@ -293,3 +293,21 @@ class MerchantRuntimeTests(unittest.TestCase):
                     self.assertEqual(s["WC3PocPortRespect"][dest],2)
                     self.assertEqual(s["WC3PocMerchantScore"][0],0)
                     self.assertTrue(s["WC3PocDispatchClosed"][contract["id"]])
+
+    def test_freight_full_order_estimate_matches_each_successive_market_purchase(self):
+        self.prices(1, ask=8, bid=5)
+        self.s["WC3PocMarketOffer"][20] = 4
+        self.s["WC3PocOfferCap"][20] = 8
+        self.s["WC3PocPoliticalPressure"][1] = 5
+        self.s["WC3PocPortRespect"][1] = 8
+        self.s["WC3PocPiracyRiskUntil"][1] = 2
+        quote = self.s["WC3Poc_MarketLotEstimate"]
+        self.assertEqual(quote(0,1,4,5), -1)
+        self.assertEqual(quote(0,1,4,0), -1)
+        self.assertEqual(quote(0,1,4,4), 38)
+        self.assertEqual(self.s["WC3PocMarketOffer"][20], 4)
+        self.assertEqual(self.cash, 100)
+        for _ in range(4):
+            self.trade(1, True)
+        self.assertEqual(self.cash, 62)
+        self.assertEqual(self.s["WC3PocMarketOffer"][20], 0)

@@ -82,8 +82,7 @@ endfunction
 
 // Each single-lot movement changes at most one price step. This common
 // component moves both quotes without inverting their spread.
-function WC3Poc_MarketPressure takes integer port, integer k returns integer
-    local integer stock = WC3PocMarketOffer[k]
+function WC3Poc_MarketPressureAtStock takes integer port, integer k, integer stock returns integer
     local integer cap = WC3PocOfferCap[k]
     local integer wanted = WC3PocMarketDemand[k]
     local integer need = WC3PocDemandCap[k]
@@ -102,8 +101,12 @@ function WC3Poc_MarketPressure takes integer port, integer k returns integer
     return step
 endfunction
 
-function WC3Poc_BuyPrice takes integer i, integer port, integer k returns integer
-    local integer base = WC3PocOfferPrice[k] + WC3PocGazetteAskNow[k] + WC3Poc_MarketPressure(port, k) - IMaxBJ(WC3Poc_AccordTariff(i, port), WC3Poc_RecognitionTariff(i, port))
+function WC3Poc_MarketPressure takes integer port, integer k returns integer
+    return WC3Poc_MarketPressureAtStock(port, k, WC3PocMarketOffer[k])
+endfunction
+
+function WC3Poc_BuyPriceAtStock takes integer i, integer port, integer k, integer stock returns integer
+    local integer base = WC3PocOfferPrice[k] + WC3PocGazetteAskNow[k] + WC3Poc_MarketPressureAtStock(port, k, stock) - IMaxBJ(WC3Poc_AccordTariff(i, port), WC3Poc_RecognitionTariff(i, port))
     local integer rep = WC3PocPortRespect[i * 32 + port]
     if WC3PocPiracyRiskUntil[port] > WC3PocCouncilRounds then
         set base = base + 1
@@ -114,6 +117,28 @@ function WC3Poc_BuyPrice takes integer i, integer port, integer k returns intege
         return IMaxBJ(3, base + 2)
     endif
     return IMaxBJ(3, base)
+endfunction
+
+function WC3Poc_BuyPrice takes integer i, integer port, integer k returns integer
+    return WC3Poc_BuyPriceAtStock(i, port, k, WC3PocMarketOffer[k])
+endfunction
+
+// Quote without touching stock or credit. New events or another buyer
+// can change it before payment, just like the posted single-lot quote.
+function WC3Poc_MarketLotEstimate takes integer i, integer port, integer good, integer lots returns integer
+    local integer k = port * 16 + good
+    local integer stock = WC3PocMarketOffer[k]
+    local integer total = 0
+    if lots < 1 or good < 1 or good > WC3PocMarketGoods or port < 1 or lots > stock then
+        return -1
+    endif
+    loop
+        exitwhen lots == 0
+        set total = total + WC3Poc_BuyPriceAtStock(i, port, k, stock)
+        set stock = stock - 1
+        set lots = lots - 1
+    endloop
+    return total
 endfunction
 
 function WC3Poc_Bid takes integer i, integer port, integer k returns integer
