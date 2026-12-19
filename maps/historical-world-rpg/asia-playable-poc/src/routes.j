@@ -175,6 +175,7 @@ function WC3Poc_Logbook takes player p, integer mode returns nothing
     local integer s = 0
     local integer b = 0
     local integer count = 0
+    local string voyage = ""
     local unit u = null
     if mode == 1 then
         call WC3Poc_Say(p, "LOGBOOK | FLEET - ships, crews and active freight")
@@ -183,7 +184,11 @@ function WC3Poc_Logbook takes player p, integer mode returns nothing
             set key = i * 8 + n
             set u = WC3PocShip[key]
             if u != null and GetOwningPlayer(u) == p then
-                call WC3Poc_Say(p, "Ship " + I2S(n) + ": " + GetUnitName(u) + " | hull " + I2S(R2I(GetWidgetLife(u))) + "/" + I2S(BlzGetUnitMaxHP(u)) + " | freight " + I2S(WC3PocShipFreight[key]) + " | victories " + I2S(WC3PocShipXP[key]) + ".")
+                set voyage = " | freight "
+                if WC3PocShipClass[key] == 2 then
+                    set voyage = " | escorted convoys "
+                endif
+                call WC3Poc_Say(p, "Ship " + I2S(n) + ": " + GetUnitName(u) + " | hull " + I2S(R2I(GetWidgetLife(u))) + "/" + I2S(BlzGetUnitMaxHP(u)) + voyage + I2S(WC3PocShipFreight[key]) + " | victories " + I2S(WC3PocShipXP[key]) + ".")
             endif
             set n = n + 1
         endloop

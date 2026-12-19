@@ -1175,3 +1175,12 @@ market stock, or extra offer is created; opening the destination again
 before return, missing the deadline, or moving/marking the cargo prevents
 the refund. Native witness: hit a real access closure after one booking,
 exercise the return, then reload and confirm it cannot pay again.
+
+Harbor Escorts now earn formation speed from completed real convoy voyages
+on the exact enrolled hull: 2% of launch speed per convoy, capped at 8%.
+This is separate from patrol gunnery and from personal or faction service.
+The per-hull voyage counter in audit row 5 means freight aboard merchant
+hulls or completed escorts aboard escort hulls; the layout is unchanged.
+A lost, substituted, out-of-position or otherwise unpaid hull earns
+nothing. A native witness should escort with one of two otherwise identical
+ships and compare movement, damage, progress and save/reload.

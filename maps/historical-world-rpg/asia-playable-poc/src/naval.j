@@ -40,6 +40,10 @@ function WC3Poc_VeteranBonus takes integer service returns integer
     return IMinBJ(18, 8 + service)
 endfunction
 
+function WC3Poc_ConvoySpeedBonus takes integer service returns integer
+    return 2 * IMinBJ(service, 4)
+endfunction
+
 function WC3Poc_VeteranUpdate takes integer key returns nothing
     local unit u = WC3PocShip[key]
     local real speed = WC3PocShipLaunchSpeed[key]
@@ -47,6 +51,7 @@ function WC3Poc_VeteranUpdate takes integer key returns nothing
     if WC3PocShipClass[key] == 1 or WC3PocShipClass[key] == 3 then
         set speed = speed * (1.0 + 0.01 * I2R(WC3Poc_VeteranBonus(WC3PocShipFreight[key])))
     else
+        set speed = speed * (1.0 + 0.01 * I2R(WC3Poc_ConvoySpeedBonus(WC3PocShipFreight[key])))
         set damage = damage + damage * WC3Poc_VeteranBonus(WC3PocShipXP[key]) / 100 + R2I(WC3Poc_EffectiveService(WC3PocSeaDrills[GetPlayerId(GetOwningPlayer(u))]) * WC3PocEscortDamagePerService)
         if WC3PocShipDrilled[key] then
             set damage = damage + 8
@@ -167,6 +172,15 @@ function WC3Poc_VeteranFreight takes player p, unit u returns nothing
         endif
         set key = key + 1
     endloop
+endfunction
+
+// Validated convoy settlement calls this before releasing the exact assignment.
+function WC3Poc_ConvoyService takes player p, integer key, unit escort returns nothing
+    local integer base = GetPlayerId(p) * 8
+    if key > base and key <= base + 6 and escort != null and WC3PocShip[key] == escort and WC3PocShipClass[key] == 2 and GetOwningPlayer(escort) == p and GetUnitTypeId(escort) != 0 and GetWidgetLife(escort) > 0.405 then
+        set WC3PocShipFreight[key] = WC3PocShipFreight[key] + 1
+        call WC3Poc_VeteranUpdate(key)
+    endif
 endfunction
 
 function WC3Poc_InstallRig takes integer key returns nothing
@@ -611,6 +625,7 @@ function WC3Poc_ShipChat takes nothing returns nothing
                 if WC3PocShipClass[key] == 1 or WC3PocShipClass[key] == 3 then
                     call WC3Poc_Say(p, I2S(s) + ". " + GetUnitName(u) + badge + " | freight " + I2S(WC3PocShipFreight[key]) + " | navigation +" + I2S(WC3Poc_VeteranBonus(WC3PocShipFreight[key])) + "% base speed.")
                 else
+                    call WC3Poc_Say(p, "Escorted convoys: " + I2S(WC3PocShipFreight[key]) + " | formation speed +" + I2S(WC3Poc_ConvoySpeedBonus(WC3PocShipFreight[key])) + "%.")
                     call WC3Poc_Say(p, I2S(s) + ". " + GetUnitName(u) + badge + " | patrol victories " + I2S(WC3PocShipXP[key]) + " | gunnery +" + I2S(WC3Poc_VeteranBonus(WC3PocShipXP[key])) + "% base damage before rounding.")
                 endif
             endif

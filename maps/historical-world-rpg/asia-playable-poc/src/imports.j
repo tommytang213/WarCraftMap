@@ -140,6 +140,7 @@ function WC3Poc_ImportEscortSettle takes integer n, unit convoy, boolean arrived
         set p = Player(captain - 1)
         if arrived and WC3Poc_ImportEscortValid(n) and WC3PocImportEscortSamples[n] >= 2 and WC3Poc_ImportThreatBeaten(n) and WC3Poc_ImportEscortNear(WC3PocImportEscortHull[n], convoy, 420.0) and WC3Poc_PoliticalTradeOpen(p, port) and WC3Poc_PoliticalTradeOpen(p, WC3PocImportSource[n]) then
             call WC3Poc_StoryCost(p, -36, 0)
+            call WC3Poc_ConvoyService(p, WC3PocImportEscortKey[n], WC3PocImportEscortHull[n])
             set WC3PocPortRespect[(captain - 1) * 32 + port] = WC3PocPortRespect[(captain - 1) * 32 + port] + 2
             call WC3Poc_Say(p, "Convoy delivered: 36 gold and 2 destination trust. The convoy retained its own cargo.")
         else

@@ -33,6 +33,7 @@ class ImportTrafficTests(unittest.TestCase):
         self.raider_orders=[]
         self.s["WC3PocPortRoadsteadX"][1]=-1000.0
         self.paid=[]
+        self.service=[]
         self.s["WC3PocShip"][1]="escort"
         self.s["WC3PocShipClass"][1]=2
         self.s["WC3PocShipSelected"][0]=1
@@ -46,6 +47,7 @@ class ImportTrafficTests(unittest.TestCase):
             BlzSetUnitName=lambda *_: None, GetUnitX=lambda u: self.escort_x if u == "escort" else self.x,
             GetUnitY=lambda _: 0, GetUnitCurrentOrder=lambda _: 0,
             WC3Poc_StoryCost=lambda *args: self.paid.append(args),
+            WC3Poc_ConvoyService=lambda *args:self.service.append(args),
             IsPlayerEnemy=lambda *_: True, BlzSetUnitMaxHP=lambda *_: None,
             SetWidgetLife=lambda *_: None, BlzSetUnitBaseDamage=lambda *_: None,
             IssueTargetOrder=lambda *args: self.raider_orders.append(args) or True,
@@ -135,6 +137,7 @@ class ImportTrafficTests(unittest.TestCase):
         self.step(1)
         self.step(1)
         self.assertEqual(self.paid,[(0,-36,0)])
+        self.assertEqual(self.service,[(0,1,"escort")])
         self.assertEqual(g["WC3PocPortRespect"][9],2)
         self.assertEqual(g["WC3PocMarketOffer"][145],2)
         self.assertEqual(g["WC3PocEscortAssignment"][0],0)
@@ -157,6 +160,7 @@ class ImportTrafficTests(unittest.TestCase):
                 self.step(1)
                 self.assertEqual(g["WC3PocMarketOffer"][145],2)
                 self.assertEqual(self.paid,[])
+                self.assertEqual(self.service,[])
 
     def test_elevated_risk_pursues_exact_escort_once_and_never_duplicates_cargo(self):
         for beaten in (False,True):

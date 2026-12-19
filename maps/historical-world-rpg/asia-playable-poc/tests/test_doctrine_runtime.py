@@ -22,7 +22,7 @@ class DoctrineRuntimeTests(unittest.TestCase):
         self.owner = {"Guard": 0, "Bow": 0, "Other": 1, "One": 0, "Two": 0, "Packet": 0, "Foreign": 1}
         self.armor, self.damage, self.speed = {}, {}, {}
         self.s.update(
-            GetPlayerId=int, GetOwningPlayer=self.owner.get, GetWidgetLife=lambda _: 100.0,
+            GetPlayerId=int, GetUnitTypeId=lambda u:int(u in self.owner), GetOwningPlayer=self.owner.get, GetWidgetLife=lambda _: 100.0,
             I2R=float, R2I=int, IMinBJ=min, RMinBJ=min,
             WC3PocGuardArmorPerService=0.5, WC3PocBowDamagePerService=1.25,
             WC3PocEscortDamagePerService=1.25,
@@ -42,7 +42,7 @@ class DoctrineRuntimeTests(unittest.TestCase):
         }.items():
             self.s["WC3Poc" + name].update(data)
         names = {"doctrine": ("DoctrineLandApply", "DoctrineLandAward"),
-                 "naval": ("VeteranBonus", "VeteranUpdate", "DoctrineSeaAward")}
+                 "naval": ("VeteranBonus", "ConvoySpeedBonus", "VeteranUpdate", "DoctrineSeaAward", "ConvoyService")}
         run_functions(self.s, [(SRC / "service_curve.j", "WC3Poc_EffectiveService")])
         run_functions(self.s, [(SRC / (file + ".j"), "WC3Poc_" + name)
                                for file, functions in names.items() for name in functions])
@@ -94,6 +94,27 @@ class DoctrineRuntimeTests(unittest.TestCase):
         self.assertAlmostEqual(self.armor["Guard"],2 + effective(200)*0.5)
         self.assertEqual(self.damage["Two"],30 + int(effective(200)*1.25))
         self.assertGreater(self.damage["One"],self.damage["Two"])
+
+    def test_convoy_service_belongs_to_escort_and_never_counts_as_gunnery(self):
+        s = self.s
+        award = s["WC3Poc_ConvoyService"]
+        award(0,1,"Two")
+        award(0,3,"Packet")
+        award(0,9,"Foreign")
+        self.assertEqual(dict(s["WC3PocShipFreight"]),{})
+        award(0,1,"One")
+        self.assertAlmostEqual(self.speed["One"],265.2)
+        self.assertEqual(self.damage["One"],30)
+        self.assertNotIn("Two",self.speed)
+        for _ in range(7):
+            award(0,1,"One")
+        self.assertEqual(s["WC3PocShipFreight"][1],8)
+        self.assertAlmostEqual(self.speed["One"],280.8)
+        self.assertEqual(s["WC3PocSeaDrills"][0],0)
+        self.assertEqual(s["WC3PocShipXP"][1],0)
+        s["WC3Poc_DoctrineSeaAward"](0,2)
+        self.assertAlmostEqual(self.speed["One"],280.8)
+        self.assertAlmostEqual(self.speed["Two"],260.0)
 
 
 class LegacyTraditionViewTests(unittest.TestCase):
