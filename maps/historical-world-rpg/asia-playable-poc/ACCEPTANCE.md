@@ -1303,3 +1303,9 @@ compares both receipt choices, verifies the market does not change
 before the authored date, checks that 1616 applies once, and watches
 only that temporary adjustment expire. This checks the authored
 cause-and-effect in the script, not native pacing.
+
+A steward can explicitly donate 1 lawful rice lot from their local
+private warehouse to an open, unblocked harbor's public market shelf.
+The donation consumes the actual lot or changes nothing when the shelf
+is full. It cannot take bonded freight, add free military reserve
+points, or award profit, money or trust.

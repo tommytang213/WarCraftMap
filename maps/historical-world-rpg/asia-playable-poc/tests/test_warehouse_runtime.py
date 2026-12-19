@@ -11,7 +11,7 @@ class WarehouseRuntimeTests(unittest.TestCase):
     def setUp(self):
         keys = ("WarehouseCount WarehouseGood WarehouseBasis WarehouseOrigin Cargo CargoUsed Carrier "
                 "MerchantScore ResearchStage PortRespect PortVisitor DispatchActive DispatchGood "
-                "DispatchLots LotIllicit LotBasis LotOrigin")
+                "DispatchLots LotIllicit LotBasis LotOrigin Steward PoliticalPressure MarketOffer OfferCap")
         self.s = {f"WC3Poc{k}": defaultdict(int) for k in keys.split()}
         for key, value in {
             "Cargo": {1: 2}, "CargoUsed": {0: 2}, "Carrier": {0: "original"},
@@ -26,7 +26,7 @@ class WarehouseRuntimeTests(unittest.TestCase):
                       IMinBJ=min, IMaxBJ=max, I2S=str, WC3Poc_Say=lambda *_: None,
                       WC3Poc_PoliticalTradeOpen=lambda *_: self.access,
                       WC3Poc_FindPortMatching=lambda p, u, port: port if self.locations.get(u) == (p, port) else 0)
-        routines = {"warehouse": ("WarehouseRow", "WarehouseAccess", "WarehouseRemove", "WarehouseKindCount", "WarehouseSpend", "WarehouseDeposit", "WarehouseWithdraw"),
+        routines = {"warehouse": ("WarehouseRow", "WarehouseAccess", "WarehouseRemove", "WarehouseKindCount", "WarehouseSpend", "WarehouseDeposit", "WarehouseWithdraw", "WarehouseDonate"),
                     "merchant": ("LotBase", "LotAdd", "LotUseRange")}
         self.s["WC3PocMerchantRoutes"] = {}
         self.s["LoadInteger"] = lambda db, owner, route: db.get((owner, route), 0)
@@ -114,3 +114,30 @@ class WarehouseRuntimeTests(unittest.TestCase):
         s["WC3PocCouncilRounds"]=6
         s["WC3PocSteward"][1]=2
         self.assertEqual(cap(1),4)
+
+    def test_public_rice_donation_uses_private_stock_and_no_bond_or_reward(self):
+        s = self.s
+        s["WC3PocMarketOffer"][17] = 2
+        s["WC3PocOfferCap"][17] = 3
+        self.assertTrue(self.deposit(0, 1, 1))
+        donate = s["WC3Poc_WarehouseDonate"]
+        self.assertFalse(donate(0, 1))
+        s["WC3PocSteward"][1] = 1
+        s["WC3PocPoliticalPressure"][1] = 5
+        self.assertFalse(donate(0, 1))
+        s["WC3PocPoliticalPressure"][1] = 0
+        self.access = False
+        self.assertFalse(donate(0, 1))
+        self.access = True
+        self.assertFalse(donate(1, 1))
+        s["WC3PocMarketOffer"][17] = 3
+        self.assertFalse(donate(0, 1))
+        s["WC3PocMarketOffer"][17] = 2
+        self.assertEqual(s["WC3PocWarehouseCount"][1], 1)
+        self.assertTrue(donate(0, 1))
+        self.assertFalse(donate(0, 1))
+        self.assertEqual(s["WC3PocMarketOffer"][17], 3)
+        self.assertEqual(s["WC3PocWarehouseCount"][1], 0)
+        self.assertEqual(s["WC3PocMerchantScore"][0], 6)
+        self.assertEqual(s["WC3PocPortRespect"][1], 0)
+        self.assertEqual((s["WC3PocCargo"][1],s["WC3PocLotBasis"][16]), (1,7))

@@ -129,6 +129,26 @@ function WC3Poc_WarehouseWithdraw takes player p, integer port, integer good ret
     return true
 endfunction
 
+// Public shelf, not a new combat reserve point and not a sale.
+function WC3Poc_WarehouseDonate takes player p, integer port returns boolean
+    local integer i = GetPlayerId(p)
+    local integer row = WC3Poc_WarehouseRow(i, port)
+    local integer rice = port * 16 + 1
+    if not WC3Poc_WarehouseAccess(p, i, port) or WC3PocSteward[port] != i + 1 or WC3PocPoliticalPressure[port] >= 5 then
+        call WC3Poc_Say(p, "Rice donation requires your own open, unblocked steward's harbor.")
+    elseif WC3Poc_WarehouseKindCount(row, 1) < 1 then
+        call WC3Poc_Say(p, "Your local warehouse has no rice to donate.")
+    elseif WC3PocMarketOffer[rice] >= WC3PocOfferCap[rice] then
+        call WC3Poc_Say(p, "The public rice shelf is full. Nothing moved.")
+    else
+        call WC3Poc_WarehouseSpend(row, 1, 1)
+        set WC3PocMarketOffer[rice] = WC3PocMarketOffer[rice] + 1
+        call WC3Poc_Say(p, "Donated 1 private rice lot to the public shelf. No sale, profit or trust was awarded.")
+        return true
+    endif
+    return false
+endfunction
+
 function WC3Poc_WarehouseChat takes nothing returns nothing
     local player p = GetTriggerPlayer()
     local integer i = GetPlayerId(p)
@@ -144,6 +164,9 @@ function WC3Poc_WarehouseChat takes nothing returns nothing
             call WC3Poc_Say(p, "Warehouses require an open local market and merchant standing 6, or Warehouse Accounts and local trust 4.")
         else
             call WC3Poc_Say(p, WC3PocPortName[port] + " private warehouse: " + I2S(WC3PocWarehouseCount[row]) + "/8. -warehouse store N / take N, 1 lot.")
+            if WC3PocSteward[port] == i + 1 then
+                call WC3Poc_Say(p, "-warehouse donate moves 1 private rice lot to the public shelf if there is room.")
+            endif
             loop
                 exitwhen g > WC3PocMarketGoods
                 set count = 0
@@ -161,6 +184,8 @@ function WC3Poc_WarehouseChat takes nothing returns nothing
                 set g = g + 1
             endloop
         endif
+    elseif cmd == "-warehouse donate" then
+        call WC3Poc_WarehouseDonate(p, port)
     else
         loop
             exitwhen g > WC3PocMarketGoods

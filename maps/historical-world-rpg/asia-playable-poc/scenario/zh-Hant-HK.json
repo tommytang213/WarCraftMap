@@ -2373,5 +2373,10 @@
   "Allocations cap at 4 per stat, or 5 in one mastery chosen from native level 90.": "每項屬性最多分配 4 點。原版英雄達 90 級後，只有 1 項專精屬性可分配至 5 點。",
   "Spend the final point on a stat already at 4. This commits that recruit's mastery.": "最後 1 點須投放在已有 4 點的屬性，藉此確定這位同伴的專精。",
   "Mastery recorded. This recruit can only specialize in one stat.": "已記錄專精，每位同伴只可專精 1 項屬性。",
-  "-hero status | -hero str N | -hero agi N | -hero int N | -hero revive N | -hero unstuck N. Points at native levels 2-10, 25, 60 and 90. At 90, only one stat can exceed 4.": "-hero status | -hero str N | -hero agi N | -hero int N | -hero revive N | -hero unstuck N。原版等級 2 至 10、25、60 及 90 得點；90 級後只可有 1 項屬性超過 4 點。"
+  "-hero status | -hero str N | -hero agi N | -hero int N | -hero revive N | -hero unstuck N. Points at native levels 2-10, 25, 60 and 90. At 90, only one stat can exceed 4.": "-hero status | -hero str N | -hero agi N | -hero int N | -hero revive N | -hero unstuck N。原版等級 2 至 10、25、60 及 90 得點；90 級後只可有 1 項屬性超過 4 點。",
+  "Rice donation requires your own open, unblocked steward's harbor.": "只能在你當港務長、仍開放且未受封鎖的港口捐米。",
+  "Your local warehouse has no rice to donate.": "你在本地的貨倉沒有可捐出的米。",
+  "The public rice shelf is full. Nothing moved.": "公用米架已滿，沒有轉移貨物。",
+  "Donated 1 private rice lot to the public shelf. No sale, profit or trust was awarded.": "已把私人貨倉的 1 批米捐入公用米架，不算買賣，也不會增加利潤或信任。",
+  "-warehouse donate moves 1 private rice lot to the public shelf if there is room.": "公用米架有空位時，輸入 -warehouse donate 可捐出私人貨倉的 1 批米。"
 }
