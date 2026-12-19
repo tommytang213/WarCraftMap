@@ -230,3 +230,13 @@ timber reconstruction path, but does not touch items, virtual cargo, gear,
 or quest receipts. Reselect one unit after a mixed selection. It refuses
 hidden, transported, illusory, dead, and foreign units. Companion set and
 accessory summaries remain under `-relic slots C` only.
+
+Rank 5 sponsor commissions now open 6 branch-specific civilian follow-ups:
+Guangzhou's public granary or the Quanzhou paid order, Nagasaki's pilot
+appeals or the Ryukyu canvas commission, and the Haojing porcelain stall
+or Manila's independently bonded cargo. The completed rank 5 sponsor
+commission is still necessary to start the chain, but its civilian
+aftermath remains accessible to the captain who actually completed that
+branch, even if their commission later changes. The follow-ups neither
+award rank nor alter original sponsorship. Each changes a specific
+market or defense outcome rather than substituting a second payout.

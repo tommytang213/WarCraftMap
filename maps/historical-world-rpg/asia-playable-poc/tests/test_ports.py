@@ -19,13 +19,13 @@ class PortCatalogTests(unittest.TestCase):
         result = compile_ports(self.data, self.src, self.milestones)
         self.assertNotIn(PORT_MARKER, result)
         self.assertIn(b"set WC3PocPortCount = 11", result)
-        self.assertIn(b"set WC3PocStoryCount = 152", result)
+        self.assertIn(b"set WC3PocStoryCount = 158", result)
         for row in self.data["stories"]:
             for side, route in enumerate(row["routes"]):
                 b = row["id"] * 2 + side
                 for k, val in (("Destination", route["destination"]), ("Respect", route["reputation"])):
                     self.assertEqual(result.count(f"set WC3PocStory{k}[{b}] = {val}\n".encode()), 1)
-        self.assertEqual(result.count(b"set WC3PocStoryOutcome["), 304)
+        self.assertEqual(result.count(b"set WC3PocStoryOutcome["), 316)
 
     def test_dong_nai_market_branches_have_distinct_local_followups(self):
         result = compile_ports(self.data, self.src, self.milestones)
@@ -53,6 +53,12 @@ class PortCatalogTests(unittest.TestCase):
             b"WC3PocStoryGateValue[151] = 300", b"WC3PocStoryGateValue[152] = 301",
         ):
             self.assertIn(b"set " + row + b"\n", result)
+
+    def test_original_rank_five_commissions_open_six_exact_civilian_followups(self):
+        result = compile_ports(self.data, self.src, self.milestones)
+        for sid, branch, port in zip(range(153, 159), range(162, 168), (1, 2, 11, 6, 9, 8)):
+            for tag, value in (("GateKind", 12), ("GateValue", branch), ("Port", port)):
+                self.assertIn(f"set WC3PocStory{tag}[{sid}] = {value}\n".encode(), result)
 
     def test_bad_data_rejected(self):
         def mutation(change):

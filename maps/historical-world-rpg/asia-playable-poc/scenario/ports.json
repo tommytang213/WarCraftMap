@@ -5984,6 +5984,264 @@
           }
         }
       ]
+    },
+    {
+      "id": 153,
+      "port": 1,
+      "gate": {
+        "kind": "priorStory",
+        "value": {
+          "story": 81,
+          "side": 0
+        }
+      },
+      "title": "Witnesses for the Open Granary",
+      "brief": "Guangzhou has public rice receipts now. Boat families ask to inspect them outside the busiest sale hours.",
+      "routes": [
+        {
+          "destination": 1,
+          "costGold": 15,
+          "costLumber": 0,
+          "rewardGold": 45,
+          "rewardLumber": 0,
+          "reputation": 4,
+          "label": "Fund a second reading hour at the public desk",
+          "outcome": "The market keeps its rice available while households audit the earlier allotments.",
+          "impact": {
+            "kind": "offer",
+            "good": 1
+          }
+        },
+        {
+          "destination": 3,
+          "costGold": 20,
+          "costLumber": 0,
+          "rewardGold": 56,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Arrange a separate rice order in Wenzhou",
+          "outcome": "Wenzhou posts a paid order without pledging rice from the Guangzhou reserve.",
+          "impact": {
+            "kind": "demand",
+            "good": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": 154,
+      "port": 2,
+      "gate": {
+        "kind": "priorStory",
+        "value": {
+          "story": 81,
+          "side": 1
+        }
+      },
+      "title": "The Old Tally Stays in Quanzhou",
+      "brief": "Quanzhou has its paid order, but the clerk wants to erase the old tally once payment clears. The village suppliers have not seen it yet.",
+      "routes": [
+        {
+          "destination": 2,
+          "costGold": 15,
+          "costLumber": 0,
+          "rewardGold": 45,
+          "rewardLumber": 0,
+          "reputation": 4,
+          "label": "Keep the old tally available to suppliers",
+          "outcome": "Independent growers can bring their surplus rice without first accepting the old debt.",
+          "impact": {
+            "kind": "offer",
+            "good": 1
+          }
+        },
+        {
+          "destination": 5,
+          "costGold": 20,
+          "costLumber": 0,
+          "rewardGold": 56,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Open a separate food order in Tainan",
+          "outcome": "Tainan buys from a new budget and does not inherit the earlier order.",
+          "impact": {
+            "kind": "demand",
+            "good": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": 155,
+      "port": 11,
+      "gate": {
+        "kind": "priorStory",
+        "value": {
+          "story": 82,
+          "side": 0
+        }
+      },
+      "title": "An Appeal after the Pilot Bell",
+      "brief": "Nagasaki pilots share one fee, but work boats arrive after the appeal clerk goes home. A dock watch offers to witness the late receipts.",
+      "routes": [
+        {
+          "destination": 11,
+          "costGold": 15,
+          "costLumber": 3,
+          "rewardGold": 45,
+          "rewardLumber": 0,
+          "reputation": 4,
+          "label": "Set up a witness shift beside the watch",
+          "outcome": "The watch hears late appeals without turning crews away from the quay.",
+          "impact": {
+            "kind": "defense",
+            "good": 0
+          }
+        },
+        {
+          "destination": 2,
+          "costGold": 20,
+          "costLumber": 0,
+          "rewardGold": 56,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Ask Quanzhou to register a separate canvas order",
+          "outcome": "Quanzhou draws up its own terms so the repair boats can purchase canvas directly.",
+          "impact": {
+            "kind": "demand",
+            "good": 4
+          }
+        }
+      ]
+    },
+    {
+      "id": 156,
+      "port": 6,
+      "gate": {
+        "kind": "priorStory",
+        "value": {
+          "story": 82,
+          "side": 1
+        }
+      },
+      "title": "The Canvas Sample in Ryukyu",
+      "brief": "The first public canvas order in Ryukyu passes inspection. The brokers disagree on whether small crews may keep samples at the quay.",
+      "routes": [
+        {
+          "destination": 6,
+          "costGold": 15,
+          "costLumber": 0,
+          "rewardGold": 45,
+          "rewardLumber": 0,
+          "reputation": 4,
+          "label": "Keep spare samples next to the local sales counter",
+          "outcome": "Small crews can check a sample and buy matching sailcloth in Ryukyu.",
+          "impact": {
+            "kind": "offer",
+            "good": 4
+          }
+        },
+        {
+          "destination": 7,
+          "costGold": 20,
+          "costLumber": 0,
+          "rewardGold": 56,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Send a sample for an independent Hue order",
+          "outcome": "Hue sailmakers post a new cloth requirement without changing the pilots' original fees.",
+          "impact": {
+            "kind": "demand",
+            "good": 4
+          }
+        }
+      ]
+    },
+    {
+      "id": 157,
+      "port": 9,
+      "gate": {
+        "kind": "priorStory",
+        "value": {
+          "story": 83,
+          "side": 0
+        }
+      },
+      "title": "The Porcelain Stall Pays by the Crate",
+      "brief": "Haojing vendors used the first public allotment. The next problem is whether a single buyer can take every crate before sunrise.",
+      "routes": [
+        {
+          "destination": 9,
+          "costGold": 15,
+          "costLumber": 0,
+          "rewardGold": 45,
+          "rewardLumber": 0,
+          "reputation": 4,
+          "label": "Reserve small lots for the ordinary stalls",
+          "outcome": "The quay releases porcelain in separate lots so small vendors can actually buy it.",
+          "impact": {
+            "kind": "offer",
+            "good": 2
+          }
+        },
+        {
+          "destination": 5,
+          "costGold": 20,
+          "costLumber": 0,
+          "rewardGold": 56,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Bring a separate order to Tainan dealers",
+          "outcome": "Tainan dealers bid on approved lots without taking the shared Haojing allotment.",
+          "impact": {
+            "kind": "demand",
+            "good": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": 158,
+      "port": 8,
+      "gate": {
+        "kind": "priorStory",
+        "value": {
+          "story": 83,
+          "side": 1
+        }
+      },
+      "title": "The Receipt Manila Can Keep",
+      "brief": "Manila bought under its own bond, but the insurer now wants the original receipt sent away. Local unloading records could be lost.",
+      "routes": [
+        {
+          "destination": 8,
+          "costGold": 15,
+          "costLumber": 0,
+          "rewardGold": 45,
+          "rewardLumber": 0,
+          "reputation": 4,
+          "label": "Keep a witnessed copy at the Manila landing",
+          "outcome": "The quay keeps a secure record and sellers can find the unloaded porcelain directly.",
+          "impact": {
+            "kind": "offer",
+            "good": 2
+          }
+        },
+        {
+          "destination": 9,
+          "costGold": 20,
+          "costLumber": 0,
+          "rewardGold": 56,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Bring the verified record back to Haojing",
+          "outcome": "Haojing brokers can quote a new price without claiming the portion already delivered to Manila.",
+          "impact": {
+            "kind": "demand",
+            "good": 2
+          }
+        }
+      ]
     }
   ]
 }
