@@ -1,0 +1,42 @@
+# Long-run campaign direction
+
+Harbor Trials should give a player many hours of **new decisions in the same
+save**. Moving the last date alone does not add gameplay. Preserve the original
+1591 start, existing milestones without a forced end, the original map's sense
+of place, and Traditional Chinese throughout the player-facing expansion.
+
+## Build out a connected timeline
+
+| Campaign period | Authoring and gameplay priority |
+| --- | --- |
+| 1591–1615 | Fill the gaps first. Build multi-stage port arcs around existing calendar milestones, relief and merchant shipping, and the first major diplomatic choices. Outcomes must affect the original and expansion systems without paying twice. |
+| 1616–1650 | Make succession, tariffs, refugee shipping, and wartime reconstruction change control, markets, and access. A well-prepared harbor should face a different decision, not just earn a bigger payout. |
+| 1651–1708+ | Target substantial late voyages into the early 1700s. Use project regional chronology only where its effect genuinely reaches the playable harbors. Treat off-map developments as news, envoys or economic pressure; do not pretend an off-map city is playable. |
+| Beyond the last authored chapter | Keep ports, factions and succession playing. No total victory screen or fresh save required. Give repeatable events changing opponents, consequences, and winners; do not reissue one-time rewards. |
+
+1708 is a **planning horizon, not coverage or a cutoff**. The base clock runs
+at about 48 minutes of unpaused gameplay per year, so reaching distant dates
+isn't a substitute for interesting play in the first sessions. Give useful early
+hooks; separate setup, world responses and delayed consequences; don't rely on
+waiting for an idle timer. Do not speed up or jump the original calendar until
+native tests explain its interaction with timed original missions and saves.
+
+## What makes a longer playthrough count
+
+- Early choices must persist into later chapters: sponsorship, port ownership,
+  route reputation, wartime debt, charters, and what was rebuilt or neglected.
+- Give the player multiple viable careers within one world (merchant or convoy
+  captain, country officer, independent harbor ruler). Paths should continue to
+  interact with original inventory, research, alliances and market access.
+  Country rank opens distinct services and missions, not extra copies of the
+  original rewards. Keep the original level cap of 100 for initial balance.
+- Track actual decision spacing, viable alternatives, time spent sailing,
+  waiting or grinding, and net resources after costs. Record a real native
+  early/mid/late save-and-reload sequence. Later-date QA fixtures can witness
+  feature availability but do not count as a real end-to-end playthrough.
+- A new chapter should provide a concrete decision, immediate cost or risk,
+  and a later consequence. Gate publication claims on observed play, not year
+  arithmetic, raw quest count, or automated-only checks.
+
+Current authored calendar milestones after the start are in 1592, 1602, 1609,
+and 1635. The later rows above are roadmap scope, not implemented milestones.

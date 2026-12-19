@@ -96,3 +96,5 @@ expansion port, `-port owner` reports that original owner's current value next
 to the expansion trade authority; an unverified or lost seat is shown as unknown.
 Reading ownership does not transfer title, change access or move taxes. Further
 ports and actual policy effects still need exact mapping and native verification.
+
+For the extended single-save campaign, see [Long-run campaign direction](LONG_CAMPAIGN.md).
