@@ -69,6 +69,18 @@ stock/demand, and single-payment behavior, then save, reload and repeat the
 observable checks before and after completing the route. Compare trust, both
 units, market stocks, cargo and journal outcomes. Native evidence: pending.
 
+### Marginal market quotes
+
+Buy from 3 of 4 lots twice at unchanged trust and event state; verify the
+second lot costs 1 more as stock crosses half capacity. Fill demand until
+it falls below a third and verify the next quote falls. Compare the same
+goods in a second port and after a siege pushes political pressure to 5.
+Verify a same-port immediate buy/sell loses money even across stock
+thresholds and with favorable trust, and a sold-out order changes no gold
+or provenance. Restock and price are separate from refresh/UI state. Do
+not treat the total profit across multiple lots as a static quoted
+price. Native evidence: pending.
+
 ### Private harbor warehouse
 
 With a qualifying merchant or captain who funded Warehouse Accounts,

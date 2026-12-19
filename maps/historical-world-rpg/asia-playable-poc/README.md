@@ -170,6 +170,10 @@ must stay outside public Git tracking. The source hierarchy is intentionally
 limited to new implementation, verification and documentation. The receipt's
 `nativeReforged` remains `not_run` until a separate client run is observed.
 
+Prices respond to stock, unmet demand, siege pressure, events and trust.
+Each lot uses a fresh quote. Buying the last few lots gets more expensive,
+while repeatedly selling into a nearly filled market lowers its offer.
+
 Use `-warehouse` to keep up to 8 lots per harbor once you have 6 merchant
 standing, or Warehouse Accounts and 4 local trust. `-warehouse store N`
 and `take N` move 1 lawful lot without selling it. The original purchase

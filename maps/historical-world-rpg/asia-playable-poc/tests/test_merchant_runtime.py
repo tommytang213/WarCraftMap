@@ -13,7 +13,7 @@ class MerchantRuntimeTests(unittest.TestCase):
         fields = (
             "LotBasis LotOrigin LotIllicit PirateInfamy Cargo CargoUsed MerchantProfit MerchantScore MerchantRoutes "
             "PortRespect GazetteAskNow GazetteBidNow OfferPrice BidPrice MarketOffer MarketDemand "
-            "Carrier PortVisitor DispatchActive DispatchGood DispatchLots GoodName PiracyRiskUntil"
+            "Carrier PortVisitor DispatchActive DispatchGood DispatchLots GoodName PiracyRiskUntil OfferCap DemandCap PoliticalPressure"
         )
         self.s = {f"WC3Poc{name}": defaultdict(int) for name in fields.split()}
         self.cash = 100
@@ -26,7 +26,7 @@ class MerchantRuntimeTests(unittest.TestCase):
             WC3PocMarketGoods=6, WC3PocCouncilRounds=0, WC3Poc_PoliticalTradeOpen=lambda p, port: self.open,
         )
         units = ((SRC / "merchant.j", name) for name in ("LotBase", "LotUse", "LotUseRange", "LotAdd", "LotMarkIllicit", "HasIllicitPrefix"))
-        market = ((SRC / "market.j", name) for name in ("BuyPrice", "Bid", "Trade", "FenceSale"))
+        market = ((SRC / "market.j", name) for name in ("MarketPressure", "BuyPrice", "Bid", "Trade", "FenceSale"))
         run_functions(self.s, [(file, "WC3Poc_" + name) for file, name in (*units, *market)])
 
     def cost(self, player, gold, lumber):
@@ -41,6 +41,8 @@ class MerchantRuntimeTests(unittest.TestCase):
         self.s["WC3PocBidPrice"][key] = bid
         self.s["WC3PocMarketOffer"][key] = 20
         self.s["WC3PocMarketDemand"][key] = 20
+        self.s["WC3PocOfferCap"][key] = 20
+        self.s["WC3PocDemandCap"][key] = 20
         self.s["WC3PocPortVisitor"][0] = "carrier"
         self.s["WC3PocGoodName"][4] = "Sailcloth"
 
@@ -157,3 +159,36 @@ class MerchantRuntimeTests(unittest.TestCase):
         self.assertEqual(self.s["WC3PocMerchantProfit"][0], 0)
         self.assertEqual(self.s["WC3PocMerchantScore"][0], 0)
         self.assertEqual(self.s["WC3PocCargoUsed"][0], 0)
+
+    def test_thin_supply_moves_next_lot_and_filled_demand_has_tradeoff(self):
+        self.prices(1, ask=10, bid=6)
+        s = self.s
+        k = 20
+        s["WC3PocMarketOffer"][k], s["WC3PocOfferCap"][k] = 3, 4
+        s["WC3PocMarketDemand"][k], s["WC3PocDemandCap"][k] = 2, 4
+        self.trade(1, True)
+        self.trade(1, True)
+        self.assertEqual(self.cash, 79)  # 10 then 11, real previous buy lowered stock.
+        self.assertEqual((s["WC3PocLotBasis"][64], s["WC3PocLotBasis"][65]), (10, 11))
+        self.assertEqual(s["WC3Poc_Bid"](0, 1, k), 8)
+        self.trade(1, False)
+        self.assertEqual(s["WC3Poc_Bid"](0, 1, k), 7)
+        s["WC3PocPoliticalPressure"][1] = 5
+        self.assertEqual(s["WC3Poc_Bid"](0, 1, k), 8)
+
+    def test_immediate_buy_sell_cannot_profit_at_any_stock_step(self):
+        s = self.s
+        self.prices(1, ask=8, bid=7)  # Synthetic overlapping gazette case.
+        key = 20
+        s["WC3PocPortRespect"][1] = 8
+        s["WC3PocPoliticalPressure"][1] = 5
+        buy, bid = s["WC3Poc_BuyPrice"], s["WC3Poc_Bid"]
+        for cap in range(1, 15):
+            for stock in range(1, cap + 1):
+                for need in range(1, 8):
+                    for demand in (1, need):
+                        s["WC3PocOfferCap"][key], s["WC3PocDemandCap"][key] = cap, need
+                        s["WC3PocMarketOffer"][key], s["WC3PocMarketDemand"][key] = stock, demand
+                        paid = buy(0, 1, key)
+                        s["WC3PocMarketOffer"][key] -= 1
+                        self.assertGreater(paid, bid(0, 1, key), (cap, stock, need, demand))

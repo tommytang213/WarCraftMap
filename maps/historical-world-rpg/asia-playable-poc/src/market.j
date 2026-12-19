@@ -41,29 +41,52 @@ function WC3Poc_MarketDeath takes nothing returns nothing
     set u = null
 endfunction
 
+// Each single-lot movement changes at most one price step. This common
+// component moves both quotes without inverting their spread.
+function WC3Poc_MarketPressure takes integer port, integer k returns integer
+    local integer stock = WC3PocMarketOffer[k]
+    local integer cap = WC3PocOfferCap[k]
+    local integer wanted = WC3PocMarketDemand[k]
+    local integer need = WC3PocDemandCap[k]
+    local integer step = 0
+    if cap >= 4 and stock <= cap / 4 then
+        set step = 2
+    elseif cap > 0 and stock <= cap / 2 then
+        set step = 1
+    endif
+    if need >= 3 and wanted <= need / 3 then
+        set step = step - 1
+    endif
+    if WC3PocPoliticalPressure[port] >= 5 then
+        set step = step + 1
+    endif
+    return step
+endfunction
+
 function WC3Poc_BuyPrice takes integer i, integer port, integer k returns integer
-    local integer base = WC3PocOfferPrice[k] + WC3PocGazetteAskNow[k]
+    local integer base = WC3PocOfferPrice[k] + WC3PocGazetteAskNow[k] + WC3Poc_MarketPressure(port, k)
     local integer rep = WC3PocPortRespect[i * 32 + port]
     if WC3PocPiracyRiskUntil[port] > WC3PocCouncilRounds then
         set base = base + 1
     endif
     if rep >= 8 then
-        return IMaxBJ(1, base - 2)
+        return IMaxBJ(3, base - 2)
     elseif rep <= -4 then
-        return IMaxBJ(1, base + 2)
+        return IMaxBJ(3, base + 2)
     endif
-    return IMaxBJ(1, base)
+    return IMaxBJ(3, base)
 endfunction
 
 function WC3Poc_Bid takes integer i, integer port, integer k returns integer
-    local integer base = WC3PocBidPrice[k] + WC3PocGazetteBidNow[k]
+    local integer base = WC3PocBidPrice[k] + WC3PocGazetteBidNow[k] + WC3Poc_MarketPressure(port, k)
     if WC3PocPiracyRiskUntil[port] > WC3PocCouncilRounds then
         set base = base - 1
     endif
     if WC3PocPortRespect[i * 32 + port] >= 8 then
-        return IMaxBJ(1, base + 1)
+        set base = base + 1
     endif
-    return IMaxBJ(1, base)
+    // A 2-gold spread survives the immediate 1-step change after a purchase.
+    return IMaxBJ(1, IMinBJ(base, WC3Poc_BuyPrice(i, port, k) - 2))
 endfunction
 
 function WC3Poc_Trade takes player p, integer port, integer good, boolean buy returns nothing
@@ -195,6 +218,7 @@ function WC3Poc_MarketChat takes nothing returns nothing
             call WC3Poc_Say(p, "This market is closed to your commission until peace.")
         else
             call WC3Poc_Say(p, WC3PocPortName[port] + " market. -market buy <number> or -market sell <number> trades 1 lot.")
+            call WC3Poc_Say(p, "Thin stock and siege pressure raise quotes; filled demand lowers quotes. Prices are recalculated for every lot.")
             set g = 1
             loop
                 exitwhen g > WC3PocMarketGoods

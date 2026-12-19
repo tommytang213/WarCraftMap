@@ -1214,5 +1214,6 @@
   "Moved 1 lot of ": "已移動 1 批",
   ". No sale or profit was recorded.": "。未記作買賣，亦不計利潤。",
   "No lot moved. Check access, room, the exact local carrier and whether the lot is bonded or contraband.": "沒有移動貨物。請確認使用權、庫位及原有運輸單位是否在港；已作運單擔保的貨物或走私貨均不能入倉。",
-  "Private port storage: -warehouse. Stock stays at that harbor.": "港口私人貨倉：-warehouse。貨物留在原港。"
+  "Private port storage: -warehouse. Stock stays at that harbor.": "港口私人貨倉：-warehouse。貨物留在原港。",
+  "Thin stock and siege pressure raise quotes; filled demand lowers quotes. Prices are recalculated for every lot.": "存貨緊張或圍城壓力會推高價格，需求逐漸填滿時報價則下降。每批交易均按當時市況重新報價。"
 }
