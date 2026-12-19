@@ -323,3 +323,58 @@ class MerchantRuntimeTests(unittest.TestCase):
             self.trade(1, True)
         self.assertEqual(self.cash, 62)
         self.assertEqual(self.s["WC3PocMarketOffer"][20], 0)
+
+    def test_closed_destination_allows_partial_bond_return_with_original_lawful_hold(self):
+        s = self.s
+        for k, initial in {"DispatchFrom":{3:1}, "DispatchTo":{3:2}, "DispatchTitle":{3:"route"},
+                           "DispatchBrief":{}, "DispatchClosed":{}, "DispatchDeadline":{},
+                           "DispatchCarrier":{}, "PortName":{1:"origin",2:"destination"}}.items():
+            s["WC3Poc"+k] = defaultdict(int, initial)
+        s["WC3PocDispatchCount"] = 3
+        s["WC3PocDispatchGood"][3] = 4
+        s["WC3PocDispatchLots"][3] = 2
+        s["WC3PocCarrier"][0] = "real-carrier"
+        s["WC3Poc_LotAdd"](0,4,6,1)
+        s["WC3PocCargo"][4] = 1
+        s["WC3Poc_LotAdd"](0,4,8,1)
+        s["WC3PocCargo"][4] = s["WC3PocCargoUsed"][0] = 2
+        location, closed = [1], set()
+        s.update(WC3Poc_DispatchOffer=lambda n:True, WC3Poc_MarketPort=lambda _:location[0],
+                 WC3Poc_FindPortMatching=lambda p,u,port: port if u=="real-carrier" and location[0]==port else 0,
+                 WC3Poc_PoliticalTradeOpen=lambda p,port:port not in closed,
+                 WC3Poc_DispatchWindow=lambda *_:12, GetUnitName=str)
+        run_functions(s,[(SRC/"dispatch.j","WC3Poc_Dispatch"+name) for name in ("Start","Return")])
+        s["WC3Poc_DispatchStart"](0,0,3)
+        cancel = s["WC3Poc_DispatchReturn"]
+        self.assertEqual(self.cash,90)
+        self.assertFalse(cancel(0,0))
+        closed.update({1,2})
+        self.assertFalse(cancel(0,0))
+        closed.remove(1)
+        location[0] = 2
+        self.assertFalse(cancel(0,0))
+        location[0] = 1
+        s["WC3PocCarrier"][0] = "wrong-carrier"
+        self.assertFalse(cancel(0,0))
+        s["WC3PocCarrier"][0] = "real-carrier"
+        s["WC3PocCargo"][4] = 1
+        self.assertFalse(cancel(0,0))
+        s["WC3PocCargo"][4] = 2
+        lot = s["WC3Poc_LotBase"](0,4)
+        s["WC3PocLotIllicit"][lot] = True
+        self.assertFalse(cancel(0,0))
+        s["WC3PocLotIllicit"][lot] = False
+        s["WC3PocCouncilRounds"] = 12
+        self.assertFalse(cancel(0,0))
+        s["WC3PocCouncilRounds"] = 11
+        self.assertEqual(self.cash,90)
+        self.assertTrue(cancel(0,0))
+        self.assertFalse(cancel(0,0))
+        s["WC3Poc_DispatchStart"](0,0,3)
+        self.assertEqual(self.cash,96)
+        self.assertEqual(s["WC3PocDispatchActive"][0],0)
+        self.assertTrue(s["WC3PocDispatchClosed"][3])
+        self.assertEqual(s["WC3PocCargoUsed"][0],2)
+        self.assertEqual(s["WC3PocCarrier"][0],"real-carrier")
+        self.assertEqual([s["WC3PocLotBasis"][lot+j] for j in range(2)],[6,8])
+        self.assertEqual(s["WC3PocMerchantScore"][0],0)

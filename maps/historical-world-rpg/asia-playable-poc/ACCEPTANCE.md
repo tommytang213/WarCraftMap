@@ -1166,3 +1166,12 @@ cannot be withdrawn or sold by the player as a second payout. Neither
 the treasury nor private inventory changes. Other trade restrictions
 remain in force. Verify the demobilization and resumed market in a
 native save, including a later campaign without inheriting the old reserve.
+
+If a destination closes after booking, the captain can wait for access to
+resume or return the exact loaded carrier to the still-open booking port
+before the original deadline. `-dispatch return` releases intact lawful
+cargo and refunds 6 of the 10 gold bond. No delivery reward, local credit,
+market stock, or extra offer is created; opening the destination again
+before return, missing the deadline, or moving/marking the cargo prevents
+the refund. Native witness: hit a real access closure after one booking,
+exercise the return, then reload and confirm it cannot pay again.

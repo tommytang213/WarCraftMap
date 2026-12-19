@@ -53,6 +53,29 @@ function WC3Poc_DispatchClose takes player p, integer i, boolean deliver returns
     set u = null
 endfunction
 
+// This is cancellation for changed port access, not payment for delivery.
+function WC3Poc_DispatchReturn takes player p, integer i returns boolean
+    local integer n = WC3PocDispatchActive[i]
+    local integer fromPort = WC3PocDispatchFrom[n]
+    local integer kind = WC3PocDispatchGood[n]
+    local integer lots = WC3PocDispatchLots[n]
+    local unit u = WC3PocDispatchCarrier[i]
+    if n <= 0 or WC3PocCouncilRounds >= WC3PocDispatchDeadline[i] or WC3Poc_PoliticalTradeOpen(p, WC3PocDispatchTo[n]) then
+        call WC3Poc_Say(p, "A bond return requires an active order and a destination closed to you before the deadline.")
+    elseif not WC3Poc_PoliticalTradeOpen(p, fromPort) or u == null or u != WC3PocCarrier[i] or WC3PocCargo[i * 16 + kind] < lots or WC3Poc_FindPortMatching(p, u, fromPort) != fromPort or WC3Poc_HasIllicitPrefix(i, kind, lots) then
+        call WC3Poc_Say(p, "Bring the exact carrier and lawful bonded goods back to the open booking harbor.")
+    elseif WC3Poc_StoryCost(p, -6, 0) then
+        set WC3PocDispatchClosed[i * 64 + n] = true
+        set WC3PocDispatchActive[i] = 0
+        set WC3PocDispatchCarrier[i] = null
+        call WC3Poc_Say(p, "Order closed after the port closure. The sponsor returned 6 of your 10 gold bond; you kept the goods.")
+        set u = null
+        return true
+    endif
+    set u = null
+    return false
+endfunction
+
 function WC3Poc_DispatchStart takes player p, integer i, integer n returns nothing
     local integer port
     local integer origin
@@ -115,6 +138,7 @@ function WC3Poc_DispatchBoard takes player p, integer i returns nothing
         call WC3Poc_Say(p, "Council rounds remaining: " + I2S(IMaxBJ(0, WC3PocDispatchDeadline[i] - WC3PocCouncilRounds)) + ".")
         if not WC3Poc_PoliticalTradeOpen(p, WC3PocDispatchTo[n]) then
             call WC3Poc_Say(p, "The destination closed after booking. The deadline has not changed.")
+            call WC3Poc_Say(p, "Before the deadline, take the same loaded carrier back to " + WC3PocPortName[WC3PocDispatchFrom[n]] + " and use -dispatch return for a 6 gold partial bond refund.")
         endif
         return
     endif
@@ -163,6 +187,8 @@ function WC3Poc_DispatchChat takes nothing returns nothing
         call WC3Poc_DispatchBoard(p, i)
     elseif cmd == "-dispatch deliver" then
         call WC3Poc_DispatchClose(p, i, true)
+    elseif cmd == "-dispatch return" then
+        call WC3Poc_DispatchReturn(p, i)
     elseif cmd == "-dispatch abandon" then
         call WC3Poc_DispatchClose(p, i, false)
     elseif SubString(cmd, 0, 15) == "-dispatch take " then
