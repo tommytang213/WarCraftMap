@@ -41,3 +41,6 @@
     integer array WC3PocFactionAlly
     integer array WC3PocFactionAllyUntil
     integer array WC3PocFactionAidSpent
+    boolean array WC3PocCommonwealth
+    integer array WC3PocCommonwealthTreasury
+    integer array WC3PocCommonwealthReliefRound

@@ -498,3 +498,15 @@ to the captain; renouncing or moving the berth cannot reset it. Becoming a
 commissioned envoy or losing access suspends both benefits. The haven has no
 effect on inherited city ownership, commissions, or timed piracy bans.
 Native acceptance remains pending.
+
+### Commonwealth government
+
+A neutral steward can found a commonwealth at their own free-port capital
+using `-pact found` after reaching tier 3 works and 16 trust and paying
+185 gold/40 lumber. Up to 2 gold is redirected out of existing production
+income per tick into a separate public treasury capped at 18 gold; it is
+not withdrawable as personal income. The capital's `-pact granary` can
+release up to 2 rice lots into available capacity for 3 treasury gold each,
+once per council round. Returning the capital to its former faction ends
+the polity and clears its treasury. No changes to base-map faction or
+settlement unit ownership. Native game validation remains pending.

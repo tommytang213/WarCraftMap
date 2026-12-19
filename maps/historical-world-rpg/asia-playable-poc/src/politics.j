@@ -371,6 +371,7 @@ function WC3Poc_PoliticsBoard takes player p, integer port returns nothing
         call WC3Poc_Say(p, WC3PocPortName[port] + ": " + WC3PocFactionName[office] + ", defense " + I2S(WC3PocPoliticalDefense[port]) + ", company defense +" + I2S(WC3Poc_GarrisonStrength(port, office)) + ", pressure " + I2S(WC3PocPoliticalPressure[port]) + "/9.")
         call WC3Poc_Say(p, "-pact fortify (stewards), -pact truce (commission at seat), -pact letter (wartime).")
         if WC3PocFreeFormerFaction[port] != 0 then
+            call WC3Poc_CommonwealthStatus(p, i, port)
             call WC3Poc_Say(p, "Independent trade administration. Steward options: -pact reserve / open / return.")
         else
             call WC3Poc_Say(p, "-pact free negotiates a compact (160 gold, 30 lumber; tier 2 works, 12 trust, neutral steward).")
@@ -405,6 +406,7 @@ function WC3Poc_FreePortAction takes player p, integer i, integer port, integer 
             call WC3Poc_Say(p, "The former controller will not accept a return during a war.")
         else
             set WC3PocPoliticalOwner[port] = owner
+            call WC3Poc_CommonwealthClose(i)
             set WC3PocFreePort[i] = 0
             set WC3PocFreeFormerFaction[port] = 0
             set WC3PocFreeReserve[port] = false
@@ -430,6 +432,10 @@ function WC3Poc_PoliticsChat takes nothing returns nothing
     local integer rival = WC3PocCoastalWar[f]
     if cmd == "-pact" then
         call WC3Poc_PoliticsBoard(p, port)
+    elseif cmd == "-pact found" then
+        call WC3Poc_CommonwealthFound(p, i, port)
+    elseif cmd == "-pact granary" then
+        call WC3Poc_CommonwealthRelief(p, i, port)
     elseif cmd == "-pact ally" then
         call WC3Poc_AllianceSign(p, i, port)
     elseif cmd == "-pact merchant" then

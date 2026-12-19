@@ -96,6 +96,7 @@ function WC3Poc_CivicMinute takes nothing returns nothing
             if WC3PocMarketOffer[key] < cap then
                 set WC3PocMarketOffer[key] = IMinBJ(cap, WC3PocMarketOffer[key] + yield)
             endif
+            set credits = WC3Poc_CommonwealthLevy(port, credits)
             set WC3PocCivicCredits[port] = IMinBJ(60, WC3PocCivicCredits[port] + credits)
         endif
         set port = port + 1
