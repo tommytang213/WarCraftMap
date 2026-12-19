@@ -12,3 +12,5 @@
     integer array WC3PocTechLumber
     integer array WC3PocTechTrust
     integer array WC3PocTechRequires
+    unit array WC3PocCivicWoodActor
+    integer array WC3PocCivicSelectionCount

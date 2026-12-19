@@ -138,3 +138,13 @@ Look for it in Guangzhou, Nagasaki, or Haojing. The actual rank and bilateral
 alliance are checked when listing or choosing it, not inferred from a title.
 The choices affect different local goods, trading partners, or the watch.
 Already committed contracts retain their normal settlement terms.
+
+A steward can explicitly use `-civic rebuild wood` after disruption. The
+selected unit must be owned, alive, and in the exact port. Multi-selection
+is refused; select a single unit before committing. A
+single verified original timber item in its actual bag substitutes for
+2 of the 8 lumber resources, with the same 35 gold charge. This consumes
+the physical item, never creates a virtual freight lot or awards original
+quest credit, and leaves the regular rebuild option untouched. Verify
+the item is lost only on successful commit and no duplicate reward exists
+when these paths are mixed; native save/reload remains required.

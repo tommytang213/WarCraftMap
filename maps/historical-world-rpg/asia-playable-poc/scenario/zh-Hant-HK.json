@@ -1643,5 +1643,10 @@
   "Guarantee a separate order in Manila": "為馬尼拉另一張訂單作保",
   "Manila accepts a secured order in its own ledger; no coin is issued for holding the rank itself.": "馬尼拉在自己的帳冊接下一張有擔保的訂單；官階本身不會派錢。",
   "A Charter with Room to Bargain": "留有議價餘地的商約",
-  "Your country offers to back a spice contract. The envoy will accept a smaller open sale or a secured order abroad, but will not sign both.": "宗主願為香料商約作保。使節只肯簽本地小額公售，或一張有擔保的外港訂單，不會兩邊都簽。"
+  "Your country offers to back a spice contract. The envoy will accept a smaller open sale or a secured order abroad, but will not sign both.": "宗主願為香料商約作保。使節只肯簽本地小額公售，或一張有擔保的外港訂單，不會兩邊都簽。",
+  "Select exactly one of your units here carrying one original timber item.": "請在本港只選取 1 個帶有原版木材的己方單位。",
+  "No single original timber item in your selected unit's bag. Ledger freight is not accepted here.": "所選單位的物品欄沒有可單獨交付的原版木材。這裏不收貨簿上的貨物。",
+  "Reconstruction funded with 1 original timber item, 35 gold and 6 lumber. The item is no longer in your bag.": "已用 1 件原版木材、35 金幣和 6 木材資源支付重建。該件木材已從物品欄扣除。",
+  "This reconstruction needs 1 original timber item, 35 gold and 6 lumber. Nothing was taken.": "此重建需要 1 件原版木材、35 金幣和 6 木材資源。未扣除任何東西。",
+  "-civic rebuild wood spends 1 original timber item from the selected unit plus 35 gold and 6 lumber. Do not use it for timber reserved for an original quest.": "-civic rebuild wood 會從所選單位扣除 1 件原版木材，另付 35 金幣和 6 木材資源。請勿花掉留給原版任務的木材。"
 }

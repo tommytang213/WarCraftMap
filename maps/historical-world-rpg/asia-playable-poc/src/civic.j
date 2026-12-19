@@ -75,8 +75,12 @@ function WC3Poc_CivicBank takes player p, integer port, integer amount, boolean 
     endif
 endfunction
 
+function WC3Poc_CivicCanRebuild takes player p, integer port returns boolean
+    return port >= 1 and port <= WC3PocPortCount and WC3PocSteward[port] == GetPlayerId(p) + 1 and WC3PocPortRepairUntil[port] > WC3PocCouncilRounds and WC3PocCivicLevel[port] > 0 and WC3Poc_PoliticalTradeOpen(p, port) and WC3PocPoliticalPressure[port] < 5
+endfunction
+
 function WC3Poc_CivicRebuild takes player p, integer port returns nothing
-    if WC3PocSteward[port] != GetPlayerId(p) + 1 or WC3PocPortRepairUntil[port] <= WC3PocCouncilRounds or WC3PocCivicLevel[port] <= 0 or not WC3Poc_PoliticalTradeOpen(p, port) or WC3PocPoliticalPressure[port] >= 5 then
+    if not WC3Poc_CivicCanRebuild(p, port) then
         call WC3Poc_Say(p, "Early reconstruction needs the steward, disrupted works, open services and no active blockade.")
     elseif WC3Poc_StoryCost(p, 35, 8) then
         set WC3PocPortRepairUntil[port] = WC3PocCouncilRounds
@@ -84,6 +88,37 @@ function WC3Poc_CivicRebuild takes player p, integer port returns nothing
     else
         call WC3Poc_Say(p, "Early reconstruction costs 35 gold and 8 lumber. Otherwise the works reopen when the recovery period ends.")
     endif
+endfunction
+
+function WC3Poc_CivicRebuildWood takes player p, integer port returns nothing
+    local integer i = GetPlayerId(p)
+    local unit carrier = WC3PocCivicWoodActor[i]
+    local item wood = null
+    local integer slot = 0
+    if not WC3Poc_CivicCanRebuild(p, port) then
+        call WC3Poc_Say(p, "Early reconstruction needs the steward, disrupted works, open services and no active blockade.")
+    elseif WC3PocCivicSelectionCount[i] != 1 or carrier == null or GetOwningPlayer(carrier) != p or GetUnitTypeId(carrier) == 0 or GetWidgetLife(carrier) <= 0.405 or WC3Poc_FindPortMatching(p, carrier, port) != port then
+        call WC3Poc_Say(p, "Select exactly one of your units here carrying one original timber item.")
+    else
+        loop
+            exitwhen slot >= UnitInventorySize(carrier)
+            set wood = UnitItemInSlot(carrier, slot)
+            exitwhen wood != null and GetItemTypeId(wood) == 'I014' and GetItemCharges(wood) <= 1
+            set wood = null
+            set slot = slot + 1
+        endloop
+        if wood == null then
+            call WC3Poc_Say(p, "No single original timber item in your selected unit's bag. Ledger freight is not accepted here.")
+        elseif WC3Poc_StoryCost(p, 35, 6) then
+            call RemoveItem(wood)
+            set WC3PocPortRepairUntil[port] = WC3PocCouncilRounds
+            call WC3Poc_Say(p, "Reconstruction funded with 1 original timber item, 35 gold and 6 lumber. The item is no longer in your bag.")
+        else
+            call WC3Poc_Say(p, "This reconstruction needs 1 original timber item, 35 gold and 6 lumber. Nothing was taken.")
+        endif
+    endif
+    set carrier = null
+    set wood = null
 endfunction
 
 function WC3Poc_CivicMinute takes nothing returns nothing
@@ -133,6 +168,7 @@ function WC3Poc_CivicBoard takes player p, integer port returns nothing
     call WC3Poc_OfficeBoard(p, port)
     if WC3PocPortRepairUntil[port] > WC3PocCouncilRounds and WC3PocCivicLevel[port] > 0 then
         call WC3Poc_Say(p, "Works disrupted after capture. Recovery rounds left: " + I2S(WC3PocPortRepairUntil[port] - WC3PocCouncilRounds) + ". Stewards may use -civic rebuild (35 gold, 8 lumber).")
+        call WC3Poc_Say(p, "-civic rebuild wood spends 1 original timber item from the selected unit plus 35 gold and 6 lumber. Do not use it for timber reserved for an original quest.")
     endif
     if school > 0 then
         call WC3Poc_Say(p, "Institution: " + WC3PocTechTitle[school] + ". -civic study costs " + I2S(WC3Poc_FaithRelief(i, 1, WC3PocTechGold[school])) + " gold / " + I2S(WC3PocTechLumber[school]) + " lumber. Your researched tier: " + I2S(WC3PocResearchStage[i]) + ".")
@@ -156,6 +192,8 @@ function WC3Poc_CivicChat takes nothing returns nothing
         call WC3Poc_CivicClaim(p, port)
     elseif cmd == "-civic rebuild" then
         call WC3Poc_CivicRebuild(p, port)
+    elseif cmd == "-civic rebuild wood" then
+        call WC3Poc_CivicRebuildWood(p, port)
     elseif cmd == "-civic improve" then
         call WC3Poc_CivicImprove(p, port)
     elseif cmd == "-civic study" then
@@ -197,18 +235,44 @@ function WC3Poc_CivicChat takes nothing returns nothing
     set p = null
 endfunction
 
+// Use synchronized unit selection events, not a local-only selection query.
+// Ambiguous or lost selections require a fresh single-unit selection.
+function WC3Poc_CivicWoodSelect takes nothing returns nothing
+    local integer i = GetPlayerId(GetTriggerPlayer())
+    if WC3PocCivicSelectionCount[i] == 0 then
+        set WC3PocCivicWoodActor[i] = GetTriggerUnit()
+    else
+        set WC3PocCivicWoodActor[i] = null
+    endif
+    set WC3PocCivicSelectionCount[i] = WC3PocCivicSelectionCount[i] + 1
+endfunction
+
+function WC3Poc_CivicWoodDeselect takes nothing returns nothing
+    local integer i = GetPlayerId(GetTriggerPlayer())
+    set WC3PocCivicSelectionCount[i] = IMaxBJ(0, WC3PocCivicSelectionCount[i] - 1)
+    set WC3PocCivicWoodActor[i] = null
+endfunction
+
 function WC3Poc_CivicInit takes nothing returns nothing
     local trigger chat = CreateTrigger()
+    local trigger selected = CreateTrigger()
+    local trigger deselected = CreateTrigger()
     local integer i = 0
     // @CIVIC_CATALOG@
     loop
         exitwhen i >= 12
         if GetPlayerController(Player(i)) == MAP_CONTROL_USER and GetPlayerSlotState(Player(i)) == PLAYER_SLOT_STATE_PLAYING then
             call TriggerRegisterPlayerChatEvent(chat, Player(i), "-civic", false)
+            call TriggerRegisterPlayerUnitEvent(selected, Player(i), EVENT_PLAYER_UNIT_SELECTED, null)
+            call TriggerRegisterPlayerUnitEvent(deselected, Player(i), EVENT_PLAYER_UNIT_DESELECTED, null)
         endif
         set i = i + 1
     endloop
     call TriggerAddAction(chat, function WC3Poc_CivicChat)
+    call TriggerAddAction(selected, function WC3Poc_CivicWoodSelect)
+    call TriggerAddAction(deselected, function WC3Poc_CivicWoodDeselect)
     call TimerStart(CreateTimer(), 60.0, true, function WC3Poc_CivicMinute)
     set chat = null
+    set selected = null
+    set deselected = null
 endfunction
