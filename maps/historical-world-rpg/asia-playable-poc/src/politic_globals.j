@@ -29,3 +29,7 @@
     integer array WC3PocPirateInfamy
     integer array WC3PocPirateBanUntil
     integer array WC3PocPiracyRiskUntil
+    real array WC3PocFrontLandingX
+    real array WC3PocFrontLandingY
+    real array WC3PocFrontPostX
+    real array WC3PocFrontPostY

@@ -9,14 +9,14 @@
   "ports": [
     {"id": 1, "faction": 1, "defense": 4},
     {"id": 2, "faction": 2, "defense": 4},
-    {"id": 3, "faction": 2, "defense": 2},
-    {"id": 4, "faction": 1, "defense": 4},
-    {"id": 5, "faction": 2, "defense": 1},
+    {"id": 3, "faction": 2, "defense": 2, "front": [1552, -4880, 1232, -4880]},
+    {"id": 4, "faction": 1, "defense": 4, "front": [784, -2576, 464, -2576]},
+    {"id": 5, "faction": 2, "defense": 1, "front": [1456, -8848, 1712, -8848]},
     {"id": 6, "faction": 3, "defense": 4},
     {"id": 7, "faction": 5, "defense": 4},
     {"id": 8, "faction": 4, "defense": 4},
-    {"id": 9, "faction": 1, "defense": 2},
-    {"id": 10, "faction": 4, "defense": 1},
-    {"id": 11, "faction": 3, "defense": 3}
+    {"id": 9, "faction": 1, "defense": 2, "front": [-4464, -9872, -4656, -9616]},
+    {"id": 10, "faction": 4, "defense": 1, "front": [3344, -16112, 3344, -16432]},
+    {"id": 11, "faction": 3, "defense": 3, "front": [13680, 432, 13936, 240]}
   ]
 }

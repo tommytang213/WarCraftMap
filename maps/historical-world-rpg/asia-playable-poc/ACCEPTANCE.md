@@ -415,3 +415,20 @@ untranslated strings rather than hiding them. Command tokens, stable indices
 and native order strings are not localized. Current coverage is incomplete;
 all visible new menus, events, choices and outcomes must be localized and
 checked in Reforged before handoff.
+
+### Land conquest: physical objective gate (in progress)
+
+All 6 peripheral ports have a harbor landing and an inland post. The exact
+candidate verifier checks the baked coordinates and a short, 3-cell-wide dry
+walkable route on the base terrain. This is only a static check; it does not
+prove movement through doodads, crowds, or blocking units in the game. Faction
+seats deliberately have no capture front.
+
+Before calling conquest done, require a delivered landing force to march to
+the inland post, survive opposition, and hold the post before the council can
+transfer control. A naval blockade, company sortie, or council pressure alone
+must not capture it. The campaign must clean up only units it spawned on
+peace, failure, or loss of the objective; no manipulation of original city
+units, player alliances, or inherited quest ownership. Check a failed landing,
+defense by a supplied company, a successful capture, reopened services under
+the new controller, and persistence of each intermediate stage across reload.

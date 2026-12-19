@@ -68,7 +68,26 @@ def connected_moorings(width, height, pathing, water_center, points):
     return hits
 
 
-def verify(candidate, expected_sha, ports, recruits=()):
+def land_front_reachable(start, post, clear, max_steps=15):
+    """Short orthogonal route on clear dry cells; no diagonal corner cuts."""
+    if not clear(*start) or not clear(*post):
+        return False
+    work = deque([(start, 0)])
+    seen = {start}
+    while work:
+        (x, y), step = work.popleft()
+        if (x, y) == post:
+            return True
+        if step >= max_steps:
+            continue
+        for cell in ((x+1, y), (x-1, y), (x, y+1), (x, y-1)):
+            if cell not in seen and clear(*cell):
+                seen.add(cell)
+                work.append((cell, step+1))
+    return False
+
+
+def verify(candidate, expected_sha, ports, recruits=(), fronts=()):
     actual_sha = hashlib.sha256(candidate.read_bytes()).hexdigest()
     require(actual_sha == expected_sha, "candidate SHA-256 mismatch")
     mpq = MpqReader(candidate)
@@ -115,13 +134,33 @@ def verify(candidate, expected_sha, ports, recruits=()):
         require(all(not wpm[16 + (iy + dy) * pw + ix + dx] & 0x42
                     for dx in (-1, 0, 1) for dy in (-1, 0, 1)),
                 f"recruit {index}: no clear 3 by 3 land landing")
+    def front_cell(x, y):
+        return math.floor((x - ox) / 32), math.floor((y - oy) / 32)
+
+    def clear_dry(x, y):
+        return 1 <= x < pw-1 and 1 <= y < ph-1 and all(
+            not wpm[16+yy*pw+xx] & 0x02
+            and not w3e[tiles+7*((yy//4)*tw+xx//4)+4] & 0x40
+            for xx in range(x-1, x+2) for yy in range(y-1, y+2))
+
+    for front in fronts:
+        index = front["id"]
+        x, y, gx, gy = front["front"]
+        p = ports[index-1]
+        require(math.dist((gx, gy), (p["x"], p["y"])) <= 352,
+                f"front {index}: post is too far from the port approach")
+        for symbol, val in zip(("LandingX", "LandingY", "PostX", "PostY"), (x, y, gx, gy)):
+            expr = fr"(?m)^\s*set\s+WC3PocFront{symbol}\[{index}\]\s*=\s*{val}\.0\s*$"
+            require(re.search(expr.encode(), jass), f"front {index}: baked {symbol} differs")
+        require(land_front_reachable(front_cell(x, y), front_cell(gx, gy), clear_dry),
+                f"front {index}: no short 3-cell dry march route")
     require(points, "empty port catalogue")
     reachable = connected_moorings(pw, ph, wpm[16:],
                                    lambda x, y: w3e[tiles+7*((y//4)*tw+x//4)+4] & 0x40,
                                    naval_points)
     require(reachable == len(naval_points),
             f"only {reachable} of {len(naval_points)} moorings share a 3-cell water route")
-    return {"candidateSha256": actual_sha, "portPointsChecked": len(points), "recruitSpawnsChecked": len(recruits),
+    return {"candidateSha256": actual_sha, "portPointsChecked": len(points), "recruitSpawnsChecked": len(recruits), "landFrontsChecked": len(fronts),
             "navalMooringsChecked": len(naval_points), "connectedMoorings": reachable, "archiveJassTerrainPathing": "pass", "nativeReforged": "not_run"}
 
 
@@ -131,10 +170,12 @@ if __name__ == "__main__":
     parser.add_argument("sha256", help="Expected exact artifact hash from the build receipt")
     parser.add_argument("--ports", type=Path, default=HERE / "scenario" / "ports.json")
     parser.add_argument("--crews", type=Path, default=HERE / "scenario" / "crew.json")
+    parser.add_argument("--politics", type=Path, default=HERE / "scenario" / "politics.json")
     args = parser.parse_args()
     try:
         print(json.dumps(verify(args.candidate, args.sha256,
                                 json.loads(args.ports.read_text())["ports"],
-                                json.loads(args.crews.read_text())["recruits"])))
+                                json.loads(args.crews.read_text())["recruits"],
+                                [p for p in json.loads(args.politics.read_text())["ports"] if "front" in p])))
     except (ValueError, RuntimeError, OSError, KeyError, struct.error) as error:
         parser.exit(1, f"private candidate smoke failed: {error}\n")

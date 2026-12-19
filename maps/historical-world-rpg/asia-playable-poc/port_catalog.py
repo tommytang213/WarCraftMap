@@ -258,8 +258,18 @@ def compile_politics(document, template, port_count):
             rows.append(f"    set WC3PocFaction{sym}[{i}] = {val}")
         rows.append(f'    set WC3PocCoastalBulletin[{i}] = "At peace."')
     for i, port in enumerate(document["ports"], 1):
-        if set(port) != {"id", "faction", "defense"} or _number(port["id"], i, i) != i:
-            raise ValueError("political ports must be contiguous")
+        expected = {"id", "faction", "defense"} | ({"front"} if i not in seats else set())
+        if set(port) != expected or _number(port["id"], i, i) != i:
+            raise ValueError("political ports must be contiguous, with land fronts only at peripheral ports")
+        if i not in seats:
+            front = port["front"]
+            if not isinstance(front, list) or len(front) != 4:
+                raise ValueError("land front requires landing and post coordinates")
+            x, y, gx, gy = (_number(v, -32768, 32768) for v in front)
+            if not 192**2 <= (x - gx)**2 + (y - gy)**2 <= 352**2:
+                raise ValueError("land approach must be long enough to march and close enough to defend")
+            for sym, val in zip(("LandingX", "LandingY", "PostX", "PostY"), (x, y, gx, gy)):
+                rows.append(f"    set WC3PocFront{sym}[{i}] = {val}.0")
         rows.append(f'    set WC3PocPoliticalOwner[{i}] = {_number(port["faction"], 1, len(factions))}')
         rows.append(f'    set WC3PocPoliticalDefense[{i}] = {_number(port["defense"], 1, 6)}')
     marker = b"    // @POLITIC_CATALOG@"
