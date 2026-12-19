@@ -1345,5 +1345,10 @@
   "Seeking recognition costs 28 gold and 4 lumber.": "申請承認須付 28 金及 4 木材。",
   "Seek commercial recognition with -pact recognize (28 gold, 4 lumber) at a foreign seat.": "可到外國首府用 -pact recognize 申請通商承認（28 金、4 木材）。",
   " | recognition rounds left: ": " | 承認尚餘輪數：",
-  " | recognition suspended.": " | 暫停承認。"
+  " | recognition suspended.": " | 暫停承認。",
+  "Early reconstruction needs the steward, disrupted works, open services and no active blockade.": "提前修復須由港務管事提出，工坊仍受損、港口可通商，而且未遭封鎖。",
+  "Reconstruction funded. Normal production resumes on the next work cycle.": "已撥款修復，下一個生產周期恢復正常。",
+  "Early reconstruction costs 35 gold and 8 lumber. Otherwise the works reopen when the recovery period ends.": "提前修復需付 35 金及 8 木材；不付款，工坊會在復原期完結後重開。",
+  "Works disrupted after capture. Recovery rounds left: ": "港口易手後工坊受損，復原尚餘輪數：",
+  ". Stewards may use -civic rebuild (35 gold, 8 lumber).": "。管事可用 -civic rebuild 提前修復（35 金、8 木材）。"
 }

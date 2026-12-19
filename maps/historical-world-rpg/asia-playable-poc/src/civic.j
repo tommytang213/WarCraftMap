@@ -74,6 +74,17 @@ function WC3Poc_CivicBank takes player p, integer port, integer amount, boolean 
     endif
 endfunction
 
+function WC3Poc_CivicRebuild takes player p, integer port returns nothing
+    if WC3PocSteward[port] != GetPlayerId(p) + 1 or WC3PocPortRepairUntil[port] <= WC3PocCouncilRounds or WC3PocCivicLevel[port] <= 0 or not WC3Poc_PoliticalTradeOpen(p, port) or WC3PocPoliticalPressure[port] >= 5 then
+        call WC3Poc_Say(p, "Early reconstruction needs the steward, disrupted works, open services and no active blockade.")
+    elseif WC3Poc_StoryCost(p, 35, 8) then
+        set WC3PocPortRepairUntil[port] = WC3PocCouncilRounds
+        call WC3Poc_Say(p, "Reconstruction funded. Normal production resumes on the next work cycle.")
+    else
+        call WC3Poc_Say(p, "Early reconstruction costs 35 gold and 8 lumber. Otherwise the works reopen when the recovery period ends.")
+    endif
+endfunction
+
 function WC3Poc_CivicMinute takes nothing returns nothing
     local integer port = 1
     local integer g = 0
@@ -93,6 +104,10 @@ function WC3Poc_CivicMinute takes nothing returns nothing
             if WC3PocFreeReserve[port] and WC3PocMarketOffer[key] + output < cap then
                 set output = output + 1
                 set credits = credits - 2
+            endif
+            if WC3PocPortRepairUntil[port] > WC3PocCouncilRounds then
+                set output = IMaxBJ(0, output - 1)
+                set credits = 0
             endif
             if WC3PocMarketOffer[key] < cap then
                 set WC3PocMarketOffer[key] = IMinBJ(cap, WC3PocMarketOffer[key] + output)
@@ -115,6 +130,9 @@ function WC3Poc_CivicBoard takes player p, integer port returns nothing
     call WC3Poc_Say(p, WC3PocCouncilName[port] + " | steward: " + held + " | local trust " + I2S(WC3PocPortRespect[i * 32 + port]) + ".")
     call WC3Poc_Say(p, WC3PocCivicWorkName[port] + " tier " + I2S(WC3PocCivicLevel[port]) + ". -civic charter / improve / collect.")
     call WC3Poc_OfficeBoard(p, port)
+    if WC3PocPortRepairUntil[port] > WC3PocCouncilRounds and WC3PocCivicLevel[port] > 0 then
+        call WC3Poc_Say(p, "Works disrupted after capture. Recovery rounds left: " + I2S(WC3PocPortRepairUntil[port] - WC3PocCouncilRounds) + ". Stewards may use -civic rebuild (35 gold, 8 lumber).")
+    endif
     if school > 0 then
         call WC3Poc_Say(p, "Institution: " + WC3PocTechTitle[school] + ". -civic study costs " + I2S(WC3Poc_FaithRelief(i, 1, WC3PocTechGold[school])) + " gold / " + I2S(WC3PocTechLumber[school]) + " lumber. Your researched tier: " + I2S(WC3PocResearchStage[i]) + ".")
     endif
@@ -135,6 +153,8 @@ function WC3Poc_CivicChat takes nothing returns nothing
         call WC3Poc_Say(p, "Political services are suspended for rival commissions. Your deposits remain accessible.")
     elseif cmd == "-civic charter" then
         call WC3Poc_CivicClaim(p, port)
+    elseif cmd == "-civic rebuild" then
+        call WC3Poc_CivicRebuild(p, port)
     elseif cmd == "-civic improve" then
         call WC3Poc_CivicImprove(p, port)
     elseif cmd == "-civic study" then

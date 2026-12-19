@@ -825,3 +825,13 @@ that front on the next review. Cleanup removes only units still owned by
 the campaign and never transfers port control or grants a defense victory
 for a stalled route. The 3 verified overland routes remain; other targets
 still require a flotilla. Native evidence: pending.
+
+### Post-capture reconstruction
+
+Only a settled capture starts 4 rounds of local disruption. An existing
+workshop produces one fewer lot per cycle and accrues no new proceeds, but
+keeps its tier, past proceeds, market stock and private deposits. A local
+steward can wait or pay 35 gold and 8 lumber once for early reopening, only
+after pressure drops and civic services are open. Check capture, loss of
+companion office, unchanged balances, and restored output. Native evidence:
+pending.

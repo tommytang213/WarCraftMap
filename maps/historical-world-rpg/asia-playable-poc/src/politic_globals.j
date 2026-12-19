@@ -9,6 +9,7 @@
     integer array WC3PocPoliticalOwner
     integer array WC3PocPoliticalDefense
     integer array WC3PocPoliticalPressure
+    integer array WC3PocPortRepairUntil
     integer array WC3PocCoastalWar
     integer array WC3PocCoastalTruce
     integer array WC3PocAllegiance

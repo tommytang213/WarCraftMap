@@ -12,7 +12,7 @@ class PoliticsRuntimeTests(unittest.TestCase):
         fields = (
             "Allegiance PoliticalOwner CoastalWar FactionSeat FactionPower PoliticalDefense "
             "FactionWarChest FactionCampaignGoal FactionExhaustion CoastalBulletin "
-            "PortName FactionName CoastalTruce PoliticalPressure Privateer FactionRival MarketOffer FactionSupplyReserve FactionTributeTo FactionTributeUntil PortRespect PirateBanUntil"
+            "PortName FactionName CoastalTruce PoliticalPressure PortRepairUntil Privateer FactionRival MarketOffer FactionSupplyReserve FactionTributeTo FactionTributeUntil PortRespect PirateBanUntil"
         )
         s = {f"WC3Poc{name}": defaultdict(int) for name in fields.split()}
         s.update(WC3PocPortCount=3, WC3PocFactionCount=2, WC3PocCouncilRounds=3,

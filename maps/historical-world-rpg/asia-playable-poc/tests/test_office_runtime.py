@@ -14,7 +14,7 @@ class OfficeTests(unittest.TestCase):
         fields = (
             "OfficeCaptain OfficeCompanion OfficeAtPort OfficeTurnover OfficeSince Steward "
             "Governance CrewUnit CrewTrust OfficeSpecialty MarketOffer OfferCap "
-            "CivicLevel CivicGood FreeReserve CivicCredits PoliticalOwner"
+            "CivicLevel CivicGood FreeReserve CivicCredits PoliticalOwner PoliticalPressure PortRepairUntil CivicSavings"
         )
         self.s = {f"WC3Poc{k}": defaultdict(int) for k in fields.split()}
         for field, vals in {
@@ -29,13 +29,13 @@ class OfficeTests(unittest.TestCase):
         self.alive = set(self.location)
         self.gold = 80
         self.open = True
-        self.s.update(Player=int, GetPlayerId=int, IMinBJ=min, WC3PocPortCount=2,
+        self.s.update(Player=int, GetPlayerId=int, IMinBJ=min, IMaxBJ=max, WC3Poc_Say=lambda *_: None, WC3PocPortCount=2,
                       WC3PocCouncilRounds=7, WC3PocCrewCount=3,
                       WC3Poc_CrewAlive=lambda u, p: u in self.alive and p == 0,
                       WC3Poc_PoliticalTradeOpen=lambda p, port: self.open,
                       WC3Poc_FindPortMatching=lambda p, u, port: self.location[u] if p == 0 else 0,
                       WC3Poc_StoryCost=self.pay, WC3Poc_CommonwealthLevy=lambda p, credits: credits)
-        units = {"garrison": ("OfficeVacate",), "civic": ("CivicMinute",),
+        units = {"garrison": ("OfficeVacate",), "civic": ("CivicMinute", "CivicRebuild"),
                  "offices": ("OfficeEffective", "OfficeAppoint", "OfficeStock", "OfficeRevenue", "OfficeReserve")}
         run_functions(self.s, [(HERE / ("src/" + file + ".j"), "WC3Poc_" + n)
                                for file, names in units.items() for n in names])
@@ -85,3 +85,25 @@ class OfficeTests(unittest.TestCase):
         minute()
         self.assertEqual(self.s["WC3PocCivicCredits"][1], 10)
         self.assertEqual(self.s["WC3PocMarketOffer"][17], 4)
+
+    def test_occupation_disrupts_new_work_not_saved_assets_and_can_be_rebuilt_once(self):
+        g = self.s
+        g["WC3PocPortRepairUntil"][1] = 11
+        g["WC3PocCivicSavings"][1] = 51
+        g["WC3PocCivicCredits"][1] = 9
+        minute, repair = g["WC3Poc_CivicMinute"], g["WC3Poc_CivicRebuild"]
+        minute()
+        self.assertEqual((g["WC3PocMarketOffer"][19], g["WC3PocCivicCredits"][1]), (6,9))
+        self.assertEqual(g["WC3PocCivicSavings"][1], 51)
+        repair(1, 1)
+        g["WC3PocPoliticalPressure"][1] = 6
+        repair(0, 1)
+        self.assertEqual(self.gold, 80)
+        g["WC3PocPoliticalPressure"][1] = 0
+        repair(0, 1)
+        repair(0, 1)
+        self.assertEqual(self.gold, 45)
+        minute()
+        self.assertEqual((g["WC3PocMarketOffer"][19], g["WC3PocCivicCredits"][1]), (8,15))
+        self.assertEqual(g["WC3PocCivicLevel"][1], 2)
+        self.assertEqual(g["WC3PocCivicSavings"][1], 51)
