@@ -16,6 +16,13 @@ def run_functions(namespace, routines):
         args, content = definition.groups()
         names = "" if args == "nothing" else ", ".join(pair.split()[1] for pair in args.split(", "))
         payload.append(f"def {name}({names}):")
+        scalars = set(re.findall(r"^\s*set (\w+)\s*=", content, re.MULTILINE))
+        locals_ = set(re.findall(r"^\s*local \w+ (\w+)", content, re.MULTILINE))
+        globals_ = sorted(scalars - locals_ - set(names.split(", ")))
+        if any(name not in namespace for name in globals_):
+            raise ValueError(f"unbound JASS scalar assignment in {name}: {globals_}")
+        if globals_:
+            payload.append("    global " + ", ".join(globals_))
         depth = 1
         for line in content.splitlines():
             line = line.strip()
@@ -59,7 +66,7 @@ def run_functions(namespace, routines):
 
     parsed = ast.parse("\n".join(payload))
     allowed = (
-        ast.Module, ast.FunctionDef, ast.arguments, ast.arg, ast.Assign, ast.Return,
+        ast.Module, ast.FunctionDef, ast.arguments, ast.arg, ast.Assign, ast.Return, ast.Global,
         ast.Subscript, ast.If, ast.While, ast.Break, ast.Expr, ast.Name, ast.Load,
         ast.Store, ast.Constant, ast.BinOp, ast.UnaryOp, ast.UAdd, ast.USub,
         ast.Add, ast.Sub, ast.Mult, ast.Div, ast.Compare, ast.Eq, ast.NotEq,

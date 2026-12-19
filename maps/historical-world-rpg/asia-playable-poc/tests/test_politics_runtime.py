@@ -1,0 +1,85 @@
+from collections import defaultdict
+from pathlib import Path
+import unittest
+
+from jass_subset import run_functions
+
+SRC = Path(__file__).resolve().parents[1] / "src" / "politics.j"
+
+
+class PoliticsRuntimeTests(unittest.TestCase):
+    def setup_war(self, defense=0, funds=12):
+        fields = (
+            "Allegiance PoliticalOwner CoastalWar FactionSeat FactionPower PoliticalDefense "
+            "FactionWarChest FactionCampaignGoal FactionExhaustion CoastalBulletin "
+            "PortName FactionName CoastalTruce PoliticalPressure Privateer FactionRival"
+        )
+        s = {f"WC3Poc{name}": defaultdict(int) for name in fields.split()}
+        s.update(WC3PocPortCount=3, WC3PocFactionCount=2, WC3PocCouncilRounds=3,
+                 GetPlayerId=lambda p: p, IMinBJ=min, IMaxBJ=max,
+                 ModuloInteger=lambda a, b: a % b)
+        notes = []
+        s["WC3Poc_WorldAnnounce"] = notes.append
+        garrison = {3: defense}
+        s["WC3Poc_GarrisonStrength"] = lambda p, f: garrison.get(p, 0)
+        for name, values in {
+            "Allegiance": {0: 1, 1: 2},
+            "PoliticalOwner": {1: 1, 2: 2, 3: 2},
+            "FactionSeat": {1: 1, 2: 2},
+            "FactionPower": {1: 6},
+            "FactionWarChest": {1: funds},
+            "PoliticalDefense": {3: 3},
+            "PortName": {3: "Peripheral Port"},
+            "FactionName": {1: "East", 2: "West"},
+            "FactionRival": {1: 2},
+        }.items():
+            s[f"WC3Poc{name}"].update(values)
+        names = ("PoliticalTradeOpen", "ChooseWarGoal", "FactionWar",
+                 "FactionPeace", "PoliticalMinute")
+        run_functions(s, [(SRC, f"WC3Poc_{name}") for name in names])
+        return s, notes, garrison
+
+    def test_autonomous_war_capture_truce_and_trade(self):
+        s, notes, _ = self.setup_war()
+        tick = s["WC3Poc_PoliticalMinute"]
+        trade = s["WC3Poc_PoliticalTradeOpen"]
+        tick()
+        self.assertEqual(s["WC3PocFactionCampaignGoal"][1], 3)
+        self.assertFalse(trade(0, 3))
+        self.assertTrue(trade(2, 3))  # Neutral trader.
+        s["WC3PocPrivateer"].update({0: 1, 1: 1, 2: 3})
+        for pressure in (3, 6):
+            tick()
+            self.assertEqual(s["WC3PocPoliticalPressure"][3], pressure)
+            self.assertEqual(s["WC3PocPoliticalOwner"][3], 2)
+        tick()
+        self.assertEqual(s["WC3PocPoliticalOwner"][3], 1)
+        self.assertEqual(s["WC3PocPoliticalOwner"][2], 2)
+        self.assertEqual(s["WC3PocFactionWarChest"][1], 7)
+        self.assertEqual(s["WC3PocCoastalWar"][1], 0)
+        self.assertEqual(s["WC3PocCoastalWar"][2], 0)
+        self.assertEqual(s["WC3PocPoliticalPressure"][3], 0)
+        self.assertEqual([s["WC3PocPrivateer"][p] for p in range(3)], [0, 0, 3])
+        self.assertTrue(trade(1, 3))
+        for _ in range(8):
+            tick()
+        self.assertEqual(s["WC3PocCouncilRounds"], 15)
+        self.assertEqual(s["WC3PocCoastalWar"][1], 0)
+        self.assertEqual(len(notes), 3)
+
+    def test_garrison_prevents_attack_or_forces_exhaustion(self):
+        s, notes, garrison = self.setup_war(defense=3)
+        tick = s["WC3Poc_PoliticalMinute"]
+        tick()
+        self.assertEqual(s["WC3PocCoastalWar"][1], 0)
+        self.assertEqual(notes, [])
+        garrison[3] = 2
+        s["WC3Poc_FactionWar"](1, 2)
+        for _ in range(6):
+            tick()
+        self.assertEqual(s["WC3PocFactionExhaustion"][1], 6)
+        self.assertEqual(s["WC3PocPoliticalPressure"][3], 6)
+        tick()
+        self.assertEqual(s["WC3PocPoliticalOwner"][3], 2)
+        self.assertEqual(s["WC3PocPoliticalPressure"][3], 0)
+        self.assertTrue(s["WC3Poc_PoliticalTradeOpen"](0, 3))
