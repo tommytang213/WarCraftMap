@@ -1874,5 +1874,9 @@
   "Rice works can add a granary: -civic granary (50 gold and 2 hardwood lots in your local warehouse).": "米糧工場可加建糧倉：-civic granary（50 金及本港貨倉內的 2 批硬木）。",
   "Granary construction rounds left: ": "糧倉工程尚餘輪數：",
   "Granary in service: room for 1 extra reserve unit, filled by ordinary rice purchases.": "糧倉已啟用：可多存 1 份儲備，仍須照常購米補足。",
-  "The granary adds 1 slot, not a free reserve. In peace, each replacement uses 2 local rice lots and 1 point from the current controller's war chest.": "糧倉只增加 1 格容量，並不贈送儲備。和平時，每補充 1 份儲備需耗用本地 2 批米，並由現任管治勢力的軍費支付 1 點。"
+  "The granary adds 1 slot, not a free reserve. In peace, each replacement uses 2 local rice lots and 1 point from the current controller's war chest.": "糧倉只增加 1 格容量，並不贈送儲備。和平時，每補充 1 份儲備需耗用本地 2 批米，並由現任管治勢力的軍費支付 1 點。",
+  "Rice transfers need 2 governed open ports outside a blockade. Request the rice at the receiving port.": "調米須有 2 個由你管治而且未受封鎖的開放港口。請到收貨港提出申請。",
+  "No rice moved. The source must keep 2 lots, the receiving market needs room, and transport costs 1 treasury gold per lot.": "未有運米：出貨港須留 2 批，收貨港要有餘位，每批運費由公庫支付 1 金。",
+  "Public rice transferred from ": "已從公糧調米，出貨港：",
+  "-pact granary transfer shifts surplus rice here from the other port instead of buying new stock.": "輸入 -pact granary transfer，可把另一港的餘糧調來，毋須另購新米。"
 }

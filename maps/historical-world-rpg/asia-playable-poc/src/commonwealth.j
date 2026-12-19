@@ -134,6 +134,39 @@ function WC3Poc_CommonwealthRelief takes player p, integer i, integer port retur
     endif
 endfunction
 
+// Transfer existing public rice between the two administration seats.
+function WC3Poc_CommonwealthRiceTransfer takes player p, integer i, integer port returns nothing
+    local integer capital = WC3PocFreePort[i]
+    local integer source = WC3PocCommonwealthMember[i]
+    local integer fromKey = 0
+    local integer destKey = port * 16 + 1
+    local integer lots = 0
+    if port != capital then
+        set source = capital
+    endif
+    if port <= 0 or source <= 0 or source == port or not WC3Poc_CommonwealthGoverns(i, port) or not WC3Poc_CommonwealthGoverns(i, source) or not WC3Poc_PoliticalTradeOpen(p, port) or not WC3Poc_PoliticalTradeOpen(p, source) or WC3PocPoliticalPressure[port] >= 5 or WC3PocPoliticalPressure[source] >= 5 then
+        call WC3Poc_Say(p, "Rice transfers need 2 governed open ports outside a blockade. Request the rice at the receiving port.")
+        return
+    endif
+    if WC3PocCouncilRounds < WC3PocCommonwealthReliefRound[i] then
+        call WC3Poc_Say(p, "The relief store will not reopen before the next council review.")
+        return
+    endif
+    set fromKey = source * 16 + 1
+    set lots = IMinBJ(WC3PocPolityFormRice[WC3PocCommonwealthForm[i]], WC3PocOfferCap[destKey] - WC3PocMarketOffer[destKey])
+    set lots = IMinBJ(lots, WC3PocMarketOffer[fromKey] - 2)
+    set lots = IMinBJ(lots, WC3PocCommonwealthTreasury[i])
+    if lots <= 0 then
+        call WC3Poc_Say(p, "No rice moved. The source must keep 2 lots, the receiving market needs room, and transport costs 1 treasury gold per lot.")
+        return
+    endif
+    set WC3PocMarketOffer[fromKey] = WC3PocMarketOffer[fromKey] - lots
+    set WC3PocMarketOffer[destKey] = WC3PocMarketOffer[destKey] + lots
+    set WC3PocCommonwealthTreasury[i] = WC3PocCommonwealthTreasury[i] - lots
+    set WC3PocCommonwealthReliefRound[i] = WC3PocCouncilRounds + 1
+    call WC3Poc_Say(p, "Public rice transferred from " + WC3PocPortName[source] + ": " + I2S(lots) + ".")
+endfunction
+
 function WC3Poc_RecognitionLeft takes integer i, integer f returns integer
     if f <= 0 or f > WC3PocFactionCount or not WC3Poc_CommonwealthGoverns(i, WC3PocFreePort[i]) or WC3PocCoastalWar[f] != 0 or WC3PocPoliticalOwner[WC3PocFactionSeat[f]] != f then
         return 0
@@ -198,6 +231,7 @@ function WC3Poc_CommonwealthStatus takes player p, integer i, integer port retur
         call WC3Poc_Say(p, WC3PocPolityFormName[form] + " | treasury: " + I2S(WC3PocCommonwealthTreasury[i]) + "/" + I2S(WC3PocPolityFormCap[form]) + ".")
         call WC3Poc_Say(p, "-pact granary: maximum " + I2S(WC3PocPolityFormRice[form]) + " lots of rice at " + I2S(WC3PocPolityFormRiceCost[form]) + " treasury gold each.")
         if WC3PocCommonwealthMember[i] != 0 then
+            call WC3Poc_Say(p, "-pact granary transfer shifts surplus rice here from the other port instead of buying new stock.")
             call WC3Poc_Say(p, "Commonwealth member: " + WC3PocPortName[WC3PocCommonwealthMember[i]] + ". Use -pact secede while there to return it.")
         else
             call WC3Poc_Say(p, "Use -pact federate at a second chartered peripheral port to admit it.")

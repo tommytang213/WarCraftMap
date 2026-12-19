@@ -578,6 +578,8 @@ function WC3Poc_PoliticsChat takes nothing returns nothing
         call WC3Poc_CommonwealthFederate(p, i, port)
     elseif cmd == "-pact secede" then
         call WC3Poc_CommonwealthSecede(p, i, port)
+    elseif cmd == "-pact granary transfer" then
+        call WC3Poc_CommonwealthRiceTransfer(p, i, port)
     elseif cmd == "-pact granary" then
         call WC3Poc_CommonwealthRelief(p, i, port)
     elseif cmd == "-pact trade" then

@@ -1108,3 +1108,10 @@ are untouched. After 2 rounds the local reserve fits 1 additional unit;
 the existing recruit/resupply rules still consume rice and treasury funds.
 This bounded Asia adaptation is not the full world campaign's agricultural
 research, crop output, spoilage, or tax model. Native evidence pending.
+
+A 2-port commonwealth can request inter-port rice relief with
+`-pact granary transfer` at the receiving harbor. It moves actual stock
+from the other port, holds back 2 lots for its residents, charges
+1 treasury gold per lot, honors both ports' access and siege restrictions,
+and shares the existing relief cooldown. It does not move player cargo
+or duplicate rice. Ordinary paid local relief remains a distinct option.

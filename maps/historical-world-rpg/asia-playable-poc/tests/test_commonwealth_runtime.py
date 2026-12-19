@@ -28,7 +28,7 @@ class CommonwealthTests(unittest.TestCase):
                       WC3Poc_StoryCost=lambda *args: self.charges.append(args) or True)
         self.s["WC3Poc_OfficeVacate"] = lambda *_: None
         run_functions(self.s, [(SRC, f"WC3Poc_Commonwealth{name}") for name in
-                              ("Capital", "Governs", "Federate", "Secede", "Close", "Found", "Levy", "Relief")] + [(SRC, "WC3Poc_"+n) for n in ("RecognitionLeft", "RecognitionTariff", "RecognitionSign")])
+                              ("Capital", "Governs", "Federate", "Secede", "Close", "Found", "Levy", "Relief", "RiceTransfer")] + [(SRC, "WC3Poc_"+n) for n in ("RecognitionLeft", "RecognitionTariff", "RecognitionSign")])
         self.found = lambda p,i,port: self.s["WC3Poc_CommonwealthFound"](p,i,port,1,False)
         self.levy = self.s["WC3Poc_CommonwealthLevy"]
         self.relief = self.s["WC3Poc_CommonwealthRelief"]
@@ -182,3 +182,26 @@ class CommonwealthTests(unittest.TestCase):
         g["WC3PocPortRespect"][8]=12
         g["WC3Poc_RecognitionSign"](0,0,8)
         self.assertEqual(len(self.charges),2)
+
+    def test_rice_transfer_conserves_actual_stock_and_shares_the_relief_window(self):
+        s=self.s
+        self.found(0,0,4)
+        s["WC3PocCommonwealthMember"][0]=3
+        s["WC3PocFreeFormerFaction"][3]=2
+        s["WC3PocSteward"][3]=1
+        s["WC3PocOfferCap"][49]=5
+        s["WC3PocMarketOffer"][49]=3
+        self.cash[0]=10
+        transfer=s["WC3Poc_CommonwealthRiceTransfer"]
+        s["WC3PocPoliticalPressure"][3]=5
+        transfer(0,0,4)
+        self.assertEqual((s["WC3PocMarketOffer"][49],s["WC3PocMarketOffer"][65],self.cash[0]),(3,2,10))
+        s["WC3PocPoliticalPressure"][3]=0
+        transfer(0,0,4)
+        self.assertEqual((s["WC3PocMarketOffer"][49],s["WC3PocMarketOffer"][65],self.cash[0]),(2,3,9))
+        transfer(0,0,3)
+        self.relief(0,0,4)
+        self.assertEqual((s["WC3PocMarketOffer"][49],s["WC3PocMarketOffer"][65],self.cash[0]),(2,3,9))
+        s["WC3PocCouncilRounds"]=11
+        transfer(0,0,3)
+        self.assertEqual((s["WC3PocMarketOffer"][49],s["WC3PocMarketOffer"][65],self.cash[0]),(3,2,8))
