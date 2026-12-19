@@ -174,5 +174,15 @@ about when the actual order was issued. Earlier Quanzhou timber orders
 can cushion the price response. Wage relief at the quay and inland
 contract transfer lead to different gameplay follow-ups. A scoped local
 date cannot override any existing regional event.
-With this chapter present, the largest remaining authored gap is
+After adding 1656, the largest gap was
 December 1666 to June 1688, about 17.2 unpaused hours on the same clock.
+
+The [1673 revolt against Qing rule](https://www.dpm.org.cn/court/event/160317.html)
+opens a Guangzhou civilian supply chapter. The end-of-year board date is
+fictional. If the previous granary quest kept a witnessed registry and
+Guangzhou remains defended, that exact prior choice keeps rice available at
+a better price. Other captains can fund an independent order in Quanzhou
+instead, with a different sequel. This local relief story does not change
+the historical outbreak of the conflict.
+With this chapter, the largest remaining dated gap is now 1619–1635,
+about 12.5 unpaused hours. That is calendar spacing, not measured playtime.

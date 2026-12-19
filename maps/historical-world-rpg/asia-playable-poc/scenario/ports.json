@@ -4518,6 +4518,132 @@
           }
         }
       ]
+    },
+    {
+      "id": 118,
+      "port": 1,
+      "gate": {
+        "kind": "milestone",
+        "value": "poc_feudatory_crisis"
+      },
+      "title": "Two Offices Claim the Rice",
+      "brief": "As news of the revolt reaches the quay, two offices present conflicting orders. The granary steward can reserve the civilian allotment or commission a new supply.",
+      "routes": [
+        {
+          "destination": 1,
+          "costGold": 18,
+          "costLumber": 4,
+          "rewardGold": 54,
+          "rewardLumber": 0,
+          "reputation": 5,
+          "label": "Give the civilian allotment a witnessed counter",
+          "outcome": "The watch keeps the civilian list available for inspection. No office can claim the same ration twice.",
+          "impact": {
+            "kind": "defense",
+            "good": 0
+          }
+        },
+        {
+          "destination": 2,
+          "costGold": 24,
+          "costLumber": 0,
+          "rewardGold": 62,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Place a separate order with Quanzhou suppliers",
+          "outcome": "Quanzhou posts a fresh paid order. The disputed Guangzhou lot stays under the existing receipts.",
+          "impact": {
+            "kind": "demand",
+            "good": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": 119,
+      "port": 1,
+      "gate": {
+        "kind": "priorStory",
+        "value": {
+          "story": 118,
+          "side": 0
+        }
+      },
+      "title": "The Towns Beyond the Tally",
+      "brief": "People arriving from smaller towns have no household slips on the new list. The watch asks how to admit them without removing the shares it already promised.",
+      "routes": [
+        {
+          "destination": 1,
+          "costGold": 14,
+          "costLumber": 3,
+          "rewardGold": 46,
+          "rewardLumber": 0,
+          "reputation": 5,
+          "label": "Publish spare shares after witnessed verification",
+          "outcome": "The new arrivals get a verified allotment; only leftover sacks go on public sale.",
+          "impact": {
+            "kind": "offer",
+            "good": 1
+          }
+        },
+        {
+          "destination": 4,
+          "costGold": 21,
+          "costLumber": 0,
+          "rewardGold": 57,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Fund the newcomers' order separately in Hangzhou",
+          "outcome": "Hangzhou takes a distinct rice contract. Original household shares stay unchanged.",
+          "impact": {
+            "kind": "demand",
+            "good": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": 120,
+      "port": 2,
+      "gate": {
+        "kind": "priorStory",
+        "value": {
+          "story": 118,
+          "side": 1
+        }
+      },
+      "title": "A New Order Is Not an Old Debt",
+      "brief": "The new rice is ready, but a broker tries to include an unpaid military invoice in the civilian order. A paper charge is holding up a real delivery.",
+      "routes": [
+        {
+          "destination": 2,
+          "costGold": 15,
+          "costLumber": 2,
+          "rewardGold": 48,
+          "rewardLumber": 0,
+          "reputation": 5,
+          "label": "Have the local watch verify the two bills separately",
+          "outcome": "The watch protects the unloading while both buyers receive separate signed invoices.",
+          "impact": {
+            "kind": "defense",
+            "good": 0
+          }
+        },
+        {
+          "destination": 1,
+          "costGold": 20,
+          "costLumber": 0,
+          "rewardGold": 55,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Bring the corrected civilian bill and rice to Guangzhou",
+          "outcome": "Guangzhou keeps the original receipts intact and sells only the verified surplus.",
+          "impact": {
+            "kind": "offer",
+            "good": 1
+          }
+        }
+      ]
     }
   ]
 }
