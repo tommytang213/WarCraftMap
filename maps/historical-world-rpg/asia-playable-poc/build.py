@@ -172,12 +172,12 @@ def build(source: Path, output: Path, src: Path = HERE / "src") -> dict:
     gameplay = compile_catalog(src.parent / "scenario" / "contracts.json", (src / "gameplay.j").read_bytes())
     anchor = b"function WC3Poc_Init takes nothing returns nothing"
     extensions = [ports, politics, faith, markets, (src / "naval.j").read_bytes(),
-                  crews, (src / "progression.j").read_bytes(), civic, (src / "explore.j").read_bytes(), dispatches]
+                  crews, (src / "company.j").read_bytes(), (src / "progression.j").read_bytes(), civic, (src / "explore.j").read_bytes(), dispatches]
     gameplay = replace_once(gameplay, anchor, b"\n\n".join([*extensions, anchor]))
     declarations = b"\n".join((src / name).read_bytes() for name in (
         "globals.j", "port_globals.j", "market_globals.j", "naval_globals.j",
         "crew_globals.j", "progression_globals.j", "civic_globals.j", "explore_globals.j",
-        "politic_globals.j", "dispatch_globals.j", "faith_globals.j",
+        "politic_globals.j", "dispatch_globals.j", "faith_globals.j", "company_globals.j",
     ))
     replacements = {
         "war3map.j": inject_jass(before.read("war3map.j"),

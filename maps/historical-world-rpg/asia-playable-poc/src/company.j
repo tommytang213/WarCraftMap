@@ -1,0 +1,176 @@
+function WC3Poc_CompanyName takes integer role returns string
+    if role == 1 then
+        return "Harbor Guard"
+    endif
+    return "Coastal Bowman"
+endfunction
+
+function WC3Poc_CompanyHire takes player p, integer role returns nothing
+    local integer i = GetPlayerId(p)
+    local integer port = WC3Poc_LocalPort(p)
+    local integer n = 1
+    local integer key = 0
+    local integer gold = 45
+    local integer lumber = 9
+    local integer raw = 'hfoo'
+    local unit u = null
+    if port == 0 or not WC3Poc_PoliticalTradeOpen(p, port) or WC3PocPortRespect[i * 32 + port] < 2 then
+        call WC3Poc_Say(p, "Recruit from a friendly or neutral harbor with 2 local trust.")
+        return
+    endif
+    loop
+        exitwhen n > WC3PocCrewCount
+        exitwhen WC3PocCrewPort[n] == port
+        set n = n + 1
+    endloop
+    if n > WC3PocCrewCount then
+        call WC3Poc_Say(p, "Muster companies at Guangzhou, Quanzhou, Ryukyu or Manila.")
+        return
+    endif
+    set key = i * 8 + 1
+    loop
+        exitwhen key > i * 8 + 4
+        exitwhen not WC3Poc_CrewAlive(WC3PocCompanyUnit[key], p)
+        set key = key + 1
+    endloop
+    if key > i * 8 + 4 then
+        call WC3Poc_Say(p, "You already command 4 companies.")
+        return
+    endif
+    if role == 2 then
+        set raw = 'earc'
+        set gold = 60
+        set lumber = 12
+    endif
+    if not WC3Poc_StoryCost(p, gold, lumber) then
+        call WC3Poc_Say(p, "Muster needs " + I2S(gold) + " gold and " + I2S(lumber) + " lumber.")
+        return
+    endif
+    set u = WC3PocCompanyUnit[key]
+    if u != null and GetUnitTypeId(u) != 0 and GetWidgetLife(u) > 0.405 then
+        call SetUnitMoveSpeed(u, WC3PocCompanySpeed[key])
+    endif
+    set u = CreateUnit(p, raw, WC3PocCrewLandX[n], WC3PocCrewLandY[n], 270.0)
+    if u == null then
+        call WC3Poc_StoryCost(p, -gold, -lumber)
+        call WC3Poc_Say(p, "Company did not muster. Payment refunded.")
+    else
+        set WC3PocCompanyUnit[key] = u
+        set WC3PocCompanyRole[key] = role
+        set WC3PocCompanySpeed[key] = GetUnitMoveSpeed(u)
+        set WC3PocCompanyRations[key] = 5
+        call BlzSetUnitName(u, WC3Poc_CompanyName(role) + " " + I2S(key - i * 8))
+        call WC3Poc_Say(p, "Mustered " + GetUnitName(u) + " with 5 rations. The company consumes 1 ration each minute.")
+    endif
+    set u = null
+endfunction
+
+function WC3Poc_CompanySupply takes player p, integer key returns nothing
+    local unit u = WC3PocCompanyUnit[key]
+    local integer i = GetPlayerId(p)
+    local integer port = 0
+    local integer stock = 0
+    if WC3Poc_CrewAlive(u, p) then
+        set port = WC3Poc_FindPort(p, u)
+    endif
+    set stock = port * 16 + 1
+    if port == 0 or not WC3Poc_PoliticalTradeOpen(p, port) then
+        call WC3Poc_Say(p, "Bring that living company to an open harbor.")
+    elseif WC3PocCompanyRations[key] > 5 then
+        call WC3Poc_Say(p, "The company can buy another 5 rations when it has 5 or fewer left.")
+    elseif WC3PocMarketOffer[stock] < 1 then
+        call WC3Poc_Say(p, "The harbor is out of rice.")
+    elseif not WC3Poc_StoryCost(p, WC3Poc_BuyPrice(i, port, stock), 0) then
+        call WC3Poc_Say(p, "Not enough gold for 1 lot of rice.")
+    else
+        set WC3PocMarketOffer[stock] = WC3PocMarketOffer[stock] - 1
+        if WC3PocCompanyRations[key] == 0 then
+            call SetUnitMoveSpeed(u, WC3PocCompanySpeed[key])
+        endif
+        set WC3PocCompanyRations[key] = WC3PocCompanyRations[key] + 5
+        call WC3Poc_Say(p, "Rations bought: " + I2S(WC3PocCompanyRations[key]) + " rations remain.")
+    endif
+    set u = null
+endfunction
+
+function WC3Poc_CompanyMinute takes nothing returns nothing
+    local integer i = 0
+    local integer n = 0
+    local integer key = 0
+    local unit u = null
+    loop
+        exitwhen i >= 12
+        set n = 1
+        loop
+            exitwhen n > 4
+            set key = i * 8 + n
+            set u = WC3PocCompanyUnit[key]
+            if u != null then
+                if not WC3Poc_CrewAlive(u, Player(i)) then
+                    if GetUnitTypeId(u) != 0 and GetWidgetLife(u) > 0.405 then
+                        call SetUnitMoveSpeed(u, WC3PocCompanySpeed[key])
+                    endif
+                    set WC3PocCompanyUnit[key] = null
+                    set WC3PocCompanyRations[key] = 0
+                elseif WC3PocCompanyRations[key] > 0 then
+                    set WC3PocCompanyRations[key] = WC3PocCompanyRations[key] - 1
+                    if WC3PocCompanyRations[key] == 0 then
+                        call SetUnitMoveSpeed(u, WC3PocCompanySpeed[key] * 0.80)
+                        call WC3Poc_Say(Player(i), GetUnitName(u) + " is out of rice and moving 20% slower.")
+                    endif
+                endif
+            endif
+            set n = n + 1
+        endloop
+        set i = i + 1
+    endloop
+    set u = null
+endfunction
+
+function WC3Poc_CompanyChat takes nothing returns nothing
+    local player p = GetTriggerPlayer()
+    local integer i = GetPlayerId(p)
+    local integer n = 1
+    local integer key = 0
+    local string cmd = GetEventPlayerChatString()
+    if cmd == "-company" then
+        call WC3Poc_Say(p, "Land companies: -company guard (45 gold/9 lumber), -company bow (60 gold/12 lumber), -company supply N (1 local rice lot).")
+        loop
+            exitwhen n > 4
+            set key = i * 8 + n
+            if WC3Poc_CrewAlive(WC3PocCompanyUnit[key], p) then
+                call WC3Poc_Say(p, I2S(n) + ". " + WC3Poc_CompanyName(WC3PocCompanyRole[key]) + " | " + I2S(WC3PocCompanyRations[key]) + " rations.")
+            endif
+            set n = n + 1
+        endloop
+    elseif cmd == "-company guard" then
+        call WC3Poc_CompanyHire(p, 1)
+    elseif cmd == "-company bow" then
+        call WC3Poc_CompanyHire(p, 2)
+    else
+        loop
+            exitwhen n > 4
+            if cmd == "-company supply " + I2S(n) then
+                call WC3Poc_CompanySupply(p, i * 8 + n)
+                exitwhen true
+            endif
+            set n = n + 1
+        endloop
+    endif
+    set p = null
+endfunction
+
+function WC3Poc_CompanyInit takes nothing returns nothing
+    local trigger chat = CreateTrigger()
+    local integer i = 0
+    loop
+        exitwhen i >= 12
+        if GetPlayerController(Player(i)) == MAP_CONTROL_USER and GetPlayerSlotState(Player(i)) == PLAYER_SLOT_STATE_PLAYING then
+            call TriggerRegisterPlayerChatEvent(chat, Player(i), "-company", false)
+        endif
+        set i = i + 1
+    endloop
+    call TriggerAddAction(chat, function WC3Poc_CompanyChat)
+    call TimerStart(CreateTimer(), 60.0, true, function WC3Poc_CompanyMinute)
+    set chat = null
+endfunction

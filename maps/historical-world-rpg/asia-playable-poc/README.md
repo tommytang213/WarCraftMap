@@ -158,3 +158,8 @@ Commissioned Coastal Packets earn navigation bonuses by completing freight
 with that exact ship; Harbor Escorts earn gunnery bonuses through their own
 patrol victories. Service bonuses start at 3% and taper to a cap of 18%.
 The `-ship` registry shows the service record and bonus for each vessel.
+
+At Guangzhou, Quanzhou, Ryukyu, and Manila, use `-company` to muster
+Guards or Bowmen, up to 4 living companies. Each consumes its own rations.
+Bring it to an open harbor and use `-company supply N` to buy 5 rations
+with 1 lot of the harbor's rice. A company out of rice marches 20% slower.
