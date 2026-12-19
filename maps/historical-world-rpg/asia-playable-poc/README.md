@@ -92,7 +92,7 @@ ownership of the base map city.
 
 `-chart` tracks harbor discoveries. Record a landing with `-chart visit <number>`
 and check `-chart journal` for discoveries and recovered caches. 3 clue routes
-lead to 3 caches. Take a clue at its origin, then bring the same scout to the
+lead to 6 caches, including 3 routes with required intermediate approaches. Take a clue at its origin, then bring the same scout to the
 destination to search. Each treasure pays only once per player.
 
 ## Development checkpoint: Factions and hero careers

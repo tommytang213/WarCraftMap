@@ -8,7 +8,7 @@ endfunction
 
 function WC3Poc_ExploreStart takes player p, integer i, integer n returns nothing
     local integer port = WC3PocExploreOrigin[n]
-    if WC3PocExploreFound[i*8+n] then
+    if WC3PocExploreFound[i*16+n] then
         call WC3Poc_Say(p, "This cache has already paid out.")
     elseif WC3PocExploreActive[i] != 0 then
         call WC3Poc_Say(p, "Finish or release your existing clue (-chart abandon).")
@@ -16,11 +16,19 @@ function WC3Poc_ExploreStart takes player p, integer i, integer n returns nothin
         call WC3Poc_Say(p, "Read this clue at " + WC3PocPortName[port] + ".")
     else
         set WC3PocExploreActive[i] = n
+        set WC3PocExploreWaypointSeen[i] = false
         set WC3PocExploreScout[i] = WC3PocPortVisitor[i]
         call WC3Poc_ExploreRecord(p, i, port)
         call WC3Poc_Say(p, WC3PocExploreTitle[n] + ": " + WC3PocExploreClue[n])
-        call WC3Poc_Say(p, "Bring the same scout to the destination approach and type -chart search.")
+        call WC3Poc_Say(p, "Bring the same scout to the next named approach and type -chart search.")
     endif
+endfunction
+
+function WC3Poc_ExploreNextPort takes integer i, integer n returns integer
+    if WC3PocExploreWaypoint[n] != 0 and not WC3PocExploreWaypointSeen[i] then
+        return WC3PocExploreWaypoint[n]
+    endif
+    return WC3PocExploreDestination[n]
 endfunction
 
 function WC3Poc_ExploreSearch takes player p, integer i returns nothing
@@ -32,14 +40,19 @@ function WC3Poc_ExploreSearch takes player p, integer i returns nothing
     elseif u == null or GetOwningPlayer(u) != p or GetWidgetLife(u) <= 0.405 or IsUnitType(u, UNIT_TYPE_DEAD) then
         call WC3Poc_Say(p, "The bound scout is unavailable. Use -chart abandon to take this clue again with another scout.")
     else
-        set port = WC3PocExploreDestination[n]
+        set port = WC3Poc_ExploreNextPort(i, n)
         if WC3Poc_FindPortMatching(p, u, port) == 0 then
-            call WC3Poc_Say(p, "Your bound scout is not at the clue destination: " + WC3PocPortName[port] + ".")
-        elseif WC3PocExploreFound[i*8+n] then
+            call WC3Poc_Say(p, "Your bound scout is not at the next clue approach: " + WC3PocPortName[port] + ".")
+        elseif port == WC3PocExploreWaypoint[n] then
+            set WC3PocExploreWaypointSeen[i] = true
+            call WC3Poc_ExploreRecord(p, i, port)
+            call WC3Poc_Say(p, WC3PocExploreWaypointText[n])
+        elseif WC3PocExploreFound[i*16+n] then
             call WC3Poc_Say(p, "This cache has already paid out.")
         elseif WC3Poc_StoryCost(p, -WC3PocExploreGold[n], -WC3PocExploreLumber[n]) then
-            set WC3PocExploreFound[i*8+n] = true
+            set WC3PocExploreFound[i*16+n] = true
             set WC3PocExploreActive[i] = 0
+            set WC3PocExploreWaypointSeen[i] = false
             set WC3PocExploreScout[i] = null
             call WC3Poc_ExploreRecord(p, i, port)
             call WC3Poc_Say(p, "Recovered " + WC3PocExploreTitle[n] + ": " + I2S(WC3PocExploreGold[n]) + " gold / " + I2S(WC3PocExploreLumber[n]) + " lumber.")
@@ -58,9 +71,9 @@ function WC3Poc_ExploreCommand takes nothing returns nothing
         return
     endif
     if s == "-chart" then
-        call WC3Poc_Say(p, "-chart visit N | -chart journal | -chart clue 1/2/3 | -chart search | -chart abandon")
+        call WC3Poc_Say(p, "-chart visit N | -chart journal | -chart clue N | -chart search | -chart abandon")
         loop
-            exitwhen n > 3
+            exitwhen n > WC3PocExploreCount
             call WC3Poc_Say(p, I2S(n) + ". " + WC3PocExploreTitle[n] + " clue at " + WC3PocPortName[WC3PocExploreOrigin[n]] + ".")
             set n = n+1
         endloop
@@ -74,20 +87,21 @@ function WC3Poc_ExploreCommand takes nothing returns nothing
         endloop
         set n = 1
         loop
-            exitwhen n > 3
-            if WC3PocExploreFound[i*8+n] then
+            exitwhen n > WC3PocExploreCount
+            if WC3PocExploreFound[i*16+n] then
                 call WC3Poc_Say(p, "Recovered: " + WC3PocExploreTitle[n])
             endif
             set n = n+1
         endloop
         set n = WC3PocExploreActive[i]
         if n > 0 then
-            call WC3Poc_Say(p, "Active: " + WC3PocExploreClue[n])
+            call WC3Poc_Say(p, "Active: " + WC3PocExploreTitle[n] + ". Next approach: " + WC3PocPortName[WC3Poc_ExploreNextPort(i, n)] + ".")
         endif
     elseif s == "-chart search" then
         call WC3Poc_ExploreSearch(p, i)
     elseif s == "-chart abandon" then
         set WC3PocExploreActive[i] = 0
+        set WC3PocExploreWaypointSeen[i] = false
         set WC3PocExploreScout[i] = null
         call WC3Poc_Say(p, "Active clue released; no chart records or recovered caches were reset.")
     else
@@ -99,7 +113,7 @@ function WC3Poc_ExploreCommand takes nothing returns nothing
                 else
                     call WC3Poc_Say(p, "Send a land scout to the " + WC3PocPortName[n] + " approach.")
                 endif
-            elseif n <= 3 and s == "-chart clue " + I2S(n) then
+            elseif n <= WC3PocExploreCount and s == "-chart clue " + I2S(n) then
                 call WC3Poc_ExploreStart(p, i, n)
             endif
             set n = n+1
@@ -129,6 +143,30 @@ function WC3Poc_ExploreInit takes nothing returns nothing
     set WC3PocExploreClue[3] = "The Ryukyu courier left his cedar dispatch chest with the watch at the Nagasaki approach."
     set WC3PocExploreGold[3] = 46
     set WC3PocExploreLumber[3] = 6
+    set WC3PocExploreOrigin[4] = 3
+    set WC3PocExploreWaypoint[4] = 4
+    set WC3PocExploreDestination[4] = 2
+    set WC3PocExploreTitle[4] = "Two Halves of the Seal"
+    set WC3PocExploreClue[4] = "A Wenzhou clerk gave only half the tally to a boatman. Ask the scale keepers at Hangzhou."
+    set WC3PocExploreWaypointText[4] = "Hangzhou confirms the countersign. Take the same scout to the Quanzhou approach for the matching half."
+    set WC3PocExploreGold[4] = 55
+    set WC3PocExploreLumber[4] = 8
+    set WC3PocExploreOrigin[5] = 7
+    set WC3PocExploreWaypoint[5] = 9
+    set WC3PocExploreDestination[5] = 1
+    set WC3PocExploreTitle[5] = "The Missing Weight"
+    set WC3PocExploreClue[5] = "A Hue rice syndicate hidden in the old ledger names a customs stair at the Haojing approach."
+    set WC3PocExploreWaypointText[5] = "The stone weight has a Pearl River mark. A Guangzhou tallyman left the original case at the approach."
+    set WC3PocExploreGold[5] = 43
+    set WC3PocExploreLumber[5] = 13
+    set WC3PocExploreOrigin[6] = 10
+    set WC3PocExploreWaypoint[6] = 8
+    set WC3PocExploreDestination[6] = 5
+    set WC3PocExploreTitle[6] = "A Ledger Without Names"
+    set WC3PocExploreClue[6] = "Pasalun's harbor master wants the cloth seal checked at the Manila approach, without exposing the crew."
+    set WC3PocExploreWaypointText[6] = "The Manila tally lists lots, not people. Recover the sealed duplicate at the Tainan approach."
+    set WC3PocExploreGold[6] = 60
+    set WC3PocExploreLumber[6] = 6
     loop
         exitwhen i >= 12
         call TriggerRegisterPlayerChatEvent(t, Player(i), "-chart", false)

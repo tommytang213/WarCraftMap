@@ -8,3 +8,7 @@
     integer array WC3PocExploreLumber
     string array WC3PocExploreTitle
     string array WC3PocExploreClue
+    constant integer WC3PocExploreCount = 6
+    integer array WC3PocExploreWaypoint
+    boolean array WC3PocExploreWaypointSeen
+    string array WC3PocExploreWaypointText

@@ -36,7 +36,7 @@ function WC3Poc_RoutesChat takes nothing returns nothing
     elseif cmd == "-route freight" then
         call WC3Poc_RoutePing(p, WC3PocDispatchTo[freight], "Freight", WC3PocDispatchCarrier[i])
     elseif cmd == "-route clue" then
-        call WC3Poc_RoutePing(p, WC3PocExploreDestination[clue], "Clue coast", WC3PocExploreScout[i])
+        call WC3Poc_RoutePing(p, WC3Poc_ExploreNextPort(i, clue), "Clue coast", WC3PocExploreScout[i])
     elseif SubString(cmd, 0, 12) == "-route crew " then
         set c = S2I(SubString(cmd, 12, StringLength(cmd)))
         if c >= 1 and c <= WC3PocCrewCount and cmd == "-route crew " + I2S(c) then
