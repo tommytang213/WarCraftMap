@@ -61,9 +61,10 @@ class CountryWritTests(unittest.TestCase):
         for field in ("DispatchFrom DispatchTo DispatchActive DispatchCarrier DispatchClosed DispatchGood "
                       "DispatchLots Carrier Cargo DispatchDeadline PortName").split():
             self.s["WC3Poc"+field] = defaultdict(int)
+        unavailable = set()
         self.s.update(WC3PocDispatchCount=3, WC3PocCouncilRounds=40,
                       WC3Poc_DispatchOffer=lambda _:True, WC3Poc_MarketPort=lambda _:1,
-                      WC3Poc_PoliticalTradeOpen=lambda *_:True, WC3Poc_HasIllicitPrefix=lambda *_:False,
+                      WC3Poc_PoliticalTradeOpen=lambda _,port:port not in unavailable, WC3Poc_HasIllicitPrefix=lambda *_:False,
                       GetUnitName=str, I2S=str)
         run_functions(self.s, [(SRC,"WC3Poc_SponsorDispatchKind"),(SRC,"WC3Poc_DispatchWindow"),
                                (dispatch,"WC3Poc_DispatchStart")])
@@ -84,6 +85,12 @@ class CountryWritTests(unittest.TestCase):
             self.assertEqual(window(p,g),15)
             self.assertEqual(window(p,6),12)
             before = self.accounts[p]
+            unavailable.add(2)
+            start(p,p,n)
+            self.assertEqual(self.accounts[p],before)
+            self.assertEqual(self.s["WC3PocDispatchActive"][p],0)
+            self.assertEqual(self.s["WC3PocDispatchDeadline"][p],0)
+            unavailable.remove(2)
             start(p,p,n)
             self.assertEqual(self.accounts[p],before-10)
             self.assertEqual(self.s["WC3PocDispatchDeadline"][p],55)

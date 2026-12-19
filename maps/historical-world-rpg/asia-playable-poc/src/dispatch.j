@@ -60,6 +60,8 @@ function WC3Poc_DispatchStart takes player p, integer i, integer n returns nothi
         call WC3Poc_Say(p, "That offer is not open here. Check -dispatch.")
     elseif not WC3Poc_PoliticalTradeOpen(p, port) then
         call WC3Poc_Say(p, "The local board cannot engage an enemy commission.")
+    elseif not WC3Poc_PoliticalTradeOpen(p, WC3PocDispatchTo[n]) then
+        call WC3Poc_Say(p, "Dispatch destination closed to you. No bond taken.")
     elseif u == null or WC3PocCargo[i * 16 + WC3PocDispatchGood[n]] < WC3PocDispatchLots[n] then
         call WC3Poc_Say(p, "Load the requested goods before posting a dispatch bond.")
     elseif WC3Poc_HasIllicitPrefix(i, WC3PocDispatchGood[n], WC3PocDispatchLots[n]) then
@@ -97,13 +99,21 @@ function WC3Poc_DispatchBoard takes player p, integer i returns nothing
     local integer n = WC3PocDispatchActive[i]
     local integer shown = 0
     local integer good = 0
+    local string status = ""
     if n != 0 then
         call WC3Poc_Say(p, "Active: " + WC3PocDispatchTitle[n] + " | destination: " + WC3PocPortName[WC3PocDispatchTo[n]] + ". Use -dispatch deliver or -dispatch abandon.")
         call WC3Poc_Say(p, "Council rounds remaining: " + I2S(IMaxBJ(0, WC3PocDispatchDeadline[i] - WC3PocCouncilRounds)) + ".")
+        if not WC3Poc_PoliticalTradeOpen(p, WC3PocDispatchTo[n]) then
+            call WC3Poc_Say(p, "The destination closed after booking. The deadline has not changed.")
+        endif
         return
     endif
     if port == 0 then
         call WC3Poc_Say(p, "Visit a harbor with your carrier, or start from a local berth.")
+        return
+    endif
+    if not WC3Poc_PoliticalTradeOpen(p, port) then
+        call WC3Poc_Say(p, "This harbor's freight board is closed to your commission.")
         return
     endif
     set n = 1
@@ -112,8 +122,12 @@ function WC3Poc_DispatchBoard takes player p, integer i returns nothing
         if WC3PocDispatchFrom[n] == port and WC3Poc_DispatchOffer(n) and not WC3PocDispatchClosed[i * 64 + n] then
             set shown = shown + 1
             set good = WC3PocDispatchGood[n]
+            set status = ""
+            if not WC3Poc_PoliticalTradeOpen(p, WC3PocDispatchTo[n]) then
+                set status = " [destination closed]"
+            endif
             call WC3Poc_Say(p, I2S(n) + ". " + WC3PocDispatchTitle[n] + ": " + WC3PocDispatchBrief[n])
-            call WC3Poc_Say(p, "-dispatch take " + I2S(n) + " | " + I2S(WC3PocDispatchLots[n]) + " " + WC3PocGoodName[WC3PocDispatchGood[n]] + " lots to " + WC3PocPortName[WC3PocDispatchTo[n]] + " | payout: " + I2S(WC3PocDispatchPay[n]) + " gold and 2 destination trust." + " Council rounds allowed: " + I2S(WC3Poc_DispatchWindow(p, good)) + ".")
+            call WC3Poc_Say(p, "-dispatch take " + I2S(n) + " | " + I2S(WC3PocDispatchLots[n]) + " " + WC3PocGoodName[WC3PocDispatchGood[n]] + " lots to " + WC3PocPortName[WC3PocDispatchTo[n]] + " | payout: " + I2S(WC3PocDispatchPay[n]) + " gold and 2 destination trust." + " Council rounds allowed: " + I2S(WC3Poc_DispatchWindow(p, good)) + "." + status)
         endif
         set n = n + 1
     endloop

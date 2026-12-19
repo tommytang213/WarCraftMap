@@ -155,3 +155,8 @@ credit rather than the full tier payout. Office and reserve effects still
 apply to real available space, recovery generates no credits, and historical
 bank deposits are untouched. This removes an idle-income loop; native
 playthrough pacing and payouts still need measurement.
+
+Advance freight boards now mark destinations that are already closed by the
+same expansion trade policy used at delivery. Such a booking cannot take a
+bond. A closure after booking is shown separately and does not rewrite the
+deadline or add a refund.
