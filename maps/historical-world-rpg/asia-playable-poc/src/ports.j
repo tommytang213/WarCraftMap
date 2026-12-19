@@ -106,6 +106,8 @@ function WC3Poc_StoryGateOpen takes integer n returns boolean
         set u = null
     elseif kind == 7 then
         return WC3PocFaithHost[port] == value and WC3PocCivicLevel[port] > 0
+    elseif kind == 9 then
+        return WC3PocPiracyRiskUntil[port] - WC3PocCouncilRounds >= value
     elseif kind == 8 and owner > 0 then
         loop
             exitwhen f > WC3PocFactionCount

@@ -1954,6 +1954,166 @@
           }
         }
       ]
+    },
+    {
+      "id": 56,
+      "port": 3,
+      "title": "Three Flags at the Haven",
+      "brief": "With sailings suspended, the harbor keeper finds three boats flying the same borrowed flag. Their crews cannot all be who they claim.",
+      "gate": {
+        "kind": "shippingRisk",
+        "value": 6
+      },
+      "routes": [
+        {
+          "destination": 3,
+          "costGold": 18,
+          "costLumber": 0,
+          "rewardGold": 30,
+          "rewardLumber": 2,
+          "reputation": 5,
+          "label": "Audit the names against the mooring book",
+          "outcome": "Two boats turn out to be registered fishers. Their held provisions go back into the market. The third captain must answer for his papers.",
+          "impact": {
+            "kind": "offer",
+            "good": 1
+          }
+        },
+        {
+          "destination": 2,
+          "costGold": 0,
+          "costLumber": 0,
+          "rewardGold": 36,
+          "rewardLumber": 2,
+          "reputation": 1,
+          "label": "Take the contested flag to the Quanzhou registrars",
+          "outcome": "The registry issues different flags for the two fishing crews. The borrowed banner remains attached to the case file.",
+          "impact": {
+            "kind": "demand",
+            "good": 4
+          }
+        }
+      ]
+    },
+    {
+      "id": 57,
+      "port": 8,
+      "title": "The Ropewalk at Closing Time",
+      "brief": "Freight families ask the ropewalk to take night orders. The owner can pay for watch relief or depend on an outside delivery.",
+      "gate": {
+        "kind": "shippingRisk",
+        "value": 4
+      },
+      "routes": [
+        {
+          "destination": 8,
+          "costGold": 21,
+          "costLumber": 3,
+          "rewardGold": 38,
+          "rewardLumber": 3,
+          "reputation": 5,
+          "label": "Pay the night watch from the common purse",
+          "outcome": "A paid second watch keeps the ropewalk open. Workers go home in pairs, and the harbor no longer borrows guards unpaid.",
+          "impact": {
+            "kind": "defense",
+            "good": 0
+          }
+        },
+        {
+          "destination": 10,
+          "costGold": 0,
+          "costLumber": 2,
+          "rewardGold": 45,
+          "rewardLumber": 1,
+          "reputation": 2,
+          "label": "Order finished gear from Pasalun instead",
+          "outcome": "The rope makers keep their normal shifts. Pasalun opens a buying list for the next load of finished gear.",
+          "impact": {
+            "kind": "demand",
+            "good": 4
+          }
+        }
+      ]
+    },
+    {
+      "id": 58,
+      "port": 11,
+      "title": "A Seal Beneath the Wax",
+      "brief": "A warehouse holds silk for a ship that never arrived. Beneath the merchant seal sits the old mark of a widow from the harbor.",
+      "gate": {
+        "kind": "shippingRisk",
+        "value": 5
+      },
+      "routes": [
+        {
+          "destination": 11,
+          "costGold": 17,
+          "costLumber": 0,
+          "rewardGold": 29,
+          "rewardLumber": 4,
+          "reputation": 5,
+          "label": "Hear the widow before releasing the silk",
+          "outcome": "Her old invoice matches the mark. The harbor releases her share of the silk locally without deciding the other claims.",
+          "impact": {
+            "kind": "offer",
+            "good": 3
+          }
+        },
+        {
+          "destination": 6,
+          "costGold": 0,
+          "costLumber": 0,
+          "rewardGold": 44,
+          "rewardLumber": 2,
+          "reputation": 1,
+          "label": "Send a sealed sample to the Ryukyu broker",
+          "outcome": "The broker can identify the loom, not the owner. He posts a standing bid while the harbor keeps the disputed bales sealed.",
+          "impact": {
+            "kind": "demand",
+            "good": 3
+          }
+        }
+      ]
+    },
+    {
+      "id": 59,
+      "port": 9,
+      "title": "The Wharf With Two Scales",
+      "brief": "The last open pier weighs emergency cargo quickly, but its reserve scale is wrong. The keeper asks how to correct it without stopping the whole wharf.",
+      "gate": {
+        "kind": "shippingRisk",
+        "value": 6
+      },
+      "routes": [
+        {
+          "destination": 9,
+          "costGold": 23,
+          "costLumber": 2,
+          "rewardGold": 39,
+          "rewardLumber": 2,
+          "reputation": 5,
+          "label": "Reweigh the porcelain under both dock clerks",
+          "outcome": "The clerks publish a correction and release the properly weighed porcelain. Every shipper receives a copy before unloading resumes.",
+          "impact": {
+            "kind": "offer",
+            "good": 2
+          }
+        },
+        {
+          "destination": 1,
+          "costGold": 0,
+          "costLumber": 1,
+          "rewardGold": 46,
+          "rewardLumber": 0,
+          "reputation": 2,
+          "label": "Bring a certified hardwood test weight",
+          "outcome": "The certified weight solves the next inspection. Today's disputed cargo stays sealed while the carpenters replace the scale bed.",
+          "impact": {
+            "kind": "demand",
+            "good": 6
+          }
+        }
+      ]
     }
   ]
 }

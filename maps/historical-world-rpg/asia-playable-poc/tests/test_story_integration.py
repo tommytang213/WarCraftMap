@@ -17,7 +17,7 @@ class StoryIntegrationTests(unittest.TestCase):
         fields = ("CurrentStory CurrentBranch StoryPort StoryPreferredTraveler StoryTraveler "
                   "StoryCostGold StoryCostLumber StoryRewardGold StoryRewardLumber StoryGateKind StoryGateValue "
                   "StoryDestination StoryLabel StoryOutcome StoryRespect StoryResult StoryTitle PortVisitor PortName "
-                  "PoliticalOwner CoastalWar CivicLevel FreeFormerFaction HistoryOutcome PortRespect OfferCap "
+                  "PoliticalOwner CoastalWar PiracyRiskUntil CivicLevel FreeFormerFaction HistoryOutcome PortRespect OfferCap "
                   "MarketOffer DemandCap MarketDemand PoliticalDefense StoryImpactSettled StoryImpactType StoryImpactGood GoodName")
         self.s = {f"WC3Poc{field}": defaultdict(int) for field in fields.split()}
         for field in ("StoryPreferredTraveler", "StoryTraveler", "PortVisitor"):
@@ -28,7 +28,7 @@ class StoryIntegrationTests(unittest.TestCase):
         self.s.update(
             WC3Poc_StoryCost=self.cost, WC3Poc_FindPortMatching=self.find,
             GetUnitName=lambda u:u, Player=int, IMaxBJ=max, GetUnitTypeId=lambda u:int(u in self.positions),
-            GetWidgetLife=lambda u:10.0 if u in self.positions else 0.0, GetOwningPlayer=self.owners.get,
+            WC3PocCouncilRounds=20, GetWidgetLife=lambda u:10.0 if u in self.positions else 0.0, GetOwningPlayer=self.owners.get,
             I2S=str, IMinBJ=min, WC3Poc_Say=lambda p,m:self.messages.append((p,m)),
             WC3Poc_CrewBondCredit=lambda *r:self.bonds.append(r),
         )
@@ -100,3 +100,20 @@ class StoryIntegrationTests(unittest.TestCase):
         self.assertEqual(self.s["WC3PocOfferCap"][49],1)
         self.assertEqual(self.s["WC3PocStoryResult"][self.n],self.n*2)
         self.assertEqual(self.s["WC3PocStoryResult"][256+self.n],self.n*2)
+
+    def test_risk_notice_closes_before_payment_and_stays_bound_after_choice(self):
+        g = self.s
+        g["WC3PocStoryGateKind"][self.n] = 9
+        g["WC3PocStoryGateValue"][self.n] = 6
+        g["WC3PocPiracyRiskUntil"][3] = 26
+        self.assertTrue(g["WC3Poc_StoryGateOpen"](self.n))
+        g["WC3PocPiracyRiskUntil"][3] = 25
+        g["WC3PocCurrentStory"][0] = self.n
+        g["WC3Poc_StoryPick"](0,0,0)
+        self.assertEqual(self.costs, [])
+        g["WC3PocPiracyRiskUntil"][3] = 29
+        g["WC3PocCurrentStory"][0] = self.n
+        g["WC3Poc_StoryPick"](0,0,0)
+        g["WC3PocCouncilRounds"] = 29
+        g["WC3Poc_StoryClose"](0,0,True)
+        self.assertEqual(self.costs, [(0,13,2),(0,-44,-3)])
