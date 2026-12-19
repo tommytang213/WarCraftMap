@@ -5566,6 +5566,132 @@
           }
         }
       ]
+    },
+    {
+      "id": 143,
+      "port": 7,
+      "gate": {
+        "kind": "milestone",
+        "value": "poc_dongnai_arrivals"
+      },
+      "title": "Mending Cloth for the Southbound Boats",
+      "brief": "Southbound families need working sails, but the cloth guild will fund only one counter. Keep a public repair stock or secure a separate order in Manila.",
+      "routes": [
+        {
+          "destination": 7,
+          "costGold": 15,
+          "costLumber": 0,
+          "rewardGold": 45,
+          "rewardLumber": 0,
+          "reputation": 4,
+          "label": "Reserve cloth for separate small-boat repairs",
+          "outcome": "Hue sets out pre-cut cloth so crews can buy one panel instead of paying for a whole sail.",
+          "impact": {
+            "kind": "offer",
+            "good": 4
+          }
+        },
+        {
+          "destination": 8,
+          "costGold": 20,
+          "costLumber": 0,
+          "rewardGold": 56,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Arrange a separate sailcloth order in Manila",
+          "outcome": "Manila orders cloth on its own books without taking a claim on any passenger boat.",
+          "impact": {
+            "kind": "demand",
+            "good": 4
+          }
+        }
+      ]
+    },
+    {
+      "id": 144,
+      "port": 7,
+      "gate": {
+        "kind": "priorStory",
+        "value": {
+          "story": 143,
+          "side": 0
+        }
+      },
+      "title": "An Awning over the Mending Table",
+      "brief": "The small orders are now affordable, but rain can ruin the stored panels. The night watch offers a dry place if it can see the public tally.",
+      "routes": [
+        {
+          "destination": 7,
+          "costGold": 15,
+          "costLumber": 3,
+          "rewardGold": 45,
+          "rewardLumber": 0,
+          "reputation": 4,
+          "label": "Build a dry counter by the watch post",
+          "outcome": "The watch keeps the repair counter open under cover, with each issued panel logged separately.",
+          "impact": {
+            "kind": "defense",
+            "good": 0
+          }
+        },
+        {
+          "destination": 10,
+          "costGold": 20,
+          "costLumber": 0,
+          "rewardGold": 56,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Send spare repair cloth to Pasalun",
+          "outcome": "Pasalun keeps the spare patches at a common quay instead of tying them to a single broker.",
+          "impact": {
+            "kind": "offer",
+            "good": 4
+          }
+        }
+      ]
+    },
+    {
+      "id": 145,
+      "port": 8,
+      "gate": {
+        "kind": "priorStory",
+        "value": {
+          "story": 143,
+          "side": 1
+        }
+      },
+      "title": "A Receipt without a Passenger List",
+      "brief": "A factor wants the household roll written into the commercial order. The crews will accept proof of delivery, but they will not turn their families into collateral.",
+      "routes": [
+        {
+          "destination": 8,
+          "costGold": 15,
+          "costLumber": 0,
+          "rewardGold": 45,
+          "rewardLumber": 0,
+          "reputation": 4,
+          "label": "Keep the Manila contract to cargo alone",
+          "outcome": "The cloth clears under a cargo receipt. Independent Manila buyers can take the unused panels.",
+          "impact": {
+            "kind": "offer",
+            "good": 4
+          }
+        },
+        {
+          "destination": 7,
+          "costGold": 20,
+          "costLumber": 0,
+          "rewardGold": 56,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Return the verified cargo terms to Hue",
+          "outcome": "Hue makers place a new order using cargo-only terms and a separate crew witness.",
+          "impact": {
+            "kind": "demand",
+            "good": 4
+          }
+        }
+      ]
     }
   ]
 }

@@ -251,3 +251,16 @@ captain's decision sends distinct follow-ups to Nagasaki, Ryukyu,
 Quanzhou, or Haojing. The named historical person is not recruited,
 the game does not claim the player founded the office, and the exact
 fictional news dates and terms do not change native market permissions.
+
+The [Đồng Nai provincial record](https://dongnai.gov.vn/vi/news/chuong-trinh-ke-hoach-phat-trien-ktxh/320-nam-hinh-thanh-va-phat-trien-vung-dat-bien-hoa-dong-nai-net-son-toa-sang-muon-doi-6496.html)
+anchors the 1679 arrivals in southern Vietnam. The August board date and
+the reaction in Hue are fictional. An earlier Hue sailmaker's pattern board
+changes the sailcloth price in this alternate local outcome. A new chapter
+lets the captain provision small-boat repairs in Hue or register an
+independent Manila cloth order. Each choice opens a different follow-up;
+neither moves the historical arrivals nor decides the fate of the people
+named by the source. The branch decisions remain available after the
+temporary market shock ends.
+
+After adding 1679, the largest dated gap is 1656–1666, about 8.37
+unpaused clock hours. This is not measured playtime.
