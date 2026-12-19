@@ -12,11 +12,15 @@ class PanelTests(unittest.TestCase):
         clicks, shows, pages = [], [], []
         active = {"player": 0, "dialog": "p0", "button": "fleet"}
         s = dict(WC3PocHarborPanel=defaultdict(lambda: None, {0: "p0", 1: "p1"}),
-                 WC3PocHarborPanelOption=defaultdict(lambda: None, {1: "fleet", 4: "next", 5: "close", 6: "stories", 7: "freight", 10: "their ports"}),
+                 WC3PocLogbookDetails=defaultdict(lambda:None,{0:"d0",1:"d1"}),
+                 WC3PocHarborPanelOption=defaultdict(lambda: None, {1: "fleet", 4: "next", 5: "close", 6: "stories", 7: "freight", 8: "details", 9: "finance", 10: "history", 11: "journal", 12: "back", 18: "their ports"}),
                  GetPlayerId=lambda p: p, GetTriggerPlayer=lambda: active["player"],
                  GetClickedDialog=lambda: active["dialog"], GetClickedButton=lambda: active["button"],
                  DialogDisplay=lambda *args: shows.append(args),
                  WC3Poc_Logbook=lambda *args: pages.append(args),
+                 WC3Poc_FinanceStatement=lambda *args:pages.append(("finance",*args)),
+                 WC3Poc_HistoryPage=lambda *args:pages.append(("history",*args)),
+                 WC3Poc_PortJournal=lambda *args:pages.append(("journal",*args)),
                  WC3Poc_PortBoard=lambda *args: pages.append(("stories", *args)),
                  WC3Poc_DispatchBoard=lambda *args: pages.append(("freight", *args)),
                  WC3Poc_LocalPort=lambda p: 3, WC3Poc_NextAction=lambda *args: pages.append(("next", *args)))
@@ -42,6 +46,23 @@ class PanelTests(unittest.TestCase):
             active.update(button=tab)
             s["WC3Poc_PanelClick"]()
             self.assertEqual(pages[-1], (tab, 0, 0))
+
+        active.update(dialog="p0", button="details")
+        s["WC3Poc_PanelClick"]()
+        self.assertEqual(shows[-2:],[(0,"p0",False),(0,"d0",True)])
+        for dialog, button in (("p0","finance"),("d1","finance"),("d0","fleet")):
+            last = len(shows),len(pages)
+            active.update(dialog=dialog,button=button)
+            s["WC3Poc_PanelClick"]()
+            self.assertEqual((len(shows),len(pages)),last)
+        for button, expected in (("finance",("finance",0)),("history",("history",0,1)),("journal",("journal",0,0,1))):
+            active.update(dialog="d0",button=button)
+            s["WC3Poc_PanelClick"]()
+            self.assertEqual(pages[-1],expected)
+            self.assertEqual(shows[-1],(0,"d0",False))
+        active.update(dialog="d0",button="back")
+        s["WC3Poc_PanelClick"]()
+        self.assertEqual(shows[-2:],[(0,"d0",False),(0,"p0",True)])
 
     def test_freight_preview_never_mutates_carrier_or_stock(self):
         s = dict(GetPlayerId=int, GetUnitTypeId=lambda u: 1,

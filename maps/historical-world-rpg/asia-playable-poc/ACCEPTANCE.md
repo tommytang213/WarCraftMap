@@ -1240,3 +1240,10 @@ supplied and present, must appear at the next qualifying review while the
 charter and access still hold. The watch shortens existing risk by up to 3
 rounds, which can unblock new convoy departures, but cannot pay a bounty,
 add defense points or erase a pirate ban. Native evidence pending.
+
+The native Harbor menu offers a separate Personal Records screen for the
+finance statement, dated chronicle and the captain's completed stories.
+It rejects clicks originating from another player’s dialog or a button
+from the wrong page. Opening/back/close has no clock, ownership, save,
+story-selection or transaction effects. Verify readable button layout and
+private menus inside Reforged before user handoff.
