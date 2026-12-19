@@ -223,3 +223,73 @@ class MerchantRuntimeTests(unittest.TestCase):
         self.assertEqual(self.s["WC3PocMerchantScore"][0],9)
         self.assertEqual(self.s["WC3PocMerchantProfit"][0],60)
         self.assertEqual(self.s["WC3PocMerchantRoutes"],{(0,276):3,(0,284):1})
+
+    def test_all_authored_bonded_routes_close_once_from_real_market_purchases(self):
+        import json
+        import tempfile
+        from port_catalog import compile_dispatches, compile_markets
+
+        scenario=SRC.parent/"scenario"
+        market=json.loads((scenario/"markets.json").read_text())
+        dispatch=json.loads((scenario/"dispatches.json").read_text())
+        def init(name,marker,compiler,asset,context):
+            text=f"function {name} takes nothing returns nothing\n    // @{marker}@\nendfunction\n"
+            return compiler(asset,text.encode(),context)
+        with tempfile.TemporaryDirectory() as tmp:
+            seed=Path(tmp)/"seed.j"
+            seed.write_bytes(init("SeedMarket","PORT_MARKET_CATALOG",compile_markets,market,11) +
+                             init("SeedFreight","DISPATCH_CATALOG",compile_dispatches,dispatch,market))
+            for contract in dispatch["dispatches"]:
+                with self.subTest(contract=contract["id"]):
+                    self.setUp()
+                    s=self.s
+                    for field in ("DispatchFrom","DispatchTo","DispatchPay","DispatchTitle","DispatchBrief",
+                                  "DispatchCarrier","DispatchDeadline","DispatchClosed","PortName"):
+                        s["WC3Poc"+field]=defaultdict(int)
+                    self.cash=300
+                    s.update(WC3PocDispatchCount=0,WC3PocCouncilRounds=0 if contract["id"]%2==1 else 3,
+                             WC3Poc_VeteranFreight=lambda *_:None,WC3Poc_DispatchWindow=lambda *_:12,
+                             ModuloInteger=lambda a,b:a%b,GetUnitName=str)
+                    location=[contract["origin"]]
+                    closed=set()
+                    s["WC3Poc_PoliticalTradeOpen"]=lambda p,port:port not in closed
+                    s["WC3PocPortName"].update({i:f"port {i}" for i in range(1,12)})
+                    s["WC3Poc_MarketPort"]=lambda p:location[0]
+                    s["WC3Poc_FindPortMatching"]=lambda p, hull, port: port if hull=="carrier" and location[0]==port else 0
+                    s["WC3PocPortVisitor"][0]="carrier"
+                    run_functions(s,[(seed,"SeedMarket"),(seed,"SeedFreight")] +
+                                  [(SRC/"dispatch.j","WC3Poc_Dispatch"+n) for n in ("Offer","Start","Close")])
+                    s["SeedMarket"]()
+                    s["SeedFreight"]()
+                    start,close=s["WC3Poc_DispatchStart"],s["WC3Poc_DispatchClose"]
+                    origin,dest,g=contract["origin"],contract["destination"],contract["good"]
+                    key=origin*16+g
+                    starting_stock=s["WC3PocMarketOffer"][key]
+                    for _ in range(contract["lots"]):
+                        s["WC3Poc_Trade"](0,origin,g,True)
+                    purchase=300-self.cash
+                    self.assertGreater(purchase,0)
+                    self.assertGreater(contract["gold"],purchase)
+                    self.assertEqual(s["WC3PocMarketOffer"][key],starting_stock-contract["lots"])
+                    closed.add(dest)
+                    start(0,0,contract["id"])
+                    self.assertEqual(self.cash,300-purchase)
+                    closed.clear()
+                    start(0,0,contract["id"])
+                    self.assertEqual(self.cash,290-purchase)
+                    self.assertEqual(s["WC3PocDispatchActive"][0],contract["id"])
+                    close(0,0,True)  # Cannot settle at the wrong port.
+                    self.assertEqual(self.cash,290-purchase)
+                    location[0]=dest
+                    closed.add(dest)
+                    close(0,0,True)
+                    self.assertEqual(self.cash,290-purchase)
+                    self.assertEqual(s["WC3PocCargoUsed"][0],contract["lots"])
+                    closed.clear()
+                    close(0,0,True)
+                    close(0,0,True)
+                    self.assertEqual(self.cash,300-purchase+contract["gold"])
+                    self.assertEqual(s["WC3PocCargoUsed"][0],0)
+                    self.assertEqual(s["WC3PocPortRespect"][dest],2)
+                    self.assertEqual(s["WC3PocMerchantScore"][0],0)
+                    self.assertTrue(s["WC3PocDispatchClosed"][contract["id"]])

@@ -1048,3 +1048,11 @@ laundered as military supply. Neither a closed seat nor refused cargo
 changes the hold or reserve. Free-port compacts and reserve policy
 also require open access; voluntarily returning an existing compact
 remains available as a de-escalation.
+
+All 22 authored freight contracts now have a catalog-backed scripted voyage:
+buy the actual local stock lot by lot, post the bond, reject arrival at the
+wrong port, settle at the destination, and reject a second payment. In this
+fresh-market fixture all 22 clear their cargo cost before counting travel
+or risk, and a closed route takes no bond. This does not certify travel
+times, actual pathing, ordinary route profitability at wartime quotes, or
+save/resume in the client.
