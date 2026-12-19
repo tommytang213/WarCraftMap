@@ -14,17 +14,27 @@ class PrizeRuntimeTests(unittest.TestCase):
             "Allegiance PoliticalOwner CoastalWar Privateer PatrolShip PatrolPort Ship "
             "PatrolRaider PrizeObservedTarget PrizeLastHit CargoUsed Carrier PrizePreviewAction "
             "PrizePreviewTarget PrizePreviewOwner PrizePreviewFaction PrizePreviewCommission "
-            "PatrolCleared PatrolCampaign Cargo PortRespect PrizePreviewShip PrizePreviewCarrier "
+            "PatrolCleared PatrolCampaign Cargo PortRespect PrizePreviewShip PrizePreviewCarrier PrizePreviewRegistry "
             "PrizePreviewPort PrizePreviewUsed PrizePreviewTargetHP PrizePreviewTargetMaxHP PatrolRaid MarketOffer PirateRaidSpent PirateInfamy PirateBanUntil PiracyRiskUntil"
         )
         self.s = {f"WC3Poc{name}": defaultdict(int) for name in fields.split()}
         self.hitpoints = {"escort": 500.0, "raider": 150.0}
         self.place = {"escort": 64.0, "raider": 128.0}
+        self.owners = {"raider": 12, "escort": 0}
+        self.slot = 2
+        self.funds = True
+        self.costs, self.registered, self.removed = [], [], []
         self.awards = []
         self.lots = []
         self.messages = []
         self.s.update(
-            GetOwningPlayer=lambda unit: 0, GetWidgetLife=self.hitpoints.get,
+            GetOwningPlayer=self.owners.get, GetWidgetLife=self.hitpoints.get,
+            PLAYER_NEUTRAL_AGGRESSIVE=12, Player=lambda p: p,
+            GetUnitTypeId=lambda u: "hbsh", IsUnitLoaded=lambda u: False, IsUnitHidden=lambda u: False,
+            WC3Poc_FindFreeShip=lambda p: self.slot,
+            WC3Poc_StoryCost=self.cost, SetUnitOwner=lambda u, p, color: self.owners.update({u: p}),
+            IssueImmediateOrder=lambda *_: True, SetWidgetLife=lambda u, n: self.hitpoints.update({u: n}),
+            WC3Poc_RegisterShip=lambda *entry: self.registered.append(entry),
             GetUnitX=self.place.get, GetUnitY=lambda unit: 0.0,
             BlzGetUnitMaxHP=lambda unit: 500, I2R=float,
             WC3Poc_FindPortMatching=lambda p, unit, port: port,
@@ -34,7 +44,7 @@ class PrizeRuntimeTests(unittest.TestCase):
             WC3Poc_DoctrineSeaAward=lambda p, key: self.awards.append(key),
             WC3Poc_EndPatrol=self.end, WC3PocCouncilRounds=4, IMinBJ=min, IMaxBJ=max,
         )
-        entries = ("WC3Poc_PrizeClear", "WC3Poc_PrizeCommission", "WC3Poc_PrizeAuthority", "WC3Poc_PrizeReady", "WC3Poc_PrizePreview", "WC3Poc_PrizeConfirm")
+        entries = ("WC3Poc_PrizeHullEligible", "WC3Poc_PrizeKeepHull", "WC3Poc_PrizeClear", "WC3Poc_PrizeCommission", "WC3Poc_PrizeAuthority", "WC3Poc_PrizeReady", "WC3Poc_PrizePreview", "WC3Poc_PrizeConfirm")
         run_functions(self.s, [(SRC / "prize.j", name) for name in entries] +
                       [(SRC / "naval.j", "WC3Poc_RaidEligible"),
                        (SRC / "politics.j", "WC3Poc_PiracyRecord")])
@@ -49,7 +59,14 @@ class PrizeRuntimeTests(unittest.TestCase):
         self.s["WC3PocPoliticalOwner"][1] = 2
         self.s["WC3PocPrivateer"][0] = 1
 
+    def cost(self, p, gold, lumber):
+        self.costs.append((p, gold, lumber))
+        return self.funds
+
     def end(self, i):
+        target = self.s["WC3PocPatrolRaider"][i]
+        if target is not None:
+            self.removed.append(target)
         self.s["WC3PocPatrolPort"][i] = 0
         self.s["WC3PocPatrolRaider"][i] = None
 
@@ -150,3 +167,41 @@ class PrizeRuntimeTests(unittest.TestCase):
         self.assertEqual(self.s["WC3PocPirateBanUntil"][5], 12)
         self.assertEqual(self.s["WC3PocPiracyRiskUntil"][5], 8)
         self.assertTrue(self.s["WC3PocPirateRaidSpent"][5])
+
+    def test_capture_registers_exact_hull_without_removing_or_healing_it(self):
+        self.preview(3)
+        self.assertEqual(self.costs, [])
+        self.assertEqual(self.owners["raider"], 12)
+        self.commit()
+        self.commit()
+        self.assertEqual(self.registered, [(0, 2, "raider", 2)])
+        self.assertEqual(self.costs, [(0, 95, 12)])
+        self.assertEqual(self.owners["raider"], 0)
+        self.assertEqual(self.hitpoints["raider"], 150.0)
+        self.assertEqual(self.removed, [])
+        self.assertTrue(self.s["WC3PocPatrolCleared"][1])
+        self.assertEqual(self.s["WC3PocPrivateer"][0], 2)
+        self.assertEqual(self.awards, [])
+        self.assertEqual(self.lots, [])
+
+    def test_registry_change_or_empty_purse_cannot_take_hull(self):
+        self.preview(3)
+        self.slot = 3
+        self.commit()
+        self.assertEqual(self.costs, [])
+        self.assertEqual(self.owners["raider"], 12)
+        self.assertEqual(self.s["WC3PocPatrolPort"][0], 1)
+        self.preview(3)
+        self.funds = False
+        self.commit()
+        self.assertEqual(self.registered, [])
+        self.assertEqual(self.owners["raider"], 12)
+        self.assertEqual(self.s["WC3PocPatrolPort"][0], 1)
+
+    def test_owner_transfer_failure_refunds_and_leaves_sortie(self):
+        self.preview(3)
+        self.s["SetUnitOwner"] = lambda *_: None
+        self.commit()
+        self.assertEqual(self.costs, [(0, 95, 12), (0, -95, -12)])
+        self.assertEqual(self.registered, [])
+        self.assertEqual(self.s["WC3PocPatrolRaider"][0], "raider")

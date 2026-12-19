@@ -226,9 +226,13 @@ stop shooting. Preview seizure, then change hold occupancy or raider health whil
 unit land the last hit, change the governing faction/letter, move out of
 boarding range, or let the encounter expire. Each changed condition rejects
 without touching cargo or granting the result. Compare a valid prize, a
-release, and a kill: only one can resolve the patrol and grant its benefit.
-No transfer of vessel ownership, prisoner handling, or unlicensed criminal
-route is claimed. Native evidence: pending.
+release, keeping the hull, and a kill: only one can resolve the patrol.
+For `-prize hull`, verify the exact live disabled ship changes owner, stays
+damaged, appears in a free Escort registry slot, remains usable after the
+sortie clears, and survives a native save/reload. The 95 gold/12 lumber
+registration is charged once. A full or changed registry, expired authority,
+or failed transfer cannot consume the sortie or retain a charge. Prisoner
+handling is not included in this hull action. Native evidence: pending.
 
 ### Merchant provenance playthrough
 
@@ -372,8 +376,11 @@ personal infamy, lowers local trust and bars trade there for 8 rounds.
 The public spread widens by 1 in each direction for 4 rounds. The exact
 courier and actor are verified again on confirmation. Sinking grants no
 reward and increases infamy; voluntary release does not award trust or loot.
-This does not convert legal privateering into piracy, transfer a vessel,
-or implement ransoms, pirate havens or broader sovereignty. Native checks open.
+`-prize hull` can instead seize and register that exact damaged hull without
+cargo. The unlicensed choice incurs 5 infamy and up to 5 local trust lost in
+addition to the same timed closure. Legal privateering never converts to
+piracy automatically. Ransom, pirate havens, and broader sovereignty are
+still open. Native checks open.
 
 Marked contraband now stays with its individual Sailcloth lot. Legal sales
 and freight cannot consume a marked lot. Wenzhou and Hue fences buy the

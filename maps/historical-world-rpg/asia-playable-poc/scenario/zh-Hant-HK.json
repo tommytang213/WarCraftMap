@@ -382,5 +382,11 @@
   " gold and 2 destination trust.": " 金，目的港信任度增加 2。",
   "No open offers at this harbor. Board listings rotate every 3 minutes.": "本港暫無委託。貨運公告每 3 分鐘輪換。",
   " | payout: ": " | 報酬：",
-  " | destination: ": " | 目的港："
+  " | destination: ": " | 目的港：",
+  "Preview: take the disabled hull as a damaged Escort. Register it for 95 gold and 12 lumber. No cargo, bounty or doctrine credit. Type -prize confirm.": "預覽：把失去戰力的船登記成受損護航艦，費用為 95 金及 12 木材。不會獲得貨物、賞金或操典功績。輸入 -prize confirm 確認。",
+  "This is unlicensed hull seizure: +5 infamy, up to 5 trust lost and an 8-round trade ban here.": "這是無牌扣船：惡名增加 5，當地信任最多扣 5，並禁止在本港交易 8 輪。",
+  "Registering the hull costs 95 gold and 12 lumber. The sortie has not changed.": "船籍登記須付 95 金及 12 木材。本次出航狀態未變。",
+  "The hull could not be transferred. Registration costs were refunded.": "無法接管船隻，已退回登記費。",
+  "Prize hull registered and the sortie closed. The captured Escort retains its damage; use -ship to inspect it.": "已登記擄獲船隻，並結束本次出航。護航艦仍帶原有損傷，可用 -ship 查看。",
+  "During a patrol: -prize take (cargo), -prize hull (keep the ship), or -prize release. Preview first, then use -prize confirm.": "巡邏期間可用 -prize take 扣貨、-prize hull 留船，或 -prize release 放行。請先預覽，再用 -prize confirm 確認。"
 }

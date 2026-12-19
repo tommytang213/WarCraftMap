@@ -73,6 +73,23 @@ function WC3Poc_DoctrineSeaAward takes player p, integer winning returns nothing
     set u = null
 endfunction
 
+// Register an already owned, eligible vessel. Callers validate capacity and authorization.
+function WC3Poc_RegisterShip takes player p, integer key, unit ship, integer class returns nothing
+    local integer i = GetPlayerId(p)
+    set WC3PocShip[key] = ship
+    set WC3PocShipClass[key] = class
+    set WC3PocShipXP[key] = 0
+    set WC3PocShipFreight[key] = 0
+    set WC3PocShipLaunchDamage[key] = BlzGetUnitBaseDamage(ship, 0)
+    set WC3PocShipLaunchSpeed[key] = GetUnitMoveSpeed(ship)
+    set WC3PocShipBraced[key] = false
+    set WC3PocShipRigged[key] = false
+    set WC3PocShipDrilled[key] = false
+    set WC3PocShipSelected[i] = key
+    call WC3Poc_VeteranUpdate(key)
+    call BlzSetUnitName(ship, WC3Poc_ShipName(class) + " " + I2S(key - i * 8))
+endfunction
+
 function WC3Poc_ShipCommission takes player p, integer class returns nothing
     local integer i = GetPlayerId(p)
     local integer port = WC3Poc_LocalPort(p)
@@ -112,18 +129,7 @@ function WC3Poc_ShipCommission takes player p, integer class returns nothing
         call WC3Poc_Say(p, "The ship could not be launched. The yard refunded the order.")
         return
     endif
-    set WC3PocShip[key] = ship
-    set WC3PocShipClass[key] = class
-    set WC3PocShipXP[key] = 0
-    set WC3PocShipFreight[key] = 0
-    set WC3PocShipLaunchDamage[key] = BlzGetUnitBaseDamage(ship, 0)
-    set WC3PocShipLaunchSpeed[key] = GetUnitMoveSpeed(ship)
-    set WC3PocShipBraced[key] = false
-    set WC3PocShipRigged[key] = false
-    set WC3PocShipDrilled[key] = false
-    set WC3PocShipSelected[i] = key
-    call WC3Poc_VeteranUpdate(key)
-    call BlzSetUnitName(ship, WC3Poc_ShipName(class) + " " + I2S(key - i * 8))
+    call WC3Poc_RegisterShip(p, key, ship, class)
     call WC3Poc_Say(p, "Launched " + GetUnitName(ship) + ". Use -ship for the registry.")
     set ship = null
 endfunction

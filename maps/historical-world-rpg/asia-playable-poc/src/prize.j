@@ -1,5 +1,6 @@
 function WC3Poc_PrizeClear takes integer i returns nothing
     set WC3PocPrizePreviewAction[i] = 0
+    set WC3PocPrizePreviewRegistry[i] = 0
     set WC3PocPrizePreviewTarget[i] = null
     set WC3PocPrizePreviewShip[i] = null
     set WC3PocPrizePreviewCarrier[i] = null
@@ -27,6 +28,10 @@ function WC3Poc_PrizeAuthority takes integer i, integer port returns integer
     return WC3Poc_PrizeCommission(i, port)
 endfunction
 
+function WC3Poc_PrizeHullEligible takes unit target returns boolean
+    return target != null and GetOwningPlayer(target) == Player(PLAYER_NEUTRAL_AGGRESSIVE) and GetUnitTypeId(target) == 'hbsh' and not IsUnitLoaded(target) and not IsUnitHidden(target)
+endfunction
+
 function WC3Poc_PrizeReady takes player p, integer i, integer action returns boolean
     local integer key = WC3PocPatrolShip[i]
     local integer port = WC3PocPatrolPort[i]
@@ -40,9 +45,11 @@ function WC3Poc_PrizeReady takes player p, integer i, integer action returns boo
         set dy = GetUnitY(ship) - GetUnitY(target)
     endif
     if WC3PocPatrolCampaign[i] == 0 and dx * dx + dy * dy <= 65536.0 and port != 0 and target != null and ship != null and GetOwningPlayer(ship) == p and GetWidgetLife(ship) > 0.405 and GetWidgetLife(target) > 0.405 and GetWidgetLife(target) <= I2R(BlzGetUnitMaxHP(target)) * 0.35 and WC3PocPrizeObservedTarget[i] == target and WC3PocPrizeLastHit[i] == ship and WC3Poc_FindPortMatching(p, ship, port) == port and WC3Poc_PrizeAuthority(i, port) > 0 then
-        if action != 1 then
+        if action == 3 then
+            set ok = WC3Poc_FindFreeShip(p) != 0 and WC3Poc_PrizeHullEligible(target)
+        elseif action == 2 then
             set ok = true
-        else
+        elseif action == 1 then
             set ok = WC3PocCargoUsed[i] < 12 and (WC3PocCargoUsed[i] == 0 or WC3PocCarrier[i] == ship)
             if WC3PocPatrolRaid[i] and WC3PocMarketOffer[port * 16 + 4] <= 0 then
                 set ok = false
@@ -89,7 +96,13 @@ function WC3Poc_PrizePreview takes player p, integer i, integer action returns n
     set WC3PocPrizePreviewOwner[i] = WC3PocPoliticalOwner[port]
     set WC3PocPrizePreviewFaction[i] = WC3PocAllegiance[i]
     set WC3PocPrizePreviewCommission[i] = WC3Poc_PrizeAuthority(i, port)
-    if WC3PocPatrolRaid[i] then
+    if action == 3 then
+        set WC3PocPrizePreviewRegistry[i] = WC3Poc_FindFreeShip(p)
+        call WC3Poc_Say(p, "Preview: take the disabled hull as a damaged Escort. Register it for 95 gold and 12 lumber. No cargo, bounty or doctrine credit. Type -prize confirm.")
+        if WC3PocPatrolRaid[i] then
+            call WC3Poc_Say(p, "This is unlicensed hull seizure: +5 infamy, up to 5 trust lost and an 8-round trade ban here.")
+        endif
+    elseif WC3PocPatrolRaid[i] then
         if action == 1 then
             call WC3Poc_Say(p, "Illegal seizure: take 1 Sailcloth from local stock. +3 infamy, lose up to 3 local trust and trade banned here for 8 rounds. No bounty or doctrine credit. Type -prize confirm.")
         else
@@ -105,11 +118,41 @@ function WC3Poc_PrizePreview takes player p, integer i, integer action returns n
     endif
 endfunction
 
+function WC3Poc_PrizeKeepHull takes player p, integer i, integer port, integer commission, integer slot, unit target returns nothing
+    local real hp = GetWidgetLife(target)
+    if not WC3Poc_StoryCost(p, 95, 12) then
+        call WC3Poc_Say(p, "Registering the hull costs 95 gold and 12 lumber. The sortie has not changed.")
+        return
+    endif
+    call SetUnitOwner(target, p, true)
+    if GetOwningPlayer(target) != p then
+        call WC3Poc_StoryCost(p, -95, -12)
+        call WC3Poc_Say(p, "The hull could not be transferred. Registration costs were refunded.")
+        return
+    endif
+    call IssueImmediateOrder(target, "stop")
+    call SetWidgetLife(target, hp)
+    // Detach the exact retained handle so the sortie cleanup cannot remove it.
+    set WC3PocPatrolRaider[i] = null
+    call WC3Poc_RegisterShip(p, slot, target, 2)
+    if commission == 3 then
+        call WC3Poc_PiracyRecord(p, i, port, 5)
+    else
+        set WC3PocPatrolCleared[i * 32 + port] = true
+        if commission == 2 then
+            set WC3PocPrivateer[i] = 2
+        endif
+    endif
+    call WC3Poc_EndPatrol(i)
+    call WC3Poc_Say(p, "Prize hull registered and the sortie closed. The captured Escort retains its damage; use -ship to inspect it.")
+endfunction
+
 function WC3Poc_PrizeConfirm takes player p, integer i returns nothing
     local integer action = WC3PocPrizePreviewAction[i]
     local integer port = WC3PocPatrolPort[i]
     local integer key = WC3PocPatrolShip[i]
     local integer commission = WC3PocPrizePreviewCommission[i]
+    local integer slot = WC3PocPrizePreviewRegistry[i]
     local unit target = WC3PocPrizePreviewTarget[i]
     local boolean valid = action != 0 and target != null and target == WC3PocPatrolRaider[i] and WC3PocPrizePreviewPort[i] == port and WC3PocPrizePreviewShip[i] == WC3PocShip[key]
     if valid then
@@ -121,9 +164,17 @@ function WC3Poc_PrizeConfirm takes player p, integer i returns nothing
     if valid and action == 1 then
         set valid = WC3PocCarrier[i] == WC3PocPrizePreviewCarrier[i] and WC3PocCargoUsed[i] == WC3PocPrizePreviewUsed[i]
     endif
+    if valid and action == 3 then
+        set valid = slot != 0 and slot == WC3Poc_FindFreeShip(p)
+    endif
     call WC3Poc_PrizeClear(i)
     if not valid then
         call WC3Poc_Say(p, "The preview is stale or conditions changed. No irreversible resolution. Preview again.")
+        set target = null
+        return
+    endif
+    if action == 3 then
+        call WC3Poc_PrizeKeepHull(p, i, port, commission, slot, target)
         set target = null
         return
     endif
@@ -168,9 +219,11 @@ function WC3Poc_PrizeChat takes nothing returns nothing
     local string cmd = GetEventPlayerChatString()
     if cmd == "-prize" then
         call WC3Poc_Say(p, "Pirate infamy: " + I2S(WC3PocPirateInfamy[i]) + ". -ship raid launches an explicitly unlicensed sortie at eligible ports.")
-        call WC3Poc_Say(p, "During a patrol: -prize take or -prize release to preview, then -prize confirm. For a preview only, do not confirm.")
+        call WC3Poc_Say(p, "During a patrol: -prize take (cargo), -prize hull (keep the ship), or -prize release. Preview first, then use -prize confirm.")
     elseif cmd == "-prize take" then
         call WC3Poc_PrizePreview(p, i, 1)
+    elseif cmd == "-prize hull" then
+        call WC3Poc_PrizePreview(p, i, 3)
     elseif cmd == "-prize release" then
         call WC3Poc_PrizePreview(p, i, 2)
     elseif cmd == "-prize confirm" then

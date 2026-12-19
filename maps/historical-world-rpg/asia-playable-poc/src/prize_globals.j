@@ -11,3 +11,4 @@
     integer array WC3PocPrizePreviewUsed
     real array WC3PocPrizePreviewTargetHP
     integer array WC3PocPrizePreviewTargetMaxHP
+    integer array WC3PocPrizePreviewRegistry
