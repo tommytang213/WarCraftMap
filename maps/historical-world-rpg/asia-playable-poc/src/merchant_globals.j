@@ -4,3 +4,4 @@
     integer array WC3PocMerchantProfit
     integer array WC3PocMerchantRoutes
     integer array WC3PocMerchantLastPrice
+    boolean array WC3PocLotIllicit

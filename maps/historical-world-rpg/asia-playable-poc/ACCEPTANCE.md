@@ -374,3 +374,10 @@ courier and actor are verified again on confirmation. Sinking grants no
 reward and increases infamy; voluntary release does not award trust or loot.
 This does not convert legal privateering into piracy, transfer a vessel,
 or implement ransoms, pirate havens or broader sovereignty. Native checks open.
+
+Marked contraband now stays with its individual Sailcloth lot. Legal sales
+and freight cannot consume a marked lot. Wenzhou and Hue fences buy the
+oldest marked lot at half their normal quote (minimum 1), consuming real
+demand without awarding merchant progress. Selling or losing earlier lawful
+cargo preserves the remaining marks. The tests cover mixed lots, an invalid
+port and repeat attempts; native persistence is not yet verified.

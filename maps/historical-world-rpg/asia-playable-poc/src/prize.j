@@ -130,6 +130,7 @@ function WC3Poc_PrizeConfirm takes player p, integer i returns nothing
     if commission == 3 then
         if action == 1 then
             call WC3Poc_LotAdd(i, 4, 0, 0)
+            call WC3Poc_LotMarkIllicit(i, 4)
             set WC3PocCarrier[i] = WC3PocShip[key]
             set WC3PocCargo[i * 16 + 4] = WC3PocCargo[i * 16 + 4] + 1
             set WC3PocCargoUsed[i] = WC3PocCargoUsed[i] + 1

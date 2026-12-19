@@ -10,6 +10,24 @@ function WC3Poc_LotAdd takes integer i, integer good, integer basis, integer ori
     local integer slot = WC3Poc_LotBase(i, good) + WC3PocCargo[i * 16 + good]
     set WC3PocLotBasis[slot] = basis
     set WC3PocLotOrigin[slot] = origin
+    set WC3PocLotIllicit[slot] = false
+endfunction
+
+function WC3Poc_LotMarkIllicit takes integer i, integer good returns nothing
+    set WC3PocLotIllicit[WC3Poc_LotBase(i, good) + WC3PocCargo[i * 16 + good]] = true
+endfunction
+
+function WC3Poc_HasIllicitPrefix takes integer i, integer good, integer count returns boolean
+    local integer base = WC3Poc_LotBase(i, good)
+    local integer n = 0
+    loop
+        exitwhen n >= count
+        if WC3PocLotIllicit[base+n] then
+            return true
+        endif
+        set n = n + 1
+    endloop
+    return false
 endfunction
 
 function WC3Poc_LotUse takes player p, integer i, integer good, integer count, integer sellerPort, integer price returns nothing
@@ -24,7 +42,7 @@ function WC3Poc_LotUse takes player p, integer i, integer good, integer count, i
     if count < 1 or count > actual then
         return
     endif
-    if sellerPort != 0 and basis > 0 and origin != 0 then
+    if sellerPort != 0 and basis > 0 and origin != 0 and not WC3PocLotIllicit[base] then
         set WC3PocMerchantProfit[i] = WC3PocMerchantProfit[i] + profit
         if profit > 0 and origin != sellerPort then
             set points = IMaxBJ(0, IMinBJ(3, 1 + profit / 4) - WC3PocMerchantRoutes[route])
@@ -40,9 +58,11 @@ function WC3Poc_LotUse takes player p, integer i, integer good, integer count, i
         if n + count < actual then
             set WC3PocLotBasis[base + n] = WC3PocLotBasis[base + n + count]
             set WC3PocLotOrigin[base + n] = WC3PocLotOrigin[base + n + count]
+            set WC3PocLotIllicit[base + n] = WC3PocLotIllicit[base + n + count]
         else
             set WC3PocLotBasis[base + n] = 0
             set WC3PocLotOrigin[base + n] = 0
+            set WC3PocLotIllicit[base + n] = false
         endif
         set n = n + 1
     endloop

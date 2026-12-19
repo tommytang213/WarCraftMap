@@ -18,6 +18,8 @@ function WC3Poc_DispatchClose takes player p, integer i, boolean deliver returns
         call WC3Poc_Say(p, "Delivery window closed. The sponsor retained the bond.")
     elseif deliver and (u == null or WC3PocCarrier[i] != u or WC3PocCargo[goodsKey] < lots or WC3Poc_FindPortMatching(p, u, port) == 0) then
         call WC3Poc_Say(p, "Bring the named carrier and the reserved goods to " + WC3PocPortName[port] + ".")
+    elseif deliver and WC3Poc_HasIllicitPrefix(i, kind, lots) then
+        call WC3Poc_Say(p, "The dispatch will not accept marked contraband.")
     elseif deliver and not WC3Poc_PoliticalTradeOpen(p, port) then
         call WC3Poc_Say(p, "Wartime embargo blocks the delivery. Seek a truce while time remains.")
     else
@@ -59,6 +61,8 @@ function WC3Poc_DispatchStart takes player p, integer i, integer n returns nothi
         call WC3Poc_Say(p, "The local board cannot engage an enemy commission.")
     elseif u == null or WC3PocCargo[i * 16 + WC3PocDispatchGood[n]] < WC3PocDispatchLots[n] then
         call WC3Poc_Say(p, "Load the requested goods before posting a dispatch bond.")
+    elseif WC3Poc_HasIllicitPrefix(i, WC3PocDispatchGood[n], WC3PocDispatchLots[n]) then
+        call WC3Poc_Say(p, "A bonded dispatch requires unmarked cargo first in the hold.")
     elseif not WC3Poc_StoryCost(p, 10, 0) then
         call WC3Poc_Say(p, "A dispatch requires a refundable 10 gold delivery bond.")
     else

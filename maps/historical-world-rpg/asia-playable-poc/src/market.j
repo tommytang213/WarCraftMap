@@ -102,6 +102,8 @@ function WC3Poc_Trade takes player p, integer port, integer good, boolean buy re
         call WC3Poc_Say(p, "You have no cargo of that kind.")
     elseif dispatch != 0 and WC3PocDispatchGood[dispatch] == good and WC3PocCargo[cargo] <= WC3PocDispatchLots[dispatch] then
         call WC3Poc_Say(p, "Those lots are reserved for your active dispatch.")
+    elseif WC3Poc_HasIllicitPrefix(i, good, 1) then
+        call WC3Poc_Say(p, "The oldest lot is marked contraband. Fence it at Wenzhou or Hue rather than selling it here.")
     elseif WC3PocMarketDemand[k] <= 0 then
         call WC3Poc_Say(p, "This market is not buying that good right now.")
     else
@@ -116,6 +118,32 @@ function WC3Poc_Trade takes player p, integer port, integer good, boolean buy re
         call WC3Poc_StoryCost(p, -price, 0)
         call WC3Poc_Say(p, "Sold 1 lot of " + WC3PocGoodName[good] + " for " + I2S(price) + " gold.")
     endif
+endfunction
+
+function WC3Poc_FenceSale takes player p, integer i, integer port returns nothing
+    local integer sailcloth = i * 16 + 4
+    local integer k = port * 16 + 4
+    local integer dispatch = WC3PocDispatchActive[i]
+    local unit carrier = WC3PocCarrier[i]
+    if (port != 3 and port != 7) or WC3PocPirateInfamy[i] < 3 or not WC3Poc_PoliticalTradeOpen(p, port) then
+        call WC3Poc_Say(p, "Fences at Wenzhou and Hue deal with captains of at least 3 infamy and only while you have access to the harbor.")
+    elseif carrier == null or WC3Poc_FindPortMatching(p, carrier, port) != port or WC3PocCargo[sailcloth] < 1 or not WC3Poc_HasIllicitPrefix(i, 4, 1) then
+        call WC3Poc_Say(p, "Bring your exact carrier; its oldest Sailcloth lot must be marked contraband.")
+    elseif dispatch != 0 and WC3PocDispatchGood[dispatch] == 4 and WC3PocCargo[sailcloth] <= WC3PocDispatchLots[dispatch] then
+        call WC3Poc_Say(p, "A dispatch reservation blocks that lot.")
+    elseif WC3PocMarketDemand[k] <= 0 then
+        call WC3Poc_Say(p, "The fence cannot buy more Sailcloth right now.")
+    elseif WC3Poc_StoryCost(p, 0 - IMaxBJ(1, WC3Poc_Bid(i, port, k) / 2), 0) then
+        call WC3Poc_LotUse(p, i, 4, 1, 0, 0)
+        set WC3PocMarketDemand[k] = WC3PocMarketDemand[k] - 1
+        set WC3PocCargo[sailcloth] = WC3PocCargo[sailcloth] - 1
+        set WC3PocCargoUsed[i] = WC3PocCargoUsed[i] - 1
+        if WC3PocCargoUsed[i] == 0 then
+            set WC3PocCarrier[i] = null
+        endif
+        call WC3Poc_Say(p, "Fenced 1 Sailcloth at half the ordinary bid (minimum 1 gold). No merchant profit credit or standing.")
+    endif
+    set carrier = null
 endfunction
 
 function WC3Poc_MarketChat takes nothing returns nothing
@@ -167,6 +195,8 @@ function WC3Poc_MarketChat takes nothing returns nothing
                 set g = g + 1
             endloop
         endif
+    elseif cmd == "-market fence" then
+        call WC3Poc_FenceSale(p, i, WC3Poc_MarketPort(p))
     elseif cmd == "-market standing" then
         call WC3Poc_Say(p, "Merchant standing: " + I2S(WC3PocMerchantScore[i]) + " | Realized chosen sales: " + I2S(WC3PocMerchantProfit[i]) + " gold net on purchased lots. Repeating the same export earns less standing.")
     elseif SubString(cmd, 0, 12) == "-market buy " then

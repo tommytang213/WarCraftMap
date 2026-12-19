@@ -30,6 +30,7 @@ class PrizeRuntimeTests(unittest.TestCase):
             WC3Poc_FindPortMatching=lambda p, unit, port: port,
             WC3Poc_Say=lambda p, msg: self.messages.append(msg),
             WC3Poc_LotAdd=lambda *entry: self.lots.append(entry),
+            WC3Poc_LotMarkIllicit=lambda *_: None,
             WC3Poc_DoctrineSeaAward=lambda p, key: self.awards.append(key),
             WC3Poc_EndPatrol=self.end, WC3PocCouncilRounds=4, IMinBJ=min, IMaxBJ=max,
         )

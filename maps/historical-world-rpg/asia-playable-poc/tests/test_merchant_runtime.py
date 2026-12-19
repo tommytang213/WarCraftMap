@@ -11,7 +11,7 @@ SRC = Path(__file__).resolve().parents[1] / "src"
 class MerchantRuntimeTests(unittest.TestCase):
     def setUp(self):
         fields = (
-            "LotBasis LotOrigin Cargo CargoUsed MerchantProfit MerchantScore MerchantRoutes "
+            "LotBasis LotOrigin LotIllicit PirateInfamy Cargo CargoUsed MerchantProfit MerchantScore MerchantRoutes "
             "PortRespect GazetteAskNow GazetteBidNow OfferPrice BidPrice MarketOffer MarketDemand "
             "Carrier PortVisitor DispatchActive DispatchGood DispatchLots GoodName PiracyRiskUntil"
         )
@@ -21,11 +21,11 @@ class MerchantRuntimeTests(unittest.TestCase):
         self.s.update(
             IMaxBJ=max, IMinBJ=min, I2S=str, GetPlayerId=lambda p: p,
             WC3Poc_Say=lambda p, message: None,
-            WC3Poc_StoryCost=self.cost,
+            WC3Poc_StoryCost=self.cost, WC3Poc_FindPortMatching=lambda p, u, n: n,
             WC3PocMarketGoods=6, WC3PocCouncilRounds=0, WC3Poc_PoliticalTradeOpen=lambda p, port: self.open,
         )
-        units = ((SRC / "merchant.j", name) for name in ("LotBase", "LotUse", "LotAdd"))
-        market = ((SRC / "market.j", name) for name in ("BuyPrice", "Bid", "Trade"))
+        units = ((SRC / "merchant.j", name) for name in ("LotBase", "LotUse", "LotAdd", "LotMarkIllicit", "HasIllicitPrefix"))
+        market = ((SRC / "market.j", name) for name in ("BuyPrice", "Bid", "Trade", "FenceSale"))
         run_functions(self.s, [(file, "WC3Poc_" + name) for file, name in (*units, *market)])
 
     def cost(self, player, gold, lumber):
@@ -96,3 +96,30 @@ class MerchantRuntimeTests(unittest.TestCase):
         self.assertEqual((price(0, 2, 36), bid(0, 2, 36)), (8, 5))
         self.s["WC3PocCouncilRounds"] = 4
         self.assertEqual((price(0, 1, 20), bid(0, 1, 20)), (8, 5))
+
+    def test_marked_cargo_stays_marked_until_fenced_and_never_grants_merchant_credit(self):
+        self.prices(3, ask=15, bid=11)
+        self.s["WC3PocPirateInfamy"][0] = 3
+        self.s["WC3PocCarrier"][0] = "carrier"
+        self.s["WC3Poc_LotAdd"](0, 4, 0, 0)
+        self.s["WC3Poc_LotMarkIllicit"](0, 4)
+        self.s["WC3PocCargo"][4] = 1
+        self.s["WC3Poc_LotAdd"](0, 4, 3, 1)
+        self.s["WC3PocCargo"][4] = 2
+        self.s["WC3PocCargoUsed"][0] = 2
+        self.trade(3, False)
+        self.assertEqual(self.cash, 100)
+        self.assertTrue(self.s["WC3Poc_HasIllicitPrefix"](0, 4, 1))
+        fence = self.s["WC3Poc_FenceSale"]
+        fence(0, 0, 9)
+        self.assertEqual(self.cash, 100)
+        fence(0, 0, 3)
+        fence(0, 0, 3)
+        self.assertEqual(self.cash, 105)
+        self.assertEqual(self.s["WC3PocMerchantProfit"][0], 0)
+        self.assertEqual(self.s["WC3PocMerchantScore"][0], 0)
+        self.assertFalse(self.s["WC3Poc_HasIllicitPrefix"](0, 4, 1))
+        self.trade(3, False)
+        self.assertEqual(self.cash, 116)
+        self.assertEqual(self.s["WC3PocMerchantProfit"][0], 8)
+        self.assertEqual(self.s["WC3PocMarketDemand"][52], 18)
