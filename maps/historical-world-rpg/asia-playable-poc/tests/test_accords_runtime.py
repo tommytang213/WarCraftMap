@@ -26,7 +26,8 @@ class AccordRuntimeTests(unittest.TestCase):
                       WC3Poc_ChooseWarGoal=lambda f, r: 3,
                       WC3PocMarchCount=defaultdict(int), WC3Poc_MarchKey=lambda f, port: (f - 1) * 32 + port,
                       WC3Poc_FlotillaDispatch=lambda *_: None, WC3Poc_WorldAnnounce=lambda *_: None)
-        routines = {"accords": ("AccordKey", "AccordLeft", "AccordSign", "AccordTariff", "AccordTradeEnd"),
+        routines = {"accord_keys": ("AccordPair", "AccordKey"),
+                    "accords": ("AccordLeft", "AccordSign", "AccordTariff", "AccordTradeEnd"),
                     "politics": ("FactionWar",)}
         self.s["WC3PocWarSequence"] = 0
         self.s["WC3PocWarEpisode"] = defaultdict(int)
@@ -71,3 +72,19 @@ class AccordRuntimeTests(unittest.TestCase):
         s["WC3PocCouncilRounds"] = 20
         self.war(1, 2)
         self.assertEqual(s["WC3PocCoastalWar"][1], 2)
+
+    def test_all_faction_pairs_have_distinct_reciprocal_treaty_slots(self):
+        key=self.s["WC3Poc_AccordKey"]
+        slots=set()
+        for a in range(1,16):
+            for b in range(a+1,16):
+                for clause in (1,2):
+                    value=key(a,b,clause)
+                    self.assertNotIn(value,slots)
+                    self.assertEqual(value,key(b,a,clause))
+                    slots.add(value)
+        self.assertEqual(len(slots),210)
+        self.s["WC3PocAccordEnd"][key(1,11,1)]=29
+        self.assertEqual(self.s["WC3Poc_AccordLeft"](2,3,1),0)
+        self.s["WC3Poc_AccordTradeEnd"](2,3)
+        self.assertEqual(self.s["WC3Poc_AccordLeft"](1,11,1),23)

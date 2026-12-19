@@ -1029,3 +1029,9 @@ Both sides of a war carry the same episode ID. A port changing hands
 mid-war does not restart its notice. Expiry or peace removes only that
 notice's temporary price change; a later war can open a new one. Historical
 milestones and peacetime notices remain one-time. Native evidence pending.
+
+New alliances and accords need both seats open to the signing captain.
+A pirate ban or explicit original war cannot be bypassed by negotiating
+instead of trading. Also verified unique treaty slots for all 105 possible
+pairs of the 15 supported factions: signing, ending, and checking a pact
+for one pair cannot change another pair's rights or quest gates.

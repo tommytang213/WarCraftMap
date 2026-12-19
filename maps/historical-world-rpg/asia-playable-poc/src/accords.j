@@ -1,7 +1,3 @@
-function WC3Poc_AccordKey takes integer f, integer other, integer clause returns integer
-    return (IMinBJ(f, other) * 8 + IMaxBJ(f, other)) * 4 + clause
-endfunction
-
 function WC3Poc_AccordLeft takes integer f, integer other, integer clause returns integer
     if f <= 0 or other <= 0 or f == other then
         return 0
@@ -25,7 +21,7 @@ function WC3Poc_AccordSign takes player p, integer i, integer port, integer clau
         set lumber = 12
         set duration = 14
     endif
-    if port <= 0 or f <= 0 or other <= 0 or f == other or home <= 0 or port != WC3PocFactionSeat[other] or not WC3Poc_PoliticalTradeOpen(p, port) or WC3PocPoliticalOwner[home] != f or WC3PocCoastalWar[f] != 0 or WC3PocCoastalWar[other] != 0 or WC3PocPortRespect[i * 32 + home] < 8 or WC3PocPortRespect[i * 32 + port] < 6 or WC3Poc_AccordLeft(f, other, clause) > 0 then
+    if port <= 0 or f <= 0 or other <= 0 or f == other or home <= 0 or port != WC3PocFactionSeat[other] or not WC3Poc_PoliticalTradeOpen(p, port) or not WC3Poc_PoliticalTradeOpen(p, home) or WC3PocPoliticalOwner[home] != f or WC3PocCoastalWar[f] != 0 or WC3PocCoastalWar[other] != 0 or WC3PocPortRespect[i * 32 + home] < 8 or WC3PocPortRespect[i * 32 + port] < 6 or WC3Poc_AccordLeft(f, other, clause) > 0 then
         return false
     endif
     if not WC3Poc_StoryCost(p, fee, lumber) then

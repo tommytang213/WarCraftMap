@@ -26,6 +26,10 @@ function WC3Poc_AllianceSign takes player p, integer i, integer seat returns not
         call WC3Poc_Say(p, "A commissioned envoy must visit another faction's seat to negotiate an alliance.")
         return
     endif
+    if not WC3Poc_PoliticalTradeOpen(p, home) or not WC3Poc_PoliticalTradeOpen(p, seat) then
+        call WC3Poc_Say(p, "An alliance needs both seats open to your captain. Nothing charged.")
+        return
+    endif
     if WC3PocFactionRival[f] == partner or WC3PocFactionRival[partner] == f or WC3PocCoastalWar[f] != 0 or WC3PocCoastalWar[partner] != 0 or WC3Poc_AllyOf(f) != 0 or WC3Poc_AllyOf(partner) != 0 then
         call WC3Poc_Say(p, "Both factions must be at peace, unrelated by rivalry, and free of another alliance.")
         return

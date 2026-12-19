@@ -19,7 +19,8 @@ class AllianceTests(unittest.TestCase):
         }
         self.s = {f"WC3Poc{k}": defaultdict(int, v) for k, v in stocks.items()}
         self.charges = []
-        self.s.update(WC3PocCouncilRounds=7, WC3Poc_Say=lambda *_: None,
+        self.closed = set()
+        self.s.update(WC3PocCouncilRounds=7, WC3Poc_PoliticalTradeOpen=lambda p,port:port not in self.closed, WC3Poc_Say=lambda *_: None,
                       WC3Poc_StoryCost=lambda *args: self.charges.append(args) or True)
         funcs = ("AllyOf", "AllianceClear", "AllianceSign", "AlliedRelief")
         run_functions(self.s, [(SRC, f"WC3Poc_{f}") for f in funcs])
@@ -69,3 +70,14 @@ class AllianceTests(unittest.TestCase):
         self.s["WC3PocCoastalWar"][3] = 4
         self.assertEqual(self.relief(1, 2, 4, 3), 0)
         self.assertEqual(self.s["WC3PocFactionAidSpent"][3], 0)
+
+    def test_neither_closed_seat_can_be_used_for_an_alliance(self):
+        self.closed={1}
+        self.sign(0,0,3)
+        self.closed={3}
+        self.sign(0,0,3)
+        self.assertEqual(self.charges,[])
+        self.assertEqual(self.ally(1),0)
+        self.closed.clear()
+        self.sign(0,0,3)
+        self.assertEqual(len(self.charges),1)

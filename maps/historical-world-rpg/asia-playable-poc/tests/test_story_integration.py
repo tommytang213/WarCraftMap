@@ -51,6 +51,7 @@ class StoryIntegrationTests(unittest.TestCase):
             impact = route["impact"]
             self.s["WC3PocStoryImpactGood"][b] = impact["good"]
             self.s["WC3PocStoryImpactType"][b] = {"offer":1,"demand":2,"defense":3}[impact["kind"]]
+        run_functions(self.s, [(SRC / "accord_keys.j", "WC3Poc_Accord"+n) for n in ("Pair","Key")])
         run_functions(self.s, [(SRC / "ports.j", f"WC3Poc_{name}") for name in
                               ("StoryGateOpen","StoryPlayerGateOpen","StoryImpactText","StoryApplyImpact","StoryPick","StoryClose")])
 

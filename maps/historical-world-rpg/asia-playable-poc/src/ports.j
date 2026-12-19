@@ -117,7 +117,7 @@ function WC3Poc_StoryGateOpen takes integer n returns boolean
         loop
             exitwhen f > WC3PocFactionCount
             if f != owner then
-                set key = (IMinBJ(f, owner) * 8 + IMaxBJ(f, owner)) * 4 + value
+                set key = WC3Poc_AccordKey(f, owner, value)
                 if WC3PocAccordEnd[key] > WC3PocCouncilRounds then
                     return true
                 endif

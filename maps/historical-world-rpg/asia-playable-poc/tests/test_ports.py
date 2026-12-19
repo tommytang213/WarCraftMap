@@ -107,6 +107,7 @@ class PortCatalogTests(unittest.TestCase):
                  WC3PocFreeFormerFaction=a(), WC3PocHistoryOutcome=a(), IMinBJ=min, IMaxBJ=max,
                  GetUnitTypeId=lambda u: 1, GetWidgetLife=lambda u: 50.0,
                  GetOwningPlayer=lambda u: 0, Player=int)
+        run_functions(s, [(HERE / "src/accord_keys.j", "WC3Poc_Accord"+n) for n in ("Pair","Key")])
         run_functions(s, [(HERE / "src/ports.j", "WC3Poc_StoryGateOpen")])
         gate = s["WC3Poc_StoryGateOpen"]
         for story in (39, 41, 47, 49):
@@ -138,6 +139,7 @@ class PortCatalogTests(unittest.TestCase):
         s.update(WC3PocCouncilRounds=12, WC3PocFactionCount=5, IMinBJ=min, IMaxBJ=max,
                  GetUnitTypeId=lambda u: 1, GetWidgetLife=life.get,
                  GetOwningPlayer=lambda u: 0, Player=int)
+        run_functions(s, [(HERE / "src/accord_keys.j", "WC3Poc_Accord"+n) for n in ("Pair","Key")])
         run_functions(s, [(HERE / "src/ports.j", "WC3Poc_StoryGateOpen")])
         gate = s["WC3Poc_StoryGateOpen"]
         for n in (50, 51, 52, 54):
@@ -147,7 +149,7 @@ class PortCatalogTests(unittest.TestCase):
         s["WC3PocOfficeCompanion"][2] = 3
         s["WC3PocCrewUnit"][3] = "official"
         s["WC3PocCivicLevel"][6] = 1
-        s["WC3PocAccordEnd"][41] = 15
+        s["WC3PocAccordEnd"][s["WC3Poc_AccordKey"](1,2,1)] = 15
         for n in (50, 51, 52, 54):
             self.assertTrue(gate(n))
         life["official"] = 0.0
@@ -179,6 +181,7 @@ class PortCatalogTests(unittest.TestCase):
         }.items()}
         s.update(GetUnitTypeId=lambda u: 1, GetWidgetLife=lambda u: 50.0,
                  GetOwningPlayer=lambda u: 0, Player=int, IMinBJ=min, IMaxBJ=max)
+        run_functions(s, [(HERE / "src/accord_keys.j", "WC3Poc_Accord"+n) for n in ("Pair","Key")])
         run_functions(s, [(HERE / "src/ports.j", "WC3Poc_StoryGateOpen")])
         gate = s["WC3Poc_StoryGateOpen"]
         self.assertFalse(gate(62))
@@ -204,6 +207,7 @@ class PortCatalogTests(unittest.TestCase):
                  WC3PocPortRepairUntil=defaultdict(int), WC3PocCouncilRounds=7,
                  GetUnitTypeId=lambda u: 1, GetWidgetLife=lambda u: 50.0,
                  GetOwningPlayer=lambda u: 0, Player=int, IMinBJ=min, IMaxBJ=max)
+        run_functions(s, [(HERE / "src/accord_keys.j", "WC3Poc_Accord"+n) for n in ("Pair","Key")])
         run_functions(s, [(HERE / "src/ports.j", "WC3Poc_StoryGateOpen")])
         gate = s["WC3Poc_StoryGateOpen"]
         self.assertFalse(gate(64))
@@ -296,6 +300,7 @@ class PortCatalogTests(unittest.TestCase):
                  WC3PocPoliticalOwner=defaultdict(int), WC3PocHistoryOutcome=defaultdict(int),
                  WC3PocStoryResult=defaultdict(int), WC3Poc_SponsorAudience=lambda *_:False, IMinBJ=min, IMaxBJ=max, Player=int,
                  GetUnitTypeId=lambda _:0, GetWidgetLife=lambda _:0.0, GetOwningPlayer=lambda _:0)
+        run_functions(s, [(HERE / "src/accord_keys.j", "WC3Poc_Accord"+n) for n in ("Pair","Key")])
         run_functions(s, [(HERE / "src/ports.j", f"WC3Poc_{name}") for name in
                           ("StoryGateOpen", "StoryPlayerGateOpen")])
         gate = s["WC3Poc_StoryPlayerGateOpen"]
