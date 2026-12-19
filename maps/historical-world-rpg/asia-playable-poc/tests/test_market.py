@@ -26,3 +26,26 @@ class MarketCatalogTests(unittest.TestCase):
         self.data["ports"][0]["bid"][0] = self.data["ports"][0]["offer"][0] - 3
         with self.assertRaisesRegex(ValueError, "arbitrage"):
             compile_markets(self.data, self.src, 11)
+
+
+class ScenarioPriceStressTests(unittest.TestCase):
+    def test_composed_bulletins_never_create_same_port_arbitrage(self):
+        from itertools import product
+        here = Path(__file__).resolve().parents[1] / "scenario"
+        ports = json.loads((here / "markets.json").read_text())["ports"]
+        ordinary = json.loads((here / "gazette.json").read_text())
+        dated = json.loads((here / "chronicle.json").read_text())
+        for port in ports:
+            for good, (ask, bid) in enumerate(zip(port["offer"], port["bid"], strict=True), 1):
+                variants = []
+                for row in ordinary:
+                    if (row["port"], row["good"]) == (port["port"], good):
+                        variants.append([(0, 0), (row["askDelta"], row["bidDelta"])])
+                for row in dated:
+                    if (row["port"], row["good"]) == (port["port"], good):
+                        variants.append([(0, 0), (row["normalAsk"], row["normalBid"]),
+                                         (row["divertedAsk"], row["divertedBid"])])
+                for active in product(*variants):
+                    offer = max(1, ask + sum(v[0] for v in active) - 2)
+                    demand = max(1, bid + sum(v[1] for v in active) + 1)
+                    self.assertGreater(offer, demand, (port["port"], good, active))

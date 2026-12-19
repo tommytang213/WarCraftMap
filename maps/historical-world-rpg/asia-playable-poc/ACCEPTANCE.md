@@ -578,3 +578,8 @@ level 5 hero; all still use one accessory slot. Claim authorization is
 per player and per item. Changing a faction or losing a treaty after a
 lawful claim does not revoke the owned item. No accessory is awarded for
 abandoned stories.
+
+The market stress fixture combines every active and inactive quote modifier
+at the highest normal trader discount. A shared event cannot make the same
+port buy at or above its own sale price. This caught and removed a zero-spread
+overlap between the Ryukyu surplus and dated event.

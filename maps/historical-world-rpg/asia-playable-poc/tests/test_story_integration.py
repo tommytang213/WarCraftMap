@@ -1,0 +1,102 @@
+from collections import defaultdict
+import json
+from pathlib import Path
+import unittest
+
+from jass_subset import run_functions
+
+HERE = Path(__file__).resolve().parents[1]
+SRC = HERE / "src"
+
+
+class StoryIntegrationTests(unittest.TestCase):
+    def setUp(self):
+        catalog = json.loads((HERE / "scenario/ports.json").read_text())
+        self.row = catalog["stories"][41 - 1]  # War-gated Wenzhou request.
+        self.n = self.row["id"]
+        fields = ("CurrentStory CurrentBranch StoryPort StoryPreferredTraveler StoryTraveler "
+                  "StoryCostGold StoryCostLumber StoryRewardGold StoryRewardLumber StoryGateKind StoryGateValue "
+                  "StoryDestination StoryLabel StoryOutcome StoryRespect StoryResult StoryTitle PortVisitor PortName "
+                  "PoliticalOwner CoastalWar CivicLevel FreeFormerFaction HistoryOutcome PortRespect OfferCap "
+                  "MarketOffer DemandCap MarketDemand PoliticalDefense StoryImpactSettled StoryImpactType StoryImpactGood GoodName")
+        self.s = {f"WC3Poc{field}": defaultdict(int) for field in fields.split()}
+        for field in ("StoryPreferredTraveler", "StoryTraveler", "PortVisitor"):
+            self.s[f"WC3Poc{field}"] = defaultdict(lambda: None)
+        self.costs, self.bonds, self.messages = [], [], []
+        self.positions = {"p0a": 3, "p0b": 3, "p1a": 3}
+        self.owners = {"p0a": 0, "p0b": 0, "p1a": 1}
+        self.s.update(
+            WC3Poc_StoryCost=self.cost, WC3Poc_FindPortMatching=self.find,
+            GetUnitName=lambda u:u, GetUnitTypeId=lambda u:int(u in self.positions),
+            GetWidgetLife=lambda u:10.0 if u in self.positions else 0.0, GetOwningPlayer=self.owners.get,
+            I2S=str, IMinBJ=min, WC3Poc_Say=lambda p,m:self.messages.append((p,m)),
+            WC3Poc_CrewBondCredit=lambda *r:self.bonds.append(r),
+        )
+        self.s["WC3PocStoryPort"][self.n] = self.row["port"]
+        self.s["WC3PocStoryGateKind"][self.n] = 2
+        self.s["WC3PocPoliticalOwner"][3] = 2
+        self.s["WC3PocCoastalWar"][2] = 1
+        self.s["WC3PocStoryTitle"][self.n] = self.row["title"]
+        for port in catalog["ports"]:
+            self.s["WC3PocPortName"][port["id"]] = port["name"]
+        self.s["WC3PocGoodName"].update({1:"Rice",4:"Sailcloth",6:"Hardwood"})
+        for i, route in enumerate(self.row["routes"]):
+            b = self.n*2+i
+            mapping = dict(Destination="destination", CostGold="costGold", CostLumber="costLumber",
+                           RewardGold="rewardGold", RewardLumber="rewardLumber", Respect="reputation",
+                           Outcome="outcome", Label="label")
+            for symbol,key in mapping.items():
+                self.s[f"WC3PocStory{symbol}"][b] = route[key]
+            impact = route["impact"]
+            self.s["WC3PocStoryImpactGood"][b] = impact["good"]
+            self.s["WC3PocStoryImpactType"][b] = {"offer":1,"demand":2,"defense":3}[impact["kind"]]
+        run_functions(self.s, [(SRC / "ports.j", f"WC3Poc_{name}") for name in
+                              ("StoryGateOpen","StoryImpactText","StoryApplyImpact","StoryPick","StoryClose")])
+
+    def find(self,p,bound,port):
+        self.s["WC3PocPortVisitor"][p] = None
+        candidates = [bound] if bound is not None else list(self.positions)
+        for unit in candidates:
+            if self.owners.get(unit) == p and self.positions.get(unit) == port:
+                self.s["WC3PocPortVisitor"][p] = unit
+                return port
+        return 0
+
+    def cost(self,p,g,l):
+        self.costs.append((p,g,l))
+        return True
+
+    def test_alternate_actor_does_not_finish_and_expiring_war_does_not_void_commitment(self):
+        self.s["WC3PocCurrentStory"][0] = self.n
+        self.s["WC3PocStoryPreferredTraveler"][0] = "p0b"
+        self.s["WC3Poc_StoryPick"](0,0,1)
+        self.assertEqual(self.costs, [(0,0,1)])
+        self.assertEqual(self.s["WC3PocStoryTraveler"][0],"p0b")
+        self.s["WC3PocCoastalWar"][2] = 0
+        self.positions["p0a"] = 4
+        self.s["WC3Poc_StoryClose"](0,0,True)
+        self.assertEqual(len(self.costs),1)
+        self.positions["p0b"] = 4
+        self.s["WC3Poc_StoryClose"](0,0,True)
+        self.s["WC3Poc_StoryClose"](0,0,True)
+        self.assertEqual(self.costs,[(0,0,1),(0,-51,-4)])
+        self.assertEqual(self.s["WC3PocStoryResult"][self.n], self.n*2+1)
+        self.assertEqual(self.bonds,[(0,"p0b",1)])
+        self.assertEqual(self.s["WC3PocDemandCap"][65], 1)
+
+    def test_offer_expires_before_payment_when_war_ends(self):
+        self.s["WC3PocCurrentStory"][0] = self.n
+        self.s["WC3PocCoastalWar"][2] = 0
+        self.s["WC3Poc_StoryPick"](0,0,0)
+        self.assertEqual(self.costs,[])
+        self.assertEqual(self.s["WC3PocCurrentBranch"][0],0)
+
+    def test_second_player_can_settle_but_cannot_repeat_world_change(self):
+        for p in (0,1):
+            self.s["WC3PocCurrentStory"][p] = self.n
+            self.s["WC3Poc_StoryPick"](p,p,0)
+            self.s["WC3Poc_StoryClose"](p,p,True)
+        self.assertEqual(self.costs,[(0,13,2),(0,-44,-3),(1,13,2),(1,-44,-3)])
+        self.assertEqual(self.s["WC3PocOfferCap"][49],1)
+        self.assertEqual(self.s["WC3PocStoryResult"][self.n],self.n*2)
+        self.assertEqual(self.s["WC3PocStoryResult"][256+self.n],self.n*2)
