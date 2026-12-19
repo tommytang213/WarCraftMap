@@ -13,7 +13,7 @@ class FrontRuntimeTests(unittest.TestCase):
         self.a, self.d = "landing unit", "post guard"
         self.arrived, self.defenders, self.removed = False, 0, []
         self.s = {f"WC3Poc{k}": defaultdict(int) for k in
-                  "FrontStage FrontStrength FrontResistance PoliticalSortieRound FrontPostX FrontPostY".split()}
+                  "FrontStage FrontStrength FrontResistance PoliticalSortieRound FrontPostX FrontPostY FrontMarchStep MarchCount MarchX MarchY".split()}
         self.s["WC3PocFrontAssault"] = {1: self.a}
         self.s["WC3PocFrontGuard"] = {1: self.d}
         self.s.update(IMaxBJ=max, IMinBJ=min, WC3PocCouncilRounds=5,
@@ -21,9 +21,11 @@ class FrontRuntimeTests(unittest.TestCase):
                       WC3Poc_FrontAtPost=lambda a, p: a == self.a and p == 3 and self.arrived,
                       WC3Poc_FrontGarrison=lambda p, rival: self.defenders,
                       WC3Poc_FrontRemove=self.removed.append,
+                      GetUnitX=lambda _: 0.0, GetUnitY=lambda _: 0.0,
+                      GetUnitCurrentOrder=lambda _: 0,
                       IssuePointOrder=lambda *_: True,
                       WC3Poc_FrontDeploy=self.deploy)
-        run_functions(self.s, [(SRC, "WC3Poc_FrontRound"), (SRC, "WC3Poc_FrontClear")])
+        run_functions(self.s, [(SRC, n) for n in ("WC3Poc_MarchKey", "WC3Poc_MarchAdvance", "WC3Poc_FrontRound", "WC3Poc_FrontClear")])
 
     def deploy(self, faction, rival, port):
         self.assertEqual((faction, rival, port), (1, 2, 3))
@@ -67,3 +69,23 @@ class FrontRuntimeTests(unittest.TestCase):
         self.assertEqual(self.removed, [self.a, self.d])
         self.assertFalse(self.step())
         self.assertEqual(self.s["WC3PocFrontStage"][1], 4)
+
+    def test_overland_column_can_deploy_without_flotilla_but_must_march(self):
+        self.s["WC3PocMarchCount"][3] = 3
+        self.s["WC3PocMarchX"].update({49: 200.0, 50: 400.0})
+        self.arrived = True  # Proximity to the post cannot substitute for the itinerary.
+        self.assertFalse(self.step(landed=0))
+        self.assertEqual(self.s["WC3PocFrontStage"][1], 1)
+        self.s["WC3PocFrontMarchStep"][1] = 1
+        self.assertFalse(self.step(landed=0))
+        self.assertEqual(self.s["WC3PocFrontResistance"][1], 3)
+        march = self.s["WC3Poc_MarchAdvance"]
+        self.s["GetUnitX"] = lambda _: 200.0
+        march(1, 3)
+        self.assertEqual(self.s["WC3PocFrontMarchStep"][1], 2)
+        self.assertFalse(self.step(landed=0))
+        self.s["GetUnitX"] = lambda _: 400.0
+        march(1, 3)
+        self.assertEqual(self.s["WC3PocFrontMarchStep"][1], 3)
+        self.assertFalse(self.step(landed=0))
+        self.assertEqual(self.s["WC3PocFrontResistance"][1], 1)

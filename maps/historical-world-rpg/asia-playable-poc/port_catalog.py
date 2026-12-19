@@ -445,3 +445,37 @@ def compile_history(rows, template, region_history, port_count, goods_count):
             v[key[0].upper() + key[1:]] = _number(row[key], -4, 4)
         out.extend(f"    set WC3PocHistory{k}[{i}] = {val}" for k, val in v.items())
     return template.replace(marker, "\n".join(out).encode("ascii"))
+
+
+def compile_marches(rows, template, politics):
+    marker = b"    // @MARCH_CATALOG@"
+    if not isinstance(rows, list) or not 1 <= len(rows) <= 32 or template.count(marker) != 1:
+        raise ValueError("invalid land march catalog")
+    fixed_seats = {f["id"]: f["seat"] for f in politics["factions"]}
+    posts = {p["id"]: p["front"][2:] for p in politics["ports"] if "front" in p}
+    used = set()
+    out = []
+    for row in rows:
+        if set(row) != {"faction", "port", "points"}:
+            raise ValueError("invalid land march fields")
+        f = _number(row["faction"], 1, 15)
+        port = _number(row["port"], 1, 31)
+        points = row["points"]
+        if (f, port) in used or f not in fixed_seats or port not in posts:
+            raise ValueError("march needs a distinct faction and peripheral post")
+        if not isinstance(points, list) or not 2 <= len(points) <= 15 or points[-1] != posts[port]:
+            raise ValueError("march must end at its catalogued post")
+        used.add((f, port))
+        key = (f-1)*32+port
+        out.append(f"    set WC3PocMarchCount[{key}] = {len(points)}")
+        seen = set()
+        for n, point in enumerate(points):
+            if not isinstance(point, list) or len(point) != 2:
+                raise ValueError("invalid land waypoint")
+            x, y = (_number(v, -32768, 32768) for v in point)
+            if (x, y) in seen or (n and (x-points[n-1][0])**2 + (y-points[n-1][1])**2 > 1344**2):
+                raise ValueError("march contains a repeated or remote waypoint")
+            seen.add((x, y))
+            out.append(f"    set WC3PocMarchX[{key*16+n}] = {x}.0")
+            out.append(f"    set WC3PocMarchY[{key*16+n}] = {y}.0")
+    return template.replace(marker, "\n".join(out).encode("ascii"))

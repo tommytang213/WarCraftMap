@@ -87,7 +87,7 @@ def land_front_reachable(start, post, clear, max_steps=15):
     return False
 
 
-def verify(candidate, expected_sha, ports, recruits=(), fronts=()):
+def verify(candidate, expected_sha, ports, recruits=(), fronts=(), marches=(), factions=()):
     actual_sha = hashlib.sha256(candidate.read_bytes()).hexdigest()
     require(actual_sha == expected_sha, "candidate SHA-256 mismatch")
     mpq = MpqReader(candidate)
@@ -154,13 +154,28 @@ def verify(candidate, expected_sha, ports, recruits=(), fronts=()):
             require(re.search(expr.encode(), jass), f"front {index}: baked {symbol} differs")
         require(land_front_reachable(front_cell(x, y), front_cell(gx, gy), clear_dry),
                 f"front {index}: no short 3-cell dry march route")
+    seats = {f["id"]: f["seat"] for f in factions}
+    for march in marches:
+        faction, goal = march["faction"], march["port"]
+        key = (faction-1)*32+goal
+        nodes = march["points"]
+        capital = ports[seats[faction]-1]
+        require(math.dist(nodes[0], (capital["x"], capital["y"])) <= 160,
+                f"march {faction}/{goal}: start does not lie near its faction's seat")
+        for n, (x, y) in enumerate(nodes):
+            for axis, value in (("X", x), ("Y", y)):
+                expr = fr"(?m)^\s*set\s+WC3PocMarch{axis}\[{key*16+n}\]\s*=\s*{value}\.0\s*$"
+                require(re.search(expr.encode(), jass), f"march {faction}/{goal}: baked {axis} differs")
+            if n:
+                require(land_front_reachable(front_cell(*nodes[n-1]), front_cell(x, y), clear_dry, 42),
+                        f"march {faction}/{goal}: disconnected dry segment {n}")
     require(points, "empty port catalogue")
     reachable = connected_moorings(pw, ph, wpm[16:],
                                    lambda x, y: w3e[tiles+7*((y//4)*tw+x//4)+4] & 0x40,
                                    naval_points)
     require(reachable == len(naval_points),
             f"only {reachable} of {len(naval_points)} moorings share a 3-cell water route")
-    return {"candidateSha256": actual_sha, "portPointsChecked": len(points), "recruitSpawnsChecked": len(recruits), "landFrontsChecked": len(fronts),
+    return {"candidateSha256": actual_sha, "portPointsChecked": len(points), "recruitSpawnsChecked": len(recruits), "landFrontsChecked": len(fronts), "overlandMarchesChecked": len(marches),
             "navalMooringsChecked": len(naval_points), "connectedMoorings": reachable, "archiveJassTerrainPathing": "pass", "nativeReforged": "not_run"}
 
 
@@ -171,11 +186,14 @@ if __name__ == "__main__":
     parser.add_argument("--ports", type=Path, default=HERE / "scenario" / "ports.json")
     parser.add_argument("--crews", type=Path, default=HERE / "scenario" / "crew.json")
     parser.add_argument("--politics", type=Path, default=HERE / "scenario" / "politics.json")
+    parser.add_argument("--marches", type=Path, default=HERE / "scenario" / "marches.json")
     args = parser.parse_args()
     try:
+        politics = json.loads(args.politics.read_text())
         print(json.dumps(verify(args.candidate, args.sha256,
                                 json.loads(args.ports.read_text())["ports"],
                                 json.loads(args.crews.read_text())["recruits"],
-                                [p for p in json.loads(args.politics.read_text())["ports"] if "front" in p])))
+                                [p for p in politics["ports"] if "front" in p],
+                                json.loads(args.marches.read_text()), politics["factions"])))
     except (ValueError, RuntimeError, OSError, KeyError, struct.error) as error:
         parser.exit(1, f"private candidate smoke failed: {error}\n")

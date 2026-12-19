@@ -341,7 +341,7 @@ function WC3Poc_WarBrief takes player p, integer faction returns nothing
     elseif WC3PocFactionFlotilla[attacker] != null then
         call WC3Poc_Say(p, "The supply flotilla is underway. It adds no pressure until it reaches the roadstead.")
     endif
-    call WC3Poc_Say(p, WC3Poc_FrontStatus(WC3PocFrontStage[attacker]))
+    call WC3Poc_Say(p, WC3Poc_FrontStatus(WC3PocFrontStage[attacker], WC3PocMarchCount[WC3Poc_MarchKey(attacker, port)] > 0))
     if attacker == faction then
         call WC3Poc_Say(p, "Rice reserve: " + I2S(WC3PocFactionSupplyReserve[faction]) + "/3. If empty, each round draws 1 rice lot from the faction seat. Deliver unreserved rice there with -company convoy.")
     endif
@@ -517,6 +517,7 @@ function WC3Poc_PoliticsInit takes nothing returns nothing
     local trigger chat = CreateTrigger()
     local integer i = 0
     // @POLITIC_CATALOG@
+    call WC3Poc_MarchesInit()
     set WC3PocFactionName[0] = "Independent"
     loop
         exitwhen i > WC3PocFactionCount
@@ -534,5 +535,6 @@ function WC3Poc_PoliticsInit takes nothing returns nothing
     call TriggerAddAction(chat, function WC3Poc_PoliticsChat)
     call TimerStart(CreateTimer(), 12.0, false, function WC3Poc_PoliticsIntro)
     call TimerStart(CreateTimer(), 60.0, true, function WC3Poc_PoliticalMinute)
+    call TimerStart(CreateTimer(), 1.0, true, function WC3Poc_MarchTick)
     set chat = null
 endfunction
