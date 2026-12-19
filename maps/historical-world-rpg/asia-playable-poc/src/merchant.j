@@ -17,6 +17,10 @@ function WC3Poc_LotMarkIllicit takes integer i, integer good returns nothing
     set WC3PocLotIllicit[WC3Poc_LotBase(i, good) + WC3PocCargo[i * 16 + good]] = true
 endfunction
 
+function WC3Poc_LawfulCargoAt takes integer i, integer good, integer offset returns boolean
+    return offset >= 0 and offset < WC3PocCargo[i * 16 + good] and not WC3PocLotIllicit[WC3Poc_LotBase(i, good) + offset]
+endfunction
+
 function WC3Poc_HasIllicitPrefix takes integer i, integer good, integer count returns boolean
     local integer base = WC3Poc_LotBase(i, good)
     local integer n = 0

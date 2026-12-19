@@ -65,15 +65,26 @@ class CompanyWarRuntimeTests(unittest.TestCase):
             "Cargo": {1: 2}, "CargoUsed": {0: 2}, "PortName": {1: "Seat"},
         }.items():
             s[f"WC3Poc{field}"].update(values)
-        spent, local = [], {"packet": 0, "bystander": 1}
+        spent, local, opened = [], {"packet": 0, "bystander": 1}, [True]
+        s["WC3PocLotIllicit"] = defaultdict(bool)
         s.update(WC3Poc_FindPortMatching=lambda p, u, n: local[u],
+                 WC3Poc_PoliticalTradeOpen=lambda p,port:opened[0], WC3Poc_MarketClosedMessage=lambda *_:"closed",
                  WC3Poc_LotUseRange=lambda *args: spent.append(args), WC3Poc_Say=lambda *_: None,
                  WC3Poc_WarObjective=lambda _: 3)
+        run_functions(s, [(SRC.with_name("merchant.j"), "WC3Poc_"+n) for n in ("LotBase","LawfulCargoAt")])
         run_functions(s, [(SRC, "WC3Poc_CompanyConvoy")])
         deliver = s["WC3Poc_CompanyConvoy"]
         deliver(0, 0)
         self.assertFalse(spent)
         local["packet"] = 1
+        opened[0]=False
+        deliver(0,0)
+        opened[0]=True
+        s["WC3PocLotIllicit"][17]=True
+        deliver(0,0)
+        self.assertEqual(spent,[])
+        self.assertEqual(s["WC3PocCargo"][1],2)
+        s["WC3PocLotIllicit"][17]=False
         deliver(0, 0)
         deliver(0, 0)
         self.assertEqual(spent, [(0, 0, 1, 1, 1, 0, 0)])

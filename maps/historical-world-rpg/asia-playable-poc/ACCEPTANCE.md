@@ -1041,3 +1041,10 @@ personal oaths. The exact living, owned companion must accept and complete
 the trip, even if another traveler was selected. Defeated, foreign, or
 ordinary crew cannot substitute, no fee is taken on refusal, and no extra
 affinity award is granted. Native evidence pending.
+
+Campaign rice donations honor the same trade closure as the market. The
+exact lot after any bonded prefix must be lawful; a marked lot cannot be
+laundered as military supply. Neither a closed seat nor refused cargo
+changes the hold or reserve. Free-port compacts and reserve policy
+also require open access; voluntarily returning an existing compact
+remains available as a de-escalation.

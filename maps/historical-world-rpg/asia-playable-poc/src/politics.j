@@ -459,6 +459,8 @@ function WC3Poc_FreePortAction takes player p, integer i, integer port, integer 
     local integer owner = WC3PocPoliticalOwner[port]
     if port == 0 or WC3PocSteward[port] != i + 1 then
         call WC3Poc_Say(p, "Only the steward present at the harbor may act.")
+    elseif action != 2 and not WC3Poc_PoliticalTradeOpen(p, port) then
+        call WC3Poc_Say(p, "This port must be open to you to sign a compact or change its market reserve.")
     elseif action == 1 then
         if WC3PocFreePort[i] != 0 or WC3PocAllegiance[i] != 0 or owner == 0 or port == WC3PocFactionSeat[owner] or WC3PocCoastalWar[owner] != 0 then
             call WC3Poc_Say(p, "An unaffiliated steward can negotiate 1 free port, only at a non-seat of a faction at peace.")

@@ -232,10 +232,14 @@ function WC3Poc_CompanyConvoy takes player p, integer i returns nothing
     endif
     if faction == 0 or seat == 0 or WC3PocPoliticalOwner[seat] != faction or WC3PocCoastalWar[faction] == 0 or WC3Poc_WarObjective(faction) != WC3PocFactionCampaignGoal[faction] or WC3PocFactionCampaignGoal[faction] == 0 then
         call WC3Poc_Say(p, "Your commission has no active offensive campaign to supply.")
+    elseif not WC3Poc_PoliticalTradeOpen(p, seat) then
+        call WC3Poc_Say(p, WC3Poc_MarketClosedMessage(p, seat))
     elseif WC3PocFactionSupplyReserve[faction] >= 3 then
         call WC3Poc_Say(p, "The campaign reserve is full.")
     elseif WC3PocCargo[cargo] <= reserved or WC3PocCargoUsed[i] <= 0 or carrier == null or WC3Poc_FindPortMatching(p, carrier, seat) != seat then
         call WC3Poc_Say(p, "Bring your exact cargo carrier and 1 unreserved rice lot to " + WC3PocPortName[seat] + ".")
+    elseif not WC3Poc_LawfulCargoAt(i, 1, reserved) then
+        call WC3Poc_Say(p, "Your first unreserved rice lot is contraband. The campaign reserve will not take it.")
     else
         call WC3Poc_LotUseRange(p, i, 1, reserved, 1, 0, 0)
         set WC3PocCargo[cargo] = WC3PocCargo[cargo] - 1
