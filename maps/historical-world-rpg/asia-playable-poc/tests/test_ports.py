@@ -19,13 +19,13 @@ class PortCatalogTests(unittest.TestCase):
         result = compile_ports(self.data, self.src, self.milestones)
         self.assertNotIn(PORT_MARKER, result)
         self.assertIn(b"set WC3PocPortCount = 11", result)
-        self.assertIn(b"set WC3PocStoryCount = 123", result)
+        self.assertIn(b"set WC3PocStoryCount = 126", result)
         for row in self.data["stories"]:
             for side, route in enumerate(row["routes"]):
                 b = row["id"] * 2 + side
                 for k, val in (("Destination", route["destination"]), ("Respect", route["reputation"])):
                     self.assertEqual(result.count(f"set WC3PocStory{k}[{b}] = {val}\n".encode()), 1)
-        self.assertEqual(result.count(b"set WC3PocStoryOutcome["), 246)
+        self.assertEqual(result.count(b"set WC3PocStoryOutcome["), 252)
 
     def test_bad_data_rejected(self):
         def mutation(change):
@@ -159,10 +159,14 @@ class PortCatalogTests(unittest.TestCase):
 
     def test_inserting_an_earlier_event_does_not_retarget_a_story(self):
         self.assertEqual(self.data["stories"][48]["gate"]["value"],"sakoku_edicts")
-        expected = compile_ports(self.data,self.src,self.milestones)
-        with_insert = compile_ports(self.data,self.src,["earlier_test_event",*self.milestones])
+        # Leave one catalogue slot for the insertion, using the same complete
+        # fixture after removing the last independent 3-story arc.
+        fixture = dict(self.data, stories=self.data["stories"][:-3])
+        milestones = [k for k in self.milestones if k != "poc_kangxi_coastal_reopening"]
+        expected = compile_ports(fixture,self.src,milestones)
+        with_insert = compile_ports(fixture,self.src,["earlier_test_event",*milestones])
         for story, event in ((49, "sakoku_edicts"), (66, "imjin_war_pressure"), (67, "imjin_war_pressure"), (75, "dutch_voc_founded"), (80, "kangxi_atlas")):
-            index = self.milestones.index(event) + 1
+            index = milestones.index(event) + 1
             self.assertIn(f"set WC3PocStoryGateValue[{story}] = {index}\n".encode(), expected)
             self.assertIn(f"set WC3PocStoryGateValue[{story}] = {index+1}\n".encode(), with_insert)
         with self.assertRaisesRegex(ValueError,"existing historical milestone ID"):

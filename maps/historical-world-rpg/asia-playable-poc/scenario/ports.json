@@ -4770,6 +4770,132 @@
           }
         }
       ]
+    },
+    {
+      "id": 124,
+      "port": 2,
+      "gate": {
+        "kind": "milestone",
+        "value": "poc_kangxi_coastal_reopening"
+      },
+      "title": "The First Passes Back to Sea",
+      "brief": "New passes are being issued, but returning small crews have nowhere to repair. The council must choose between public work benches and an outside supplier.",
+      "routes": [
+        {
+          "destination": 2,
+          "costGold": 18,
+          "costLumber": 4,
+          "rewardGold": 50,
+          "rewardLumber": 0,
+          "reputation": 5,
+          "label": "Set aside timber and public repair benches in Quanzhou",
+          "outcome": "Small crews can repair by the plank. Timber reserved for these jobs stays available to local buyers.",
+          "impact": {
+            "kind": "offer",
+            "good": 6
+          }
+        },
+        {
+          "destination": 6,
+          "costGold": 24,
+          "costLumber": 0,
+          "rewardGold": 59,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Ask Ryukyu sailmakers for a separate fitting order",
+          "outcome": "The guild takes a separate paid canvas order, so local repairs no longer compete with every returning ship.",
+          "impact": {
+            "kind": "demand",
+            "good": 4
+          }
+        }
+      ]
+    },
+    {
+      "id": 125,
+      "port": 2,
+      "gate": {
+        "kind": "priorStory",
+        "value": {
+          "story": 124,
+          "side": 0
+        }
+      },
+      "title": "Rent by the Morning",
+      "brief": "The public benches work, but a merchant tries to hire a whole week for one hull. You can protect open hours or commission a second yard.",
+      "routes": [
+        {
+          "destination": 2,
+          "costGold": 13,
+          "costLumber": 3,
+          "rewardGold": 43,
+          "rewardLumber": 0,
+          "reputation": 5,
+          "label": "Post and enforce open bench hours",
+          "outcome": "The landing watch keeps the shared queue moving. A single buyer cannot reserve all the benches.",
+          "impact": {
+            "kind": "defense",
+            "good": 0
+          }
+        },
+        {
+          "destination": 5,
+          "costGold": 19,
+          "costLumber": 0,
+          "rewardGold": 53,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Book rush work and new timber through Tainan",
+          "outcome": "Tainan accepts a paid emergency order. The benches in Quanzhou stay open to the smaller boats.",
+          "impact": {
+            "kind": "demand",
+            "good": 6
+          }
+        }
+      ]
+    },
+    {
+      "id": 126,
+      "port": 6,
+      "gate": {
+        "kind": "priorStory",
+        "value": {
+          "story": 124,
+          "side": 1
+        }
+      },
+      "title": "A Spare Sail for the Return",
+      "brief": "Ryukyu has replaced the main sails. Some crews want a spare sail on board; others would rather reserve canvas at the next port than carry it all the way.",
+      "routes": [
+        {
+          "destination": 6,
+          "costGold": 14,
+          "costLumber": 2,
+          "rewardGold": 46,
+          "rewardLumber": 0,
+          "reputation": 5,
+          "label": "Let each crew buy a spare at the Ryukyu quay",
+          "outcome": "Ryukyu keeps a small reserve for single-sail purchases rather than requiring a whole refit contract.",
+          "impact": {
+            "kind": "offer",
+            "good": 4
+          }
+        },
+        {
+          "destination": 11,
+          "costGold": 20,
+          "costLumber": 0,
+          "rewardGold": 54,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Fund a fallback canvas order in Nagasaki",
+          "outcome": "Nagasaki keeps paid spare canvas for the route, so light crews can sail without spare sails in every hold.",
+          "impact": {
+            "kind": "demand",
+            "good": 4
+          }
+        }
+      ]
     }
   ]
 }

@@ -17,21 +17,21 @@ class HistoryTests(unittest.TestCase):
         data = json.loads((HERE / "scenario/chronicle.json").read_text())
         stories = json.loads((HERE / "scenario/ports.json").read_text())["stories"]
         result = compile_history(data, SRC.read_bytes(), history, 11, 6, stories)
-        self.assertIn(b"set WC3PocHistoryCount = 19", result)
+        self.assertIn(b"set WC3PocHistoryCount = 20", result)
         self.assertIn(b"set WC3PocHistoryStartDate[9] = 16190530", result)
         self.assertIn(b"set WC3PocHistoryLegacyBranch[9] = 153", result)
         self.assertIn(b"set WC3PocHistoryLegacyBranch[11] = 142", result)
         self.assertIn(b"set WC3PocHistoryLegacyBranch[15] = 153", result)
         self.assertIn(b"set WC3PocHistoryYear[15] = 1666", result)
         self.assertIn(b"set WC3PocHistoryStartDate[15] = 16661219", result)
-        self.assertIn(b"set WC3PocHistoryLegacyBranch[17] = 172", result)
-        self.assertIn(b"set WC3PocHistoryStartDate[17] = 16880601", result)
-        self.assertIn(b"set WC3PocHistoryLegacyBranch[19] = 156", result)
-        self.assertIn(b"set WC3PocHistoryYear[19] = 1708", result)
+        self.assertIn(b"set WC3PocHistoryLegacyBranch[18] = 172", result)
+        self.assertIn(b"set WC3PocHistoryStartDate[18] = 16880601", result)
+        self.assertIn(b"set WC3PocHistoryLegacyBranch[20] = 156", result)
+        self.assertIn(b"set WC3PocHistoryYear[20] = 1708", result)
         self.assertIn(b"set WC3PocHistoryStartDate[12] = 16410114", result)
         self.assertIn(b"set WC3PocHistoryLegacyBranch[12] = 178", result)
-        self.assertIn(b"set WC3PocHistoryStartDate[18] = 16990903", result)
-        self.assertIn(b"set WC3PocHistoryLegacyBranch[18] = 212", result)
+        self.assertIn(b"set WC3PocHistoryStartDate[19] = 16990903", result)
+        self.assertIn(b"set WC3PocHistoryLegacyBranch[19] = 212", result)
         self.assertIn(b"set WC3PocHistoryStartDate[14] = 16560701", result)
         with self.assertRaises(ValueError):
             altered = [dict(row, campaignDate="1557-07-01") if row is data[0] else row for row in data]
@@ -43,6 +43,8 @@ class HistoryTests(unittest.TestCase):
         self.assertIn(b"set WC3PocHistoryLegacyBranch[16] = 220", result)
         self.assertIn(b"set WC3PocHistoryStartDate[10] = 16230309", result)
         self.assertIn(b"set WC3PocHistoryLegacyBranch[10] = 188", result)
+        self.assertIn(b"set WC3PocHistoryStartDate[17] = 16841230", result)
+        self.assertIn(b"set WC3PocHistoryLegacyBranch[17] = 230", result)
         data[1]["year"] += 1
         with self.assertRaises(ValueError):
             compile_history(data, SRC.read_bytes(), history, 11, 6, stories)

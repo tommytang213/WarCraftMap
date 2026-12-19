@@ -192,5 +192,15 @@ now reaches Pasalun as trade news, not a replayable attack. The fictional
 story is about whether small crews can keep ownership of separate cargo
 lots or finance their own repairs in Hue. An earlier public-weighing
 choice can keep more small cargo viable in the Pasalun market.
-The largest dated gap is now from the 1673 board to the 1688 chapter,
+After adding 1623, the largest gap was from the 1673 board to the 1688 chapter,
 about 11.5 hours on the unchanged clock.
+
+The [1684 reopening of maritime trade](https://www.macaumemory.mo/entries_539919946d2d417e9756244d39296db3)
+returns to the Quanzhou case: the local timber sale kept alive in the 1656
+chapter can lower the cost of fitting out returning boats. At reopening,
+you choose local public repair capacity or an outside canvas contract,
+each with a distinct sequel. The recorded year is historical; the
+year-end news date and the port decisions are fictional.
+
+The largest remaining gap is 1644 to the 1656 Quanzhou chapter, about
+9.75 unpaused hours on the unchanged clock.
