@@ -307,16 +307,29 @@ function WC3Poc_Intro takes nothing returns nothing
     loop
         exitwhen i >= 12
         if GetPlayerController(Player(i)) == MAP_CONTROL_USER and GetPlayerSlotState(Player(i)) == PLAYER_SLOT_STATE_PLAYING then
-            call WC3Poc_Say(Player(i), "Local harbor stories: -port near a port. The original Harbor Ledger contracts are under -hc.")
+            call WC3Poc_Say(Player(i), "Type -harbor for your command guide. Visit a named harbor and type -port for local stories.")
         endif
         set i = i + 1
     endloop
     call DestroyTimer(GetExpiredTimer())
 endfunction
 
+function WC3Poc_HarborGuide takes nothing returns nothing
+    local player p = GetTriggerPlayer()
+    call WC3Poc_Say(p, "HARBOR TRIALS | QUICK GUIDE")
+    call WC3Poc_Say(p, "Read local stories: -port. Chart discoveries: -chart. Original contracts: -hc.")
+    call WC3Poc_Say(p, "Trade goods: -market. Freight bonds: -dispatch. Current market news: -gazette.")
+    call WC3Poc_Say(p, "Ships: -ship. Land companies and rations: -company. Local encounters: -watch.")
+    call WC3Poc_Say(p, "Companions and equipment: -crew. Hero points and revival: -hero.")
+    call WC3Poc_Say(p, "Charters, research, and banks: -civic. Factions and free ports: -pact. Optional affiliation: -faith.")
+    call WC3Poc_Say(p, "For story journeys choose -port hero N or -port ship N before A/B, or let the nearest eligible unit travel.")
+    set p = null
+endfunction
+
 function WC3Poc_Init takes nothing returns nothing
     local trigger chat = null
     local trigger deaths = null
+    local trigger guide = null
     local integer i = 0
     if WC3PocStarted then
         return
@@ -337,16 +350,20 @@ function WC3Poc_Init takes nothing returns nothing
     call WC3Poc_WatchInit()
     call WC3Poc_GazetteInit()
     set chat = CreateTrigger()
+    set guide = CreateTrigger()
     set deaths = CreateTrigger()
     // @HARBOR_CONTRACT_CATALOG@
     loop
         exitwhen i >= 12
         if GetPlayerController(Player(i)) == MAP_CONTROL_USER and GetPlayerSlotState(Player(i)) == PLAYER_SLOT_STATE_PLAYING then
             call TriggerRegisterPlayerChatEvent(chat, Player(i), "-hc", false)
+            call TriggerRegisterPlayerChatEvent(guide, Player(i), "-harbor", true)
         endif
         set i = i + 1
     endloop
     call TriggerAddAction(chat, function WC3Poc_Chat)
+    call TriggerAddAction(guide, function WC3Poc_HarborGuide)
+    set guide = null
     call TriggerRegisterAnyUnitEventBJ(deaths, EVENT_PLAYER_UNIT_DEATH)
     call TriggerAddAction(deaths, function WC3Poc_Kill)
     call TimerStart(CreateTimer(), 1.0, true, function WC3Poc_Tick)

@@ -206,3 +206,12 @@ should trigger the notice. Hold Tainan in wartime, then negotiate a truce
 and check the market adjustment ends without repeating. Confirm the price
 paid matches the visible quote and the same state survives a native reload.
 Native evidence: pending.
+
+### Explicit story traveler and onboarding
+
+With 2 units at the origin, choose the companion who is farther from the
+port board and commit a branch. Confirm that the specified unit, not the
+closest, is bound. Try a dead, absent, or transferred traveler before
+committing (no cost), and try to change the actor after payment (reject).
+Use the in-game command guide to discover the routes without developer
+instructions. Native evidence: pending.

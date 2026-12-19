@@ -76,7 +76,8 @@ function WC3Poc_StoryStory takes player p, integer i, integer n returns nothing
     else
         set WC3PocCurrentStory[i] = n
         call WC3Poc_Say(p, WC3PocStoryTitle[n] + ": " + WC3PocStoryBrief[n])
-        call WC3Poc_Say(p, "-port a: " + WC3PocStoryLabel[a] + " at " + WC3PocPortName[WC3PocStoryDestination[a]] + ". Cost " + I2S(WC3PocStoryCostGold[a]) + " gold / " + I2S(WC3PocStoryCostLumber[a]) + " lumber.")
+        call WC3Poc_Say(p, "Optional traveler: -port hero N / -port ship N, or -port nearest.")
+    call WC3Poc_Say(p, "-port a: " + WC3PocStoryLabel[a] + " at " + WC3PocPortName[WC3PocStoryDestination[a]] + ". Cost " + I2S(WC3PocStoryCostGold[a]) + " gold / " + I2S(WC3PocStoryCostLumber[a]) + " lumber.")
         call WC3Poc_Say(p, "-port b: " + WC3PocStoryLabel[z] + " at " + WC3PocPortName[WC3PocStoryDestination[z]] + ". Cost " + I2S(WC3PocStoryCostGold[z]) + " gold / " + I2S(WC3PocStoryCostLumber[z]) + " lumber.")
     endif
 endfunction
@@ -84,14 +85,34 @@ endfunction
 function WC3Poc_StoryPick takes player p, integer i, integer side returns nothing
     local integer n = WC3PocCurrentStory[i]
     local integer b = n * 2 + side
-    if n == 0 or WC3PocCurrentBranch[i] != 0 or WC3Poc_FindPortMatching(p, null, WC3PocStoryPort[n]) == 0 then
+    local unit preferred = WC3PocStoryPreferredTraveler[i]
+    if n == 0 or WC3PocCurrentBranch[i] != 0 then
         call WC3Poc_Say(p, "Open an uncommitted story at its home port before choosing.")
+    elseif WC3Poc_FindPortMatching(p, preferred, WC3PocStoryPort[n]) == 0 then
+        if preferred == null then
+            call WC3Poc_Say(p, "Bring an eligible traveler to " + WC3PocPortName[WC3PocStoryPort[n]] + ".")
+        else
+            call WC3Poc_Say(p, "The named traveler isn't eligible at the origin. Move them there or choose another before committing.")
+        endif
     elseif not WC3Poc_StoryCost(p, WC3PocStoryCostGold[b], WC3PocStoryCostLumber[b]) then
         call WC3Poc_Say(p, "Your reserves cannot fund that choice. Nothing charged.")
     else
         set WC3PocCurrentBranch[i] = b
         set WC3PocStoryTraveler[i] = WC3PocPortVisitor[i]
+        set WC3PocStoryPreferredTraveler[i] = null
         call WC3Poc_Say(p, "Committed: " + WC3PocStoryLabel[b] + ". Bring " + GetUnitName(WC3PocStoryTraveler[i]) + " to " + WC3PocPortName[WC3PocStoryDestination[b]] + " and type -port finish. Abandoning forfeits expenses and local trust.")
+    endif
+    set preferred = null
+endfunction
+
+function WC3Poc_StoryTravelerChoose takes player p, integer i, unit traveler returns nothing
+    if WC3PocCurrentBranch[i] != 0 then
+        call WC3Poc_Say(p, "The current story is already committed to its original traveler.")
+    elseif traveler == null or GetOwningPlayer(traveler) != p or GetWidgetLife(traveler) <= 0.405 then
+        call WC3Poc_Say(p, "That slot needs a living vessel or companion of your own.")
+    else
+        set WC3PocStoryPreferredTraveler[i] = traveler
+        call WC3Poc_Say(p, "For your next commitment: " + GetUnitName(traveler) + ". Bring this unit to the origin before choosing A or B.")
     endif
 endfunction
 
@@ -183,6 +204,23 @@ function WC3Poc_PortChat takes nothing returns nothing
         call WC3Poc_StoryClose(p, i, true)
     elseif cmd == "-port abandon" then
         call WC3Poc_StoryClose(p, i, false)
+    elseif cmd == "-port nearest" then
+        if WC3PocCurrentBranch[i] != 0 then
+            call WC3Poc_Say(p, "The committed traveler cannot be changed.")
+        else
+            set WC3PocStoryPreferredTraveler[i] = null
+            call WC3Poc_Say(p, "The next journey will use your nearest eligible unit at the origin.")
+        endif
+    elseif SubString(cmd, 0, 11) == "-port hero " then
+        set n = S2I(SubString(cmd, 11, StringLength(cmd)))
+        if n >= 1 and n <= WC3PocCrewCount and cmd == "-port hero " + I2S(n) then
+            call WC3Poc_StoryTravelerChoose(p, i, WC3PocCrewUnit[i * 8 + n])
+        endif
+    elseif SubString(cmd, 0, 11) == "-port ship " then
+        set n = S2I(SubString(cmd, 11, StringLength(cmd)))
+        if n >= 1 and n <= 6 and cmd == "-port ship " + I2S(n) then
+            call WC3Poc_StoryTravelerChoose(p, i, WC3PocShip[i * 8 + n])
+        endif
     elseif cmd == "-port journal" then
         call WC3Poc_PortJournal(p, i)
     elseif SubString(cmd, 0, 10) == "-port log " then

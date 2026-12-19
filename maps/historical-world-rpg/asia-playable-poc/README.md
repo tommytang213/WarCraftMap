@@ -192,3 +192,8 @@ and `-pact return` renounces the compact in peacetime.
 The `-gazette` board explains local market events. Events require actual
 conditions such as wartime disruption, a new free port, or better works,
 and their price effects end when the window closes or the condition ends.
+
+Type `-harbor` for a quick in-game command guide. Before committing to a
+local story, use `-port hero N` or `-port ship N` to choose that exact
+traveler, or `-port nearest` for the default. A named traveler who isn't
+at the origin blocks the choice rather than silently binding another unit.
