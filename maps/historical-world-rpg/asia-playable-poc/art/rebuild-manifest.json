@@ -62,6 +62,14 @@
       "sha256": "d9d057477394cf8144be974c3e6e4cbe1f70194b069adabb820b160455068d1f"
     },
     {
+      "file": "harborbowmen.blp",
+      "sha256": "f860f773111dbaafe3e966a49a1eb28f5bfe4154cf6c3087428112c66e173a6d"
+    },
+    {
+      "file": "harborbowmen.mdx",
+      "sha256": "649f26d1da43ecab6fa06734b67a0f4f6aecbd5c1c6b421febe1c9989f902639"
+    },
+    {
       "file": "inventory_coat1.blp",
       "sha256": "9e176176aaa812b68430d2727073919835a02016a6dc41af5df4b088d81b98fb"
     },
@@ -342,6 +350,14 @@
       "sha256": "c1ec77964f0d1f111ef5df41cd3d3dc8ee74ec8e56aed97706366d5a72837348"
     },
     {
+      "file": "roadlancers.blp",
+      "sha256": "e97576d4974ff45d4b34c0c252f63a924ce4b99ffe77476cd049c4c35ac14f6d"
+    },
+    {
+      "file": "roadlancers.mdx",
+      "sha256": "4f513ec622b5bf048325b2683696fd4f4503d7040eb2cd4ce88a10ed62aa46ca"
+    },
+    {
       "file": "ryukyurelayscouts.blp",
       "sha256": "3071a1b4a4821f3ba2ebebf573dda90e410eebd6ab5eb91834707d9e78094aae"
     },
@@ -370,6 +386,14 @@
       "sha256": "9eac0123e17873731f7505e66e53735300aac442bbdf4a6527b41505be49b9ad"
     },
     {
+      "file": "townguard.blp",
+      "sha256": "9b3c66a235c244d5af10a5c37948770cad01ea1395dbd07203e8f5c36adb5d71"
+    },
+    {
+      "file": "townguard.mdx",
+      "sha256": "81fb7bb7d931c22a50032f2425edf8ccb880518bd10cb67359c898d7cd4b4189"
+    },
+    {
       "file": "zhengsuyun.blp",
       "sha256": "964264c322fd36320c6397e426c3a0e7e1fa5b47a7f83bcfe9bccc47d8aa8246"
     },
@@ -394,6 +418,9 @@
       "6": "war3mapImported\\HarborTrials\\hangzhouguardship.mdx"
     },
     "company": {
+      "1": "war3mapImported\\HarborTrials\\townguard.mdx",
+      "2": "war3mapImported\\HarborTrials\\harborbowmen.mdx",
+      "3": "war3mapImported\\HarborTrials\\roadlancers.mdx",
       "4": "war3mapImported\\HarborTrials\\pearlrivershieldcompany.mdx",
       "5": "war3mapImported\\HarborTrials\\ryukyuwatcharchers.mdx",
       "6": "war3mapImported\\HarborTrials\\maniladispatchcavalry.mdx",

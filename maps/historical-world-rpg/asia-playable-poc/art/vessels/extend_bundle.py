@@ -1,4 +1,4 @@
-"""Extend a private authored-art bundle with the 3 commissioned hulls."""
+"""Extend a private authored-art bundle with verified authored models."""
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -7,20 +7,20 @@ import sys
 
 HULLS = {1: "coastal_packet", 2: "harbor_escort", 3: "ocean_merchant_junk"}
 
-def extend(existing: Path, generated: Path, target: Path) -> Path:
+def extend(existing: Path, generated: Path, target: Path, *, family="ship", additions=HULLS, expected=range(1, 7)) -> Path:
     from authored_art import load_bundle
     load_bundle(existing)
     manifest = json.loads(existing.read_text(encoding="utf-8"))
     names = {row["file"] for row in manifest["files"]}
-    ship = manifest["bindings"]["ship"]
-    if any(str(slot) in ship for slot in HULLS):
-        raise ValueError("the input bundle already defines the commissioned hulls")
+    bound = manifest["bindings"][family]
+    if any(str(slot) in bound for slot in additions):
+        raise ValueError("the input bundle already defines one of the new art roles")
     target.mkdir()
     assets = target / "assets"
     assets.mkdir()
     for name in names:
         copyfile(existing.parent / "assets" / name, assets / name)
-    for slot, stem in HULLS.items():
+    for slot, stem in additions.items():
         for ext in (".mdx", ".blp"):
             name = stem + ext
             if name in names:
@@ -28,14 +28,15 @@ def extend(existing: Path, generated: Path, target: Path) -> Path:
             data = (generated / name).read_bytes()
             (assets / name).write_bytes(data)
             manifest["files"].append({"file": name, "sha256": sha256(data).hexdigest()})
-        ship[str(slot)] = "war3mapImported\\HarborTrials\\" + stem + ".mdx"
+        bound[str(slot)] = "war3mapImported\\HarborTrials\\" + stem + ".mdx"
     manifest["files"].sort(key=lambda row: row["file"])
-    manifest["bindings"]["ship"] = dict(sorted(ship.items()))
+    manifest["bindings"][family] = dict(sorted(bound.items()))
     result = target / "manifest.json"
     result.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
     loaded = load_bundle(result)
-    if {role for group, role, *_ in loaded[1] if group == 3} != set(range(1, 7)):
-        raise ValueError("commissioned fleet does not have all 6 model bindings")
+    from skin_bindings import GROUPS
+    if {role for group, role, *_ in loaded[1] if group == GROUPS[family][0]} != set(expected):
+        raise ValueError("the role group does not have the expected model bindings")
     return result
 
 if __name__ == "__main__":
