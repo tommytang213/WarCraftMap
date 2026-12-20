@@ -15,6 +15,9 @@ class PortCatalogTests(unittest.TestCase):
         self.src = (HERE / "src/ports.j").read_bytes()
         self.milestones = [r["id"] for r in json.loads((HERE / "scenario/chronicle.json").read_text())]
 
+    def milestone_binding(self, story, event):
+        return f"set WC3PocStoryGateValue[{story}] = {self.milestones.index(event)+1}\n".encode()
+
     def test_all_authored_branches_are_emitted_with_distinct_indices(self):
         result = compile_ports(self.data, self.src, self.milestones)
         self.assertNotIn(PORT_MARKER, result)
@@ -26,9 +29,9 @@ class PortCatalogTests(unittest.TestCase):
                 for k, val in (("Destination", route["destination"]), ("Respect", route["reputation"])):
                     self.assertEqual(result.count(f"set WC3PocStory{k}[{b}] = {val}\n".encode()), 1)
         self.assertEqual(result.count(b"set WC3PocStoryOutcome["), 348)
-        self.assertIn(b"set WC3PocStoryGateValue[169] = 21\n", result)
-        self.assertIn(b"set WC3PocStoryGateValue[170] = 30\n", result)
-        self.assertIn(b"set WC3PocStoryGateValue[174] = 9\n", result)
+        self.assertIn(self.milestone_binding(169, "poc_manila_clove_arbitration"), result)
+        self.assertIn(self.milestone_binding(170, "poc_nagasaki_tally"), result)
+        self.assertIn(self.milestone_binding(174, "poc_ambon_news_haojing"), result)
 
     def test_country_petitions_compile_only_for_original_sponsors(self):
         result = compile_ports(self.data, self.src, self.milestones)
@@ -42,7 +45,7 @@ class PortCatalogTests(unittest.TestCase):
     def test_dong_nai_market_branches_have_distinct_local_followups(self):
         result = compile_ports(self.data, self.src, self.milestones)
         for row in (
-            b"WC3PocStoryGateKind[143] = 4", b"WC3PocStoryGateValue[143] = 26",
+            b"WC3PocStoryGateKind[143] = 4", self.milestone_binding(143, "poc_dongnai_arrivals")[4:-1],
             b"WC3PocStoryDestination[286] = 7", b"WC3PocStoryDestination[287] = 8",
             b"WC3PocStoryGateValue[144] = 286", b"WC3PocStoryGateValue[145] = 287",
         ):
@@ -51,7 +54,7 @@ class PortCatalogTests(unittest.TestCase):
     def test_tayouan_register_uses_new_date_and_two_local_consequences(self):
         result = compile_ports(self.data, self.src, self.milestones)
         for row in (
-            b"WC3PocStoryGateKind[146] = 4", b"WC3PocStoryGateValue[146] = 23",
+            b"WC3PocStoryGateKind[146] = 4", self.milestone_binding(146, "poc_tayouan_accounts_1661")[4:-1],
             b"WC3PocStoryDestination[292] = 5", b"WC3PocStoryDestination[293] = 6",
             b"WC3PocStoryGateValue[147] = 292", b"WC3PocStoryGateValue[148] = 293",
         ):
@@ -60,7 +63,7 @@ class PortCatalogTests(unittest.TestCase):
     def test_hirado_news_uses_mapped_ports_and_branch_specific_followups(self):
         result = compile_ports(self.data, self.src, self.milestones)
         for row in (
-            b"WC3PocStoryGateValue[149] = 11", b"WC3PocStoryGateValue[150] = 12",
+            self.milestone_binding(149, "poc_hirado_vermilion_pass")[4:-1], self.milestone_binding(150, "poc_hirado_trade_limits")[4:-1],
             b"WC3PocStoryDestination[300] = 11", b"WC3PocStoryDestination[301] = 2",
             b"WC3PocStoryGateValue[151] = 300", b"WC3PocStoryGateValue[152] = 301",
         ):

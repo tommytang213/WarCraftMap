@@ -17,62 +17,49 @@ class HistoryTests(unittest.TestCase):
         data = json.loads((HERE / "scenario/chronicle.json").read_text())
         stories = json.loads((HERE / "scenario/ports.json").read_text())["stories"]
         result = compile_history(data, SRC.read_bytes(), history, 11, 6, stories)
-        self.assertIn(b"set WC3PocHistoryCount = 35", result)
-        self.assertIn(b"set WC3PocHistoryStartDate[33] = 17040201", result)
-        self.assertIn(b"set WC3PocHistoryLegacyBranch[33] = 280", result)
-        self.assertIn(b"set WC3PocHistoryStartDate[6] = 15970901", result)
-        self.assertIn(b"set WC3PocHistoryLegacyBranch[6] = 134", result)
-        self.assertIn(b"set WC3PocHistoryStartDate[11] = 16131101", result)
-        self.assertIn(b"set WC3PocHistoryLegacyBranch[11] = 139", result)
-        self.assertIn(b"set WC3PocHistoryStartDate[12] = 16161101", result)
-        self.assertIn(b"set WC3PocHistoryLegacyBranch[12] = 298", result)
-        self.assertIn(b"set WC3PocHistoryStartDate[13] = 16190530", result)
-        self.assertIn(b"set WC3PocHistoryLegacyBranch[13] = 153", result)
-        self.assertIn(b"set WC3PocHistoryLegacyBranch[17] = 142", result)
-        self.assertIn(b"set WC3PocHistoryLegacyBranch[24] = 153", result)
-        self.assertIn(b"set WC3PocHistoryYear[24] = 1666", result)
-        self.assertIn(b"set WC3PocHistoryStartDate[23] = 16610801", result)
-        self.assertIn(b"set WC3PocHistoryLegacyBranch[23] = 268", result)
-        self.assertIn(b"set WC3PocHistoryStartDate[24] = 16661219", result)
-        self.assertIn(b"set WC3PocHistoryLegacyBranch[28] = 172", result)
-        self.assertIn(b"set WC3PocHistoryStartDate[28] = 16880601", result)
-        self.assertIn(b"set WC3PocHistoryLegacyBranch[34] = 156", result)
-        self.assertIn(b"set WC3PocHistoryYear[34] = 1708", result)
-        self.assertIn(b"set WC3PocHistoryStartDate[18] = 16410114", result)
-        self.assertIn(b"set WC3PocHistoryLegacyBranch[18] = 178", result)
-        self.assertIn(b"set WC3PocHistoryStartDate[32] = 16990903", result)
-        self.assertIn(b"set WC3PocHistoryLegacyBranch[32] = 212", result)
-        self.assertIn(b"set WC3PocHistoryStartDate[21] = 16520701", result)
-        self.assertIn(b"set WC3PocHistoryLegacyBranch[21] = 260", result)
-        self.assertIn(b"set WC3PocHistoryStartDate[22] = 16560701", result)
+        self.assertIn(f"set WC3PocHistoryCount = {len(data)}\n".encode(), result)
+        slots = {event["id"]: i for i, event in enumerate(data, 1)}
+        # The facts and exact prior choices are fixed. An insertion earlier in
+        # the timeline must not require silently renumbering those witnesses.
+        expected = {
+            "poc_jeongyu_relief_orders": dict(StartDate=15970901, LegacyBranch=134),
+            "poc_ambon_news_haojing": dict(StartDate=16050701, LegacyBranch=151),
+            "poc_hirado_vermilion_pass": dict(StartDate=16131101, LegacyBranch=139),
+            "poc_hirado_trade_limits": dict(StartDate=16161101, LegacyBranch=298),
+            "batavia_commercial_pressure": dict(StartDate=16190530, LegacyBranch=153),
+            "amboyna_crisis": dict(StartDate=16230309, LegacyBranch=188),
+            "poc_tayouan_silk_dispute": dict(StartDate=16281001),
+            "poc_hirado_reopening": dict(StartDate=16330601, LegacyBranch=267),
+            "sakoku_edicts": dict(LegacyBranch=142),
+            "malacca_strait_competition": dict(StartDate=16410114, LegacyBranch=178),
+            "poc_munster_manila": dict(StartDate=16481001, LegacyBranch=150),
+            "poc_manila_clove_arbitration": dict(StartDate=16520701, LegacyBranch=260),
+            "poc_qing_maritime_restrictions": dict(StartDate=16560701),
+            "poc_tayouan_accounts_1661": dict(StartDate=16610801, LegacyBranch=268),
+            "makassar_war": dict(LegacyBranch=153, Year=1666, StartDate=16661219),
+            "poc_feudatory_crisis": dict(StartDate=16731230, LegacyBranch=220),
+            "poc_dongnai_arrivals": dict(StartDate=16790801, LegacyBranch=246),
+            "poc_kangxi_coastal_reopening": dict(StartDate=16841230, LegacyBranch=230),
+            "siamese_revolution": dict(LegacyBranch=172, StartDate=16880601),
+            "poc_kaempfer_notes": dict(StartDate=16901101),
+            "poc_nagasaki_tally": dict(StartDate=16940701, LegacyBranch=274),
+            "poc_nagasaki_kaisho": dict(StartDate=16980601, LegacyBranch=274),
+            "johor_riau_network": dict(StartDate=16990903, LegacyBranch=212),
+            "poc_genroku_relief_orders": dict(StartDate=17040201, LegacyBranch=280),
+            "kangxi_atlas": dict(LegacyBranch=156, Year=1708),
+            "poc_johor_correspondence": dict(StartDate=17130701, LegacyBranch=229),
+        }
+        for event, witnesses in expected.items():
+            with self.subTest(event=event):
+                for field, value in witnesses.items():
+                    self.assertIn(f"set WC3PocHistory{field}[{slots[event]}] = {value}\n".encode(), result)
+
         with self.assertRaises(ValueError):
             altered = [dict(row, campaignDate="1557-07-01") if row is data[0] else row for row in data]
             compile_history(altered, SRC.read_bytes(), history, 11, 6, stories)
         with self.assertRaises(ValueError):
             altered = [dict(row, campaignDate="1656-07-31") if row["id"] == "poc_qing_maritime_restrictions" else row for row in data]
             compile_history(altered, SRC.read_bytes(), history, 11, 6, stories)
-        self.assertIn(b"set WC3PocHistoryStartDate[25] = 16731230", result)
-        self.assertIn(b"set WC3PocHistoryLegacyBranch[25] = 220", result)
-        self.assertIn(b"set WC3PocHistoryStartDate[14] = 16230309", result)
-        self.assertIn(b"set WC3PocHistoryLegacyBranch[14] = 188", result)
-        self.assertIn(b"set WC3PocHistoryStartDate[26] = 16790801", result)
-        self.assertIn(b"set WC3PocHistoryLegacyBranch[26] = 246", result)
-        self.assertIn(b"set WC3PocHistoryStartDate[27] = 16841230", result)
-        self.assertIn(b"set WC3PocHistoryLegacyBranch[27] = 230", result)
-        self.assertIn(b"set WC3PocHistoryStartDate[35] = 17130701", result)
-        self.assertIn(b"set WC3PocHistoryLegacyBranch[35] = 229", result)
-        self.assertIn(b"set WC3PocHistoryStartDate[20] = 16481001", result)
-        self.assertIn(b"set WC3PocHistoryLegacyBranch[20] = 150", result)
-        self.assertIn(b"set WC3PocHistoryStartDate[15] = 16281001", result)
-        self.assertIn(b"set WC3PocHistoryStartDate[16] = 16330601", result)
-        self.assertIn(b"set WC3PocHistoryLegacyBranch[16] = 267", result)
-        self.assertIn(b"set WC3PocHistoryStartDate[29] = 16901101", result)
-        self.assertIn(b"set WC3PocHistoryStartDate[30] = 16940701", result)
-        self.assertIn(b"set WC3PocHistoryLegacyBranch[30] = 274", result)
-        self.assertIn(b"set WC3PocHistoryStartDate[31] = 16980601", result)
-        self.assertIn(b"set WC3PocHistoryLegacyBranch[31] = 274", result)
-        self.assertIn(b"set WC3PocHistoryStartDate[9] = 16050701", result)
-        self.assertIn(b"set WC3PocHistoryLegacyBranch[9] = 151", result)
         data[1]["year"] += 1
         with self.assertRaises(ValueError):
             compile_history(data, SRC.read_bytes(), history, 11, 6, stories)
