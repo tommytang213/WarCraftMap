@@ -43,6 +43,7 @@ class RouteTests(unittest.TestCase):
             "SubString": lambda s, a, b: s[a:b], "I2S": str, "S2I": int, "StringLength": len,
             "IMaxBJ": max, "WC3Poc_ExploreNextPort": lambda *_: 0,
         }
+        self.s["WC3Poc_RouteFreightReturn"] = lambda *_: None  # Exercised with bonded cargo in the merchant fixture.
         run_functions(self.s, [(SRC, "WC3Poc_RoutePing"), (SRC, "WC3Poc_RoutesChat")])
 
     def test_front_marks_post_not_port_or_berth(self):

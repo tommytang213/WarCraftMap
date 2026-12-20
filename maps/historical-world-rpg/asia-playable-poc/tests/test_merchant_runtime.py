@@ -346,6 +346,20 @@ class MerchantRuntimeTests(unittest.TestCase):
         run_functions(s,[(SRC/"dispatch.j","WC3Poc_Dispatch"+name) for name in ("Renewable","Book","Start","Return")])
         s["WC3Poc_DispatchStart"](0,0,3)
         cancel = s["WC3Poc_DispatchReturn"]
+        pins = []
+        s.update(WC3Poc_RoutePing=lambda p,port,label,u:pins.append((p,port,label,u)),
+                 GetUnitTypeId=lambda _: 1, GetWidgetLife=lambda _: 100.0, GetOwningPlayer=lambda _: 0)
+        run_functions(s,[(SRC/"routes.j","WC3Poc_RouteFreightReturn")])
+        pin = s["WC3Poc_RouteFreightReturn"]
+        pin(0,0)
+        closed.update({1,2})
+        pin(0,0)
+        self.assertEqual(pins,[])
+        closed.remove(1)
+        pin(0,0)
+        self.assertEqual(pins,[(0,1,"Freight bond return","real-carrier")])
+        self.assertEqual(s["WC3PocDispatchActive"][0],3)
+        closed.clear()
         self.assertEqual(self.cash,90)
         self.assertFalse(cancel(0,0))
         closed.update({1,2})

@@ -1377,3 +1377,9 @@ margin, including losses. Unknown cost is labeled. Refusal on closed ports,
 zero demand, reserved-only holds or a contraband next lot spends nothing.
 Verify a normal sale immediately after the preview and compare its actual
 net proceeds; the preview neither sells nor locks the price.
+
+If a booked destination closes while the deadline remains live, the private
+`-route return` pin points the original carrier back to the open booking
+harbor, only with the required lawful bonded lots. A pin neither changes
+orders nor refunds the bond. Verify that the real `-dispatch return` still
+requires that same carrier and cargo to arrive before expiry.

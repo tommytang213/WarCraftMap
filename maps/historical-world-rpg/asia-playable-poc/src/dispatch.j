@@ -164,8 +164,8 @@ function WC3Poc_DispatchBoard takes player p, integer i returns nothing
     if n != 0 then
         call WC3Poc_Say(p, "Active: " + WC3PocDispatchTitle[n] + " | destination: " + WC3PocPortName[WC3PocDispatchTo[n]] + ". Use -dispatch deliver or -dispatch abandon.")
         call WC3Poc_Say(p, "Council rounds remaining: " + I2S(IMaxBJ(0, WC3PocDispatchDeadline[i] - WC3PocCouncilRounds)) + ".")
-        if not WC3Poc_PoliticalTradeOpen(p, WC3PocDispatchTo[n]) then
-            call WC3Poc_Say(p, "The destination closed after booking. The deadline has not changed.")
+        if WC3PocCouncilRounds < WC3PocDispatchDeadline[i] and not WC3Poc_PoliticalTradeOpen(p, WC3PocDispatchTo[n]) then
+            call WC3Poc_Say(p, "The destination closed after booking. The deadline has not changed. Use -route return to mark the booking harbor.")
             call WC3Poc_Say(p, "Before the deadline, take the same loaded carrier back to " + WC3PocPortName[WC3PocDispatchFrom[n]] + " and use -dispatch return for a 6 gold partial bond refund.")
         endif
         return

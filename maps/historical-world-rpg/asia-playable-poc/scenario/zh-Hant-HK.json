@@ -1697,7 +1697,6 @@
   "Order closed after the port closure. The sponsor returned 6 of your 10 gold bond; you kept the goods.": "因目的港關閉而撤銷委託。委託人退回 10 金幣按金中的 6 金幣，貨物全數保留。",
   "Before the deadline, take the same loaded carrier back to ": "請在限期前，用原來接單的載具把貨物帶回",
   " and use -dispatch return for a 6 gold partial bond refund.": "，輸入 -dispatch return 取回 6 金幣按金。",
-  "The destination closed after booking. The deadline has not changed.": "目的港在接單後關閉，交貨死線不變。",
   "This harbor's freight board is closed to your commission.": "本港暫停向你的陣營開放貨運告示板。",
   " [destination closed]": "［目的港已關閉］",
   "Alternate outcome: the registered silk buyers sponsor shared timber inspections, lowering unloading costs while keeping orders open.": "架空結果：當年登記的小絲商合資查驗木料，既減省卸貨開支，又不必撤銷原有訂單。",
@@ -2427,5 +2426,10 @@
   " | net gold: ": " | 淨收入（金）：",
   ". No lot sold.": "。尚未出售。",
   " | no recorded purchase cost. No lot sold.": " | 沒有購入成本紀錄，尚未出售。",
-  "Use -market margin N to preview the next unreserved lot's sale at this port.": "輸入 -market margin N，預覽下一批未被預留的貨物在本港出售的收入。"
+  "Use -market margin N to preview the next unreserved lot's sale at this port.": "輸入 -market margin N，預覽下一批未被預留的貨物在本港出售的收入。",
+  "No bond return route: the destination must be closed before the delivery deadline.": "沒有按金退還路線：須在交貨限期前，且目的港已關閉。",
+  "A return needs the original live carrier, lawful bonded lots and an open booking harbor.": "退還按金須用仍可行動的原載具運回預留的合法貨物，且接單港必須開放。",
+  "Freight bond return": "貨運按金退還",
+  "At the marked harbor, -dispatch return refunds 6 gold before expiry. The pin does not refund or move anything.": "在限期前到達標示港口，輸入 -dispatch return 可領回 6 金。此標記不會退款或移動任何東西。",
+  "The destination closed after booking. The deadline has not changed. Use -route return to mark the booking harbor.": "目的港在接單後關閉，交貨限期不變。輸入 -route return 標示接單港。"
 }

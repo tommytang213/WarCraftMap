@@ -15,6 +15,24 @@ function WC3Poc_RoutePing takes player p, integer port, string label, unit trave
     endif
 endfunction
 
+function WC3Poc_RouteFreightReturn takes player p, integer i returns nothing
+    local integer n = WC3PocDispatchActive[i]
+    local integer origin = WC3PocDispatchFrom[n]
+    local integer destination = WC3PocDispatchTo[n]
+    local integer good = WC3PocDispatchGood[n]
+    local integer lots = WC3PocDispatchLots[n]
+    local unit carrier = WC3PocDispatchCarrier[i]
+    if n <= 0 or WC3PocCouncilRounds >= WC3PocDispatchDeadline[i] or WC3Poc_PoliticalTradeOpen(p, destination) then
+        call WC3Poc_Say(p, "No bond return route: the destination must be closed before the delivery deadline.")
+    elseif not WC3Poc_PoliticalTradeOpen(p, origin) or carrier == null or carrier != WC3PocCarrier[i] or GetUnitTypeId(carrier) == 0 or GetOwningPlayer(carrier) != p or GetWidgetLife(carrier) <= 0.405 or WC3PocCargo[i * 16 + good] < lots or WC3Poc_HasIllicitPrefix(i, good, lots) then
+        call WC3Poc_Say(p, "A return needs the original live carrier, lawful bonded lots and an open booking harbor.")
+    else
+        call WC3Poc_RoutePing(p, origin, "Freight bond return", carrier)
+        call WC3Poc_Say(p, "At the marked harbor, -dispatch return refunds 6 gold before expiry. The pin does not refund or move anything.")
+    endif
+    set carrier = null
+endfunction
+
 function WC3Poc_RoutesChat takes nothing returns nothing
     local player p = GetTriggerPlayer()
     local integer i = GetPlayerId(p)
@@ -47,6 +65,8 @@ function WC3Poc_RoutesChat takes nothing returns nothing
         call WC3Poc_RoutePing(p, WC3PocStoryDestination[choice], "Story", WC3PocStoryTraveler[i])
     elseif cmd == "-route freight" then
         call WC3Poc_RoutePing(p, WC3PocDispatchTo[freight], "Freight", WC3PocDispatchCarrier[i])
+    elseif cmd == "-route return" then
+        call WC3Poc_RouteFreightReturn(p, i)
     elseif cmd == "-route convoy" then
         if convoy != 0 and WC3PocImportEscortCaptain[convoy] == i + 1 then
             set ship = WC3PocImportShip[convoy]
