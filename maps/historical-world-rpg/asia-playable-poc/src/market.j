@@ -200,6 +200,7 @@ function WC3Poc_Trade takes player p, integer port, integer good, boolean buy re
             set WC3PocMarketOffer[k] = WC3PocMarketOffer[k] - 1
             set WC3PocCargo[cargo] = WC3PocCargo[cargo] + 1
             set WC3PocCargoUsed[i] = WC3PocCargoUsed[i] + 1
+            call WC3Poc_CommonwealthTradeRevenue(i, port, price)
             call WC3Poc_Say(p, "Bought 1 lot of " + WC3PocGoodName[good] + " for " + I2S(price) + " gold.")
         endif
     elseif WC3PocCargo[cargo] <= 0 then

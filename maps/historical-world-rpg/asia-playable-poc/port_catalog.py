@@ -648,7 +648,7 @@ def compile_marches(rows, template, politics):
 
 def compile_polity_forms(rows, template):
     marker = b"    // @POLITY_FORM_CATALOG@"
-    fields = {"id","name","levy","cap","rice","riceCost","recognitionRounds"}
+    fields = {"id","name","levy","cap","rice","riceCost","recognitionRounds","tradeRevenue"}
     if not isinstance(rows,list) or not 1 <= len(rows) <= 8 or template.count(marker) != 1:
         raise ValueError("invalid polity form catalog")
     out = [f"    set WC3PocPolityFormCount = {len(rows)}"]
@@ -660,10 +660,10 @@ def compile_polity_forms(rows, template):
         if name.lower() in used:
             raise ValueError("duplicate polity form")
         used.add(name.lower())
-        levy,cap,rice,charge,duration=(_number(row[k],low,hi) for k,low,hi in
-                              (("levy",1,4),("cap",8,36),("rice",1,4),("riceCost",2,6),("recognitionRounds",8,24)))
+        levy,cap,rice,charge,duration,revenue=(_number(row[k],low,hi) for k,low,hi in
+                              (("levy",1,4),("cap",8,36),("rice",1,4),("riceCost",2,6),("recognitionRounds",8,24),("tradeRevenue",0,1)))
         if cap < rice*charge:
             raise ValueError("relief policy may exceed its treasury")
-        for k,value in (("Name",name),("Levy",levy),("Cap",cap),("Rice",rice),("RiceCost",charge),("RecognitionRounds",duration)):
+        for k,value in (("Name",name),("Levy",levy),("Cap",cap),("Rice",rice),("RiceCost",charge),("RecognitionRounds",duration),("TradeRevenue",revenue)):
             out.append(f"    set WC3PocPolityForm{k}[{n}] = {value}")
     return template.replace(marker,"\n".join(out).encode("ascii"))

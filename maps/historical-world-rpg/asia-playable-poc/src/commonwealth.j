@@ -267,6 +267,20 @@ function WC3Poc_RecognitionTariff takes integer i, integer port returns integer
     return 0
 endfunction
 
+// Redirect part of an already paid purchase, never an extra charge or
+// a transfer from private savings. Requires the foreign buyer's live treaty.
+function WC3Poc_CommonwealthTradeRevenue takes integer buyer, integer port, integer paid returns nothing
+    local integer steward = WC3PocSteward[port] - 1
+    local integer form = 0
+    local integer levy = 0
+    if paid <= 0 or steward < 0 or steward >= 12 or buyer == steward or WC3PocPoliticalPressure[port] >= 5 or not WC3Poc_CommonwealthGoverns(steward, port) or not WC3Poc_PoliticalTradeOpen(Player(steward), port) or WC3Poc_RecognitionLeft(steward, WC3PocAllegiance[buyer]) <= 0 then
+        return
+    endif
+    set form = WC3PocCommonwealthForm[steward]
+    set levy = IMaxBJ(0, IMinBJ(IMinBJ(WC3PocPolityFormTradeRevenue[form], paid), WC3PocPolityFormCap[form] - WC3PocCommonwealthTreasury[steward]))
+    set WC3PocCommonwealthTreasury[steward] = WC3PocCommonwealthTreasury[steward] + levy
+endfunction
+
 function WC3Poc_RecognitionSign takes player p, integer i, integer port returns nothing
     local integer f = WC3PocPoliticalOwner[port]
     local integer slot = i * 16 + f
@@ -314,6 +328,9 @@ function WC3Poc_CommonwealthStatus takes player p, integer i, integer port retur
             call WC3Poc_Say(p, "Pirate charter: recognition requires 12 trust at the foreign seat. Existing bans remain in force.")
         endif
         call WC3Poc_Say(p, WC3PocPolityFormName[form] + " | treasury: " + I2S(WC3PocCommonwealthTreasury[i]) + "/" + I2S(WC3PocPolityFormCap[form]) + ".")
+        if WC3PocPolityFormTradeRevenue[form] > 0 then
+            call WC3Poc_Say(p, "The treasury receives 1 gold from each paid purchase by a recognized foreign trader, up to its cap. No extra fee.")
+        endif
         call WC3Poc_Say(p, "-pact granary: maximum " + I2S(WC3PocPolityFormRice[form]) + " lots of rice at " + I2S(WC3PocPolityFormRiceCost[form]) + " treasury gold each.")
         if WC3PocCommonwealthMember[i] != 0 then
             if WC3PocCommonwealthAutoRice[i] then

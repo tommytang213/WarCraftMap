@@ -21,7 +21,7 @@ class MerchantRuntimeTests(unittest.TestCase):
         self.s.update(
             WC3Poc_HoldCapacity=lambda *_: 12, WC3Poc_SponsorAudience=lambda *_:False, IMaxBJ=max, IMinBJ=min, I2S=str, GetPlayerId=lambda p: p,
             WC3Poc_Say=lambda p, message: None, WC3Poc_MarketClosedMessage=lambda *_: "closed",
-            WC3Poc_AccordTariff=lambda *_: 0, WC3Poc_RecognitionTariff=lambda *_: 0, WC3Poc_HavenSite=lambda port: port in (3, 7), WC3Poc_HavenMemberAt=lambda *_: False,
+            WC3Poc_AccordTariff=lambda *_: 0, WC3Poc_CommonwealthTradeRevenue=lambda *_: None, WC3Poc_RecognitionTariff=lambda *_: 0, WC3Poc_HavenSite=lambda port: port in (3, 7), WC3Poc_HavenMemberAt=lambda *_: False,
             WC3Poc_StoryCost=self.cost, WC3Poc_FindPortMatching=lambda p, u, n: n,
             WC3PocMarketGoods=6, WC3PocCouncilRounds=0, WC3Poc_PoliticalTradeOpen=lambda p, port: self.open,
         )
@@ -655,3 +655,61 @@ class MerchantRuntimeTests(unittest.TestCase):
         self.assertEqual(s["WC3PocCargoUsed"][p],0)
         close(p,p,True)
         self.assertEqual(self.cash,216)
+
+    def test_recognized_foreign_purchase_funds_the_merchant_league_from_the_actual_price(self):
+        s = self.s
+        port, k, buyer, governor = 2, 36, 0, 1
+        self.prices(port, ask=12, bid=6)
+        fields = {"Steward":{port:2}, "FreePort":{governor:port},
+                  "FreeFormerFaction":{port:3}, "Commonwealth":{governor:True},
+                  "CommonwealthForm":{governor:2}, "CommonwealthMember":{},
+                  "CommonwealthTreasury":{governor:12},
+                  "PoliticalOwner":{8:3}, "Allegiance":{buyer:3},
+                  "RecognitionUntil":{governor*16+3:18}, "CoastalWar":{},
+                  "FactionSeat":{3:8}, "PolityFormTradeRevenue":{1:0,2:1},
+                  "PolityFormCap":{1:18,2:14}}
+        for field, data in fields.items():
+            s.setdefault("WC3Poc"+field, defaultdict(int)).update(data)
+        s.update(Player=int, WC3PocFactionCount=5)
+        run_functions(s, [(SRC/"commonwealth.j", "WC3Poc_"+n) for n in
+                          ("CommonwealthCapital","CommonwealthGoverns","RecognitionLeft",
+                           "RecognitionTariff","CommonwealthTradeRevenue")])
+        treasury = s["WC3PocCommonwealthTreasury"]
+        quote = s["WC3Poc_MarketLotEstimate"]
+        self.assertEqual(quote(buyer,port,4,1),11)
+        self.assertEqual(treasury[governor],12)  # Read-only quote, no income.
+        self.open = False
+        self.trade(port,True)
+        self.open = True
+        self.cash = 10
+        self.trade(port,True)
+        self.assertEqual((self.cash,treasury[governor],s["WC3PocMarketOffer"][k]),(10,12,20))
+        self.cash = 100
+        self.trade(port,True)
+        self.assertEqual((self.cash,treasury[governor]),(89,13))
+        self.trade(port,False)
+        self.assertEqual(treasury[governor],13)
+        before=self.cash
+        self.trade(port,True)
+        self.trade(port,True)
+        self.assertEqual((self.cash,treasury[governor]),(before-22,14))
+        treasury[governor]=12
+        s["WC3PocCoastalWar"][3]=4
+        self.trade(port,True)
+        self.assertEqual(treasury[governor],12)
+        s["WC3PocCoastalWar"][3]=0
+        s["WC3PocCouncilRounds"]=18
+        self.trade(port,True)
+        self.assertEqual(treasury[governor],12)
+        s["WC3PocCouncilRounds"]=17
+        s["WC3PocCommonwealthForm"][governor]=1
+        self.trade(port,True)
+        self.assertEqual(treasury[governor],12)
+        s["WC3PocCommonwealthForm"][governor]=2
+        s["WC3PocPoliticalPressure"][port]=5
+        self.trade(port,True)
+        self.assertEqual(treasury[governor],12)
+        s["WC3PocPoliticalPressure"][port]=0
+        s["WC3PocAllegiance"][buyer]=4
+        self.trade(port,True)
+        self.assertEqual(treasury[governor],12)

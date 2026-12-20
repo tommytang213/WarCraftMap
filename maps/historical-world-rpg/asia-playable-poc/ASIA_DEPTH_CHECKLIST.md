@@ -244,3 +244,13 @@ at signing; alternating charters cannot extend a live agreement. Wartime
 suspension, genuine access, the price floor, and a non-stacking tariff all
 remain in effect. The offline check compares actual market quotes before,
 during, and after the extra term and tests war and amendment.
+
+**Foreign purchases can fund public upkeep:** At an unblocked Merchant
+League harbor, 1 gold of an eligible foreign buyer's already-paid market
+price goes to the public treasury. This works only while the buyer's
+faction recognizes the league and the port remains under its governance.
+There is no surcharge or payment to a private bank. Quotes, failed
+purchases, sales, embargoes, and other charter forms never credit it.
+The existing treasury cap applies, and only existing lawful public works
+or relief can spend the proceeds. The test buys and sells actual lots
+while checking public and private balances separately.

@@ -179,7 +179,7 @@ class CommonwealthTests(unittest.TestCase):
     def test_form_catalog_and_shared_charter_economic_choices(self):
         doc=json.loads((SRC.parents[1]/"scenario/polity-forms.json").read_text())
         self.assertIn(b"WC3PocPolityFormCap[3] = 24",compile_polity_forms(doc,SRC.read_bytes()))
-        for invalid in (dict(cap=8), dict(recognitionRounds=25), dict(recognitionRounds=True)):
+        for invalid in (dict(cap=8), dict(recognitionRounds=25), dict(recognitionRounds=True), dict(tradeRevenue=2)):
             with self.assertRaises(ValueError):
                 compile_polity_forms([*doc[:2],dict(doc[-1],**invalid)],SRC.read_bytes())
         self.assertIn(b"WC3PocPolityFormRecognitionRounds[2] = 18",compile_polity_forms(doc,SRC.read_bytes()))
