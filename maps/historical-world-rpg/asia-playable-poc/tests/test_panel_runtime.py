@@ -266,7 +266,7 @@ class PanelTests(unittest.TestCase):
         life=[55]
         g = dict(WC3PocDockSlot={0:2}, WC3PocCarrier={0:"cargo"},
                  WC3PocDockOrder=defaultdict(int), WC3PocDockQuotedPort={},
-                 WC3PocDockQuotedDamage={}, WC3PocDockQuotedHull={},
+                 WC3PocDockQuotedDamage={}, WC3PocDockQuotedHull={}, WC3PocDockQuotedGold={}, WC3Poc_DockWorkGold=lambda *a:15,
                  WC3Poc_Say=lambda *a:calls.append(("note",*a)),
                  WC3Poc_DockVoyageAction=lambda *_:3, WC3Poc_PrizeMenuShow=lambda *a:calls.append(("prize",*a)), WC3Poc_GrowthShow=lambda *a:calls.append(("growth",*a)),
                  WC3Poc_DockSurveyAction=lambda *_:6, WC3Poc_ShipSpecial=lambda *_:True,
@@ -362,7 +362,7 @@ class PanelTests(unittest.TestCase):
                  WC3PocCarrier={0:None}, WC3PocCargoUsed={0:0}, WC3PocPreferredCarrier={0:None},
                  WC3PocShipClass={2:3}, WC3Poc_LocalPort=lambda _:8,
                  WC3Poc_FindPort=lambda *_:8, WC3Poc_DockYardOffer=lambda p,n:n in (1,3,4),
-                 WC3Poc_DockOrderLabel=lambda n:str(n), WC3Poc_DockRefitLabel=lambda n,d:str(n),
+                 WC3Poc_DockOrderLabel=lambda n:str(n), WC3Poc_DockRefitLabel=lambda p,port,n,d:str(n), WC3Poc_SurveyGold=lambda *_:30, WC3PocDockSurveyGold={},
                  DialogClear=lambda *_:None, DialogDisplay=lambda *_:None, DialogSetMessage=lambda *_:None,
                  GetUnitName=str, GetOwningPlayer=lambda _:0, GetUnitTypeId=lambda _:1,
                  GetWidgetLife=lambda _:92, BlzGetUnitMaxHP=lambda _:100, R2I=int, I2S=str,
@@ -564,7 +564,7 @@ class PanelTests(unittest.TestCase):
                WC3Poc_SurveyHullValid=lambda *_:True,WC3Poc_PoliticalTradeOpen=lambda *_:True,
                WC3Poc_RoutePing=lambda *a:calls.append(("pin",*a)),
                WC3PocDockShip={0:"old"},WC3PocShip={2:"old"},WC3Poc_ShipSelect=lambda *_:True,
-               WC3Poc_SurveyStart=lambda *a:calls.append(("start",*a)))
+               WC3Poc_SurveyStart=lambda *a:calls.append(("start",*a)), WC3Poc_SurveyGold=lambda *_:30, WC3PocDockSurveyGold={0:30}, WC3Poc_Say=lambda *_:None)
         run_functions(g,[(SRC,"WC3Poc_DockSurveyAction")])
         act=g["WC3Poc_DockSurveyAction"]
         self.assertEqual(act(0,0,3,6),7)
@@ -583,6 +583,16 @@ class PanelTests(unittest.TestCase):
         g["WC3PocSurveyHull"][0]="new"
         act(0,0,2,6)
         self.assertEqual(calls,[])
+
+        # Changing a commission invalidates the price shown on an unopened course.
+        g["WC3PocSurveyCourse"][0]=0
+        g["WC3PocDockSurveyCourse"][0]=0
+        g["WC3PocDockSurveyGold"][0]=20
+        act(0,0,1,6)
+        self.assertNotIn(("start",0,0,1),calls)
+        g["WC3PocDockSurveyGold"][0]=30
+        act(0,0,1,6)
+        self.assertIn(("start",0,0,1),calls)
 
     def test_research_preview_and_commit_recheck_school_gate_and_price(self):
         calls=[]

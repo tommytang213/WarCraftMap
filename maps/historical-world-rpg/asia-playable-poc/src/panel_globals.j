@@ -34,6 +34,7 @@
     integer array WC3PocDockPort
     integer array WC3PocDockOrder
     integer array WC3PocDockQuotedPort
+    integer array WC3PocDockQuotedGold
     integer array WC3PocDockQuotedDamage
     unit array WC3PocDockQuotedHull
     integer array WC3PocDockSlot
@@ -61,6 +62,7 @@
     integer array WC3PocCompanyMenuDefense
     integer array WC3PocDockSurveySerial
     integer array WC3PocDockSurveyCourse
+    integer array WC3PocDockSurveyGold
     integer array WC3PocDockSurveyNext
     unit array WC3PocDockSurveyHull
     dialog array WC3PocResearchMenu

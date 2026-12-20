@@ -18,6 +18,7 @@ class MerchantJunkTests(unittest.TestCase):
         self.hp, self.life, self.speed, self.name = 450, 450.0, 300.0, ""
         self.damage = 0
         self.s.update(
+            WC3Poc_CoastalHonor=lambda *_:False,
             GetPlayerId=int, Player=int, GetOwningPlayer=lambda u: 0, GetUnitTypeId=lambda u: 1,
             GetWidgetLife=lambda u: self.life, IsUnitLoaded=lambda _:False, IsUnitHidden=lambda _:False, WC3Poc_LocalPort=lambda p: self.near,
             WC3Poc_FindFreeShip=lambda p: 1, WC3Poc_PoliticalTradeOpen=lambda *_: self.open,
@@ -38,7 +39,7 @@ class MerchantJunkTests(unittest.TestCase):
 
             I2R=float, R2I=int, I2S=str, IMinBJ=min, IMaxBJ=max, RMinBJ=min, WC3PocEscortDamagePerService=1.25,
         )
-        names = ("ShipName", "Shipyard", "ShipCommission", "Refit", "InstallDeepHold", "InstallBracing", "InstallRig", "RegisterShip", "VeteranBonus", "ConvoySpeedBonus", "VeteranUpdate", "VeteranFreight")
+        names = ("ShipName", "Shipyard", "ShipCommission", "DockWorkGold", "Refit", "InstallDeepHold", "InstallBracing", "InstallRig", "RegisterShip", "VeteranBonus", "ConvoySpeedBonus", "VeteranUpdate", "VeteranFreight")
         run_functions(self.s, [(SRC / "service_curve.j", "WC3Poc_EffectiveService"), (SRC / "ship_assignment.j", "WC3Poc_ShipAssigned")])
         run_functions(self.s, [(SRC / "naval.j", "WC3Poc_" + n) for n in names] +
                       [(SRC / "market.j", "WC3Poc_HoldCapacity")] +

@@ -44,3 +44,12 @@ unchanged while developing this pass.
   its exact campaign post. The sealed lot is not interchangeable with
   company rations or market cargo; changing the front or company does not
   make it redeemable somewhere else.
+- The 5 coastal commissions now record one actual named delivery each. Players
+  can earn the delivery credit on their first or a standing freight run under
+  that commission. The resulting privilege is local and suspended if the seat
+  changes authority or the captain no longer serves it: Guangzhou grants
+  longer freight, Quanzhou a separate one-use bond guarantee, Ryukyu cheaper
+  survey outfits, Manila cheaper deep holds, and Hue cheaper repairs. These
+  are not original promotions. The original guarantee has priority and cannot
+  be spent alongside Quanzhou's. Survey and shipyard terms recheck their
+  quoted discount before charging.

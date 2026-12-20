@@ -15,3 +15,5 @@
     boolean array WC3PocDispatchRenewing
     integer array WC3PocDispatchRenewAfter
     boolean array WC3PocCountryBondReady
+    boolean array WC3PocCoastalService
+    boolean array WC3PocFujianGuaranteeUsed

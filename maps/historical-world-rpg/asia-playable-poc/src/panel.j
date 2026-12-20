@@ -930,7 +930,7 @@ function WC3Poc_DockOrderLabel takes integer hull returns string
     return "Hangzhou Guardship (540 gold / 72 lumber)"
 endfunction
 
-function WC3Poc_DockRefitLabel takes integer fitting, integer damage returns string
+function WC3Poc_DockRefitLabel takes player p, integer port, integer fitting, integer damage returns string
     if fitting == 1 then
         return "Hull bracing (up to 95 gold / 18 lumber)"
     elseif fitting == 2 then
@@ -938,9 +938,9 @@ function WC3Poc_DockRefitLabel takes integer fitting, integer damage returns str
     elseif fitting == 3 then
         return "Broadside drill (up to 110 gold / 12 lumber)"
     elseif fitting == 4 then
-        return "Repair (gold / lumber): " + I2S(8 + (damage + 19) / 20) + "/" + I2S(2 + damage / 150)
+        return "Repair (gold / lumber): " + I2S(WC3Poc_DockWorkGold(p, port, 4, damage)) + "/" + I2S(2 + damage / 150)
     elseif fitting == 5 then
-        return "Deep hold (105 gold / 17 lumber)"
+        return "Deep hold (gold / lumber): " + I2S(WC3Poc_DockWorkGold(p, port, 5, 0)) + "/17"
     endif
     return "Packet rig (92 gold / 14 lumber)"
 endfunction
@@ -981,7 +981,7 @@ function WC3Poc_DockShow takes player p, integer i, integer selected, integer vi
         else
             set u = WC3PocDockQuotedHull[i]
             if u != null then
-                call DialogSetMessage(WC3PocDockMenu[i], GetUnitName(u) + " | " + WC3Poc_DockRefitLabel(n, WC3PocDockQuotedDamage[i]))
+                call DialogSetMessage(WC3PocDockMenu[i], GetUnitName(u) + " | " + WC3Poc_DockRefitLabel(p, WC3PocDockQuotedPort[i], n, WC3PocDockQuotedDamage[i]))
             endif
         endif
         call WC3Poc_DockAdd(i, 1, "Confirm shipyard order")
@@ -1002,14 +1002,15 @@ function WC3Poc_DockShow takes player p, integer i, integer selected, integer vi
                 call WC3Poc_DockAdd(i, 3, "Abandon the survey")
             endif
         else
+            set WC3PocDockSurveyGold[i] = WC3Poc_SurveyGold(p, 1)
             if not WC3PocSurveyDone[i * 4 + 1] then
-                call WC3Poc_DockAdd(i, 1, "Survey Tayouan (30 gold / 4 lumber)")
+                call WC3Poc_DockAdd(i, 1, "Survey Tayouan (gold / lumber): " + I2S(WC3Poc_SurveyGold(p, 1)) + "/4")
             endif
             if not WC3PocSurveyDone[i * 4 + 2] then
-                call WC3Poc_DockAdd(i, 2, "Survey Manila (50 gold / 6 lumber)")
+                call WC3Poc_DockAdd(i, 2, "Survey Manila (gold / lumber): " + I2S(WC3Poc_SurveyGold(p, 2)) + "/6")
             endif
             if WC3PocSurveyDone[i * 4 + 1] and WC3PocSurveyDone[i * 4 + 2] and not WC3PocSurveyDone[i * 4 + 3] then
-                call WC3Poc_DockAdd(i, 4, "Survey Nagasaki and Quanzhou (75 gold / 10 lumber)")
+                call WC3Poc_DockAdd(i, 4, "Survey Nagasaki and Quanzhou (gold / lumber): " + I2S(WC3Poc_SurveyGold(p, 3)) + "/10")
             endif
         endif
         call WC3Poc_DockAdd(i, 15, "Back to the ship registry")
@@ -1085,7 +1086,7 @@ function WC3Poc_DockShow takes player p, integer i, integer selected, integer vi
         loop
             exitwhen n > 6
             if (n != 4 or damage > 1) and (n < 5 or WC3PocShipClass[i * 8 + selected] == 3) then
-                call WC3Poc_DockAdd(i, n, WC3Poc_DockRefitLabel(n, damage))
+                call WC3Poc_DockAdd(i, n, WC3Poc_DockRefitLabel(p, WC3PocDockYard[i], n, damage))
             endif
             set n = n + 1
         endloop
@@ -1223,7 +1224,9 @@ function WC3Poc_DockSurveyAction takes player p, integer i, integer action, inte
             call WC3Poc_RoutePing(p, next, "Coastal survey", u)
         endif
     elseif view == 6 and course == 0 and WC3PocDockSurveyCourse[i] == 0 and WC3PocSurveySerial[i] == WC3PocDockSurveySerial[i] and (action == 1 or action == 2 or action == 4) and slot > 0 and slot <= 6 and WC3PocDockShip[i] != null and WC3PocDockShip[i] == WC3PocShip[i * 8 + slot] then
-        if WC3Poc_ShipSelect(p, i, slot) then
+        if WC3PocDockSurveyGold[i] != WC3Poc_SurveyGold(p, 1) then
+            call WC3Poc_Say(p, "Your survey quote changed. Review the updated cost before departing.")
+        elseif WC3Poc_ShipSelect(p, i, slot) then
             if action == 4 then
                 call WC3Poc_SurveyStart(p, i, 3)
             else
@@ -1695,7 +1698,9 @@ function WC3Poc_DockAction takes player p, integer i, integer action returns not
         set WC3PocDockOrder[i] = 0
         if action == 1 and order >= 1 and order <= 6 then
             if port > 0 and same and WC3PocDockQuotedHull[i] == refit and WC3Poc_FindPort(p, refit) == port and (order != 4 or BlzGetUnitMaxHP(refit) - R2I(GetWidgetLife(refit)) <= WC3PocDockQuotedDamage[i]) then
-                if WC3Poc_ShipSelect(p, i, selected) then
+                if (order == 4 or order == 5) and WC3PocDockQuotedGold[i] != WC3Poc_DockWorkGold(p, port, order, WC3PocDockQuotedDamage[i]) then
+                    call WC3Poc_Say(p, "Your shipyard quote changed. Review the updated cost before confirming.")
+                elseif WC3Poc_ShipSelect(p, i, selected) then
                     call WC3Poc_Refit(p, order)
                 endif
             else
@@ -1733,6 +1738,9 @@ function WC3Poc_DockAction takes player p, integer i, integer action returns not
             set WC3PocDockQuotedPort[i] = port
             set WC3PocDockQuotedHull[i] = refit
             set WC3PocDockQuotedDamage[i] = WC3PocDockRepairDamage[i]
+            if action == 4 or action == 5 then
+                set WC3PocDockQuotedGold[i] = WC3Poc_DockWorkGold(p, port, action, WC3PocDockQuotedDamage[i])
+            endif
             set view = 9
         endif
     elseif action >= 1 and action <= 6 and selected == 0 and WC3PocDockOffer[i * 16 + action] != null and WC3PocDockOffer[i * 16 + action] == WC3PocShip[i * 8 + action] then
@@ -2846,6 +2854,7 @@ function WC3Poc_DiplomacyShow takes player p, integer i, integer view returns no
         endif
     elseif view == 1 then
         call DialogSetMessage(WC3PocDiplomacyMenu[i], "Captain origins and commissions")
+        call WC3Poc_CoastalHonorBoard(p, f)
         if WC3PocBackground[i] == 0 and WC3PocCouncilRounds < 3 then
             call WC3Poc_DiplomacyAdd(i, 1, "Merchant: 50 gold and 5 lumber")
             call WC3Poc_DiplomacyAdd(i, 2, "Pilot: 18 gold, 15 lumber and 2 Ryukyu trust")

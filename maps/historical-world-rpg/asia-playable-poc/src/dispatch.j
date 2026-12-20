@@ -6,6 +6,9 @@ function WC3Poc_DispatchTerms takes player p, integer i, integer n returns integ
     if (port == 4 and WC3PocStoryResult[i * 256 + 216] == 432) or (port == 2 and WC3PocStoryResult[i * 256 + 216] == 433) then
         set rounds = rounds + 2
     endif
+    if WC3Poc_CoastalHonor(p, 1, port) then
+        set rounds = rounds + 2
+    endif
     return rounds
 endfunction
 
@@ -68,6 +71,7 @@ function WC3Poc_DispatchClose takes player p, integer i, boolean deliver returns
                 set WC3PocCarrier[i] = null
             endif
             call WC3Poc_VeteranFreight(p, u)
+            call WC3Poc_StampCoastalService(p, n, port)
             if recurring then
                 call WC3Poc_StoryCost(p, 0 - WC3PocDispatchPay[n] - 2, 0)
                 call WC3Poc_Say(p, "Standing order delivered. Paid " + I2S(WC3PocDispatchPay[n] - 8) + " gold plus your 10 gold bond. No bonus trust.")
@@ -93,8 +97,10 @@ function WC3Poc_DispatchReturn takes player p, integer i returns boolean
     local integer lots = WC3PocDispatchLots[n]
     local unit u = WC3PocDispatchCarrier[i]
     local integer refund = 6
+    local boolean country = WC3PocCountryBondReady[i] and WC3Poc_SponsorAudience(i, 11)
+    local boolean coastal = not country and not WC3PocFujianGuaranteeUsed[i] and WC3Poc_CoastalHonor(p, 2, fromPort)
     local integer key = i * 64 + n
-    if WC3PocCountryBondReady[i] and WC3Poc_SponsorAudience(i, 11) then
+    if country or coastal then
         set refund = 10
     endif
     if n <= 0 or WC3PocCouncilRounds >= WC3PocDispatchDeadline[i] or WC3Poc_PoliticalTradeOpen(p, WC3PocDispatchTo[n]) then
@@ -108,9 +114,12 @@ function WC3Poc_DispatchReturn takes player p, integer i returns boolean
         set WC3PocDispatchActive[i] = 0
         set WC3PocDispatchRenewing[i] = false
         set WC3PocDispatchCarrier[i] = null
-        if refund == 10 then
+        if country then
             set WC3PocCountryBondReady[i] = false
             call WC3Poc_Say(p, "Country guarantee redeemed: your full 10 gold bond was returned. You kept the goods.")
+        elseif coastal then
+            set WC3PocFujianGuaranteeUsed[i] = true
+            call WC3Poc_Say(p, "Quanzhou guarantee redeemed: your full 10 gold bond was returned. You kept the goods.")
         else
             call WC3Poc_Say(p, "Order closed after the port closure. The sponsor returned 6 of your 10 gold bond; you kept the goods.")
         endif
@@ -200,6 +209,8 @@ function WC3Poc_DispatchBoard takes player p, integer i returns nothing
             call WC3Poc_Say(p, "The destination closed after booking. The deadline has not changed. Use -route return to mark the booking harbor.")
             if WC3PocCountryBondReady[i] and WC3Poc_SponsorAudience(i, 11) then
                 call WC3Poc_Say(p, "Before the deadline, take the same loaded carrier back to " + WC3PocPortName[WC3PocDispatchFrom[n]] + " and use -dispatch return to claim your full 10 gold guarantee.")
+            elseif not WC3PocFujianGuaranteeUsed[i] and WC3Poc_CoastalHonor(p, 2, WC3PocDispatchFrom[n]) then
+                call WC3Poc_Say(p, "Quanzhou guarantee available for this qualifying bond return: 10 gold.")
             else
                 call WC3Poc_Say(p, "Before the deadline, take the same loaded carrier back to " + WC3PocPortName[WC3PocDispatchFrom[n]] + " and use -dispatch return for a 6 gold partial bond refund.")
             endif

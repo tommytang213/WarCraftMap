@@ -132,14 +132,14 @@ class HavenTests(unittest.TestCase):
 
     def test_ordinary_yard_does_not_charge_or_repair_a_convoy_escort(self):
         s = self.s
-        s.update(GetPlayerId=int, WC3Poc_FindPort=lambda *_:3, WC3Poc_Shipyard=lambda *_:True,
+        s.update(GetPlayerId=int, WC3Poc_CoastalHonor=lambda *_:False, WC3Poc_FindPort=lambda *_:3, WC3Poc_Shipyard=lambda *_:True,
                  WC3PocShipBraced=defaultdict(bool), WC3PocShipDrilled=defaultdict(bool),
                  WC3PocShipXP=defaultdict(int), WC3Poc_SponsorRefitCost=self.pay,
                  BlzSetUnitMaxHP=lambda *_:None, BlzSetUnitArmor=lambda *_:None,
                  BlzGetUnitArmor=lambda *_:0., BlzSetUnitAttackCooldown=lambda *_:None,
                  BlzGetUnitAttackCooldown=lambda *_:1., RMaxBJ=max, R2I=int)
         run_functions(s, [(SRC.with_name("naval.j"), "WC3Poc_" + name)
-                          for name in ("Refit", "InstallDeepHold", "InstallBracing")])
+                          for name in ("DockWorkGold", "Refit", "InstallDeepHold", "InstallBracing")])
         s["WC3PocEscortAssignment"][0] = 1
         s["WC3PocImportEscortHull"][1] = "escort"
         for kind in range(1,5):

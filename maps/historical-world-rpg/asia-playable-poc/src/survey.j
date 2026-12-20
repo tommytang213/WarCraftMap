@@ -34,20 +34,31 @@ function WC3Poc_SurveyCancel takes integer i returns nothing
     set WC3PocSurveySecond[i] = false
 endfunction
 
+function WC3Poc_SurveyGold takes player p, integer course returns integer
+    local integer charge = 30
+    if course == 2 then
+        set charge = 50
+    elseif course == 3 then
+        set charge = 75
+    endif
+    if WC3Poc_CoastalHonor(p, 3, 6) then
+        set charge = charge - 10
+    endif
+    return charge
+endfunction
+
 function WC3Poc_SurveyStart takes player p, integer i, integer course returns boolean
     local integer stop = WC3Poc_SurveyStop(course)
     local integer key = WC3PocShipSelected[i]
     local unit u = WC3PocShip[key]
     local integer study = 2
-    local integer gold = 30
+    local integer gold = WC3Poc_SurveyGold(p, course)
     local integer wood = 4
     if course == 2 then
         set study = 7
-        set gold = 50
         set wood = 6
     elseif course == 3 then
         set study = 10
-        set gold = 75
         set wood = 10
     endif
     if stop == 0 or WC3PocSurveyCourse[i] != 0 or WC3PocSurveyDone[i * 4 + course] then
@@ -124,10 +135,10 @@ function WC3Poc_SurveyBoard takes player p, integer i returns nothing
     else
         call WC3Poc_Say(p, "Ryukyu surveys require a commissioned Signal Cutter and both harbors already charted.")
         if not WC3PocSurveyDone[i * 4 + 1] then
-            call WC3Poc_Say(p, "-chart survey 1: Tayouan and return; Coastal Signal Schools, 30 gold and 4 lumber.")
+            call WC3Poc_Say(p, "-chart survey 1: Tayouan and return; Coastal Signal Schools. Gold: " + I2S(WC3Poc_SurveyGold(p, 1)) + " / 4 lumber.")
         endif
         if not WC3PocSurveyDone[i * 4 + 2] then
-            call WC3Poc_Say(p, "-chart survey 2: Manila and return; Ryukyu Relay Office, 50 gold and 6 lumber.")
+            call WC3Poc_Say(p, "-chart survey 2: Manila and return; Ryukyu Relay Office. Gold: " + I2S(WC3Poc_SurveyGold(p, 2)) + " / 6 lumber.")
         endif
         if not WC3PocSurveyDone[i * 4 + 3] then
             call WC3Poc_Say(p, "Advanced circuit: Ryukyu, Nagasaki, Quanzhou and back. Requires the Nagasaki Sail Survey Desk and both earlier circuits.")

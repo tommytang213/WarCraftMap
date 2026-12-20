@@ -33,6 +33,7 @@ class SurveyRuntimeTests(unittest.TestCase):
             return True
 
         state.update(
+            I2S=str, WC3Poc_CoastalHonor=lambda *_:False,
             GetPlayerId=int, GetUnitTypeId=lambda u: 1 if u in owner else 0,
             GetOwningPlayer=owner.get, GetWidgetLife=lambda _: 100.,
             IsUnitLoaded=lambda _: False, IsUnitHidden=lambda _: False,
@@ -44,7 +45,7 @@ class SurveyRuntimeTests(unittest.TestCase):
             WC3Poc_VeteranUpdate=lambda key: updates.append(key),
         )
         run_functions(state, [(SRC / "survey.j", "WC3Poc_" + name) for name in
-                              ("SurveyStop", "SurveyNext", "SurveyHullValid", "SurveyCancel",
+                              ("SurveyStop", "SurveyNext", "SurveyHullValid", "SurveyCancel", "SurveyGold",
                                "SurveyStart", "SurveyCheck", "SurveyBoard")] +
                       [(SRC / "naval.j", "WC3Poc_ConvoyService")])
         start, check = state["WC3Poc_SurveyStart"], state["WC3Poc_SurveyCheck"]

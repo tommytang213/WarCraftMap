@@ -13,13 +13,13 @@ class MerchantRuntimeTests(unittest.TestCase):
         fields = (
             "LotBasis LotOrigin LotIllicit PirateInfamy PiratePrizeProceeds Cargo CargoUsed MerchantProfit MerchantScore MerchantRoutes "
             "PortRespect StoryResult GazetteAskNow GazetteBidNow OfferPrice BidPrice MarketOffer MarketDemand "
-            "Carrier PortVisitor DispatchActive CountryBondReady DispatchStudy DispatchGood DispatchLots DispatchRenewing DispatchRenewAfter DispatchFulfilled ResearchStage GoodName PiracyRiskUntil OfferCap DemandCap PoliticalPressure"
+            "Carrier PortVisitor DispatchActive CountryBondReady DispatchStudy DispatchGood DispatchLots DispatchRenewing FujianGuaranteeUsed DispatchRenewAfter DispatchFulfilled ResearchStage GoodName PiracyRiskUntil OfferCap DemandCap PoliticalPressure"
         )
         self.s = {f"WC3Poc{name}": defaultdict(int) for name in fields.split()}
         self.cash = 100
         self.open = True
         self.s.update(
-            WC3Poc_HoldCapacity=lambda *_: 12, WC3Poc_SponsorAudience=lambda *_:False, IMaxBJ=max, IMinBJ=min, I2S=str, GetPlayerId=lambda p: p,
+            WC3Poc_HoldCapacity=lambda *_: 12, WC3Poc_CoastalHonor=lambda *_:False, WC3Poc_StampCoastalService=lambda *_:None, WC3Poc_SponsorAudience=lambda *_:False, IMaxBJ=max, IMinBJ=min, I2S=str, GetPlayerId=lambda p: p,
             WC3Poc_Say=lambda p, message: None, WC3Poc_MarketClosedMessage=lambda *_: "closed",
             WC3Poc_AccordTariff=lambda *_: 0, WC3Poc_CommonwealthTradeRevenue=lambda *_: None, WC3Poc_RecognitionTariff=lambda *_: 0, WC3Poc_HavenSite=lambda port: port in (3, 7), WC3Poc_HavenMemberAt=lambda *_: False,
             WC3Poc_StoryCost=self.cost, WC3Poc_FindPortMatching=lambda p, u, n: n,

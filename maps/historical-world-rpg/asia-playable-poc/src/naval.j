@@ -319,6 +319,19 @@ function WC3Poc_HavenRig takes player p, integer i returns nothing
     set escort = null
 endfunction
 
+function WC3Poc_DockWorkGold takes player p, integer port, integer fitting, integer missing returns integer
+    if fitting == 5 then
+        if WC3Poc_CoastalHonor(p, 4, port) then
+            return 93
+        endif
+        return 105
+    endif
+    if WC3Poc_CoastalHonor(p, 5, port) then
+        return 4 + (missing + 19) / 20
+    endif
+    return 8 + (missing + 19) / 20
+endfunction
+
 function WC3Poc_Refit takes player p, integer kind returns nothing
     local integer i = GetPlayerId(p)
     local integer key = WC3PocShipSelected[i]
@@ -370,11 +383,11 @@ function WC3Poc_Refit takes player p, integer kind returns nothing
         elseif kind == 5 then
             if port != 8 or not WC3PocBranchStudyDone[32 * i + 5] then
                 call WC3Poc_Say(p, "Deep holds need the Cargo Survey Office and the Manila shipyard.")
-            elseif WC3Poc_StoryCost(p, 105, 17) then
+            elseif WC3Poc_StoryCost(p, WC3Poc_DockWorkGold(p, port, 5, 0), 17) then
                 call WC3Poc_InstallDeepHold(key)
                 call WC3Poc_Say(p, "Deep hold installed: 3 additional lots, 24 less speed.")
             else
-                call WC3Poc_Say(p, "A deep hold costs 105 gold and 17 lumber.")
+                call WC3Poc_Say(p, "Deep hold costs " + I2S(WC3Poc_DockWorkGold(p, port, 5, 0)) + " gold and 17 lumber.")
             endif
         elseif not WC3PocBranchStudyDone[32 * i + 2] or WC3PocShipFreight[key] < 1 then
             call WC3Poc_Say(p, "Packet rig needs Coastal Signal Schools and a delivery by this hull.")
@@ -389,7 +402,7 @@ function WC3Poc_Refit takes player p, integer kind returns nothing
         set missing = BlzGetUnitMaxHP(u) - R2I(GetWidgetLife(u))
         if missing <= 1 then
             call WC3Poc_Say(p, "Your selected ship is already sound.")
-        elseif WC3Poc_StoryCost(p, 8 + (missing + 19) / 20, 2 + missing / 150) then
+        elseif WC3Poc_StoryCost(p, WC3Poc_DockWorkGold(p, port, 4, missing), 2 + missing / 150) then
             call SetWidgetLife(u, I2R(BlzGetUnitMaxHP(u)))
             call WC3Poc_Say(p, "Repairs completed.")
         else

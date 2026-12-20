@@ -12,7 +12,7 @@ class CountryWritTests(unittest.TestCase):
         self.allies = set()
         self.accounts = {0: 80, 2: 50, 4: 95}
         self.messages = []
-        self.s = dict(GetPlayerId=int, Player=int, WC3PocOriginalRank=self.ranks,
+        self.s = dict(WC3Poc_CoastalHonor=lambda *_:False, GetPlayerId=int, Player=int, WC3PocOriginalRank=self.ranks,
                       WC3PocSponsorWritSpent=self.spent,
                       IsPlayerAlly=lambda a,b:(a,b) in self.allies,
                       WC3Poc_Say=lambda p,m:self.messages.append((p,m)), WC3Poc_StoryCost=self.cost)
