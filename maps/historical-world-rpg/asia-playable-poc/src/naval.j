@@ -52,7 +52,11 @@ function WC3Poc_VeteranUpdate takes integer key returns nothing
         set speed = speed * (1.0 + 0.01 * I2R(WC3Poc_VeteranBonus(WC3PocShipFreight[key])))
     else
         set speed = speed * (1.0 + 0.01 * I2R(WC3Poc_ConvoySpeedBonus(WC3PocShipFreight[key])))
-        set damage = damage + damage * WC3Poc_VeteranBonus(WC3PocShipXP[key]) / 100 + R2I(WC3Poc_EffectiveService(WC3PocSeaDrills[GetPlayerId(GetOwningPlayer(u))]) * WC3PocEscortDamagePerService)
+        set damage = damage + damage * WC3Poc_VeteranBonus(WC3PocShipXP[key]) / 100
+        // Personal hull history stays with the vessel; command training requires its registered captain.
+        if GetPlayerId(GetOwningPlayer(u)) == key / 8 then
+            set damage = damage + R2I(WC3Poc_EffectiveService(WC3PocSeaDrills[key / 8]) * WC3PocEscortDamagePerService)
+        endif
         if WC3PocShipDrilled[key] then
             set damage = damage + 8
         endif
@@ -63,6 +67,31 @@ function WC3Poc_VeteranUpdate takes integer key returns nothing
     endif
     call SetUnitMoveSpeed(u, RMinBJ(522.0, speed))
     set u = null
+endfunction
+
+function WC3Poc_ShipOwnerChanged takes nothing returns nothing
+    local unit hull = GetTriggerUnit()
+    local integer i = 0
+    local integer key = 0
+    if hull == null or GetUnitTypeId(hull) == 0 or GetWidgetLife(hull) <= 0.405 then
+        set hull = null
+        return
+    endif
+    loop
+        exitwhen i >= 12
+        set key = i * 8 + 1
+        loop
+            exitwhen key > i * 8 + 6
+            if WC3PocShip[key] == hull and WC3PocShipClass[key] == 2 then
+                call WC3Poc_VeteranUpdate(key)
+                set hull = null
+                return
+            endif
+            set key = key + 1
+        endloop
+        set i = i + 1
+    endloop
+    set hull = null
 endfunction
 
 function WC3Poc_DoctrineSeaAward takes player p, integer winning returns nothing
@@ -688,6 +717,7 @@ endfunction
 function WC3Poc_NavalInit takes nothing returns nothing
     local trigger chat = CreateTrigger()
     local trigger deaths = CreateTrigger()
+    local trigger transfers = CreateTrigger()
     local integer i = 0
     loop
         exitwhen i >= 12
@@ -699,7 +729,10 @@ function WC3Poc_NavalInit takes nothing returns nothing
     call TriggerAddAction(chat, function WC3Poc_ShipChat)
     call TriggerRegisterAnyUnitEventBJ(deaths, EVENT_PLAYER_UNIT_DEATH)
     call TriggerAddAction(deaths, function WC3Poc_ShipDeath)
+    call TriggerRegisterAnyUnitEventBJ(transfers, EVENT_PLAYER_UNIT_CHANGE_OWNER)
+    call TriggerAddAction(transfers, function WC3Poc_ShipOwnerChanged)
     call TimerStart(CreateTimer(), 1.0, true, function WC3Poc_ShipTimer)
     set chat = null
     set deaths = null
+    set transfers = null
 endfunction

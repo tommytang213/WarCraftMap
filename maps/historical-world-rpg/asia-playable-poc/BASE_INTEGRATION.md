@@ -292,3 +292,12 @@ or the port is blockaded. This prevents a tier purchase from adding stock
 and capacity before the damaged works reopen. Denial preserves both funds
 and the original rank-based sponsor warrant. Reconstruction, ordinary
 research and bank access keep their separate rules.
+
+An exact registered Escort that changes native owner keeps its individual
+fitting and service record but loses the old captain's command damage bonus.
+A unit transferred back to its registered captain while the registry slot is
+still intact regains that captain's current bonus once. A temporary owner
+cannot borrow either captain's command bonus or change the registry with the
+owner event. Unregistered original ships are outside this handler. The
+offline fixture verifies calculated base damage and unchanged hull service;
+native delivery of Warcraft ownership events is not exercised.

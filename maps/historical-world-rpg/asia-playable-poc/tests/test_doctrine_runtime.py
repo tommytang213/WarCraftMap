@@ -22,7 +22,7 @@ class DoctrineRuntimeTests(unittest.TestCase):
         self.owner = {"Guard": 0, "Bow": 0, "Other": 1, "One": 0, "Two": 0, "Packet": 0, "Foreign": 1}
         self.armor, self.damage, self.speed = {}, {}, {}
         self.s.update(
-            GetPlayerId=int, GetUnitTypeId=lambda u:int(u in self.owner), GetOwningPlayer=self.owner.get, GetWidgetLife=lambda _: 100.0,
+            GetPlayerId=int, GetTriggerUnit=lambda: None, GetUnitTypeId=lambda u:int(u in self.owner), GetOwningPlayer=self.owner.get, GetWidgetLife=lambda _: 100.0,
             I2R=float, R2I=int, IMinBJ=min, RMinBJ=min,
             WC3PocGuardArmorPerService=0.5, WC3PocBowDamagePerService=1.25,
             WC3PocEscortDamagePerService=1.25,
@@ -42,7 +42,7 @@ class DoctrineRuntimeTests(unittest.TestCase):
         }.items():
             self.s["WC3Poc" + name].update(data)
         names = {"doctrine": ("DoctrineLandApply", "DoctrineLandAward"),
-                 "naval": ("VeteranBonus", "ConvoySpeedBonus", "VeteranUpdate", "DoctrineSeaAward", "ConvoyService")}
+                 "naval": ("VeteranBonus", "ConvoySpeedBonus", "VeteranUpdate", "DoctrineSeaAward", "ConvoyService", "ShipOwnerChanged")}
         run_functions(self.s, [(SRC / "service_curve.j", "WC3Poc_EffectiveService")])
         run_functions(self.s, [(SRC / (file + ".j"), "WC3Poc_" + name)
                                for file, functions in names.items() for name in functions])
@@ -76,6 +76,34 @@ class DoctrineRuntimeTests(unittest.TestCase):
         self.assertEqual(self.s["WC3PocShipXP"][2], 0)
         self.assertEqual(self.damage, {"One": 44, "Two": 40})
         self.assertNotIn("Packet", self.speed)
+
+    def test_owner_change_removes_only_controller_bonus_from_exact_escort(self):
+        s = self.s
+        s["WC3PocSeaDrills"][0] = 8
+        s["WC3PocSeaDrills"][1] = 20
+        s["WC3PocShipXP"][1] = 4
+        s["WC3PocShipFreight"][1] = 2
+        s["WC3PocShipDrilled"][1] = True
+        s["WC3PocShipRigged"][1] = True
+        target = ["One"]
+        s["GetTriggerUnit"] = lambda: target[0]
+        s["WC3Poc_VeteranUpdate"](1)
+        self.assertEqual(self.damage, {"One": 51})
+        speed = self.speed["One"]
+        self.owner["One"] = 1
+        s["WC3Poc_ShipOwnerChanged"]()
+        self.assertEqual(self.damage, {"One": 41})
+        self.assertEqual(self.speed["One"], speed)
+        self.assertEqual(s["WC3PocShipXP"][1], 4)
+        self.assertEqual(s["WC3PocSeaDrills"][1], 20)
+        self.owner["One"] = 0
+        s["WC3Poc_ShipOwnerChanged"]()
+        s["WC3Poc_ShipOwnerChanged"]()
+        self.assertEqual(self.damage, {"One": 51})
+        target[0] = "LegacyHull"
+        self.owner["LegacyHull"] = 1
+        s["WC3Poc_ShipOwnerChanged"]()
+        self.assertEqual(self.damage, {"One": 51})
 
     def test_long_campaign_service_tapers_without_erasing_record(self):
         effective = self.s["WC3Poc_EffectiveService"]
