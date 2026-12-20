@@ -131,6 +131,8 @@ class CompanyWarRuntimeTests(unittest.TestCase):
         self.assertEqual(bonus(1, 3), 0.0)
         s["WC3PocCouncilRounds"] = 5
         self.assertEqual(bonus(1, 3), 1.25)
+        s["WC3PocCompanyRole"][1] = 2
+        self.assertEqual(bonus(1, 3), 1.5)  # Qualified bows trade higher muster cost for stronger support.
         s["WC3PocCompanyUnit"][1] = "sameSide"
         self.assertEqual(bonus(1, 3), 0.0)
         s["WC3PocCompanyUnit"][1] = "attacker"

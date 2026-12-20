@@ -103,6 +103,8 @@ function WC3Poc_FrontSupportBonus takes integer attacker, integer port returns r
     endif
     if WC3PocCompanyRole[key] == 3 then
         return 2.0
+    elseif WC3PocCompanyRole[key] == 2 then
+        return 1.5
     endif
     return 1.25
 endfunction

@@ -226,7 +226,10 @@ bonuses compose without double credit. Native evidence: pending.
 ### Land companies playthrough
 
 Muster a Guard and a Bowman at a chartered muster port with the trust and funds
-required. Verify the 2 stock types engage as melee and ranged units. Compare
+required. Verify the 2 stock types engage as melee and ranged units. For the
+same 2-ration reinforcement, the costlier Bowman adds 1.50 resistance damage
+instead of the Guard’s 1.25, only while the exact supplied company holds the
+active post at review. This is not extra weapon damage or automatic capture. Compare
 movement before and after running out of rations, and verify restocking buys
 1 actual rice lot at the local price for the correct company and restores speed.
 Check that an idle unit at a second port cannot resupply the selected company,

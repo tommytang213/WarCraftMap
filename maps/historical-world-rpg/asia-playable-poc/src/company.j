@@ -413,7 +413,7 @@ function WC3Poc_CompanyChat takes nothing returns nothing
             endif
             set n = n + 1
         endloop
-        call WC3Poc_Say(p, "Contested inland post: -company reinforce N (infantry 4 rations, spends 2; lancers 6, spend 3). -route front marks the target.")
+        call WC3Poc_Say(p, "Contested inland post: -company reinforce N. Guards and bows need 4 rations and spend 2; bows add more pressure. Lancers need 6 and spend 3. -route front marks the target.")
         call WC3Poc_Say(p, "-company cargo N uses 1 unreserved rice lot from your carrier at the same open harbor.")
         call WC3Poc_Say(p, "-company share A B hands up to 3 rations from nearby company A to company B.")
         call WC3Poc_Say(p, "-company store N uses 1 rice lot from your private warehouse at this harbor.")
