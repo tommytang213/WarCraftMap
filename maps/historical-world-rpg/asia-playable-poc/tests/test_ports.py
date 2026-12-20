@@ -22,13 +22,13 @@ class PortCatalogTests(unittest.TestCase):
         result = compile_ports(self.data, self.src, self.milestones)
         self.assertNotIn(PORT_MARKER, result)
         self.assertIn(b"set WC3PocPortCount = 11", result)
-        self.assertIn(b"set WC3PocStoryCount = 230", result)
+        self.assertIn(b"set WC3PocStoryCount = 240", result)
         for row in self.data["stories"]:
             for side, route in enumerate(row["routes"]):
                 b = row["id"] * 2 + side
                 for k, val in (("Destination", route["destination"]), ("Respect", route["reputation"])):
                     self.assertEqual(result.count(f"set WC3PocStory{k}[{b}] = {val}\n".encode()), 1)
-        self.assertEqual(result.count(b"set WC3PocStoryOutcome["), 460)
+        self.assertEqual(result.count(b"set WC3PocStoryOutcome["), 480)
         self.assertIn(self.milestone_binding(169, "poc_manila_clove_arbitration"), result)
         self.assertIn(self.milestone_binding(170, "poc_nagasaki_tally"), result)
         self.assertIn(self.milestone_binding(174, "poc_ambon_news_haojing"), result)
@@ -241,12 +241,14 @@ class PortCatalogTests(unittest.TestCase):
         from collections import defaultdict
         from jass_subset import run_functions
         fields = ("StoryImpactType StoryImpactGood StoryDestination StoryImpactSettled StoryWorldBranch "
-                  "OfferCap DemandCap MarketOffer MarketDemand PoliticalDefense GoodName")
+                  "OfferCap DemandCap MarketOffer MarketDemand PoliticalDefense GoodName PortRepairUntil PiracyRiskUntil")
         s = {f"WC3Poc{k}": defaultdict(int) for k in fields.split()}
-        s.update(IMinBJ=min, WC3Poc_Say=lambda *_: None)
-        s["WC3PocStoryImpactType"].update({56: 1, 57: 2, 58: 3})
+        s.update(IMinBJ=min, IMaxBJ=max, WC3PocCouncilRounds=25, WC3Poc_Say=lambda *_: None)
+        s["WC3PocStoryImpactType"].update({56: 1, 57: 2, 58: 3, 60: 4, 62: 5, 64: 4})
         s["WC3PocStoryImpactGood"].update({56: 1, 57: 4})
-        s["WC3PocStoryDestination"].update({56: 2, 57: 3, 58: 4})
+        s["WC3PocStoryDestination"].update({56: 2, 57: 3, 58: 4, 60: 5, 62: 6, 64: 7})
+        s["WC3PocPortRepairUntil"].update({5: 29, 7: 24})
+        s["WC3PocPiracyRiskUntil"][6] = 26
         s["WC3PocGoodName"].update({1: "Rice", 4: "Sailcloth"})
         s["WC3PocOfferCap"][33] = 5
         s["WC3PocMarketOffer"][33] = 5
@@ -262,6 +264,15 @@ class PortCatalogTests(unittest.TestCase):
         self.assertEqual(s["WC3PocMarketOffer"][33], 6)
         self.assertEqual(s["WC3PocDemandCap"][52], 0)
         self.assertEqual(s["WC3PocPoliticalDefense"][4], 6)
+        apply(0, 30, 60)
+        apply(1, 30, 60)
+        apply(0, 31, 62)
+        apply(1, 31, 62)
+        apply(0, 32, 64)
+        self.assertEqual(s["WC3PocPortRepairUntil"][5], 27)
+        self.assertEqual(s["WC3PocPortRepairUntil"][7], 24)
+        self.assertEqual(s["WC3PocPiracyRiskUntil"][6], 25)
+        self.assertEqual(s["WC3PocPoliticalDefense"][6], 1)
 
 
     def test_content_unlocks_from_current_world_state(self):

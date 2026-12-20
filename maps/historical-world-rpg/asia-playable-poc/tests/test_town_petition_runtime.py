@@ -1,6 +1,7 @@
 from collections import defaultdict
 from pathlib import Path
 import unittest
+import json
 
 from jass_subset import run_functions
 
@@ -21,7 +22,7 @@ class TownPetitionTests(unittest.TestCase):
                  WC3PocPiracyRiskUntil=defaultdict(int),
                  WC3PocMarketOffer=defaultdict(int,{17:9,33:1}),
                  Player=int, ModuloInteger=lambda a,b:a%b)
-        run_functions(g,[(SRC,"WC3Poc_"+f) for f in ("TownNeed","TownPetitionChoice")])
+        run_functions(g,[(SRC,"WC3Poc_"+f) for f in ("TownPriority","TownPetitionChoice")])
         select=g["WC3Poc_TownPetitionChoice"]
         self.assertEqual(select(1,0),217)
         self.assertEqual(select(2,0),220)
@@ -34,7 +35,37 @@ class TownPetitionTests(unittest.TestCase):
         self.assertNotEqual(select(1,1),217)
         g["WC3PocPiracyRiskUntil"][2]=52
         self.assertEqual(select(2,0),222)
+        g["WC3PocPortRepairUntil"][2] = 55
+        self.assertEqual(select(2,0),222)  # No reconstruction story, so raid appeal is next.
+        g["WC3PocStoryResult"][222] = 444
+        self.assertEqual(select(2,0),220)  # Completed raid appeal cannot hide active rice scarcity.
         closed.add((0,2))
         self.assertEqual(select(2,0),0)
         self.assertEqual(select(2,1),222)
         self.assertEqual(select(0,1),0)
+
+    def test_live_catalog_has_quiet_and_urgent_offers_at_every_port(self):
+        d=json.loads((SRC.parent.parent/"scenario/ports.json").read_text())
+        petitions=[s for s in d["stories"] if s.get("gate",{}).get("kind")=="townPetition"]
+        r, raid, stock = defaultdict(int), defaultdict(int), defaultdict(lambda:9)
+        g=dict(WC3PocTownPetitionFirst=petitions[0]["id"], WC3PocStoryCount=len(d["stories"]),
+               WC3PocStoryPort={s["id"]:s["port"] for s in petitions},
+               WC3PocStoryGateKind={s["id"]:18 for s in petitions},
+               WC3PocStoryGateValue={s["id"]:s["gate"]["value"] for s in petitions},
+               WC3PocStoryResult=defaultdict(int), WC3PocStorySeed=37, WC3PocCouncilRounds=91,
+               WC3PocPortCount=len(d["ports"]), WC3Poc_PoliticalTradeOpen=lambda *_:True,
+               WC3PocPortRepairUntil=r, WC3PocPiracyRiskUntil=raid, WC3PocMarketOffer=stock,
+               Player=int, ModuloInteger=lambda a,b:a%b)
+        run_functions(g,[(SRC,"WC3Poc_"+f) for f in ("TownPriority","TownPetitionChoice")])
+        for port in d["ports"]:
+            n=port["id"]
+            select=g["WC3Poc_TownPetitionChoice"]
+            with self.subTest(port=n):
+                self.assertEqual(g["WC3PocStoryGateValue"][select(n,0)],1)
+                urgent={s["gate"]["value"] for s in petitions if s["port"]==n}-{1}
+                self.assertTrue(urgent)
+                kind=min(urgent)
+                if kind==2: r[n]=93
+                if kind==3: raid[n]=93
+                if kind==4: stock[n*16+1]=2
+                self.assertEqual(g["WC3PocStoryGateValue"][select(n,0)],kind)

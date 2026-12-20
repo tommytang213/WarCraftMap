@@ -126,11 +126,13 @@ def compile_ports(document, template, history_ids=(), crew_count=4):
                 values.append(value)
             if "impact" in route:
                 effect = route["impact"]
-                effect_ids = {"offer": 1, "demand": 2, "defense": 3}
+                effect_ids = {"offer": 1, "demand": 2, "defense": 3, "repair": 4, "signal": 5}
                 if not isinstance(effect, dict) or set(effect) != {"kind", "good"} or not isinstance(effect["kind"], str) or effect["kind"] not in effect_ids:
                     raise ValueError("invalid story impact")
                 kind = effect_ids[effect["kind"]]
-                good = _number(effect["good"], 0, 0) if kind == 3 else _number(effect["good"], 1, 6)
+                good = _number(effect["good"], 0, 0) if kind >= 3 else _number(effect["good"], 1, 6)
+                if kind >= 4 and (story.get("gate") != {"kind": "townPetition", "value": kind - 2} or route["destination"] != port):
+                    raise ValueError("repair and signal effects must address the matching urgent need at the same port")
                 emit("StoryImpactType", j, kind)
                 emit("StoryImpactGood", j, good)
             terms.append(values)

@@ -170,15 +170,17 @@ endfunction
 
 // Offers are authored, not generated; state determines which civic need
 // is urgent. A quiet board may offer ordinary work as a fallback.
-function WC3Poc_TownNeed takes integer port returns integer
-    if WC3PocPortRepairUntil[port] > WC3PocCouncilRounds then
-        return 2
-    elseif WC3PocPiracyRiskUntil[port] > WC3PocCouncilRounds then
-        return 3
-    elseif WC3PocMarketOffer[port * 16 + 1] <= 2 then
+function WC3Poc_TownPriority takes integer port, integer kind returns integer
+    if kind == 2 and WC3PocPortRepairUntil[port] > WC3PocCouncilRounds then
         return 4
+    elseif kind == 3 and WC3PocPiracyRiskUntil[port] > WC3PocCouncilRounds then
+        return 3
+    elseif kind == 4 and WC3PocMarketOffer[port * 16 + 1] <= 2 then
+        return 2
+    elseif kind == 1 then
+        return 1
     endif
-    return 1
+    return 0
 endfunction
 
 function WC3Poc_TownPetitionChoice takes integer port, integer i returns integer
@@ -193,17 +195,15 @@ function WC3Poc_TownPetitionChoice takes integer port, integer i returns integer
     if first <= 0 or count <= 0 or port <= 0 or port > WC3PocPortCount or i < 0 or i >= 12 or not WC3Poc_PoliticalTradeOpen(Player(i), port) then
         return 0
     endif
-    set need = WC3Poc_TownNeed(port)
     set offset = ModuloInteger(WC3PocStorySeed + port * 11 + i * 7 + WC3PocCouncilRounds / 4, count)
     loop
         exitwhen seen >= count
         set n = first + ModuloInteger(offset + seen, count)
         if WC3PocStoryPort[n] == port and WC3PocStoryGateKind[n] == 18 and WC3PocStoryResult[i * 256 + n] == 0 then
-            if WC3PocStoryGateValue[n] == need then
-                return n
-            elseif WC3PocStoryGateValue[n] == 1 and priority == 0 then
+            set need = WC3Poc_TownPriority(port, WC3PocStoryGateValue[n])
+            if need > priority then
                 set best = n
-                set priority = 1
+                set priority = need
             endif
         endif
         set seen = seen + 1
@@ -257,6 +257,10 @@ function WC3Poc_StoryImpactText takes integer b returns string
         return " First settlement: +1 permanent " + WC3PocGoodName[good] + " demand."
     elseif kind == 3 then
         return " First settlement: +1 harbor defense (max 6)."
+    elseif kind == 4 then
+        return " First settlement: shorten current reconstruction by up to 2 rounds."
+    elseif kind == 5 then
+        return " First settlement: improve harbor defense by 1 (max 6) and shorten active shipping risk by up to 2 rounds."
     endif
     return ""
 endfunction
@@ -268,6 +272,10 @@ function WC3Poc_StoryApplyImpact takes player p, integer n, integer b returns no
     if kind == 0 or WC3PocStoryImpactSettled[n] then
         return
     endif
+    if kind == 4 and WC3PocPortRepairUntil[port] <= WC3PocCouncilRounds then
+        call WC3Poc_Say(p, "The public works already reopened. Your agreement is settled without shortening a new closure.")
+        return
+    endif
     set WC3PocStoryImpactSettled[n] = true
     set WC3PocStoryWorldBranch[n] = b
     if kind == 1 then
@@ -276,8 +284,15 @@ function WC3Poc_StoryApplyImpact takes player p, integer n, integer b returns no
     elseif kind == 2 then
         set WC3PocDemandCap[k] = WC3PocDemandCap[k] + 1
         set WC3PocMarketDemand[k] = IMinBJ(WC3PocDemandCap[k], WC3PocMarketDemand[k] + 1)
-    else
+    elseif kind == 4 then
+        if WC3PocPortRepairUntil[port] > WC3PocCouncilRounds then
+            set WC3PocPortRepairUntil[port] = IMaxBJ(WC3PocCouncilRounds, WC3PocPortRepairUntil[port] - 2)
+        endif
+    elseif kind == 3 or kind == 5 then
         set WC3PocPoliticalDefense[port] = IMinBJ(6, WC3PocPoliticalDefense[port] + 1)
+        if kind == 5 and WC3PocPiracyRiskUntil[port] > WC3PocCouncilRounds then
+            set WC3PocPiracyRiskUntil[port] = IMaxBJ(WC3PocCouncilRounds, WC3PocPiracyRiskUntil[port] - 2)
+        endif
     endif
     call WC3Poc_Say(p, "The first resolution changed the harbor." + WC3Poc_StoryImpactText(b))
 endfunction

@@ -9,9 +9,11 @@ unchanged while developing this pass.
   seed/council phase breaks ties, no new prose generated at runtime. Closing a
   story cannot reopen its same payout. At commit recheck changed conditions;
   accepted jobs retain their actual traveler and resolution. The first batch
-  establishes quiet fallback offers across all 11 harbors and urgent responses
-  at Guangzhou and Quanzhou; extend the urgent pool and adapt repetitive
-  authored arcs in place, preserving reachable branches and receipts.
+  now offers quiet fallback and at least one local urgent petition at every
+  harbor. An unavailable or completed high-priority petition does not hide
+  another live need. Authored outcomes can shorten reconstruction, improve
+  harbor defenses or restore coastal shipping confidence. Adapt weaker old
+  arcs in place, preserving reachable branches and receipts.
 - **Broader loot and progression:** effects must be actual and different at
   playtime, not label-only rarity. Validate any late-career reward with exact
   companions and finished services; no blind native cap edit.
