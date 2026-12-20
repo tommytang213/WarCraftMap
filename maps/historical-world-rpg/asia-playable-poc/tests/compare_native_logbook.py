@@ -203,10 +203,16 @@ def last_snapshot(text):
             raise ValueError(f"invalid standing orders: {label}")
         if label[0] == 46 and (not 1 <= label[1] <= 6 or not re.fullmatch(r"[0456],[012]", data)):
             raise ValueError(f"invalid fleet fitting row: {label}")
+        if label[0] == 47:
+            if not 1 <= label[1] <= 4 or not re.fullmatch(r"(?:0|[4-9]|1[0-9]|2[0-7]),[01],[012],-?\d+,-?\d+", data):
+                raise ValueError(f"invalid company outfit row: {label}")
+            _, work, kit, _, _ = map(int, parts)
+            if kit and not work:
+                raise ValueError(f"outfit has no qualifying field service: {label}")
         active[label] = data
         if label == (99, 0):
             version = parts[0]
-            if version not in {str(n) for n in range(15, 31)}:
+            if version not in {str(n) for n in range(15, 32)}:
                 raise ValueError("incomplete native audit output")
             if (42, 0) in active and len(active[42, 0].split(",")[0]) != (21 if int(version) >= 29 else 15):
                 raise ValueError("accessory slots do not match receipt version")
@@ -236,16 +242,16 @@ def last_snapshot(text):
             if int(version) >= 21:
                 bonds = active[(32, 0)].split(",")[-1]
                 fulfilled = active[(34, 0)].split(",")[1]
-                supported_freight = ({26} if int(version) == 30 else
+                supported_freight = ({26} if int(version) >= 30 else
                                      {22,24,26} if int(version) == 29 else {22})
                 if len(bonds) not in supported_freight or len(fulfilled) != len(bonds):
                     raise ValueError("freight slots do not match receipt version")
-                if int(version) == 30 and any(f == "1" and c != "1" for c, f in zip(bonds, fulfilled)):
+                if int(version) >= 30 and any(f == "1" and c != "1" for c, f in zip(bonds, fulfilled)):
                     raise ValueError("fulfilled freight must have closed its initial booking")
             fleet = {n for k,n in active if k == 46}
             if int(version) < 30 and fleet:
                 raise ValueError("fleet fitting rows require receipt version 30")
-            if int(version) == 30:
+            if int(version) >= 30:
                 if not re.fullmatch(r"(?:[0-4],){44}0", active[(9, 0)]):
                     raise ValueError("incomplete dated campaign witness")
                 if fleet != {n for k,n in active if k == 5}:
@@ -256,6 +262,15 @@ def last_snapshot(text):
                     if (hull_class not in {"1","2","3"} or (hull_class != "3" and fit)
                             or (variant == 4 and hull_class != "3") or (variant in {5,6} and hull_class != "2")):
                         raise ValueError(f"contradictory hull and fitting: {n}")
+            company = {n for k,n in active if k == 47}
+            if int(version) < 31 and company:
+                raise ValueError("company outfit rows require receipt version 31")
+            if int(version) >= 31:
+                if company != {n for k,n in active if k == 17}:
+                    raise ValueError("company outfits disagree with living companies")
+                for n in company:
+                    if not re.fullmatch(r"[1-3],(?:[0-9]|10),\d+", active[(17,n)]):
+                        raise ValueError(f"invalid living company: {n}")
             result = active.copy()
             active = {}
     if active or result is None:

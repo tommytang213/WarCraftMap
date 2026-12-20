@@ -231,6 +231,11 @@ function WC3Poc_AuditCampaignLogistics takes player p returns nothing
     endloop
 endfunction
 
+function WC3Poc_AuditCompany takes player p, integer n, integer key, unit u returns nothing
+    call WC3Poc_AuditRow(p, 17, n, I2S(WC3PocCompanyRole[key]) + "," + I2S(WC3PocCompanyRations[key]) + "," + I2S(R2I(GetUnitMoveSpeed(u))))
+    call WC3Poc_AuditRow(p, 47, n, I2S(WC3PocCompanyVariant[key]) + "," + I2S(WC3Poc_BoolAsInt(WC3PocCompanyFieldWork[key])) + "," + I2S(WC3PocCompanyKit[key]) + "," + I2S(R2I(BlzGetUnitArmor(u) * 1000.0)) + "," + I2S(BlzGetUnitBaseDamage(u, 0)))
+endfunction
+
 function WC3Poc_AuditInstitutions takes player p, integer i returns nothing
     local integer n = 1
     local string funded = ""
@@ -366,7 +371,7 @@ function WC3Poc_Audit takes player p returns nothing
         set key = i * 8 + n
         set u = WC3PocCompanyUnit[key]
         if u != null and GetOwningPlayer(u) == p and GetWidgetLife(u) > 0.405 then
-            call WC3Poc_AuditRow(p, 17, n, I2S(WC3PocCompanyRole[key]) + "," + I2S(WC3PocCompanyRations[key]) + "," + I2S(R2I(GetUnitMoveSpeed(u))))
+            call WC3Poc_AuditCompany(p, n, key, u)
         endif
         set n = n + 1
     endloop
@@ -431,6 +436,6 @@ function WC3Poc_Audit takes player p returns nothing
     call WC3Poc_AuditCampaignLogistics(p)
     call WC3Poc_AuditInstitutions(p, i)
     call WC3Poc_AuditRow(p, 45, 0, I2S(WC3Poc_BoolAsInt(WC3PocCommonwealthAutoRice[i])) + "," + I2S(WC3Poc_BoolAsInt(WC3PocCommonwealthAutoRepair[i])) + "," + I2S(WC3Poc_BoolAsInt(WC3PocPatrolPublicWatch[i])))
-    call WC3Poc_AuditRow(p, 99, 0, "30," + I2S(WC3PocAuditRows))
+    call WC3Poc_AuditRow(p, 99, 0, "31," + I2S(WC3PocAuditRows))
     set u = null
 endfunction

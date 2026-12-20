@@ -405,6 +405,45 @@ class NativeReceiptTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 last_snapshot(damaged)
 
+    def test_runtime_outfit_serializes_exact_company_and_engine_stats(self):
+        from pathlib import Path
+        from jass_subset import run_functions
+        source = Path(__file__).resolve().parents[1] / "src/audit.j"
+        seen = []
+        g = dict(WC3PocCompanyRole={17: 2}, WC3PocCompanyRations={17: 4},
+                 WC3PocCompanyVariant={17: 8}, WC3PocCompanyFieldWork={17: True},
+                 WC3PocCompanyKit={17: 2}, I2S=str, R2I=int,
+                 GetUnitMoveSpeed=lambda u: 264, BlzGetUnitArmor=lambda u: -0.5,
+                 BlzGetUnitBaseDamage=lambda u, attack: 19,
+                 WC3Poc_AuditRow=lambda p,k,n,value: seen.append((p,k,n,value)))
+        run_functions(g, [(source, "WC3Poc_" + name) for name in ("BoolAsInt", "AuditCompany")])
+        g["WC3Poc_AuditCompany"](2, 1, 17, "bowmen")
+        self.assertEqual(seen, [(2,17,1,"2,4,264"), (2,47,1,"8,1,2,-500,19")])
+
+    def test_v31_requires_outfit_row_for_each_living_company(self):
+        charts = ",".join("0"*n for n in (11,6,11,11))
+        base = self.current_snapshot().replace(f"{charts}," + "0"*22, f"{charts}," + "0"*26)
+        base = base.replace("[#40] 34:0:0,"+"0"*22+",0"*22,
+                            "[#40] 34:0:0,"+"0"*26+",0"*26)
+        base = base.replace("9:0:0,1,0,0,0,0","9:0:"+"0,"*44+"0")
+        accessories = ",".join(("001000010000000000000","001000000000000000000","0"*21))
+        rows = "".join(f"[#40] 43:{f}:0,0,0,0,0\n" for f in range(1,6))
+        shared = f"[#40] 42:0:{accessories}\n{rows}[#40] 44:0:0000000000\n[#40] 45:0:0,0,0\n[#40] 46:1:0,0\n"
+        with_company = shared + "[#40] 17:1:2,4,264\n"
+        old = base.replace("[#40] 99:0:26,82", with_company + "[#40] 99:0:30,92")
+        self.assertTrue(last_snapshot(old))
+        new = old.replace("[#40] 99:0:30,92", "[#40] 47:1:8,1,2,-500,19\n[#40] 99:0:31,93")
+        self.assertEqual(compare(new, new), [])
+        self.assertEqual([row[0] for row in compare(new, new.replace("8,1,2,-500,19", "8,0,0,500,14"))], [(47, 1)])
+        for bad in (new.replace("31,93", "30,93"),
+                    new.replace("[#40] 47:1:8,1,2,-500,19\n","").replace("31,93","31,92"),
+                    new.replace("[#40] 17:1:2,4,264\n","").replace("31,93","31,92"),
+                    new.replace("47:1:8,1,2", "47:2:8,1,2"),
+                    new.replace("47:1:8,1,2", "47:1:8,0,2"),
+                    new.replace("17:1:2,4,264", "17:1:2,11,264")):
+            with self.assertRaises(ValueError):
+                last_snapshot(bad)
+
     def test_runtime_receipt_reports_exact_institution_owner_and_late_slots(self):
         from collections import defaultdict
         from pathlib import Path

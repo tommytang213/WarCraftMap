@@ -70,12 +70,13 @@ resumed action still works.
 Record result as **passed**, **failed**, or **not run** for each witness,
 with reproduction and expected vs observed results for failures. Record
 blocking conditions plainly. Do not hand off for routine QA; deliver only
-after the relevant combined flows, ordinary pacing and genuine
-save/reload have been checked on the exact artifact.
+after the agreed offline verification and independent exact-source review pass.
+The owner waived native testing for this handoff; label it not run.
 
-Receipt v30 checks all 26 dispatch slots, all 44 dated outcomes, exact
+Receipt v31 checks all 26 dispatch slots, all 44 dated outcomes, exact
 specialist institutions, autonomous member orders, and variants/fittings
-of each live registered ship. The parser still accepts older receipt
+of each live registered ship, and each living company's specialization,
+field service, retained kit, actual armor, and actual base attack damage. The parser still accepts older receipt
 schemas, including earlier v29 freight lengths, but never invents absent
 fields. This new recorder and comparator are tested as code, not as actual
 native save/load evidence.
