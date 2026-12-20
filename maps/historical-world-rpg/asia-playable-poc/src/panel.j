@@ -47,7 +47,7 @@ endfunction
 
 function WC3Poc_PanelMode takes integer i, dialog clicked, button choice returns integer
     local integer mode = 0
-    local integer last = 20
+    local integer last = 21
     if i < 0 or i >= 12 or clicked == null or choice == null then
         return -1
     endif
@@ -1185,11 +1185,114 @@ function WC3Poc_CompanyMenuClick takes player p, integer i, button clicked retur
     endif
 endfunction
 
+function WC3Poc_ResearchMenuAdd takes integer i, integer action, string label returns nothing
+    set WC3PocResearchMenuButton[i * 24 + action] = DialogAddButton(WC3PocResearchMenu[i], label, 0)
+endfunction
+
+function WC3Poc_ResearchMenuShow takes player p, integer i, integer selection returns nothing
+    local integer n = 0
+    local integer port = WC3Poc_LocalPort(p)
+    local integer tier = WC3PocCivicSchool[port]
+    local integer studyPort = 0
+    local integer year = udg_Date[0]
+    call DialogClear(WC3PocResearchMenu[i])
+    loop
+        exitwhen n >= 24
+        set WC3PocResearchMenuButton[i * 24 + n] = null
+        set n = n + 1
+    endloop
+    set WC3PocResearchMenuSelected[i] = selection
+    set WC3PocResearchMenuPort[i] = port
+    set WC3PocResearchMenuGold[i] = 0
+    set WC3PocResearchMenuLumber[i] = 0
+    if selection == -1 and tier > 0 then
+        call DialogSetMessage(WC3PocResearchMenu[i], WC3PocTechTitle[tier] + " | " + WC3PocPortName[port])
+        call WC3Poc_CivicStudyNotice(p, tier)
+        if WC3PocResearchStage[i] < tier and WC3Poc_PoliticalTradeOpen(p, port) then
+            set WC3PocResearchMenuSelected[i] = -tier - 1
+            set WC3PocResearchMenuGold[i] = WC3Poc_CivicStudyPrice(p, tier)
+            set WC3PocResearchMenuLumber[i] = WC3PocTechLumber[tier]
+            call WC3Poc_ResearchMenuAdd(i, 20, "Fund civic study (gold / lumber): " + I2S(WC3PocResearchMenuGold[i]) + "/" + I2S(WC3PocResearchMenuLumber[i]))
+        endif
+        call WC3Poc_ResearchMenuAdd(i, 21, "Back to research")
+    elseif selection > 0 and selection <= WC3PocBranchStudyCount then
+        set studyPort = WC3PocBranchStudyPort[selection]
+        set WC3PocResearchMenuGold[i] = WC3Poc_BranchStudyPrice(selection, year)
+        set WC3PocResearchMenuLumber[i] = WC3PocBranchStudyLumber[selection]
+        call DialogSetMessage(WC3PocResearchMenu[i], WC3PocBranchStudyName[selection] + " | " + WC3PocPortName[studyPort])
+        call WC3Poc_BranchStudyInspect(p, selection)
+        call WC3Poc_Say(p, "Current gold / lumber tuition: " + I2S(WC3PocResearchMenuGold[i]) + "/" + I2S(WC3PocResearchMenuLumber[i]))
+        if port == studyPort and WC3Poc_BranchStudyBlock(p, i, selection, year) == 0 then
+            call WC3Poc_ResearchMenuAdd(i, 20, "Fund institution (gold / lumber): " + I2S(WC3PocResearchMenuGold[i]) + "/" + I2S(WC3PocResearchMenuLumber[i]))
+        endif
+        call WC3Poc_ResearchMenuAdd(i, 21, "Back to research")
+    else
+        call DialogSetMessage(WC3PocResearchMenu[i], "Civic studies and specialist institutions")
+        if tier > 0 then
+            call WC3Poc_ResearchMenuAdd(i, 19, "Local civic school: " + WC3PocTechTitle[tier])
+        endif
+        set n = 1
+        loop
+            exitwhen n > WC3PocBranchStudyCount or n >= 19
+            call WC3Poc_ResearchMenuAdd(i, n, WC3PocBranchStudyName[n] + WC3Poc_BranchStudyStatus(p, i, n, year))
+            set n = n + 1
+        endloop
+    endif
+    call WC3Poc_ResearchMenuAdd(i, 22, "Back to the logbook")
+    call DialogDisplay(p, WC3PocResearchMenu[i], true)
+endfunction
+
+function WC3Poc_ResearchMenuAction takes player p, integer i, integer action returns nothing
+    local integer selection = WC3PocResearchMenuSelected[i]
+    local integer port = WC3Poc_LocalPort(p)
+    local integer year = udg_Date[0]
+    local integer tier = WC3PocCivicSchool[port]
+    if action == 22 then
+        call DialogDisplay(p, WC3PocHarborPanel[i], true)
+        return
+    elseif action == 19 and selection == 0 and port == WC3PocResearchMenuPort[i] then
+        set selection = -1
+    elseif action > 0 and action < 19 and action <= WC3PocBranchStudyCount and selection == 0 then
+        set selection = action
+    elseif action == 20 and port > 0 and port == WC3PocResearchMenuPort[i] then
+        if selection > 0 and selection <= WC3PocBranchStudyCount and port == WC3PocBranchStudyPort[selection] and WC3Poc_BranchStudyBlock(p, i, selection, year) == 0 and WC3Poc_BranchStudyPrice(selection, year) <= WC3PocResearchMenuGold[i] and WC3PocBranchStudyLumber[selection] <= WC3PocResearchMenuLumber[i] then
+            call WC3Poc_StudyBranch(p, port, selection)
+        elseif tier > 0 and selection == -tier - 1 and WC3Poc_PoliticalTradeOpen(p, port) and WC3Poc_CivicStudyPrice(p, tier) <= WC3PocResearchMenuGold[i] and WC3PocTechLumber[tier] <= WC3PocResearchMenuLumber[i] then
+            call WC3Poc_CivicStudy(p, port)
+        endif
+        set selection = 0
+    else
+        set selection = 0
+    endif
+    call WC3Poc_ResearchMenuShow(p, i, selection)
+endfunction
+
+function WC3Poc_ResearchMenuClick takes player p, integer i, button clicked returns nothing
+    local integer n = 0
+    if clicked != null then
+        loop
+            exitwhen n >= 24
+            if clicked == WC3PocResearchMenuButton[i * 24 + n] then
+                set WC3PocResearchMenuButton[i * 24 + n] = null
+                call DialogDisplay(p, WC3PocResearchMenu[i], false)
+                call WC3Poc_ResearchMenuAction(p, i, n)
+                return
+            endif
+            set n = n + 1
+        endloop
+    endif
+endfunction
+
 function WC3Poc_PanelClick takes nothing returns nothing
     local player p = GetTriggerPlayer()
     local integer i = GetPlayerId(p)
     local integer mode = 0
     if i < 0 or i >= 12 then
+        set p = null
+        return
+    endif
+    if GetClickedDialog() != null and GetClickedDialog() == WC3PocResearchMenu[i] then
+        call WC3Poc_ResearchMenuClick(p, i, GetClickedButton())
         set p = null
         return
     endif
@@ -1256,6 +1359,8 @@ function WC3Poc_PanelClick takes nothing returns nothing
             call WC3Poc_DockShow(p, i, 0, 0)
         elseif mode == 20 then
             call WC3Poc_CompanyMenuShow(p, i, 0, 0)
+        elseif mode == 21 then
+            call WC3Poc_ResearchMenuShow(p, i, 0)
         endif
     endif
     set p = null
@@ -1288,6 +1393,7 @@ function WC3Poc_PanelInit takes nothing returns nothing
     local dialog warehouse = null
     local dialog dock = null
     local dialog companies = null
+    local dialog research = null
     local integer i = 0
     local integer key = 0
     loop
@@ -1312,6 +1418,7 @@ function WC3Poc_PanelInit takes nothing returns nothing
             set WC3PocHarborPanelOption[key + 18] = DialogAddButton(picker, "Private warehouse", 87)
             set WC3PocHarborPanelOption[key + 19] = DialogAddButton(picker, "Ships and cargo assignment", 68)
             set WC3PocHarborPanelOption[key + 20] = DialogAddButton(picker, "Land companies", 77)
+            set WC3PocHarborPanelOption[key + 21] = DialogAddButton(picker, "Research and institutions", 82)
             set WC3PocHarborPanelOption[key + 5] = DialogAddButton(picker, "Back to the map", 27)
             set details = DialogCreate()
             set WC3PocLogbookDetails[i] = details
@@ -1341,6 +1448,9 @@ function WC3Poc_PanelInit takes nothing returns nothing
             set companies = DialogCreate()
             set WC3PocCompanyMenu[i] = companies
             call TriggerRegisterDialogEvent(click, companies)
+            set research = DialogCreate()
+            set WC3PocResearchMenu[i] = research
+            call TriggerRegisterDialogEvent(click, research)
             call TriggerRegisterPlayerChatEvent(chat, Player(i), "-harbor menu", true)
         endif
         set i = i + 1
@@ -1365,6 +1475,7 @@ function WC3Poc_PanelInit takes nothing returns nothing
     set warehouse = null
     set dock = null
     set companies = null
+    set research = null
     set click = null
     set chat = null
 endfunction

@@ -56,3 +56,9 @@
     integer array WC3PocDockSurveyCourse
     integer array WC3PocDockSurveyNext
     unit array WC3PocDockSurveyHull
+    dialog array WC3PocResearchMenu
+    button array WC3PocResearchMenuButton
+    integer array WC3PocResearchMenuSelected
+    integer array WC3PocResearchMenuPort
+    integer array WC3PocResearchMenuGold
+    integer array WC3PocResearchMenuLumber

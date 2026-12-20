@@ -17,6 +17,9 @@ class PanelTests(unittest.TestCase):
                  WC3PocWarehouseMenu={0:"w0",1:"w1"},
                  WC3PocDockMenu={0:"h0",1:"h1"},
                  WC3PocCompanyMenu={0:"c0",1:"c1"},
+                 WC3PocResearchMenu={0:"r0",1:"r1"},
+                 WC3Poc_ResearchMenuClick=lambda *args:pages.append(("research click",*args)),
+                 WC3Poc_ResearchMenuShow=lambda *args:pages.append(("research",*args)),
                  WC3Poc_CompanyMenuClick=lambda *args:pages.append(("company click",*args)),
                  WC3Poc_CompanyMenuShow=lambda *args:pages.append(("company",*args)),
                  WC3Poc_DockClick=lambda *args:pages.append(("dock click",*args)),
@@ -459,3 +462,42 @@ class PanelTests(unittest.TestCase):
         g["WC3PocSurveyHull"][0]="new"
         act(0,0,2,6)
         self.assertEqual(calls,[])
+
+    def test_research_preview_and_commit_recheck_school_gate_and_price(self):
+        calls=[]
+        gold=[75]
+        port=[2]
+        block=[0]
+        g=dict(WC3PocResearchMenuSelected={0:0},WC3Poc_LocalPort=lambda _:port[0],
+               udg_Date={0:1660},WC3PocCivicSchool={2:2,3:1},WC3PocHarborPanel={0:"home"},
+               DialogDisplay=lambda *_:None, WC3PocResearchMenuPort={0:2},
+               WC3PocBranchStudyCount=10,WC3PocBranchStudyPort={4:2},
+               WC3Poc_BranchStudyBlock=lambda *_:block[0],WC3Poc_BranchStudyPrice=lambda *_:gold[0],
+               WC3PocResearchMenuGold={0:70},WC3PocResearchMenuLumber={0:10},
+               WC3PocBranchStudyLumber={4:10},WC3Poc_PoliticalTradeOpen=lambda *_:True,
+               WC3Poc_CivicStudyPrice=lambda *_:gold[0],WC3PocTechLumber={2:10},
+               WC3Poc_CivicStudy=lambda *a:calls.append(("civic",*a)),
+               WC3Poc_StudyBranch=lambda *a:calls.append(("branch",*a)),
+               WC3Poc_ResearchMenuShow=lambda *a:calls.append(("show",*a)))
+        run_functions(g,[(SRC,"WC3Poc_ResearchMenuAction")])
+        act=g["WC3Poc_ResearchMenuAction"]
+        act(0,0,4)
+        self.assertEqual(calls.pop(),("show",0,0,4))
+        g["WC3PocResearchMenuSelected"][0]=4
+        act(0,0,20)
+        self.assertEqual(calls.pop(),("show",0,0,0))
+        gold[0]=70
+        block[0]=6
+        act(0,0,20)
+        self.assertEqual(calls.pop(),("show",0,0,0))
+        block[0]=0
+        act(0,0,20)
+        self.assertEqual(calls,[("branch",0,2,4),("show",0,0,0)])
+        calls.clear()
+        g["WC3PocResearchMenuSelected"][0]=-3
+        port[0]=3
+        act(0,0,20)
+        self.assertEqual(calls.pop(),("show",0,0,0))
+        port[0]=2
+        act(0,0,20)
+        self.assertEqual(calls,[("civic",0,2),("show",0,0,0)])
