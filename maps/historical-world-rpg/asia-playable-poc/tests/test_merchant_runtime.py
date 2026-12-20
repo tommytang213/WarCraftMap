@@ -750,12 +750,12 @@ class MerchantRuntimeTests(unittest.TestCase):
                                   "DispatchDeadline DispatchClosed PortName BranchStudyDone BranchStudyYear "
                                   "BranchStudyName BranchStudyPort BranchStudyRequires BranchStudyStudy BranchStudyTrust "
                                   "BranchStudyGold BranchStudyLumber BranchStudyEarlyPremium BranchStudyCompany "
-                                  "BranchStudyForCompany BranchStudyTrade OriginalRank").split():
+                                  "BranchStudyForCompany BranchStudyTrade OriginalRank Allegiance CoastalWar PoliticalOwner PirateBanUntil OriginalDeclaredWar").split():
                         s["WC3Poc"+field] = defaultdict(int)
                     self.cash = 85
                     timber = [30]
                     reserve = []
-                    location, denied, lessons = [1], set(), []
+                    location, lessons = [1], []
                     def pay(p,g,l):
                         if timber[0] < l or not self.cost(p,g,l):
                             return False
@@ -764,11 +764,13 @@ class MerchantRuntimeTests(unittest.TestCase):
                     s.update(Player=int, WC3PocDispatchCount=0, WC3PocBranchStudyCount=0, WC3PocPortCount=11,
                              WC3Poc_StoryCost=pay, udg_Date=[1591], ModuloInteger=lambda a,b:a%b,
                              GetUnitName=str, WC3Poc_MarketPort=lambda p:location[0],
-                             WC3Poc_PoliticalTradeOpen=lambda p,k:k not in denied,
+                             WC3Poc_OriginalSovereign=lambda _:None, IsPlayerEnemy=lambda *_:False,
                              WC3Poc_FindPortMatching=lambda p,u,k:k if u=="career-hull" and k==location[0] else 0,
                              IsPlayerAlly=lambda a,b:(a,b) in {(0,7),(7,0)},
                              WC3Poc_VeteranFreight=lambda p,u:reserve.append((p,u)))
                     s["WC3PocOriginalRank"][0]=3
+                    s["WC3PocAllegiance"][0]=1
+                    s["WC3PocCoastalWar"][1]=2
                     s["WC3PocPortVisitor"][0]="career-hull"
                     s["WC3PocPortName"].update({i:f"port {i}" for i in range(1,12)})
                     run_functions(s, [(seed,v) for v in ("SeedMarkets","SeedRoutes","SeedStudies")] +
@@ -776,8 +778,9 @@ class MerchantRuntimeTests(unittest.TestCase):
                                       ("country_identity.j","OriginalSponsor"),
                                       ("country.j","SponsorDispatchKind DispatchWindow"),
                                       ("institutions.j","BranchStudyPrice BranchStudyBlock StudyBranch"),
-                                      ("dispatch.j","DispatchOffer DispatchRenewable DispatchBook DispatchStart DispatchClose"),
+                                      ("dispatch.j","DispatchOffer DispatchRenewable DispatchBook DispatchStart DispatchClose DispatchReturn"),
                                       ("market.j","MarketRestock"),
+                                      ("trade_access.j","OriginalTradeRestricted TradeRestriction PoliticalTradeOpen"),
                                   ) for name in names.split()])
                     for fn in ("SeedMarkets","SeedRoutes","SeedStudies"):
                         s[fn]()
@@ -804,20 +807,43 @@ class MerchantRuntimeTests(unittest.TestCase):
                             s["WC3Poc_Trade"](0,origin,good,True)
                         self.assertEqual(self.cash,before-quoted)
                         if obstruct:
-                            denied.add(dst)
+                            s["WC3PocPoliticalOwner"][dst]=2
                             s["WC3Poc_DispatchStart"](0,0,n)
                             self.assertEqual(self.cash,before-quoted)
-                            denied.remove(dst)
+                            s["WC3PocPoliticalOwner"][dst]=0
                         s["WC3Poc_DispatchStart"](0,0,n)
                         window=15 if good==1 else 12
                         self.assertEqual(s["WC3PocDispatchDeadline"][0],s["WC3PocCouncilRounds"]+window)
                         self.assertEqual(self.cash,before-quoted-10)
+                        fee=0
+                        if obstruct:
+                            # A closure after departure holds the same cargo and
+                            # reduces principal by 4; reopen/rebook must not repurchase it.
+                            location[0]=dst
+                            s["WC3PocPoliticalOwner"][dst]=2
+                            s["WC3PocCouncilRounds"] += 1
+                            self.assertFalse(s["WC3Poc_DispatchReturn"](0,0))
+                            self.assertEqual(self.cash,before-quoted-10)
+                            self.assertEqual(s["WC3Poc_TradeRestriction"](0,dst),3)
+                            location[0]=origin
+                            self.assertTrue(s["WC3Poc_DispatchReturn"](0,0))
+                            self.assertFalse(s["WC3Poc_DispatchReturn"](0,0))
+                            fee=4
+                            self.assertEqual(self.cash,before-quoted-fee)
+                            self.assertEqual(s["WC3PocCargoUsed"][0],lots)
+                            self.assertFalse(s["WC3PocDispatchClosed"][n])
+                            s["WC3PocPoliticalOwner"][dst]=0
+                            if not s["WC3Poc_DispatchOffer"](n):
+                                s["WC3PocCouncilRounds"] += 3
+                                s["WC3Poc_MarketRestock"]()
+                            s["WC3Poc_DispatchStart"](0,0,n)
+                            self.assertEqual(self.cash,before-quoted-fee-10)
                         location[0]=dst
                         s["WC3PocCouncilRounds"] += 2
                         s["WC3Poc_DispatchClose"](0,0,True)
-                        self.assertEqual(self.cash,before-quoted+leg["gold"])
+                        self.assertEqual(self.cash,before-quoted+leg["gold"]-fee)
                         self.assertEqual(s["WC3PocCargoUsed"][0],0)
-                        return leg["gold"]-quoted
+                        return leg["gold"]-quoted-fee
 
                     earned=sum(sail(n) for n in voyages)
                     self.assertEqual(self.cash,85+earned)

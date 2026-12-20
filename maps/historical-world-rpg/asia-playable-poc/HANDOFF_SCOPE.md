@@ -47,3 +47,26 @@ branch-specific access, and the temporary 1713 price difference caused by
 the earlier choice. It seeds a small budget and advances the clock explicitly;
 this demonstrates reachability and accounting, not native pacing or a
 claim that all of the time between these chapters has been played.
+
+
+The trade fixture keeps an 85-gold starting wallet across two independent
+careers: Manila timber (1611) and Hue rice (1682). The two careers fund
+different real institution chains after seed civic eligibility and local
+trust. On each first licensed delivery, an enemy customs controller closes
+the destination. A return at the wrong berth fails; an authorized return at
+origin keeps exactly the same cargo but loses 4 gold of the 10-gold bond.
+When trade and the offer rotation reopen, the same cargo is rebooked with a
+new bond and finally delivered once. Both results are profitable after the
+loss, and the test asserts the actual wallet, goods, and research costs
+at every step. The simulated takeover sets the controller as a fixture;
+autonomous capture itself is tested separately. No measured playtime or
+native balance result is claimed.
+
+The packed base's custom objects are checked for all four original
+tradition consumer families. The map-authored upgrades are not assigned to
+the stock objects used for the new roster. A mixed-army watch fixture tests
+an original formation, two commissioned companies, and a replacement:
+only the registered local company can settle the watch; transfer away and
+back or a second death callback cannot give another reward. Naval tests
+separately exercise two same-class escorts, per-hull experience, and
+cancellation of the assigned hull on transfer.

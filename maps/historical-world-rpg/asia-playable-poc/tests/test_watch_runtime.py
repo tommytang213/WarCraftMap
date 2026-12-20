@@ -87,3 +87,55 @@ class WatchRuntimeTests(unittest.TestCase):
         owner["guard"]=1; changed()
         owner["guard"]=0; changed()  # Transferring back does not revive the order.
         self.assertEqual((ended,active[0],active[1]),([0],0,2))
+
+
+    def test_original_and_expansion_units_cannot_both_settle_the_same_watch(self):
+        from collections import defaultdict
+        family = "WatchPort WatchThreat WatchCaptain WatchSeconds WatchPaid PortRespect CompanyUnit CompanyLaunchArmor CompanyLaunchDamage CompanyKit CompanyRole CompanyRations LandDrills"
+        g = {"WC3Poc"+key: defaultdict(int) for key in family.split()}
+        owner = {"legacy":0,"assigned":0,"peer":0,"hired-later":0}
+        g.update(Player=int, GetPlayerId=int, GetOwningPlayer=lambda u:owner.get(u,-1),
+                 WC3Poc_CrewAlive=lambda u,p: owner.get(u,-1)==p,
+                 WC3Poc_FindPortMatching=lambda p,u,port:port if owner.get(u,-1)==p else 0,
+                 GetWidgetLife=lambda u:10.0, RemoveUnit=lambda u: None,
+                 WC3PocGuardArmorPerService=0.5, WC3PocBowDamagePerService=1.25,
+                 IMaxBJ=max, R2I=int, I2R=float, RMinBJ=min, IMinBJ=min, I2S=str)
+        armor, damage, payments = {}, {}, []
+        g.update(BlzSetUnitArmor=armor.__setitem__, BlzSetUnitBaseDamage=lambda u,x,_:damage.__setitem__(u,x),
+                 WC3Poc_StoryCost=lambda *a:payments.append(a) or True, WC3Poc_Say=lambda *_:None)
+        g["WC3PocCompanyUnit"].update({1:"assigned",2:"peer"})
+        g["WC3PocCompanyRations"].update({1:5,2:4})
+        g["WC3PocCompanyRole"].update({1:1,2:2})
+        g["WC3PocCompanyLaunchArmor"][1]=2
+        g["WC3PocCompanyLaunchDamage"][2]=20
+        dead,killer=["watch-one"],["legacy"]
+        g.update(GetTriggerUnit=lambda:dead[0],GetKillingUnit=lambda:killer[0])
+        run_functions(g,[(SRC.with_name("service_curve.j"),"WC3Poc_EffectiveService")] +
+                         [(SRC.with_name("doctrine.j"),"WC3Poc_"+n) for n in ("DoctrineLandApply","DoctrineLandAward")] +
+                         [(SRC,"WC3Poc_Watch"+n) for n in ("Gold","Trust","Title","End","Death","OwnerChanged")])
+        def active(port,victim,captain):
+            g["WC3PocWatchPort"][0]=port
+            g["WC3PocWatchThreat"][0]=victim
+            g["WC3PocWatchCaptain"][0]=captain
+
+        execute=g["WC3Poc_WatchDeath"]
+        active(1,dead[0],"assigned")
+        execute()  # Same player's original army kills the exact opponent: no expansion reward.
+        killer[0]="assigned"
+        execute()  # A replay cannot settle the now-closed assignment.
+        self.assertEqual((g["WC3PocLandDrills"][0],payments,armor,damage),(0,[],{},{}))
+        active(1,"watch-two","assigned")
+        dead[0]="watch-two"
+        execute(); execute()
+        self.assertEqual((g["WC3PocLandDrills"][0],g["WC3PocPortRespect"][1]),(1,2))
+        self.assertEqual((payments,armor,damage),([(0,-50,0)],{"assigned":2.5},{"peer":21}))
+        active(2,"watch-three","assigned")
+        owner["assigned"]=1
+        dead[0]="assigned";g["WC3Poc_WatchOwnerChanged"]()
+        owner["assigned"]=0
+        g["WC3PocCompanyUnit"][1]="hired-later"
+        dead[0]="watch-three"; killer[0]="hired-later"
+        execute()
+        self.assertEqual((g["WC3PocLandDrills"][0],g["WC3PocPortRespect"][2],payments),(1,0,[(0,-50,0)]))
+        self.assertNotIn("legacy", armor)
+        self.assertNotIn("hired-later", armor)
