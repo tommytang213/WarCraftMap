@@ -7608,6 +7608,258 @@
           }
         }
       ]
+    },
+    {
+      "id": 192,
+      "port": 11,
+      "gate": {
+        "kind": "milestone",
+        "value": "poc_shotoku_port_orders"
+      },
+      "title": "Two Signatures at the Tide Gate",
+      "brief": "The new rules leave two porcelain loads on one mooring slip. The guild asks you to separate the owners or commission a different run to Quanzhou.",
+      "routes": [
+        {
+          "destination": 11,
+          "costGold": 18,
+          "rewardGold": 47,
+          "costLumber": 0,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Post both names at the public desk",
+          "outcome": "Each owner can reclaim their own porcelain, and a few damaged-box pieces go back on sale.",
+          "impact": {
+            "kind": "offer",
+            "good": 2
+          }
+        },
+        {
+          "destination": 2,
+          "costGold": 26,
+          "rewardGold": 61,
+          "costLumber": 0,
+          "rewardLumber": 0,
+          "reputation": 4,
+          "label": "Book a separate Quanzhou delivery",
+          "outcome": "The Quanzhou buyer pays for a new consignment without borrowing anyone else's permission.",
+          "impact": {
+            "kind": "demand",
+            "good": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": 193,
+      "port": 11,
+      "gate": {
+        "kind": "priorStory",
+        "value": {
+          "story": 192,
+          "side": 0
+        }
+      },
+      "title": "The Desks Beneath the Awning",
+      "brief": "The clerk can now name each owner, but the sailmakers still share an order book with the packers. You can split the desks or send for a Ryukyu order.",
+      "routes": [
+        {
+          "destination": 11,
+          "costGold": 16,
+          "rewardGold": 41,
+          "costLumber": 0,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Separate packing cloth from sail loft stock",
+          "outcome": "The packing desk signs its own slips; spare cloth returns to the public stalls.",
+          "impact": {
+            "kind": "offer",
+            "good": 4
+          }
+        },
+        {
+          "destination": 6,
+          "costGold": 22,
+          "rewardGold": 53,
+          "costLumber": 0,
+          "rewardLumber": 0,
+          "reputation": 4,
+          "label": "Place a fresh Ryukyu liner order",
+          "outcome": "The Ryukyu weavers sell by the measured length; the old clerks have no claim on the order.",
+          "impact": {
+            "kind": "demand",
+            "good": 4
+          }
+        }
+      ]
+    },
+    {
+      "id": 194,
+      "port": 2,
+      "gate": {
+        "kind": "priorStory",
+        "value": {
+          "story": 192,
+          "side": 1
+        }
+      },
+      "title": "The Spare Crate Seal",
+      "brief": "The first Quanzhou delivery is settled. Its porter wants to sell extra crates locally or return reusable rope to Nagasaki under a clean receipt.",
+      "routes": [
+        {
+          "destination": 2,
+          "costGold": 13,
+          "rewardGold": 38,
+          "costLumber": 0,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Sell the spare timber crates in Quanzhou",
+          "outcome": "The porters price the empty crates on their own, not as unpaid packing on the old bill.",
+          "impact": {
+            "kind": "offer",
+            "good": 6
+          }
+        },
+        {
+          "destination": 11,
+          "costGold": 21,
+          "rewardGold": 51,
+          "costLumber": 0,
+          "rewardLumber": 0,
+          "reputation": 4,
+          "label": "Carry the spare cordage on a new bill",
+          "outcome": "The Nagasaki repair shop takes delivery under the rope seller's own name.",
+          "impact": {
+            "kind": "demand",
+            "good": 4
+          }
+        }
+      ]
+    },
+    {
+      "id": 195,
+      "port": 11,
+      "gate": {
+        "kind": "milestone",
+        "value": "poc_kyohou_book_orders"
+      },
+      "title": "One Book at the Quay",
+      "brief": "A bookbinder has legal natural-history books and too little cloth. Pay for public covers to keep them local, or fund a civilian copy desk in Ryukyu.",
+      "routes": [
+        {
+          "destination": 11,
+          "costGold": 20,
+          "rewardGold": 48,
+          "costLumber": 0,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Bind the reading copies beside the public quay",
+          "outcome": "Readers borrow checked copies, and the binder offers spare cloth without touching the public sail stock.",
+          "impact": {
+            "kind": "offer",
+            "good": 4
+          }
+        },
+        {
+          "destination": 6,
+          "costGold": 25,
+          "rewardGold": 58,
+          "costLumber": 0,
+          "rewardLumber": 0,
+          "reputation": 4,
+          "label": "Fund a copy desk for Ryukyu navigators",
+          "outcome": "Ryukyu buys wood for its own reading racks; no one sells or pledges the Nagasaki originals.",
+          "impact": {
+            "kind": "demand",
+            "good": 6
+          }
+        }
+      ]
+    },
+    {
+      "id": 196,
+      "port": 11,
+      "gate": {
+        "kind": "priorStory",
+        "value": {
+          "story": 195,
+          "side": 0
+        }
+      },
+      "title": "Who May Take a Copy",
+      "brief": "The copies have arrived. The binder can lend through the public counter or commission glazed page weights from Quanzhou with a separate bill.",
+      "routes": [
+        {
+          "destination": 11,
+          "costGold": 15,
+          "rewardGold": 40,
+          "costLumber": 0,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Open a public return shelf with spare timber",
+          "outcome": "Borrowers can return copies without finding a sponsor. The leftover planks are sold separately.",
+          "impact": {
+            "kind": "offer",
+            "good": 6
+          }
+        },
+        {
+          "destination": 2,
+          "costGold": 24,
+          "rewardGold": 56,
+          "costLumber": 0,
+          "rewardLumber": 0,
+          "reputation": 4,
+          "label": "Order new glazed weights under a binder's account",
+          "outcome": "Quanzhou potters log the weights as new orders, not as gifts for the Nagasaki office.",
+          "impact": {
+            "kind": "demand",
+            "good": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": 197,
+      "port": 6,
+      "gate": {
+        "kind": "priorStory",
+        "value": {
+          "story": 195,
+          "side": 1
+        }
+      },
+      "title": "A Shelf for the Boat Crews",
+      "brief": "The Ryukyu desk has its own copies. Crew members can pay for a weatherproof reading shelf here or hire Manila to weave spare covers.",
+      "routes": [
+        {
+          "destination": 6,
+          "costGold": 16,
+          "rewardGold": 42,
+          "costLumber": 0,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Build a covered dock shelf and sell the spare boards",
+          "outcome": "Crews can read during loading delays; the carpenter sells what the shelf did not need.",
+          "impact": {
+            "kind": "offer",
+            "good": 6
+          }
+        },
+        {
+          "destination": 8,
+          "costGold": 25,
+          "rewardGold": 58,
+          "costLumber": 0,
+          "rewardLumber": 0,
+          "reputation": 4,
+          "label": "Commission fresh covers from Manila",
+          "outcome": "Manila sells cloth cut to the new rack's dimensions; the Ryukyu copies stay with the navigators.",
+          "impact": {
+            "kind": "demand",
+            "good": 4
+          }
+        }
+      ]
     }
   ]
 }

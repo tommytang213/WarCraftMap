@@ -53,6 +53,8 @@ class HistoryTests(unittest.TestCase):
             "kangxi_atlas": dict(LegacyBranch=156, Year=1708, RecoveryPolicy=1),
             "poc_joseon_embassy_news": dict(StartDate=17111201, LegacyBranch=340),
             "poc_johor_correspondence": dict(StartDate=17130701, LegacyBranch=229),
+            "poc_shotoku_port_orders": dict(StartDate=17150701, LegacyBranch=380),
+            "poc_kyohou_book_orders": dict(StartDate=17200801, LegacyBranch=386),
         }
         for event, witnesses in expected.items():
             with self.subTest(event=event):

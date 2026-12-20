@@ -929,5 +929,55 @@
       "bid": 0,
       "text": "Alternate outcome: the earlier public ruling still protects goods from unrelated claims. Buyers can accept porcelain without taking on the old dispute."
     }
+  },
+  {
+    "id": "poc_shotoku_port_orders",
+    "year": 1715,
+    "campaignDate": "1715-07-01",
+    "round": 95,
+    "port": 11,
+    "good": 2,
+    "condition": "works",
+    "duration": 7,
+    "title": "Nagasaki receives the new Shotoku trade rules",
+    "open": "In this voyage, separate checking berths prevent porcelain orders from blocking ordinary sales.",
+    "closed": "In this voyage, crates awaiting inspection block the landing, and shopkeepers offer less for arrivals.",
+    "normalAsk": 0,
+    "normalBid": 1,
+    "divertedAsk": 2,
+    "divertedBid": -1,
+    "source": "https://www.edohakuarchives.jp/detail-343084.html",
+    "legacy": {
+      "story": 190,
+      "side": 0,
+      "ask": -1,
+      "bid": 0,
+      "text": "Alternate outcome: the dry public rack keeps older receipts legible; small porcelain sellers can prove their own deliveries."
+    }
+  },
+  {
+    "id": "poc_kyohou_book_orders",
+    "year": 1720,
+    "campaignDate": "1720-08-01",
+    "round": 100,
+    "port": 11,
+    "good": 4,
+    "condition": "works",
+    "duration": 7,
+    "title": "The shogunate opens the way for more foreign books",
+    "open": "In this voyage, a separate receiving shed leaves enough cloth for ordinary rigging and the new book covers.",
+    "closed": "In this voyage, the new buyers compete with sailmakers for cloth, but sellers can accept only small orders.",
+    "normalAsk": 0,
+    "normalBid": 1,
+    "divertedAsk": 2,
+    "divertedBid": -1,
+    "source": "https://www.ndl.go.jp/nichiran/e/s1/s1_3.html",
+    "legacy": {
+      "story": 193,
+      "side": 0,
+      "ask": -1,
+      "bid": 0,
+      "text": "Alternate outcome: the public desk already separates wrapping cloth from ships' stores. Small book orders no longer bid against riggers."
+    }
   }
 ]

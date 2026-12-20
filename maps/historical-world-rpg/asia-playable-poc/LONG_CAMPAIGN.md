@@ -14,7 +14,7 @@ of place, and Traditional Chinese throughout the player-facing expansion.
 | 1651–1708+ | Target substantial late voyages into the early 1700s. Use project regional chronology only where its effect genuinely reaches the playable harbors. Treat off-map developments as news, envoys or economic pressure; do not pretend an off-map city is playable. |
 | Beyond the last authored chapter | Keep ports, factions and succession playing. No total victory screen or fresh save required. Give repeatable events changing opponents, consequences, and winners; do not reissue one-time rewards. |
 
-1713 is the latest authored opening, **not a cutoff or a promise of even coverage**. The base clock runs
+1720 is the latest authored opening, **not a cutoff or a promise of even coverage**. The base clock runs
 at about 48 minutes of unpaused gameplay per year, so reaching distant dates
 isn't a substitute for interesting play in the first sessions. Give useful early
 hooks; separate setup, world responses and delayed consequences; don't rely on
@@ -158,8 +158,8 @@ change of ruler is not a playable outcome.
 
 The private archive smoke now verifies the original 8-second day and
 30-day month, then computes dated spacing from the actual packaged
-catalog. At that unchanged clock, 1591 to the 1713 opening takes about
-98.0 unpaused hours. The largest authored gap before the Quanzhou chapter was April 1644 to
+catalog. At that unchanged clock, 1591 to the 1720 opening takes about
+103.7 unpaused hours. The largest authored gap before the Quanzhou chapter was April 1644 to
 December 1666, about 18.1 unpaused hours without a new **dated** opening.
 Other mechanics and non-calendar stories can still run in that interval.
 Treat the gap as a content priority, not as claimed gameplay time or
@@ -207,7 +207,7 @@ The largest remaining gap is 1644 to the 1656 Quanzhou chapter, about
 The chronicle can now hold up to 32 dated openings. Older resolved items
 remain reachable past page 5 as the catalog grows; future outcomes stay
 hidden. This expands authoring space without moving the original calendar
-or adding an ending. The actual last authored opening is now 1713.
+or adding an ending. Later additions extended the last authored opening beyond 1713.
 
 The world now has another authored opening in 1713. The [archival Johor
 letter](https://sejarah-nusantara.anri.go.id/hartakarun/item/07/) dates the
@@ -410,3 +410,19 @@ assert a stop by the real embassy or put the captain in charge of diplomacy.
 The older Nagasaki tally can change local cloth prices. The new civilian
 order lets a captain keep cloth covers available in Nagasaki or commission
 independent frames in Hue, then unlocks a branch-specific local follow-up.
+
+The late timeline now continues from Johor to two connected Nagasaki chapters.
+The [Edo-Tokyo Museum's 1715 trade edict](https://www.edohakuarchives.jp/detail-343084.html)
+anchors a choice between independent local checks and a Quanzhou consignment.
+The public receipt shelf built after the 1711 embassy news can protect
+porcelain sellers when inspections begin. In turn, the captain who separates
+civilian packing cloth from sailmakers' stock can make legal books easier to
+receive in 1720. The second anchor is the [National Diet Library's account of
+relaxing restrictions on foreign books](https://www.ndl.go.jp/nichiran/e/s1/s1_3.html).
+The exact local dates, merchants, and market effects are fictional. This
+chain adds 6 Traditional Chinese quests and 12 routes through Nagasaki,
+Quanzhou, Ryukyu, and Manila, with distinct personal sequels and bounded
+world effects. It grants no synthetic access or trade permit. Untouched
+milestone indices, one-time receipts, and the continuing calendar preserve
+earlier progress. Future chapters are still a priority: the 1715–1720 gap
+is about 4.1 clock hours, not proven native playtime.
