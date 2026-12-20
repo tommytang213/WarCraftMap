@@ -48,7 +48,7 @@ class BranchResearchTests(unittest.TestCase):
 
         g.update(udg_Date=[1613], IMaxBJ=max, GetPlayerId=int, I2S=str, WC3Poc_Say=lambda *_:None,
                  WC3Poc_StoryCost=pay, WC3Poc_PoliticalTradeOpen=lambda p,n:n in open_ports)
-        run_functions(g, [(SRC,"WC3Poc_"+n) for n in ("BranchStudyPrice","BranchStudyReady","StudyBranch")])
+        run_functions(g, [(SRC,"WC3Poc_"+n) for n in ("BranchStudyPrice","BranchStudyReady","BranchStudyBlock","StudyBranch")])
         study, ready = g["WC3Poc_StudyBranch"],g["WC3Poc_BranchStudyReady"]
         study(0,8,3)
         study(0,1,2)
@@ -76,6 +76,47 @@ class BranchResearchTests(unittest.TestCase):
         self.assertFalse(g["WC3PocBranchStudyDone"][36])
         self.assertEqual(g["WC3PocBranchStudyTrade"][4],23)
         self.assertEqual(wallet,[30,15])
+
+    def test_inspection_previews_actual_use_without_charging_or_granting(self):
+        script = compile_institutions(self.d, SRC.read_bytes(), self.companies, self.licensed).decode()
+        notes = []
+        g = dict(WC3PocBranchStudyCount=8, WC3PocBranchStudyDone=defaultdict(bool),
+                 WC3PocResearchStage=defaultdict(int), WC3PocPortRespect=defaultdict(int),
+                 WC3PocCompanyOfferName={k:v["name"] for k,v in self.companies.items()},
+                 WC3PocDispatchTitle={r["id"]:r["title"] for r in self.licensed},
+                 WC3PocPortName={4:"Hangzhou",6:"Ryukyu",8:"Manila"}, I2S=str, IMaxBJ=max, GetPlayerId=int,
+                 WC3Poc_Say=lambda p,msg: notes.append((p,msg)), udg_Date=[1591])
+        open_ports={4,6,8}
+        g["WC3Poc_PoliticalTradeOpen"]=lambda p,n:n in open_ports
+        for key,n,val in re.findall(r"set (\w+)\[(\d+)\] = (.*)",script):
+            g.setdefault(key,defaultdict(int))[int(n)]=json.loads(val)
+        names=("BranchStudyBlock","BranchStudyStatus","BranchStudyEffects","BranchStudyInspect")
+        run_functions(g,[(SRC, "WC3Poc_" + n) for n in names])
+        inspect = g["WC3Poc_BranchStudyInspect"]
+        inspect(0,7)
+        self.assertIn("opens in 1645",notes[0][1])
+        self.assertIn("Hangzhou Guardship",notes[-1][1])
+        g["udg_Date"][0]=1655
+        inspect(0,7)
+        self.assertIn("needs civic tier 2",notes[-3][1])
+        g["WC3PocResearchStage"][0]=2
+        inspect(0,7)
+        self.assertIn("needs Coastal Signal Schools",notes[-3][1])
+        g["WC3PocBranchStudyDone"][2]=True
+        inspect(0,7)
+        self.assertIn("local trust short",notes[-3][1])
+        g["WC3PocPortRespect"][6]=8
+        open_ports.remove(6)
+        inspect(0,7)
+        self.assertIn("school closed",notes[-3][1])
+        open_ports.add(6)
+        inspect(0,7)
+        self.assertIn("eligible at school",notes[-3][1])
+        self.assertFalse(g["WC3PocBranchStudyDone"][7])
+        inspect(1,4)
+        self.assertIn(self.licensed[0]["title"],notes[-1][1])
+        self.assertFalse(g["WC3PocBranchStudyDone"][36])
+        self.assertEqual(notes[-1][0],1)
 
     def test_license_catalog_rejects_wrong_origin_wrong_study_and_orphan(self):
         for field, value in (("origin", 2), ("study", 5)):

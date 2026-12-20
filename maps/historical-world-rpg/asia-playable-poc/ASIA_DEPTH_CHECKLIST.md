@@ -161,3 +161,9 @@ hardwood. Its budget always leaves 5 public gold and 1 local hardwood lot.
 Shares the manual repair transaction, uses neither reserves from private
 bags nor cash, and cannot charge twice. Cancellation is allowed from sea;
 secession and loss of stewardship remove the order.
+
+**Research path previews:** The board now identifies the first actual blocker
+(date, civic study, prerequisite institution, local trust, or closed
+services) using the same gate as the tuition action. From shore or sea,
+`-civic inspect N` previews the named company or licensed freight and
+any linked hull or fitting. It changes no eligibility, supplies or gold.

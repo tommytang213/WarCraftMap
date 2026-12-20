@@ -2838,5 +2838,20 @@
   "Standing reconstruction enabled. Early repairs preserve 5 public gold and 1 local hardwood lot.": "已啟用常設重建令。提早修復時，公庫至少留 5 金，本地市場亦至少保留 1 批硬木。",
   "The council rebuilt the member port with 8 public gold and 1 local hardwood lot: ": "議會以 8 公帑金及 1 批本地硬木修復成員港：",
   "Standing reconstruction active. Use -civic rebuild auto off to cancel.": "常設重建令已生效。輸入 -civic rebuild auto off 即可取消。",
-  "Use -civic rebuild auto on to let the council repair disrupted member works when reserves allow.": "輸入 -civic rebuild auto on，議會可在儲備充足時修復成員港受損的設施。"
+  "Use -civic rebuild auto on to let the council repair disrupted member works when reserves allow.": "輸入 -civic rebuild auto on，議會可在儲備充足時修復成員港受損的設施。",
+  " [opens in ": " [開放年份：",
+  " [needs civic tier ": " [所需市政研究階級：",
+  " [needs ": " [所需機構：",
+  " [local trust short]": "［本地信任不足］",
+  " [school closed to you]": "［學舍暫不對你開放］",
+  " [eligible at school; tuition required]": "［可到所列學舍繳費修讀］",
+  "Enables hiring eligibility: ": "解鎖招募資格：",
+  ". See -company roster for sponsor and rank requirements.": "。輸入 -company roster 查看效忠及軍階要求。",
+  "Enables this licensed freight: ": "解鎖特許貨運：",
+  ". See -dispatch for booking.": "。輸入 -dispatch 查看承運條件。",
+  "Also required for the Ryukyu Signal Cutter and packet rigging. See -ship.": "建造琉球信號快船及裝設郵船帆索亦須完成此研究。輸入 -ship 查看。",
+  "Also required for the Manila surveyed deep hold. See -ship.": "馬尼拉加深貨艙亦須完成此研究。輸入 -ship 查看。",
+  "Also required for the Hangzhou Guardship. See -ship.": "建造杭州重型護航船亦須完成此研究。輸入 -ship 查看。",
+  "Use -civic inspect N to preview what an institution unlocks without paying.": "輸入 -civic inspect N 免費查看機構解鎖項目。",
+  "Choose an institution number from -civic research.": "請輸入 -civic research，再從列表選擇機構編號。"
 }

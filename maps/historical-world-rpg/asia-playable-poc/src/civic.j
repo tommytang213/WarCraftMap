@@ -424,7 +424,12 @@ function WC3Poc_CivicChat takes nothing returns nothing
     local integer i = GetPlayerId(p)
     local integer port = WC3Poc_LocalPort(p)
     local integer n = 0
-    if cmd == "-civic rebuild auto off" then
+    if SubString(cmd, 0, 15) == "-civic inspect " then
+        set n = S2I(SubString(cmd, 15, StringLength(cmd)))
+        if cmd == "-civic inspect " + I2S(n) then
+            call WC3Poc_BranchStudyInspect(p, n)
+        endif
+    elseif cmd == "-civic rebuild auto off" then
         call WC3Poc_CivicPublicRepairOrder(p, i, port, false)
     elseif cmd == "-civic rebuild auto on" then
         call WC3Poc_CivicPublicRepairOrder(p, i, port, true)

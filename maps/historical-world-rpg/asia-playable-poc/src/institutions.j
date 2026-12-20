@@ -8,20 +8,82 @@ function WC3Poc_BranchStudyReady takes integer i, integer variant returns boolea
     return n > 0 and WC3PocBranchStudyDone[i * 32 + n]
 endfunction
 
+// Shared, read-only eligibility. Funding separately checks the actual debit.
+function WC3Poc_BranchStudyBlock takes player p, integer i, integer n, integer year returns integer
+    local integer port = 0
+    local integer prior = 0
+    if n < 1 or n > WC3PocBranchStudyCount then
+        return 7
+    endif
+    set port = WC3PocBranchStudyPort[n]
+    set prior = WC3PocBranchStudyRequires[n]
+    if WC3PocBranchStudyDone[i * 32 + n] then
+        return 1
+    elseif year < 1591 or year < WC3PocBranchStudyYear[n] - 10 then
+        return 2
+    elseif WC3PocResearchStage[i] < WC3PocBranchStudyStudy[n] then
+        return 3
+    elseif prior > 0 and not WC3PocBranchStudyDone[i * 32 + prior] then
+        return 4
+    elseif WC3PocPortRespect[i * 32 + port] < WC3PocBranchStudyTrust[n] then
+        return 5
+    elseif not WC3Poc_PoliticalTradeOpen(p, port) then
+        return 6
+    endif
+    return 0
+endfunction
+
+function WC3Poc_BranchStudyStatus takes player p, integer i, integer n, integer year returns string
+    local integer block = WC3Poc_BranchStudyBlock(p, i, n, year)
+    if block == 1 then
+        return " [funded]"
+    elseif block == 2 then
+        return " [opens in " + I2S(IMaxBJ(1591, WC3PocBranchStudyYear[n] - 10)) + "]"
+    elseif block == 3 then
+        return " [needs civic tier " + I2S(WC3PocBranchStudyStudy[n]) + "]"
+    elseif block == 4 then
+        return " [needs " + WC3PocBranchStudyName[WC3PocBranchStudyRequires[n]] + "]"
+    elseif block == 5 then
+        return " [local trust short]"
+    elseif block == 6 then
+        return " [school closed to you]"
+    elseif block == 0 then
+        return " [eligible at school; tuition required]"
+    endif
+    return ""
+endfunction
+
+function WC3Poc_BranchStudyEffects takes player p, integer n returns nothing
+    local integer company = WC3PocBranchStudyCompany[n]
+    local integer freight = WC3PocBranchStudyTrade[n]
+    if company > 0 then
+        call WC3Poc_Say(p, "Enables hiring eligibility: " + WC3PocCompanyOfferName[company] + ". See -company roster for sponsor and rank requirements.")
+    elseif freight > 0 then
+        call WC3Poc_Say(p, "Enables this licensed freight: " + WC3PocDispatchTitle[freight] + ". See -dispatch for booking.")
+    endif
+    if n == 2 then
+        call WC3Poc_Say(p, "Also required for the Ryukyu Signal Cutter and packet rigging. See -ship.")
+    elseif n == 5 then
+        call WC3Poc_Say(p, "Also required for the Manila surveyed deep hold. See -ship.")
+    elseif n == 7 then
+        call WC3Poc_Say(p, "Also required for the Hangzhou Guardship. See -ship.")
+    endif
+endfunction
+
 function WC3Poc_StudyBranch takes player p, integer port, integer n returns nothing
     local integer i = GetPlayerId(p)
-    local integer requires = 0
+    local integer block = 0
     local integer year = udg_Date[0]
     local integer gold = 0
     if n < 1 or n > WC3PocBranchStudyCount then
         return
     endif
-    set requires = WC3PocBranchStudyRequires[n]
-    if WC3PocBranchStudyDone[i * 32 + n] then
+    set block = WC3Poc_BranchStudyBlock(p, i, n, year)
+    if block == 1 then
         call WC3Poc_Say(p, "You already funded this specialist institution.")
-    elseif port != WC3PocBranchStudyPort[n] or not WC3Poc_PoliticalTradeOpen(p, port) then
+    elseif port != WC3PocBranchStudyPort[n] or block == 6 then
         call WC3Poc_Say(p, "Use the listed school in an open harbor.")
-    elseif year < 1591 or year < WC3PocBranchStudyYear[n] - 10 or WC3PocResearchStage[i] < WC3PocBranchStudyStudy[n] or WC3PocPortRespect[i * 32 + port] < WC3PocBranchStudyTrust[n] or (requires > 0 and not WC3PocBranchStudyDone[i * 32 + requires]) then
+    elseif block != 0 then
         call WC3Poc_Say(p, "Fund the listed prerequisites and earn local trust. Specialist research is available up to 10 years early.")
     else
         set gold = WC3Poc_BranchStudyPrice(n, year)
@@ -44,12 +106,10 @@ function WC3Poc_BranchStudyBoard takes player p returns nothing
     local integer year = IMaxBJ(1591, udg_Date[0])
     local string status = ""
     call WC3Poc_Say(p, "Specialist research: use -civic research N at its listed school. Early tuition increases before the preferred year.")
+    call WC3Poc_Say(p, "Use -civic inspect N to preview what an institution unlocks without paying.")
     loop
         exitwhen n > WC3PocBranchStudyCount
-        set status = ""
-        if WC3PocBranchStudyDone[i * 32 + n] then
-            set status = " [funded]"
-        endif
+        set status = WC3Poc_BranchStudyStatus(p, i, n, udg_Date[0])
         call WC3Poc_Say(p, I2S(n) + ". " + WC3PocBranchStudyName[n] + status + " | " + WC3PocPortName[WC3PocBranchStudyPort[n]] + " | preferred year / school tier / trust: " + I2S(WC3PocBranchStudyYear[n]) + "/" + I2S(WC3PocBranchStudyStudy[n]) + "/" + I2S(WC3PocBranchStudyTrust[n]))
         if WC3PocBranchStudyRequires[n] > 0 then
             call WC3Poc_Say(p, "Prerequisite institution: " + WC3PocBranchStudyName[WC3PocBranchStudyRequires[n]])
@@ -57,6 +117,16 @@ function WC3Poc_BranchStudyBoard takes player p returns nothing
         call WC3Poc_Say(p, "Current gold / lumber tuition: " + I2S(WC3Poc_BranchStudyPrice(n, year)) + "/" + I2S(WC3PocBranchStudyLumber[n]))
         set n = n + 1
     endloop
+endfunction
+
+function WC3Poc_BranchStudyInspect takes player p, integer n returns nothing
+    local integer i = GetPlayerId(p)
+    if n < 1 or n > WC3PocBranchStudyCount then
+        call WC3Poc_Say(p, "Choose an institution number from -civic research.")
+        return
+    endif
+    call WC3Poc_Say(p, WC3PocBranchStudyName[n] + " | " + WC3PocPortName[WC3PocBranchStudyPort[n]] + WC3Poc_BranchStudyStatus(p, i, n, udg_Date[0]))
+    call WC3Poc_BranchStudyEffects(p, n)
 endfunction
 
 function WC3Poc_InstitutionsInit takes nothing returns nothing
