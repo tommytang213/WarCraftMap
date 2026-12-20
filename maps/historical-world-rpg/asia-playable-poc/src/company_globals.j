@@ -10,3 +10,19 @@
     integer array WC3PocHarborWatchPort
     integer array WC3PocHarborWatchReview
     integer array WC3PocHarborWatchAfter
+    integer array WC3PocCompanyVariant
+    integer WC3PocCompanyOfferLast = 0
+    string array WC3PocCompanyOfferName
+    integer array WC3PocCompanyOfferRole
+    integer array WC3PocCompanyOfferSponsor
+    integer array WC3PocCompanyOfferRank
+    integer array WC3PocCompanyOfferPort
+    integer array WC3PocCompanyOfferStudy
+    integer array WC3PocCompanyOfferYear
+    integer array WC3PocCompanyOfferTrust
+    integer array WC3PocCompanyOfferGold
+    integer array WC3PocCompanyOfferLumber
+    integer array WC3PocCompanyOfferRations
+    integer array WC3PocCompanyOfferArmor
+    integer array WC3PocCompanyOfferDamage
+    integer array WC3PocCompanyOfferSpeed

@@ -378,7 +378,9 @@ class CompanyHireTransactionTests(unittest.TestCase):
     def test_failed_muster_preserves_transferred_unit_and_refunds_then_retry_replaces(self):
         g = {f"WC3Poc{k}": defaultdict(int) for k in (
             "PortRespect CrewPort CrewLandX CrewLandY CompanyRole CompanySpeed CompanyLaunchArmor "
-            "CompanyLaunchDamage CompanyRations ResearchStage"
+            "CompanyLaunchDamage CompanyRations ResearchStage CompanyVariant CompanyOfferPort OriginalRank CompanyOfferYear "
+            "CompanyOfferRank CompanyOfferStudy CompanyOfferTrust CompanyOfferSponsor CompanyOfferRole CompanyOfferGold "
+            "CompanyOfferLumber CompanyOfferRations CompanyOfferSpeed CompanyOfferArmor CompanyOfferDamage CompanyOfferName"
         ).split()}
         g["WC3PocCompanyUnit"] = defaultdict(lambda: None, {1: "transferred"})
         g["WC3PocCompanySpeed"][1] = 230
@@ -403,6 +405,9 @@ class CompanyHireTransactionTests(unittest.TestCase):
                  PATHING_TYPE_WALKABILITY=1, IsTerrainPathable=lambda *_: False,
                  WC3Poc_StoryCost=pay, GetUnitTypeId=lambda u: 1, GetWidgetLife=lambda _: 100,
                  SetUnitMoveSpeed=lambda u, v: writes.append(("speed", u, v)),
+                 WC3PocCompanyOfferLast=6, udg_Date=[1591], I2R=float,
+                 WC3Poc_SponsorPetition=lambda *_: False, BlzSetUnitArmor=lambda *_: None,
+                 BlzSetUnitBaseDamage=lambda *_: None,
                  WC3Poc_DoctrineLandApply=apply, CreateUnit=lambda *_: spawned[0],
                  GetUnitMoveSpeed=lambda _: 270, BlzGetUnitArmor=lambda _: 2,
                  BlzGetUnitBaseDamage=lambda *_: 20, BlzSetUnitName=lambda *_: None)

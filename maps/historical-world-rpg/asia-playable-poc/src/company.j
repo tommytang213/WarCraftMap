@@ -7,11 +7,13 @@ function WC3Poc_CompanyName takes integer role returns string
     return "Coastal Bowman"
 endfunction
 
-function WC3Poc_CompanyHire takes player p, integer role returns nothing
+function WC3Poc_CompanyHire takes player p, integer offer returns nothing
     local integer i = GetPlayerId(p)
     local integer port = WC3Poc_LocalPort(p)
     local integer n = 1
     local integer key = 0
+    local integer role = offer
+    local integer variant = 0
     local integer gold = 45
     local integer lumber = 9
     local integer raw = 'hfoo'
@@ -29,6 +31,19 @@ function WC3Poc_CompanyHire takes player p, integer role returns nothing
     endloop
     if n > WC3PocCrewCount then
         call WC3Poc_Say(p, "Muster companies at Guangzhou, Quanzhou, Ryukyu or Manila.")
+        return
+    endif
+    if offer >= 4 then
+        if offer > WC3PocCompanyOfferLast then
+            return
+        endif
+        set variant = offer
+        if port != WC3PocCompanyOfferPort[variant] or udg_Date[0] < WC3PocCompanyOfferYear[variant] or WC3PocOriginalRank[i] < WC3PocCompanyOfferRank[variant] or WC3PocResearchStage[i] < WC3PocCompanyOfferStudy[variant] or WC3PocPortRespect[i * 32 + port] < WC3PocCompanyOfferTrust[variant] or not WC3Poc_SponsorPetition(i, WC3PocCompanyOfferSponsor[variant]) then
+            call WC3Poc_Say(p, "Sponsor company unavailable. Check -company roster for its port, year, rank, school tier and trust.")
+            return
+        endif
+        set role = WC3PocCompanyOfferRole[variant]
+    elseif offer < 1 then
         return
     endif
     set key = i * 8 + 1
@@ -51,10 +66,15 @@ function WC3Poc_CompanyHire takes player p, integer role returns nothing
         set gold = 105
         set lumber = 18
         set initialRations = 8
-        if (port != 1 and port != 8) or WC3PocResearchStage[i] < 2 or WC3PocPortRespect[i * 32 + port] < 5 then
+        if variant == 0 and ((port != 1 and port != 8) or WC3PocResearchStage[i] < 2 or WC3PocPortRespect[i * 32 + port] < 5) then
             call WC3Poc_Say(p, "Road Lancers muster at Guangzhou or Manila with Coastal Pilotage and 5 local trust.")
             return
         endif
+    endif
+    if variant > 0 then
+        set gold = WC3PocCompanyOfferGold[variant]
+        set lumber = WC3PocCompanyOfferLumber[variant]
+        set initialRations = WC3PocCompanyOfferRations[variant]
     endif
     if IsTerrainPathable(WC3PocCrewLandX[n], WC3PocCrewLandY[n], PATHING_TYPE_WALKABILITY) then
         call WC3Poc_Say(p, "The muster point is not walkable. Nothing charged.")
@@ -78,13 +98,24 @@ function WC3Poc_CompanyHire takes player p, integer role returns nothing
         endif
         set WC3PocCompanyUnit[key] = u
         set WC3PocCompanyRole[key] = role
+        set WC3PocCompanyVariant[key] = variant
+        if variant > 0 then
+            call SetUnitMoveSpeed(u, GetUnitMoveSpeed(u) + I2R(WC3PocCompanyOfferSpeed[variant]))
+            call BlzSetUnitArmor(u, BlzGetUnitArmor(u) + I2R(WC3PocCompanyOfferArmor[variant]))
+            call BlzSetUnitBaseDamage(u, BlzGetUnitBaseDamage(u, 0) + WC3PocCompanyOfferDamage[variant], 0)
+        endif
         set WC3PocCompanySpeed[key] = GetUnitMoveSpeed(u)
         set WC3PocCompanyLaunchArmor[key] = BlzGetUnitArmor(u)
         set WC3PocCompanyLaunchDamage[key] = BlzGetUnitBaseDamage(u, 0)
         set WC3PocCompanyRations[key] = initialRations
         call WC3Poc_DoctrineLandApply(i, key)
-        call BlzSetUnitName(u, WC3Poc_CompanyName(role) + " " + I2S(key - i * 8))
-        if role == 3 then
+        if variant == 0 then
+            call BlzSetUnitName(u, WC3Poc_CompanyName(role) + " " + I2S(key - i * 8))
+        endif
+        if variant > 0 then
+            call BlzSetUnitName(u, WC3PocCompanyOfferName[variant] + " " + I2S(key - i * 8))
+            call WC3Poc_Say(p, "Sponsor company mustered with " + I2S(initialRations) + " rations. See -company for your units.")
+        elseif role == 3 then
             call WC3Poc_Say(p, "Mustered " + GetUnitName(u) + " with 8 rations. Mounted troops consume 2 rations each minute.")
         else
             call WC3Poc_Say(p, "Mustered " + GetUnitName(u) + " with 5 rations. The company consumes 1 ration each minute.")
@@ -423,6 +454,17 @@ function WC3Poc_CompanyShare takes player p, integer fromSlot, integer toSlot re
     return false
 endfunction
 
+function WC3Poc_CompanyRoster takes player p returns nothing
+    local integer n = 4
+    call WC3Poc_Say(p, "Sponsor companies need your current bilateral original sponsor relationship. Use -company hire N at the listed harbor.")
+    loop
+        exitwhen n > WC3PocCompanyOfferLast
+        call WC3Poc_Say(p, I2S(n) + ". " + WC3PocCompanyOfferName[n] + " | " + WC3PocPortName[WC3PocCompanyOfferPort[n]] + " | year / rank / school / trust: " + I2S(WC3PocCompanyOfferYear[n]) + "/" + I2S(WC3PocCompanyOfferRank[n]) + "/" + I2S(WC3PocCompanyOfferStudy[n]) + "/" + I2S(WC3PocCompanyOfferTrust[n]))
+        call WC3Poc_Say(p, "Gold / timber / initial rations: " + I2S(WC3PocCompanyOfferGold[n]) + "/" + I2S(WC3PocCompanyOfferLumber[n]) + "/" + I2S(WC3PocCompanyOfferRations[n]) + " | base armor / damage / speed change: " + I2S(WC3PocCompanyOfferArmor[n]) + "/" + I2S(WC3PocCompanyOfferDamage[n]) + "/" + I2S(WC3PocCompanyOfferSpeed[n]))
+        set n = n + 1
+    endloop
+endfunction
+
 function WC3Poc_CompanyChat takes nothing returns nothing
     local player p = GetTriggerPlayer()
     local integer i = GetPlayerId(p)
@@ -436,7 +478,7 @@ function WC3Poc_CompanyChat takes nothing returns nothing
             exitwhen n > 4
             set key = i * 8 + n
             if WC3Poc_CrewAlive(WC3PocCompanyUnit[key], p) then
-                call WC3Poc_Say(p, I2S(n) + ". " + WC3Poc_CompanyName(WC3PocCompanyRole[key]) + " | " + I2S(WC3PocCompanyRations[key]) + " rations.")
+                call WC3Poc_Say(p, I2S(n) + ". " + GetUnitName(WC3PocCompanyUnit[key]) + " | " + I2S(WC3PocCompanyRations[key]) + " rations.")
             endif
             set n = n + 1
         endloop
@@ -450,6 +492,14 @@ function WC3Poc_CompanyChat takes nothing returns nothing
             call WC3Poc_Say(p, "Harbor watch assigned at " + WC3PocPortName[WC3PocHarborWatchPort[i]] + ".")
         endif
         call WC3Poc_Say(p, "-company lancer: fast mounted company, 105 gold / 18 lumber, double ration use.")
+        call WC3Poc_Say(p, "See -company roster for earned country companies.")
+    elseif cmd == "-company roster" then
+        call WC3Poc_CompanyRoster(p)
+    elseif SubString(cmd, 0, 14) == "-company hire " then
+        set n = S2I(SubString(cmd, 14, StringLength(cmd)))
+        if n >= 4 and n <= WC3PocCompanyOfferLast and cmd == "-company hire " + I2S(n) then
+            call WC3Poc_CompanyHire(p, n)
+        endif
     elseif cmd == "-company guard" then
         call WC3Poc_CompanyHire(p, 1)
     elseif cmd == "-company bow" then
@@ -502,6 +552,7 @@ endfunction
 function WC3Poc_CompanyInit takes nothing returns nothing
     local trigger chat = CreateTrigger()
     local integer i = 0
+    // @COMPANY_ROSTER@
     loop
         exitwhen i >= 12
         if GetPlayerController(Player(i)) == MAP_CONTROL_USER and GetPlayerSlotState(Player(i)) == PLAYER_SLOT_STATE_PLAYING then

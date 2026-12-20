@@ -21,3 +21,14 @@ Implement the first roster/research slice against the actual hires and shipyard
 entry points; design catalog and engine-side purchase checks together so no
 catalog-only roster or inert research becomes a deliverable. These are work
 items, not claims that they already exist in the map.
+
+**Implemented first land-roster slice:** `-company roster` lists requirements and
+stat differences. Original sponsor branches unlock a Pearl River shield company
+(slows down for armor), Ryukyu watch archers (more damage, less armor), or Manila
+dispatch cavalry (faster and carries more starting rations, less armor). These are
+new scenario units, not assertions about the original map's historical forces.
+Each still uses the original company slots and real upkeep. An unavailable sponsor,
+closed port, premature year, missing school tier, or insufficient rank/trust
+causes no purchase. Each variant's baseline is captured before command training
+so resupply doesn't stack the variant's stats. This is one work slice, not a
+claim that military or civic progression is finished.
