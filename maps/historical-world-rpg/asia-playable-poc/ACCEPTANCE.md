@@ -1396,3 +1396,10 @@ berth for a ship. If that traveler dies or changes hands (including a
 captured hull), the pin refuses rather than directing the player to a
 route they cannot settle. Checking the pin never abandons the story or
 changes its receipt. Exact Reforged display remains to be exercised.
+
+Peacetime reserve recruitment also waits for the harbor's reconstruction
+period to end and pressure to fall below 5. This applies to the shared
+disruption clock from either native sovereign transfer or customs conquest.
+A denied muster consumes neither market rice nor treasury gold. At the
+deadline a safe harbor can recruit normally; an active front's existing
+reserve-wave rules are unchanged.

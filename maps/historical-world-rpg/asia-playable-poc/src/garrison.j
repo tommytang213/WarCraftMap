@@ -64,7 +64,8 @@ endfunction
 function WC3Poc_ReserveRecruit takes integer port returns boolean
     local integer f = WC3PocPoliticalOwner[port]
     local integer rice = port * 16 + 1
-    if f <= 0 or WC3PocCoastalWar[f] != 0 or WC3PocCouncilRounds < WC3PocReserveLastWave[port] + 4 or WC3PocLocalReserve[port] >= WC3Poc_ReserveCap(port) or WC3PocMarketOffer[rice] < 3 or WC3PocFactionWarChest[f] < 6 then
+    // Do not spend scarce civilian rice on new reserves before reconstruction.
+    if f <= 0 or WC3PocCoastalWar[f] != 0 or WC3PocPortRepairUntil[port] > WC3PocCouncilRounds or WC3PocPoliticalPressure[port] >= 5 or WC3PocCouncilRounds < WC3PocReserveLastWave[port] + 4 or WC3PocLocalReserve[port] >= WC3Poc_ReserveCap(port) or WC3PocMarketOffer[rice] < 3 or WC3PocFactionWarChest[f] < 6 then
         return false
     endif
     set WC3PocMarketOffer[rice] = WC3PocMarketOffer[rice] - 2

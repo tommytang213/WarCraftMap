@@ -156,6 +156,25 @@ class SiegeIntegrationTests(unittest.TestCase):
         self.assertEqual(s["WC3PocLocalReserve"][3], 1)
         self.assertEqual(s["WC3PocReserveLastWave"][3], 8)
 
+    def test_reserve_recruitment_preserves_civilian_rice_while_port_recovers(self):
+        s = self.s
+        recruit = s["WC3Poc_ReserveRecruit"]
+        s["WC3PocMarketOffer"][49] = 4
+        s["WC3PocCouncilRounds"] = 9
+        s["WC3PocPortRepairUntil"][3] = 10
+        def balances():
+            return (s["WC3PocMarketOffer"][49], s["WC3PocFactionWarChest"][2], s["WC3PocLocalReserve"][3])
+        self.assertFalse(recruit(3))
+        self.assertEqual(balances(), (4, 12, 0))
+        s["WC3PocCouncilRounds"] = 10
+        s["WC3PocPoliticalPressure"][3] = 5
+        self.assertFalse(recruit(3))
+        self.assertEqual(balances(), (4, 12, 0))
+        s["WC3PocPoliticalPressure"][3] = 4
+        self.assertTrue(recruit(3))
+        self.assertFalse(recruit(3))
+        self.assertEqual(balances(), (2, 11, 1))
+
     def test_supplied_local_companies_rout_an_attacking_front(self):
         self.tick()
         self.landed = 1
