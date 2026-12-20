@@ -302,3 +302,14 @@ hero levels 7–8 and normal refinement/access checks. Different decisions
 favor agility, strength, or intellect; no extra accessory slot or new
 base inventory rules. The audit witness now tracks all 25 accessories
 without changing older receipt formats.
+
+**Specialist field orders:** Pearl River Field Engineers can use local stored
+hardwood and their own rations to repair one round of occupation disruption
+without consuming or granting the occupation-policy choice. Ryukyu Relay
+Scouts can survey a genuinely occupied offensive front for current resistance
+and defender reserves, spending rations and marking that post. Manila
+Dispatch Cavalry can put part of their own rations into the existing faction
+campaign reserve from the active front instead of forcing a port round trip.
+Each specialty has a separate cooldown at its appropriate scope. These
+orders are available through the company panel and make the profiles differ
+in what they can do, not just their speed, damage, or siege modifier.

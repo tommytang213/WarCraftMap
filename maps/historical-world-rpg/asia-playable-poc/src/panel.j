@@ -990,6 +990,13 @@ function WC3Poc_CompanyMenuShow takes player p, integer i, integer slot, integer
             call WC3Poc_CompanyMenuAdd(i, 6, "Relieve: " + WC3PocPortName[WC3PocCompanyMenuDefense[i]])
         endif
         call WC3Poc_CompanyMenuAdd(i, 8, "Assign this company to the harbor watch")
+        if WC3PocCompanyVariant[key] == 7 then
+            call WC3Poc_CompanyMenuAdd(i, 11, "Field works: 1 stored hardwood and 2 rations")
+        elseif WC3PocCompanyVariant[key] == 8 and WC3PocCompanyMenuAttack[i] > 0 then
+            call WC3Poc_CompanyMenuAdd(i, 11, "Survey inland resistance (1 ration)")
+        elseif WC3PocCompanyVariant[key] == 6 and WC3PocCompanyMenuAttack[i] > 0 then
+            call WC3Poc_CompanyMenuAdd(i, 11, "Carry 4 rations into the campaign reserve")
+        endif
         if WC3PocCompanyKit[key] == 0 and WC3PocCompanyFieldWork[key] then
             call WC3Poc_CompanyMenuAdd(i, 9, "Protection outfit (gold / 12 lumber): " + I2S(WC3PocCompanyMenuQuote[i]))
             call WC3Poc_CompanyMenuAdd(i, 10, "Skirmishing outfit (gold / 12 lumber): " + I2S(WC3PocCompanyMenuQuote[i]))
@@ -1076,6 +1083,12 @@ function WC3Poc_CompanyMenuAction takes player p, integer i, integer action retu
             endif
         elseif action == 8 and sameUnitPort then
             call WC3Poc_HarborWatchOrder(p, i, key)
+        elseif action == 11 then
+            if WC3PocCompanyVariant[key] == 7 then
+                call WC3Poc_CompanySpecial(p, i, key, unitPort)
+            else
+                call WC3Poc_CompanySpecial(p, i, key, WC3PocCompanyMenuAttack[i])
+            endif
         elseif (action == 9 or action == 10) and sameUnitPort and WC3Poc_CompanyOutfitPrice(p, WC3PocCompanyRole[key]) <= WC3PocCompanyMenuQuote[i] then
             call WC3Poc_CompanyFit(p, key, action - 8)
         endif

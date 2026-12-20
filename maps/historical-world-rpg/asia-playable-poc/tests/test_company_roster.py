@@ -51,7 +51,7 @@ class CompanyRosterTests(unittest.TestCase):
         for field, index, value in re.findall(r"set (WC3PocCompanyOffer\w+)\[(\d+)\] = (.*)", rendered):
             s.setdefault(field, defaultdict(int))[int(index)] = json.loads(value)
         fields = ("CrewPort PortRespect CrewLandX CrewLandY CompanyRole CompanyVariant CompanySpeed "
-                  "CompanyLaunchArmor CompanyLaunchDamage CompanyRations CompanyFieldWork CompanyKit OriginalRank ResearchStage")
+                  "CompanyLaunchArmor CompanyLaunchDamage CompanyRations CompanyFieldWork CompanyKit ScoutReportAfter OriginalRank ResearchStage")
         s.update({f"WC3Poc{k}": defaultdict(int) for k in fields.split()})
         s["WC3PocCrewPort"].update(enumerate(sorted(self.ports), 1))
         s["WC3PocCompanyUnit"] = defaultdict(lambda: None)

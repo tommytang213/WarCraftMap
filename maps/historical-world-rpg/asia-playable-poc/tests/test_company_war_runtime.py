@@ -421,7 +421,7 @@ class CompanyHireTransactionTests(unittest.TestCase):
     def test_failed_muster_preserves_transferred_unit_and_refunds_then_retry_replaces(self):
         g = {f"WC3Poc{k}": defaultdict(int) for k in (
             "PortRespect CrewPort CrewLandX CrewLandY CompanyRole CompanySpeed CompanyLaunchArmor "
-            "CompanyLaunchDamage CompanyRations CompanyFieldWork CompanyKit ResearchStage CompanyVariant CompanyOfferPort OriginalRank CompanyOfferYear "
+            "CompanyLaunchDamage CompanyRations CompanyFieldWork CompanyKit ScoutReportAfter ResearchStage CompanyVariant CompanyOfferPort OriginalRank CompanyOfferYear "
             "CompanyOfferRank CompanyOfferStudy CompanyOfferTrust CompanyOfferSponsor CompanyOfferRole CompanyOfferGold "
             "CompanyOfferLumber CompanyOfferRations CompanyOfferSpeed CompanyOfferArmor CompanyOfferDamage CompanyOfferName"
         ).split()}
@@ -467,3 +467,52 @@ class CompanyHireTransactionTests(unittest.TestCase):
         self.assertEqual(wallet, [15, 11])
         self.assertEqual((g["WC3PocCompanyUnit"][1], g["WC3PocCompanyRations"][1]), ("guard", 5))
         self.assertEqual(writes, [("speed", "transferred", 230), ("stats", "transferred", 0), ("stats", "guard", 5)])
+
+class CompanySpecialRuntimeTests(unittest.TestCase):
+    def test_exact_engineers_scouts_and_couriers_use_existing_ledgers(self):
+        vals = dict(CompanyUnit={1:"engineer",2:"scout",3:"courier",4:"regular",9:"foreign"},
+                    CompanyVariant={1:7,2:8,3:6,4:1,9:7},Allegiance={0:1},CoastalWar={1:2,2:1},
+                    FactionCampaignGoal={1:3},PoliticalOwner={2:1,3:2},OccupationOwner={2:1},
+                    Steward={2:1},PortRepairUntil={2:12},CompanyRations={1:6,2:4,3:10,4:9,9:10},
+                    FrontStage={1:2},FrontResistance={1:3.25},LocalReserve={3:2},PortName={3:"Front"})
+        g = {f"WC3Poc{k}":defaultdict(int,v) for k,v in vals.items()}
+        for k in ("PoliticalPressure","EngineerWorksAfter","ScoutReportAfter","CourierSupplyAfter",
+                  "CompanyFieldWork","FactionSupplyReserve","FrontPostX","FrontPostY"):
+            g["WC3Poc"+k]=defaultdict(int)
+        wood, pings, output = [0], [], []
+        occupied = ["closed"]
+        g.update(WC3PocCouncilRounds=9,WC3Poc_CrewAlive=lambda u,p:bool(u) and u!="foreign",
+                 IsUnitHidden=lambda _:False,IsUnitLoaded=lambda _:False,IsUnitIllusion=lambda _:False,
+                 WC3Poc_FindPort=lambda *_:2,WC3Poc_WarehouseAccess=lambda *_:occupied[0]=="open",
+                 WC3Poc_WarehouseRow=lambda i,p:p,WC3Poc_WarehouseKindCount=lambda *_:wood[0],
+                 WC3Poc_WarehouseSpend=lambda *_:wood.__setitem__(0,wood[0]-1),
+                 WC3Poc_OperatingCompany=lambda k,u,f,p:u in ("scout","courier") and p==3,
+                 PingMinimapForPlayer=lambda *a:pings.append(a), WC3Poc_Say=lambda p,m:output.append(m),
+                 I2S=str,R2S=str)
+        run_functions(g,[(SRC,"WC3Poc_CompanySpecial")])
+        act=g["WC3Poc_CompanySpecial"]
+        self.assertFalse(act(0,0,9,2))
+        self.assertFalse(act(0,0,4,2))
+        self.assertFalse(act(0,0,1,2))
+        occupied[0]="open"
+        self.assertFalse(act(0,0,1,2))
+        wood[0]=1
+        self.assertFalse(act(0,0,1,3))
+        self.assertTrue(act(0,0,1,2))
+        self.assertEqual(g["WC3PocPortRepairUntil"][2],11)
+        self.assertEqual((wood[0],g["WC3PocCompanyRations"][1]),(0,4))
+        wood[0]=1
+        self.assertFalse(act(0,0,1,2))
+        self.assertEqual(wood[0],1)
+        self.assertFalse(act(0,0,2,2))
+        self.assertTrue(act(0,0,2,3))
+        self.assertEqual(len(pings),1)
+        self.assertIn("3.25",output[-1])
+        self.assertFalse(act(0,0,2,3))
+        self.assertEqual(g["WC3PocCompanyRations"][2],3)
+        g["WC3PocFactionSupplyReserve"][1]=3
+        self.assertFalse(act(0,0,3,3))
+        g["WC3PocFactionSupplyReserve"][1]=1
+        self.assertTrue(act(0,0,3,3))
+        self.assertFalse(act(0,0,3,3))
+        self.assertEqual((g["WC3PocFactionSupplyReserve"][1],g["WC3PocCompanyRations"][3]),(2,6))

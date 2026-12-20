@@ -394,6 +394,7 @@ class PanelTests(unittest.TestCase):
                WC3PocCompanyMenuAttack={0:2},WC3PocCompanyMenuDefense={0:3},WC3PocAllegiance={0:1},
                WC3Poc_WarObjective=lambda _:objective[0],WC3Poc_DefensiveObjective=lambda _:3,
                WC3PocCompanyMenuQuote={0:65},WC3PocCompanyRole={1:2},WC3Poc_CompanyOutfitPrice=lambda *_:65,
+               WC3PocCompanyVariant={1:7}, WC3Poc_CompanySpecial=lambda *_:True,
                WC3Poc_CompanyMenuShow=lambda *a:calls.append(("show",*a)),
                WC3Poc_CompanySupply=lambda *a:calls.append(("supply",*a)),
                WC3Poc_CompanyCargoSupply=lambda *_:None,WC3Poc_CompanyStoreSupply=lambda *_:None,

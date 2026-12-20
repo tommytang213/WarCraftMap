@@ -30,3 +30,6 @@
     integer array WC3PocCompanyOfferSpeed
     integer array WC3PocCompanyOfferSupport
     integer array WC3PocCompanyOfferSupportCost
+    integer array WC3PocEngineerWorksAfter
+    integer array WC3PocScoutReportAfter
+    integer array WC3PocCourierSupplyAfter

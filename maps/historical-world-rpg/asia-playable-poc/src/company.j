@@ -99,6 +99,7 @@ function WC3Poc_CompanyHire takes player p, integer offer returns nothing
         set WC3PocCompanyUnit[key] = u
         set WC3PocCompanyFieldWork[key] = false
         set WC3PocCompanyKit[key] = 0
+        set WC3PocScoutReportAfter[key] = 0
         set WC3PocCompanyRole[key] = role
         set WC3PocCompanyVariant[key] = variant
         if variant > 0 then
@@ -538,6 +539,65 @@ function WC3Poc_CompanyFit takes player p, integer key, integer kit returns bool
     endif
     set u = null
     return false
+endfunction
+
+// These jobs use the same rations, existing repair window, and faction
+// supply ledger as ordinary orders. They never create a parallel reserve.
+function WC3Poc_CompanySpecial takes player p, integer i, integer key, integer expectedPort returns boolean
+    local unit u = WC3PocCompanyUnit[key]
+    local integer variant = WC3PocCompanyVariant[key]
+    local integer f = WC3PocAllegiance[i]
+    local integer rival = WC3PocCoastalWar[f]
+    local integer port = WC3PocFactionCampaignGoal[f]
+    local integer row = 0
+    local boolean done = false
+    if key <= i * 8 or key > i * 8 + 4 or not WC3Poc_CrewAlive(u, p) or IsUnitHidden(u) or IsUnitLoaded(u) or IsUnitIllusion(u) then
+        set u = null
+        return false
+    endif
+    if variant == 7 then
+        set port = WC3Poc_FindPort(p, u)
+        if port <= 0 or port != expectedPort or f <= 0 or WC3PocPoliticalOwner[port] != f or WC3PocOccupationOwner[port] != f or WC3PocSteward[port] != i + 1 or WC3PocPoliticalPressure[port] >= 5 or not WC3Poc_WarehouseAccess(p, i, port) or WC3PocPortRepairUntil[port] < WC3PocCouncilRounds + 2 or WC3PocEngineerWorksAfter[port] > WC3PocCouncilRounds or WC3PocCompanyRations[key] < 3 then
+            call WC3Poc_Say(p, "Field works need supplied engineers at your open captured harbor with at least 2 recovery rounds left.")
+        else
+            set row = WC3Poc_WarehouseRow(i, port)
+            if WC3Poc_WarehouseKindCount(row, 6) < 1 then
+                call WC3Poc_Say(p, "Field works require 1 hardwood lot in your local warehouse.")
+            else
+                call WC3Poc_WarehouseSpend(row, 6, 1)
+                set WC3PocCompanyRations[key] = WC3PocCompanyRations[key] - 2
+                set WC3PocPortRepairUntil[port] = WC3PocPortRepairUntil[port] - 1
+                set WC3PocEngineerWorksAfter[port] = WC3PocCouncilRounds + 3
+                set WC3PocCompanyFieldWork[key] = true
+                call WC3Poc_Say(p, "Engineers shortened reconstruction by 1 round. No charter choice, reserve or bounty was granted.")
+                set done = true
+            endif
+        endif
+    elseif variant == 8 or variant == 6 then
+        if port <= 0 or port != expectedPort or f <= 0 or rival <= 0 or WC3PocCoastalWar[rival] != f or WC3PocPoliticalOwner[port] != rival or (WC3PocFrontStage[f] != 2 and WC3PocFrontStage[f] != 3) or not WC3Poc_OperatingCompany(key, u, f, port) then
+            call WC3Poc_Say(p, "Bring the assigned company to your current active inland front.")
+        elseif variant == 8 then
+            if WC3PocCompanyRations[key] >= 2 and WC3PocScoutReportAfter[key] <= WC3PocCouncilRounds then
+                set WC3PocCompanyRations[key] = WC3PocCompanyRations[key] - 1
+                set WC3PocScoutReportAfter[key] = WC3PocCouncilRounds + 2
+                call PingMinimapForPlayer(p, WC3PocFrontPostX[port], WC3PocFrontPostY[port], 5.0)
+                call WC3Poc_Say(p, WC3PocPortName[port] + " | Inland resistance: " + R2S(WC3PocFrontResistance[f]) + " | Defender reserves: " + I2S(WC3PocLocalReserve[port]))
+                set done = true
+            else
+                call WC3Poc_Say(p, "A scout report needs 2 rations on hand and a ready scout company.")
+            endif
+        elseif WC3PocCompanyRations[key] >= 6 and WC3PocFactionSupplyReserve[f] < 3 and WC3PocCourierSupplyAfter[f] <= WC3PocCouncilRounds then
+            set WC3PocCompanyRations[key] = WC3PocCompanyRations[key] - 4
+            set WC3PocFactionSupplyReserve[f] = WC3PocFactionSupplyReserve[f] + 1
+            set WC3PocCourierSupplyAfter[f] = WC3PocCouncilRounds + 2
+            call WC3Poc_Say(p, "Dispatch cavalry converted 4 company rations into 1 existing campaign reserve. No trade reward.")
+            set done = true
+        else
+            call WC3Poc_Say(p, "A field supply run needs 6 rations, room in the campaign reserve, and a ready supply route.")
+        endif
+    endif
+    set u = null
+    return done
 endfunction
 
 function WC3Poc_CompanyChat takes nothing returns nothing
