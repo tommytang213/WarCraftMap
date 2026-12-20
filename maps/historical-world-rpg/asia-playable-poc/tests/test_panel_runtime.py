@@ -12,8 +12,11 @@ class PanelTests(unittest.TestCase):
         clicks, shows, pages = [], [], []
         active = {"player": 0, "dialog": "p0", "button": "fleet"}
         s = dict(WC3PocHarborPanel=defaultdict(lambda: None, {0: "p0", 1: "p1"}),
+                 WC3PocMarketMenu={0:"m0",1:"m1"},
+                 WC3Poc_MarketMenuClick=lambda *args:pages.append(("market click",*args)),
+                 WC3Poc_MarketMenuShow=lambda *args:pages.append(("market open",*args)),
                  WC3PocLogbookDetails=defaultdict(lambda:None,{0:"d0",1:"d1"}),
-                 WC3PocHarborPanelOption=defaultdict(lambda: None, {1: "fleet", 4: "next", 5: "close", 6: "stories", 7: "freight", 8: "details", 9: "finance", 10: "history", 11: "journal", 12: "back", 14: "inventory", 15: "chart", 18: "their ports"}),
+                 WC3PocHarborPanelOption=defaultdict(lambda: None, {1: "fleet", 4: "next", 5: "close", 6: "stories", 7: "freight", 8: "details", 9: "finance", 10: "history", 11: "journal", 12: "back", 14: "inventory", 15: "chart", 26: "their ports"}),
                  GetPlayerId=lambda p: p, GetTriggerPlayer=lambda: active["player"],
                  GetClickedDialog=lambda: active["dialog"], GetClickedButton=lambda: active["button"],
                  DialogDisplay=lambda *args: shows.append(args),
@@ -89,3 +92,32 @@ class PanelTests(unittest.TestCase):
         self.assertEqual((s["WC3PocCargoUsed"][0], s["WC3PocCarrier"][0], s["WC3PocPreferredCarrier"][0]), (4, "lost", "lost"))
         s["WC3PocCarrier"][0] = "valid"
         self.assertEqual(view(0), 3)
+
+    def test_market_selection_rechecks_carrier_access_and_price(self):
+        visitor, port, cost, traffic = ["ship"], [2], [5], [True]
+        actual=[]
+        g=dict(WC3PocMarketMenuPort={0:2}, WC3PocMarketMenuVisitor={0:"ship"},
+               WC3PocCargoUsed={0:1}, WC3PocCarrier={0:"ship"}, WC3PocPortVisitor={0:"ship"},
+               WC3PocMarketMenuPrice={0:5,6:3}, ModuloInteger=lambda x,y:x%y, GetPlayerId=int,
+               WC3Poc_MarketPeekPort=lambda _:port[0], WC3Poc_PoliticalTradeOpen=lambda *_:traffic[0],
+               WC3Poc_BuyPrice=lambda *_:cost[0], WC3Poc_Bid=lambda *_:3, WC3Poc_Say=lambda *_:None,
+               WC3Poc_Trade=lambda *args:actual.append(args))
+        run_functions(g, [(SRC,"WC3Poc_MarketMenuCommit")])
+        commit=g["WC3Poc_MarketMenuCommit"]
+        self.assertFalse(commit(1,0,0))
+        port[0]=1
+        self.assertFalse(commit(0,0,0))
+        port[0]=2
+        g["WC3PocPortVisitor"][0]="different"
+        self.assertFalse(commit(0,0,0))
+        g["WC3PocPortVisitor"][0]=visitor[0]
+        traffic[0]=False
+        self.assertFalse(commit(0,0,0))
+        traffic[0]=True
+        cost[0]=6
+        self.assertFalse(commit(0,0,0))
+        self.assertEqual(actual,[])
+        cost[0]=5
+        self.assertTrue(commit(0,0,0))
+        self.assertTrue(commit(0,0,6))
+        self.assertEqual(actual,[(0,2,1,True),(0,2,1,False)])

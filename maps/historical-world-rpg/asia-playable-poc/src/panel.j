@@ -47,7 +47,7 @@ endfunction
 
 function WC3Poc_PanelMode takes integer i, dialog clicked, button choice returns integer
     local integer mode = 0
-    local integer last = 15
+    local integer last = 17
     if i < 0 or i >= 12 or clicked == null or choice == null then
         return -1
     endif
@@ -59,7 +59,7 @@ function WC3Poc_PanelMode takes integer i, dialog clicked, button choice returns
     endif
     loop
         exitwhen mode > last
-        if (mode <= 8 or mode >= 14 or clicked == WC3PocLogbookDetails[i]) and choice == WC3PocHarborPanelOption[i * 16 + mode] then
+        if (mode <= 8 or mode >= 14 or clicked == WC3PocLogbookDetails[i]) and choice == WC3PocHarborPanelOption[i * 24 + mode] then
             return mode
         endif
         set mode = mode + 1
@@ -67,10 +67,121 @@ function WC3Poc_PanelMode takes integer i, dialog clicked, button choice returns
     return -1
 endfunction
 
+// The button is a single-lot offer, not permission to accept a new price,
+// different harbor, or different carrier after the dialog was rendered.
+function WC3Poc_MarketMenuCommit takes player p, integer i, integer choice returns boolean
+    local integer port = WC3PocMarketMenuPort[i]
+    local integer good = 1 + ModuloInteger(choice, 6)
+    local integer k = port * 16 + good
+    local boolean buy = choice < 6
+    local integer price = 0
+    local unit previous = WC3PocMarketMenuVisitor[i]
+    if choice < 0 or choice > 11 or port <= 0 or previous == null or GetPlayerId(p) != i or (WC3PocCargoUsed[i] > 0 and WC3PocCarrier[i] != previous) or WC3Poc_MarketPeekPort(p) != port or WC3PocPortVisitor[i] != previous or not WC3Poc_PoliticalTradeOpen(p, port) then
+        call WC3Poc_Say(p, "The harbor, carrier or trade access changed. No trade made.")
+        set previous = null
+        return false
+    endif
+    if buy then
+        set price = WC3Poc_BuyPrice(i, port, k)
+    else
+        set price = WC3Poc_Bid(i, port, k)
+    endif
+    if price != WC3PocMarketMenuPrice[i * 16 + choice] then
+        call WC3Poc_Say(p, "The price changed. Check the new offer before buying or selling.")
+        set previous = null
+        return false
+    endif
+    call WC3Poc_Trade(p, port, good, buy)
+    set previous = null
+    return true
+endfunction
+
+function WC3Poc_MarketMenuShow takes player p, integer i, boolean buying returns nothing
+    local dialog page = WC3PocMarketMenu[i]
+    local integer port = WC3Poc_MarketPeekPort(p)
+    local integer offset = i * 16
+    local integer g = 1
+    local integer post = 0
+    local integer buy = 0
+    local integer sell = 0
+    local unit visitor = WC3PocPortVisitor[i]
+    set WC3PocMarketMenuPort[i] = port
+    set WC3PocMarketMenuVisitor[i] = visitor
+    call DialogClear(page)
+    // Clear the old snapshot as well as its handles before issuing new buttons.
+    loop
+        exitwhen g > 12
+        set WC3PocMarketMenuButton[offset + g - 1] = null
+        set WC3PocMarketMenuPrice[offset + g - 1] = 0
+        set g = g + 1
+    endloop
+    if port > 0 and visitor != null and WC3Poc_PoliticalTradeOpen(p, port) then
+        if buying then
+            call DialogSetMessage(page, WC3PocPortName[port] + " | Buy 1 lot")
+        else
+            call DialogSetMessage(page, WC3PocPortName[port] + " | Sell 1 lot")
+        endif
+        set g = 1
+        loop
+            exitwhen g > WC3PocMarketGoods
+            set post = port * 16 + g
+            if buying and WC3PocMarketOffer[post] > 0 then
+                set buy = WC3Poc_BuyPrice(i, port, post)
+                set WC3PocMarketMenuPrice[offset + g - 1] = buy
+                set WC3PocMarketMenuButton[offset + g - 1] = DialogAddButton(page, "Buy: " + WC3PocGoodName[g] + " | " + I2S(buy) + " gold", 0)
+            endif
+            if not buying and WC3PocCargo[i * 16 + g] > 0 and WC3PocMarketDemand[post] > 0 then
+                set sell = WC3Poc_Bid(i, port, post)
+                set WC3PocMarketMenuPrice[offset + g + 5] = sell
+                set WC3PocMarketMenuButton[offset + g + 5] = DialogAddButton(page, "Sell: " + WC3PocGoodName[g] + " | " + I2S(sell) + " gold", 0)
+            endif
+            set g = g + 1
+        endloop
+    else
+        call DialogSetMessage(page, "Trade needs a carrier at an open harbor.")
+    endif
+    set WC3PocMarketMenuBack[i] = DialogAddButton(page, "Back to the logbook", 27)
+    call DialogDisplay(p, page, true)
+    set visitor = null
+    set page = null
+endfunction
+
+function WC3Poc_MarketMenuClick takes player p, integer i, button clicked returns nothing
+    local integer n = 0
+    if clicked == null then
+        return
+    endif
+    if clicked == WC3PocMarketMenuBack[i] then
+        call DialogDisplay(p, WC3PocMarketMenu[i], false)
+        call DialogDisplay(p, WC3PocHarborPanel[i], true)
+        return
+    endif
+    loop
+        exitwhen n >= 12
+        if clicked == WC3PocMarketMenuButton[i * 16 + n] then
+            set WC3PocMarketMenuButton[i * 16 + n] = null
+            call WC3Poc_MarketMenuCommit(p, i, n)
+            call WC3Poc_MarketMenuShow(p, i, n < 6)
+            return
+        endif
+        set n = n + 1
+    endloop
+endfunction
+
 function WC3Poc_PanelClick takes nothing returns nothing
     local player p = GetTriggerPlayer()
     local integer i = GetPlayerId(p)
-    local integer mode = WC3Poc_PanelMode(i, GetClickedDialog(), GetClickedButton())
+    local integer mode = 0
+    if i < 0 or i >= 12 then
+        set p = null
+        return
+    endif
+    if GetClickedDialog() != null and GetClickedDialog() == WC3PocMarketMenu[i] then
+        call WC3Poc_MarketMenuClick(p, i, GetClickedButton())
+        set p = null
+        return
+    endif
+    set mode = WC3Poc_PanelMode(i, GetClickedDialog(), GetClickedButton())
     if mode >= 0 then
         call DialogDisplay(p, GetClickedDialog(), false)
         if mode < 4 then
@@ -95,6 +206,8 @@ function WC3Poc_PanelClick takes nothing returns nothing
             call WC3Poc_PanelInventory(p, i)
         elseif mode == 15 then
             call WC3Poc_PanelChartHere(p, i)
+        elseif mode == 16 or mode == 17 then
+            call WC3Poc_MarketMenuShow(p, i, mode == 16)
         endif
     endif
     set p = null
@@ -121,12 +234,13 @@ function WC3Poc_PanelInit takes nothing returns nothing
     local trigger buttonClick = null
     local dialog picker = null
     local dialog details = null
+    local dialog market = null
     local integer i = 0
     local integer key = 0
     loop
         exitwhen i >= 12
         if GetPlayerController(Player(i)) == MAP_CONTROL_USER and GetPlayerSlotState(Player(i)) == PLAYER_SLOT_STATE_PLAYING then
-            set key = i * 16
+            set key = i * 24
             set picker = DialogCreate()
             set WC3PocHarborPanel[i] = picker
             call DialogSetMessage(picker, "Harbor Trials | Read-only logbook")
@@ -139,7 +253,9 @@ function WC3Poc_PanelInit takes nothing returns nothing
             set WC3PocHarborPanelOption[key + 7] = DialogAddButton(picker, "Freight offers", 84)
             set WC3PocHarborPanelOption[key + 8] = DialogAddButton(picker, "History, accounts and journal", 72)
             set WC3PocHarborPanelOption[key + 14] = DialogAddButton(picker, "My inventory and cargo", 73)
-            set WC3PocHarborPanelOption[key + 15] = DialogAddButton(picker, "Chart this harbor", 77)
+            set WC3PocHarborPanelOption[key + 16] = DialogAddButton(picker, "Buy from market", 66)
+            set WC3PocHarborPanelOption[key + 17] = DialogAddButton(picker, "Sell to market", 83)
+            set WC3PocHarborPanelOption[key + 15] = DialogAddButton(picker, "Chart this harbor", 65)
             set WC3PocHarborPanelOption[key + 5] = DialogAddButton(picker, "Back to the map", 27)
             set details = DialogCreate()
             set WC3PocLogbookDetails[i] = details
@@ -151,6 +267,9 @@ function WC3Poc_PanelInit takes nothing returns nothing
             set WC3PocHarborPanelOption[key + 13] = DialogAddButton(details, "Back to the map", 27)
             call TriggerRegisterDialogEvent(click, details)
             call TriggerRegisterDialogEvent(click, picker)
+            set market = DialogCreate()
+            set WC3PocMarketMenu[i] = market
+            call TriggerRegisterDialogEvent(click, market)
             call TriggerRegisterPlayerChatEvent(chat, Player(i), "-harbor menu", true)
         endif
         set i = i + 1
@@ -169,6 +288,7 @@ function WC3Poc_PanelInit takes nothing returns nothing
     set buttonClick = null
     set picker = null
     set details = null
+    set market = null
     set click = null
     set chat = null
 endfunction
