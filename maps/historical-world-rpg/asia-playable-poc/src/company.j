@@ -117,7 +117,7 @@ function WC3Poc_CompanyHire takes player p, integer offer returns nothing
         endif
         if variant > 0 then
             call BlzSetUnitName(u, WC3PocCompanyOfferName[variant] + " " + I2S(key - i * 8))
-            call WC3Poc_Say(p, "Sponsor company mustered with " + I2S(initialRations) + " rations. See -company for your units.")
+            call WC3Poc_Say(p, "Sponsor company mustered with " + I2S(initialRations) + " rations. Select the new company to view its orders.")
         elseif role == 3 then
             call WC3Poc_Say(p, "Mustered " + GetUnitName(u) + " with 8 rations. Mounted troops consume 2 rations each minute.")
         else
@@ -535,7 +535,7 @@ endfunction
 
 function WC3Poc_CompanyRoster takes player p returns nothing
     local integer n = 4
-    call WC3Poc_Say(p, "Sponsor companies need your current bilateral original sponsor relationship. Use -company hire N at the listed harbor.")
+    call WC3Poc_Say(p, "Sponsor companies need your current bilateral original sponsor relationship. Speak to the muster officer at the listed harbor to recruit.")
     loop
         exitwhen n > WC3PocCompanyOfferLast
         call WC3Poc_Say(p, I2S(n) + ". " + WC3PocCompanyOfferName[n] + " | " + WC3PocPortName[WC3PocCompanyOfferPort[n]] + " | preferred year / rank / school / trust: " + I2S(WC3PocCompanyOfferYear[n]) + "/" + I2S(WC3PocCompanyOfferRank[n]) + "/" + I2S(WC3PocCompanyOfferStudy[n]) + "/" + I2S(WC3PocCompanyOfferTrust[n]))
@@ -719,7 +719,7 @@ function WC3Poc_CompanyChat takes nothing returns nothing
             call WC3Poc_Say(p, "Harbor watch assigned at " + WC3PocPortName[WC3PocHarborWatchPort[i]] + ".")
         endif
         call WC3Poc_Say(p, "-company lancer: fast mounted company, 105 gold / 18 lumber, double ration use.")
-        call WC3Poc_Say(p, "See -company roster for earned country companies.")
+        call WC3Poc_Say(p, "Ask the local muster officer which sponsor companies your rank has unlocked.")
         call WC3Poc_Say(p, "-company protect N: +2 armor, -3 base damage. -company skirmish N: +5 base damage, -1 armor. One outfit per veteran.")
     elseif cmd == "-company roster" then
         call WC3Poc_CompanyRoster(p)

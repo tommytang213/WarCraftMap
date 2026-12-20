@@ -2,7 +2,7 @@
 
 
 def wire(panel: bytes) -> bytes:
-    board_end = b'''    call WC3Poc_StoryMenuOption(i, 9, "Back to the logbook")
+    board_end = b'''    call WC3Poc_StoryMenuOption(i, 9, "Back to the map")
     call DialogDisplay(p, WC3PocStoryMenu[i], true)
 endfunction
 
@@ -15,7 +15,6 @@ function WC3Poc_StoryMenuQuote'''
 '''
     actions = b'''    local integer n = 0
     if action == 9 then
-        call DialogDisplay(p, WC3PocHarborPanel[i], true)
         return
     elseif shown == 0 then'''
     route = b'''    local integer n = 0
@@ -28,7 +27,6 @@ function WC3Poc_StoryMenuQuote'''
         call WC3Poc_StoryMenuBoard(p, i, 1)
         return
     elseif action == 9 then
-        call DialogDisplay(p, WC3PocHarborPanel[i], true)
         return
     elseif shown == 0 then'''
     if panel.count(board_end) != 1 or panel.count(actions) != 1 or panel.count(b"exitwhen n > 17") != 2:

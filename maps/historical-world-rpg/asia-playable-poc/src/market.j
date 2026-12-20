@@ -183,7 +183,7 @@ function WC3Poc_Trade takes player p, integer port, integer good, boolean buy re
         set reserved = WC3PocDispatchLots[dispatch]
     endif
     if port == 0 or good <= 0 or good > WC3PocMarketGoods then
-        call WC3Poc_Say(p, "Move a unit to a harbor and use -market to see the offers.")
+        call WC3Poc_Say(p, "Bring a traveler or ship to the harbor wharf to see the market offers.")
         set carrier = null
         return
     endif
@@ -434,7 +434,7 @@ function WC3Poc_MarketChat takes nothing returns nothing
         if WC3PocCarrier[i] != null then
             call WC3Poc_Say(p, "Carrier: " + GetUnitName(WC3PocCarrier[i]) + ". Bring it to port to trade.")
         else
-            call WC3Poc_Say(p, "Select one ship and use -market select to load your next purchase onto it.")
+            call WC3Poc_Say(p, "Select one ship and choose it for your next purchase at the wharf market.")
         endif
         if WC3PocCargoUsed[i] > 0 then
             call WC3Poc_Say(p, "Cargo lots: " + I2S(WC3PocCargoUsed[i]) + " | hold limit " + I2S(WC3Poc_HoldCapacity(i, WC3PocCarrier[i])) + ".")

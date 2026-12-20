@@ -78,7 +78,7 @@ function WC3Poc_SurveyStart takes player p, integer i, integer course returns bo
         set WC3PocSurveyHull[i] = u
         set WC3PocSurveyOutbound[i] = false
         set WC3PocSurveySecond[i] = false
-        call WC3Poc_Say(p, "Survey outfitted. Sail that same cutter and record arrival from the dock survey menu.")
+        call WC3Poc_Say(p, "Survey outfitted. Sail that same cutter to the next berth and record arrival from the ship's coastal surveys.")
         set u = null
         return true
     endif
@@ -92,7 +92,7 @@ function WC3Poc_SurveyCheck takes player p, integer i returns boolean
     local integer key = WC3PocSurveyKey[i]
     local unit u = WC3PocSurveyHull[i]
     if next == 0 then
-        call WC3Poc_Say(p, "No survey underway. Use -chart survey for the courses.")
+        call WC3Poc_Say(p, "No survey is underway. Select your Ryukyu Signal Cutter and open its coastal surveys to choose a circuit.")
     elseif not WC3Poc_SurveyHullValid(p, i, key, u) or WC3Poc_FindPortMatching(p, u, next) != next or not WC3Poc_PoliticalTradeOpen(p, next) then
         call WC3Poc_Say(p, "The same unassigned cutter must reach this open berth: " + WC3PocPortName[next] + ".")
     elseif not WC3PocSurveyOutbound[i] then

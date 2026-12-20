@@ -50,7 +50,8 @@ class NavalAssignmentTests(unittest.TestCase):
             for key in (1, 2):
                 g["WC3PocShipSelected"][0] = key
                 g["WC3Poc_" + method](0)
-                self.assertIn("-convoy leave", self.notices[-1])
+                self.assertIn("Naval orders", self.notices[-1])
+                self.assertNotIn("-convoy leave", self.notices[-1])
                 self.assertEqual(g["WC3PocEscortAssignment"][0], 2)
                 self.assertEqual(g["WC3PocPatrolPort"][0], 0)
         self.assertEqual(self.spawned, [])

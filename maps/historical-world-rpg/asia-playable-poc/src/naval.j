@@ -309,7 +309,7 @@ function WC3Poc_ShipCommission takes player p, integer hullClass returns nothing
     elseif variant == 6 then
         call BlzSetUnitName(ship, "Hangzhou Guardship " + I2S(key - i * 8))
     endif
-    call WC3Poc_Say(p, "Launched " + GetUnitName(ship) + ". Use -ship for the registry.")
+    call WC3Poc_Say(p, "Launched " + GetUnitName(ship) + ". Select that ship to open its own orders.")
     set ship = null
 endfunction
 
@@ -551,7 +551,7 @@ function WC3Poc_ShipPatrol takes player p returns nothing
     set mode = WC3Poc_PatrolAuthorityNow(p, i, port)
     set paid = WC3PocPatrolCleared[i * 32 + port]
     if WC3PocEscortAssignment[i] > 0 then
-        call WC3Poc_Say(p, "A convoy escort is already active. Finish it or use -convoy leave before starting any local sortie.")
+        call WC3Poc_Say(p, "Your convoy escort is still active. Finish it or withdraw from its Naval orders before starting a local sortie.")
     elseif port == 0 or not WC3Poc_Shipyard(port, 2) then
         call WC3Poc_Say(p, "Bring your selected Harbor Escort to a supporting shipyard.")
     elseif mode == 0 then
@@ -637,7 +637,7 @@ function WC3Poc_ShipScreen takes player p returns nothing
     local unit ship = WC3PocShip[key]
     local unit rivalEscort = null
     if WC3PocEscortAssignment[i] > 0 then
-        call WC3Poc_Say(p, "A convoy escort is already active. Finish it or use -convoy leave before starting any local sortie.")
+        call WC3Poc_Say(p, "Your convoy escort is still active. Finish it or withdraw from its Naval orders before starting a local sortie.")
     elseif key == 0 or WC3PocShipClass[key] != 2 or ship == null or WC3Poc_FindPortMatching(p, ship, port) != port or not WC3Poc_ScreenValid(i, attacker, port) then
         call WC3Poc_Say(p, "Screen requires your selected Harbor Escort at the defended harbor and the hostile supply flotilla already in its roadstead.")
     elseif WC3PocPatrolPort[i] != 0 or WC3PocCampaignChallenger[attacker] != 0 then
@@ -682,7 +682,7 @@ function WC3Poc_ShipRaid takes player p returns nothing
         set port = WC3Poc_FindPort(p, ship)
     endif
     if WC3PocEscortAssignment[i] > 0 then
-        call WC3Poc_Say(p, "A convoy escort is already active. Finish it or use -convoy leave before starting any local sortie.")
+        call WC3Poc_Say(p, "Your convoy escort is still active. Finish it or withdraw from its Naval orders before starting a local sortie.")
     elseif not WC3Poc_RaidEligible(i, port) or WC3PocPatrolPort[i] != 0 then
         call WC3Poc_Say(p, "An unaffiliated captain with a local Harbor Escort can raid once each at Tainan, Haojing and Pasalun. Close any current sortie first.")
     elseif WC3PocMarketOffer[port * 16 + 4] == 0 or not IsPlayerEnemy(Player(PLAYER_NEUTRAL_AGGRESSIVE), p) or IsTerrainPathable(WC3PocPortRoadsteadX[port], WC3PocPortRoadsteadY[port], PATHING_TYPE_FLOATABILITY) then
@@ -700,7 +700,7 @@ function WC3Poc_ShipRaid takes player p returns nothing
                 set WC3PocPatrolShip[i] = key
                 set WC3PocPatrolSeconds[i] = 90
                 set WC3PocPatrolRaid[i] = true
-                call WC3Poc_Say(p, "Unlicensed raid: disable the courier, then use -prize take to preview the consequences or -prize release to withdraw. Sinking pays nothing and raises infamy.")
+                call WC3Poc_Say(p, "Unlicensed raid: once the courier is disabled, select your raiding ship and review its prize terms or release the courier. Sinking pays nothing and raises infamy.")
             else
                 call RemoveUnit(courier)
             endif

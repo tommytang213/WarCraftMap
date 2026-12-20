@@ -148,3 +148,17 @@ class JournalWorldSeparation(unittest.TestCase):
         allowed.remove("company")
         self.assertIsNone(choose(0,1))
         self.assertEqual(choose(0,2),"ship")
+
+    def test_world_action_panels_dismiss_to_map_without_reopening_central_journal(self):
+        import re
+        panel=SRC.with_name("panel.j").read_text()
+        for name in ("MarketMenuClick","StoryMenuAction","WarehouseMenuAction","DockAction",
+                     "GrowthAction","CompanyMenuAction","ResearchMenuAction","CouncilMenuAction",
+                     "DiplomacyAction","ChartMenuAction","CrewMenuAction","AccessoryAction","LedgerAction"):
+            with self.subTest(action=name):
+                script=re.search(r"(?ms)^function WC3Poc_"+name+r" takes .*?^endfunction",panel)[0]
+                self.assertNotIn("WC3PocHarborPanel[i], true",script)
+        for name in ("StoryMenuBoard","MarketMenuShow","DockShow","ResearchMenuShow"):
+            self.assertIn('"Back to the map"',re.search(r"(?ms)^function WC3Poc_"+name+r" takes .*?^endfunction",panel)[0])
+        records=re.search(r"(?ms)^function WC3Poc_RecordsAction takes .*?^endfunction",panel)[0]
+        self.assertIn("WC3PocHarborPanel[i], true",records)
