@@ -114,7 +114,7 @@ function WC3Poc_CountryCommendationPort takes integer i, integer sponsor returns
     return 0
 endfunction
 
-function WC3Poc_CountryCommendation takes player p returns boolean
+function WC3Poc_CountryCommendation takes player p, boolean campaign returns boolean
     local integer i = GetPlayerId(p)
     local integer sponsor = WC3Poc_OriginalSponsor(i)
     local integer port = WC3Poc_CountryCommendationPort(i, sponsor)
@@ -125,6 +125,20 @@ function WC3Poc_CountryCommendation takes player p returns boolean
         call WC3Poc_Say(p, "Your country commendation is already recorded.")
     elseif port == 0 or WC3Poc_LocalPort(p) != port or not WC3Poc_PoliticalTradeOpen(p, port) then
         call WC3Poc_Say(p, "Complete your rank 5 commission, then return to its delivery harbor while allied with your original country.")
+    elseif campaign then
+        // Keep original patronage and the expansion commission separate:
+        // only the Pearl and Canal Guilds campaign can receive this gift.
+        if sponsor != 7 or WC3PocAllegiance[i] != 1 or WC3PocFactionSeat[1] != 1 or not WC3Poc_CompanySupplySeat(1, 1) or not WC3Poc_PoliticalTradeOpen(p, 1) or WC3PocPoliticalPressure[1] >= 5 then
+            call WC3Poc_Say(p, "The campaign commendation needs your Guangzhou sponsor and an active Pearl and Canal Guilds offensive with Guangzhou open.")
+        elseif WC3PocFactionSupplyReserve[1] > 1 then
+            call WC3Poc_Say(p, "The active campaign reserve needs room for both rice lots. Your commendation is still available.")
+        else
+            set WC3PocFactionSupplyReserve[1] = WC3PocFactionSupplyReserve[1] + 2
+            set WC3PocCountryCommendation[i] = true
+            call WC3Poc_Say(p, "Country commendation: 2 rice lots went to the active campaign reserve. Nothing was added to your hold or the market.")
+            set ship = null
+            return true
+        endif
     elseif sponsor == 7 then
         if WC3PocMarketOffer[rice] + 2 > WC3PocOfferCap[rice] then
             call WC3Poc_Say(p, "The country will release 2 rice lots when the public market has room.")
@@ -157,7 +171,7 @@ function WC3Poc_CountryCommendation takes player p returns boolean
 endfunction
 
 function WC3Poc_CountryCommendationChat takes nothing returns nothing
-    call WC3Poc_CountryCommendation(GetTriggerPlayer())
+    call WC3Poc_CountryCommendation(GetTriggerPlayer(), GetEventPlayerChatString() == "-country commendation campaign")
 endfunction
 
 function WC3Poc_RankRead takes nothing returns nothing
@@ -198,6 +212,9 @@ function WC3Poc_RankRead takes nothing returns nothing
     endif
     if port > 0 and not WC3PocCountryCommendation[i] then
         call WC3Poc_Say(p, "Your country commendation is ready at " + WC3PocPortName[port] + ". Use -country commendation.")
+        if sponsor == 7 then
+            call WC3Poc_Say(p, "Choose local public rice or, during a qualifying offensive, use -country commendation campaign. You may claim only one.")
+        endif
     elseif WC3PocCountryBondReady[i] then
         call WC3Poc_Say(p, "Your one-time full-bond guarantee is available.")
     endif
@@ -228,6 +245,7 @@ function WC3Poc_DeedsInit takes nothing returns nothing
             call TriggerRegisterPlayerChatEvent(chat, Player(i), "-milestones", true)
             call TriggerRegisterPlayerChatEvent(rank, Player(i), "-country rank", true)
             call TriggerRegisterPlayerChatEvent(commendation, Player(i), "-country commendation", true)
+            call TriggerRegisterPlayerChatEvent(commendation, Player(i), "-country commendation campaign", true)
         endif
         set i = i + 1
     endloop

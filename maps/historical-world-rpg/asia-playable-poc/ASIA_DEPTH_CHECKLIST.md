@@ -274,3 +274,12 @@ and market stock. Actual earlier voyage proceeds cover the cash tuition.
 A depleted port refills on the real market tick rather than a fixture
 reset. The late branch checks a closed destination, posts its own bond,
 spends actual cargo and settles once.
+
+**Guangzhou commendation can supply a front:** At the completed original
+rank-5 commission's delivery port, choose the existing 2 lots for its
+public market or send both to an active Pearl and Canal Guilds offensive
+via Guangzhou. The latter requires the original bilateral sponsor, the
+captain's current Guilds commission, an open and unblocked Guangzhou,
+a live rival objective, and room for both lots. Both choices share the
+same one-use receipt. No gold, player cargo, naval service or quest
+reward is issued. The actual campaign consumes the reserve normally.
