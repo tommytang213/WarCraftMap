@@ -25,7 +25,7 @@ class FrontRuntimeTests(unittest.TestCase):
                       GetUnitX=lambda _: 0.0, GetUnitY=lambda _: 0.0,
                       GetUnitCurrentOrder=lambda _: 0,
                       IssuePointOrder=lambda *_: True,
-                      WC3Poc_FrontDeploy=self.deploy, WC3Poc_ReserveWave=lambda *_: False, WC3Poc_FrontSupportBonus=lambda *_: 0.0)
+                      WC3Poc_FrontDeploy=self.deploy, WC3Poc_ReserveWave=lambda *_: False, WC3Poc_ApplyFrontSupport=lambda *_: 0.0)
         run_functions(self.s, [(SRC.parent / "service_curve.j", "WC3Poc_EffectiveService")])
         run_functions(self.s, [(SRC, n) for n in ("WC3Poc_MarchKey", "WC3Poc_MarchAdvance", "WC3Poc_FrontMarchSustain", "WC3Poc_FrontRound", "WC3Poc_FrontClear")])
 
@@ -144,3 +144,51 @@ class FrontRuntimeTests(unittest.TestCase):
         self.assertFalse(self.step())
         self.assertEqual(self.s["WC3PocFrontStage"][1], 4)
         self.assertEqual(self.removed, [self.a, self.d])
+
+    def test_inland_service_requires_actual_extra_damage_by_the_exact_company(self):
+        g = self.s
+        self.arrived = True
+        self.defenders = 0
+        messages = []
+        scout, replacement = "scout", "replacement"
+        positions = {scout: 0.0, replacement: 0.0}
+        g.update(Player=int, GetUnitTypeId=lambda u: 1, IsUnitHidden=lambda u:False,
+                 IsUnitLoaded=lambda u:False, GetWidgetLife=lambda u:100.0,
+                 GetOwningPlayer=lambda u:0, GetUnitX=positions.get,
+                 WC3Poc_Say=lambda *pair: messages.append(pair),
+                 WC3PocCompanyUnit={1:scout}, WC3PocAllegiance={0:1},
+                 WC3PocCompanyRations={1:2}, WC3PocCompanyRole={1:2},
+                 WC3PocCompanyVariant={1:8}, WC3PocCompanyOfferSupport={8:5},
+                 WC3PocCompanyFieldWork=defaultdict(bool))
+        g["WC3PocFrontSupportKey"][1] = 1
+        g["WC3PocFrontSupportUnit"][1] = scout
+        g["WC3PocFrontSupportRound"][1] = 5
+        run_functions(g, [(SRC.parent / "garrison.j", "WC3Poc_" + n) for n in
+                          ("OperatingCompany", "FrontSupportBonus", "ApplyFrontSupport")])
+        def front(resistance, supply=True):
+            g["WC3PocFrontStage"][1] = 2
+            g["WC3PocFrontResistance"][1] = resistance
+            g["WC3PocFrontStrength"][1] = 8
+            self.step(supplied=supply)
+            return g["WC3PocFrontResistance"][1]
+
+        self.assertEqual(front(5.0,False), 5.0)
+        self.assertFalse(g["WC3PocCompanyFieldWork"][1])
+        self.assertEqual(front(2.0),0.0)  # The assault needs no support at this point.
+        self.assertFalse(g["WC3PocCompanyFieldWork"][1])
+        positions[scout] = 241.0
+        self.assertEqual(front(5.0),3.0)
+        positions[scout] = 240.0
+        g["WC3PocCompanyUnit"][1] = replacement
+        self.assertEqual(front(5.0),3.0)
+        g["WC3PocCompanyUnit"][1] = scout
+        g["WC3PocCompanyRations"][1] = 0
+        self.assertEqual(front(5.0),3.0)
+        g["WC3PocCompanyRations"][1] = 2
+        self.assertEqual(messages, [])
+        self.assertEqual(front(5.0),1.75)
+        self.assertTrue(g["WC3PocCompanyFieldWork"][1])
+        self.assertEqual(g["WC3PocCompanyRations"][1],2)  # Paid at order, not at resolution.
+        self.assertEqual(front(5.0),1.75)
+        self.assertEqual(len(messages), 1)
+        self.assertEqual(messages[0][0], 0)

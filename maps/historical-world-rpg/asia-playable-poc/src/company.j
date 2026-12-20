@@ -486,7 +486,7 @@ function WC3Poc_CompanyFit takes player p, integer key, integer kit returns bool
     endif
     set port = WC3Poc_FindPort(p, u)
     if port == 0 or WC3PocSteward[port] != i + 1 or WC3PocPoliticalPressure[port] >= 5 or not WC3Poc_PoliticalTradeOpen(p, port) or WC3PocResearchStage[i] < 2 or not WC3PocCompanyFieldWork[key] or WC3PocCompanyRations[key] < 3 or WC3PocCompanyKit[key] != 0 then
-        call WC3Poc_Say(p, "Equip a supplied veteran once at your open charter. Requires Coastal Pilotage and completed war relief, assault or harbor watch on that company.")
+        call WC3Poc_Say(p, "Equip a supplied veteran once at your open charter. Requires Coastal Pilotage and actual service by that company: relief, assault, inland support or harbor watch.")
     elseif WC3Poc_StoryCost(p, 65, 12) then
         set WC3PocCompanyKit[key] = kit
         call WC3Poc_DoctrineLandApply(i, key)

@@ -111,3 +111,15 @@ function WC3Poc_FrontSupportBonus takes integer attacker, integer port returns r
     endif
     return 1.25
 endfunction
+
+// Service belongs to the participating unit, not the captain, and only
+// counts when its bonus reduces resistance that would otherwise remain.
+function WC3Poc_ApplyFrontSupport takes integer faction, integer port, real resistance, real damage returns real
+    local real bonus = WC3Poc_FrontSupportBonus(faction, port)
+    local integer key = WC3PocFrontSupportKey[faction]
+    if bonus > 0.0 and resistance > damage and not WC3PocCompanyFieldWork[key] then
+        set WC3PocCompanyFieldWork[key] = true
+        call WC3Poc_Say(Player(key / 8), "Your company's inland support earned veteran outfit eligibility.")
+    endif
+    return bonus
+endfunction

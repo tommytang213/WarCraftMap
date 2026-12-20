@@ -229,7 +229,8 @@ function WC3Poc_FrontRound takes integer f, integer rival, integer port, boolean
         set damage = damage + 1.0
     endif
     if WC3PocFrontResistance[f] > 0.0 then
-        set damage = damage + WC3Poc_EffectiveService(WC3PocFactionLandService[f]) * WC3PocFactionAttackPerService + WC3Poc_FrontSupportBonus(f, port)
+        set damage = damage + WC3Poc_EffectiveService(WC3PocFactionLandService[f]) * WC3PocFactionAttackPerService
+        set damage = damage + WC3Poc_ApplyFrontSupport(f, port, WC3PocFrontResistance[f], damage)
         set WC3PocFrontResistance[f] = RMaxBJ(0.0, WC3PocFrontResistance[f] - damage)
         if WC3PocFrontResistance[f] == 0.0 and WC3Poc_ReserveWave(f, rival, port) then
             set WC3PocFrontResistance[f] = 1.0

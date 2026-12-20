@@ -216,3 +216,12 @@ without tuition, arriving out of range, duplicating an order, substituting
 another unit or another review round, and coming up 1 timber short were
 checked on the shared path. This does not measure campaign income, elapsed
 native travel or actual engine combat balance.
+
+**Front service earns an outfit:** A company that stays near the inland
+post with supplies can now earn veteran eligibility when its support
+actually chips away at resistance in the council round. Assigning it,
+spending rations, or holding an already cleared post does not grant
+credit. A destroyed, loaded, moved-away, or replaced unit cannot earn
+credit on that old order; no extra payment or repeated award occurs.
+This gives supply-efficient scouts a progression route through the same
+front they support, without requiring a separate coastal assault.

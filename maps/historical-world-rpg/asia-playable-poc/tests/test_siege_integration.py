@@ -26,7 +26,7 @@ class SiegeIntegrationTests(unittest.TestCase):
             WC3Poc_WorldAnnounce=lambda *_: None, WC3Poc_AlliedRelief=lambda *_: 0,
             WC3Poc_GarrisonStrength=lambda p, f: self.guards, WC3Poc_FrontGarrison=lambda p, f: self.guards,
             WC3Poc_FlotillaBonus=lambda *_: self.landed, WC3Poc_FlotillaClear=lambda *_: None,
-            WC3Poc_FlotillaDispatch=lambda *_: None, WC3Poc_FrontSupportBonus=lambda *_: 0.0,
+            WC3Poc_FlotillaDispatch=lambda *_: None, WC3Poc_ApplyFrontSupport=lambda *_: 0.0,
             Player=lambda f: f, PLAYER_NEUTRAL_PASSIVE=15, PATHING_TYPE_WALKABILITY=0,
             IsTerrainPathable=lambda *_: False, IMaxBJ=max, IMinBJ=min, RMaxBJ=max, I2R=float, I2S=str,
             WC3PocFactionAttackPerService=0.15, WC3PocFactionDefensePerService=0.25, ModuloInteger=lambda a,b: a%b,
