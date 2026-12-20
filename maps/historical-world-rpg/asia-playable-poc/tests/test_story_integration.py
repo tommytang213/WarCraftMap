@@ -278,22 +278,35 @@ class StoryIntegrationTests(unittest.TestCase):
                     g["WC3Poc_StoryClose"](p,p,True)
                     self.assertEqual(self.costs,[charge,(p,-route["rewardGold"],-route["rewardLumber"])])
 
-    def test_compiled_cargo_choices_change_dated_markets_only_in_their_own_branch(self):
+    def load_compiled_campaign(self):
         from port_catalog import compile_history, compile_ports
+        import re
 
         catalog = json.loads((HERE / "scenario/ports.json").read_text())
         events = json.loads((HERE / "scenario/chronicle.json").read_text())
         regions = json.loads((HERE.parent / "age-of-sail-world/scenario/historical-events.json").read_text())
         ids = [row["id"] for row in events]
-        ports = compile_ports(catalog, (SRC / "ports.j").read_bytes(), ids).decode("ascii")
-        history = compile_history(events, (SRC / "history.j").read_bytes(), regions, 11, 6, catalog["stories"]).decode("ascii")
-        def apply_catalog(src, prefixes, state):
-            # Load the exact compiled catalog instructions as fixture data.
-            import re
-            for kind, index, literal in re.findall(r"set (WC3Poc\w+)\[(\d+)\] = (.+)", src):
-                if any(kind.startswith("WC3Poc" + prefix) for prefix in prefixes):
-                    state.setdefault(kind, defaultdict(int))[int(index)] = json.loads(literal)
+        scripts = (
+            (compile_ports(catalog, (SRC / "ports.j").read_bytes(), ids), "WC3PocStory"),
+            (compile_history(events, (SRC / "history.j").read_bytes(), regions, 11, 6, catalog["stories"]), "WC3PocHistory"),
+        )
+        g = self.s
+        for source, prefix in scripts:
+            for kind, index, literal in re.findall(r"set (WC3Poc\w+)\[(\d+)\] = (.+)", source.decode("ascii")):
+                if kind.startswith(prefix):
+                    g.setdefault(kind, defaultdict(int))[int(index)] = json.loads(literal)
+        for name in ("HistoryAsk", "HistoryBid", "HistoryUntil", "HistoryOccurredOn",
+                     "GazetteAskNow", "GazetteBidNow"):
+            g["WC3Poc" + name] = defaultdict(int)
+        g["WC3PocHistoryCount"] = len(ids)
+        g["WC3Poc_GarrisonStrength"] = lambda *_: 0
+        g["WC3Poc_WorldAnnounce"] = lambda msg: self.messages.append((None, msg))
+        run_functions(g, [(SRC / "history.j", "WC3Poc_History" + suffix)
+                          for suffix in ("Prepared", "LegacyReady", "Date", "Tick")])
+        return ids
 
+    def test_compiled_cargo_choices_change_dated_markets_only_in_their_own_branch(self):
+        ids = self.load_compiled_campaign()
         cases = (
             ("dutch_voc_founded", "poc_ambon_news_haojing", 75, 1, 9, 5,
              (1602,3,20), (1605,7,1), 174),
@@ -321,20 +334,10 @@ class StoryIntegrationTests(unittest.TestCase):
                 with self.subTest(event=later_id, side=side):
                     self.setUp()
                     g = self.s
-                    apply_catalog(ports, ("Story",), g)
-                    apply_catalog(history, ("History",), g)
-                    for name in ("HistoryAsk", "HistoryBid", "HistoryUntil", "HistoryOccurredOn",
-                                 "GazetteAskNow", "GazetteBidNow"):
-                        g["WC3Poc" + name] = defaultdict(int)
-                    g["WC3PocHistoryCount"] = len(ids)
-                    g["WC3Poc_GarrisonStrength"] = lambda *_: 0
-                    g["WC3Poc_WorldAnnounce"] = lambda msg: self.messages.append((None, msg))
+                    self.load_compiled_campaign()
                     g["WC3PocCivicLevel"][city] = 2
                     g["WC3PocCouncilRounds"] = 100
                     g["udg_Date"] = list(first_date)
-                    g["WC3PocGoodName"].update({3:"Silk",4:"Sailcloth",5:"Cloves"})
-                    run_functions(g, [(SRC / "history.j", "WC3Poc_History" + suffix)
-                                      for suffix in ("Prepared", "LegacyReady", "Date", "Tick")])
                     tick = g["WC3Poc_HistoryTick"]
                     tick()
                     self.assertGreater(g["WC3PocHistoryOutcome"][prior], 0)
@@ -397,3 +400,75 @@ class StoryIntegrationTests(unittest.TestCase):
                     g["WC3PocCouncilRounds"] += 7
                     tick()
                     self.assertEqual((g["WC3PocGazetteAskNow"][key], g["WC3PocGazetteBidNow"][key]), before)
+
+    def test_early_and_late_routes_keep_live_journal_and_pay_once_in_one_campaign_state(self):
+        for side in (0, 1):
+            with self.subTest(route=side):
+                self.setUp()
+                ids = self.load_compiled_campaign()
+                g = self.s
+                gate, finish = g["WC3Poc_StoryPlayerGateOpen"], g["WC3Poc_StoryClose"]
+                wallet = [25, 14]
+
+                def pay(p, gold, lumber):
+                    self.assertEqual(p, 0)
+                    if wallet[0] < gold or wallet[1] < lumber:
+                        return False
+                    wallet[0] -= gold
+                    wallet[1] -= lumber
+                    return True
+
+                g["WC3Poc_StoryCost"] = pay
+
+                def advance(date, rounds):
+                    g["udg_Date"] = [date // 10000, date // 100 % 100, date % 100]
+                    g["WC3PocCouncilRounds"] = rounds
+                    g["WC3Poc_HistoryTick"]()
+
+                def play(story, choice):
+                    self.assertTrue(gate(story, 0))
+                    branch = 2 * story + choice
+                    start = tuple(wallet)
+                    actor = "p0a"
+                    self.positions[actor] = g["WC3PocStoryPort"][story]
+                    g["WC3PocCurrentStory"][0] = story
+                    g["WC3Poc_StoryPick"](0, 0, choice)
+                    self.assertEqual(g["WC3PocCurrentBranch"][0], branch)
+                    self.positions[actor] = g["WC3PocStoryDestination"][branch]
+                    finish(0, 0, True)
+                    self.assertEqual(g["WC3PocStoryResult"][story], branch)
+                    expected = tuple(start[i] - g["WC3PocStoryCost" + resource][branch] +
+                                     g["WC3PocStoryReward" + resource][branch]
+                                     for i, resource in enumerate(("Gold", "Lumber")))
+                    self.assertEqual(tuple(wallet), expected)
+                    finish(0, 0, True)
+                    self.assertEqual(tuple(wallet), expected)
+
+                imjin = ids.index("imjin_war_pressure") + 1
+                johor = ids.index("johor_riau_network") + 1
+                final_milestone = ids.index("poc_johor_correspondence") + 1
+                advance(15911230, 24)
+                self.assertFalse(gate(66, 0))
+                advance(g["WC3PocHistoryStartDate"][imjin], 25)
+                play(66, side)
+                self.assertFalse(gate(69 - side, 0))
+                self.assertFalse(gate(68 + side, 1))
+                play(68 + side, side)
+                self.assertFalse(gate(112, 0))
+                advance(g["WC3PocHistoryStartDate"][johor], 100000)
+                play(112, side)
+                self.assertFalse(gate(114 - side, 0))
+                play(113 + side, side)
+                g["WC3PocCivicLevel"][9] = 2
+                advance(17130630, 140000)
+                self.assertFalse(gate(127, 0))
+                key = 9 * 16 + 2
+                before = g["WC3PocGazetteAskNow"][key]
+                advance(17130701, 140001)
+                self.assertEqual(g["WC3PocHistoryOutcome"][final_milestone], 3 if side else 1)
+                self.assertEqual(g["WC3PocGazetteAskNow"][key] - before, -1 if side else 0)
+                advance(17140101, 141000)
+                self.assertTrue(gate(127, 0))
+                play(127, side)
+                self.assertTrue(all(g["WC3PocStoryResult"][n] > 0
+                                    for n in (66, 68 + side, 112, 113 + side, 127)))

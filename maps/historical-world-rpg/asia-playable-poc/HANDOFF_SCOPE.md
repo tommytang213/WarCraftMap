@@ -38,3 +38,12 @@ they do not constitute a Warcraft III client playthrough.
 4. Run the full offline suite, deterministic archive rebuild and static map and
    JASS checks on the final source. Deliver the exact private map and a short,
    spoiler-light starting guide. Do not hand the player a QA checklist.
+
+The offline long-route fixture now exercises 2 separate simulated campaigns
+without resetting each campaign's journal or wallet. It plays either 1592
+relief branch and its private sequel, either 1699 Johor trade case and its
+sequel, and a chapter still playable in 1714. It checks exact payments,
+branch-specific access, and the temporary 1713 price difference caused by
+the earlier choice. It seeds a small budget and advances the clock explicitly;
+this demonstrates reachability and accounting, not native pacing or a
+claim that all of the time between these chapters has been played.
