@@ -80,7 +80,7 @@ function WC3Poc_RoutesChat takes nothing returns nothing
     local integer c = 0
     local string cmd = GetEventPlayerChatString()
     if cmd == "-route" then
-        call WC3Poc_Say(p, "Use -route story / freight / convoy / clue / war / front / captive / watch, -route company N / crew N, or -route N for a charted harbor.")
+        call WC3Poc_Say(p, "Use -route story / freight / convoy / clue / war / front / defense / captive / watch, -route company N / crew N, or -route N for a charted harbor.")
         call WC3Poc_Say(p, "Start with -route start by land or -route start sea aboard ship. Use -route return to check a blocked freight return.")
         if choice > 0 then
             call WC3Poc_Say(p, "Story: " + WC3PocStoryTitle[WC3PocCurrentStory[i]] + " -> " + WC3PocPortName[WC3PocStoryDestination[choice]] + ".")
@@ -128,6 +128,14 @@ function WC3Poc_RoutesChat takes nothing returns nothing
             call WC3Poc_Say(p, "Marked the inland post at " + WC3PocPortName[port] + ".")
         else
             call WC3Poc_Say(p, "No current objective for your faction commission.")
+        endif
+    elseif cmd == "-route defense" then
+        set port = WC3Poc_DefensiveObjective(WC3PocAllegiance[i])
+        if port != 0 then
+            call PingMinimapForPlayer(p, WC3PocFrontPostX[port], WC3PocFrontPostY[port], 5.0)
+            call WC3Poc_Say(p, "Marked the inland post at " + WC3PocPortName[port] + ".")
+        else
+            call WC3Poc_Say(p, "No active defensive objective for your faction commission.")
         endif
     elseif cmd == "-route captive" then
         if WC3Poc_CaptiveAboard(p, i) then

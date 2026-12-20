@@ -415,6 +415,16 @@ function WC3Poc_WarObjective takes integer faction returns integer
     return 0
 endfunction
 
+// The general objective favors our offensive front if there are two.
+function WC3Poc_DefensiveObjective takes integer faction returns integer
+    local integer rival = WC3PocCoastalWar[faction]
+    local integer port = WC3PocFactionCampaignGoal[rival]
+    if faction <= 0 or rival <= 0 or rival == faction or WC3PocCoastalWar[rival] != faction or port <= 0 or port > WC3PocPortCount or WC3PocPoliticalOwner[port] != faction or WC3PocFrontStage[rival] == 4 then
+        return 0
+    endif
+    return port
+endfunction
+
 function WC3Poc_WarBrief takes player p, integer faction returns nothing
     local integer rival = WC3PocCoastalWar[faction]
     local integer port = WC3Poc_WarObjective(faction)
@@ -423,6 +433,7 @@ function WC3Poc_WarBrief takes player p, integer faction returns nothing
     local integer defenders = 0
     local integer stage = 0
     local integer left = 0
+    local integer defense = WC3Poc_DefensiveObjective(faction)
     if port == 0 then
         return
     endif
@@ -448,6 +459,9 @@ function WC3Poc_WarBrief takes player p, integer faction returns nothing
         call WC3Poc_Say(p, "Supplied companies at the inland post: " + I2S(defenders) + ". They block the occupation count while they hold it.")
     elseif stage == 3 then
         call WC3Poc_Say(p, "The column holds the post. Capture still needs pressure 9 and another supplied, unopposed council round.")
+    endif
+    if defense > 0 and defense != port then
+        call WC3Poc_Say(p, "Separate defensive front at " + WC3PocPortName[defense] + ": use -route defense for its inland post.")
     endif
     if attacker == faction then
         call WC3Poc_Say(p, "Rice reserve: " + I2S(WC3PocFactionSupplyReserve[faction]) + "/3. If empty, each round draws 1 rice lot from the faction seat. Deliver unreserved rice there with -company convoy.")

@@ -56,6 +56,9 @@ class RouteTests(unittest.TestCase):
                       WC3Poc_HasIllicitPrefix=lambda *args:self.illicit,
                       WC3Poc_MarketClosedMessage=lambda p,n:"Port closed.",
                       WC3Poc_PoliticalTradeOpen=lambda p,n:n not in self.closed)
+        self.s.update(WC3PocCoastalWar=defaultdict(int), WC3PocFactionCampaignGoal=defaultdict(int),
+                      WC3PocPoliticalOwner=defaultdict(int), WC3PocFrontStage=defaultdict(int))
+        run_functions(self.s, [(SRC.with_name("politics.j"), "WC3Poc_DefensiveObjective")])
         run_functions(self.s, [(SRC, "WC3Poc_" + n) for n in
                                ("RoutePing","RouteFreightDelivery","RouteStory","RoutesChat")])
 
@@ -87,6 +90,28 @@ class RouteTests(unittest.TestCase):
         self.war = 0
         self.s["WC3Poc_RoutesChat"]()
         self.assertEqual(len(self.pings), 1)
+
+    def test_defense_pin_marks_incoming_front_not_our_offensive_post(self):
+        s = self.s
+        s["WC3PocCoastalWar"].update({1: 2, 2: 1})
+        s["WC3PocFactionCampaignGoal"].update({1: 3, 2: 9})
+        s["WC3PocPoliticalOwner"].update({3: 2, 9: 1})
+        s["WC3PocFrontPostX"][9], s["WC3PocFrontPostY"][9] = -4380.0, -9400.0
+        query = s["WC3Poc_RoutesChat"]
+        query()
+        self.cmd = "-route defense"
+        query()
+        self.assertEqual(self.pings, [(0,1232.0,-4880.0,5.0), (0,-4380.0,-9400.0,5.0)])
+        s["WC3PocFrontStage"][2] = 4
+        query()
+        s["WC3PocFrontStage"][2] = 2
+        s["WC3PocPoliticalOwner"][9] = 2
+        query()
+        s["WC3PocPoliticalOwner"][9] = 1
+        s["WC3PocCoastalWar"][2] = 0
+        query()
+        self.assertEqual(len(self.pings), 2)
+        self.assertEqual(s["WC3PocFactionCampaignGoal"][2], 9)
 
     def test_exchange_marks_current_broker_berth_only_while_active(self):
         self.cmd = "-route captive"

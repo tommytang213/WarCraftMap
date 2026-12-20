@@ -1405,7 +1405,7 @@
   "Convoy raider": "襲擊船隊的海盜",
   "A raider is pursuing your Escort. Drive it off before the convoy unloads to claim the escort reward.": "海盜正追擊你的護航艦。請在船隊卸貨前擊退海盜，方可領取護航賞金。",
   "Escort ended without a reward. The assigned hull must be close at unloading and any pursuing raider must be defeated.": "護航結束，未有賞金。卸貨時，指定護航船須在附近，並已擊退追兵。",
-  "Use -route story / freight / convoy / clue / war / front / captive / watch, -route company N / crew N, or -route N for a charted harbor.": "輸入 -route story、freight、convoy、clue、war、front、captive 或 watch 標記目的地；用 -route company N 標記第 N 支部隊、-route crew N 標記同伴航程，或 -route N 標記已記錄的港口。",
+  "Use -route story / freight / convoy / clue / war / front / defense / captive / watch, -route company N / crew N, or -route N for a charted harbor.": "輸入 -route story、freight、convoy、clue、war、front、defense、captive 或 watch 標記目的地；用 -route company N 標記第 N 支部隊、-route crew N 標記同伴航程，或 -route N 標記已記錄的港口。",
   "Your assigned convoy is marked at its current position.": "小地圖已標示你護航的船隊目前位置。",
   "You do not have a valid sailing convoy to mark.": "你沒有可標示的有效護航船隊。",
   "Escort in progress toward ": "正在護航前往",
@@ -2557,5 +2557,8 @@
   "Sell the usable cloth offcuts separately": "把可用的帆布邊料另行發售",
   "Boat crews can buy short lengths at the quay without taking on a broker's debt.": "船工可在碼頭買到短幅帆布，不用承接經紀的欠款。",
   "Settle a separate Manila cloth bill": "到馬尼拉另簽布料單",
-  "Manila posts a new order backed by its own customer. The old cargo claim stays closed.": "馬尼拉另貼新單，由新買家作保，已結案的舊貨索償不再重開。"
+  "Manila posts a new order backed by its own customer. The old cargo claim stays closed.": "馬尼拉另貼新單，由新買家作保，已結案的舊貨索償不再重開。",
+  "Separate defensive front at ": "另有防守戰線：",
+  ": use -route defense for its inland post.": "。輸入 -route defense 標記其內陸哨站。",
+  "No active defensive objective for your faction commission.": "你所屬勢力目前沒有需要防守的戰線。"
 }

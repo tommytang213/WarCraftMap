@@ -336,7 +336,7 @@ class PoliticsRuntimeTests(unittest.TestCase):
                  WC3Poc_FrontStatus=lambda stage,overland:f"stage {stage}",
                  WC3PocFactionFlotilla=defaultdict(lambda:None),
                  WC3Poc_FrontGarrison=lambda port,owner:(seen.append((port,owner)) or 1))
-        run_functions(s,[(SRC,"WC3Poc_WarBrief")])
+        run_functions(s,[(SRC,"WC3Poc_DefensiveObjective"),(SRC,"WC3Poc_WarBrief")])
         brief=s["WC3Poc_WarBrief"]
         s["WC3PocFrontStage"][1]=3
         s["WC3PocFactionWarChest"][1]=5
@@ -352,6 +352,15 @@ class PoliticsRuntimeTests(unittest.TestCase):
         self.assertTrue(any("another supplied, unopposed council round" in line for _,line in output))
         self.assertTrue(any("-company assault N" in line for _,line in output))
         self.assertEqual(s["WC3PocFactionWarChest"][1],5)
+        self.assertFalse(any("-route defense" in line for _,line in output))
+        output.clear()
+        s["WC3PocPortCount"] = 4
+        s["WC3PocPoliticalOwner"][4] = 1
+        s["WC3PocPortName"][4] = "Friendly Port"
+        s["WC3PocFactionCampaignGoal"][2] = 4
+        s["WC3PocFrontStage"][2] = 2
+        brief(0,1)
+        self.assertIn((0,"Separate defensive front at Friendly Port: use -route defense for its inland post."),output)
 
     def test_council_does_not_petition_against_a_port_without_a_front(self):
         s, notices, _ = self.setup_war()

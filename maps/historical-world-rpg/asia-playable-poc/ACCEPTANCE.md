@@ -1410,3 +1410,9 @@ campaign's shared reserve. The current seat must remain controlled and open;
 warehouse access, physical presence and the reserve cap are checked before
 spending. This is an alternative to hauling unreserved rice in a vessel,
 not a way to move or sell a bonded shipment. No proceeds or trust are paid.
+
+When both factions have different objectives, `-route front` still marks
+the preferred campaign target; `-route defense` marks the inland post under
+threat at your own port. The war brief lists a second front rather than
+hiding it behind your own offensive objective. It cannot mark a routed,
+ended or already-lost defense and never moves units or issues a war order.
