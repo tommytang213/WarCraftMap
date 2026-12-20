@@ -226,3 +226,11 @@
     integer array WC3PocGrowthCareerReceipt
     integer array WC3PocGrowthCareerTerms
     unit array WC3PocGrowthCareerTarget
+    hashtable WC3PocUiMetadata = null
+    framehandle WC3PocUiHeading = null
+    framehandle WC3PocUiCover = null
+    framehandle array WC3PocUiButton
+    dialog array WC3PocUiPage
+    integer array WC3PocUiOffset
+    integer array WC3PocUiBank
+    button array WC3PocUiAssigned

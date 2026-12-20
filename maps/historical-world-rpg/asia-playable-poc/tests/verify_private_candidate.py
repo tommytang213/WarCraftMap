@@ -112,6 +112,32 @@ def land_front_reachable(start, post, clear, max_steps=15):
     return False
 
 
+def verify_no_expansion_modal(war3map_j: bytes):
+    """Reject native modal display reachable from any Harbor Trials function."""
+    source = war3map_j.decode("utf-8-sig", errors="replace")
+    functions = dict(re.findall(r"(?m)^function\s+(\w+)\s+takes[^\n]*\n(.*?)^endfunction\b",
+                                source, flags=re.S))
+    if "WC3Poc_UiDisplay" not in functions or "WC3Poc_HarborButtonClick" not in functions:
+        raise ValueError("missing nonmodal Harbor Trials panel")
+    native = {"DialogDisplay", "DialogDisplayBJ", "DialogDisplayForPlayer", "DialogDisplayForPlayerBJ"}
+    calls = {}
+    for name, body in functions.items():
+        body = re.sub(r'"(?:[^"\\]|\\.)*"|//[^\n]*', "", body)
+        calls[name] = set(re.findall(r'\b(\w+)\s*\(', body)) | set(re.findall(r"\bfunction\s+(\w+)", body))
+    # This adapter is still used by the inherited original entry point.
+    # It is never a root for the expansion, but following an expansion
+    # control into it will still fail the check below.
+    inherited = {"WC3Poc_OpenOriginalDiplomacy"}
+    queue = [name for name in functions if name.startswith("WC3Poc_") and name not in inherited]
+    seen = set(queue)
+    for name in queue:
+        if calls[name] & native:
+            raise ValueError(f"expansion native modal path: {name}")
+        for dependency in calls[name] & functions.keys() - seen:
+            seen.add(dependency)
+            queue.append(dependency)
+
+
 def calendar_pacing(jass):
     """Measure authored dates against the verified original daily tick."""
     timers = re.findall(rb"(?m)^\s*call TriggerRegisterTimerEventPeriodic\(gg_trg_MeiGuoYiTian,([0-9.]+)\)\s*$", jass)
@@ -290,6 +316,7 @@ def verify(candidate, expected_sha, ports, recruits=(), fronts=(), marches=(), f
         surveys.append({"source": source, "target": target, "staticOrthogonalUnits": steps * 32})
     require(reachable == len(naval_points),
             f"only {reachable} of {len(naval_points)} moorings share a 3-cell water route")
+    verify_no_expansion_modal(jass)
     return {"candidateSha256": actual_sha, "portPointsChecked": len(points), "recruitSpawnsChecked": len(recruits), "landFrontsChecked": len(fronts), "overlandMarchesChecked": len(marches),
             "navalMooringsChecked": len(naval_points), "connectedMoorings": reachable, "convoyStaticCorridors": corridors, "surveyStaticCorridors": surveys, "archiveJassTerrainPathing": "pass", "originalNonTerminalGoalsChecked": goals, "calendarPacing": calendar_pacing(jass), "nativeReforged": "not_run"}
 

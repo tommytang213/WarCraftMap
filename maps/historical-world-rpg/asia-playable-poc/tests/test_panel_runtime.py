@@ -55,7 +55,7 @@ class PanelTests(unittest.TestCase):
                  WC3Poc_DispatchBoard=lambda *args: pages.append(("freight", *args)),
                  WC3Poc_AccessoryClick=lambda *args:pages.append(("accessory click",*args)), WC3Poc_AccessoryShow=lambda *args:pages.append(("inventory",*args)), WC3Poc_ChartMenuShow=lambda *args:pages.append(("chart",*args)),
                  WC3Poc_LocalPort=lambda p: 3, WC3Poc_NextAction=lambda *args: pages.append(("next", *args)))
-        run_functions(s, [(SRC, "WC3Poc_Panel" + name) for name in ("Mode", "Open", "Click")])
+        run_functions(s, [(SRC, "WC3Poc_Panel" + name) for name in ("Mode", "Open", "Route", "Click")])
         s["WC3Poc_PanelOpen"]()
         self.assertEqual(shows, [(0, "p0", True)])
         s["WC3Poc_PanelClick"]()

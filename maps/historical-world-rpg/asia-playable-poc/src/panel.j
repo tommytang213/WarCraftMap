@@ -2912,7 +2912,6 @@ function WC3Poc_DiplomacyShow takes player p, integer i, integer view returns no
         call WC3Poc_DiplomacyAdd(i, 3, "War council and peace terms")
         call WC3Poc_DiplomacyAdd(i, 4, "Read the diplomatic report")
         call WC3Poc_DiplomacyAdd(i, 5, "Free ports and commonwealth government")
-        call WC3Poc_DiplomacyAdd(i, 6, "Open original player diplomacy")
         call WC3Poc_DiplomacyAdd(i, 7, "Original invitations and accession")
         call WC3Poc_DiplomacyAdd(i, 9, "Three-council coastal compact")
         call WC3Poc_DiplomacyAdd(i, 8, "Read local sovereignty and trade control")
@@ -2986,9 +2985,6 @@ function WC3Poc_DiplomacyAction takes player p, integer i, integer action return
             call WC3Poc_PoliticsBoard(p, port)
         elseif action == 7 then
             set view = 50
-        elseif action == 6 then
-            call WC3Poc_OpenOriginalDiplomacy(p)
-            return
         elseif action == 5 then
             set view = 4
         elseif action == 9 then
@@ -4211,102 +4207,101 @@ function WC3Poc_RecordsClick takes player p, integer i, button clicked returns n
     endloop
 endfunction
 
-function WC3Poc_PanelClick takes nothing returns nothing
-    local player p = GetTriggerPlayer()
+function WC3Poc_PanelRoute takes player p, dialog source, button pressed returns nothing
     local integer i = GetPlayerId(p)
     local integer mode = 0
     if i < 0 or i >= 12 then
         set p = null
         return
     endif
-    if GetClickedDialog() != null and GetClickedDialog() == WC3PocLedgerMenu[i] then
-        call WC3Poc_LedgerClick(p, i, GetClickedButton())
+    if source != null and source == WC3PocLedgerMenu[i] then
+        call WC3Poc_LedgerClick(p, i, pressed)
         set p = null
         return
     endif
-    if GetClickedDialog() != null and GetClickedDialog() == WC3PocOldClueMenu[i] then
-        call WC3Poc_OldClueClick(p, i, GetClickedButton())
+    if source != null and source == WC3PocOldClueMenu[i] then
+        call WC3Poc_OldClueClick(p, i, pressed)
         set p = null
         return
     endif
-    if GetClickedDialog() != null and GetClickedDialog() == WC3PocRecordsMenu[i] then
-        call WC3Poc_RecordsClick(p, i, GetClickedButton())
+    if source != null and source == WC3PocRecordsMenu[i] then
+        call WC3Poc_RecordsClick(p, i, pressed)
         set p = null
         return
     endif
-    if GetClickedDialog() != null and GetClickedDialog() == WC3PocGrowthMenu[i] then
-        call WC3Poc_GrowthClick(p, i, GetClickedButton())
+    if source != null and source == WC3PocGrowthMenu[i] then
+        call WC3Poc_GrowthClick(p, i, pressed)
         set p = null
         return
     endif
-    if GetClickedDialog() != null and GetClickedDialog() == WC3PocPrizeMenu[i] then
-        call WC3Poc_PrizeMenuClick(p, i, GetClickedButton())
+    if source != null and source == WC3PocPrizeMenu[i] then
+        call WC3Poc_PrizeMenuClick(p, i, pressed)
         set p = null
         return
     endif
-    if GetClickedDialog() != null and GetClickedDialog() == WC3PocAccessoryMenu[i] then
-        call WC3Poc_AccessoryClick(p, i, GetClickedButton())
+    if source != null and source == WC3PocAccessoryMenu[i] then
+        call WC3Poc_AccessoryClick(p, i, pressed)
         set p = null
         return
     endif
-    if GetClickedDialog() != null and GetClickedDialog() == WC3PocCrewMenu[i] then
-        call WC3Poc_CrewMenuClick(p, i, GetClickedButton())
+    if source != null and source == WC3PocCrewMenu[i] then
+        call WC3Poc_CrewMenuClick(p, i, pressed)
         set p = null
         return
     endif
-    if GetClickedDialog() != null and GetClickedDialog() == WC3PocChartMenu[i] then
-        call WC3Poc_ChartMenuClick(p, i, GetClickedButton())
+    if source != null and source == WC3PocChartMenu[i] then
+        call WC3Poc_ChartMenuClick(p, i, pressed)
         set p = null
         return
     endif
-    if GetClickedDialog() != null and GetClickedDialog() == WC3PocDiplomacyMenu[i] then
-        call WC3Poc_DiplomacyClick(p, i, GetClickedButton())
+    if source != null and source == WC3PocDiplomacyMenu[i] then
+        call WC3Poc_DiplomacyClick(p, i, pressed)
         set p = null
         return
     endif
-    if GetClickedDialog() != null and GetClickedDialog() == WC3PocCouncilMenu[i] then
-        call WC3Poc_CouncilMenuClick(p, i, GetClickedButton())
+    if source != null and source == WC3PocCouncilMenu[i] then
+        call WC3Poc_CouncilMenuClick(p, i, pressed)
         set p = null
         return
     endif
-    if GetClickedDialog() != null and GetClickedDialog() == WC3PocResearchMenu[i] then
-        call WC3Poc_ResearchMenuClick(p, i, GetClickedButton())
+    if source != null and source == WC3PocResearchMenu[i] then
+        call WC3Poc_ResearchMenuClick(p, i, pressed)
         set p = null
         return
     endif
-    if GetClickedDialog() != null and GetClickedDialog() == WC3PocCompanyMenu[i] then
-        call WC3Poc_CompanyMenuClick(p, i, GetClickedButton())
+    if source != null and source == WC3PocCompanyMenu[i] then
+        call WC3Poc_CompanyMenuClick(p, i, pressed)
         set p = null
         return
     endif
-    if GetClickedDialog() != null and GetClickedDialog() == WC3PocDockMenu[i] then
-        call WC3Poc_DockClick(p, i, GetClickedButton())
+    if source != null and source == WC3PocDockMenu[i] then
+        call WC3Poc_DockClick(p, i, pressed)
         set p = null
         return
     endif
-    if GetClickedDialog() != null and GetClickedDialog() == WC3PocWarehouseMenu[i] then
-        call WC3Poc_WarehouseMenuClick(p, i, GetClickedButton())
+    if source != null and source == WC3PocWarehouseMenu[i] then
+        call WC3Poc_WarehouseMenuClick(p, i, pressed)
         set p = null
         return
     endif
-    if GetClickedDialog() != null and GetClickedDialog() == WC3PocFreightMenu[i] then
-        call WC3Poc_FreightMenuClick(p, i, GetClickedButton())
+    if source != null and source == WC3PocFreightMenu[i] then
+        call WC3Poc_FreightMenuClick(p, i, pressed)
         set p = null
         return
     endif
-    if GetClickedDialog() != null and GetClickedDialog() == WC3PocStoryMenu[i] then
-        call WC3Poc_StoryMenuClick(p, i, GetClickedButton())
+    if source != null and source == WC3PocStoryMenu[i] then
+        call WC3Poc_StoryMenuClick(p, i, pressed)
         set p = null
         return
     endif
-    if GetClickedDialog() != null and GetClickedDialog() == WC3PocMarketMenu[i] then
-        call WC3Poc_MarketMenuClick(p, i, GetClickedButton())
+    if source != null and source == WC3PocMarketMenu[i] then
+        call WC3Poc_MarketMenuClick(p, i, pressed)
         set p = null
         return
     endif
-    set mode = WC3Poc_PanelMode(i, GetClickedDialog(), GetClickedButton())
+    set mode = WC3Poc_PanelMode(i, source, pressed)
     if mode >= 0 then
-        call DialogDisplay(p, GetClickedDialog(), false)
+        call DialogDisplay(p, source, false)
         if mode == 3 then
             call WC3Poc_CrewMenuShow(p, i, 0, 0)
         elseif mode < 4 then
@@ -4354,6 +4349,135 @@ function WC3Poc_PanelClick takes nothing returns nothing
     set p = null
 endfunction
 
+// Same synchronized, button-handle-based handlers as the original panel.
+function WC3Poc_PanelClick takes nothing returns nothing
+    call WC3Poc_PanelRoute(GetTriggerPlayer(), GetClickedDialog(), GetClickedButton())
+endfunction
+
+function WC3Poc_UiFrameClick takes nothing returns nothing
+    local player p = GetTriggerPlayer()
+    local integer i = GetPlayerId(p)
+    local integer n = WC3Poc_UiFindButton(i, BlzGetTriggerFrame())
+    local dialog current = null
+    local integer count = 0
+    if n < 0 then
+        set p = null
+        return
+    endif
+    set current = WC3PocUiPage[i]
+    if n == 12 then
+        call WC3Poc_UiDismiss(p)
+    elseif n == 10 and WC3PocUiOffset[i] > 0 then
+        set WC3PocUiOffset[i] = IMaxBJ(0, WC3PocUiOffset[i] - 10)
+        call WC3Poc_UiRender(p, i)
+    elseif n == 11 then
+        set count = LoadInteger(WC3PocUiMetadata, GetHandleId(current), 0)
+        if WC3PocUiOffset[i] + 10 < count then
+            set WC3PocUiOffset[i] = WC3PocUiOffset[i] + 10
+            call WC3Poc_UiRender(p, i)
+        endif
+    elseif n < 10 and WC3PocUiAssigned[i * 16 + n] != null then
+        call WC3Poc_PanelRoute(p, current, WC3PocUiAssigned[i * 16 + n])
+    endif
+    set current = null
+    set p = null
+endfunction
+
+function WC3Poc_UiEscape takes nothing returns nothing
+    call WC3Poc_UiDismiss(GetTriggerPlayer())
+endfunction
+
+function WC3Poc_UiInit takes nothing returns nothing
+    local framehandle origin = BlzGetOriginFrame(ORIGIN_FRAME_GAME_UI, 0)
+    local trigger pressed = CreateTrigger()
+    local trigger escape = CreateTrigger()
+    local framehandle row = null
+    local integer bank = 0
+    local integer n = 0
+    local integer i = 0
+    set WC3PocUiMetadata = InitHashtable()
+    if origin == null then
+        set pressed = null
+        set escape = null
+        return
+    endif
+    set WC3PocUiHeading = BlzCreateFrameByType("TEXT", "HarborPanelTitle", origin, "", 0)
+    if WC3PocUiHeading == null then
+        set origin = null
+        set pressed = null
+        set escape = null
+        return
+    endif
+    call BlzFrameSetAbsPoint(WC3PocUiHeading, FRAMEPOINT_TOPRIGHT, 0.779, 0.469)
+    call BlzFrameSetSize(WC3PocUiHeading, 0.287, 0.055)
+    call BlzFrameSetScale(WC3PocUiHeading, 0.9)
+    call BlzFrameSetVisible(WC3PocUiHeading, false)
+    set WC3PocUiCover = BlzCreateFrameByType("BACKDROP", "HarborPanelCover", origin, "", 0)
+    if WC3PocUiCover == null then
+        set WC3PocUiHeading = null
+        set origin = null
+        set pressed = null
+        set escape = null
+        return
+    endif
+    call BlzFrameSetAbsPoint(WC3PocUiCover, FRAMEPOINT_TOPRIGHT, 0.786, 0.477)
+    call BlzFrameSetSize(WC3PocUiCover, 0.302, 0.382)
+    call BlzFrameSetTexture(WC3PocUiCover, "UI\\Widgets\\EscMenu\\Human\\human-options-menu-background.blp", 0, true)
+    call BlzFrameSetEnable(WC3PocUiCover, false)
+    call BlzFrameSetLevel(WC3PocUiCover, 0)
+    call BlzFrameSetLevel(WC3PocUiHeading, 2)
+    call BlzFrameSetVisible(WC3PocUiCover, false)
+    loop
+        exitwhen bank >= 2
+        set n = 0
+        loop
+            exitwhen n >= 13
+            set row = BlzCreateFrame("ScriptDialogButton", origin, 0, 50 + bank * 16 + n)
+            if row == null then
+                set WC3PocUiHeading = null
+                set origin = null
+                set pressed = null
+                set escape = null
+                return
+            endif
+            set WC3PocUiButton[bank * 16 + n] = row
+            if n < 10 then
+                call BlzFrameSetAbsPoint(row, FRAMEPOINT_TOPRIGHT, 0.780, 0.413 - I2R(n) * 0.027)
+                call BlzFrameSetSize(row, 0.290, 0.027)
+                call BlzFrameSetScale(row, 0.85)
+            else
+                call BlzFrameSetAbsPoint(row, FRAMEPOINT_TOPRIGHT, 0.585 + I2R(n - 10) * 0.096, 0.140)
+                call BlzFrameSetSize(row, 0.092, 0.026)
+                if n == 10 then
+                    call BlzFrameSetText(row, "Previous controls")
+                elseif n == 11 then
+                    call BlzFrameSetText(row, "More controls")
+                else
+                    call BlzFrameSetText(row, "Close harbor panel")
+                endif
+            endif
+            call BlzFrameSetLevel(row, 3)
+            call BlzFrameSetVisible(row, false)
+            call BlzTriggerRegisterFrameEvent(pressed, row, FRAMEEVENT_CONTROL_CLICK)
+            set n = n + 1
+        endloop
+        set bank = bank + 1
+    endloop
+    loop
+        exitwhen i >= 12
+        if GetPlayerController(Player(i)) == MAP_CONTROL_USER and GetPlayerSlotState(Player(i)) == PLAYER_SLOT_STATE_PLAYING then
+            call BlzTriggerRegisterPlayerKeyEvent(escape, Player(i), OSKEY_ESCAPE, 0, true)
+        endif
+        set i = i + 1
+    endloop
+    call TriggerAddAction(pressed, function WC3Poc_UiFrameClick)
+    call TriggerAddAction(escape, function WC3Poc_UiEscape)
+    set row = null
+    set origin = null
+    set pressed = null
+    set escape = null
+endfunction
+
 function WC3Poc_PanelOpen takes nothing returns nothing
     local player p = GetTriggerPlayer()
     local integer i = GetPlayerId(p)
@@ -4365,7 +4489,11 @@ endfunction
 
 function WC3Poc_HarborButtonClick takes nothing returns nothing
     if WC3PocHarborButton != null and BlzGetTriggerFrame() == WC3PocHarborButton then
-        call WC3Poc_PanelOpen()
+        if WC3PocUiPage[GetPlayerId(GetTriggerPlayer())] != null then
+            call WC3Poc_UiDismiss(GetTriggerPlayer())
+        else
+            call WC3Poc_PanelOpen()
+        endif
     endif
 endfunction
 
@@ -4395,6 +4523,7 @@ function WC3Poc_PanelInit takes nothing returns nothing
     local dialog diplomacy = null
     local integer i = 0
     local integer key = 0
+    call WC3Poc_UiInit()
     loop
         exitwhen i >= 12
         if GetPlayerController(Player(i)) == MAP_CONTROL_USER and GetPlayerSlotState(Player(i)) == PLAYER_SLOT_STATE_PLAYING then
