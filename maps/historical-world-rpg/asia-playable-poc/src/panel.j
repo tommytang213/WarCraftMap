@@ -1648,7 +1648,34 @@ function WC3Poc_CompanyMenuShow takes player p, integer i, integer slot, integer
     set WC3PocCompanyMenuUnit[i] = u
     set WC3PocCompanyMenuView[i] = view
     set WC3PocCompanyMenuUnitPort[i] = 0
-    if view == 1 then
+    if view == 3 or view == 4 then
+        set n = WC3PocWatchPort[i]
+        if n > 0 then
+            set WC3PocCompanyMenuOffer[i * 24 + 13] = WC3PocWatchThreat[i]
+            if view == 4 then
+                call DialogSetMessage(WC3PocCompanyMenu[i], "Abandon this land encounter? No bounty or attempt refund.")
+                call WC3Poc_CompanyMenuAdd(i, 13, "Confirm withdrawal")
+                call WC3Poc_CompanyMenuAdd(i, 14, "Keep fighting")
+            else
+                call DialogSetMessage(WC3PocCompanyMenu[i], WC3Poc_WatchTitle(n) + " | Seconds left: " + I2S(WC3PocWatchSeconds[i]))
+                call WC3Poc_CompanyMenuAdd(i, 13, "Abandon the land encounter")
+            endif
+        else
+            call DialogSetMessage(WC3PocCompanyMenu[i], "No land encounter in progress.")
+        endif
+    elseif view == 5 and slot > 0 and WC3Poc_CrewAlive(u, p) then
+        set n = WC3Poc_FindPort(p, u)
+        set WC3PocCompanyMenuUnitPort[i] = n
+        if n > 0 and WC3Poc_WatchTime(n) > 0 then
+            call DialogSetMessage(WC3PocCompanyMenu[i], WC3Poc_WatchTitle(n) + " | " + I2S(WC3Poc_WatchTime(n)) + " s / " + I2S(WC3Poc_WatchGold(n)) + " gold / " + I2S(WC3Poc_WatchTrust(n)) + " trust")
+            if WC3PocWatchPort[i] == 0 and not WC3PocWatchPaid[i * 32 + n] and WC3PocWatchAttempts[i * 32 + n] < 3 and WC3PocCompanyRations[key] > 0 and WC3Poc_PoliticalTradeOpen(p, n) then
+                call WC3Poc_CompanyMenuAdd(i, 13, "Confirm and start this land encounter")
+            endif
+        else
+            call DialogSetMessage(WC3PocCompanyMenu[i], "Bring this company to a land watch board.")
+        endif
+        call WC3Poc_CompanyMenuAdd(i, 14, "Read attempts and full terms")
+    elseif view == 1 then
         call DialogSetMessage(WC3PocCompanyMenu[i], "Muster companies (gold / lumber)")
         set n = 1
         loop
@@ -1692,6 +1719,8 @@ function WC3Poc_CompanyMenuShow takes player p, integer i, integer slot, integer
             call WC3Poc_CompanyMenuAdd(i, 6, "Relieve: " + WC3PocPortName[WC3PocCompanyMenuDefense[i]])
         endif
         call WC3Poc_CompanyMenuAdd(i, 8, "Assign this company to the harbor watch")
+        call WC3Poc_CompanyMenuAdd(i, 12, "Mark this company on the minimap")
+        call WC3Poc_CompanyMenuAdd(i, 13, "Preview a timed land encounter")
         if WC3PocCompanyVariant[key] == 7 then
             call WC3Poc_CompanyMenuAdd(i, 11, "Field works: 1 stored hardwood and 2 rations")
         elseif WC3PocCompanyVariant[key] == 8 and WC3PocCompanyMenuAttack[i] > 0 then
@@ -1718,6 +1747,12 @@ function WC3Poc_CompanyMenuShow takes player p, integer i, integer slot, integer
         call WC3Poc_CompanyMenuAdd(i, 5, "Recruit at a muster harbor")
         call WC3Poc_CompanyMenuAdd(i, 6, "Supply the campaign from the market")
         call WC3Poc_CompanyMenuAdd(i, 7, "Supply the campaign from your warehouse")
+        if WC3PocWatchPort[i] > 0 then
+            call WC3Poc_CompanyMenuAdd(i, 8, "Active land encounter")
+        endif
+        if WC3PocHarborWatchPort[i] > 0 then
+            call WC3Poc_CompanyMenuAdd(i, 9, "Mark the assigned harbor watch")
+        endif
     endif
     if slot > 0 or view > 0 then
         call WC3Poc_CompanyMenuAdd(i, 21, "Back to land companies")
@@ -1745,6 +1780,17 @@ function WC3Poc_CompanyMenuAction takes player p, integer i, integer action retu
     elseif action == 21 then
         set slot = 0
         set view = 0
+    elseif view == 3 or view == 4 then
+        if action == 13 and WC3PocWatchPort[i] > 0 and offered != null and offered == WC3PocWatchThreat[i] then
+            if view == 3 then
+                set view = 4
+            else
+                call WC3Poc_WatchAbandon(p, i)
+                set view = 0
+            endif
+        else
+            set view = 3
+        endif
     elseif view == 1 then
         if samePlace and port > 0 and action > 0 and action <= WC3PocCompanyOfferLast then
             call WC3Poc_CompanyHire(p, action)
@@ -1758,9 +1804,23 @@ function WC3Poc_CompanyMenuAction takes player p, integer i, integer action retu
             call WC3Poc_CompanyConvoy(p, i)
         elseif action == 7 and samePlace and port > 0 then
             call WC3Poc_CompanyConvoyStore(p, i)
+        elseif action == 8 then
+            set view = 3
+        elseif action == 9 then
+            call WC3Poc_RouteHarborWatch(p, i)
         endif
     elseif slot > 0 and slot <= 4 and exact == WC3PocCompanyUnit[key] and WC3Poc_CrewAlive(exact, p) then
-        if view == 2 then
+        if view == 5 then
+            if action == 13 and sameUnitPort then
+                call WC3Poc_WatchStart(p, i, slot)
+                if WC3PocWatchPort[i] > 0 and WC3PocWatchCaptain[i] == exact then
+                    set slot = 0
+                    set view = 3
+                endif
+            elseif action == 14 then
+                call WC3Poc_WatchPreview(p, i, slot)
+            endif
+        elseif view == 2 then
             if action > 0 and action <= 4 and action != slot and offered == WC3PocCompanyUnit[i * 8 + action] and WC3Poc_CrewAlive(offered, p) then
                 call WC3Poc_CompanyShare(p, slot, action)
             endif
@@ -1785,6 +1845,10 @@ function WC3Poc_CompanyMenuAction takes player p, integer i, integer action retu
             endif
         elseif action == 8 and sameUnitPort then
             call WC3Poc_HarborWatchOrder(p, i, key)
+        elseif action == 12 then
+            call WC3Poc_RouteCompany(p, i, slot)
+        elseif action == 13 then
+            set view = 5
         elseif action == 11 then
             if WC3PocCompanyVariant[key] == 7 then
                 call WC3Poc_CompanySpecial(p, i, key, unitPort)

@@ -54,7 +54,7 @@ class WatchRuntimeTests(unittest.TestCase):
                   WC3PocWatchCaptain={0: "owned"}, WC3PocWatchThreat={0: "exact threat"},
                   GetWidgetLife=lambda _: 45.0, RemoveUnit=removed.append)
         run_functions(ns, [(SRC, "WC3Poc_Watch" + name) for name in
-            ("Title", "Time", "Gold", "Trust", "End", "Preview", "Chat")])
+            ("Title", "Time", "Gold", "Trust", "End", "Preview", "Abandon", "Chat")])
         ns["WC3Poc_WatchChat"]()
         self.assertIn((0, "Attempts remaining here: 2. No attempt started."), notes)
         self.assertIn((0, "Your company needs rations before it can accept."), notes)

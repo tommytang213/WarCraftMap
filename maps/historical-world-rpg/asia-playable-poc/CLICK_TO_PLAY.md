@@ -35,3 +35,11 @@ or campaign reserve; Ryukyu speed rig or bracing; and Manila bond protection
 or a discounted Provision Junk deep hold. The confirm step binds the chosen
 hull; switching it or replacing it invalidates the offer. Existing rank,
 access, stock, assignment and price checks still enforce the actual action.
+
+The land roster can mark the selected exact company and the pending harbor
+patrol. A timed land encounter is a separate action: see each eligible
+board's duration, bounty, local trust and remaining tries, then explicitly
+start. The active encounter displays its timer. Withdrawal requires a
+confirmation bound to that exact threat, never refunds an attempt and never
+pays a bounty. Assigned merchant convoys already have a live marker in Naval
+orders and convoy escorts.

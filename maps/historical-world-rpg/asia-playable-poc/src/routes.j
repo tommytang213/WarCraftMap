@@ -96,6 +96,33 @@ function WC3Poc_RouteInland takes player p, boolean defense returns nothing
     endif
 endfunction
 
+function WC3Poc_RouteHarborWatch takes player p, integer i returns nothing
+    local integer port = WC3PocHarborWatchPort[i]
+    local integer key = WC3PocHarborWatchKey[i]
+    local unit u = WC3PocHarborWatchCompany[i]
+    if port > 0 and key > i * 8 and key <= i * 8 + 4 and WC3Poc_CrewAlive(u, p) and u == WC3PocCompanyUnit[key] then
+        call WC3Poc_RoutePing(p, port, "Harbor watch", u)
+    else
+        call WC3Poc_Say(p, "No pending harbor watch with its original living company.")
+    endif
+    set u = null
+endfunction
+
+function WC3Poc_RouteCompany takes player p, integer i, integer slot returns nothing
+    local unit u = null
+    if slot < 1 or slot > 4 then
+        return
+    endif
+    set u = WC3PocCompanyUnit[i * 8 + slot]
+    if WC3Poc_CrewAlive(u, p) and not IsUnitLoaded(u) then
+        call PingMinimapForPlayer(p, GetUnitX(u), GetUnitY(u), 5.0)
+        call WC3Poc_Say(p, "Your company is marked at its current position.")
+    else
+        call WC3Poc_Say(p, "That company is missing, no longer yours or aboard a transport.")
+    endif
+    set u = null
+endfunction
+
 function WC3Poc_RoutesChat takes nothing returns nothing
     local player p = GetTriggerPlayer()
     local integer i = GetPlayerId(p)
@@ -158,27 +185,12 @@ function WC3Poc_RoutesChat takes nothing returns nothing
     elseif cmd == "-route clue" then
         call WC3Poc_RoutePing(p, WC3Poc_ExploreNextPort(i, clue), "Clue coast", WC3PocExploreScout[i])
     elseif cmd == "-route watch" then
-        set port = WC3PocHarborWatchPort[i]
-        set c = WC3PocHarborWatchKey[i]
-        set ship = WC3PocHarborWatchCompany[i]
-        if port > 0 and c > i * 8 and c <= i * 8 + 4 and WC3Poc_CrewAlive(ship, p) and ship == WC3PocCompanyUnit[c] then
-            call WC3Poc_RoutePing(p, port, "Harbor watch", ship)
-        else
-            call WC3Poc_Say(p, "No pending harbor watch with its original living company.")
-        endif
-        set ship = null
+        call WC3Poc_RouteHarborWatch(p, i)
     elseif StringLength(cmd) == 16 and SubString(cmd, 0, 15) == "-route company " then
         set c = S2I(SubString(cmd, 15, 16))
-        if c >= 1 and c <= 4 and cmd == "-route company " + I2S(c) then
-            set ship = WC3PocCompanyUnit[i * 8 + c]
-            if WC3Poc_CrewAlive(ship, p) and not IsUnitLoaded(ship) then
-                call PingMinimapForPlayer(p, GetUnitX(ship), GetUnitY(ship), 5.0)
-                call WC3Poc_Say(p, "Your company is marked at its current position.")
-            else
-                call WC3Poc_Say(p, "That company is missing, no longer yours or aboard a transport.")
-            endif
+        if cmd == "-route company " + I2S(c) then
+            call WC3Poc_RouteCompany(p, i, c)
         endif
-        set ship = null
     elseif cmd == "-route survey" then
         set c = WC3PocSurveyKey[i]
         set ship = WC3PocSurveyHull[i]

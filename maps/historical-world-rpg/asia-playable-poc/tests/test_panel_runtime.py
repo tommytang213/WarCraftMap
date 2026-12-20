@@ -408,7 +408,13 @@ class PanelTests(unittest.TestCase):
                WC3Poc_CompanyConvoyStore=lambda *_:None,WC3Poc_CompanyShare=lambda *a:calls.append(("share",*a)),
                WC3Poc_CompanyWarOrder=lambda *a:calls.append(("war",*a)),
                WC3Poc_CompanyFrontSupport=lambda *_:True,WC3Poc_Say=lambda *_:None,
-               WC3Poc_HarborWatchOrder=lambda *_:None,WC3Poc_CompanyFit=lambda *_:None)
+               WC3Poc_HarborWatchOrder=lambda *_:None,WC3Poc_CompanyFit=lambda *_:None,
+               WC3Poc_RouteHarborWatch=lambda *a:calls.append(("port-pin",*a)),
+               WC3Poc_RouteCompany=lambda *a:calls.append(("company-pin",*a)),
+               WC3PocWatchPort={0:0}, WC3PocWatchThreat={0:None}, WC3PocWatchCaptain={0:"original"},
+               WC3Poc_WatchPreview=lambda *a:calls.append(("preview",*a)),
+               WC3Poc_WatchStart=lambda *a:calls.append(("start",*a)),
+               WC3Poc_WatchAbandon=lambda *a:calls.append(("withdraw",*a)))
         run_functions(g,[(SRC,"WC3Poc_CompanyMenuAction")])
         act=g["WC3Poc_CompanyMenuAction"]
         act(0,0,1)
@@ -433,6 +439,40 @@ class PanelTests(unittest.TestCase):
         g["WC3PocCompanyMenuOffer"][2]="second"
         act(0,0,2)
         self.assertEqual(calls,[("share",0,1,2),("show",0,0,1,0)])
+
+        calls.clear()
+        g["WC3PocCompanyMenuView"][0]=0
+        act(0,0,12)
+        self.assertEqual(calls,[("company-pin",0,0,1),("show",0,0,1,0)])
+        calls.clear()
+        act(0,0,13)
+        self.assertEqual(calls.pop(),("show",0,0,1,5))
+        g["WC3PocCompanyMenuView"][0]=5
+        act(0,0,14)
+        self.assertEqual(calls,[("preview",0,0,1),("show",0,0,1,5)])
+        calls.clear()
+        g["WC3PocCompanyMenuUnitPort"][0]=1  # The company moved since preview.
+        act(0,0,13)
+        self.assertEqual(calls.pop(),("show",0,0,1,5))
+        g["WC3PocCompanyMenuUnitPort"][0]=2
+        act(0,0,13)
+        self.assertEqual(calls,[("start",0,0,1),("show",0,0,1,5)])
+
+        g["WC3PocCompanyMenuSlot"][0]=0
+        g["WC3PocWatchPort"][0]=2
+        g["WC3PocWatchThreat"][0]="current encounter"
+        g["WC3PocCompanyMenuOffer"][13]="current encounter"
+        g["WC3PocCompanyMenuView"][0]=3
+        act(0,0,13)
+        self.assertEqual(calls[-1],("show",0,0,0,4))
+        g["WC3PocCompanyMenuView"][0]=4
+        g["WC3PocWatchThreat"][0]="replacement encounter"
+        act(0,0,13)
+        self.assertEqual(calls[-1],("show",0,0,0,3))
+        self.assertNotIn(("withdraw",0,0),calls)
+        g["WC3PocCompanyMenuOffer"][13]="replacement encounter"
+        act(0,0,13)
+        self.assertEqual(calls[-2:],[("withdraw",0,0),("show",0,0,0,0)])
 
     def test_survey_abandon_requires_current_exact_hull_and_course(self):
         calls=[]

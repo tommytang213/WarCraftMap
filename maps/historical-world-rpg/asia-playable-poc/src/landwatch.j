@@ -228,6 +228,13 @@ function WC3Poc_WatchPreview takes player p, integer i, integer n returns nothin
     set company = null
 endfunction
 
+function WC3Poc_WatchAbandon takes player p, integer i returns nothing
+    if WC3PocWatchPort[i] > 0 then
+        call WC3Poc_WatchEnd(i)
+        call WC3Poc_Say(p, "Land watch abandoned. The attempt stays used and no bounty is paid.")
+    endif
+endfunction
+
 function WC3Poc_WatchChat takes nothing returns nothing
     local player p = GetTriggerPlayer()
     local integer i = GetPlayerId(p)
@@ -242,10 +249,7 @@ function WC3Poc_WatchChat takes nothing returns nothing
             call WC3Poc_Say(p, "Use -watch abandon to stop it without a bounty or refund of the attempt.")
         endif
     elseif cmd == "-watch abandon" then
-        if WC3PocWatchPort[i] > 0 then
-            call WC3Poc_WatchEnd(i)
-            call WC3Poc_Say(p, "Land watch abandoned. The attempt stays used and no bounty is paid.")
-        endif
+        call WC3Poc_WatchAbandon(p, i)
     else
         loop
             exitwhen n > 4
