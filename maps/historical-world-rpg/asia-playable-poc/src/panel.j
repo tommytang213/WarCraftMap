@@ -2489,6 +2489,7 @@ function WC3Poc_DiplomacyShow takes player p, integer i, integer view returns no
         call WC3Poc_DiplomacyAdd(i, 3, "War council and peace terms")
         call WC3Poc_DiplomacyAdd(i, 4, "Read the diplomatic report")
         call WC3Poc_DiplomacyAdd(i, 5, "Free ports and commonwealth government")
+        call WC3Poc_DiplomacyAdd(i, 6, "Open original player diplomacy")
     endif
     if view > 0 then
         call WC3Poc_DiplomacyAdd(i, 13, "Back to diplomacy")
@@ -2512,6 +2513,9 @@ function WC3Poc_DiplomacyAction takes player p, integer i, integer action return
             set view = action
         elseif action == 4 then
             call WC3Poc_PoliticsBoard(p, port)
+        elseif action == 6 then
+            call WC3Poc_OpenOriginalDiplomacy(p)
+            return
         elseif action == 5 then
             set view = 4
         endif
@@ -3104,6 +3108,7 @@ function WC3Poc_RecordsShow takes player p, integer i, integer view, integer pag
         call WC3Poc_RecordsAdd(i, 5, "Local stories")
         call WC3Poc_RecordsAdd(i, 6, "Freight offers")
         call WC3Poc_RecordsAdd(i, 9, "Charts and clues")
+        call WC3Poc_RecordsAdd(i, 10, "Restore the original camera view")
     elseif view == 1 then
         set n = 1
         loop
@@ -3196,6 +3201,8 @@ function WC3Poc_RecordsAction takes player p, integer i, integer action returns 
             call WC3Poc_FreightMenuShow(p, i, 1, 0, false)
         elseif action == 9 then
             call WC3Poc_ChartMenuShow(p, i, false)
+        elseif action == 10 then
+            call WC3Poc_OriginalCameraReset(p)
         endif
     elseif action == 7 and page > 1 then
         call WC3Poc_RecordsShow(p, i, view, page - 1)

@@ -1,0 +1,25 @@
+# Original controls: code-level audit
+
+Verified against the exact private Asia base used by the builder. The
+original archive and authored text remain unchanged. Findings below describe
+behavior, not ingame rendering or a native playthrough.
+
+| Inherited chat-only surface | Count of distinct handlers | Current disposition |
+| --- | ---: | --- |
+| Camera reset and original player-to-player diplomacy opener | 2 | Compact hub exposes both as clicks, calling the original one-step action using an explicit player. Original diplomacy retains its own dialog and mechanics. |
+| Physical item/hero gated invitation and sovereign accession | 2 | Open. Require original conditions, actor ownership, and one shared outcome. Accession can destroy its own original trigger from enumerated callbacks; it cannot be routed through a raw trigger execute. |
+| Original book, clue and quest answers | 6 | Open. Original initiation enables each answer and some callbacks destroy that exact original trigger. Corresponding choices must preserve the local prerequisites, avoid exposing unstarted puzzles, and use the original reward path. |
+| Hidden map/knowledge discoveries revealed by prompted answers | 2 | Open. Original interactions enable each discovery; preserve the same one-shot action and avoid exposing answers before the clue. |
+
+The private JASS contains 12 exact-match chat handler registrations across
+177 registration sites (including the per-player repeats). No handler reads
+the actual chat string after selection. The remaining 10 handlers cannot be
+counted as click-only just because they already have an original trigger.
+Some normal play actions have native buttons or world interactions and do
+not appear in this chat-only audit. Verify those separately wherever needed.
+
+Build adapters are fail-closed for changed original action bodies. Optional
+chat shortcuts keep calling the same original semantics. Never synthesize
+a chat event, execute an original quest trigger with the wrong event
+context, reset a destroyed trigger, duplicate its rewards, or publish
+private script extracts or map archives.

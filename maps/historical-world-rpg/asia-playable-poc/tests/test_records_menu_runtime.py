@@ -30,7 +30,7 @@ class RecordsMenuTests(unittest.TestCase):
                  DialogAddButton=add, DialogClear=lambda *_:None, DialogDisplay=lambda *_:None,
                  I2S=str)
         for name in ("HistoryPage","RouteStartingHarbor","NextAction","StoryMenuBoard",
-                     "FreightMenuShow","ChartMenuShow","RoutePing"):
+                     "FreightMenuShow","ChartMenuShow","RoutePing","OriginalCameraReset"):
             g["WC3Poc_"+name] = lambda *args,name=name:calls.append((name,*args))
         run_functions(g,[(ROOT/"ports.j","WC3Poc_PortRecordedStory")]
                       +[(ROOT/"panel.j","WC3Poc_Records"+name) for name in ("Add","Show","Action","Click")])

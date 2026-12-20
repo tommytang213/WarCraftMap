@@ -12,6 +12,7 @@ from pathlib import Path
 
 from company_catalog import compile_companies
 from institution_catalog import compile_institutions
+from legacy_controls import add_original_controls
 from locale_tc import localize, read_catalog
 from original_vessels import compile_berths, verify_tradition_consumers
 from port_catalog import compile_civic, compile_crews, compile_dispatches, compile_faith, compile_gazette, compile_history, compile_imports, compile_markets, compile_marches, compile_offices, compile_personal_stories, compile_polity_forms, compile_politics, compile_ports, compile_relics
@@ -376,7 +377,7 @@ def build(source: Path, output: Path, src: Path = HERE / "src") -> dict:
     verify_original_bank_witness(base_script)
     verify_original_tradition_witness(base_script)
     legacy_observer = (src / "legacy_wood.j").read_bytes()
-    combined = record_original_diplomacy(record_original_promotions(inject_jass(base_script, declarations, gameplay)))
+    combined = record_original_diplomacy(record_original_promotions(add_original_controls(inject_jass(base_script, declarations, gameplay))))
     combined = replace_once(combined, b"\nendglobals\n",
                             b"\nendglobals\n\n" + legacy_observer.strip() + b"\n")
     replacements = {
