@@ -6,6 +6,7 @@ import re
 import unittest
 
 from company_catalog import compile_companies
+from institution_catalog import compile_institutions
 from jass_subset import run_functions
 
 HERE = Path(__file__).resolve().parents[1]
@@ -32,7 +33,19 @@ class CompanyRosterTests(unittest.TestCase):
             with self.subTest(offer=row["id"]):
                 self.exercise(row)
 
-    def exercise(self, row):
+    def test_coastal_studies_to_actual_front_supply_across_the_campaign(self):
+        # Exercise the real price, study, recruit, and inland support code on one
+        # captain's shared ledger. The only substitutes are the game engine
+        # boundaries (time, travel, purses and unit handles).
+        results = {}
+        for row in self.catalog["companies"]:
+            with self.subTest(offer=row["id"], year=row["year"]):
+                results[row["id"]] = self.exercise(row, integrated=True)
+        self.assertEqual(results, {4:(153,25,2,1.25), 5:(208,31,2,1.5),
+                                   6:(382,54,3,2.0), 7:(316,50,3,2.25),
+                                   8:(317,39,1,1.25), 9:(589,84,4,2.5)})
+
+    def exercise(self, row, integrated=False):
         rendered = compile_companies(self.catalog, self.source, self.ports).decode()
         s = {"WC3PocCompanyOfferLast": 9}
         for field, index, value in re.findall(r"set (WC3PocCompanyOffer\w+)\[(\d+)\] = (.*)", rendered):
@@ -67,6 +80,8 @@ class CompanyRosterTests(unittest.TestCase):
             BlzSetUnitName=lambda _,name:statements.append(("name",name)), GetUnitName=str,
             WC3Poc_DoctrineLandApply=lambda *_:None, udg_Date=[row["year"]],
         )
+        if integrated:
+            return self.exercise_campaign_path(row, s, i, port, slot, current, stats)
         run_functions(s, [(SRC / "country_identity.j","WC3Poc_" + n) for n in ("OriginalSponsor", "SponsorPetition")]
                       + [(SRC / "company.j","WC3Poc_" + n) for n in ("CompanyName", "CompanyHire")])
         hire = s["WC3Poc_CompanyHire"]
@@ -91,3 +106,103 @@ class CompanyRosterTests(unittest.TestCase):
         self.assertEqual([s["WC3PocCompanySpeed"][slot], s["WC3PocCompanyLaunchArmor"][slot],
                           s["WC3PocCompanyLaunchDamage"][slot]],
                          [stats["speed"], stats["armor"], stats["damage"]])
+
+    def exercise_campaign_path(self, row, s, i, port, slot, current, stats):
+        def load_catalog(name):
+            return json.loads((HERE / "scenario" / (name + ".json")).read_text())
+
+        institutions = load_catalog("branch-research")
+        by_id = {entry["id"]: entry for entry in institutions["institutions"]}
+        school = next(entry for entry in by_id.values() if entry.get("company") == row["id"])
+        script = compile_institutions(
+            institutions, (SRC / "institutions.j").read_bytes(),
+            {c["id"]: c for c in self.catalog["companies"]},
+            load_catalog("dispatches")["licensed"]).decode()
+        for field, index, value in re.findall(r"set (WC3PocBranchStudy\w+)\[(\d+)\] = (.*)", script):
+            s.setdefault(field, defaultdict(int))[int(index)] = json.loads(value)
+        chain = [school]
+        while chain[-1]["requires"]:
+            chain.append(by_id[chain[-1]["requires"]])
+        chain.reverse()
+        gold = row["gold"] + sum(step["gold"] for step in chain)
+        timber = row["lumber"] + sum(step["lumber"] for step in chain)
+        purses = {i:[gold,timber], (i+1)%12:[gold,timber]}
+        debits = []
+        def use_money(p, g, l):
+            if purses[p][0] < g or purses[p][1] < l:
+                return False
+            purses[p][0] -= g
+            purses[p][1] -= l
+            debits.append((p,g,l))
+            return True
+        for step in chain:
+            key = i * 32 + step["port"]
+            s["WC3PocPortRespect"][key] = max(s["WC3PocPortRespect"][key], step["trust"])
+        for field in ("Allegiance CoastalWar FactionCampaignGoal PoliticalOwner FrontStage "
+                      "FrontSupportRound PoliticalSortieRound FrontSupportKey FrontSupportUnit "
+                      "FrontPostX FrontPostY BranchStudyDone").split():
+            s["WC3Poc"+field] = defaultdict(int)
+        s["WC3PocBranchStudyCount"] = len(by_id)
+        s["WC3PocAllegiance"][i] = 1
+        s["WC3PocCoastalWar"].update({1:2,2:1})
+        s["WC3PocFactionCampaignGoal"][1] = 3
+        s["WC3PocPoliticalOwner"][3] = 2
+        s["WC3PocFrontStage"][1] = 2
+        position = [240.01, 0.0]
+        s.update(WC3PocCouncilRounds=9, IMaxBJ=max, WC3Poc_StoryCost=use_money,
+                 GetUnitX=lambda u:position[0], GetUnitY=lambda u:position[1],
+                 IsUnitHidden=lambda u:False, IsUnitLoaded=lambda u:False,
+                 GetOwningPlayer=lambda u:i)
+        run_functions(s, [(SRC / file, "WC3Poc_" + n) for file, names in (
+            ("country_identity.j", "OriginalSponsor SponsorPetition"),
+            ("institutions.j", "BranchStudyPrice BranchStudyBlock BranchStudyReady StudyBranch"),
+            ("company.j", "CompanyName CompanyHire RationBurn CompanyFrontSupport"),
+            ("garrison.j", "OperatingCompany FrontSupportBonus"),
+        ) for n in names.split()])
+        hire, study = s["WC3Poc_CompanyHire"], s["WC3Poc_StudyBranch"]
+        hire(i, row["id"])
+        self.assertEqual(debits, [])
+        s["udg_Date"][0] = school["year"] - 11
+        study(i, school["port"], school["id"])
+        self.assertEqual(debits, [])
+        for step in chain:
+            s["udg_Date"][0] = step["year"]
+            study(i, step["port"], step["id"])
+            study(i, step["port"], step["id"])
+        self.assertEqual(debits, [(i,step["gold"],step["lumber"]) for step in chain])
+        other = (i+1)%12
+        self.assertFalse(s["WC3Poc_BranchStudyReady"](other, row["id"]))
+        purses[i][1] -= 1
+        before_purchase = purses[i].copy()
+        hire(i, row["id"])
+        self.assertIsNone(s["WC3PocCompanyUnit"][slot])
+        self.assertEqual(purses[i], before_purchase)
+        self.assertEqual(len(debits), len(chain))
+        purses[i][1] += 1
+        hire(i, row["id"])
+        self.assertEqual(s["WC3PocCompanyVariant"][slot], row["id"])
+        self.assertEqual(debits[-1], (i,row["gold"],row["lumber"]))
+        self.assertEqual(purses, {i:[0,0], other:[gold,timber]})
+        self.assertEqual(stats, {"speed":280.0+row["speed"], "armor":4.0+row["armor"],
+                                 "damage":12+row["damage"]})
+
+        support, bonus = s["WC3Poc_CompanyFrontSupport"], s["WC3Poc_FrontSupportBonus"]
+        ration = s["WC3PocCompanyRations"]
+        self.assertFalse(support(i, slot))
+        self.assertEqual(ration[slot],row["rations"])
+        position[0] = 240.0
+        self.assertTrue(support(i, slot))
+        self.assertFalse(support(i, slot))  # No second payment in a round.
+        self.assertEqual(ration[slot], row["rations"] - row["supportCost"])
+        self.assertEqual(bonus(1,3), 0.0)
+        s["WC3PocCouncilRounds"] += 1
+        actual = bonus(1,3)
+        self.assertEqual(actual, row["support"] / 4)
+        original = s["WC3PocCompanyUnit"][slot]
+        s["WC3PocCompanyUnit"][slot] = "replacement"
+        self.assertEqual(bonus(1,3), 0.0)
+        s["WC3PocCompanyUnit"][slot] = original
+        self.assertEqual(bonus(1,3), actual)
+        s["WC3PocCouncilRounds"] += 1
+        self.assertEqual(bonus(1,3), 0.0)
+        return gold,timber,row["supportCost"],actual

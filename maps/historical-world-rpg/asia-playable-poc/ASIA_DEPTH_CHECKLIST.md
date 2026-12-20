@@ -203,3 +203,16 @@ base damage; skirmish gear adds 5 base damage and loses 1 armor. Both are
 supply-dependent, rebuilt from the original launch stats without stacking,
 and lost when that registry slot receives a replacement. Regular
 national doctrine is unchanged for companies without an outfit.
+
+**Combined military investment check (offline):** For all 6 sponsor
+companies, the same simulated captain funds the actual school chain,
+then musters, reaches the inland post in the fixture, and supplies a council
+assault. At the normal dates, total tuition plus the first hire ranges
+from 153 gold and 25 timber for the 1591 shield company to 589 and 84
+for the 1675 frontier lancers. That late force spends 4 rations for 2.5
+support, whereas the 1655 scout spends 1 for 1.25. So a captain can buy
+absolute strength or a cheaper force that stretches supplies. Joining
+without tuition, arriving out of range, duplicating an order, substituting
+another unit or another review round, and coming up 1 timber short were
+checked on the shared path. This does not measure campaign income, elapsed
+native travel or actual engine combat balance.
