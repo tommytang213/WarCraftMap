@@ -64,6 +64,10 @@ function WC3Poc_ProgressSpend takes player p, unit u, integer key, integer stat 
     endif
 endfunction
 
+function WC3Poc_ProgressReviveGold takes player p, unit u returns integer
+    return WC3Poc_FaithRelief(GetPlayerId(p), 2, 45 + 5*WC3Poc_ProgressFoundation(u))
+endfunction
+
 function WC3Poc_ProgressRevive takes player p, unit u, integer n returns nothing
     local integer port = WC3PocCrewPort[n]
     local integer gold = 45
@@ -74,7 +78,7 @@ function WC3Poc_ProgressRevive takes player p, unit u, integer n returns nothing
     elseif WC3Poc_FindPortMatching(p, null, port) != port then
         call WC3Poc_Say(p, "Send another living unit to " + WC3PocPortName[port] + " to recover this recruit.")
     else
-        set gold = WC3Poc_FaithRelief(GetPlayerId(p), 2, gold + 5*WC3Poc_ProgressFoundation(u))
+        set gold = WC3Poc_ProgressReviveGold(p, u)
         if not WC3Poc_StoryCost(p, gold, 8) then
             call WC3Poc_Say(p, "Recovery costs " + I2S(gold) + " gold / 8 lumber.")
         elseif ReviveHero(u, WC3PocCrewLandX[n], WC3PocCrewLandY[n], false) then

@@ -140,3 +140,16 @@
     unit array WC3PocPrizeMenuShip
     unit array WC3PocPrizeMenuCarrier
     unit array WC3PocPrizeMenuVisitor
+    dialog array WC3PocGrowthMenu
+    button array WC3PocGrowthButton
+    unit array WC3PocGrowthUnit
+    unit array WC3PocGrowthWitness
+    integer array WC3PocGrowthSlot
+    integer array WC3PocGrowthPending
+    integer array WC3PocGrowthStr
+    integer array WC3PocGrowthAgi
+    integer array WC3PocGrowthInt
+    integer array WC3PocGrowthEarned
+    integer array WC3PocGrowthGold
+    integer array WC3PocGrowthBerth
+    boolean array WC3PocGrowthShip

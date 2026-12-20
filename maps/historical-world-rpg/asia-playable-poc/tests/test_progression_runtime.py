@@ -27,7 +27,7 @@ class ProgressionRuntimeTests(unittest.TestCase):
                  SetHeroInt=lambda *a:changes.append(("int",a)))
         for stat in ("Str","Agi","Int","Mastery"):
             g["WC3PocProgress"+stat]=defaultdict(int)
-        run_functions(g,[(SRC,"WC3Poc_Progress"+n) for n in ("Foundation","Earned","Spend","Revive")])
+        run_functions(g,[(SRC,"WC3Poc_Progress"+n) for n in ("Foundation","Earned","Spend","ReviveGold","Revive")])
         for lv,points in ((1,0),(2,1),(9,8),(10,9),(24,9),(25,10),(59,10),(60,11),(89,11),(90,12),(100,12)):
             level[0]=lv
             self.assertEqual(g["WC3Poc_ProgressEarned"]("hero"),points)

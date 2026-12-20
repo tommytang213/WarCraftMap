@@ -767,6 +767,7 @@ function WC3Poc_DockShow takes player p, integer i, integer selected, integer vi
         elseif WC3PocCarrier[i] != u then
             call WC3Poc_DockAdd(i, 8, "Transfer all cargo to this ship")
         endif
+        call WC3Poc_DockAdd(i, 6, "Local berth recovery")
         call WC3Poc_DockAdd(i, 12, "Refit or repair this ship")
         call WC3Poc_DockAdd(i, 13, "Naval orders and convoy escorts")
         set WC3PocDockYard[i] = WC3Poc_FindPort(p, u)
@@ -1070,6 +1071,154 @@ function WC3Poc_PrizeMenuClick takes player p, integer i, button clicked returns
     endloop
 endfunction
 
+function WC3Poc_GrowthAdd takes integer i, integer action, string label returns nothing
+    set WC3PocGrowthButton[i * 12 + action] = DialogAddButton(WC3PocGrowthMenu[i], label, 0)
+endfunction
+
+function WC3Poc_GrowthStat takes integer action returns string
+    if action == 1 then
+        return "Strength"
+    elseif action == 2 then
+        return "Agility"
+    endif
+    return "Intelligence"
+endfunction
+
+function WC3Poc_GrowthShow takes player p, integer i, integer n, boolean ship, integer pending returns nothing
+    local integer key = i * 8 + n
+    local integer port = WC3PocCrewPort[n]
+    local integer k = 0
+    local integer current = 0
+    local integer spent = WC3PocProgressStr[key] + WC3PocProgressAgi[key] + WC3PocProgressInt[key]
+    local string label = "Growth and local recovery"
+    local unit u = WC3PocCrewUnit[key]
+    call DialogClear(WC3PocGrowthMenu[i])
+    loop
+        exitwhen k >= 12
+        set WC3PocGrowthButton[i * 12 + k] = null
+        set k = k + 1
+    endloop
+    set WC3PocGrowthShip[i] = ship
+    set WC3PocGrowthSlot[i] = n
+    set WC3PocGrowthPending[i] = pending
+    set WC3PocGrowthWitness[i] = null
+    set WC3PocGrowthGold[i] = 0
+    set WC3PocGrowthBerth[i] = 0
+    if ship then
+        set u = WC3PocShip[key]
+        set WC3PocGrowthBerth[i] = WC3PocLastBerthPort[key]
+    endif
+    set WC3PocGrowthUnit[i] = u
+    set WC3PocGrowthStr[i] = WC3PocProgressStr[key]
+    set WC3PocGrowthAgi[i] = WC3PocProgressAgi[key]
+    set WC3PocGrowthInt[i] = WC3PocProgressInt[key]
+    set WC3PocGrowthEarned[i] = 0
+    if u != null and GetOwningPlayer(u) == p then
+        if ship then
+            set label = GetUnitName(u) + " | Local berth recovery"
+            if WC3PocGrowthBerth[i] > 0 and WC3PocLastBerthShip[key] == u then
+                call WC3Poc_GrowthAdd(i, 6, "Try returning this stuck ship to its last berth")
+            endif
+        elseif IsUnitType(u, UNIT_TYPE_HERO) then
+            set WC3PocGrowthEarned[i] = WC3Poc_ProgressEarned(u)
+            if pending >= 1 and pending <= 3 then
+                set label = WC3PocCrewName[n] + " | Permanently allocate 1 point: " + WC3Poc_GrowthStat(pending)
+                call WC3Poc_GrowthAdd(i, 7, "Confirm the displayed recovery or allocation")
+                call WC3Poc_GrowthAdd(i, 8, "Cancel recovery or allocation")
+            elseif pending == 4 then
+                set WC3PocGrowthGold[i] = WC3Poc_ProgressReviveGold(p, u)
+                if WC3Poc_FindPortMatching(p, null, port) == port then
+                    set WC3PocGrowthWitness[i] = WC3PocPortVisitor[i]
+                endif
+                set label = WC3PocCrewName[n] + " | Recover at " + WC3PocPortName[port] + ": " + I2S(WC3PocGrowthGold[i]) + " gold / 8 lumber."
+                call WC3Poc_GrowthAdd(i, 7, "Confirm the displayed recovery or allocation")
+                call WC3Poc_GrowthAdd(i, 8, "Cancel recovery or allocation")
+            elseif WC3Poc_CrewAlive(u, p) then
+                set label = WC3PocCrewName[n] + " | Unspent points: " + I2S(WC3PocGrowthEarned[i] - spent) + " | STR/AGI/INT: " + I2S(WC3PocProgressStr[key]) + "/" + I2S(WC3PocProgressAgi[key]) + "/" + I2S(WC3PocProgressInt[key])
+                set k = 1
+                loop
+                    exitwhen k > 3 or spent >= WC3PocGrowthEarned[i]
+                    if k == 1 then
+                        set current = WC3PocProgressStr[key]
+                    elseif k == 2 then
+                        set current = WC3PocProgressAgi[key]
+                    else
+                        set current = WC3PocProgressInt[key]
+                    endif
+                    if (current < 4 and spent < 11) or (current == 4 and GetHeroLevel(u) >= 90 and WC3PocProgressMastery[key] == 0) then
+                        call WC3Poc_GrowthAdd(i, k, "Review 1 point in " + WC3Poc_GrowthStat(k))
+                    endif
+                    set k = k + 1
+                endloop
+                call WC3Poc_GrowthAdd(i, 5, "Try local recovery for this stuck companion")
+            elseif IsUnitType(u, UNIT_TYPE_DEAD) then
+                call WC3Poc_GrowthAdd(i, 4, "Review revival at the home port")
+            endif
+        endif
+    endif
+    call DialogSetMessage(WC3PocGrowthMenu[i], label)
+    call WC3Poc_GrowthAdd(i, 0, "Back to the logbook")
+    call DialogDisplay(p, WC3PocGrowthMenu[i], true)
+    set u = null
+endfunction
+
+function WC3Poc_GrowthAction takes player p, integer i, integer action returns nothing
+    local integer n = WC3PocGrowthSlot[i]
+    local integer key = i * 8 + n
+    local integer port = WC3PocCrewPort[n]
+    local integer pending = WC3PocGrowthPending[i]
+    local unit u = WC3PocGrowthUnit[i]
+    if action == 0 then
+        call DialogDisplay(p, WC3PocHarborPanel[i], true)
+    elseif WC3PocGrowthShip[i] then
+        if action == 6 and n >= 1 and n <= 6 and u != null and u == WC3PocShip[key] and u == WC3PocLastBerthShip[key] and WC3PocGrowthBerth[i] == WC3PocLastBerthPort[key] and WC3Poc_RecoveryShip(p, i, n) then
+            call WC3Poc_Say(p, "Returned locally to the recorded berth.")
+        else
+            call WC3Poc_Say(p, "The ship has no safe local recovery available.")
+        endif
+    elseif n > 0 and n <= WC3PocCrewCount and u != null and u == WC3PocCrewUnit[key] and GetOwningPlayer(u) == p then
+        if pending == 0 and action >= 1 and action <= 4 then
+            call WC3Poc_GrowthShow(p, i, n, false, action)
+        elseif action == 8 then
+            call WC3Poc_GrowthShow(p, i, n, false, 0)
+        elseif pending == 0 and action == 5 then
+            call WC3Poc_RecoveryUnstuck(p, i, n)
+        elseif action == 7 then
+            if pending >= 1 and pending <= 3 and WC3Poc_ProgressEarned(u) == WC3PocGrowthEarned[i] and WC3PocGrowthStr[i] == WC3PocProgressStr[key] and WC3PocGrowthAgi[i] == WC3PocProgressAgi[key] and WC3PocGrowthInt[i] == WC3PocProgressInt[key] then
+                call WC3Poc_ProgressSpend(p, u, key, pending)
+            elseif pending == 4 and WC3PocGrowthGold[i] == WC3Poc_ProgressReviveGold(p, u) and WC3PocGrowthWitness[i] != null and WC3Poc_FindPortMatching(p, null, port) == port and WC3PocPortVisitor[i] == WC3PocGrowthWitness[i] then
+                call WC3Poc_ProgressRevive(p, u, n)
+            else
+                call WC3Poc_Say(p, "The allocation, witness or price changed. Nothing committed.")
+            endif
+            call WC3Poc_GrowthShow(p, i, n, false, 0)
+        endif
+    endif
+    set u = null
+endfunction
+
+function WC3Poc_GrowthClick takes player p, integer i, button clicked returns nothing
+    local integer action = 0
+    local integer k = 0
+    if clicked == null then
+        return
+    endif
+    loop
+        exitwhen action >= 12
+        if clicked == WC3PocGrowthButton[i * 12 + action] then
+            loop
+                exitwhen k >= 12
+                set WC3PocGrowthButton[i * 12 + k] = null
+                set k = k + 1
+            endloop
+            call DialogDisplay(p, WC3PocGrowthMenu[i], false)
+            call WC3Poc_GrowthAction(p, i, action)
+            return
+        endif
+        set action = action + 1
+    endloop
+endfunction
+
 function WC3Poc_DockAction takes player p, integer i, integer action returns nothing
     local integer selected = WC3PocDockSlot[i]
     local integer key = i * 8 + selected
@@ -1080,6 +1229,11 @@ function WC3Poc_DockAction takes player p, integer i, integer action returns not
     local boolean same = refit != null and refit == WC3PocShip[key]
     if action == 14 then
         call DialogDisplay(p, WC3PocHarborPanel[i], true)
+        set cargo = null
+        set refit = null
+        return
+    elseif action == 6 and view == 0 and selected > 0 and same then
+        call WC3Poc_GrowthShow(p, i, selected, true, 0)
         set cargo = null
         set refit = null
         return
@@ -2315,6 +2469,9 @@ function WC3Poc_CrewMenuShow takes player p, integer i, integer n, integer pendi
         else
             call DialogSetMessage(WC3PocCrewMenu[i], WC3PocCrewName[n] + ": companion unavailable.")
         endif
+        if u != null and GetOwningPlayer(u) == p then
+            call WC3Poc_CrewMenuAdd(i, 22, "Growth and local recovery")
+        endif
         call WC3Poc_CrewMenuAdd(i, 17, "Back to the companion roster")
     endif
     call WC3Poc_CrewMenuAdd(i, 0, "Back to the logbook")
@@ -2335,7 +2492,9 @@ function WC3Poc_CrewMenuAction takes player p, integer i, integer action returns
     elseif n > 0 and n <= WC3PocCrewCount and action == 17 then
         call WC3Poc_CrewMenuShow(p, i, 0, 0)
     elseif n > 0 and n <= WC3PocCrewCount and u == WC3PocCrewMenuUnit[i] then
-        if action == 21 and pending != 0 then
+        if action == 22 and pending == 0 and u != null then
+            call WC3Poc_GrowthShow(p, i, n, false, 0)
+        elseif action == 21 and pending != 0 then
             call WC3Poc_CrewMenuShow(p, i, n, 0)
         elseif action == 20 and (pending == 5 or (pending >= 11 and pending <= 16)) then
             if WC3PocCrewMenuGold[i] == WC3Poc_CrewMenuQuote(key, pending, false) and WC3PocCrewMenuLumber[i] == WC3Poc_CrewMenuQuote(key, pending, true) and WC3PocCrewMenuWitness[i] != null and WC3Poc_FindPortMatching(p, u, home) == home and WC3PocCrewMenuWitness[i] == WC3PocPortVisitor[i] and WC3PocCrewMenuCoat[i] == WC3PocCrewCoat[key] and WC3PocCrewMenuKit[i] == WC3PocCrewKit[key] then
@@ -2615,6 +2774,11 @@ function WC3Poc_PanelClick takes nothing returns nothing
         set p = null
         return
     endif
+    if GetClickedDialog() != null and GetClickedDialog() == WC3PocGrowthMenu[i] then
+        call WC3Poc_GrowthClick(p, i, GetClickedButton())
+        set p = null
+        return
+    endif
     if GetClickedDialog() != null and GetClickedDialog() == WC3PocPrizeMenu[i] then
         call WC3Poc_PrizeMenuClick(p, i, GetClickedButton())
         set p = null
@@ -2794,6 +2958,8 @@ function WC3Poc_PanelInit takes nothing returns nothing
             set WC3PocHarborPanelOption[key + 13] = DialogAddButton(details, "Back to the map", 27)
             call TriggerRegisterDialogEvent(click, details)
             call TriggerRegisterDialogEvent(click, picker)
+            set WC3PocGrowthMenu[i] = DialogCreate()
+            call TriggerRegisterDialogEvent(click, WC3PocGrowthMenu[i])
             set WC3PocPrizeMenu[i] = DialogCreate()
             call TriggerRegisterDialogEvent(click, WC3PocPrizeMenu[i])
             set WC3PocAccessoryMenu[i] = DialogCreate()

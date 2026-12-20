@@ -41,7 +41,7 @@ class CrewMenuRuntimeTests(unittest.TestCase):
                  WC3Poc_CrewEquip=lambda *a:seen.append(("gear",*a)),
                  WC3Poc_RoutePing=lambda *a:seen.append(("pin",*a)),
                  WC3Poc_Say=lambda *_:None, WC3Poc_GearKey=lambda k,i,c:k*8+i*2+int(c),
-                 WC3Poc_GearCompare=lambda *_:None, WC3PocHarborPanel={0:"main0",1:"main1"},
+                 WC3Poc_GearCompare=lambda *_:None, WC3Poc_GrowthShow=lambda *_:None, GetOwningPlayer=lambda _:0, WC3PocHarborPanel={0:"main0",1:"main1"},
                  DialogAddButton=make_button, DialogClear=lambda *_:None,
                  DialogSetMessage=lambda *_:None, DialogDisplay=lambda *_:None,
                  ModuloInteger=lambda a,b:a%b, I2S=str)
