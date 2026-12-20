@@ -29,5 +29,9 @@ local gazette, command service, the original combat technology levels,
 country rank and privileges, and original milestones. Two distinct buttons
 mark the currently live offensive and defensive inland objectives. Clicking
 does not move a unit, place an order, grant rank, or alter any research.
-Country privilege status is readable here; the one-time sponsor reward
-redemption still needs a separate confirmed click path.
+From the same menu, eligible players may preview and confirm the 1-time
+commendation for all 3 sponsor families: Guangzhou rice to the local market
+or campaign reserve; Ryukyu speed rig or bracing; and Manila bond protection
+or a discounted Provision Junk deep hold. The confirm step binds the chosen
+hull; switching it or replacing it invalidates the offer. Existing rank,
+access, stock, assignment and price checks still enforce the actual action.

@@ -253,13 +253,13 @@ function WC3Poc_CountryRankRead takes player p returns nothing
         call WC3Poc_Say(p, "Country works warrant requires rank 4 and a current alliance with your original sponsor.")
     endif
     if port > 0 and not WC3PocCountryCommendation[i] then
-        call WC3Poc_Say(p, "Your country commendation is ready at " + WC3PocPortName[port] + ". Use -country commendation.")
+        call WC3Poc_Say(p, "Your country commendation is ready at " + WC3PocPortName[port] + ". Open Country commendations in the harbor menu.")
         if sponsor == 7 then
-            call WC3Poc_Say(p, "Choose local public rice or, during a qualifying offensive, use -country commendation campaign. You may claim only one.")
+            call WC3Poc_Say(p, "Choose public-market rice or, during a qualifying offensive, send it to the front. You may claim only one.")
         elseif sponsor == 10 then
-            call WC3Poc_Say(p, "Choose faster rigging, or use -country commendation brace for +150 max health and +1.5 armor. Only one refit is free.")
+            call WC3Poc_Say(p, "Choose faster rigging or bracing for +150 max health and +1.5 armor. Only one refit is free.")
         elseif sponsor == 11 then
-            call WC3Poc_Say(p, "Choose the full-bond guarantee, or use -country commendation yard at Manila for a discounted Provision Junk deep hold. You may claim only one.")
+            call WC3Poc_Say(p, "Choose the full-bond guarantee or a discounted Provision Junk deep hold at Manila. You may claim only one.")
         endif
     elseif WC3PocCountryBondReady[i] then
         if WC3Poc_SponsorAudience(i, 11) then

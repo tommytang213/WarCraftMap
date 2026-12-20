@@ -3521,6 +3521,26 @@ function WC3Poc_RecordsAdd takes integer i, integer action, string label returns
     set WC3PocRecordsButton[i * 16 + action] = DialogAddButton(WC3PocRecordsMenu[i], label, 0)
 endfunction
 
+function WC3Poc_RewardLabel takes integer sponsor, integer choice returns string
+    if sponsor == 7 then
+        if choice == 1 then
+            return "Send 2 rice lots to the offensive campaign"
+        endif
+        return "Give 2 rice lots to the local public market"
+    elseif sponsor == 10 then
+        if choice == 2 then
+            return "Free Escort bracing (+150 life, +1.5 armor)"
+        endif
+        return "Free Escort speed rig"
+    elseif sponsor == 11 then
+        if choice == 3 then
+            return "Manila deep hold (+3 lots, -24 speed; 97 gold / 17 lumber)"
+        endif
+        return "One-time full bond guarantee on embargo return"
+    endif
+    return ""
+endfunction
+
 function WC3Poc_RecordsShow takes player p, integer i, integer view, integer page returns nothing
     local integer n = 0
     local integer count = 0
@@ -3536,6 +3556,10 @@ function WC3Poc_RecordsShow takes player p, integer i, integer view, integer pag
     endloop
     set WC3PocRecordsView[i] = view
     set WC3PocRecordsPage[i] = page
+    if view != 6 then
+        set WC3PocRewardHull[i] = null
+        set WC3PocRewardKey[i] = 0
+    endif
     if view == 0 then
         call DialogSetMessage(WC3PocRecordsMenu[i], "Routes and next steps")
         call WC3Poc_RecordsAdd(i, 1, "Mark Guangzhou's land approach")
@@ -3558,6 +3582,31 @@ function WC3Poc_RecordsShow takes player p, integer i, integer view, integer pag
         call WC3Poc_RecordsAdd(i, 5, "Original campaign milestones")
         call WC3Poc_RecordsAdd(i, 6, "Mark the offensive inland post")
         call WC3Poc_RecordsAdd(i, 7, "Mark the defensive inland post")
+        call WC3Poc_RecordsAdd(i, 8, "Country commendations")
+    elseif view == 5 then
+        set n = WC3Poc_OriginalSponsor(i)
+        call DialogSetMessage(WC3PocRecordsMenu[i], "Country commendations")
+        call WC3Poc_RecordsAdd(i, 5, "Check rank, privileges and requirements")
+        if not WC3PocCountryCommendation[i] and WC3Poc_CountryCommendationPort(i, n) > 0 then
+            if n == 7 or n == 10 or n == 11 then
+                call WC3Poc_RecordsAdd(i, 1, WC3Poc_RewardLabel(n, 0))
+                if n == 7 then
+                    call WC3Poc_RecordsAdd(i, 2, WC3Poc_RewardLabel(n, 1))
+                elseif n == 10 then
+                    call WC3Poc_RecordsAdd(i, 3, WC3Poc_RewardLabel(n, 2))
+                else
+                    call WC3Poc_RecordsAdd(i, 4, WC3Poc_RewardLabel(n, 3))
+                endif
+            endif
+        endif
+    elseif view == 6 then
+        set label = WC3Poc_RewardLabel(WC3PocRewardSponsor[i], WC3PocRewardChoice[i])
+        if WC3PocRewardHull[i] != null then
+            set label = label + " | " + GetUnitName(WC3PocRewardHull[i])
+        endif
+        call DialogSetMessage(WC3PocRecordsMenu[i], label)
+        call WC3Poc_RecordsAdd(i, 1, "Confirm your only commendation")
+        call WC3Poc_RecordsAdd(i, 2, "Cancel and keep the reward available")
     elseif view == 1 then
         set n = 1
         loop
@@ -3635,7 +3684,12 @@ function WC3Poc_RecordsAction takes player p, integer i, integer action returns 
     local integer view = WC3PocRecordsView[i]
     local integer page = WC3PocRecordsPage[i]
     local integer n = WC3PocRecordsEntry[i * 16 + action]
-    if action == 0 then
+    local integer sponsor = 0
+    local integer port = 0
+    local integer key = 0
+    if action == 0 and view == 6 then
+        call WC3Poc_RecordsShow(p, i, 5, 1)
+    elseif action == 0 then
         call DialogDisplay(p, WC3PocHarborPanel[i], true)
     elseif view == 0 then
         if action == 1 or action == 2 then
@@ -3672,7 +3726,53 @@ function WC3Poc_RecordsAction takes player p, integer i, integer action returns 
             call WC3Poc_DeedRead(p)
         elseif action == 6 or action == 7 then
             call WC3Poc_RouteInland(p, action == 7)
+        elseif action == 8 then
+            call WC3Poc_RecordsShow(p, i, 5, 1)
         endif
+    elseif view == 5 then
+        if action == 5 then
+            call WC3Poc_CountryRankRead(p)
+        elseif action >= 1 and action <= 4 then
+            set sponsor = WC3Poc_OriginalSponsor(i)
+            set port = WC3Poc_CountryCommendationPort(i, sponsor)
+            if WC3PocCountryCommendation[i] or port == 0 or (sponsor != 7 and sponsor != 10 and sponsor != 11) or (action != 1 and not ((action == 2 and sponsor == 7) or (action == 3 and sponsor == 10) or (action == 4 and sponsor == 11))) then
+                call WC3Poc_Say(p, "Your commendation offer changed. Check your country rank again.")
+                return
+            endif
+            if action == 4 then
+                set port = 8
+            endif
+            set WC3PocRewardSponsor[i] = sponsor
+            set WC3PocRewardChoice[i] = action - 1
+            set WC3PocRewardVisit[i] = port
+            set WC3PocRewardKey[i] = 0
+            set WC3PocRewardHull[i] = null
+            if sponsor == 10 or action == 4 then
+                set key = WC3PocShipSelected[i]
+                if key <= i * 8 or key > i * 8 + 6 or WC3PocShip[key] == null or GetOwningPlayer(WC3PocShip[key]) != p then
+                    call WC3Poc_Say(p, "Select your intended ship in the dock before confirming a commendation.")
+                    return
+                endif
+                set WC3PocRewardKey[i] = key
+                set WC3PocRewardHull[i] = WC3PocShip[key]
+            endif
+            call WC3Poc_RecordsShow(p, i, 6, 1)
+        endif
+    elseif view == 6 then
+        set key = WC3PocRewardKey[i]
+        if action == 1 then
+            set sponsor = WC3Poc_OriginalSponsor(i)
+            set port = WC3Poc_CountryCommendationPort(i, sponsor)
+            if WC3PocRewardChoice[i] == 3 and port > 0 then
+                set port = 8
+            endif
+            if sponsor != WC3PocRewardSponsor[i] or port == 0 or port != WC3PocRewardVisit[i] or (key > 0 and (key != WC3PocShipSelected[i] or WC3PocRewardHull[i] != WC3PocShip[key])) then
+                call WC3Poc_Say(p, "Your commendation offer changed. Check your country rank again.")
+            else
+                call WC3Poc_CountryCommendation(p, WC3PocRewardChoice[i])
+            endif
+        endif
+        call WC3Poc_RecordsShow(p, i, 5, 1)
     elseif action == 7 and page > 1 then
         call WC3Poc_RecordsShow(p, i, view, page - 1)
     elseif action == 8 then

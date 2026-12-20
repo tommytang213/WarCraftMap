@@ -17,6 +17,9 @@ class RecordsMenuTests(unittest.TestCase):
                  WC3PocRecordsButton=defaultdict(lambda:None),
                  WC3PocRecordsEntry=defaultdict(int), WC3PocRecordsPage={}, WC3PocRecordsView={},
                  WC3PocRecordsChroniclePage={}, WC3PocRecordsStoryPage={},
+                 WC3PocRewardSponsor={}, WC3PocRewardChoice={}, WC3PocRewardVisit={},
+                 WC3PocRewardKey=defaultdict(int), WC3PocRewardHull={},
+                 GetOwningPlayer=lambda u:0, GetUnitName=str,
                  WC3PocHarborPanel={0:"logbook",1:"other logbook"},
                  WC3PocHistoryCount=11, WC3PocHistoryOutcome=defaultdict(int,{n:1 for n in range(1,11)}),
                  WC3PocStoryCount=12, WC3PocPortCount=11,
@@ -33,8 +36,20 @@ class RecordsMenuTests(unittest.TestCase):
                      "FreightMenuShow","ChartMenuShow","RoutePing","OriginalCameraReset","OldClueShow","LedgerShow","GazetteRead",
                      "DoctrineRead","LegacyTraditionView","CountryRankRead","DeedRead","RouteInland"):
             g["WC3Poc_"+name] = lambda *args,name=name:calls.append((name,*args))
+        sponsor = [10]
+        visits = {10: 10, 11: 8, 7: 1}
+        rewarded = defaultdict(bool)
+        def claim(p, choice):
+            calls.append(("claim", p, choice))
+            rewarded[p] = True
+            return True
+        g.update(WC3Poc_OriginalSponsor=lambda _:sponsor[0],
+                 WC3Poc_CountryCommendationPort=lambda i, f:visits.get(f,0),
+                 WC3PocCountryCommendation=rewarded,
+                 WC3PocShipSelected={0:1}, WC3PocShip={1:"Escort A"},
+                 WC3Poc_CountryCommendation=claim)
         run_functions(g,[(ROOT/"ports.j","WC3Poc_PortRecordedStory")]
-                      +[(ROOT/"panel.j","WC3Poc_Records"+name) for name in ("Add","Show","Action","Click")])
+                      +[(ROOT/"panel.j","WC3Poc_Records"+name) for name in ("Add","Show","Action","Click")] + [(ROOT/"panel.j","WC3Poc_RewardLabel")])
         show, click = g["WC3Poc_RecordsShow"], g["WC3Poc_RecordsClick"]
         b = g["WC3PocRecordsButton"]
         show(0,0,1,1)
@@ -84,3 +99,36 @@ class RecordsMenuTests(unittest.TestCase):
             self.assertEqual(calls[-1],expected)
             click(0,0,pressed)
             self.assertEqual(len(calls),count+1)
+
+        # Choose the Ryukyu bracing, then change the actual object behind the
+        # same roster slot. The confirmation may not refit a replacement hull.
+        show(0,0,0,1)
+        click(0,0,b[13])
+        click(0,0,b[8])
+        click(0,0,b[3])
+        old = b[1]
+        click(1,1,old)
+        self.assertFalse(rewarded[0])
+        g["WC3PocShip"][1] = "Escort B"
+        click(0,0,old)
+        self.assertFalse(rewarded[0])
+        self.assertIn("offer changed",calls[-1][-1])
+
+        click(0,0,b[3])
+        click(0,0,b[2])  # Cancel releases the pending hull without a claim.
+        self.assertIsNone(g["WC3PocRewardHull"][0])
+        self.assertFalse(rewarded[0])
+        click(0,0,b[3])
+        yes = b[1]
+        click(0,0,yes)
+        click(0,0,yes)
+        self.assertEqual([a for a in calls if a[0]=="claim"],[("claim",0,2)])
+        self.assertIsNone(b[3])  # The board no longer offers a second reward.
+
+        for faction, alternate_ui, expected in ((7,2,1),(11,4,3)):
+            sponsor[0] = faction
+            rewarded[0] = False
+            show(0,0,5,1)
+            click(0,0,b[alternate_ui])
+            click(0,0,b[1])
+            self.assertEqual(calls[-1],("claim",0,expected))

@@ -155,6 +155,11 @@
     dialog array WC3PocRecordsMenu
     button array WC3PocRecordsButton
     integer array WC3PocRecordsEntry
+    integer array WC3PocRewardSponsor
+    integer array WC3PocRewardChoice
+    integer array WC3PocRewardVisit
+    integer array WC3PocRewardKey
+    unit array WC3PocRewardHull
     integer array WC3PocRecordsView
     integer array WC3PocRecordsPage
     integer array WC3PocRecordsChroniclePage
