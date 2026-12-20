@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Read-only developer smoke: verify the exact private W3X, not native gameplay."""
 import argparse
+from array import array
 from collections import deque
 import hashlib
 import json
@@ -39,8 +40,8 @@ def terrain(w3e, wpm):
     return pw, ph, ox, oy, tw, offset+16
 
 
-def connected_moorings(width, height, pathing, water_center, points):
-    """Count destinations reachable by a 3-cell-wide, orthogonal static water route."""
+def water_corridor(width, height, pathing, water_center):
+    """Build the conservative 3-cell-wide static water mask."""
     width3 = lambda x: pathing[x-1] | pathing[x] | pathing[x+1]
     clear = bytearray(width * height)
     for y in range(1, height-1):
@@ -48,6 +49,30 @@ def connected_moorings(width, height, pathing, water_center, points):
             k = y * width + x
             if (width3(k-width) | width3(k) | width3(k+width)) & 0x40 == 0 and water_center(x, y):
                 clear[k] = 1
+    return clear
+
+
+def water_steps(width, clear, source, target):
+    """Find an orthogonal static corridor length, not a Warcraft path estimate."""
+    if not clear[source] or not clear[target]:
+        return None
+    distance = array("i", [-1]) * len(clear)
+    distance[source] = 0
+    work = deque([source])
+    while work:
+        current = work.popleft()
+        if current == target:
+            return distance[current]
+        for neighbor in (current-width, current-1, current+1, current+width):
+            if clear[neighbor] and distance[neighbor] < 0:
+                distance[neighbor] = distance[current] + 1
+                work.append(neighbor)
+    return None
+
+
+def connected_moorings(width, height, pathing, water_center, points, *, corridor=None):
+    """Count destinations reachable by a 3-cell-wide, orthogonal static water route."""
+    clear = corridor if corridor is not None else water_corridor(width, height, pathing, water_center)
     targets = {y*width + x for x, y in points}
     if not targets:
         return 0
@@ -109,7 +134,7 @@ def calendar_pacing(jass):
             "longestDatedGapUnpausedHours": round((days(b)-days(a))*8/3600,2)}
 
 
-def verify(candidate, expected_sha, ports, recruits=(), fronts=(), marches=(), factions=()):
+def verify(candidate, expected_sha, ports, recruits=(), fronts=(), marches=(), factions=(), imports=()):
     actual_sha = hashlib.sha256(candidate.read_bytes()).hexdigest()
     require(actual_sha == expected_sha, "candidate SHA-256 mismatch")
     mpq = MpqReader(candidate)
@@ -120,6 +145,7 @@ def verify(candidate, expected_sha, ports, recruits=(), fronts=(), marches=(), f
             "JASS initializer call missing or duplicated")
     points = set()
     naval_points = set()
+    berths = {}
     for port in ports:
         index = port["id"]
         x, y = port["x"], port["y"]
@@ -137,6 +163,8 @@ def verify(candidate, expected_sha, ports, recruits=(), fronts=(), marches=(), f
             require(1 <= ix < pw-1 and 1 <= iy < ph-1, f"port {index}: {marker} outside water grid")
             require((ix, iy) not in naval_points, f"port {index}: overlapping naval mooring")
             naval_points.add((ix, iy))
+            if marker == "berth":
+                berths[index] = iy * pw + ix
             for yy in range(iy-1, iy+2):
                 for xx in range(ix-1, ix+2):
                     require(w3e[tiles + 7*((yy//4)*tw + xx//4) + 4] & 0x40
@@ -192,13 +220,27 @@ def verify(candidate, expected_sha, ports, recruits=(), fronts=(), marches=(), f
                 require(land_front_reachable(front_cell(*nodes[n-1]), front_cell(x, y), clear_dry, 42),
                         f"march {faction}/{goal}: disconnected dry segment {n}")
     require(points, "empty port catalogue")
-    reachable = connected_moorings(pw, ph, wpm[16:],
-                                   lambda x, y: w3e[tiles+7*((y//4)*tw+x//4)+4] & 0x40,
-                                   naval_points)
+    wet = lambda x, y: w3e[tiles+7*((y//4)*tw+x//4)+4] & 0x40
+    corridor = water_corridor(pw, ph, wpm[16:], wet)
+    reachable = connected_moorings(pw, ph, wpm[16:], wet, naval_points, corridor=corridor)
+    corridors = []
+    step_cache = {}
+    for route in imports:
+        rid, source, target = route["id"], route["source"], route["target"]
+        for field, value in (("Source", source), ("Target", target)):
+            expr = fr"(?m)^\s*set\s+WC3PocImport{field}\[{rid}\]\s*=\s*{value}\s*$"
+            require(re.search(expr.encode(), jass), f"convoy {rid}: baked {field} differs")
+        edge = tuple(sorted((source, target)))
+        if edge not in step_cache:
+            step_cache[edge] = water_steps(pw, corridor, berths[source], berths[target])
+        steps = step_cache[edge]
+        require(steps is not None and steps > 0, f"convoy {rid}: no static berth corridor")
+        corridors.append({"route": rid, "source": source, "target": target,
+                          "staticOrthogonalTiles": steps, "staticOrthogonalUnits": steps * 32})
     require(reachable == len(naval_points),
             f"only {reachable} of {len(naval_points)} moorings share a 3-cell water route")
     return {"candidateSha256": actual_sha, "portPointsChecked": len(points), "recruitSpawnsChecked": len(recruits), "landFrontsChecked": len(fronts), "overlandMarchesChecked": len(marches),
-            "navalMooringsChecked": len(naval_points), "connectedMoorings": reachable, "archiveJassTerrainPathing": "pass", "calendarPacing": calendar_pacing(jass), "nativeReforged": "not_run"}
+            "navalMooringsChecked": len(naval_points), "connectedMoorings": reachable, "convoyStaticCorridors": corridors, "archiveJassTerrainPathing": "pass", "calendarPacing": calendar_pacing(jass), "nativeReforged": "not_run"}
 
 
 if __name__ == "__main__":
@@ -209,6 +251,7 @@ if __name__ == "__main__":
     parser.add_argument("--crews", type=Path, default=HERE / "scenario" / "crew.json")
     parser.add_argument("--politics", type=Path, default=HERE / "scenario" / "politics.json")
     parser.add_argument("--marches", type=Path, default=HERE / "scenario" / "marches.json")
+    parser.add_argument("--imports", type=Path, default=HERE / "scenario" / "imports.json")
     args = parser.parse_args()
     try:
         politics = json.loads(args.politics.read_text())
@@ -216,6 +259,7 @@ if __name__ == "__main__":
                                 json.loads(args.ports.read_text())["ports"],
                                 json.loads(args.crews.read_text())["recruits"],
                                 [p for p in politics["ports"] if "front" in p],
-                                json.loads(args.marches.read_text()), politics["factions"])))
+                                json.loads(args.marches.read_text()), politics["factions"],
+                                json.loads(args.imports.read_text()))))
     except (ValueError, RuntimeError, OSError, KeyError, struct.error) as error:
         parser.exit(1, f"private candidate smoke failed: {error}\n")

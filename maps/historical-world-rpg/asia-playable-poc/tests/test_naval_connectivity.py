@@ -1,6 +1,6 @@
 import unittest
 
-from verify_private_candidate import connected_moorings
+from verify_private_candidate import connected_moorings, water_corridor, water_steps
 
 
 class NavalConnectivityTests(unittest.TestCase):
@@ -21,3 +21,19 @@ class NavalConnectivityTests(unittest.TestCase):
         mask = bytearray(width * height)
         self.assertEqual(connected_moorings(width, height, mask, lambda x, y: x != 5, points), 1)
         self.assertEqual(connected_moorings(width, height, mask, lambda x, y: True, set()), 0)
+
+    def test_convoy_corridor_lengths_follow_water_and_reject_unreachable_destination(self):
+        width, height = 11, 9
+        grid = bytearray(width * height)
+        source, target = (4 * width + x for x in (2, 8))
+        clear = water_corridor(width, height, grid, lambda x, y: True)
+        self.assertEqual(water_steps(width, clear, source, target), 6)
+        self.assertEqual(water_steps(width, clear, target, source), 6)
+        for y in range(2, 7):
+            grid[y*width+5] = 0x40
+        clear = water_corridor(width, height, grid, lambda x, y: True)
+        self.assertIsNone(water_steps(width, clear, source, target))
+        grid = bytearray(width * height)
+        grid[4*width+5] = 0x40
+        clear = water_corridor(width, height, grid, lambda x, y: True)
+        self.assertEqual(water_steps(width, clear, source, target), 10)

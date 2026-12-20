@@ -99,8 +99,11 @@ jurisdictions still match and the destination has room. Wait offshore
 if the destination fills; war, blockading pressure, jurisdiction change,
 loss or timeout cancel without creating a sale or refund. Verify no
 double unload across save/reload and watch the engine navigate at least
-one short and one long route. Static berth connectivity is not native
-route evidence.
+one short and one long route. Use routes 7 and 8 (Huế–Nagasaki in both
+directions) for the long test: their conservative static water corridors
+are 41,152 map units each, versus 3,680 on route 3. Record dispatch and
+arrival versus the 5-council-round expiry. The static corridor length
+is not an engine path or a measured travel time.
 
 ### Private harbor warehouse
 
