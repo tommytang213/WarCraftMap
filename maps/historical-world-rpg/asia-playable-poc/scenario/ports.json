@@ -6892,6 +6892,92 @@
           }
         }
       ]
+    },
+    {
+      "id": 175,
+      "port": 9,
+      "gate": {
+        "kind": "priorStory",
+        "value": {
+          "story": 174,
+          "side": 0
+        }
+      },
+      "title": "A Receipt for the Smaller Boat",
+      "brief": "The unpledged cloves are on the quay. A boatwoman can take small parcels across if the watch gives her a numbered berth, or offer the parcels through another port.",
+      "routes": [
+        {
+          "destination": 9,
+          "costGold": 11,
+          "costLumber": 3,
+          "rewardGold": 30,
+          "rewardLumber": 0,
+          "reputation": 4,
+          "label": "Pay for a marked berth and a public tally",
+          "outcome": "The watch can check each parcel against the boatwoman's receipt. Small craft are no longer turned out of the queue.",
+          "impact": {
+            "kind": "defense",
+            "good": 0
+          }
+        },
+        {
+          "destination": 6,
+          "costGold": 16,
+          "costLumber": 0,
+          "rewardGold": 40,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Lease a trial stall in Ryukyu",
+          "outcome": "Ryukyu receives a small consignment with its own receipt, leaving the old Haojing claims intact.",
+          "impact": {
+            "kind": "offer",
+            "good": 5
+          }
+        }
+      ]
+    },
+    {
+      "id": 176,
+      "port": 8,
+      "gate": {
+        "kind": "priorStory",
+        "value": {
+          "story": 174,
+          "side": 1
+        }
+      },
+      "title": "The Manila Buyer Writes Two Bills",
+      "brief": "The new order has cleared. A shopkeeper offers to pay for sacks for the next delivery, but his boatmen would rather reserve supplies before another long crossing.",
+      "routes": [
+        {
+          "destination": 8,
+          "costGold": 12,
+          "costLumber": 2,
+          "rewardGold": 32,
+          "rewardLumber": 0,
+          "reputation": 4,
+          "label": "Set aside rice for the incoming boat crews",
+          "outcome": "The shopkeeper makes the rice available on its own ledger. No one needs to pledge the next spice shipment to eat.",
+          "impact": {
+            "kind": "offer",
+            "good": 1
+          }
+        },
+        {
+          "destination": 5,
+          "costGold": 17,
+          "costLumber": 0,
+          "rewardGold": 42,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Pay Tainan sailmakers on a separate order",
+          "outcome": "Tainan posts the cloth contract in the yard. Manila's spice consignments do not secure it.",
+          "impact": {
+            "kind": "demand",
+            "good": 4
+          }
+        }
+      ]
     }
   ]
 }

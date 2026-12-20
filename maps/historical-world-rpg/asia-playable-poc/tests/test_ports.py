@@ -22,16 +22,25 @@ class PortCatalogTests(unittest.TestCase):
         result = compile_ports(self.data, self.src, self.milestones)
         self.assertNotIn(PORT_MARKER, result)
         self.assertIn(b"set WC3PocPortCount = 11", result)
-        self.assertIn(b"set WC3PocStoryCount = 174", result)
+        self.assertIn(b"set WC3PocStoryCount = 176", result)
         for row in self.data["stories"]:
             for side, route in enumerate(row["routes"]):
                 b = row["id"] * 2 + side
                 for k, val in (("Destination", route["destination"]), ("Respect", route["reputation"])):
                     self.assertEqual(result.count(f"set WC3PocStory{k}[{b}] = {val}\n".encode()), 1)
-        self.assertEqual(result.count(b"set WC3PocStoryOutcome["), 348)
+        self.assertEqual(result.count(b"set WC3PocStoryOutcome["), 352)
         self.assertIn(self.milestone_binding(169, "poc_manila_clove_arbitration"), result)
         self.assertIn(self.milestone_binding(170, "poc_nagasaki_tally"), result)
         self.assertIn(self.milestone_binding(174, "poc_ambon_news_haojing"), result)
+
+    def test_ambon_followups_use_the_captains_exact_bills(self):
+        compiled = compile_ports(self.data,self.src,self.milestones)
+        for story, branch, origin in ((175,348,9),(176,349,8)):
+            self.assertIn(f"set WC3PocStoryGateValue[{story}] = {branch}\n".encode(),compiled)
+            self.assertIn(f"set WC3PocStoryPort[{story}] = {origin}\n".encode(),compiled)
+        self.data["stories"][175]["gate"]["value"]["side"] = 0
+        with self.assertRaisesRegex(ValueError,"prior branch destination"):
+            compile_ports(self.data,self.src,self.milestones)
 
     def test_country_petitions_compile_only_for_original_sponsors(self):
         result = compile_ports(self.data, self.src, self.milestones)

@@ -343,7 +343,9 @@ anchors the 1605 change in control of the Portuguese fort on Ambon to
 the VOC. The later in-game July bulletin in Haojing and its disputed
 deposit are fictional. A captain who backed the separate Haojing order
 after the 1602 charter opens an alternate local clove price; captains
-can then choose local stock or a separate Manila bid. The map does not
+can then choose local stock or a separate Manila bid. The exact captain
+who settles one of those bills opens a different aftermath: small-boat
+berthing in Haojing, or provisioning from the paid Manila order. The map does not
 place or recreate the Ambon event and does not change inherited rule
 over Haojing or Manila.
 
