@@ -148,6 +148,36 @@ class CountryWritTests(unittest.TestCase):
             self.ranks[p] = 5
             self.assertEqual(self.s["WC3Poc_SponsorWorksPrice"](p,good,95),95)
 
+    def test_rank_report_does_not_advertise_closed_or_other_captains_commissions(self):
+        eligible = {0}
+        results = defaultdict(int)
+        g = dict(WC3PocStoryCount=3, WC3PocStoryGateKind={1:17,2:17,3:14},
+                 WC3PocStoryGateValue={1:7,2:10,3:7}, WC3PocStoryPort={1:1,2:11,3:1},
+                 WC3PocStoryResult=results, WC3PocCurrentStory=defaultdict(int),
+                 WC3PocCurrentBranch=defaultdict(int), WC3PocPortName={1:"Guangzhou",11:"Nagasaki"},
+                 WC3Poc_StoryIsOffered=lambda n,i:n==1 and i in eligible,
+                 WC3Poc_Say=lambda p,m:self.messages.append((p,m)))
+        run_functions(g, [(SRC.with_name("deeds.j"),"WC3Poc_RankCommissionRead")])
+        report = g["WC3Poc_RankCommissionRead"]
+        report(0,0,7,17,"Rank 1 commission")
+        self.assertEqual(self.messages.pop(),(0,"Rank 1 commission | available at Guangzhou."))
+        report(1,1,7,17,"Rank 1 commission")
+        report(0,0,7,14,"Rank 5 commission")
+        self.assertEqual(self.messages,[])
+        eligible.clear()  # Losing sponsor eligibility must not hide an already committed order.
+        g["WC3PocCurrentStory"][0] = 1
+        g["WC3PocCurrentBranch"][0] = 2
+        report(0,0,7,17,"Rank 1 commission")
+        self.assertIn("underway", self.messages.pop()[1])
+        for receipt, state in ((2,"completed"),(-1,"abandoned")):
+            results[1] = receipt
+            report(0,0,7,17,"Rank 1 commission")
+            self.assertIn(state, self.messages.pop()[1])
+            self.assertEqual(results[1],receipt)
+        report(1,1,7,17,"Rank 1 commission")
+        self.assertEqual(self.messages,[])
+        self.assertEqual(g["WC3PocCurrentBranch"][0],2)
+
     def test_rank_five_audience_is_personal_and_sponsor_specific(self):
         ports = SRC.with_name("ports.j")
         self.s.update(WC3PocStoryGateKind={81:14,82:14,83:14},

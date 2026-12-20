@@ -71,6 +71,29 @@ function WC3Poc_DeedChat takes nothing returns nothing
     set p = null
 endfunction
 
+// The same catalog drives the port board and the sponsor status readout.
+function WC3Poc_RankCommissionRead takes player p, integer i, integer sponsor, integer kind, string label returns nothing
+    local integer n = 1
+    local integer result = 0
+    loop
+        exitwhen n > WC3PocStoryCount
+        if WC3PocStoryGateKind[n] == kind and WC3PocStoryGateValue[n] == sponsor then
+            set result = WC3PocStoryResult[i * 256 + n]
+            if result == -1 then
+                call WC3Poc_Say(p, label + " | abandoned. See -port journal.")
+            elseif result != 0 then
+                call WC3Poc_Say(p, label + " | completed. See -port journal.")
+            elseif WC3PocCurrentStory[i] == n and WC3PocCurrentBranch[i] != 0 then
+                call WC3Poc_Say(p, label + " | underway. See -port.")
+            elseif WC3Poc_StoryIsOffered(n, i) then
+                call WC3Poc_Say(p, label + " | available at " + WC3PocPortName[WC3PocStoryPort[n]] + ".")
+            endif
+            return
+        endif
+        set n = n + 1
+    endloop
+endfunction
+
 function WC3Poc_RankRead takes nothing returns nothing
     local player p = GetTriggerPlayer()
     local integer i = GetPlayerId(p)
@@ -78,7 +101,6 @@ function WC3Poc_RankRead takes nothing returns nothing
     local integer freight = WC3Poc_SponsorDispatchKind(p)
     local integer works = WC3Poc_SponsorWorksKind(p)
     local integer sponsor = WC3Poc_OriginalSponsor(i)
-    local integer hall = 1
     if WC3PocOriginalRank[i] > 0 then
         call WC3Poc_Say(p, "Original country promotion: tier " + I2S(WC3PocOriginalRank[i]) + "/5. The original country issues this rank.")
     else
@@ -107,16 +129,9 @@ function WC3Poc_RankRead takes nothing returns nothing
     else
         call WC3Poc_Say(p, "Country works warrant requires rank 4 and a current alliance with your original sponsor.")
     endif
-    if sponsor == 10 then
-        set hall = 11
-    elseif sponsor == 11 then
-        set hall = 9
-    endif
-    if WC3Poc_SponsorPetition(i, sponsor) then
-        call WC3Poc_Say(p, "Rank 1 commission board: " + WC3PocPortName[hall] + ".")
-    endif
-    if WC3Poc_SponsorAudience(i, sponsor) then
-        call WC3Poc_Say(p, "Rank 5 commission board: " + WC3PocPortName[hall] + ".")
+    if sponsor >= 0 then
+        call WC3Poc_RankCommissionRead(p, i, sponsor, 17, "Rank 1 commission")
+        call WC3Poc_RankCommissionRead(p, i, sponsor, 14, "Rank 5 commission")
     endif
     set p = null
 endfunction
