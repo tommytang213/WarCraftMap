@@ -452,6 +452,20 @@ class NativeReceiptTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 last_snapshot(wrong)
 
+        round_now = int(last_snapshot(v34)[(0, 0)].split(",")[1])
+        row = f"50:0:0,0,1,{round_now + 5},1"
+        v35 = v34.replace("[#40] 99:0:34,95", f"[#40] {row}\n[#40] 99:0:35,96")
+        self.assertEqual(compare(v35, v35), [])
+        paused_row = row[:-1] + "0"
+        self.assertEqual([part[0] for part in compare(v35, v35.replace(row, paused_row))], [(50, 0)])
+        for bad in ("50:0:1,0,0,0,0", "50:0:13,0,0,0,0", f"50:0:0,0,1,{round_now},1",
+                    "50:0:0,0,1,0,0", f"50:0:0,{round_now + 4},0,0,0", f"50:0:0,0,1,{round_now + 11},0"):
+            with self.assertRaisesRegex(ValueError, "grain and exchange"):
+                last_snapshot(v35.replace(row, bad))
+        for wrong in (v35.replace("35,96","34,96"), v34.replace("34,95","35,95")):
+            with self.assertRaisesRegex(ValueError, "incomplete"):
+                last_snapshot(wrong)
+
         for wrong in (v33.replace("33,93", "32,93"), v32.replace("32,93", "33,93")):
             with self.assertRaisesRegex(ValueError, "accessory slots"):
                 last_snapshot(wrong)

@@ -37,6 +37,7 @@ VERSION_ROWS = {
     28: CAMPAIGN_LOGISTICS_ROWS,
     30: {(44, 0), (45, 0)},
     34: {(48, 0), (49, 0)},
+    35: {(50, 0)},
 }
 
 
@@ -219,10 +220,16 @@ def last_snapshot(text):
                 raise ValueError("inconsistent survey receipt")
         if label[0] == 49 and (label != (49, 0) or not re.fullmatch(r"[0-3]{11}", data)):
             raise ValueError("invalid granary storage receipt")
+        if label[0] == 50:
+            if label != (50, 0) or len(parts) != 5 or not all(x.isdigit() for x in parts):
+                raise ValueError("invalid grain and exchange receipt")
+            grain, due, steward, paid, operating = map(int, parts)
+            if grain > 12 or steward > 12 or operating not in (0, 1) or bool(steward) != bool(paid):
+                raise ValueError("invalid grain and exchange receipt")
         active[label] = data
         if label == (99, 0):
             version = parts[0]
-            if version not in {str(n) for n in range(15, 35)}:
+            if version not in {str(n) for n in range(15, 36)}:
                 raise ValueError("incomplete native audit output")
             if (42, 0) in active and len(active[42, 0].split(",")[0]) != (25 if int(version) >= 33 else 21 if int(version) >= 29 else 15):
                 raise ValueError("accessory slots do not match receipt version")
@@ -243,6 +250,13 @@ def last_snapshot(text):
                 for port, storage in enumerate(active[(49, 0)], 1):
                     if storage != "0" and int(active[(29, port)].split(",")[0]) == 0:
                         raise ValueError("extra storage without a granary")
+            if int(version) >= 35:
+                grain, due, steward, paid, operating = map(int, active[(50, 0)].split(","))
+                now = int(active[(0, 0)].split(",")[1])
+                if ((grain and active[(49, 0)][0] == "0")
+                        or due > now + 3 or paid > now + 10
+                        or (operating and (not steward or paid <= now))):
+                    raise ValueError("inconsistent grain and exchange receipt")
             if int(version) >= 26:
                 check_faith_snapshot(active)
             if int(version) >= 27:
