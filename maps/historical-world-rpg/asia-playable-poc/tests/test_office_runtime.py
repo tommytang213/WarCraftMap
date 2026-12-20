@@ -36,7 +36,7 @@ class OfficeTests(unittest.TestCase):
                       WC3Poc_FindPortMatching=lambda p, u, port: self.location[u] if p == 0 else 0,
                       WC3Poc_StoryCost=self.pay, WC3Poc_CommonwealthLevy=lambda p, credits: credits)
         units = {"sovereignty": ("OfficeVacate",), "civic": ("CivicMinute", "CivicCanRebuild", "CivicRebuild"),
-                 "offices": ("OfficeEffective", "OfficeAppoint", "OfficeStock", "OfficeRevenue", "OfficeReserve")}
+                 "offices": ("OfficeEffective", "OfficeAppoint", "OfficeOnDuty", "OfficeStock", "OfficeRevenue", "OfficeReserve")}
         run_functions(self.s, [(HERE / ("src/" + file + ".j"), "WC3Poc_" + n)
                                for file, names in units.items() for n in names])
 
@@ -63,7 +63,8 @@ class OfficeTests(unittest.TestCase):
         self.location["trade"] = 2
         self.assertFalse(appoint(0, 2, 1))
         self.assertEqual(self.gold, 60)
-        self.assertEqual(effective(1), 1)  # Valid while travelling, without a new unit.
+        self.assertEqual(effective(1), 1)  # Appointment remains; it does not generate an active bonus.
+        self.assertEqual(self.s["WC3Poc_OfficeOnDuty"](1), 0)
         self.alive.remove("trade")
         self.assertEqual(effective(1), 0)
         self.s["WC3Poc_OfficeVacate"](1)
@@ -85,6 +86,22 @@ class OfficeTests(unittest.TestCase):
         minute()
         self.assertEqual(self.s["WC3PocCivicCredits"][1], 10)
         self.assertEqual(self.s["WC3PocMarketOffer"][17], 4)
+
+    def test_travelling_appointee_loses_specialty_without_resetting_the_appointment(self):
+        g = self.s
+        self.assertTrue(g["WC3Poc_OfficeAppoint"](0, 1, 2))
+        minute = g["WC3Poc_CivicMinute"]
+        self.location["engineer"] = 2
+        minute()
+        self.assertEqual(g["WC3PocMarketOffer"][19], 7)  # Routine native production +2.
+        self.assertEqual(g["WC3PocOfficeAtPort"][2], 1)
+        count = g["WC3PocOfficeTurnover"][1]
+        self.location["engineer"] = 1
+        g["WC3PocMarketOffer"][19] = 5
+        minute()
+        self.assertEqual(g["WC3PocMarketOffer"][19], 8)  # Exact appointee restores +1.
+        self.assertEqual(g["WC3PocOfficeTurnover"][1], count)
+        self.assertEqual(self.gold, 60)
 
     def test_occupation_disrupts_new_work_not_saved_assets_and_can_be_rebuilt_once(self):
         g = self.s

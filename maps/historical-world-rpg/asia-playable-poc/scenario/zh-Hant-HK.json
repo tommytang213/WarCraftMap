@@ -1191,7 +1191,7 @@
   "Appointed: ": "受委任者：",
   " | governance ": " | 治理 ",
   "The companion is at this harbor.": "這位同伴目前在港內。",
-  "The companion is travelling. The resident acts as deputy; the same hero remains on the map.": "這位同伴外出中，由常駐官員代理。同伴仍留在原有的遊戲位置。",
+  "The companion is travelling. The resident acts as deputy without the companion bonus until they return.": "這位同伴外出中，由常駐官員代理。同伴回港前不會提供職務加成。",
   "Tradecraft: +1 gold on a production round with room in the market.": "商務：市集尚有庫位時，每輪生產增加 1 金收入。",
   "Engineering: +1 local good when working stores can take it.": "工程：作坊有生產且尚有庫位時，額外增加 1 批當地貨物。",
   "Supply: buy 1 Rice lot for the local market from 2 gold of each working round, only when stores have room.": "補給：每輪生產可撥 2 金為本地市集購入 1 批稻米，滿倉便不購入。",

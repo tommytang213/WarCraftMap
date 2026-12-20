@@ -33,8 +33,18 @@ function WC3Poc_OfficeAppoint takes player p, integer port, integer crew returns
     return true
 endfunction
 
+// The resident keeps routine administration while the appointee sails.
+function WC3Poc_OfficeOnDuty takes integer port returns integer
+    local integer crew = WC3Poc_OfficeEffective(port)
+    local integer i = WC3PocOfficeCaptain[port] - 1
+    if crew <= 0 or WC3Poc_FindPortMatching(Player(i), WC3PocCrewUnit[i * 8 + crew], port) != port then
+        return 0
+    endif
+    return crew
+endfunction
+
 function WC3Poc_OfficeStock takes integer port, integer output, integer cap, integer stock returns integer
-    local integer role = WC3PocOfficeSpecialty[WC3Poc_OfficeEffective(port)]
+    local integer role = WC3PocOfficeSpecialty[WC3Poc_OfficeOnDuty(port)]
     if stock + output < cap and role == 2 then
         return output + 1
     endif
@@ -42,7 +52,7 @@ function WC3Poc_OfficeStock takes integer port, integer output, integer cap, int
 endfunction
 
 function WC3Poc_OfficeRevenue takes integer port, integer stock, integer cap, integer credits returns integer
-    if stock < cap and WC3PocOfficeSpecialty[WC3Poc_OfficeEffective(port)] == 1 then
+    if stock < cap and WC3PocOfficeSpecialty[WC3Poc_OfficeOnDuty(port)] == 1 then
         return credits + 1
     endif
     return credits
@@ -50,7 +60,7 @@ endfunction
 
 function WC3Poc_OfficeReserve takes integer port, integer credits returns integer
     local integer rice = port * 16 + 1
-    if credits >= 2 and WC3PocOfficeSpecialty[WC3Poc_OfficeEffective(port)] == 3 and WC3PocMarketOffer[rice] < WC3PocOfferCap[rice] then
+    if credits >= 2 and WC3PocOfficeSpecialty[WC3Poc_OfficeOnDuty(port)] == 3 and WC3PocMarketOffer[rice] < WC3PocOfferCap[rice] then
         set WC3PocMarketOffer[rice] = WC3PocMarketOffer[rice] + 1
         return credits - 2
     endif
@@ -70,7 +80,7 @@ function WC3Poc_OfficeBoard takes player p, integer port returns nothing
         if WC3Poc_FindPortMatching(Player(cap - 1), actor, port) == port then
             call WC3Poc_Say(p, "The companion is at this harbor.")
         else
-            call WC3Poc_Say(p, "The companion is travelling. The resident acts as deputy; the same hero remains on the map.")
+            call WC3Poc_Say(p, "The companion is travelling. The resident acts as deputy without the companion bonus until they return.")
         endif
         if WC3PocOfficeSpecialty[crew] == 1 then
             call WC3Poc_Say(p, "Tradecraft: +1 gold on a production round with room in the market.")

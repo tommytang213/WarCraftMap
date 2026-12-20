@@ -183,8 +183,11 @@ title. Appoint a trusted companion at the chartered harbor; reject an
 absent, dead, untrusted, already assigned, or unauthorized companion before
 charging. Confirm income, output and stock-backed rice differ by role.
 Travel with the appointee and confirm that the resident is now acting as
-deputy without another copy of the companion. A fallen or no-longer-eligible
-companion provides no bonus. If the port changes jurisdiction, the resident
+deputy without another copy of the companion. Routine production continues,
+but the specialty requires the exact living appointee to be physically present
+at that harbor during production. Returning restores the specialty without
+a new fee or appointment. A fallen or no-longer-eligible companion provides
+no bonus. If the port changes jurisdiction, the resident
 automatically resumes duties and the former appointee can take another
 post. No repeating appointments for loyalty, no transfer of original city
 ownership, and no native evidence yet. Province-wide offices, formal
