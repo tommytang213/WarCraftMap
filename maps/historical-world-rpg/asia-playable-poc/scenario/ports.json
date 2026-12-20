@@ -6852,6 +6852,46 @@
           }
         }
       ]
+    },
+    {
+      "id": 174,
+      "port": 9,
+      "gate": {
+        "kind": "milestone",
+        "value": "poc_ambon_news_haojing"
+      },
+      "title": "Whose Cloves Are in the Hold?",
+      "brief": "News from Ambon arrives before the next cargo. A clerk has one record for the deposit and another for the goods. Decide which order the wharf should honor.",
+      "routes": [
+        {
+          "destination": 9,
+          "costGold": 12,
+          "costLumber": 3,
+          "rewardGold": 34,
+          "rewardLumber": 0,
+          "reputation": 4,
+          "label": "Open a named allotment at the Haojing quay",
+          "outcome": "The clerk releases unpledged cloves after checking each lot. Older claims stay on the books.",
+          "impact": {
+            "kind": "offer",
+            "good": 5
+          }
+        },
+        {
+          "destination": 8,
+          "costGold": 19,
+          "costLumber": 0,
+          "rewardGold": 45,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Commission a separate order at the Manila quay",
+          "outcome": "Manila asks its own sellers to tender cloves. The new order does not inherit the disputed deposits.",
+          "impact": {
+            "kind": "demand",
+            "good": 5
+          }
+        }
+      ]
     }
   ]
 }

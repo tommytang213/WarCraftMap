@@ -144,6 +144,31 @@
     "source": "https://www.nationaalarchief.nl/beleven/onderwijs/bronnenbox/octrooi-voor-de-voc-1602"
   },
   {
+    "id": "poc_ambon_news_haojing",
+    "year": 1605,
+    "campaignDate": "1605-07-01",
+    "round": 34,
+    "port": 9,
+    "good": 5,
+    "condition": "peace",
+    "duration": 6,
+    "title": "News from Ambon reaches Haojing",
+    "open": "In this voyage, buyers in Haojing keep a small clove order open while they check ownership of the old contracts.",
+    "closed": "In this voyage, buyers hold their advances, and sellers demand more for the few casks they will release outright.",
+    "normalAsk": 0,
+    "normalBid": 1,
+    "divertedAsk": 3,
+    "divertedBid": -1,
+    "source": "https://www.rijksmuseum.nl/en/collection/object/View-of-Ambon--d9613214d8fa28b2bf0dd80cab5951bf",
+    "legacy": {
+      "story": 75,
+      "side": 1,
+      "ask": -1,
+      "bid": 2,
+      "text": "Alternate outcome: the earlier order signed in Haojing sets its own terms. Sellers have a second buyer without pledging cargo they do not own."
+    }
+  },
+  {
     "id": "ryukyu_satsuma_invasion",
     "year": 1609,
     "round": 36,

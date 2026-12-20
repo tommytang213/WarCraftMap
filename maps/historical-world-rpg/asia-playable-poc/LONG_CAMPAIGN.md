@@ -322,7 +322,7 @@ existing 1648 treaty chapter, not a newly claimed historical event. Its own
 market conditions reflect local works or the actual earlier public-stall
 decision. The optional next choice fits a public scale in Manila or posts a
 separate purchase order in Haojing. The year and date of this interlude do
-not change the inherited calendar. The catalog capacity is now 40; 34
+not change the inherited calendar. The catalog capacity is now 40; 35
 dated openings are authored. Saves still use the exact original private
 candidate that created them; cross-candidate native save compatibility is
 not asserted.
@@ -338,6 +338,14 @@ separate measures to create a new Ryukyu order without assuming old debts.
 
 Calendar spans are not measured downtime or player playtime.
 
-The largest gap between authored dates is now 1602–1609 (5.63 hours on
-the original unpaused clock). This measures spacing between dated
-openings only, not how long an ordinary session spends without activity.
+The [Rijksmuseum collection record for View of Ambon](https://www.rijksmuseum.nl/en/collection/object/View-of-Ambon--d9613214d8fa28b2bf0dd80cab5951bf)
+anchors the 1605 change in control of the Portuguese fort on Ambon to
+the VOC. The later in-game July bulletin in Haojing and its disputed
+deposit are fictional. A captain who backed the separate Haojing order
+after the 1602 charter opens an alternate local clove price; captains
+can then choose local stock or a separate Manila bid. The map does not
+place or recreate the Ambon event and does not change inherited rule
+over Haojing or Manila.
+
+The widest spacing now falls between 1666-12-19 and 1673-12-30:
+5.62 hours on the original unpaused clock, not measured playtime.

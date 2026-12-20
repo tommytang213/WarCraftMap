@@ -286,6 +286,8 @@ class StoryIntegrationTests(unittest.TestCase):
                     state.setdefault(kind, defaultdict(int))[int(index)] = json.loads(literal)
 
         cases = (
+            ("dutch_voc_founded", "poc_ambon_news_haojing", 75, 1, 9, 5,
+             (1602,3,20), (1605,7,1), 174),
             ("poc_hirado_vermilion_pass", "poc_hirado_trade_limits", 149, 0, 11, 3,
              (1613,11,1), (1616,11,1), None),
             ("poc_munster_manila", "poc_manila_clove_arbitration", 130, 0, 8, 5,
@@ -320,7 +322,7 @@ class StoryIntegrationTests(unittest.TestCase):
                     self.assertEqual(g["WC3PocHistoryOutcome"][later], 0)
                     if followup is not None:
                         self.assertFalse(g["WC3Poc_StoryPlayerGateOpen"](followup, 0))
-                    self.positions["p0a"] = city
+                    self.positions["p0a"] = g["WC3PocStoryPort"][story]
                     g["WC3PocCurrentStory"][0] = story
                     g["WC3Poc_StoryPick"](0, 0, side)
                     expected_branch = 2 * story + side

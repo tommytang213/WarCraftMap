@@ -45,7 +45,7 @@ class ScenarioPriceStressTests(unittest.TestCase):
                     if (row["port"], row["good"]) == (port["port"], good):
                         effects = [(0, 0), (row["normalAsk"], row["normalBid"]),
                                    (row["divertedAsk"], row["divertedBid"])]
-                        if row["id"] in {"poc_munster_manila", "poc_hirado_reopening", "poc_nagasaki_kaisho", "poc_manila_clove_arbitration", "poc_nagasaki_tally"}:
+                        if row["id"] in {"poc_munster_manila", "poc_hirado_reopening", "poc_nagasaki_kaisho", "poc_manila_clove_arbitration", "poc_nagasaki_tally", "poc_ambon_news_haojing"}:
                             effects.append((row["legacy"]["ask"], row["legacy"]["bid"]))
                         variants.append(effects)
                 for active in product(*variants):

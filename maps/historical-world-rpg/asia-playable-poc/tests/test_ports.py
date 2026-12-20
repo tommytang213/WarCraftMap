@@ -19,15 +19,16 @@ class PortCatalogTests(unittest.TestCase):
         result = compile_ports(self.data, self.src, self.milestones)
         self.assertNotIn(PORT_MARKER, result)
         self.assertIn(b"set WC3PocPortCount = 11", result)
-        self.assertIn(b"set WC3PocStoryCount = 173", result)
+        self.assertIn(b"set WC3PocStoryCount = 174", result)
         for row in self.data["stories"]:
             for side, route in enumerate(row["routes"]):
                 b = row["id"] * 2 + side
                 for k, val in (("Destination", route["destination"]), ("Respect", route["reputation"])):
                     self.assertEqual(result.count(f"set WC3PocStory{k}[{b}] = {val}\n".encode()), 1)
-        self.assertEqual(result.count(b"set WC3PocStoryOutcome["), 346)
-        self.assertIn(b"set WC3PocStoryGateValue[169] = 20\n", result)
-        self.assertIn(b"set WC3PocStoryGateValue[170] = 29\n", result)
+        self.assertEqual(result.count(b"set WC3PocStoryOutcome["), 348)
+        self.assertIn(b"set WC3PocStoryGateValue[169] = 21\n", result)
+        self.assertIn(b"set WC3PocStoryGateValue[170] = 30\n", result)
+        self.assertIn(b"set WC3PocStoryGateValue[174] = 9\n", result)
 
     def test_country_petitions_compile_only_for_original_sponsors(self):
         result = compile_ports(self.data, self.src, self.milestones)
@@ -41,7 +42,7 @@ class PortCatalogTests(unittest.TestCase):
     def test_dong_nai_market_branches_have_distinct_local_followups(self):
         result = compile_ports(self.data, self.src, self.milestones)
         for row in (
-            b"WC3PocStoryGateKind[143] = 4", b"WC3PocStoryGateValue[143] = 25",
+            b"WC3PocStoryGateKind[143] = 4", b"WC3PocStoryGateValue[143] = 26",
             b"WC3PocStoryDestination[286] = 7", b"WC3PocStoryDestination[287] = 8",
             b"WC3PocStoryGateValue[144] = 286", b"WC3PocStoryGateValue[145] = 287",
         ):
@@ -50,7 +51,7 @@ class PortCatalogTests(unittest.TestCase):
     def test_tayouan_register_uses_new_date_and_two_local_consequences(self):
         result = compile_ports(self.data, self.src, self.milestones)
         for row in (
-            b"WC3PocStoryGateKind[146] = 4", b"WC3PocStoryGateValue[146] = 22",
+            b"WC3PocStoryGateKind[146] = 4", b"WC3PocStoryGateValue[146] = 23",
             b"WC3PocStoryDestination[292] = 5", b"WC3PocStoryDestination[293] = 6",
             b"WC3PocStoryGateValue[147] = 292", b"WC3PocStoryGateValue[148] = 293",
         ):
@@ -59,7 +60,7 @@ class PortCatalogTests(unittest.TestCase):
     def test_hirado_news_uses_mapped_ports_and_branch_specific_followups(self):
         result = compile_ports(self.data, self.src, self.milestones)
         for row in (
-            b"WC3PocStoryGateValue[149] = 10", b"WC3PocStoryGateValue[150] = 11",
+            b"WC3PocStoryGateValue[149] = 11", b"WC3PocStoryGateValue[150] = 12",
             b"WC3PocStoryDestination[300] = 11", b"WC3PocStoryDestination[301] = 2",
             b"WC3PocStoryGateValue[151] = 300", b"WC3PocStoryGateValue[152] = 301",
         ):
