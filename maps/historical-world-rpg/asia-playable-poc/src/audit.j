@@ -222,6 +222,15 @@ function WC3Poc_AuditLandWatch takes player p, integer i returns nothing
     set threat = null
 endfunction
 
+function WC3Poc_AuditCampaignLogistics takes player p returns nothing
+    local integer f = 1
+    loop
+        exitwhen f > WC3PocFactionCount
+        call WC3Poc_AuditRow(p, 43, f, I2S(WC3PocCoastalWar[f]) + "," + I2S(WC3PocFactionCampaignGoal[f]) + "," + I2S(WC3PocFactionWarChest[f]) + "," + I2S(WC3PocFactionSupplyReserve[f]) + "," + I2S(WC3PocFactionExhaustion[f]))
+        set f = f + 1
+    endloop
+endfunction
+
 function WC3Poc_Audit takes player p returns nothing
     local integer i = GetPlayerId(p)
     local integer n = 1
@@ -407,6 +416,7 @@ function WC3Poc_Audit takes player p returns nothing
     call WC3Poc_AuditMastery(p, i)
     call WC3Poc_AuditLandWatch(p, i)
     call WC3Poc_AuditAccessories(p, i)
-    call WC3Poc_AuditRow(p, 99, 0, "27," + I2S(WC3PocAuditRows))
+    call WC3Poc_AuditCampaignLogistics(p)
+    call WC3Poc_AuditRow(p, 99, 0, "28," + I2S(WC3PocAuditRows))
     set u = null
 endfunction

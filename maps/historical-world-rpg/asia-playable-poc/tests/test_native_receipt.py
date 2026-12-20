@@ -324,3 +324,37 @@ class NativeReceiptTests(unittest.TestCase):
         run_functions(s, [(source,"WC3Poc_BoolAsInt"),(source,"WC3Poc_AuditAccessories")])
         s["WC3Poc_AuditAccessories"](1,1)
         self.assertEqual(rows, {(1,42,0): "0"*14+"1,"+"0"*15+","+"0"*14+"3"})
+
+    def test_campaign_logistics_detects_lost_rice_and_incomplete_war_state(self):
+        owned, refined, worn = "001000010000000", "001000000000000", "000000000000000"
+        base = self.current_snapshot().replace("[#40] 99:0:26,82",
+            f"[#40] 42:0:{owned},{refined},{worn}\n[#40] 99:0:27,83")
+        rows = "[#40] 43:1:2,3,12,2,3\n[#40] 43:2:1,0,10,0,0\n"
+        rows += "".join(f"[#40] 43:{f}:0,0,8,0,0\n" for f in (3, 4, 5))
+        snapshot = base.replace("99:0:27,83", "99:0:28,88").replace("[#40] 99",rows+"[#40] 99")
+        lost = snapshot.replace("43:1:2,3,12,2,3", "43:1:2,3,12,1,3")
+        self.assertEqual(compare(snapshot,lost), [((43,1),"2,3,12,2,3","2,3,12,1,3")])
+        for invalid in (
+            snapshot.replace("[#40] 43:5:0,0,8,0,0\n","").replace("28,88","28,87"),
+            snapshot.replace("43:1:2,3,12,2,3","43:1:2,3,12,4,3"),
+            snapshot.replace("43:2:1,0,10,0,0","43:2:0,0,10,0,0"),
+            snapshot.replace("43:5:0,0,8,0,0","43:5:0,0,8,1,0"),
+        ):
+            with self.assertRaises(ValueError):
+                last_snapshot(invalid)
+
+    def test_runtime_campaign_logistics_reports_all_factions_reserve_and_budget(self):
+        from collections import defaultdict
+        from pathlib import Path
+        from jass_subset import run_functions
+
+        source = Path(__file__).resolve().parents[1] / "src/audit.j"
+        pairs = ((2,3,11,2,4),(1,0,6,0,0),(0,0,10,0,0),(0,0,20,0,1),(0,0,5,0,0))
+        state = {f"WC3Poc{name}": defaultdict(int,{i: row[j] for i,row in enumerate(pairs,1)})
+                 for j,name in enumerate(("CoastalWar","FactionCampaignGoal","FactionWarChest",
+                                          "FactionSupplyReserve","FactionExhaustion"))}
+        seen = []
+        state.update(WC3PocFactionCount=5,I2S=str,WC3Poc_AuditRow=lambda *row:seen.append(row))
+        run_functions(state, [(source,"WC3Poc_AuditCampaignLogistics")])
+        state["WC3Poc_AuditCampaignLogistics"](3)
+        self.assertEqual(seen,[(3,43,i,",".join(map(str,row))) for i,row in enumerate(pairs,1)])

@@ -20,6 +20,7 @@ ALLIANCE_ROWS = {(38, faction) for faction in range(1, 6)}
 MASTERY_ROWS = {(39, recruit) for recruit in range(1, 5)}
 LAND_WATCH_ROWS = {(40, 0), (41, 0)}
 FACTION_GRANT_ROWS = {(12, faction) for faction in range(1, 6)}
+CAMPAIGN_LOGISTICS_ROWS = {(43, faction) for faction in range(1, 6)}
 VERSION_ROWS = {
     16: TRADE_AUTHORITY_ROWS,
     17: MERCHANT_ROWS,
@@ -33,6 +34,7 @@ VERSION_ROWS = {
     25: MASTERY_ROWS,
     26: LAND_WATCH_ROWS,
     27: {(42, 0)},
+    28: CAMPAIGN_LOGISTICS_ROWS,
 }
 
 
@@ -186,10 +188,18 @@ def last_snapshot(text):
             if (len(set(in_use)) != len(in_use)
                     or any(o == "0" and (r != "0" or w != "0") for o,r,w in zip(owned,refined,wear))):
                 raise ValueError("inconsistent accessory slot state")
+        if label[0] == 43:
+            if label not in CAMPAIGN_LOGISTICS_ROWS or len(parts) != 5 or not all(v.isdigit() for v in parts):
+                raise ValueError(f"invalid campaign logistics fields: {label}")
+            rival, goal, treasury, reserve, used = map(int, parts)
+            if (rival not in set(range(6)) - {label[1]} or not 0 <= goal <= 11
+                    or not 0 <= treasury <= 20 or not 0 <= reserve <= 3 or not 0 <= used <= 6
+                    or (rival == 0 and (goal > 0 or reserve > 0))):
+                raise ValueError(f"invalid campaign logistics state: {label}")
         active[label] = data
         if label == (99, 0):
             version = parts[0]
-            if version not in {str(n) for n in range(15, 28)}:
+            if version not in {str(n) for n in range(15, 29)}:
                 raise ValueError("incomplete native audit output")
             mandatory = MANDATORY.copy()
             unexpected = set()
@@ -209,6 +219,11 @@ def last_snapshot(text):
                 expected = f"{listed},0" if listed else "0"
                 if active[(20, 0)] != expected:
                     raise ValueError("accessory collection disagrees with slot state")
+            if int(version) >= 28:
+                for _, faction in CAMPAIGN_LOGISTICS_ROWS:
+                    rival = int(active[(43, faction)].split(",")[0])
+                    if rival and int(active[(43, rival)].split(",")[0]) != faction:
+                        raise ValueError("campaign sides disagree")
             result = active.copy()
             active = {}
     if active or result is None:
