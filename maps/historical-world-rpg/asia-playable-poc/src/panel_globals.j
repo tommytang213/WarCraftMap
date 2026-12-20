@@ -91,3 +91,11 @@
     integer array WC3PocFaithMenuTier
     integer array WC3PocFaithMenuFaction
     integer array WC3PocFaithMenuHost
+    dialog array WC3PocChartMenu
+    button array WC3PocChartMenuButton
+    integer array WC3PocChartMenuPort
+    integer array WC3PocChartMenuClue
+    integer array WC3PocChartMenuNext
+    unit array WC3PocChartMenuScout
+    unit array WC3PocChartMenuVisitor
+    boolean array WC3PocChartMenuConfirm

@@ -11,7 +11,7 @@ function WC3Poc_ExploreStart takes player p, integer i, integer n returns nothin
     if WC3PocExploreFound[i*16+n] then
         call WC3Poc_Say(p, "This cache has already paid out.")
     elseif WC3PocExploreActive[i] != 0 then
-        call WC3Poc_Say(p, "Finish or release your existing clue (-chart abandon).")
+        call WC3Poc_Say(p, "Finish or release your existing clue from Charts and clues.")
     elseif WC3Poc_FindPortMatching(p, null, port) == 0 then
         call WC3Poc_Say(p, "Read this clue at " + WC3PocPortName[port] + ".")
     else
@@ -20,7 +20,7 @@ function WC3Poc_ExploreStart takes player p, integer i, integer n returns nothin
         set WC3PocExploreScout[i] = WC3PocPortVisitor[i]
         call WC3Poc_ExploreRecord(p, i, port)
         call WC3Poc_Say(p, WC3PocExploreTitle[n] + ": " + WC3PocExploreClue[n])
-        call WC3Poc_Say(p, "Bring the same scout to the next named approach and type -chart search.")
+        call WC3Poc_Say(p, "Bring the same scout to the next approach, then search from Charts and clues.")
     endif
 endfunction
 
@@ -36,9 +36,9 @@ function WC3Poc_ExploreSearch takes player p, integer i returns nothing
     local integer port = 0
     local unit u = WC3PocExploreScout[i]
     if n == 0 then
-        call WC3Poc_Say(p, "No clue active. Type -chart for the board.")
+        call WC3Poc_Say(p, "No clue active. Open Charts and clues for the board.")
     elseif u == null or GetOwningPlayer(u) != p or GetWidgetLife(u) <= 0.405 or IsUnitType(u, UNIT_TYPE_DEAD) then
-        call WC3Poc_Say(p, "The bound scout is unavailable. Use -chart abandon to take this clue again with another scout.")
+        call WC3Poc_Say(p, "The bound scout is unavailable. Release the clue from Charts and clues to start again with another scout.")
     else
         set port = WC3Poc_ExploreNextPort(i, n)
         if WC3Poc_FindPortMatching(p, u, port) == 0 then
@@ -59,6 +59,36 @@ function WC3Poc_ExploreSearch takes player p, integer i returns nothing
         endif
     endif
     set u = null
+endfunction
+
+function WC3Poc_ExploreCancel takes player p, integer i returns nothing
+    set WC3PocExploreActive[i] = 0
+    set WC3PocExploreWaypointSeen[i] = false
+    set WC3PocExploreScout[i] = null
+    call WC3Poc_Say(p, "Active clue released; no chart records or recovered caches were reset.")
+endfunction
+
+function WC3Poc_ExploreJournal takes player p, integer i returns nothing
+    local integer n = 1
+    loop
+        exitwhen n > WC3PocPortCount
+        if WC3PocExploreCharted[i*32+n] then
+            call WC3Poc_Say(p, "Chart " + I2S(n) + ": " + WC3PocPortName[n])
+        endif
+        set n = n+1
+    endloop
+    set n = 1
+    loop
+        exitwhen n > WC3PocExploreCount
+        if WC3PocExploreFound[i*16+n] then
+            call WC3Poc_Say(p, "Recovered: " + WC3PocExploreTitle[n])
+        endif
+        set n = n+1
+    endloop
+    set n = WC3PocExploreActive[i]
+    if n > 0 then
+        call WC3Poc_Say(p, "Active: " + WC3PocExploreTitle[n] + ". Next approach: " + WC3PocPortName[WC3Poc_ExploreNextPort(i, n)] + ".")
+    endif
 endfunction
 
 function WC3Poc_ExploreCommand takes nothing returns nothing
@@ -90,32 +120,11 @@ function WC3Poc_ExploreCommand takes nothing returns nothing
         call WC3Poc_SurveyCancel(i)
         call WC3Poc_Say(p, "Survey released. No service or refund was awarded.")
     elseif s == "-chart journal" then
-        loop
-            exitwhen n > WC3PocPortCount
-            if WC3PocExploreCharted[i*32+n] then
-                call WC3Poc_Say(p, "Chart " + I2S(n) + ": " + WC3PocPortName[n])
-            endif
-            set n = n+1
-        endloop
-        set n = 1
-        loop
-            exitwhen n > WC3PocExploreCount
-            if WC3PocExploreFound[i*16+n] then
-                call WC3Poc_Say(p, "Recovered: " + WC3PocExploreTitle[n])
-            endif
-            set n = n+1
-        endloop
-        set n = WC3PocExploreActive[i]
-        if n > 0 then
-            call WC3Poc_Say(p, "Active: " + WC3PocExploreTitle[n] + ". Next approach: " + WC3PocPortName[WC3Poc_ExploreNextPort(i, n)] + ".")
-        endif
+        call WC3Poc_ExploreJournal(p, i)
     elseif s == "-chart search" then
         call WC3Poc_ExploreSearch(p, i)
     elseif s == "-chart abandon" then
-        set WC3PocExploreActive[i] = 0
-        set WC3PocExploreWaypointSeen[i] = false
-        set WC3PocExploreScout[i] = null
-        call WC3Poc_Say(p, "Active clue released; no chart records or recovered caches were reset.")
+        call WC3Poc_ExploreCancel(p, i)
     else
         loop
             exitwhen n > WC3PocPortCount

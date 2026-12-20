@@ -36,15 +36,6 @@ function WC3Poc_PanelInventory takes player p, integer i returns nothing
     set selected = null
 endfunction
 
-function WC3Poc_PanelChartHere takes player p, integer i returns nothing
-    local integer port = WC3Poc_LocalPort(p)
-    if port > 0 and WC3Poc_FindPortMatching(p, null, port) == port then
-        call WC3Poc_ExploreRecord(p, i, port)
-    else
-        call WC3Poc_Say(p, "Bring a scout to a harbor approach before charting it.")
-    endif
-endfunction
-
 function WC3Poc_PanelMode takes integer i, dialog clicked, button choice returns integer
     local integer mode = 0
     local integer last = 23
@@ -1944,11 +1935,138 @@ function WC3Poc_DiplomacyClick takes player p, integer i, button clicked returns
     endif
 endfunction
 
+function WC3Poc_ChartMenuAdd takes integer i, integer action, string label returns nothing
+    set WC3PocChartMenuButton[i * 16 + action] = DialogAddButton(WC3PocChartMenu[i], label, 0)
+endfunction
+
+function WC3Poc_ChartMenuShow takes player p, integer i, boolean confirm returns nothing
+    local integer active = WC3PocExploreActive[i]
+    local integer port = WC3Poc_LocalPort(p)
+    local integer n = 0
+    local integer next = 0
+    local unit visitor = null
+    if port > 0 and WC3Poc_FindPortMatching(p, null, port) == port then
+        set visitor = WC3PocPortVisitor[i]
+    endif
+    call DialogClear(WC3PocChartMenu[i])
+    loop
+        exitwhen n >= 16
+        set WC3PocChartMenuButton[i * 16 + n] = null
+        set n = n + 1
+    endloop
+    set WC3PocChartMenuPort[i] = port
+    set WC3PocChartMenuVisitor[i] = visitor
+    set WC3PocChartMenuClue[i] = active
+    set WC3PocChartMenuScout[i] = WC3PocExploreScout[i]
+    set WC3PocChartMenuConfirm[i] = confirm and active > 0
+    if active > 0 then
+        set next = WC3Poc_ExploreNextPort(i, active)
+    endif
+    set WC3PocChartMenuNext[i] = next
+    if WC3PocChartMenuConfirm[i] then
+        call DialogSetMessage(WC3PocChartMenu[i], "Release this clue? Chart records and recovered caches are kept.")
+        call WC3Poc_ChartMenuAdd(i, 12, "Confirm clue release")
+        call WC3Poc_ChartMenuAdd(i, 13, "Keep the clue")
+    else
+        call DialogSetMessage(WC3PocChartMenu[i], "Charts and clues")
+        if visitor != null and not WC3PocExploreCharted[i * 32 + port] then
+            call WC3Poc_ChartMenuAdd(i, 7, "Record this harbor: " + WC3PocPortName[port])
+        endif
+        if active > 0 then
+            call DialogSetMessage(WC3PocChartMenu[i], WC3PocExploreTitle[active] + " | " + WC3PocPortName[next])
+            call WC3Poc_ChartMenuAdd(i, 8, "Mark the next clue approach")
+            call WC3Poc_ChartMenuAdd(i, 9, "Search with the bound scout")
+            call WC3Poc_ChartMenuAdd(i, 11, "Release the clue")
+        else
+            set n = 1
+            loop
+                exitwhen n > WC3PocExploreCount
+                if visitor != null and WC3PocExploreOrigin[n] == port and not WC3PocExploreFound[i * 16 + n] then
+                    call WC3Poc_ChartMenuAdd(i, n, "Read clue: " + WC3PocExploreTitle[n])
+                endif
+                set n = n + 1
+            endloop
+        endif
+        call WC3Poc_ChartMenuAdd(i, 10, "Read my charts and recovered clues")
+    endif
+    call WC3Poc_ChartMenuAdd(i, 0, "Back to the logbook")
+    call DialogDisplay(p, WC3PocChartMenu[i], true)
+    set visitor = null
+endfunction
+
+function WC3Poc_ChartMenuAction takes player p, integer i, integer action returns boolean
+    local integer port = WC3PocChartMenuPort[i]
+    local integer active = WC3PocExploreActive[i]
+    local integer next = WC3PocChartMenuNext[i]
+    local unit u = WC3PocExploreScout[i]
+    local boolean confirm = false
+    if action == 0 then
+        call DialogDisplay(p, WC3PocHarborPanel[i], true)
+        set u = null
+        return false
+    elseif action == 10 and not WC3PocChartMenuConfirm[i] then
+        call WC3Poc_ExploreJournal(p, i)
+    elseif (action == 7 or (action >= 1 and action <= WC3PocExploreCount and active == 0 and WC3PocChartMenuClue[i] == 0 and WC3PocExploreOrigin[action] == port)) and not WC3PocChartMenuConfirm[i] then
+        if port > 0 and WC3Poc_LocalPort(p) == port and WC3Poc_FindPortMatching(p, null, port) == port and WC3PocChartMenuVisitor[i] != null and WC3PocPortVisitor[i] == WC3PocChartMenuVisitor[i] then
+            if action == 7 then
+                call WC3Poc_ExploreRecord(p, i, port)
+            else
+                call WC3Poc_ExploreStart(p, i, action)
+            endif
+        endif
+    elseif active > 0 and active == WC3PocChartMenuClue[i] and next == WC3Poc_ExploreNextPort(i, active) and u == WC3PocChartMenuScout[i] then
+        if WC3PocChartMenuConfirm[i] then
+            if action == 12 then
+                call WC3Poc_ExploreCancel(p, i)
+            endif
+        elseif action == 8 and u != null and GetOwningPlayer(u) == p and GetWidgetLife(u) > 0.405 and not IsUnitType(u, UNIT_TYPE_DEAD) then
+            call WC3Poc_RoutePing(p, next, WC3PocExploreTitle[active], u)
+        elseif action == 9 then
+            call WC3Poc_ExploreSearch(p, i)
+        elseif action == 11 then
+            set confirm = true
+        endif
+    endif
+    set u = null
+    return confirm
+endfunction
+
+function WC3Poc_ChartMenuClick takes player p, integer i, button clicked returns nothing
+    local integer action = 0
+    local integer k = 0
+    local boolean confirm = false
+    if clicked == null then
+        return
+    endif
+    loop
+        exitwhen action >= 16
+        if clicked == WC3PocChartMenuButton[i * 16 + action] then
+            loop
+                exitwhen k >= 16
+                set WC3PocChartMenuButton[i * 16 + k] = null
+                set k = k + 1
+            endloop
+            call DialogDisplay(p, WC3PocChartMenu[i], false)
+            set confirm = WC3Poc_ChartMenuAction(p, i, action)
+            if action != 0 and action != 10 then
+                call WC3Poc_ChartMenuShow(p, i, confirm)
+            endif
+            return
+        endif
+        set action = action + 1
+    endloop
+endfunction
+
 function WC3Poc_PanelClick takes nothing returns nothing
     local player p = GetTriggerPlayer()
     local integer i = GetPlayerId(p)
     local integer mode = 0
     if i < 0 or i >= 12 then
+        set p = null
+        return
+    endif
+    if GetClickedDialog() != null and GetClickedDialog() == WC3PocChartMenu[i] then
+        call WC3Poc_ChartMenuClick(p, i, GetClickedButton())
         set p = null
         return
     endif
@@ -2021,7 +2139,7 @@ function WC3Poc_PanelClick takes nothing returns nothing
         elseif mode == 14 then
             call WC3Poc_PanelInventory(p, i)
         elseif mode == 15 then
-            call WC3Poc_PanelChartHere(p, i)
+            call WC3Poc_ChartMenuShow(p, i, false)
         elseif mode == 16 or mode == 17 then
             call WC3Poc_MarketMenuShow(p, i, mode == 16)
         elseif mode == 18 then
@@ -2091,7 +2209,7 @@ function WC3Poc_PanelInit takes nothing returns nothing
             set WC3PocHarborPanelOption[key + 14] = DialogAddButton(picker, "My inventory and cargo", 73)
             set WC3PocHarborPanelOption[key + 16] = DialogAddButton(picker, "Buy from market", 66)
             set WC3PocHarborPanelOption[key + 17] = DialogAddButton(picker, "Sell to market", 83)
-            set WC3PocHarborPanelOption[key + 15] = DialogAddButton(picker, "Chart this harbor", 65)
+            set WC3PocHarborPanelOption[key + 15] = DialogAddButton(picker, "Charts and clues", 65)
             set WC3PocHarborPanelOption[key + 18] = DialogAddButton(picker, "Private warehouse", 87)
             set WC3PocHarborPanelOption[key + 19] = DialogAddButton(picker, "Ships and cargo assignment", 68)
             set WC3PocHarborPanelOption[key + 20] = DialogAddButton(picker, "Land companies", 77)
@@ -2109,6 +2227,8 @@ function WC3Poc_PanelInit takes nothing returns nothing
             set WC3PocHarborPanelOption[key + 13] = DialogAddButton(details, "Back to the map", 27)
             call TriggerRegisterDialogEvent(click, details)
             call TriggerRegisterDialogEvent(click, picker)
+            set WC3PocChartMenu[i] = DialogCreate()
+            call TriggerRegisterDialogEvent(click, WC3PocChartMenu[i])
             set market = DialogCreate()
             set WC3PocMarketMenu[i] = market
             call TriggerRegisterDialogEvent(click, market)

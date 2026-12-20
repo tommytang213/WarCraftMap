@@ -62,3 +62,79 @@ class ExploreRuntimeTests(unittest.TestCase):
         self.assertTrue(s["WC3PocExploreFound"][4])
         self.assertTrue(s["WC3PocExploreCharted"][2])
         self.assertEqual(s["WC3PocExploreActive"][0], 0)
+
+    def test_click_board_rechecks_scout_and_route_and_consumes_stale_buttons(self):
+        fields = (
+            "ExploreFound ExploreCharted ExploreActive ExploreWaypointSeen ExploreScout "
+            "ExploreOrigin ExploreWaypoint ExploreDestination ExploreTitle ExploreClue "
+            "ExploreWaypointText ExploreGold ExploreLumber PortName PortVisitor "
+            "ChartMenu ChartMenuButton ChartMenuPort ChartMenuClue ChartMenuNext "
+            "ChartMenuScout ChartMenuVisitor ChartMenuConfirm HarborPanel"
+        )
+        g = {}
+        for k in fields.split():
+            g["WC3Poc" + k] = defaultdict(lambda: 0)
+        for k in ("ChartMenuButton", "ExploreScout", "ChartMenuScout", "PortVisitor"):
+            g["WC3Poc" + k] = defaultdict(lambda: None)
+        g["WC3PocChartMenu"].update({0:"mine", 1:"other"})
+        g.update(WC3PocExploreCount=6, WC3PocPortCount=11)
+        g["WC3PocPortName"].update({2:"Quanzhou", 3:"Wenzhou", 4:"Hangzhou"})
+        for k,v in dict(Origin=3, Waypoint=4, Destination=2, Title="Seal",
+                        Clue="First stop", WaypointText="Second stop", Gold=55, Lumber=8).items():
+            g["WC3PocExplore"+k][4] = v
+        view = {"port":3, "visitor":"scout", "scout_port":3}
+        payments, pins, buttons = [], [], []
+        def match(p, u, port):
+            if u is not None:
+                return port if p == 0 and u == "scout" and view["scout_port"] == port else 0
+            g["WC3PocPortVisitor"][p] = view["visitor"]
+            return port if view["port"] == port else 0
+        def button(*args):
+            buttons.append(args)
+            return len(buttons)
+        g.update(WC3Poc_FindPortMatching=match, WC3Poc_LocalPort=lambda _:view["port"],
+                 WC3Poc_Say=lambda *_:None, WC3Poc_StoryCost=lambda *a:payments.append(a) or True,
+                 WC3Poc_RoutePing=lambda *a:pins.append(a), GetOwningPlayer=lambda _:0,
+                 GetWidgetLife=lambda _:100, IsUnitType=lambda *_:False, UNIT_TYPE_DEAD=0,
+                 DialogAddButton=button, DialogClear=lambda *_:None,
+                 DialogSetMessage=lambda *_:None, DialogDisplay=lambda *_:None, I2S=str)
+        run_functions(g, [(SRC, "WC3Poc_Explore"+k)
+                          for k in ("Record","Start","NextPort","Search","Cancel","Journal")]
+                         + [(SRC.with_name("panel.j"), "WC3Poc_ChartMenu"+k)
+                            for k in ("Add","Show","Action","Click")])
+        show, click = g["WC3Poc_ChartMenuShow"], g["WC3Poc_ChartMenuClick"]
+        button_at = g["WC3PocChartMenuButton"].__getitem__
+        active = g["WC3PocExploreActive"]
+        show(0,0,False)
+        stale = button_at(4)
+        click(1,1,stale)
+        self.assertFalse(active[1])
+        view["visitor"] = "replacement"
+        click(0,0,stale)
+        self.assertFalse(active[0])
+        view["visitor"] = "scout"
+        show(0,0,False)
+        click(0,0,button_at(4))
+        self.assertEqual(active[0],4)
+        click(0,0,button_at(8))
+        self.assertEqual(pins,[(0,4,"Seal","scout")])
+        view["scout_port"] = 2
+        click(0,0,button_at(9))
+        self.assertFalse(payments)
+        view["scout_port"] = 4
+        view["port"] = 4
+        stale = button_at(9)
+        click(0,0,stale)
+        click(0,0,stale)
+        self.assertTrue(g["WC3PocExploreWaypointSeen"][0])
+        click(0,0,button_at(11))
+        self.assertTrue(g["WC3PocChartMenuConfirm"][0])
+        click(0,0,button_at(13))
+        self.assertEqual(active[0],4)
+        view["port"] = view["scout_port"] = 2
+        stale = button_at(9)
+        click(0,0,stale)
+        click(0,0,stale)
+        self.assertEqual(payments,[(0,-55,-8)])
+        self.assertTrue(g["WC3PocExploreFound"][4])
+        self.assertFalse(active[0])
