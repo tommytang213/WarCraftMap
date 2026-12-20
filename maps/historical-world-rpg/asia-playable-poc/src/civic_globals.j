@@ -15,3 +15,16 @@
     unit array WC3PocCivicWoodActor
     integer array WC3PocCivicSelectionCount
     integer array WC3PocGranaryReady
+    integer WC3PocBranchStudyCount = 0
+    boolean array WC3PocBranchStudyDone
+    string array WC3PocBranchStudyName
+    integer array WC3PocBranchStudyForCompany
+    integer array WC3PocBranchStudyPort
+    integer array WC3PocBranchStudyRequires
+    integer array WC3PocBranchStudyStudy
+    integer array WC3PocBranchStudyYear
+    integer array WC3PocBranchStudyTrust
+    integer array WC3PocBranchStudyGold
+    integer array WC3PocBranchStudyLumber
+    integer array WC3PocBranchStudyEarlyPremium
+    integer array WC3PocBranchStudyCompany

@@ -11,6 +11,7 @@ import sys
 from pathlib import Path
 
 from company_catalog import compile_companies
+from institution_catalog import compile_institutions
 from locale_tc import localize, read_catalog
 from original_vessels import compile_berths
 from port_catalog import compile_civic, compile_crews, compile_dispatches, compile_faith, compile_gazette, compile_history, compile_imports, compile_markets, compile_marches, compile_offices, compile_personal_stories, compile_polity_forms, compile_politics, compile_ports, compile_relics
@@ -341,13 +342,16 @@ def build(source: Path, output: Path, src: Path = HERE / "src") -> dict:
     company_data = json.loads((src.parent / "scenario" / "company-roster.json").read_text(encoding="utf-8"))
     companies = compile_companies(company_data, (src / "company.j").read_bytes(),
                                   {row["port"] for row in crew_data["recruits"]})
+    institution_data = json.loads((src.parent / "scenario" / "branch-research.json").read_text(encoding="utf-8"))
+    institutions = compile_institutions(institution_data, (src / "institutions.j").read_bytes(),
+                                        {c["id"]: c for c in company_data["companies"]})
     imports_data = json.loads((src.parent / "scenario" / "imports.json").read_text(encoding="utf-8"))
     imports = compile_imports(imports_data, (src / "imports.j").read_bytes(), market_data)
     gameplay = compile_catalog(src.parent / "scenario" / "contracts.json", (src / "gameplay.j").read_bytes())
     anchor = b"function WC3Poc_Init takes nothing returns nothing"
     commonwealth = compile_polity_forms(json.loads((src.parent / "scenario" / "polity-forms.json").read_text(encoding="utf-8")), (src / "commonwealth.j").read_bytes())
     extensions = [(src / "service_curve.j").read_bytes(), (src / "loyalty.j").read_bytes(), (src / "sovereignty.j").read_bytes(), (src / "country_identity.j").read_bytes(), (src / "accord_keys.j").read_bytes(), (src / "trade_access.j").read_bytes(), ports, (src / "garrison.j").read_bytes(), marches, (src / "alliances.j").read_bytes(), (src / "accords.j").read_bytes(), commonwealth, politics, faith, gazette, history, (src / "merchant.j").read_bytes(), (src / "ship_assignment.j").read_bytes(), (src / "haven.j").read_bytes(), markets, (src / "warehouse.j").read_bytes(), doctrine, (src / "country.j").read_bytes(), (src / "naval.j").read_bytes(), imports, (src / "captives.j").read_bytes(), (src / "prize.j").read_bytes(),
-                  crews, personal, companies, (src / "landwatch.j").read_bytes(), (src / "progression.j").read_bytes(), offices, civic, (src / "explore.j").read_bytes(), dispatches, (src / "audit.j").read_bytes(), (src / "routes.j").read_bytes(), (src / "panel.j").read_bytes(), (src / "recovery.j").read_bytes(), relics, (src / "deeds.j").read_bytes()]
+                  crews, personal, institutions, companies, (src / "landwatch.j").read_bytes(), (src / "progression.j").read_bytes(), offices, civic, (src / "explore.j").read_bytes(), dispatches, (src / "audit.j").read_bytes(), (src / "routes.j").read_bytes(), (src / "panel.j").read_bytes(), (src / "recovery.j").read_bytes(), relics, (src / "deeds.j").read_bytes()]
     gameplay = replace_once(gameplay, anchor, b"\n\n".join([*extensions, anchor]))
     gameplay, untranslated = localize(gameplay, read_catalog(src.parent / "scenario" / "zh-Hant-HK.json"))
     if untranslated:

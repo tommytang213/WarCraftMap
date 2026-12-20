@@ -32,3 +32,12 @@ closed port, premature year, missing school tier, or insufficient rank/trust
 causes no purchase. Each variant's baseline is captured before command training
 so resupply doesn't stack the variant's stats. This is one work slice, not a
 claim that military or civic progression is finished.
+
+**Implemented first branch-research slice:** `-civic research` shows 3 specialist
+institutions at distinct ports. Port school tiers and trust remain prerequisites;
+the riding academy also requires the signal school. Up to 10 years early,
+tuition rises for each year before the preferred date. The exact quote is the
+debit at an open school, and each one-time completion opens only its named
+sponsor company's enlistment while other enlistment gates still apply. The
+original tuition, civic tiers, navy research, and ordinary roster still work
+without these institutions. Other research paths and consumers are still open.

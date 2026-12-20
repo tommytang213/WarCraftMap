@@ -38,8 +38,8 @@ function WC3Poc_CompanyHire takes player p, integer offer returns nothing
             return
         endif
         set variant = offer
-        if port != WC3PocCompanyOfferPort[variant] or udg_Date[0] < WC3PocCompanyOfferYear[variant] or WC3PocOriginalRank[i] < WC3PocCompanyOfferRank[variant] or WC3PocResearchStage[i] < WC3PocCompanyOfferStudy[variant] or WC3PocPortRespect[i * 32 + port] < WC3PocCompanyOfferTrust[variant] or not WC3Poc_SponsorPetition(i, WC3PocCompanyOfferSponsor[variant]) then
-            call WC3Poc_Say(p, "Sponsor company unavailable. Check -company roster for its port, year, rank, school tier and trust.")
+        if port != WC3PocCompanyOfferPort[variant] or not WC3Poc_BranchStudyReady(i, variant) or WC3PocOriginalRank[i] < WC3PocCompanyOfferRank[variant] or WC3PocResearchStage[i] < WC3PocCompanyOfferStudy[variant] or WC3PocPortRespect[i * 32 + port] < WC3PocCompanyOfferTrust[variant] or not WC3Poc_SponsorPetition(i, WC3PocCompanyOfferSponsor[variant]) then
+            call WC3Poc_Say(p, "Sponsor company unavailable. Check -company roster and -civic research for the requirements.")
             return
         endif
         set role = WC3PocCompanyOfferRole[variant]
@@ -459,7 +459,7 @@ function WC3Poc_CompanyRoster takes player p returns nothing
     call WC3Poc_Say(p, "Sponsor companies need your current bilateral original sponsor relationship. Use -company hire N at the listed harbor.")
     loop
         exitwhen n > WC3PocCompanyOfferLast
-        call WC3Poc_Say(p, I2S(n) + ". " + WC3PocCompanyOfferName[n] + " | " + WC3PocPortName[WC3PocCompanyOfferPort[n]] + " | year / rank / school / trust: " + I2S(WC3PocCompanyOfferYear[n]) + "/" + I2S(WC3PocCompanyOfferRank[n]) + "/" + I2S(WC3PocCompanyOfferStudy[n]) + "/" + I2S(WC3PocCompanyOfferTrust[n]))
+        call WC3Poc_Say(p, I2S(n) + ". " + WC3PocCompanyOfferName[n] + " | " + WC3PocPortName[WC3PocCompanyOfferPort[n]] + " | preferred year / rank / school / trust: " + I2S(WC3PocCompanyOfferYear[n]) + "/" + I2S(WC3PocCompanyOfferRank[n]) + "/" + I2S(WC3PocCompanyOfferStudy[n]) + "/" + I2S(WC3PocCompanyOfferTrust[n]))
         call WC3Poc_Say(p, "Gold / timber / initial rations: " + I2S(WC3PocCompanyOfferGold[n]) + "/" + I2S(WC3PocCompanyOfferLumber[n]) + "/" + I2S(WC3PocCompanyOfferRations[n]) + " | base armor / damage / speed change: " + I2S(WC3PocCompanyOfferArmor[n]) + "/" + I2S(WC3PocCompanyOfferDamage[n]) + "/" + I2S(WC3PocCompanyOfferSpeed[n]))
         set n = n + 1
     endloop

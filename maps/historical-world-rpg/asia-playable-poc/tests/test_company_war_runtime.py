@@ -406,7 +406,7 @@ class CompanyHireTransactionTests(unittest.TestCase):
                  WC3Poc_StoryCost=pay, GetUnitTypeId=lambda u: 1, GetWidgetLife=lambda _: 100,
                  SetUnitMoveSpeed=lambda u, v: writes.append(("speed", u, v)),
                  WC3PocCompanyOfferLast=6, udg_Date=[1591], I2R=float,
-                 WC3Poc_SponsorPetition=lambda *_: False, BlzSetUnitArmor=lambda *_: None,
+                 WC3Poc_SponsorPetition=lambda *_: False, WC3Poc_BranchStudyReady=lambda *_: False, BlzSetUnitArmor=lambda *_: None,
                  BlzSetUnitBaseDamage=lambda *_: None,
                  WC3Poc_DoctrineLandApply=apply, CreateUnit=lambda *_: spawned[0],
                  GetUnitMoveSpeed=lambda _: 270, BlzGetUnitArmor=lambda _: 2,

@@ -351,6 +351,13 @@ function WC3Poc_CivicChat takes nothing returns nothing
         call WC3Poc_CivicImprove(p, port)
     elseif cmd == "-civic study" then
         call WC3Poc_CivicStudy(p, port)
+    elseif cmd == "-civic research" then
+        call WC3Poc_BranchStudyBoard(p)
+    elseif SubString(cmd, 0, 16) == "-civic research " then
+        set n = S2I(SubString(cmd, 16, StringLength(cmd)))
+        if cmd == "-civic research " + I2S(n) then
+            call WC3Poc_StudyBranch(p, port, n)
+        endif
     elseif cmd == "-civic release" then
         if WC3PocOfficeCaptain[port] == i + 1 and WC3PocSteward[port] == i + 1 then
             call WC3Poc_OfficeVacate(port)

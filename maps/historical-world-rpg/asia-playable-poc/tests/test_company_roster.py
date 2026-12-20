@@ -47,7 +47,7 @@ class CompanyRosterTests(unittest.TestCase):
         slot = i * 8 + 1
         statements = []
         stats = {"armor": 4.0, "damage": 12, "speed": 280.0}
-        current = {"port": port, "allied": True, "open": True}
+        current = {"port": port, "allied": True, "open": True, "research": True}
         s["WC3PocOriginalRank"][i] = row["rank"]
         s["WC3PocResearchStage"][i] = row["study"]
         s["WC3PocPortRespect"][i*32+port] = row["trust"]
@@ -55,7 +55,7 @@ class CompanyRosterTests(unittest.TestCase):
             GetPlayerId=int, Player=int, GetUnitTypeId=lambda _:1, GetWidgetLife=lambda _:100,
             IsPlayerAlly=lambda *_:current["allied"], WC3Poc_Say=lambda *_:None, WC3PocCrewCount=4,
             WC3Poc_LocalPort=lambda _:current["port"], WC3Poc_PoliticalTradeOpen=lambda *_:current["open"],
-            WC3Poc_CrewAlive=lambda u, p:u is not None,
+            WC3Poc_CrewAlive=lambda u, p:u is not None, WC3Poc_BranchStudyReady=lambda *_:current["research"],
             IsTerrainPathable=lambda *_:False, PATHING_TYPE_WALKABILITY=1, I2R=float, I2S=str,
             WC3Poc_StoryCost=lambda p,g,l:statements.append(("charge",p,g,l)) or True,
             CreateUnit=lambda *args:statements.append(("spawn",args[0])) or "unit",
@@ -70,7 +70,7 @@ class CompanyRosterTests(unittest.TestCase):
         run_functions(s, [(SRC / "country_identity.j","WC3Poc_" + n) for n in ("OriginalSponsor", "SponsorPetition")]
                       + [(SRC / "company.j","WC3Poc_" + n) for n in ("CompanyName", "CompanyHire")])
         hire = s["WC3Poc_CompanyHire"]
-        for key in ("allied", "open"):
+        for key in ("allied", "open", "research"):
             current[key] = False
             hire(i, row["id"])
             current[key] = True
@@ -78,9 +78,6 @@ class CompanyRosterTests(unittest.TestCase):
             s["WC3Poc"+field][i] -= 1
             hire(i, row["id"])
             s["WC3Poc"+field][i] += 1
-        s["udg_Date"][0] -= 1
-        hire(i, row["id"])
-        s["udg_Date"][0] += 1
         s["WC3PocPortRespect"][i*32+port] -= 1
         hire(i, row["id"])
         s["WC3PocPortRespect"][i*32+port] += 1
