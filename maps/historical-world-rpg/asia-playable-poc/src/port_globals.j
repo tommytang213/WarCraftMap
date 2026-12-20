@@ -24,6 +24,7 @@
     integer array WC3PocPortRespect
     integer array WC3PocCurrentStory
     integer array WC3PocCurrentBranch
+    integer array WC3PocStoryRepairDeadline
     unit array WC3PocPortVisitor
     unit array WC3PocStoryTraveler
     unit array WC3PocStoryPreferredTraveler

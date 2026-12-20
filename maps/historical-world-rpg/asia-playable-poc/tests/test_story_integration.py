@@ -18,7 +18,7 @@ class StoryIntegrationTests(unittest.TestCase):
                   "StoryCostGold StoryCostLumber StoryRewardGold StoryRewardLumber StoryGateKind StoryGateValue "
                   "StoryDestination StoryLabel StoryOutcome StoryRespect StoryResult StoryTitle PortVisitor PortName "
                   "PoliticalOwner OccupationOwner OccupationChoice CoastalWar PiracyRiskUntil CivicLevel FreeFormerFaction HistoryOutcome PortRespect OfferCap "
-                  "MarketOffer DemandCap MarketDemand PoliticalDefense StoryImpactSettled StoryWorldBranch StoryImpactType StoryImpactGood GoodName")
+                  "MarketOffer DemandCap MarketDemand PoliticalDefense StoryImpactSettled StoryWorldBranch StoryImpactType StoryImpactGood GoodName StoryRepairDeadline PortRepairUntil")
         self.s = {f"WC3Poc{field}": defaultdict(int) for field in fields.split()}
         for field in ("StoryPreferredTraveler", "StoryTraveler", "PortVisitor"):
             self.s[f"WC3Poc{field}"] = defaultdict(lambda: None)
@@ -29,7 +29,7 @@ class StoryIntegrationTests(unittest.TestCase):
             WC3Poc_SponsorAudience=lambda *_:False, WC3Poc_SponsorPetition=lambda *_:False,
             WC3Poc_PoliticalTradeOpen=lambda *_:True,
             WC3Poc_StoryCost=self.cost, WC3Poc_FindPortMatching=self.find,
-            GetUnitName=lambda u:u, Player=int, IMaxBJ=max, GetUnitTypeId=lambda u:int(u in self.positions),
+            GetUnitName=lambda u:u, Player=int, GetPlayerId=int, IMaxBJ=max, GetUnitTypeId=lambda u:int(u in self.positions),
             WC3PocCouncilRounds=20, GetWidgetLife=lambda u:10.0 if u in self.positions else 0.0, GetOwningPlayer=self.owners.get,
             I2S=str, IMinBJ=min, WC3Poc_Say=lambda p,m:self.messages.append((p,m)),
             WC3Poc_CrewBondCredit=lambda *r:self.bonds.append(r),
@@ -121,6 +121,31 @@ class StoryIntegrationTests(unittest.TestCase):
         g["WC3PocCouncilRounds"] = 29
         g["WC3Poc_StoryClose"](0,0,True)
         self.assertEqual(self.costs, [(0,13,2),(0,-44,-3)])
+
+    def test_reconstruction_shortens_only_its_original_schedule(self):
+        s=self.s
+        n=self.n
+        s["WC3PocStoryGateKind"][n]=18
+        s["WC3Poc_TownPetitionChoice"]=lambda *_:n
+        s["WC3PocStoryImpactType"][2*n]=4
+        s["WC3PocStoryImpactGood"][2*n]=0
+        s["WC3PocStoryDestination"][2*n]=3
+        s["WC3PocPortRepairUntil"][3]=24
+        s["WC3PocCurrentStory"][0]=n
+        s["WC3Poc_StoryPick"](0,0,0)
+        self.assertEqual(s["WC3PocStoryRepairDeadline"][0],24)
+        s["WC3PocCouncilRounds"]=25
+        s["WC3PocPortRepairUntil"][3]=33
+        s["WC3Poc_StoryClose"](0,0,True)
+        self.assertEqual(s["WC3PocPortRepairUntil"][3],33)
+        self.assertEqual(s["WC3PocStoryResult"][n],n*2)
+        self.assertFalse(s["WC3PocStoryImpactSettled"][n])
+        self.assertEqual(s["WC3PocStoryRepairDeadline"][0],0)
+        s["WC3PocCurrentStory"][1]=n
+        s["WC3Poc_StoryPick"](1,1,0)
+        s["WC3Poc_StoryClose"](1,1,True)
+        self.assertEqual(s["WC3PocPortRepairUntil"][3],31)
+        self.assertTrue(s["WC3PocStoryImpactSettled"][n])
 
     def test_journal_pages_list_only_the_requesting_captains_closed_stories(self):
         g = self.s
