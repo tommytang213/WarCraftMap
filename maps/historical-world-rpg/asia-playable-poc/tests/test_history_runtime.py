@@ -51,6 +51,7 @@ class HistoryTests(unittest.TestCase):
             "johor_riau_network": dict(StartDate=16990903, LegacyBranch=212),
             "poc_genroku_relief_orders": dict(StartDate=17040201, LegacyBranch=280),
             "kangxi_atlas": dict(LegacyBranch=156, Year=1708),
+            "poc_joseon_embassy_news": dict(StartDate=17111201, LegacyBranch=340),
             "poc_johor_correspondence": dict(StartDate=17130701, LegacyBranch=229),
         }
         for event, witnesses in expected.items():

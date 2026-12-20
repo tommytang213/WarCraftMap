@@ -311,6 +311,8 @@ class StoryIntegrationTests(unittest.TestCase):
              (1673,12,30), (1676,12,1), 183),
             ("poc_kaempfer_notes", "poc_nagasaki_tally", 137, 0, 11, 4,
              (1690,11,1), (1694,7,1), 170),
+            ("poc_nagasaki_tally", "poc_joseon_embassy_news", 170, 0, 11, 4,
+             (1694,7,1), (1711,12,1), 189),
         )
         for prior_id, later_id, story, qualifying, city, good, first_date, next_date, followup in cases:
             prior, later = ids.index(prior_id) + 1, ids.index(later_id) + 1
@@ -373,10 +375,10 @@ class StoryIntegrationTests(unittest.TestCase):
                                          g["WC3PocHistory"+field+quote][later])
                     if followup is not None:
                         self.assertTrue(g["WC3Poc_StoryPlayerGateOpen"](followup, 0))
-                    if followup in (174, 177, 180, 183):
+                    if followup in (174, 177, 180, 183, 189):
                         # Different captains finish different routes at the same
                         # milestone. Each earns only their own personal sequel.
-                        sequels = {174: (175, 176), 177: (178, 179), 180: (181, 182), 183: (184, 185)}[followup]
+                        sequels = {174: (175, 176), 177: (178, 179), 180: (181, 182), 183: (184, 185), 189: (190, 191)}[followup]
                         gate = g["WC3Poc_StoryPlayerGateOpen"]
                         for sequel in sequels:
                             for captain in (0, 1):

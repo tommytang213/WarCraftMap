@@ -401,3 +401,12 @@ are fictional. Captains can preserve a separately witnessed silk shelf
 or finance independent packing cloth. This changes the captain's next
 commission and, if the silk route was actually settled first, the later
 1628 price response. No choice claims original territorial authority.
+
+### 1711: News of the Joseon embassy
+
+[Setouchi City's preserved 1711 diplomatic records](https://www.city.setouchi.lg.jp/site/shiteibunkazai-eng/140832.html)
+anchor the embassy. The notice depicts Nagasaki hearing the news; it does not
+assert a stop by the real embassy or put the captain in charge of diplomacy.
+The older Nagasaki tally can change local cloth prices. The new civilian
+order lets a captain keep cloth covers available in Nagasaki or commission
+independent frames in Hue, then unlocks a branch-specific local follow-up.

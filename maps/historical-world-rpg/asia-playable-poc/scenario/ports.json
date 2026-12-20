@@ -7482,6 +7482,132 @@
           }
         }
       ]
+    },
+    {
+      "id": 189,
+      "port": 11,
+      "gate": {
+        "kind": "milestone",
+        "value": "poc_joseon_embassy_news"
+      },
+      "title": "An Embassy in the Margins",
+      "brief": "A Nagasaki copyist reads news of the embassy. Local boatmen ask him to list their own canvas orders clearly so sellers will not mistake a private commission for diplomatic business.",
+      "routes": [
+        {
+          "destination": 11,
+          "costGold": 16,
+          "costLumber": 0,
+          "rewardGold": 44,
+          "rewardLumber": 0,
+          "reputation": 4,
+          "label": "Publish the measured spare covers locally",
+          "outcome": "Boatmen buy covers off a public list. The copyist makes no claim to speak for the envoys.",
+          "impact": {
+            "kind": "offer",
+            "good": 4
+          }
+        },
+        {
+          "destination": 7,
+          "costGold": 23,
+          "costLumber": 0,
+          "rewardGold": 55,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Book an independent order for Hue cover frames",
+          "outcome": "Hue accepts a civilian frame order with its own buyer; the embassy papers are not part of the bargain.",
+          "impact": {
+            "kind": "demand",
+            "good": 6
+          }
+        }
+      ]
+    },
+    {
+      "id": 190,
+      "port": 11,
+      "gate": {
+        "kind": "priorStory",
+        "value": {
+          "story": 189,
+          "side": 0
+        }
+      },
+      "title": "The Copyist's Dry Shelf",
+      "brief": "The covers have sold. The boatmen want a separate place to keep price slips dry, or an independent supplier to copy the successful sizes.",
+      "routes": [
+        {
+          "destination": 11,
+          "costGold": 13,
+          "costLumber": 0,
+          "rewardGold": 35,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Open a local rack with proven spare planks",
+          "outcome": "The price slips stay dry, and the remaining short planks can be sold in plain view.",
+          "impact": {
+            "kind": "offer",
+            "good": 6
+          }
+        },
+        {
+          "destination": 6,
+          "costGold": 20,
+          "costLumber": 0,
+          "rewardGold": 49,
+          "rewardLumber": 0,
+          "reputation": 4,
+          "label": "Order replacement cloth in Ryukyu at measured sizes",
+          "outcome": "The Ryukyu order names who is paying and what cloth is owed. It does not borrow an envoy's seal.",
+          "impact": {
+            "kind": "demand",
+            "good": 4
+          }
+        }
+      ]
+    },
+    {
+      "id": 191,
+      "port": 7,
+      "gate": {
+        "kind": "priorStory",
+        "value": {
+          "story": 189,
+          "side": 1
+        }
+      },
+      "title": "A Frame Fitted to a Small Boat",
+      "brief": "Hue's carpenter has enough timber for one local trial frame or a separate cloth order. The earlier Nagasaki receipt is already settled.",
+      "routes": [
+        {
+          "destination": 7,
+          "costGold": 14,
+          "costLumber": 0,
+          "rewardGold": 37,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Sell the fitted frame and surplus timber locally",
+          "outcome": "The carpenter's local sale uses its own receipt. No older service is paid again.",
+          "impact": {
+            "kind": "offer",
+            "good": 6
+          }
+        },
+        {
+          "destination": 8,
+          "costGold": 22,
+          "costLumber": 0,
+          "rewardGold": 52,
+          "rewardLumber": 0,
+          "reputation": 4,
+          "label": "Commission a separate set of Manila boat covers",
+          "outcome": "Manila sells covers measured for the new construction. The previous frame and this cloth remain distinct jobs.",
+          "impact": {
+            "kind": "demand",
+            "good": 4
+          }
+        }
+      ]
     }
   ]
 }
