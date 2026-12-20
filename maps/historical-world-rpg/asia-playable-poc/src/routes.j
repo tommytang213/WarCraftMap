@@ -167,6 +167,16 @@ function WC3Poc_RoutesChat takes nothing returns nothing
             endif
         endif
         set ship = null
+    elseif cmd == "-route survey" then
+        set c = WC3PocSurveyKey[i]
+        set ship = WC3PocSurveyHull[i]
+        set port = WC3Poc_SurveyNext(i)
+        if port > 0 and WC3Poc_SurveyHullValid(p, i, c, ship) and WC3Poc_PoliticalTradeOpen(p, port) then
+            call WC3Poc_RoutePing(p, port, "Coastal survey", ship)
+        else
+            call WC3Poc_Say(p, "No open survey berth for your original, unassigned cutter.")
+        endif
+        set ship = null
     elseif SubString(cmd, 0, 12) == "-route crew " then
         set c = S2I(SubString(cmd, 12, StringLength(cmd)))
         if c >= 1 and c <= WC3PocCrewCount and cmd == "-route crew " + I2S(c) then

@@ -77,6 +77,18 @@ function WC3Poc_ExploreCommand takes nothing returns nothing
             call WC3Poc_Say(p, I2S(n) + ". " + WC3PocExploreTitle[n] + " clue at " + WC3PocPortName[WC3PocExploreOrigin[n]] + ".")
             set n = n+1
         endloop
+        call WC3Poc_Say(p, "For paid survey circuits, use -chart survey.")
+    elseif s == "-chart survey" then
+        call WC3Poc_SurveyBoard(p, i)
+    elseif s == "-chart survey 1" then
+        call WC3Poc_SurveyStart(p, i, 1)
+    elseif s == "-chart survey 2" then
+        call WC3Poc_SurveyStart(p, i, 2)
+    elseif s == "-chart survey check" then
+        call WC3Poc_SurveyCheck(p, i)
+    elseif s == "-chart survey abandon" then
+        call WC3Poc_SurveyCancel(i)
+        call WC3Poc_Say(p, "Survey released. No service or refund was awarded.")
     elseif s == "-chart journal" then
         loop
             exitwhen n > WC3PocPortCount

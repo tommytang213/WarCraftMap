@@ -1,0 +1,82 @@
+from collections import defaultdict
+from pathlib import Path
+import unittest
+
+from jass_subset import run_functions
+
+SRC = Path(__file__).resolve().parents[1] / "src"
+
+
+class SurveyRuntimeTests(unittest.TestCase):
+    def test_paid_exact_cutter_must_complete_both_legs_before_one_service(self):
+        state = {f"WC3Poc{name}": defaultdict(int) for name in (
+            "SurveyCourse SurveyKey SurveyHull SurveyOutbound SurveyDone Ship ShipSelected "
+            "ShipClass ShipVariant ShipFreight BranchStudyDone ExploreCharted"
+        ).split()}
+        for name, values in {
+            "Ship": {1: "cutter", 2: "spare"},
+            "ShipSelected": {0: 1}, "ShipClass": {1: 2, 2: 2}, "ShipVariant": {1: 5, 2: 5},
+            "BranchStudyDone": {2: True}, "ExploreCharted": {5: True, 6: True, 8: True},
+        }.items():
+            state["WC3Poc" + name].update(values)
+        position = {"cutter": 6, "spare": 5}
+        owner = {"cutter": 0, "spare": 0}
+        busy, closed = set(), set()
+        payments, updates = [], []
+        cash = [29]
+
+        def pay(p, gold, wood):
+            if cash[0] < gold:
+                return False
+            cash[0] -= gold
+            payments.append((p, gold, wood))
+            return True
+
+        state.update(
+            GetPlayerId=int, GetUnitTypeId=lambda u: 1 if u in owner else 0,
+            GetOwningPlayer=owner.get, GetWidgetLife=lambda _: 100.,
+            IsUnitLoaded=lambda _: False, IsUnitHidden=lambda _: False,
+            WC3Poc_ShipAssigned=lambda i, key, u: u in busy,
+            WC3Poc_FindPortMatching=lambda p, u, port: port if position.get(u) == port else 0,
+            WC3Poc_PoliticalTradeOpen=lambda p, port: port not in closed,
+            WC3PocPortName={5: "Tayouan", 6: "Ryukyu", 8: "Manila"},
+            WC3Poc_StoryCost=pay, WC3Poc_Say=lambda *_: None,
+            WC3Poc_VeteranUpdate=lambda key: updates.append(key),
+        )
+        run_functions(state, [(SRC / "survey.j", "WC3Poc_" + name) for name in
+                              ("SurveyStop", "SurveyNext", "SurveyHullValid", "SurveyCancel",
+                               "SurveyStart", "SurveyCheck", "SurveyBoard")] +
+                      [(SRC / "naval.j", "WC3Poc_ConvoyService")])
+        start, check = state["WC3Poc_SurveyStart"], state["WC3Poc_SurveyCheck"]
+        self.assertFalse(start(0, 0, 1))
+        cash[0] = 100
+        self.assertFalse(start(0, 0, 2))
+        self.assertTrue(start(0, 0, 1))
+        self.assertFalse(check(0, 0))  # Can't substitute the spare already at Tayouan.
+        self.assertEqual(payments, [(0, 30, 4)])
+        position["cutter"] = 5
+        closed.add(5)
+        self.assertFalse(check(0, 0))
+        closed.clear()
+        self.assertTrue(check(0, 0))
+        self.assertFalse(check(0, 0))  # Cannot complete at the same berth.
+        self.assertEqual(updates, [])
+        position["cutter"] = 6
+        owner["cutter"] = 1
+        self.assertFalse(check(0, 0))
+        owner["cutter"] = 0
+        busy.add("cutter")
+        self.assertFalse(check(0, 0))
+        busy.clear()
+        self.assertTrue(check(0, 0))
+        self.assertFalse(check(0, 0))
+        self.assertFalse(start(0, 0, 1))
+        self.assertEqual(state["WC3PocShipFreight"][1], 1)
+        self.assertEqual(state["WC3PocShipFreight"][2], 0)
+        self.assertEqual(updates, [1])
+        state["WC3PocBranchStudyDone"][7] = True
+        self.assertTrue(start(0, 0, 2))
+        state["WC3Poc_SurveyCancel"](0)
+        self.assertFalse(check(0, 0))
+        self.assertEqual(updates, [1])
+        self.assertEqual(payments, [(0, 30, 4), (0, 50, 6)])

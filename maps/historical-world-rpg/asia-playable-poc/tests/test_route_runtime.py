@@ -58,6 +58,8 @@ class RouteTests(unittest.TestCase):
                       WC3Poc_PoliticalTradeOpen=lambda p,n:n not in self.closed)
         self.s.update(WC3PocCoastalWar=defaultdict(int), WC3PocFactionCampaignGoal=defaultdict(int),
                       WC3PocPoliticalOwner=defaultdict(int), WC3PocFrontStage=defaultdict(int))
+        self.s["WC3Poc_SurveyNext"] = lambda *_: 0
+        self.s["WC3Poc_SurveyHullValid"] = lambda *_: False
         run_functions(self.s, [(SRC.with_name("politics.j"), "WC3Poc_DefensiveObjective")])
         run_functions(self.s, [(SRC, "WC3Poc_" + n) for n in
                                ("RoutePing","RouteFreightDelivery","RouteStory","RoutesChat")])

@@ -1459,3 +1459,19 @@ preserves the previous company's movement, doctrine state, and tracked
 rations. Only a real replacement clears the former slot and installs the
 new unit's base stats and initial rations. A direct JASS fixture covers failure
 then retry; native ownership transfer is not exercised.
+
+### Paid coastal survey circuits
+
+Chart both harbors before buying an outfit at Ryukyu on the selected
+Signal Cutter. Course 1 uses the School and the verified Tayouan
+corridor (30 gold, 4 lumber); course 2 uses the Relay Office and the
+verified Manila corridor (50 gold, 6 lumber). Both start and finish
+at Ryukyu. `-route survey` shows the next actual water berth without
+moving the ship or granting knowledge. `-chart survey check` only
+accepts the original living owned cutter at that berth, with the port
+open and no competing naval duty at the check. Check at the outer
+berth and again after returning. The survey records one bounded ship
+navigation service, not a cash payout, freight receipt or trust bonus.
+Abandoning clears the pending record without refund or service. No
+abstract provision model, direct portal travel or native verification
+is claimed.

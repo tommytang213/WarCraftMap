@@ -12,3 +12,8 @@
     integer array WC3PocExploreWaypoint
     boolean array WC3PocExploreWaypointSeen
     string array WC3PocExploreWaypointText
+    integer array WC3PocSurveyCourse
+    integer array WC3PocSurveyKey
+    unit array WC3PocSurveyHull
+    boolean array WC3PocSurveyOutbound
+    boolean array WC3PocSurveyDone

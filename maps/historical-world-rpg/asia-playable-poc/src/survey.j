@@ -1,0 +1,108 @@
+// Both out-and-back corridors are checked against the packed water pathing.
+function WC3Poc_SurveyStop takes integer course returns integer
+    if course == 1 then
+        return 5
+    elseif course == 2 then
+        return 8
+    endif
+    return 0
+endfunction
+
+function WC3Poc_SurveyNext takes integer i returns integer
+    if WC3PocSurveyCourse[i] == 0 then
+        return 0
+    elseif WC3PocSurveyOutbound[i] then
+        return 6
+    endif
+    return WC3Poc_SurveyStop(WC3PocSurveyCourse[i])
+endfunction
+
+function WC3Poc_SurveyHullValid takes player p, integer i, integer key, unit u returns boolean
+    return key > i * 8 and key <= i * 8 + 6 and u != null and WC3PocShip[key] == u and WC3PocShipClass[key] == 2 and WC3PocShipVariant[key] == 5 and GetUnitTypeId(u) != 0 and GetOwningPlayer(u) == p and GetWidgetLife(u) > 0.405 and not IsUnitLoaded(u) and not IsUnitHidden(u) and not WC3Poc_ShipAssigned(i, key, u)
+endfunction
+
+function WC3Poc_SurveyCancel takes integer i returns nothing
+    set WC3PocSurveyCourse[i] = 0
+    set WC3PocSurveyKey[i] = 0
+    set WC3PocSurveyHull[i] = null
+    set WC3PocSurveyOutbound[i] = false
+endfunction
+
+function WC3Poc_SurveyStart takes player p, integer i, integer course returns boolean
+    local integer stop = WC3Poc_SurveyStop(course)
+    local integer key = WC3PocShipSelected[i]
+    local unit u = WC3PocShip[key]
+    local integer study = 2
+    local integer gold = 30
+    local integer wood = 4
+    if course == 2 then
+        set study = 7
+        set gold = 50
+        set wood = 6
+    endif
+    if stop == 0 or WC3PocSurveyCourse[i] != 0 or WC3PocSurveyDone[i * 4 + course] then
+        call WC3Poc_Say(p, "Choose a survey you have not completed, with no survey already active.")
+    elseif not WC3PocBranchStudyDone[i * 32 + study] or not WC3PocExploreCharted[i * 32 + 6] or not WC3PocExploreCharted[i * 32 + stop] then
+        call WC3Poc_Say(p, "Study the listed Ryukyu school and chart both harbors first.")
+    elseif not WC3Poc_SurveyHullValid(p, i, key, u) or WC3Poc_FindPortMatching(p, u, 6) != 6 or not WC3Poc_PoliticalTradeOpen(p, 6) or not WC3Poc_PoliticalTradeOpen(p, stop) then
+        call WC3Poc_Say(p, "Select your living, unassigned Ryukyu Signal Cutter at the Ryukyu berth. Both harbors must be open.")
+    elseif not WC3Poc_StoryCost(p, gold, wood) then
+        call WC3Poc_Say(p, "Cannot pay the listed survey outfit cost.")
+    else
+        set WC3PocSurveyCourse[i] = course
+        set WC3PocSurveyKey[i] = key
+        set WC3PocSurveyHull[i] = u
+        set WC3PocSurveyOutbound[i] = false
+        call WC3Poc_Say(p, "Survey outfitted. Sail the same cutter to the marked berth, then use -chart survey check.")
+        set u = null
+        return true
+    endif
+    set u = null
+    return false
+endfunction
+
+function WC3Poc_SurveyCheck takes player p, integer i returns boolean
+    local integer course = WC3PocSurveyCourse[i]
+    local integer next = WC3Poc_SurveyNext(i)
+    local integer key = WC3PocSurveyKey[i]
+    local unit u = WC3PocSurveyHull[i]
+    if next == 0 then
+        call WC3Poc_Say(p, "No survey underway. Use -chart survey for the courses.")
+    elseif not WC3Poc_SurveyHullValid(p, i, key, u) or WC3Poc_FindPortMatching(p, u, next) != next or not WC3Poc_PoliticalTradeOpen(p, next) then
+        call WC3Poc_Say(p, "The same unassigned cutter must reach this open berth: " + WC3PocPortName[next] + ".")
+    elseif not WC3PocSurveyOutbound[i] then
+        set WC3PocSurveyOutbound[i] = true
+        call WC3Poc_Say(p, "Outer survey recorded. Sail this cutter back to Ryukyu and check again.")
+        set u = null
+        return true
+    else
+        set WC3PocSurveyDone[i * 4 + course] = true
+        call WC3Poc_SurveyCancel(i)
+        // Use the same bounded exact-hull navigation service as escort work.
+        call WC3Poc_ConvoyService(p, key, u)
+        call WC3Poc_Say(p, "Survey registered. This cutter earned 1 navigation service; no freight, trust or gold was awarded.")
+        set u = null
+        return true
+    endif
+    set u = null
+    return false
+endfunction
+
+function WC3Poc_SurveyBoard takes player p, integer i returns nothing
+    local integer next = WC3Poc_SurveyNext(i)
+    if next > 0 then
+        call WC3Poc_Say(p, "Survey next berth: " + WC3PocPortName[next] + ". Use -route survey, then -chart survey check.")
+        call WC3Poc_Say(p, "Use -chart survey abandon to release the order. Outfit costs are not refunded.")
+    else
+        call WC3Poc_Say(p, "Ryukyu surveys require a commissioned Signal Cutter and both harbors already charted.")
+        if not WC3PocSurveyDone[i * 4 + 1] then
+            call WC3Poc_Say(p, "-chart survey 1: Tayouan and return; Coastal Signal Schools, 30 gold and 4 lumber.")
+        endif
+        if not WC3PocSurveyDone[i * 4 + 2] then
+            call WC3Poc_Say(p, "-chart survey 2: Manila and return; Ryukyu Relay Office, 50 gold and 6 lumber.")
+        endif
+        if WC3PocSurveyDone[i * 4 + 1] and WC3PocSurveyDone[i * 4 + 2] then
+            call WC3Poc_Say(p, "Both of your survey circuits have been registered.")
+        endif
+    endif
+endfunction
