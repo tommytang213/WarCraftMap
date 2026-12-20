@@ -361,6 +361,8 @@ function WC3Poc_PoliticalMinute takes nothing returns nothing
                 if WC3PocPoliticalPressure[port] >= 9 and occupies then
                     call WC3Poc_OfficeVacate(port)
                     set WC3PocPoliticalOwner[port] = f
+                    set WC3PocOccupationOwner[port] = f
+                    set WC3PocOccupationChoice[port] = 0
                     set WC3PocPoliticalDefense[port] = 3
                     set WC3PocPortRepairUntil[port] = IMaxBJ(WC3PocPortRepairUntil[port], WC3PocCouncilRounds + 4)
                     set WC3PocLocalReserve[port] = 0

@@ -2696,5 +2696,16 @@
   "One permanent merchant fitting per junk: -ship deepen in Manila for more space, or -ship packet-rig at a junk yard for more speed.": "每艘商船只可選擇 1 款永久改裝：在馬尼拉輸入 -ship deepen 擴大貨艙，或在商船船塢輸入 -ship packet-rig 提升航速。",
   "Merchant fitting: deep hold.": "商船改裝：深貨艙。",
   "Merchant fitting: packet rig.": "商船改裝：快航帆裝。",
-  "Registered hold capacity: ": "登記載貨量："
+  "Registered hold capacity: ": "登記載貨量：",
+  "Only the aligned steward at the open captured harbor can decide its recovery policy.": "只有效忠現任管治勢力的港務長，才可在開放的佔領港口決定復原方針。",
+  "Recovery policy is already set or the reconstruction window has ended.": "已選定復原方針，或重建期已結束。",
+  "Relief needs local works, 1 stored rice lot and room at the rice market.": "賑濟須有本地工場及 1 批庫存米糧，米糧市場亦須有空位。",
+  "Relief charter adopted. Rice released to market; reconstruction advances by up to 2 rounds.": "已頒布賑濟章程。庫存米糧投入市場，重建最多提前 2 輪。",
+  "Relief costs 24 gold and 1 stored rice lot.": "賑濟費用為 24 金及 1 批庫存米糧。",
+  "Reserve policy needs a free reserve slot and at least 3 rice lots on the market.": "增設後備隊須有空缺，且市場至少有 3 批米糧。",
+  "Reserve charter adopted. Raised 1 local reserve using 2 rice lots; reconstruction is unchanged.": "已頒布後備隊章程。耗用 2 批米糧組建 1 支地方後備隊；重建進度不變。",
+  "Reserve policy costs 18 gold and 2 public rice lots.": "組建後備隊需 18 金及市場上的 2 批米糧。",
+  "Captured harbor: choose -civic relief (24 gold, 1 stored rice) or -civic reserve (18 gold, 2 public rice). One policy per conquest.": "佔領港口後可選擇 -civic relief 賑濟（24 金、1 批庫存米糧），或 -civic reserve 組建後備隊（18 金、2 批市場米糧）。每次佔領只能選 1 項。",
+  "Last conquest policy: relief charter.": "最近一次佔領施行：賑濟章程。",
+  "Last conquest policy: reserve charter.": "最近一次佔領施行：後備隊章程。"
 }

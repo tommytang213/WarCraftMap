@@ -13,7 +13,7 @@ class SiegeIntegrationTests(unittest.TestCase):
         fields = (
             "FactionWarChest FactionCampaignGoal FactionExhaustion FactionSeat FactionPower FactionRival FactionName "
             "FactionTributeUntil FactionTributeTo FactionSupplyReserve CoastalWar CoastalTruce CoastalBulletin "
-            "PoliticalOwner PoliticalDefense PoliticalPressure PortRepairUntil PoliticalSortieRound PortName MarketOffer OfferCap Privateer Allegiance GranaryReady "
+            "PoliticalOwner PoliticalDefense PoliticalPressure PortRepairUntil OccupationOwner OccupationChoice PoliticalSortieRound PortName MarketOffer OfferCap Privateer Allegiance GranaryReady "
             "FrontAssault FrontGuard FrontStage FrontStrength FrontResistance FrontLandingX FrontLandingY FrontPostX FrontPostY "
             "FrontMarchStep FrontMarchObserved FrontStalled FrontMarchDistance MarchCount MarchX MarchY FactionLandService FactionSeaWinRecorded LocalReserve ReserveLastWave FrontReserveWaves ReserveLosses FrontSupportKey FrontSupportRound FrontSupportUnit"
         )
@@ -71,12 +71,17 @@ class SiegeIntegrationTests(unittest.TestCase):
         self.removed.append(unit)
 
     def test_blockade_can_max_pressure_without_transferring_until_occupied(self):
+        # Simulate an earlier defender's occupation policy, which remains until
+        # control genuinely changes.
+        self.s["WC3PocOccupationOwner"][3] = 2
+        self.s["WC3PocOccupationChoice"][3] = 2
         self.tick()  # Start the war against weakest eligible territory.
         self.assertEqual(self.s["WC3PocFactionCampaignGoal"][1], 3)
         for _ in range(3):
             self.tick()
         self.assertEqual(self.s["WC3PocPoliticalPressure"][3], 9)
         self.assertEqual(self.s["WC3PocPoliticalOwner"][3], 2)
+        self.assertEqual(self.s["WC3PocOccupationChoice"][3], 2)
         self.assertEqual(self.units, {})
         self.landed = 1
         self.tick()  # Creates exactly the attacking and defending handles.
@@ -90,6 +95,8 @@ class SiegeIntegrationTests(unittest.TestCase):
         self.assertEqual(self.s["WC3PocPoliticalOwner"][3], 2)
         self.tick()  # Hold through a second supplied review.
         self.assertEqual(self.s["WC3PocPoliticalOwner"][3], 1)
+        self.assertEqual(self.s["WC3PocOccupationOwner"][3], 1)
+        self.assertEqual(self.s["WC3PocOccupationChoice"][3], 0)
         self.assertEqual(self.s["WC3PocPoliticalOwner"][2], 2)
         self.assertEqual(self.s["WC3PocPortRepairUntil"][3], self.s["WC3PocCouncilRounds"] + 4)
         self.assertEqual(self.s["WC3PocCoastalWar"][1], 0)

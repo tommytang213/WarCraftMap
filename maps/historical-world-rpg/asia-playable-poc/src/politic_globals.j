@@ -73,3 +73,5 @@
     integer array WC3PocPolityFormRiceCost
     integer array WC3PocCommonwealthForm
     boolean array WC3PocPirateCharter
+    integer array WC3PocOccupationOwner
+    integer array WC3PocOccupationChoice

@@ -81,3 +81,13 @@ bought again or switched; a reserved dispatch blocks refitting its carrier.
 The registry shows the fitting and actual capacity; market purchases,
 warehouses and transfers use that same hold. A reused registry slot starts
 without either fitting.
+
+**Post-conquest governance:** After a supplied army actually takes and holds
+the inland post, the aligned local steward may choose one recovery policy
+before reconstruction ends. Civil relief moves a real private warehouse rice
+lot to the local market and advances reconstruction by up to 2 rounds.
+Reserve recruitment spends local rice and personal gold, preserves at least
+1 civilian rice lot, and adds one real local reserve without shortening
+repair. Neither affects old charters, saved gold, or original sovereign
+units. The decision is recorded in the council view, cannot be stacked, and
+becomes available again only on another actual customs conquest.

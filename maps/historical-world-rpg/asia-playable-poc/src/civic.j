@@ -285,6 +285,47 @@ function WC3Poc_CivicGranary takes player p, integer i, integer port returns not
     endif
 endfunction
 
+// One decision per customs conquest without touching sovereign assets,
+// existing charters, or private deposits.
+function WC3Poc_OccupationPolicy takes player p, integer port, integer choice returns boolean
+    local integer i = GetPlayerId(p)
+    local integer faction = WC3PocOccupationOwner[port]
+    local integer rice = port * 16 + 1
+    local integer row = WC3Poc_WarehouseRow(i, port)
+    if port < 1 or port > WC3PocPortCount or faction <= 0 or WC3PocPoliticalOwner[port] != faction or WC3PocAllegiance[i] != faction or WC3PocSteward[port] != i + 1 or not WC3Poc_PoliticalTradeOpen(p, port) or WC3PocPoliticalPressure[port] >= 5 then
+        call WC3Poc_Say(p, "Only the aligned steward at the open captured harbor can decide its recovery policy.")
+    elseif WC3PocPortRepairUntil[port] <= WC3PocCouncilRounds or WC3PocOccupationChoice[port] != 0 then
+        call WC3Poc_Say(p, "Recovery policy is already set or the reconstruction window has ended.")
+    elseif choice == 1 then
+        if WC3PocCivicLevel[port] <= 0 or not WC3Poc_WarehouseAccess(p, i, port) or WC3Poc_WarehouseKindCount(row, 1) < 1 or WC3PocMarketOffer[rice] >= WC3PocOfferCap[rice] then
+            call WC3Poc_Say(p, "Relief needs local works, 1 stored rice lot and room at the rice market.")
+        elseif WC3Poc_StoryCost(p, 24, 0) then
+            call WC3Poc_WarehouseSpend(row, 1, 1)
+            set WC3PocMarketOffer[rice] = WC3PocMarketOffer[rice] + 1
+            set WC3PocPortRepairUntil[port] = IMaxBJ(WC3PocCouncilRounds, WC3PocPortRepairUntil[port] - 2)
+            set WC3PocOccupationChoice[port] = 1
+            call WC3Poc_Say(p, "Relief charter adopted. Rice released to market; reconstruction advances by up to 2 rounds.")
+            return true
+        else
+            call WC3Poc_Say(p, "Relief costs 24 gold and 1 stored rice lot.")
+        endif
+    elseif choice == 2 then
+        if WC3PocLocalReserve[port] >= WC3Poc_ReserveCap(port) or WC3PocMarketOffer[rice] < 3 then
+            call WC3Poc_Say(p, "Reserve policy needs a free reserve slot and at least 3 rice lots on the market.")
+        elseif WC3Poc_StoryCost(p, 18, 0) then
+            set WC3PocMarketOffer[rice] = WC3PocMarketOffer[rice] - 2
+            set WC3PocLocalReserve[port] = WC3PocLocalReserve[port] + 1
+            set WC3PocReserveLastWave[port] = WC3PocCouncilRounds
+            set WC3PocOccupationChoice[port] = 2
+            call WC3Poc_Say(p, "Reserve charter adopted. Raised 1 local reserve using 2 rice lots; reconstruction is unchanged.")
+            return true
+        else
+            call WC3Poc_Say(p, "Reserve policy costs 18 gold and 2 public rice lots.")
+        endif
+    endif
+    return false
+endfunction
+
 function WC3Poc_CivicBoard takes player p, integer port returns nothing
     local integer i = GetPlayerId(p)
     local string held = "open"
@@ -303,6 +344,13 @@ function WC3Poc_CivicBoard takes player p, integer port returns nothing
         else
             call WC3Poc_Say(p, "Granary in service: room for 1 extra reserve unit, filled by ordinary rice purchases.")
         endif
+    endif
+    if WC3PocOccupationOwner[port] > 0 and WC3PocOccupationChoice[port] == 0 and WC3PocPortRepairUntil[port] > WC3PocCouncilRounds then
+        call WC3Poc_Say(p, "Captured harbor: choose -civic relief (24 gold, 1 stored rice) or -civic reserve (18 gold, 2 public rice). One policy per conquest.")
+    elseif WC3PocOccupationChoice[port] == 1 then
+        call WC3Poc_Say(p, "Last conquest policy: relief charter.")
+    elseif WC3PocOccupationChoice[port] == 2 then
+        call WC3Poc_Say(p, "Last conquest policy: reserve charter.")
     endif
     if WC3PocPortRepairUntil[port] > WC3PocCouncilRounds and WC3PocCivicLevel[port] > 0 then
         call WC3Poc_Say(p, "Works disrupted after capture. Recovery rounds left: " + I2S(WC3PocPortRepairUntil[port] - WC3PocCouncilRounds) + ". Stewards may use -civic rebuild (35 gold, 8 lumber).")
@@ -347,6 +395,10 @@ function WC3Poc_CivicChat takes nothing returns nothing
         call WC3Poc_CivicRebuildPublic(p, port)
     elseif cmd == "-civic rebuild store" then
         call WC3Poc_CivicRebuildStore(p, port)
+    elseif cmd == "-civic relief" then
+        call WC3Poc_OccupationPolicy(p, port, 1)
+    elseif cmd == "-civic reserve" then
+        call WC3Poc_OccupationPolicy(p, port, 2)
     elseif cmd == "-civic improve" then
         call WC3Poc_CivicImprove(p, port)
     elseif cmd == "-civic study" then
