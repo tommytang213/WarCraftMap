@@ -60,3 +60,14 @@ ordinary freight. Renewals still require established trust and a cooldown and
 only post once the recipient's public stock for the good is empty. The
 warehouse cap governs how much of the delivery reaches the public market.
 The 22 ordinary rotating offers remain independent of either institute.
+
+**Second country-roster slice:** Pearl River Field Engineers arrive through
+the works school around 1638, Ryukyu Relay Scouts through the relay office
+around 1655, and Manila Frontier Lancers through the field stables around
+1675. They add distinct mid/late choices, not higher stats across the board:
+slower engineers put 2.25 strength into an inland assault for 3 rations;
+lighter scouts put in 1.25 for only 1 ration; heavier lancers provide 2.5 for
+4 rations. The support order uses the existing exact-unit, active-front,
+location, allegiance, and per-round limits. An order cannot spend more than
+half the company's available rations; the usual minute-by-minute upkeep
+continues. The roster shows each profile's real support and ration cost.

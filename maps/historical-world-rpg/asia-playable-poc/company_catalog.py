@@ -3,7 +3,8 @@ from port_catalog import _number, _text
 
 RANGES = dict(role=(1, 3), rank=(1, 5), study=(1, 3), year=(1591, 1713),
               trust=(2, 20), gold=(1, 1000), lumber=(0, 100),
-              rations=(1, 10), armor=(-3, 8), damage=(-5, 16), speed=(-60, 60))
+              rations=(1, 10), armor=(-3, 8), damage=(-5, 16), speed=(-60, 60),
+              support=(1, 10), supportCost=(1, 4))
 
 
 def compile_companies(document, template, muster_ports):
@@ -28,8 +29,10 @@ def compile_companies(document, template, muster_ports):
             raise ValueError("unknown original sponsor or company muster port")
         values = {"name": name, "sponsor": sponsor, "port": port}
         values.update({key: _number(row[key], *bounds) for key, bounds in RANGES.items()})
+        if values["supportCost"] * 2 > values["rations"]:
+            raise ValueError("new specialist must start able to support a front")
         for key, val in values.items():
-            lines.append(f"    set WC3PocCompanyOffer{key.title()}[{i}] = {val}")
+            lines.append(f"    set WC3PocCompanyOffer{key[0].upper() + key[1:]}[{i}] = {val}")
     marker = b"    // @COMPANY_ROSTER@"
     if template.count(marker) != 1:
         raise ValueError("expected one company roster marker")

@@ -347,6 +347,9 @@ function WC3Poc_CompanyFrontSupport takes player p, integer key returns boolean
     local integer round = WC3PocCouncilRounds + 1
     local unit u = WC3PocCompanyUnit[key]
     local integer cost = WC3Poc_RationBurn(WC3PocCompanyRole[key]) + 1
+    if WC3PocCompanyVariant[key] > 0 then
+        set cost = WC3PocCompanyOfferSupportCost[WC3PocCompanyVariant[key]]
+    endif
     if key / 8 != i or f == 0 or rival == 0 or port == 0 or WC3PocCoastalWar[rival] != f or WC3PocPoliticalOwner[port] != rival or WC3PocFrontStage[f] != 2 or WC3PocFrontSupportRound[f] == round or WC3PocPoliticalSortieRound[port] == round or WC3PocCompanyRations[key] < 2 * cost or not WC3Poc_OperatingCompany(key, u, f, port) then
         set u = null
         return false
@@ -461,6 +464,7 @@ function WC3Poc_CompanyRoster takes player p returns nothing
         exitwhen n > WC3PocCompanyOfferLast
         call WC3Poc_Say(p, I2S(n) + ". " + WC3PocCompanyOfferName[n] + " | " + WC3PocPortName[WC3PocCompanyOfferPort[n]] + " | preferred year / rank / school / trust: " + I2S(WC3PocCompanyOfferYear[n]) + "/" + I2S(WC3PocCompanyOfferRank[n]) + "/" + I2S(WC3PocCompanyOfferStudy[n]) + "/" + I2S(WC3PocCompanyOfferTrust[n]))
         call WC3Poc_Say(p, "Gold / timber / initial rations: " + I2S(WC3PocCompanyOfferGold[n]) + "/" + I2S(WC3PocCompanyOfferLumber[n]) + "/" + I2S(WC3PocCompanyOfferRations[n]) + " | base armor / damage / speed change: " + I2S(WC3PocCompanyOfferArmor[n]) + "/" + I2S(WC3PocCompanyOfferDamage[n]) + "/" + I2S(WC3PocCompanyOfferSpeed[n]))
+        call WC3Poc_Say(p, "Front support strength / rations spent: " + R2SW(0.25 * I2R(WC3PocCompanyOfferSupport[n]), 1, 2) + " / " + I2S(WC3PocCompanyOfferSupportCost[n]))
         set n = n + 1
     endloop
 endfunction

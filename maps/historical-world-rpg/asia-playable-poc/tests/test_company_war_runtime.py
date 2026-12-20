@@ -141,7 +141,7 @@ class CompanyWarRuntimeTests(unittest.TestCase):
         fields = (
             "Allegiance CoastalWar CompanyUnit CompanyRations FactionCampaignGoal "
             "PoliticalOwner PoliticalSortieRound FrontSupportRound FrontSupportKey FrontSupportUnit "
-            "FrontPostX FrontPostY FrontStage CompanyRole"
+            "FrontPostX FrontPostY FrontStage CompanyRole CompanyVariant CompanyOfferSupport CompanyOfferSupportCost"
         )
         s = {f"WC3Poc{field}": defaultdict(int) for field in fields.split()}
         for field, values in {
@@ -156,7 +156,7 @@ class CompanyWarRuntimeTests(unittest.TestCase):
         s.update(GetPlayerId=int, Player=int, GetUnitTypeId=lambda u: 1 if u in pos else 0,
                  GetUnitX=pos.get, GetUnitY=lambda _: 0, GetOwningPlayer=owners.get,
                  GetWidgetLife=lambda _: 75.0, IsUnitHidden=lambda _: False,
-                 IsUnitLoaded=lambda _: False, WC3PocCouncilRounds=4)
+                 IsUnitLoaded=lambda _: False, WC3PocCouncilRounds=4, I2R=float)
         garrison = SRC.parent / "garrison.j"
         run_functions(s, [(SRC, "WC3Poc_RationBurn"), (SRC, "WC3Poc_CompanyFrontSupport"),
                           (garrison, "WC3Poc_OperatingCompany"), (garrison, "WC3Poc_FrontSupportBonus")])
@@ -187,7 +187,7 @@ class CompanyWarRuntimeTests(unittest.TestCase):
     def test_mounted_reinforcement_burns_three_rations_and_adds_two_resistance_damage(self):
         fields = ("Allegiance CoastalWar CompanyUnit CompanyRations FactionCampaignGoal PoliticalOwner "
                   "PoliticalSortieRound FrontSupportRound FrontSupportKey FrontSupportUnit "
-                  "FrontPostX FrontPostY FrontStage CompanyRole")
+                  "FrontPostX FrontPostY FrontStage CompanyRole CompanyVariant CompanyOfferSupport CompanyOfferSupportCost")
         s = {f"WC3Poc{field}": defaultdict(int) for field in fields.split()}
         for field, values in {
             "Allegiance": {0: 1}, "CoastalWar": {1: 2, 2: 1}, "CompanyUnit": {1: "horse"},
@@ -198,7 +198,7 @@ class CompanyWarRuntimeTests(unittest.TestCase):
         s.update(GetPlayerId=int, Player=int, GetUnitTypeId=lambda _: 1,
                  GetUnitX=lambda _: 500, GetUnitY=lambda _: 0, GetOwningPlayer=lambda _: 0,
                  GetWidgetLife=lambda _: 100.0, IsUnitHidden=lambda _: False,
-                 IsUnitLoaded=lambda _: False, WC3PocCouncilRounds=4)
+                 IsUnitLoaded=lambda _: False, WC3PocCouncilRounds=4, I2R=float)
         garrison = SRC.parent / "garrison.j"
         run_functions(s, [(SRC, "WC3Poc_RationBurn"), (SRC, "WC3Poc_CompanyFrontSupport"),
                           (garrison, "WC3Poc_OperatingCompany"), (garrison, "WC3Poc_FrontSupportBonus")])
@@ -211,6 +211,25 @@ class CompanyWarRuntimeTests(unittest.TestCase):
         self.assertEqual(s["WC3Poc_RationBurn"](2), 1)
         s["WC3PocCouncilRounds"] = 5
         self.assertEqual(bonus(1, 3), 2.0)
+
+        for variant, survival, cost, contribution in ((7,6,3,2.25),(8,2,1,1.25),(9,8,4,2.5)):
+            with self.subTest(variant=variant):
+                import json
+                roster = json.loads((SRC.parent.parent/"scenario/company-roster.json").read_text())
+                row = next(row for row in roster["companies"] if row["id"] == variant)
+                s["WC3PocCompanyVariant"][1] = variant
+                s["WC3PocCompanyRole"][1] = row["role"]
+                s["WC3PocCompanyOfferSupport"][variant] = row["support"]
+                s["WC3PocCompanyOfferSupportCost"][variant] = row["supportCost"]
+                s["WC3PocCompanyRations"][1] = survival-1
+                self.assertFalse(order(0,1))
+                self.assertEqual(s["WC3PocCompanyRations"][1],survival-1)
+                s["WC3PocCompanyRations"][1] = survival
+                self.assertTrue(order(0,1))
+                self.assertEqual(s["WC3PocCompanyRations"][1],survival-cost)
+                self.assertFalse(order(0,1))
+                s["WC3PocCouncilRounds"] += 1
+                self.assertEqual(bonus(1,3),contribution)
 
     def test_company_can_use_brought_rice_but_only_at_matching_open_port_and_outside_bond(self):
         fields=dict(CompanyUnit={1:"guard"}, Carrier={0:"ship"}, CompanyRations={1:0},

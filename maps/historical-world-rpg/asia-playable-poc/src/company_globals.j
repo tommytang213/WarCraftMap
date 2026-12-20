@@ -26,3 +26,5 @@
     integer array WC3PocCompanyOfferArmor
     integer array WC3PocCompanyOfferDamage
     integer array WC3PocCompanyOfferSpeed
+    integer array WC3PocCompanyOfferSupport
+    integer array WC3PocCompanyOfferSupportCost

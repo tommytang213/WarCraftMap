@@ -19,8 +19,8 @@ class CompanyRosterTests(unittest.TestCase):
         self.ports = {1, 2, 6, 8}
 
     def test_catalog_fails_closed_on_bad_id_sponsor_stats_or_location(self):
-        self.assertIn(b"set WC3PocCompanyOfferLast = 6", compile_companies(self.catalog, self.source, self.ports))
-        for key, value in (("id", 6), ("rank", True), ("sponsor", 8), ("port", 9), ("rations", 11), ("speed", 83)):
+        self.assertIn(b"set WC3PocCompanyOfferLast = 9", compile_companies(self.catalog, self.source, self.ports))
+        for key, value in (("id", 6), ("rank", True), ("sponsor", 8), ("port", 9), ("rations", 11), ("speed", 83), ("supportCost", 5), ("support", 11)):
             with self.subTest(key=key):
                 c = deepcopy(self.catalog)
                 c["companies"][0][key] = value
@@ -34,7 +34,7 @@ class CompanyRosterTests(unittest.TestCase):
 
     def exercise(self, row):
         rendered = compile_companies(self.catalog, self.source, self.ports).decode()
-        s = {"WC3PocCompanyOfferLast": 6}
+        s = {"WC3PocCompanyOfferLast": 9}
         for field, index, value in re.findall(r"set (WC3PocCompanyOffer\w+)\[(\d+)\] = (.*)", rendered):
             s.setdefault(field, defaultdict(int))[int(index)] = json.loads(value)
         fields = ("CrewPort PortRespect CrewLandX CrewLandY CompanyRole CompanyVariant CompanySpeed "
