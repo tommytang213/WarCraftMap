@@ -22,13 +22,13 @@ class PortCatalogTests(unittest.TestCase):
         result = compile_ports(self.data, self.src, self.milestones)
         self.assertNotIn(PORT_MARKER, result)
         self.assertIn(b"set WC3PocPortCount = 11", result)
-        self.assertIn(b"set WC3PocStoryCount = 185", result)
+        self.assertIn(b"set WC3PocStoryCount = 188", result)
         for row in self.data["stories"]:
             for side, route in enumerate(row["routes"]):
                 b = row["id"] * 2 + side
                 for k, val in (("Destination", route["destination"]), ("Respect", route["reputation"])):
                     self.assertEqual(result.count(f"set WC3PocStory{k}[{b}] = {val}\n".encode()), 1)
-        self.assertEqual(result.count(b"set WC3PocStoryOutcome["), 370)
+        self.assertEqual(result.count(b"set WC3PocStoryOutcome["), 376)
         self.assertIn(self.milestone_binding(169, "poc_manila_clove_arbitration"), result)
         self.assertIn(self.milestone_binding(170, "poc_nagasaki_tally"), result)
         self.assertIn(self.milestone_binding(174, "poc_ambon_news_haojing"), result)

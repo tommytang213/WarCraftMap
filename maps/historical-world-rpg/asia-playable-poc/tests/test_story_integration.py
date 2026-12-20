@@ -299,6 +299,8 @@ class StoryIntegrationTests(unittest.TestCase):
              (1602,3,20), (1605,7,1), 174),
             ("poc_hirado_vermilion_pass", "poc_hirado_trade_limits", 149, 0, 11, 3,
              (1613,11,1), (1616,11,1), None),
+            ("poc_tayouan_transfer_news", "poc_tayouan_silk_dispute", 186, 0, 5, 3,
+             (1624,10,1), (1628,10,1), None),
             ("sakoku_edicts", "poc_nagasaki_portuguese_departure", 49, 0, 11, 6,
              (1635,1,1), (1639,10,1), 180),
             ("poc_munster_manila", "poc_manila_clove_arbitration", 130, 0, 8, 5,
@@ -350,6 +352,10 @@ class StoryIntegrationTests(unittest.TestCase):
                     self.positions["p0a"] = g["WC3PocStoryDestination"][expected_branch]
                     g["WC3Poc_StoryClose"](0, 0, True)
                     self.assertEqual(g["WC3PocStoryWorldBranch"][story], expected_branch)
+                    if story == 186:
+                        self.assertTrue(g["WC3Poc_StoryPlayerGateOpen"](187 + side, 0))
+                        self.assertFalse(g["WC3Poc_StoryPlayerGateOpen"](188 - side, 0))
+                        self.assertFalse(g["WC3Poc_StoryPlayerGateOpen"](187 + side, 1))
                     g["WC3PocCouncilRounds"] = 1000
                     y, m, day = next_date
                     g["udg_Date"] = [y, m - 1, 30] if day == 1 else [y, m, day - 1]

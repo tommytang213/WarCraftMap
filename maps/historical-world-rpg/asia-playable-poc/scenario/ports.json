@@ -7356,6 +7356,132 @@
           }
         }
       ]
+    },
+    {
+      "id": 186,
+      "port": 5,
+      "gate": {
+        "kind": "milestone",
+        "value": "poc_tayouan_transfer_news"
+      },
+      "title": "Whose Bales Count at the New Quay",
+      "brief": "A Tayouan weighmaster and local brokers decide how to list independent silk while new company clerks draw up their own contracts. The brokers will sign only for goods they actually weighed.",
+      "routes": [
+        {
+          "destination": 5,
+          "costGold": 16,
+          "costLumber": 0,
+          "rewardGold": 43,
+          "rewardLumber": 0,
+          "reputation": 4,
+          "label": "Keep witnessed local silk on a separate shelf",
+          "outcome": "The public list names its sellers. Company orders have their own book and cannot claim the shelf.",
+          "impact": {
+            "kind": "offer",
+            "good": 3
+          }
+        },
+        {
+          "destination": 2,
+          "costGold": 21,
+          "costLumber": 0,
+          "rewardGold": 52,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Order protective sailcloth independently from Quanzhou",
+          "outcome": "An independent Quanzhou yard takes the cloth order. It is not asked to guarantee either set of silk bales.",
+          "impact": {
+            "kind": "demand",
+            "good": 4
+          }
+        }
+      ]
+    },
+    {
+      "id": 187,
+      "port": 5,
+      "gate": {
+        "kind": "priorStory",
+        "value": {
+          "story": 186,
+          "side": 0
+        }
+      },
+      "title": "A Copy for Each Seller",
+      "brief": "Small brokers ask for duplicate slips. The quay can fund a public copy desk or commission new ties from Ryukyu without charging the silk sellers.",
+      "routes": [
+        {
+          "destination": 5,
+          "costGold": 12,
+          "costLumber": 0,
+          "rewardGold": 34,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Provide copies beside ordinary market silk",
+          "outcome": "One copy stays with the seller; the market can keep the accepted bales on view.",
+          "impact": {
+            "kind": "offer",
+            "good": 3
+          }
+        },
+        {
+          "destination": 6,
+          "costGold": 22,
+          "costLumber": 0,
+          "rewardGold": 53,
+          "rewardLumber": 0,
+          "reputation": 4,
+          "label": "Send an independent yard order to Ryukyu",
+          "outcome": "The yard has its own buyer and receipt. The silk register is not collateral.",
+          "impact": {
+            "kind": "demand",
+            "good": 4
+          }
+        }
+      ]
+    },
+    {
+      "id": 188,
+      "port": 2,
+      "gate": {
+        "kind": "priorStory",
+        "value": {
+          "story": 186,
+          "side": 1
+        }
+      },
+      "title": "Canvas That Stays off the Silk Ledger",
+      "brief": "The canvas maker has spare pieces after the covers are cut. The captain can sell the offcuts locally or buy new packing timber in Wenzhou.",
+      "routes": [
+        {
+          "destination": 2,
+          "costGold": 14,
+          "costLumber": 0,
+          "rewardGold": 38,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Offer spare canvas to small crews",
+          "outcome": "Smaller crews buy affordable pieces without becoming parties to the silk dispute.",
+          "impact": {
+            "kind": "offer",
+            "good": 4
+          }
+        },
+        {
+          "destination": 3,
+          "costGold": 20,
+          "costLumber": 0,
+          "rewardGold": 50,
+          "rewardLumber": 0,
+          "reputation": 4,
+          "label": "Book a separate Wenzhou packing order",
+          "outcome": "The new timber is booked against the packing bill, not against any outstanding silk debt.",
+          "impact": {
+            "kind": "demand",
+            "good": 6
+          }
+        }
+      ]
     }
   ]
 }

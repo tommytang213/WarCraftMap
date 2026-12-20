@@ -291,6 +291,24 @@
     }
   },
   {
+    "id": "poc_tayouan_transfer_news",
+    "year": 1624,
+    "campaignDate": "1624-10-01",
+    "round": 47,
+    "port": 5,
+    "good": 6,
+    "condition": "works",
+    "duration": 6,
+    "title": "News of the Dutch move to Tayouan reaches the quay",
+    "open": "In this voyage, the quay labels timber for new construction separately from planks reserved for fishermen.",
+    "closed": "In this voyage, the same piles serve both wharves. Small boats have trouble finding repair planks.",
+    "normalAsk": 0,
+    "normalBid": 0,
+    "divertedAsk": 2,
+    "divertedBid": 1,
+    "source": "https://nchdb.boch.gov.tw/embed/assets/overview/monument/20230901000001"
+  },
+  {
     "id": "poc_tayouan_silk_dispute",
     "year": 1628,
     "campaignDate": "1628-10-01",
@@ -306,7 +324,14 @@
     "normalAsk": 0,
     "normalBid": 0,
     "divertedAsk": 2,
-    "divertedBid": -1
+    "divertedBid": -1,
+    "legacy": {
+      "story": 186,
+      "side": 0,
+      "ask": -1,
+      "bid": 1,
+      "text": "Alternate outcome: the old register distinguishes locally weighed silk from company orders, clearing a small shelf without settling the disputed foreign claims."
+    }
   },
   {
     "id": "poc_hirado_reopening",

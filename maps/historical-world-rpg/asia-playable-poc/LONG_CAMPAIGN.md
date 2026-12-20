@@ -391,3 +391,13 @@ response when the news arrives. In Quanzhou, captains can separate civilian
 rice from disputed official cargo or commission independently witnessed
 cloth in Wenzhou. Each commitment unlocks its own personal sequel; no
 choice changes the real surrender, seizes a city or receives both payouts.
+
+### 1624–1628: Tayouan's two books
+
+The [Bureau of Cultural Heritage](https://nchdb.boch.gov.tw/embed/assets/overview/monument/20230901000001)
+documents the 1624 relocation from Penghu to Tayouan and the later naming
+of the fort. The map's October notice and timber or silk arrangements
+are fictional. Captains can preserve a separately witnessed silk shelf
+or finance independent packing cloth. This changes the captain's next
+commission and, if the silk route was actually settled first, the later
+1628 price response. No choice claims original territorial authority.
