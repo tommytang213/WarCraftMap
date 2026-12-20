@@ -15,6 +15,8 @@
     unit array WC3PocCivicWoodActor
     integer array WC3PocCivicSelectionCount
     integer array WC3PocGranaryReady
+    integer array WC3PocExchangeSteward
+    integer array WC3PocExchangeUntil
     integer array WC3PocGrainCaptain
     integer array WC3PocGrainController
     integer array WC3PocGrainOffice

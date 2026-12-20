@@ -3,6 +3,8 @@ function WC3Poc_OfficeVacate takes integer port returns nothing
     local integer captain = WC3PocOfficeCaptain[port]
     local integer crew = WC3PocOfficeCompanion[port]
     set WC3PocGrainCaptain[port] = 0
+    set WC3PocExchangeSteward[port] = 0
+    set WC3PocExchangeUntil[port] = 0
     if captain > 0 and crew > 0 then
         set WC3PocOfficeAtPort[(captain - 1) * 8 + crew] = 0
         set WC3PocOfficeCaptain[port] = 0

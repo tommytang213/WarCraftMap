@@ -441,6 +441,9 @@ function WC3Poc_CivicBoard takes player p, integer port returns nothing
     call WC3Poc_Say(p, WC3PocCouncilName[port] + " | steward: " + held + " | local trust " + I2S(WC3PocPortRespect[i * 32 + port]) + ".")
     call WC3Poc_Say(p, WC3PocCivicWorkName[port] + " tier " + I2S(WC3PocCivicLevel[port]) + ". -civic charter / improve / collect.")
     call WC3Poc_OfficeBoard(p, port)
+    if port == 2 then
+        call WC3Poc_Say(p, "Quanzhou guild exchange: -warehouse exchange status.")
+    endif
     if WC3PocCivicGood[port] == 1 then
         if WC3PocGrainCaptain[port] > 0 then
             call WC3Poc_Say(p, "Grain works order is on. It pauses without room, supplies, an on-duty deputy or open services. -civic grain off")

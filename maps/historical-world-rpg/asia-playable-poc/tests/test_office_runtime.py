@@ -14,7 +14,7 @@ class OfficeTests(unittest.TestCase):
         fields = (
             "OfficeCaptain OfficeCompanion OfficeAtPort OfficeTurnover OfficeSince Steward "
             "Governance CrewUnit CrewTrust OfficeSpecialty MarketOffer OfferCap "
-            "CivicLevel CivicGood FreeReserve CivicCredits PoliticalOwner PoliticalPressure PortRepairUntil CivicSavings GranaryReady GranaryStorage GrainCaptain GrainController GrainOffice GrainNext ResearchStage"
+            "CivicLevel CivicGood FreeReserve CivicCredits PoliticalOwner PoliticalPressure PortRepairUntil CivicSavings GranaryReady GranaryStorage GrainCaptain GrainController GrainOffice GrainNext ResearchStage ExchangeSteward ExchangeUntil"
         )
         self.s = {f"WC3Poc{k}": defaultdict(int) for k in fields.split()}
         for field, vals in {
