@@ -192,7 +192,8 @@ class RelicTests(unittest.TestCase):
         loaded = False
         s = dict(GetPlayerId=int, I2S=str, GetItemName=str, GetUnitName=str,
                  WC3PocCivicWoodActor={0: "Captain", 1: "Captain"},
-                 WC3PocCivicSelectionCount=selection,
+                 WC3PocCivicSelectionCount=selection, WC3PocCarrier={0: "Other unit"},
+                 WC3PocCargoUsed={0: 5}, WC3Poc_HoldCapacity=lambda i,u:16,
                  WC3Poc_CrewAlive=lambda u,p: p == 0 and u == "Captain" and alive,
                  IsUnitHidden=lambda _: hidden, IsUnitIllusion=lambda _: False, IsUnitLoaded=lambda _: loaded,
                  WC3Poc_Say=lambda p,m: calls.append((p,m)),
@@ -216,3 +217,16 @@ class RelicTests(unittest.TestCase):
         self.assertEqual(len(calls), 5)
         self.assertTrue(all(m.startswith("Select a single") for _,m in calls))
         self.assertEqual(items, ["Original Timber", None])
+        calls.clear()
+        alive = True
+        s["WC3PocCarrier"][0] = "Captain"
+        report(0)
+        self.assertEqual(calls[-1], (0, "Separate trade hold: 5/16. See -market manifest for lots and freight bonds."))
+        self.assertEqual(len(calls), 3)
+        calls.clear()
+        items.clear()
+        report(0)
+        self.assertEqual(calls, [(0, "The selected unit has no native inventory."),
+                                 (0, "Separate trade hold: 5/16. See -market manifest for lots and freight bonds.")])
+        self.assertEqual(s["WC3PocCargoUsed"], {0: 5})
+        self.assertEqual(s["WC3PocCarrier"], {0: "Captain"})

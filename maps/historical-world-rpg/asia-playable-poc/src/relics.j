@@ -162,10 +162,15 @@ function WC3Poc_RelicSelectedBag takes player p returns nothing
     local unit u = WC3PocCivicWoodActor[i]
     if WC3PocCivicSelectionCount[i] != 1 or not WC3Poc_CrewAlive(u, p) or IsUnitHidden(u) or IsUnitIllusion(u) or IsUnitLoaded(u) then
         call WC3Poc_Say(p, "Select a single living unit you own again to inspect its native bag.")
-    elseif UnitInventorySize(u) == 0 then
-        call WC3Poc_Say(p, "The selected unit has no native inventory.")
     else
-        call WC3Poc_ReadNativeBag(p, u, GetUnitName(u))
+        if UnitInventorySize(u) == 0 then
+            call WC3Poc_Say(p, "The selected unit has no native inventory.")
+        else
+            call WC3Poc_ReadNativeBag(p, u, GetUnitName(u))
+        endif
+        if u == WC3PocCarrier[i] and WC3PocCargoUsed[i] > 0 then
+            call WC3Poc_Say(p, "Separate trade hold: " + I2S(WC3PocCargoUsed[i]) + "/" + I2S(WC3Poc_HoldCapacity(i, u)) + ". See -market manifest for lots and freight bonds.")
+        endif
     endif
     set u = null
 endfunction

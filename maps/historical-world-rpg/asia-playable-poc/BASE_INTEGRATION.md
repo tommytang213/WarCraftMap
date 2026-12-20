@@ -276,3 +276,9 @@ When open, 35 gold and 8 lumber restore ordinary production once. A duplicate
 owner notice does not undo the repair. Customs ownership, charter and savings
 stay intact. The fixture simulates the owner-change native; live Reforged
 verification is still required.
+
+The same selected-unit bag view shows separate trade-hold capacity only
+if the selection is the exact loaded carrier. A vessel with no physical
+inventory can still have trade lots. The summary points to the detailed
+market manifest, without treating physical items as cargo, inspecting a
+different selected unit's hold, discarding lots or altering freight.
