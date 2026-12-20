@@ -13,6 +13,9 @@ class PanelTests(unittest.TestCase):
         active = {"player": 0, "dialog": "p0", "button": "fleet"}
         s = dict(WC3PocHarborPanel=defaultdict(lambda: None, {0: "p0", 1: "p1"}),
                  WC3PocMarketMenu={0:"m0",1:"m1"}, WC3PocStoryMenu={0:"s0",1:"s1"},
+                 WC3PocFreightMenu={0:"f0",1:"f1"},
+                 WC3Poc_FreightMenuClick=lambda *args:pages.append(("freight click",*args)),
+                 WC3Poc_FreightMenuShow=lambda *args:pages.append(("freight",*args)),
                  WC3Poc_StoryMenuClick=lambda *args:pages.append(("story click",*args)),
                  WC3Poc_StoryMenuBoard=lambda p,i,page:pages.append(("stories",p,i)),
                  WC3Poc_MarketMenuClick=lambda *args:pages.append(("market click",*args)),
@@ -51,7 +54,7 @@ class PanelTests(unittest.TestCase):
         for tab in ("stories", "freight"):
             active.update(button=tab)
             s["WC3Poc_PanelClick"]()
-            self.assertEqual(pages[-1], (tab, 0, 0))
+            self.assertEqual(pages[-1], (tab, 0, 0, 1, 0, False) if tab == "freight" else (tab, 0, 0))
 
         active.update(dialog="p0", button="details")
         s["WC3Poc_PanelClick"]()
@@ -159,3 +162,55 @@ class PanelTests(unittest.TestCase):
         action(0,0,6)
         self.assertEqual(calls,[("traveler",0,0,"selected"),("detail",0,0,False),
                                 ("pick",0,0,1),("detail",0,0,False)])
+
+    def test_freight_accepts_only_the_quoted_ship_and_active_order(self):
+        calls = []
+        g = dict(WC3PocFreightShown={0:-3}, WC3PocDispatchActive={0:0},
+                 DialogDisplay=lambda *a:calls.append(("display",*a)), WC3PocHarborPanel={0:"home"},
+                 WC3PocFreightOfferId={}, WC3PocDispatchFrom={}, WC3Poc_DispatchOffer=lambda _:True,
+                 WC3Poc_RouteFreightDelivery=lambda *a:calls.append(("delivery route",*a)),
+                 WC3PocFreightAt={0:2}, WC3PocFreightPage={0:1},
+                 WC3Poc_LocalPort=lambda _:2, WC3PocFreightCarrier={0:"quoted"},
+                 WC3PocCarrier={0:"changed"}, WC3PocDispatchCarrier={0:"quoted"},
+                 WC3PocFreightDeadline={0:10}, WC3PocDispatchDeadline={0:10},
+                 WC3Poc_FreightMenuShow=lambda *a:calls.append(("show",*a)),
+                 WC3Poc_DispatchBook=lambda *a:calls.append(("book",*a)),
+                 WC3Poc_DispatchClose=lambda *a:calls.append(("close",*a)),
+                 WC3Poc_RouteFreightReturn=lambda *a:calls.append(("return route",*a)),
+                 WC3Poc_DispatchReturn=lambda *a:calls.append(("return",*a)))
+        run_functions(g, [(SRC,"WC3Poc_FreightMenuAction")])
+        action = g["WC3Poc_FreightMenuAction"]
+        action(0,0,8)
+        self.assertEqual(calls.pop(), ("show",0,0,1,0,False))
+        g["WC3PocCarrier"][0] = "quoted"
+        action(0,0,8)
+        self.assertEqual(calls, [("book",0,0,3,True),("show",0,0,1,0,False)])
+        calls.clear()
+        g["WC3PocDispatchActive"][0] = 3
+        action(0,0,8)
+        self.assertEqual(calls.pop(), ("show",0,0,1,0,False))
+        g["WC3PocFreightShown"][0] = 3
+        action(0,0,11)
+        self.assertEqual(calls.pop(), ("show",0,0,1,0,True))
+        action(0,0,12)
+        self.assertEqual(calls, [("close",0,0,False),("show",0,0,1,0,False)])
+        calls.clear()
+        action(0,0,9)
+        action(0,0,10)
+        self.assertEqual(calls[::2], [("return route",0,0),("return",0,0)])
+        calls.clear()
+        g["WC3PocDispatchDeadline"][0] = 11
+        action(0,0,8)
+        self.assertEqual(calls, [("show",0,0,1,0,False)])
+
+    def test_freight_click_rejects_foreign_and_replayed_handles(self):
+        calls = []
+        g = dict(WC3PocFreightButton=defaultdict(lambda:None,{12:"own",28:"other"}),
+                 WC3PocFreightMenu={0:"freight"},
+                 DialogDisplay=lambda *a:calls.append(("show",*a)),
+                 WC3Poc_FreightMenuAction=lambda *a:calls.append(("act",*a)))
+        run_functions(g, [(SRC,"WC3Poc_FreightMenuClick")])
+        click = g["WC3Poc_FreightMenuClick"]
+        for button in (None,"other","own","own"):
+            click(0,0,button)
+        self.assertEqual(calls,[("show",0,"freight",False),("act",0,0,12)])

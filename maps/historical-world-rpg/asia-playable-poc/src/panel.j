@@ -343,11 +343,160 @@ function WC3Poc_StoryMenuClick takes player p, integer i, button clicked returns
     endif
 endfunction
 
+function WC3Poc_FreightAdd takes integer i, integer buttonId, string label returns nothing
+    set WC3PocFreightButton[i * 16 + buttonId] = DialogAddButton(WC3PocFreightMenu[i], label, 0)
+endfunction
+
+function WC3Poc_FreightMenuShow takes player p, integer i, integer page, integer offer, boolean confirmAbandon returns nothing
+    local integer port = WC3Poc_LocalPort(p)
+    local integer active = WC3PocDispatchActive[i]
+    local integer n = 0
+    local integer found = 0
+    local integer slot = 0
+    local integer pay = 0
+    call DialogClear(WC3PocFreightMenu[i])
+    loop
+        exitwhen n >= 16
+        set WC3PocFreightButton[i * 16 + n] = null
+        set WC3PocFreightOfferId[i * 16 + n] = 0
+        set n = n + 1
+    endloop
+    set WC3PocFreightPage[i] = page
+    set WC3PocFreightAt[i] = port
+    set WC3PocFreightShown[i] = active
+    set WC3PocFreightDeadline[i] = WC3PocDispatchDeadline[i]
+    set WC3PocFreightCarrier[i] = WC3PocDispatchCarrier[i]
+    if active > 0 then
+        if confirmAbandon then
+            call DialogSetMessage(WC3PocFreightMenu[i], "Abandon the order and forfeit your bond?")
+            call WC3Poc_FreightAdd(i, 12, "Confirm freight abandonment")
+            call WC3Poc_FreightAdd(i, 13, "Keep the freight order")
+        else
+            call DialogSetMessage(WC3PocFreightMenu[i], WC3PocDispatchTitle[active] + " | " + WC3PocPortName[WC3PocDispatchTo[active]])
+            call WC3Poc_Say(p, "Council rounds remaining: " + I2S(IMaxBJ(0, WC3PocDispatchDeadline[i] - WC3PocCouncilRounds)) + ".")
+            if WC3Poc_PoliticalTradeOpen(p, WC3PocDispatchTo[active]) then
+                call WC3Poc_FreightAdd(i, 7, "Mark delivery harbor")
+                call WC3Poc_FreightAdd(i, 8, "Deliver bonded freight")
+            else
+                call WC3Poc_FreightAdd(i, 9, "Mark bond return harbor")
+                call WC3Poc_FreightAdd(i, 10, "Return to reclaim the bond")
+            endif
+            call WC3Poc_FreightAdd(i, 11, "Abandon freight")
+        endif
+    elseif offer > 0 then
+        set WC3PocFreightShown[i] = -offer
+        set WC3PocFreightCarrier[i] = WC3PocCarrier[i]
+        set pay = WC3PocDispatchPay[offer]
+        call DialogSetMessage(WC3PocFreightMenu[i], WC3PocDispatchTitle[offer])
+        call WC3Poc_Say(p, WC3PocDispatchBrief[offer])
+        call WC3Poc_Say(p, WC3PocPortName[WC3PocDispatchTo[offer]] + " | " + WC3PocGoodName[WC3PocDispatchGood[offer]] + " x" + I2S(WC3PocDispatchLots[offer]))
+        if WC3PocDispatchStudy[offer] > 0 and not WC3PocBranchStudyDone[i * 32 + WC3PocDispatchStudy[offer]] then
+            call WC3Poc_Say(p, "Required research: " + WC3PocBranchStudyName[WC3PocDispatchStudy[offer]])
+        elseif not WC3Poc_PoliticalTradeOpen(p, WC3PocDispatchTo[offer]) then
+            call WC3Poc_Say(p, WC3Poc_MarketClosedMessage(p, WC3PocDispatchTo[offer]))
+        elseif not WC3PocDispatchClosed[i * 64 + offer] then
+            call WC3Poc_FreightAdd(i, 7, "Book (10 gold bond) | Payment: " + I2S(pay))
+        elseif WC3Poc_DispatchRenewable(i, offer) then
+            call WC3Poc_FreightAdd(i, 8, "Renew (10 gold bond) | Payment: " + I2S(pay - 8))
+        endif
+        call WC3Poc_FreightAdd(i, 13, "Back to freight offers")
+    else
+        call DialogSetMessage(WC3PocFreightMenu[i], WC3PocPortName[port] + " | Freight offers")
+        set n = 1
+        loop
+            exitwhen n > WC3PocDispatchCount
+            if port > 0 and WC3PocDispatchFrom[n] == port and WC3Poc_DispatchOffer(n) and (not WC3PocDispatchClosed[i * 64 + n] or WC3Poc_DispatchRenewable(i, n)) then
+                if found >= (page - 1) * 5 and slot < 5 then
+                    set WC3PocFreightOfferId[i * 16 + slot] = n
+                    call WC3Poc_FreightAdd(i, slot, WC3PocDispatchTitle[n])
+                    set slot = slot + 1
+                endif
+                set found = found + 1
+            endif
+            set n = n + 1
+        endloop
+        if found == 0 then
+            call DialogSetMessage(WC3PocFreightMenu[i], "No freight offers nearby.")
+        endif
+        if found > page * 5 then
+            call WC3Poc_FreightAdd(i, 5, "Next offers")
+        endif
+        if page > 1 then
+            call WC3Poc_FreightAdd(i, 6, "Previous offers")
+        endif
+    endif
+    call WC3Poc_FreightAdd(i, 14, "Back to the logbook")
+    call DialogDisplay(p, WC3PocFreightMenu[i], true)
+endfunction
+
+function WC3Poc_FreightMenuAction takes player p, integer i, integer action returns nothing
+    local integer n = WC3PocFreightShown[i]
+    local integer active = WC3PocDispatchActive[i]
+    local integer port = WC3PocFreightAt[i]
+    local integer page = WC3PocFreightPage[i]
+    local integer offering = 0
+    if action == 14 then
+        call DialogDisplay(p, WC3PocHarborPanel[i], true)
+        return
+    elseif active > 0 and active == n and WC3PocFreightDeadline[i] == WC3PocDispatchDeadline[i] and WC3PocFreightCarrier[i] == WC3PocDispatchCarrier[i] then
+        if action == 7 then
+            call WC3Poc_RouteFreightDelivery(p, i)
+        elseif action == 8 then
+            call WC3Poc_DispatchClose(p, i, true)
+        elseif action == 9 then
+            call WC3Poc_RouteFreightReturn(p, i)
+        elseif action == 10 then
+            call WC3Poc_DispatchReturn(p, i)
+        elseif action == 11 then
+            call WC3Poc_FreightMenuShow(p, i, page, 0, true)
+            return
+        elseif action == 12 then
+            call WC3Poc_DispatchClose(p, i, false)
+        endif
+    elseif active == 0 and WC3Poc_LocalPort(p) == port and port > 0 then
+        if action >= 0 and action < 5 and n == 0 then
+            set offering = WC3PocFreightOfferId[i * 16 + action]
+            if offering > 0 and WC3PocDispatchFrom[offering] == port and WC3Poc_DispatchOffer(offering) then
+                call WC3Poc_FreightMenuShow(p, i, page, offering, false)
+                return
+            endif
+        elseif action == 5 and n == 0 then
+            set page = page + 1
+        elseif action == 6 and n == 0 and page > 1 then
+            set page = page - 1
+        elseif (action == 7 or action == 8) and n < 0 and WC3PocFreightCarrier[i] != null and WC3PocFreightCarrier[i] == WC3PocCarrier[i] then
+            call WC3Poc_DispatchBook(p, i, -n, action == 8)
+        endif
+    endif
+    call WC3Poc_FreightMenuShow(p, i, page, 0, false)
+endfunction
+
+function WC3Poc_FreightMenuClick takes player p, integer i, button clicked returns nothing
+    local integer n = 0
+    if clicked != null then
+        loop
+            exitwhen n >= 16
+            if clicked == WC3PocFreightButton[i * 16 + n] then
+                set WC3PocFreightButton[i * 16 + n] = null
+                call DialogDisplay(p, WC3PocFreightMenu[i], false)
+                call WC3Poc_FreightMenuAction(p, i, n)
+                return
+            endif
+            set n = n + 1
+        endloop
+    endif
+endfunction
+
 function WC3Poc_PanelClick takes nothing returns nothing
     local player p = GetTriggerPlayer()
     local integer i = GetPlayerId(p)
     local integer mode = 0
     if i < 0 or i >= 12 then
+        set p = null
+        return
+    endif
+    if GetClickedDialog() != null and GetClickedDialog() == WC3PocFreightMenu[i] then
+        call WC3Poc_FreightMenuClick(p, i, GetClickedButton())
         set p = null
         return
     endif
@@ -371,7 +520,7 @@ function WC3Poc_PanelClick takes nothing returns nothing
         elseif mode == 6 then
             call WC3Poc_StoryMenuBoard(p, i, 1)
         elseif mode == 7 then
-            call WC3Poc_DispatchBoard(p, i)
+            call WC3Poc_FreightMenuShow(p, i, 1, 0, false)
         elseif mode == 8 then
             call DialogDisplay(p, WC3PocLogbookDetails[i], true)
         elseif mode == 9 then
@@ -416,6 +565,7 @@ function WC3Poc_PanelInit takes nothing returns nothing
     local dialog details = null
     local dialog market = null
     local dialog stories = null
+    local dialog freight = null
     local integer i = 0
     local integer key = 0
     loop
@@ -424,7 +574,7 @@ function WC3Poc_PanelInit takes nothing returns nothing
             set key = i * 24
             set picker = DialogCreate()
             set WC3PocHarborPanel[i] = picker
-            call DialogSetMessage(picker, "Harbor Trials | Read-only logbook")
+            call DialogSetMessage(picker, "Harbor Trials | Captain's logbook")
             set WC3PocHarborPanelOption[key] = DialogAddButton(picker, "Harbor overview", 79)
             set WC3PocHarborPanelOption[key + 1] = DialogAddButton(picker, "Fleet and companies", 70)
             set WC3PocHarborPanelOption[key + 2] = DialogAddButton(picker, "Ports and charters", 80)
@@ -454,6 +604,9 @@ function WC3Poc_PanelInit takes nothing returns nothing
             set stories = DialogCreate()
             set WC3PocStoryMenu[i] = stories
             call TriggerRegisterDialogEvent(click, stories)
+            set freight = DialogCreate()
+            set WC3PocFreightMenu[i] = freight
+            call TriggerRegisterDialogEvent(click, freight)
             call TriggerRegisterPlayerChatEvent(chat, Player(i), "-harbor menu", true)
         endif
         set i = i + 1
@@ -474,6 +627,7 @@ function WC3Poc_PanelInit takes nothing returns nothing
     set details = null
     set market = null
     set stories = null
+    set freight = null
     set click = null
     set chat = null
 endfunction

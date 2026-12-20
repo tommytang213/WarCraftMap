@@ -15,3 +15,11 @@
     integer array WC3PocStoryMenuAt
     integer array WC3PocStoryMenuShown
     integer array WC3PocStoryMenuBranch
+    dialog array WC3PocFreightMenu
+    button array WC3PocFreightButton
+    integer array WC3PocFreightOfferId
+    integer array WC3PocFreightAt
+    integer array WC3PocFreightPage
+    integer array WC3PocFreightShown
+    integer array WC3PocFreightDeadline
+    unit array WC3PocFreightCarrier
