@@ -14,3 +14,4 @@
     boolean array WC3PocDispatchFulfilled
     boolean array WC3PocDispatchRenewing
     integer array WC3PocDispatchRenewAfter
+    boolean array WC3PocCountryBondReady

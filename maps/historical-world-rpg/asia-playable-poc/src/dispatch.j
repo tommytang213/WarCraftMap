@@ -81,16 +81,25 @@ function WC3Poc_DispatchReturn takes player p, integer i returns boolean
     local integer kind = WC3PocDispatchGood[n]
     local integer lots = WC3PocDispatchLots[n]
     local unit u = WC3PocDispatchCarrier[i]
+    local integer refund = 6
+    if WC3PocCountryBondReady[i] and WC3Poc_SponsorAudience(i, 11) then
+        set refund = 10
+    endif
     if n <= 0 or WC3PocCouncilRounds >= WC3PocDispatchDeadline[i] or WC3Poc_PoliticalTradeOpen(p, WC3PocDispatchTo[n]) then
         call WC3Poc_Say(p, "A bond return requires an active order and a destination closed to you before the deadline.")
     elseif not WC3Poc_PoliticalTradeOpen(p, fromPort) or u == null or u != WC3PocCarrier[i] or WC3PocCargo[i * 16 + kind] < lots or WC3Poc_FindPortMatching(p, u, fromPort) != fromPort or WC3Poc_HasIllicitPrefix(i, kind, lots) then
         call WC3Poc_Say(p, "Bring the exact carrier and lawful bonded goods back to the open booking harbor.")
-    elseif WC3Poc_StoryCost(p, -6, 0) then
+    elseif WC3Poc_StoryCost(p, -refund, 0) then
         set WC3PocDispatchClosed[i * 64 + n] = true
         set WC3PocDispatchActive[i] = 0
         set WC3PocDispatchRenewing[i] = false
         set WC3PocDispatchCarrier[i] = null
-        call WC3Poc_Say(p, "Order closed after the port closure. The sponsor returned 6 of your 10 gold bond; you kept the goods.")
+        if refund == 10 then
+            set WC3PocCountryBondReady[i] = false
+            call WC3Poc_Say(p, "Country guarantee redeemed: your full 10 gold bond was returned. You kept the goods.")
+        else
+            call WC3Poc_Say(p, "Order closed after the port closure. The sponsor returned 6 of your 10 gold bond; you kept the goods.")
+        endif
         set u = null
         return true
     endif
@@ -172,7 +181,11 @@ function WC3Poc_DispatchBoard takes player p, integer i returns nothing
         call WC3Poc_Say(p, "Council rounds remaining: " + I2S(IMaxBJ(0, WC3PocDispatchDeadline[i] - WC3PocCouncilRounds)) + ".")
         if WC3PocCouncilRounds < WC3PocDispatchDeadline[i] and not WC3Poc_PoliticalTradeOpen(p, WC3PocDispatchTo[n]) then
             call WC3Poc_Say(p, "The destination closed after booking. The deadline has not changed. Use -route return to mark the booking harbor.")
-            call WC3Poc_Say(p, "Before the deadline, take the same loaded carrier back to " + WC3PocPortName[WC3PocDispatchFrom[n]] + " and use -dispatch return for a 6 gold partial bond refund.")
+            if WC3PocCountryBondReady[i] and WC3Poc_SponsorAudience(i, 11) then
+                call WC3Poc_Say(p, "Before the deadline, take the same loaded carrier back to " + WC3PocPortName[WC3PocDispatchFrom[n]] + " and use -dispatch return to claim your full 10 gold guarantee.")
+            else
+                call WC3Poc_Say(p, "Before the deadline, take the same loaded carrier back to " + WC3PocPortName[WC3PocDispatchFrom[n]] + " and use -dispatch return for a 6 gold partial bond refund.")
+            endif
         endif
         return
     endif

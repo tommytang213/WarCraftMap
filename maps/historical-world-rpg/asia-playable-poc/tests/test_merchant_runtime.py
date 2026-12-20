@@ -13,13 +13,13 @@ class MerchantRuntimeTests(unittest.TestCase):
         fields = (
             "LotBasis LotOrigin LotIllicit PirateInfamy PiratePrizeProceeds Cargo CargoUsed MerchantProfit MerchantScore MerchantRoutes "
             "PortRespect GazetteAskNow GazetteBidNow OfferPrice BidPrice MarketOffer MarketDemand "
-            "Carrier PortVisitor DispatchActive DispatchStudy DispatchGood DispatchLots DispatchRenewing DispatchRenewAfter DispatchFulfilled ResearchStage GoodName PiracyRiskUntil OfferCap DemandCap PoliticalPressure"
+            "Carrier PortVisitor DispatchActive CountryBondReady DispatchStudy DispatchGood DispatchLots DispatchRenewing DispatchRenewAfter DispatchFulfilled ResearchStage GoodName PiracyRiskUntil OfferCap DemandCap PoliticalPressure"
         )
         self.s = {f"WC3Poc{name}": defaultdict(int) for name in fields.split()}
         self.cash = 100
         self.open = True
         self.s.update(
-            WC3Poc_HoldCapacity=lambda *_: 12, IMaxBJ=max, IMinBJ=min, I2S=str, GetPlayerId=lambda p: p,
+            WC3Poc_HoldCapacity=lambda *_: 12, WC3Poc_SponsorAudience=lambda *_:False, IMaxBJ=max, IMinBJ=min, I2S=str, GetPlayerId=lambda p: p,
             WC3Poc_Say=lambda p, message: None, WC3Poc_MarketClosedMessage=lambda *_: "closed",
             WC3Poc_AccordTariff=lambda *_: 0, WC3Poc_RecognitionTariff=lambda *_: 0, WC3Poc_HavenSite=lambda port: port in (3, 7), WC3Poc_HavenMemberAt=lambda *_: False,
             WC3Poc_StoryCost=self.cost, WC3Poc_FindPortMatching=lambda p, u, n: n,
@@ -568,3 +568,34 @@ class MerchantRuntimeTests(unittest.TestCase):
                     self.assertEqual((s["WC3PocMarketOffer"][key],s["WC3PocMarketDemand"][key]),(cap,wanted))
         self.assertEqual(s["WC3PocMerchantScore"][0],0)
         self.assertEqual(s["WC3PocMerchantProfit"][0],self.cash-1000000)
+
+    def test_full_bond_country_guarantee_only_spends_on_valid_return(self):
+        s=self.s
+        for k, values in {
+            "DispatchActive":{0:3},"DispatchFrom":{3:1},"DispatchTo":{3:2},"DispatchDeadline":{0:20},
+            "DispatchGood":{3:4},"DispatchLots":{3:1},"DispatchCarrier":{0:"ship"},"DispatchClosed":{},
+            "CountryBondReady":{0:True},"Carrier":{0:"ship"},"Cargo":{4:1},"CargoUsed":{0:1}
+        }.items():
+            s["WC3Poc"+k].update(values) if "WC3Poc"+k in s else s.setdefault("WC3Poc"+k,defaultdict(int,values))
+        destination, allied=[True],[True]
+        s.update(WC3Poc_PoliticalTradeOpen=lambda p,port: port==1 or destination[0],
+                 WC3Poc_SponsorAudience=lambda i,f: i==0 and f==11 and allied[0])
+        run_functions(s, [(SRC/"dispatch.j","WC3Poc_DispatchReturn")])
+        again=s["WC3Poc_DispatchReturn"]
+        self.cash=90
+        self.assertFalse(again(0,0))
+        self.assertTrue(s["WC3PocCountryBondReady"][0])
+        destination[0]=False
+        allied[0]=False
+        self.assertTrue(again(0,0))
+        self.assertTrue(s["WC3PocCountryBondReady"][0])
+        self.assertEqual(self.cash,96)
+        # Start a separately bonded order with the same intact load.
+        self.cash -= 10
+        s["WC3PocDispatchActive"][0]=3
+        s["WC3PocDispatchCarrier"][0]="ship"
+        allied[0]=True
+        self.assertTrue(again(0,0))
+        self.assertFalse(s["WC3PocCountryBondReady"][0])
+        self.assertEqual((self.cash,s["WC3PocCargoUsed"][0],s["WC3PocCargo"][4]),(96,1,1))
+        self.assertFalse(again(0,0))

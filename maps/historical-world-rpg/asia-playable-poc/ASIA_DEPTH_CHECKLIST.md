@@ -109,3 +109,12 @@ market code also exercised purchase, valuation, provenance, sale and
 restocking across all 11 ports and 6 goods under early, middle, and late
 quotation conditions (trust, blockade, piracy and overlapping price effects).
 These are offline behavioral checks, not native playtime or balance claims.
+
+**Country commendations:** Completing the original sponsor's rank-5
+commission now earns a one-time choice-dependent claim at the actual
+delivery harbor, while that alliance remains bilateral. Guangzhou's
+sponsor supplies 2 rice lots to the public market where there is room;
+the Ryukyu branch can receive a standard rig on the exact present,
+unassigned Escort; the Manila branch earns a full-bond guarantee for one
+eligible embargo return. Ordinary requirements still apply; this does not
+raise rank, pay for a missing ship, or stack a second refund.

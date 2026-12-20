@@ -94,6 +94,72 @@ function WC3Poc_RankCommissionRead takes player p, integer i, integer sponsor, i
     endloop
 endfunction
 
+function WC3Poc_CountryCommendationPort takes integer i, integer sponsor returns integer
+    local integer n = 1
+    local integer done = 0
+    if not WC3Poc_SponsorAudience(i, sponsor) then
+        return 0
+    endif
+    loop
+        exitwhen n > WC3PocStoryCount
+        if WC3PocStoryGateKind[n] == 14 and WC3PocStoryGateValue[n] == sponsor then
+            set done = WC3PocStoryResult[i * 256 + n]
+            if done == 2 * n or done == 2 * n + 1 then
+                return WC3PocStoryDestination[done]
+            endif
+            return 0
+        endif
+        set n = n + 1
+    endloop
+    return 0
+endfunction
+
+function WC3Poc_CountryCommendation takes player p returns boolean
+    local integer i = GetPlayerId(p)
+    local integer sponsor = WC3Poc_OriginalSponsor(i)
+    local integer port = WC3Poc_CountryCommendationPort(i, sponsor)
+    local integer key = WC3PocShipSelected[i]
+    local integer rice = port * 16 + 1
+    local unit ship = WC3PocShip[key]
+    if WC3PocCountryCommendation[i] then
+        call WC3Poc_Say(p, "Your country commendation is already recorded.")
+    elseif port == 0 or WC3Poc_LocalPort(p) != port or not WC3Poc_PoliticalTradeOpen(p, port) then
+        call WC3Poc_Say(p, "Complete your rank 5 commission, then return to its delivery harbor while allied with your original country.")
+    elseif sponsor == 7 then
+        if WC3PocMarketOffer[rice] + 2 > WC3PocOfferCap[rice] then
+            call WC3Poc_Say(p, "The country will release 2 rice lots when the public market has room.")
+        else
+            set WC3PocMarketOffer[rice] = WC3PocMarketOffer[rice] + 2
+            set WC3PocCountryCommendation[i] = true
+            call WC3Poc_Say(p, "Country commendation: 2 rice lots supplied to the public market, not your hold.")
+            set ship = null
+            return true
+        endif
+    elseif sponsor == 10 then
+        if key <= i * 8 or key > i * 8 + 6 or WC3PocShipClass[key] != 2 or WC3PocShipRigged[key] or ship == null or GetOwningPlayer(ship) != p or GetUnitTypeId(ship) == 0 or GetWidgetLife(ship) <= 0.405 or IsUnitHidden(ship) or IsUnitLoaded(ship) or WC3Poc_FindPortMatching(p, ship, port) != port or WC3Poc_ShipAssigned(i, key, ship) then
+            call WC3Poc_Say(p, "Select your living, unassigned Escort at the berth before claiming its standard rig.")
+        else
+            call WC3Poc_InstallRig(key)
+            set WC3PocCountryCommendation[i] = true
+            call WC3Poc_Say(p, "Country commendation: standard rig fitted to your selected Escort at no charge.")
+            set ship = null
+            return true
+        endif
+    elseif sponsor == 11 and not WC3PocCountryBondReady[i] then
+        set WC3PocCountryBondReady[i] = true
+        set WC3PocCountryCommendation[i] = true
+        call WC3Poc_Say(p, "Country commendation: a one-time guarantee returns your full bond when an embargo forces an eligible order back.")
+        set ship = null
+        return true
+    endif
+    set ship = null
+    return false
+endfunction
+
+function WC3Poc_CountryCommendationChat takes nothing returns nothing
+    call WC3Poc_CountryCommendation(GetTriggerPlayer())
+endfunction
+
 function WC3Poc_RankRead takes nothing returns nothing
     local player p = GetTriggerPlayer()
     local integer i = GetPlayerId(p)
@@ -101,6 +167,7 @@ function WC3Poc_RankRead takes nothing returns nothing
     local integer freight = WC3Poc_SponsorDispatchKind(p)
     local integer works = WC3Poc_SponsorWorksKind(p)
     local integer sponsor = WC3Poc_OriginalSponsor(i)
+    local integer port = WC3Poc_CountryCommendationPort(i, sponsor)
     if WC3PocOriginalRank[i] > 0 then
         call WC3Poc_Say(p, "Original country promotion: tier " + I2S(WC3PocOriginalRank[i]) + "/5. The original country issues this rank.")
     else
@@ -129,6 +196,11 @@ function WC3Poc_RankRead takes nothing returns nothing
     else
         call WC3Poc_Say(p, "Country works warrant requires rank 4 and a current alliance with your original sponsor.")
     endif
+    if port > 0 and not WC3PocCountryCommendation[i] then
+        call WC3Poc_Say(p, "Your country commendation is ready at " + WC3PocPortName[port] + ". Use -country commendation.")
+    elseif WC3PocCountryBondReady[i] then
+        call WC3Poc_Say(p, "Your one-time full-bond guarantee is available.")
+    endif
     if sponsor >= 0 then
         call WC3Poc_RankCommissionRead(p, i, sponsor, 17, "Rank 1 commission")
         call WC3Poc_RankCommissionRead(p, i, sponsor, 14, "Rank 5 commission")
@@ -139,6 +211,7 @@ endfunction
 function WC3Poc_DeedsInit takes nothing returns nothing
     local trigger chat = CreateTrigger()
     local trigger rank = CreateTrigger()
+    local trigger commendation = CreateTrigger()
     local integer i = 0
     // Retain the base events and their conditions, changing only the three goal actions.
     call TriggerClearActions(gg_trg_SHENGLITIAOJIAN1)
@@ -154,11 +227,14 @@ function WC3Poc_DeedsInit takes nothing returns nothing
         if GetPlayerController(Player(i)) == MAP_CONTROL_USER and GetPlayerSlotState(Player(i)) == PLAYER_SLOT_STATE_PLAYING then
             call TriggerRegisterPlayerChatEvent(chat, Player(i), "-milestones", true)
             call TriggerRegisterPlayerChatEvent(rank, Player(i), "-country rank", true)
+            call TriggerRegisterPlayerChatEvent(commendation, Player(i), "-country commendation", true)
         endif
         set i = i + 1
     endloop
     call TriggerAddAction(chat, function WC3Poc_DeedChat)
     call TriggerAddAction(rank, function WC3Poc_RankRead)
+    call TriggerAddAction(commendation, function WC3Poc_CountryCommendationChat)
+    set commendation = null
     set rank = null
     set chat = null
 endfunction

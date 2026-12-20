@@ -68,3 +68,57 @@ class DeedTests(unittest.TestCase):
         self.assertTrue(all(f"TriggerClearActions(gg_trg_{trigger})" in text for trigger in expected))
         for forbidden in ("CustomVictoryBJ", "CustomDefeatBJ", "PauseGame", "SetPlayerState"):
             self.assertNotIn(forbidden, text)
+
+    def test_country_commendations_use_exact_completed_branch_and_cannot_redeem_twice(self):
+        s=self.s
+        rows={
+            "OriginalRank":{0:5,2:5,4:5},
+            "StoryGateKind":{1:14,2:14,3:14},
+            "StoryGateValue":{1:7,2:10,3:11},
+            "StoryResult":{1:3,514:4,1027:7},
+            "StoryDestination":{3:2,4:11,7:8},
+            "ShipSelected":{2:17}, "Ship":{17:"escort"}, "ShipClass":{17:2},
+            "ShipRigged":{}, "MarketOffer":{33:1}, "OfferCap":{33:3},
+            "CountryCommendation":{}, "CountryBondReady":{},
+        }
+        s.update({f"WC3Poc{k}":defaultdict(int,v) for k,v in rows.items()})
+        alliance, locations, assigned = {7,10,11}, {0:2,2:11,4:8}, [True]
+        owners={0:7,2:10,4:11}
+        s.update(WC3PocStoryCount=3, WC3Poc_PoliticalTradeOpen=lambda p,port: True,
+                 IsPlayerAlly=lambda a,b: ((owners.get(a)==b and b in alliance) or (owners.get(b)==a and a in alliance)),
+                 WC3Poc_LocalPort=lambda p: locations[p], GetUnitTypeId=lambda u: 1,
+                 GetOwningPlayer=lambda u: 2, GetWidgetLife=lambda u: 100.,
+                 IsUnitHidden=lambda u: False, IsUnitLoaded=lambda u: False,
+                 WC3Poc_FindPortMatching=lambda p,u,port: port, WC3Poc_ShipAssigned=lambda *args: assigned[0],
+                 WC3Poc_InstallRig=lambda key: s["WC3PocShipRigged"].__setitem__(key, True))
+        run_functions(s, [(SRC.with_name("country_identity.j"),"WC3Poc_"+n) for n in ("OriginalSponsor","SponsorAudience")]+
+                         [(SRC,"WC3Poc_"+n) for n in ("CountryCommendationPort","CountryCommendation")])
+        claim=s["WC3Poc_CountryCommendation"]
+        s["WC3PocOriginalRank"][0]=4
+        self.assertFalse(claim(0))
+        s["WC3PocOriginalRank"][0]=5
+        locations[0]=1
+        self.assertFalse(claim(0))
+        locations[0]=2
+        s["WC3PocMarketOffer"][33]=2
+        self.assertFalse(claim(0))
+        s["WC3PocMarketOffer"][33]=1
+        self.assertTrue(claim(0))
+        self.assertFalse(claim(0))
+        self.assertEqual(s["WC3PocMarketOffer"][33],3)
+
+        self.assertFalse(claim(2))
+        assigned[0]=False
+        self.assertTrue(claim(2))
+        self.assertTrue(s["WC3PocShipRigged"][17])
+        self.assertFalse(claim(2))
+        alliance.remove(11)
+        self.assertFalse(claim(4))
+        alliance.add(11)
+        s["WC3PocStoryResult"][1027]=-1
+        self.assertFalse(claim(4))
+        s["WC3PocStoryResult"][1027]=7
+        self.assertTrue(claim(4))
+        self.assertTrue(s["WC3PocCountryBondReady"][4])
+        s["WC3PocCountryBondReady"][4]=False
+        self.assertFalse(claim(4))
