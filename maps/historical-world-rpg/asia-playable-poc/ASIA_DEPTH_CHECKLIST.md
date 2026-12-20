@@ -225,3 +225,13 @@ credit. A destroyed, loaded, moved-away, or replaced unit cannot earn
 credit on that old order; no extra payment or repeated award occurs.
 This gives supply-efficient scouts a progression route through the same
 front they support, without requiring a separate coastal assault.
+
+**A closure cannot waste the first licensed commission permanently:** A
+captain who returns the exact original hull and lawful shipment to the
+booking port before the deadline may rebook the licensed commission after
+trade reopens. A new bond is required. An ordinary offer, a completed
+first delivery, or a deliberately abandoned or expired commission is
+unchanged. No return grants freight credit, trust, or a new country
+guarantee. The combined offline path exercises Manila's first licensed
+delivery through a full country refund, a subsequent standard partial
+refund, then one actual first delivery after reopening.

@@ -599,3 +599,59 @@ class MerchantRuntimeTests(unittest.TestCase):
         self.assertFalse(s["WC3PocCountryBondReady"][0])
         self.assertEqual((self.cash,s["WC3PocCargoUsed"][0],s["WC3PocCargo"][4]),(96,1,1))
         self.assertFalse(again(0,0))
+
+    def test_licensed_embargo_return_can_be_rebooked_without_double_country_benefits(self):
+        s = self.s
+        n, p, origin, dst, good = 24, 4, 8, 5, 5
+        key, cargo = p * 64 + n, p * 16 + good
+        fields = {"DispatchFrom":{n:origin}, "DispatchTo":{n:dst}, "DispatchPay":{n:120},
+                  "DispatchTitle":{n:"license"}, "DispatchStudy":{n:5}, "DispatchGood":{n:good},
+                  "DispatchLots":{n:5}, "DispatchDeadline":{}, "DispatchCarrier":{}, "DispatchClosed":{},
+                  "PortName":{origin:"Manila",dst:"Destination"}, "BranchStudyDone":{p*32+5:True},
+                  "OriginalRank":{p:5}, "CountryBondReady":{p:True}, "Carrier":{p:"ship"},
+                  "Cargo":{cargo:5}, "CargoUsed":{p:5}, "OfferCap":{dst*16+good:5}}
+        for field, values in fields.items():
+            s.setdefault("WC3Poc"+field, defaultdict(int)).update(values)
+        port, closed, trips = [origin], set(), []
+        s.update(WC3PocDispatchCount=n, Player=int, GetUnitName=str,
+                 IsPlayerAlly=lambda a,b:(a,b) in {(p,11),(11,p)},
+                 WC3Poc_DispatchOffer=lambda n:True, WC3Poc_MarketPort=lambda p:port[0],
+                 WC3Poc_VeteranFreight=lambda *pair:trips.append(pair),
+                 WC3Poc_FindPortMatching=lambda p,u,d:d if u=="ship" and d==port[0] else 0,
+                 WC3Poc_PoliticalTradeOpen=lambda p,d:d not in closed)
+        run_functions(s, [(SRC/"country_identity.j", "WC3Poc_"+name) for name in ("OriginalSponsor","SponsorAudience")]
+                      + [(SRC/"country.j", "WC3Poc_"+name) for name in ("SponsorDispatchKind","DispatchWindow")]
+                      + [(SRC/"dispatch.j","WC3Poc_Dispatch"+name) for name in ("Renewable","Book","Start","Return","Close")])
+        for _ in range(5):
+            s["WC3Poc_LotAdd"](p,good,11,origin)
+        start, cancel, close = (s["WC3Poc_Dispatch"+name] for name in ("Start","Return","Close"))
+        start(p,p,n)
+        self.assertEqual((self.cash,s["WC3PocDispatchDeadline"][p]),(90,15))
+        closed.add(dst)
+        self.assertTrue(cancel(p,p))
+        self.assertEqual(self.cash,100)
+        self.assertFalse(s["WC3PocCountryBondReady"][p])
+        self.assertFalse(s["WC3PocDispatchClosed"][key])
+        self.assertFalse(s["WC3PocDispatchFulfilled"][key])
+        self.assertFalse(s["WC3Poc_DispatchRenewable"](p,n))
+        self.assertFalse(cancel(p,p))
+        start(p,p,n)
+        self.assertEqual(self.cash,100)  # No rebooking while the closure persists.
+        closed.clear()
+        start(p,p,n)
+        closed.add(dst)
+        self.assertTrue(cancel(p,p))
+        self.assertEqual(self.cash,96)  # The guarantee was not restored.
+        self.assertEqual(s["WC3PocCargoUsed"][p],5)
+        self.assertEqual(trips,[])
+        closed.clear()
+        start(p,p,n)
+        port[0] = dst
+        close(p,p,True)
+        self.assertEqual((self.cash,s["WC3PocPortRespect"][p*32+dst]),(216,2))
+        self.assertEqual(trips,[(p,"ship")])
+        self.assertTrue(s["WC3PocDispatchClosed"][key])
+        self.assertTrue(s["WC3PocDispatchFulfilled"][key])
+        self.assertEqual(s["WC3PocCargoUsed"][p],0)
+        close(p,p,True)
+        self.assertEqual(self.cash,216)

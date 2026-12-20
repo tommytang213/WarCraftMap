@@ -82,6 +82,7 @@ function WC3Poc_DispatchReturn takes player p, integer i returns boolean
     local integer lots = WC3PocDispatchLots[n]
     local unit u = WC3PocDispatchCarrier[i]
     local integer refund = 6
+    local integer key = i * 64 + n
     if WC3PocCountryBondReady[i] and WC3Poc_SponsorAudience(i, 11) then
         set refund = 10
     endif
@@ -90,7 +91,9 @@ function WC3Poc_DispatchReturn takes player p, integer i returns boolean
     elseif not WC3Poc_PoliticalTradeOpen(p, fromPort) or u == null or u != WC3PocCarrier[i] or WC3PocCargo[i * 16 + kind] < lots or WC3Poc_FindPortMatching(p, u, fromPort) != fromPort or WC3Poc_HasIllicitPrefix(i, kind, lots) then
         call WC3Poc_Say(p, "Bring the exact carrier and lawful bonded goods back to the open booking harbor.")
     elseif WC3Poc_StoryCost(p, -refund, 0) then
-        set WC3PocDispatchClosed[i * 64 + n] = true
+        // A documented closure pauses a purchased license's first commission,
+        // but never reopens an ordinary offer or restores a standing cooldown.
+        set WC3PocDispatchClosed[key] = WC3PocDispatchStudy[n] == 0 or WC3PocDispatchFulfilled[key]
         set WC3PocDispatchActive[i] = 0
         set WC3PocDispatchRenewing[i] = false
         set WC3PocDispatchCarrier[i] = null
@@ -99,6 +102,9 @@ function WC3Poc_DispatchReturn takes player p, integer i returns boolean
             call WC3Poc_Say(p, "Country guarantee redeemed: your full 10 gold bond was returned. You kept the goods.")
         else
             call WC3Poc_Say(p, "Order closed after the port closure. The sponsor returned 6 of your 10 gold bond; you kept the goods.")
+        endif
+        if not WC3PocDispatchClosed[key] then
+            call WC3Poc_Say(p, "Your licensed commission can be booked again once trade reopens. A new bond is required.")
         endif
         set u = null
         return true
