@@ -9,7 +9,7 @@ SRC = Path(__file__).resolve().parents[1] / "src"
 
 class MerchantJunkTests(unittest.TestCase):
     def setUp(self):
-        keys = ("Ship ShipClass PortRespect ResearchStage PortBerthX PortBerthY ShipXP ShipFreight "
+        keys = ("Ship ShipClass ShipVariant BranchStudyDone PortRespect ResearchStage PortBerthX PortBerthY ShipXP ShipFreight "
                 "ShipLaunchDamage ShipLaunchSpeed ShipBraced ShipRigged ShipDrilled ShipSelected SeaDrills PatrolPort PatrolShip EscortAssignment ImportEscortHull OriginalRank SponsorWritSpent")
         self.s = {f"WC3Poc{k}": defaultdict(int) for k in keys.split()}
         self.s["WC3PocPortRespect"][2] = 6
@@ -33,7 +33,7 @@ class MerchantJunkTests(unittest.TestCase):
             BlzGetUnitAttackCooldown=lambda *_: 2.0, BlzSetUnitAttackCooldown=lambda *_: None,
             RMaxBJ=max, IsPlayerAlly=lambda *_: False,
 
-            I2R=float, R2I=int, I2S=str, IMinBJ=min, RMinBJ=min, WC3PocEscortDamagePerService=1.25,
+            I2R=float, R2I=int, I2S=str, IMinBJ=min, IMaxBJ=max, RMinBJ=min, WC3PocEscortDamagePerService=1.25,
         )
         names = ("ShipName", "Shipyard", "ShipCommission", "Refit", "InstallRig", "RegisterShip", "VeteranBonus", "ConvoySpeedBonus", "VeteranUpdate", "VeteranFreight")
         run_functions(self.s, [(SRC / "service_curve.j", "WC3Poc_EffectiveService"), (SRC / "ship_assignment.j", "WC3Poc_ShipAssigned")])
@@ -91,3 +91,39 @@ class MerchantJunkTests(unittest.TestCase):
         g["WC3PocPatrolPort"][0] = 0
         g["WC3Poc_Refit"](0,4)
         self.assertEqual((self.gold,self.life),(124,450.0))
+
+    def test_provision_junk_capacity_is_exact_and_slot_reuse_resets_variant(self):
+        s = self.s
+        launch = s["WC3Poc_ShipCommission"]
+        s["WC3PocResearchStage"][0] = 2
+        s["WC3PocPortRespect"][8] = 7
+        launch(0, 4)
+        self.assertEqual((self.gold, self.lumber), (500, 60))
+        self.near = 8
+        s["WC3PocPortRespect"][8] = 6
+        launch(0, 4)
+        self.assertEqual((self.gold, self.lumber), (500, 60))
+        s["WC3PocPortRespect"][8] = 7
+        launch(0, 4)
+        self.assertEqual((self.gold, self.lumber, s["WC3PocShipClass"][1]), (100, 12, 3))
+        self.assertEqual(self.name, "Manila Provision Junk 1")
+        self.assertEqual(self.speed, 204)
+        self.assertEqual(s["WC3Poc_HoldCapacity"](0, "junk"), 22)
+        self.assertEqual(s["WC3Poc_HoldCapacity"](0, "other"), 12)
+        s["WC3Poc_RegisterShip"](0, 1, "replacement", 3)
+        self.assertEqual(s["WC3Poc_HoldCapacity"](0, "replacement"), 16)
+
+    def test_cutter_needs_signal_school_and_uses_escort_progression(self):
+        s = self.s
+        self.near = 6
+        s["WC3PocPortRespect"][6] = 7
+        launch = s["WC3Poc_ShipCommission"]
+        launch(0, 5)
+        self.assertEqual((self.gold, self.lumber), (500, 60))
+        s["WC3PocBranchStudyDone"][2] = True
+        launch(0, 5)
+        self.assertEqual((self.gold, self.lumber, s["WC3PocShipClass"][1]), (90, 11, 2))
+        self.assertEqual(self.name, "Ryukyu Signal Cutter 1")
+        self.assertEqual((self.hp, self.life), (382, 382))
+        self.assertAlmostEqual(s["WC3PocShipLaunchSpeed"][1], 339.0)
+        self.assertEqual(s["WC3Poc_HoldCapacity"](0, "junk"), 12)

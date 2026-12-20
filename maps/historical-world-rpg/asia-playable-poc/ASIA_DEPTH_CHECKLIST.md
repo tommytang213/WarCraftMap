@@ -41,3 +41,13 @@ debit at an open school, and each one-time completion opens only its named
 sponsor company's enlistment while other enlistment gates still apply. The
 original tuition, civic tiers, navy research, and ordinary roster still work
 without these institutions. Other research paths and consumers are still open.
+
+**First fleet specialization slice:** The Manila Provision Junk costs more and
+sails 15% slower than the ordinary Merchant Junk in return for 22 lots instead
+of 16. It still needs Coastal Pilotage. The Ryukyu Signal Cutter requires the
+Coastal Signal Schools, is 13% faster than the Harbor Escort, and loses 15% of
+its hull health. Both require 7 local trust, an open home yard, a free registry
+slot and a navigable launch berth. Both retain veteran progression and refit
+rules for their parent classes. An ordinary ship commissioned into a reused
+slot does not inherit a specialist hold. These tradeoffs complement, not
+replace, the 3 baseline hulls.

@@ -23,6 +23,9 @@ function WC3Poc_HoldCapacity takes integer i, unit carrier returns integer
         loop
             exitwhen n > i * 8 + 6
             if WC3PocShip[n] == carrier and WC3PocShipClass[n] == 3 then
+                if WC3PocShipVariant[n] == 4 then
+                    return 22
+                endif
                 return 16
             endif
             set n = n + 1

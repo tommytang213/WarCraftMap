@@ -116,6 +116,7 @@ function WC3Poc_RegisterShip takes player p, integer key, unit ship, integer hul
     local integer i = GetPlayerId(p)
     set WC3PocShip[key] = ship
     set WC3PocShipClass[key] = hullClass
+    set WC3PocShipVariant[key] = 0
     set WC3PocShipXP[key] = 0
     set WC3PocShipFreight[key] = 0
     set WC3PocShipLaunchDamage[key] = BlzGetUnitBaseDamage(ship, 0)
@@ -129,13 +130,26 @@ function WC3Poc_RegisterShip takes player p, integer key, unit ship, integer hul
 endfunction
 
 function WC3Poc_ShipCommission takes player p, integer hullClass returns nothing
+    local integer variant = 0
     local integer i = GetPlayerId(p)
     local integer port = WC3Poc_LocalPort(p)
     local integer key = WC3Poc_FindFreeShip(p)
     local integer raw = 'hbot'
+    local integer study = 0
     local integer g = 180
     local integer l = 24
     local unit ship = null
+    if hullClass == 4 and port == 8 then
+        set variant = 4
+        set hullClass = 3
+    elseif hullClass == 5 and port == 6 then
+        set variant = 5
+        set hullClass = 2
+        set study = 2
+    elseif hullClass < 1 or hullClass > 3 then
+        call WC3Poc_Say(p, "Specialist hulls are offered only at their home yards.")
+        return
+    endif
     if port == 0 or not WC3Poc_Shipyard(port, hullClass) then
         call WC3Poc_Say(p, "The current harbor cannot commission that class.")
         return
@@ -164,6 +178,19 @@ function WC3Poc_ShipCommission takes player p, integer hullClass returns nothing
             return
         endif
     endif
+    if variant != 0 then
+        if WC3PocPortRespect[i * 32 + port] < 7 or (study > 0 and not WC3PocBranchStudyDone[i * 32 + study]) then
+            call WC3Poc_Say(p, "This commission needs its listed requirements and 7 local trust.")
+            return
+        endif
+        if variant == 4 then
+            set g = 400
+            set l = 48
+        else
+            set g = 410
+            set l = 49
+        endif
+    endif
     if IsTerrainPathable(WC3PocPortBerthX[port], WC3PocPortBerthY[port], PATHING_TYPE_FLOATABILITY) then
         call WC3Poc_Say(p, "The launch berth is blocked. Nothing charged.")
         return
@@ -183,7 +210,20 @@ function WC3Poc_ShipCommission takes player p, integer hullClass returns nothing
         call SetWidgetLife(ship, I2R(BlzGetUnitMaxHP(ship)))
         call SetUnitMoveSpeed(ship, GetUnitMoveSpeed(ship) * 0.80)
     endif
+    if variant == 4 then
+        call SetUnitMoveSpeed(ship, GetUnitMoveSpeed(ship) * 0.85)
+    elseif variant == 5 then
+        call SetUnitMoveSpeed(ship, GetUnitMoveSpeed(ship) * 1.13)
+        call BlzSetUnitMaxHP(ship, IMaxBJ(1, BlzGetUnitMaxHP(ship) * 85 / 100))
+        call SetWidgetLife(ship, I2R(BlzGetUnitMaxHP(ship)))
+    endif
     call WC3Poc_RegisterShip(p, key, ship, hullClass)
+    set WC3PocShipVariant[key] = variant
+    if variant == 4 then
+        call BlzSetUnitName(ship, "Manila Provision Junk " + I2S(key - i * 8))
+    elseif variant == 5 then
+        call BlzSetUnitName(ship, "Ryukyu Signal Cutter " + I2S(key - i * 8))
+    endif
     call WC3Poc_Say(p, "Launched " + GetUnitName(ship) + ". Use -ship for the registry.")
     set ship = null
 endfunction
@@ -640,6 +680,11 @@ function WC3Poc_ShipChat takes nothing returns nothing
         if WC3Poc_Shipyard(port, 3) then
             call WC3Poc_Say(p, "Ocean Merchant Junk: 16 lots, stronger but slower, 290 gold / 35 lumber. -ship junk.")
         endif
+        if port == 8 then
+            call WC3Poc_Say(p, "Manila Provision Junk: 22 lots, slower than the Merchant Junk, 400 gold / 48 lumber. Coastal Pilotage and 7 trust. -ship provision")
+        elseif port == 6 then
+            call WC3Poc_Say(p, "Ryukyu Signal Cutter: faster, 15% less hull health than the Escort, 410 gold / 49 lumber. Coastal Signal Schools and 7 trust. -ship cutter")
+        endif
         call WC3Poc_Say(p, "Use -ship bind for the next empty hold, -ship unbind for automatic selection, or -ship transfer to move lawful cargo at an open harbor.")
         loop
             exitwhen s > 6
@@ -665,6 +710,10 @@ function WC3Poc_ShipChat takes nothing returns nothing
         call WC3Poc_ShipCommission(p, 2)
     elseif cmd == "-ship junk" then
         call WC3Poc_ShipCommission(p, 3)
+    elseif cmd == "-ship provision" then
+        call WC3Poc_ShipCommission(p, 4)
+    elseif cmd == "-ship cutter" then
+        call WC3Poc_ShipCommission(p, 5)
     elseif cmd == "-ship bind" then
         set key = WC3PocShipSelected[i]
         set u = WC3PocShip[key]
