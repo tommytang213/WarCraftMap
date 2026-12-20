@@ -696,6 +696,22 @@ function WC3Poc_ShipDeath takes nothing returns nothing
     set killer = null
 endfunction
 
+function WC3Poc_PatrolOwnerChanged takes nothing returns nothing
+    local unit changed = GetTriggerUnit()
+    local integer i = 0
+    if changed != null then
+        loop
+            exitwhen i >= 12
+            if WC3PocPatrolPort[i] != 0 and WC3PocShip[WC3PocPatrolShip[i]] == changed and GetOwningPlayer(changed) != Player(i) then
+                call WC3Poc_EndPatrol(i)
+                call WC3Poc_Say(Player(i), "Assigned Escort changed hands. The sortie ended without reward.")
+            endif
+            set i = i + 1
+        endloop
+    endif
+    set changed = null
+endfunction
+
 function WC3Poc_ShipTimer takes nothing returns nothing
     local integer i = 0
     local unit u = null
@@ -891,6 +907,7 @@ function WC3Poc_NavalInit takes nothing returns nothing
     call TriggerAddAction(deaths, function WC3Poc_ShipDeath)
     call TriggerRegisterAnyUnitEventBJ(transfers, EVENT_PLAYER_UNIT_CHANGE_OWNER)
     call TriggerAddAction(transfers, function WC3Poc_ShipOwnerChanged)
+    call TriggerAddAction(transfers, function WC3Poc_PatrolOwnerChanged)
     call TimerStart(CreateTimer(), 1.0, true, function WC3Poc_ShipTimer)
     set chat = null
     set deaths = null

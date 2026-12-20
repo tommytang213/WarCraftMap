@@ -496,6 +496,8 @@
   "The local encounter could not start. No bounty or slot consumed.": "未能開啟遭遇，沒有消耗次數或賞金。",
   " paid: ": "已發放賞金：",
   "The assigned company did not clear the threat locally. No bounty.": "指定部隊未能在當地消除威脅，沒有賞金。",
+  "Assigned company changed hands. The watch ended without bounty.": "獲派部隊已易手，巡防結束，未有發放賞金。",
+  "Assigned Escort changed hands. The sortie ended without reward.": "獲派護衛艦已易手，出勤結束，未有發放獎勵。",
   "Assigned company fell. The watch failed.": "指定部隊陣亡，巡防失敗。",
   "The watch closed. No bounty.": "巡防已結束，沒有賞金。",
   "-watch N assigns living supplied company N to the land watch at a muster port. See -company for numbers.": "輸入 -watch N，指派仍在役且有糧的 N 號部隊，在集結港執行巡防。可用 -company 查看編號。",

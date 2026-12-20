@@ -69,3 +69,22 @@ class NavalScreenTests(unittest.TestCase):
         win(0, 2, 3, 1, "guard")
         self.assertEqual(s["WC3PocFactionSeaService"][2], 1)
         self.assertEqual(s["WC3PocFactionSeaService"][1], 0)
+
+    def test_only_exact_sortie_ends_on_owner_change_and_cannot_revive(self):
+        active = defaultdict(int,{0:3,1:7})
+        owners = {"first":0,"second":0,"foreign":1}
+        unit=["second"]
+        ended=[]
+        def end(i):
+            active[i]=0
+            ended.append(i)
+        g=dict(Player=int, GetTriggerUnit=lambda:unit[0], GetOwningPlayer=owners.__getitem__,
+               WC3PocPatrolPort=active, WC3PocPatrolShip={0:1,1:9},
+               WC3PocShip={1:"first",2:"second",9:"foreign"}, WC3Poc_EndPatrol=end,
+               WC3Poc_Say=lambda *args:None)
+        run_functions(g,[(SRC,"WC3Poc_PatrolOwnerChanged")])
+        transfer=g["WC3Poc_PatrolOwnerChanged"]
+        owners["second"]=1; transfer()
+        unit[0]="first"; owners["first"]=1; transfer()
+        owners["first"]=0; transfer()
+        self.assertEqual((ended,active[0],active[1]),([0],0,7))

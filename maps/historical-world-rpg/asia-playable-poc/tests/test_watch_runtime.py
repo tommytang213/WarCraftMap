@@ -66,3 +66,24 @@ class WatchRuntimeTests(unittest.TestCase):
         self.assertEqual(ns["WC3PocWatchPort"][0], 0)
         self.assertEqual(ns["WC3PocWatchAttempts"], {2: 1})
         self.assertEqual(ns["WC3PocWatchPaid"], {2: False})
+
+    def test_owner_change_cancels_exact_watch_even_if_company_returns_before_next_tick(self):
+        from collections import defaultdict
+        active = defaultdict(int,{0:1,1:2})
+        registered = defaultdict(int,{0:"guard",1:"other"})
+        owner = {"guard":0,"other":1,"legacy":0}
+        current=["legacy"]
+        ended=[]
+        def end(i):
+            active[i]=0
+            ended.append(i)
+        env = dict(Player=int, GetTriggerUnit=lambda:current[0], GetOwningPlayer=owner.__getitem__,
+                   WC3PocWatchPort=active, WC3PocWatchCaptain=registered,
+                   WC3Poc_WatchEnd=end, WC3Poc_Say=lambda *args:None)
+        run_functions(env, [(Path(__file__).resolve().parents[1]/"src"/"landwatch.j","WC3Poc_WatchOwnerChanged")])
+        changed=env["WC3Poc_WatchOwnerChanged"]
+        changed()  # An old-map unit, even of the same class, is not the actor.
+        current[0]="guard"; changed()
+        owner["guard"]=1; changed()
+        owner["guard"]=0; changed()  # Transferring back does not revive the order.
+        self.assertEqual((ended,active[0],active[1]),([0],0,2))

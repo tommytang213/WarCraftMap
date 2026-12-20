@@ -171,6 +171,22 @@ function WC3Poc_WatchDeath takes nothing returns nothing
     set killer = null
 endfunction
 
+function WC3Poc_WatchOwnerChanged takes nothing returns nothing
+    local unit changed = GetTriggerUnit()
+    local integer i = 0
+    if changed != null then
+        loop
+            exitwhen i >= 12
+            if WC3PocWatchPort[i] != 0 and WC3PocWatchCaptain[i] == changed and GetOwningPlayer(changed) != Player(i) then
+                call WC3Poc_WatchEnd(i)
+                call WC3Poc_Say(Player(i), "Assigned company changed hands. The watch ended without bounty.")
+            endif
+            set i = i + 1
+        endloop
+    endif
+    set changed = null
+endfunction
+
 function WC3Poc_WatchSecond takes nothing returns nothing
     local integer i = 0
     loop
@@ -249,6 +265,7 @@ endfunction
 function WC3Poc_WatchInit takes nothing returns nothing
     local trigger chat = CreateTrigger()
     local trigger deaths = CreateTrigger()
+    local trigger transfers = CreateTrigger()
     local integer i = 0
     loop
         exitwhen i >= 12
@@ -260,7 +277,10 @@ function WC3Poc_WatchInit takes nothing returns nothing
     call TriggerAddAction(chat, function WC3Poc_WatchChat)
     call TriggerRegisterAnyUnitEventBJ(deaths, EVENT_PLAYER_UNIT_DEATH)
     call TriggerAddAction(deaths, function WC3Poc_WatchDeath)
+    call TriggerRegisterAnyUnitEventBJ(transfers, EVENT_PLAYER_UNIT_CHANGE_OWNER)
+    call TriggerAddAction(transfers, function WC3Poc_WatchOwnerChanged)
     call TimerStart(CreateTimer(), 1.0, true, function WC3Poc_WatchSecond)
     set chat = null
     set deaths = null
+    set transfers = null
 endfunction

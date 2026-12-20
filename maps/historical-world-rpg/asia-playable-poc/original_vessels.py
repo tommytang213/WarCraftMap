@@ -7,7 +7,7 @@ STOCK_FLOATING = {b"hbot", b"hbsh", b"hdes", b"obot", b"odes"}
 RAW = re.compile(rb"[A-Za-z0-9]{4}")
 
 
-def floating_types(data: bytes) -> set[bytes]:
+def _unit_rows(data: bytes):
     offset = 0
 
     def read(size):
@@ -24,7 +24,7 @@ def floating_types(data: bytes) -> set[bytes]:
 
     if integer() != 2:
         raise ValueError("unsupported original unit definition format")
-    result, objects = set(STOCK_FLOATING), set()
+    objects = set()
     for table in (0, 1):
         count = integer()
         if count > 4096:
@@ -37,7 +37,7 @@ def floating_types(data: bytes) -> set[bytes]:
                     or identity in objects or fields > 512):
                 raise ValueError("invalid original unit identity or field count")
             objects.add(identity)
-            movement = None
+            properties = {}
             for _ in range(fields):
                 key, kind = read(4), integer()
                 if kind == 3:
@@ -52,17 +52,51 @@ def floating_types(data: bytes) -> set[bytes]:
                     raise ValueError("unknown original unit field kind")
                 if read(4) not in (b"\0"*4, custom, parent):
                     raise ValueError("original unit field marker mismatch")
-                if key == b"umvt":
-                    if kind != 3 or movement is not None:
-                        raise ValueError("invalid original movement override")
-                    movement = value
-            if movement == b"float" or (movement is None and parent in result):
-                result.add(identity)
-            else:
-                result.discard(identity)
+                if key in {b"umvt", b"upgr"}:
+                    if kind != 3 or key in properties:
+                        raise ValueError("invalid original unit movement or upgrades")
+                    properties[key] = value
+            yield identity, parent, properties
     if offset != len(data):
         raise ValueError("trailing original unit definition bytes")
+
+
+def floating_types(data: bytes) -> set[bytes]:
+    result = set(STOCK_FLOATING)
+    for identity, parent, properties in _unit_rows(data):
+        movement = properties.get(b"umvt")
+        if movement == b"float" or (movement is None and parent in result):
+            result.add(identity)
+        else:
+            result.discard(identity)
     return result
+
+
+def verify_tradition_consumers(data: bytes, company: bytes, naval: bytes) -> None:
+    """Verify build-time map-authored upgrades are distinct from expansion unit bodies."""
+    mechanics = (
+        (company, b"WC3Poc_CompanyHire", {b"hfoo", b"earc", b"hkni"}),
+        (naval, b"WC3Poc_ShipCommission", {b"hbot", b"hbsh"}),
+    )
+    expansion = set()
+    for source, name, expected in mechanics:
+        match = re.search(rb"(?ms)^function " + name + rb" takes[^\n]*\n(.*?)^endfunction", source)
+        if not match:
+            raise ValueError("missing commissioned unit witness")
+        types = set(re.findall(rb"(?m)^    +(?:local integer|set) raw = '([A-Za-z0-9]{4})'$", match[1]))
+        if types != expected:
+            raise ValueError("commissioned stock unit types changed")
+        expansion |= types
+    tradition = {b"R00F", b"R00E", b"R00C", b"R00D"}
+    original = set()
+    for identity, _, props in _unit_rows(data):
+        tracked = set(props.get(b"upgr", b"").split(b",")) & tradition
+        if identity in expansion and tracked:
+            raise ValueError("commissioned stock unit also consumes an original tradition upgrade")
+        if identity not in expansion:
+            original |= tracked
+    if original != tradition:
+        raise ValueError("original tradition consumer witness changed")
 
 
 def compile_berths(template: bytes, units: bytes) -> bytes:

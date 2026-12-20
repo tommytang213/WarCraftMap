@@ -3,7 +3,7 @@ import struct
 import tempfile
 import unittest
 
-from original_vessels import compile_berths, floating_types
+from original_vessels import compile_berths, floating_types, verify_tradition_consumers
 from jass_subset import run_functions
 
 SRC = Path(__file__).resolve().parents[1] / "src/ports.j"
@@ -69,3 +69,21 @@ class OriginalVesselTests(unittest.TestCase):
         self.assertEqual(g["WC3PocPreferredCarrier"][0],"old")
         self.assertIsNone(g["WC3PocCarrier"][0])
         self.assertEqual(coal,{0:3})
+
+    def test_legacy_upgrade_consumers_stay_separate_from_commissioned_stock_bodies(self):
+        fields = (b"R00F", b"R00E", b"R00C", b"R00D")
+        original = [N.pack(2),N.pack(0),N.pack(len(fields))]
+        def item(parent, raw, upgrades):
+            return b"".join((parent,raw,N.pack(1),b"upgr",N.pack(3),upgrades,b"\0",raw))
+        for n, tech in enumerate(fields, 1):
+            original.append(item(b"hfoo", f"X00{n}".encode(), tech))
+        valid = b"".join(original)
+        c, naval = (SRC.with_name(name).read_bytes() for name in ("company.j", "naval.j"))
+        verify_tradition_consumers(valid, c, naval)
+        leak = b"".join((N.pack(2),N.pack(1),item(b"hfoo",b"\0"*4,b"R00E"),*original[2:]))
+        with self.assertRaisesRegex(ValueError, "also consumes"):
+            verify_tradition_consumers(leak, c, naval)
+        with self.assertRaisesRegex(ValueError, "stock unit types changed"):
+            verify_tradition_consumers(valid, c.replace(b"'hfoo'", b"'new1'"), naval)
+        with self.assertRaisesRegex(ValueError, "consumer witness changed"):
+            verify_tradition_consumers(valid.replace(b"R00F",b"R00E"), c, naval)
