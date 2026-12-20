@@ -185,12 +185,13 @@ these repository-relative directories, not just the POC folder:
 - `maps/historical-world-rpg/age-of-sail-world` (regional evidence used by the tests)
 
 Run the commands from the POC directory. Keep both maps outside the checkout.
-The tracked `build-manifest.json` records the expected artifact for a
-published source revision. Check that hash before handing off a rebuild.
+The tracked `build-manifest.json` describes the older private handoff, not
+the in-development world-integrated build. Do not use it as a release receipt
+for newer source. This branch is not a player-ready replacement.
 
 ```sh
 python3 -m unittest discover -s tests -v
-python3 build.py /path/to/private-base.w3x /path/to/private-output/AgeOfSailAsia-HarborTrials.w3x
+python3 build.py /path/to/private-base.w3x /path/to/private-output/AgeOfSailAsia-HarborTrials.w3x --authored-assets /path/to/art-bundle/manifest.json
 ```
 
 Use the exact hash from the build receipt for the separate source and pathing
@@ -201,12 +202,20 @@ python3 tests/verify_private_candidate.py PRIVATE_CANDIDATE EXACT_SHA256
 python3 tests/verify_jass.py PRIVATE_CANDIDATE EXACT_SHA256 --pjass PJASS --common COMMON_J --blizzard BLIZZARD_J
 ```
 
-The build writes a new archive, never in place. It patches two members, reloads
-them, compares every archive block record, and verifies unchanged source, terrain,
-units, abilities, doodads and pathing. Third-party base and derivative packages
-must stay outside public Git tracking. The source hierarchy is intentionally
-limited to new implementation, verification and documentation. The receipt's
-`nativeReforged` remains `not_run` until a separate client run is observed.
+For the world-integrated build, use the separately retained original-art
+bundle. Its `manifest.json` must match `art/rebuild-manifest.json` for
+this checkpoint, and its `assets/` directory must sit beside that manifest.
+A build without the bundle is useful only for code checks: artwork and UI
+textures will not be complete.
+
+The builder writes a new archive, never in place. It replaces the script,
+map title metadata, and unit data for the exact inherited tooltip correction
+and declared model-only skins. It adds namespaced art and updates import
+metadata as needed. It reads back every changed member and asset, checks
+preserved archive records, and compares the original terrain, abilities,
+doodads and pathing. Keep the third-party base and derived map out of public
+Git. The receipt's `nativeReforged` remains `not_run` until a separate
+client run is observed.
 
 Across 8 routes covering all 11 harbors, neutral merchant ships carry actual surplus lots
 to an importing harbor. Loading debits the source, and only the exact

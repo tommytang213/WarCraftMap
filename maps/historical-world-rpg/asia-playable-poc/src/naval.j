@@ -16,6 +16,65 @@ function WC3Poc_Shipyard takes integer port, integer hullClass returns boolean
     return port == 1 or port == 2 or port == 4 or port == 6 or port == 8 or port == 9 or port == 11
 endfunction
 
+// Slot 7 is an exact service handle, never commissioned, rented, renamed,
+// promoted or used as a second cargo ledger.
+function WC3Poc_OriginalShipAtBerth takes player p, unit u, integer port returns boolean
+    return port > 0 and port <= WC3PocPortCount and u != null and GetOwningPlayer(u) == p and WC3Poc_PortVisitorValid(u) and WC3Poc_UsesBerth(u) and not LoadBoolean(WC3PocOriginalHullCustody, GetHandleId(u), 0) and not IsTerrainPathable(GetUnitX(u), GetUnitY(u), PATHING_TYPE_FLOATABILITY) and WC3Poc_PortDistance(u, port, true) <= 14400.0 and WC3Poc_PoliticalTradeOpen(p, port)
+endfunction
+
+function WC3Poc_OriginalShipDock takes player p, unit exact, integer expectedPort returns boolean
+    local integer i = GetPlayerId(p)
+    local integer other = 0
+    local integer slot = 0
+    if i < 0 or i >= 12 or not WC3Poc_OriginalShipAtBerth(p, exact, expectedPort) then
+        return false
+    endif
+    loop
+        exitwhen other >= 12
+        set slot = 1
+        loop
+            exitwhen slot > 7
+            if WC3PocShip[other * 8 + slot] == exact and (slot != 7 or other != i) then
+                return false
+            endif
+            set slot = slot + 1
+        endloop
+        set other = other + 1
+    endloop
+    call SaveBoolean(WC3PocOriginalHullCustody, GetHandleId(exact), 1, true)
+    set WC3PocShip[i * 8 + 7] = exact
+    set WC3PocShipSelected[i] = i * 8 + 7
+    return true
+endfunction
+
+function WC3Poc_OriginalShipChanged takes nothing returns nothing
+    local unit u = GetTriggerUnit()
+    local integer i = GetPlayerId(GetChangingUnitPrevOwner())
+    local integer key = i * 8 + 7
+    if i >= 0 and i < 12 and u != null and WC3Poc_UsesBerth(u) then
+        call SaveBoolean(WC3PocOriginalHullCustody, GetHandleId(u), 0, true)
+        if WC3PocShip[key] == u then
+            set WC3PocShip[key] = null
+            if WC3PocShipSelected[i] == key then
+                set WC3PocShipSelected[i] = 0
+            endif
+        endif
+        if LoadBoolean(WC3PocOriginalHullCustody, GetHandleId(u), 1) then
+            if WC3PocPreferredCarrier[i] == u then
+                set WC3PocPreferredCarrier[i] = null
+            endif
+            if WC3PocDispatchCarrier[i] == u then
+                // The shared dispatch tick closes it without a return or payout.
+                set WC3PocDispatchCarrier[i] = null
+            endif
+            if WC3PocCarrier[i] == u then
+                call WC3Poc_DropCargo(Player(i))
+            endif
+        endif
+    endif
+    set u = null
+endfunction
+
 function WC3Poc_FindFreeShip takes player p returns integer
     local integer i = GetPlayerId(p) * 8
     local integer s = 1
@@ -344,7 +403,11 @@ function WC3Poc_Refit takes player p, integer kind returns nothing
         return
     endif
     set port = WC3Poc_FindPort(p, u)
-    if port == 0 or not WC3Poc_Shipyard(port, WC3PocShipClass[key]) then
+    if key == i * 8 + 7 and kind != 4 then
+        call WC3Poc_Say(p, "Original hulls keep their native fittings. Only paid repairs are offered here.")
+    elseif key == i * 8 + 7 and (not WC3Poc_OriginalShipAtBerth(p, u, port) or GetUnitCurrentOrder(u) != 0 or LoadInteger(WC3PocRecentCombat, GetHandleId(u), 0) > WC3PocRecoveryClock or (WC3PocDispatchActive[i] > 0 and WC3PocDispatchCarrier[i] == u)) then
+        call WC3Poc_Say(p, "Stop the original ship at its open berth, out of combat and off bonded freight, before repairing.")
+    elseif port == 0 or ((key != i * 8 + 7 or not WC3Poc_Shipyard(port, 1)) and not WC3Poc_Shipyard(port, WC3PocShipClass[key])) then
         call WC3Poc_Say(p, "Bring your selected ship to a yard that supports this class.")
     elseif not WC3Poc_PoliticalTradeOpen(p, port) then
         call WC3Poc_Say(p, "This harbor has closed its shipyard to you. Nothing charged.")
@@ -753,13 +816,13 @@ function WC3Poc_ShipTransfer takes player p, integer i returns boolean
     local integer port = 0
     local integer good = 1
     local boolean legal = true
-    if key <= i * 8 or key > i * 8 + 6 or src == null or dst == null or src == dst or WC3PocCargoUsed[i] <= 0 or WC3PocDispatchActive[i] != 0 or WC3PocPatrolPort[i] != 0 or GetOwningPlayer(src) != p or GetOwningPlayer(dst) != p or not WC3Poc_UsesBerth(src) or not WC3Poc_UsesBerth(dst) or GetWidgetLife(src) <= 0.405 or GetWidgetLife(dst) <= 0.405 or GetUnitTypeId(src) == 0 or GetUnitTypeId(dst) == 0 or WC3PocCargoUsed[i] > WC3Poc_HoldCapacity(i, dst) then
+    if key <= i * 8 or key > i * 8 + 7 or src == null or dst == null or src == dst or WC3PocCargoUsed[i] <= 0 or WC3PocDispatchActive[i] != 0 or WC3PocPatrolPort[i] != 0 or GetOwningPlayer(src) != p or GetOwningPlayer(dst) != p or not WC3Poc_UsesBerth(src) or not WC3Poc_UsesBerth(dst) or GetWidgetLife(src) <= 0.405 or GetWidgetLife(dst) <= 0.405 or GetUnitTypeId(src) == 0 or GetUnitTypeId(dst) == 0 or WC3PocCargoUsed[i] > WC3Poc_HoldCapacity(i, dst) then
         set src = null
         set dst = null
         return false
     endif
     set port = WC3Poc_FindPort(p, src)
-    if port == 0 or WC3Poc_FindPortMatching(p, dst, port) != port or not WC3Poc_PoliticalTradeOpen(p, port) then
+    if port == 0 or WC3Poc_FindPortMatching(p, dst, port) != port or not WC3Poc_PoliticalTradeOpen(p, port) or (key == i * 8 + 7 and not WC3Poc_OriginalShipAtBerth(p, dst, port)) then
         set src = null
         set dst = null
         return false
@@ -821,6 +884,14 @@ endfunction
 function WC3Poc_ShipSelect takes player p, integer i, integer n returns boolean
     local integer key = i * 8 + n
     local unit u = WC3PocShip[key]
+    if n == 7 then
+        if u != null and WC3Poc_OriginalShipDock(p, u, WC3Poc_FindPort(p, u)) then
+            set u = null
+            return true
+        endif
+        set u = null
+        return false
+    endif
     if n > 0 and n <= 6 and u != null and GetUnitTypeId(u) != 0 and GetWidgetLife(u) > 0.405 and GetOwningPlayer(u) == p then
         set WC3PocShipSelected[i] = key
         call WC3Poc_Say(p, "Selected " + GetUnitName(u) + " for dock work.")
@@ -836,7 +907,12 @@ function WC3Poc_ShipCargoOrder takes player p, integer i, integer order returns 
     local integer key = WC3PocShipSelected[i]
     local unit u = WC3PocShip[key]
     if order == 1 then
-        if WC3PocCargoUsed[i] == 0 and key > i * 8 and key <= i * 8 + 6 and u != null and GetOwningPlayer(u) == p and GetUnitTypeId(u) != 0 and GetWidgetLife(u) > 0.405 then
+        if key == i * 8 + 7 and not WC3Poc_OriginalShipAtBerth(p, u, WC3Poc_FindPort(p, u)) then
+            call WC3Poc_Say(p, "Bring the selected original ship to its open water berth before assigning cargo.")
+            set u = null
+            return
+        endif
+        if WC3PocCargoUsed[i] == 0 and WC3PocDispatchActive[i] == 0 and key > i * 8 and key <= i * 8 + 7 and u != null and GetOwningPlayer(u) == p and GetUnitTypeId(u) != 0 and GetWidgetLife(u) > 0.405 then
             set WC3PocPreferredCarrier[i] = u
             call WC3Poc_Say(p, "Future cargo reserved for " + GetUnitName(u) + ". Binding does not move existing cargo.")
         else
@@ -976,7 +1052,9 @@ function WC3Poc_NavalInit takes nothing returns nothing
     call TriggerRegisterAnyUnitEventBJ(deaths, EVENT_PLAYER_UNIT_DEATH)
     call TriggerAddAction(deaths, function WC3Poc_ShipDeath)
     call TriggerRegisterAnyUnitEventBJ(transfers, EVENT_PLAYER_UNIT_CHANGE_OWNER)
+    set WC3PocOriginalHullCustody = InitHashtable()
     call TriggerAddAction(transfers, function WC3Poc_ShipOwnerChanged)
+    call TriggerAddAction(transfers, function WC3Poc_OriginalShipChanged)
     call TriggerAddAction(transfers, function WC3Poc_PatrolOwnerChanged)
     call TimerStart(CreateTimer(), 1.0, true, function WC3Poc_ShipTimer)
     set chat = null

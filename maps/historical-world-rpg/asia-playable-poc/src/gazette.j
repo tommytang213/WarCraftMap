@@ -38,7 +38,7 @@ function WC3Poc_GazetteMinute takes nothing returns nothing
             set WC3PocGazetteUntil[n] = WC3PocCouncilRounds + WC3PocGazetteDuration[n]
             set WC3PocGazetteAskNow[k] = WC3PocGazetteAskNow[k] + WC3PocGazetteAsk[n]
             set WC3PocGazetteBidNow[k] = WC3PocGazetteBidNow[k] + WC3PocGazetteBid[n]
-            call WC3Poc_WorldAnnounce("Gazette: " + WC3PocGazetteTitle[n] + ". Open the local gazette in the harbor menu for details.")
+            call WC3Poc_WorldAnnounce("Gazette: " + WC3PocGazetteTitle[n] + ". Read the local gazette in your logbook.")
         endif
         set n = n + 1
     endloop

@@ -1,0 +1,31 @@
+    constant integer WC3PocWorldQuest = 1
+    constant integer WC3PocWorldWharf = 2
+    constant integer WC3PocWorldYard = 3
+    constant integer WC3PocWorldCouncil = 4
+    integer WC3PocWorldCount = 0
+    hashtable WC3PocWorldObject = null
+    boolean WC3PocWorldLive = false
+    integer array WC3PocWorldSkin
+    integer array WC3PocWorldNpcSkin
+    unit array WC3PocWorldSite
+    integer array WC3PocWorldPort
+    integer array WC3PocWorldRole
+    string array WC3PocWorldName
+    unit array WC3PocWorldReplyVisitor
+    unit array WC3PocWorldTarget
+    unit array WC3PocWorldSelectedShip
+    dialog array WC3PocWorldContextPage
+    integer array WC3PocWorldContextSite
+    unit array WC3PocWorldContextActor
+    button array WC3PocWorldContextAction
+    framehandle WC3PocWorldPrompt = null
+    integer array WC3PocWorldBoundSite
+    unit array WC3PocWorldBoundActor
+    integer array WC3PocWorldLastLocation
+    integer array WC3PocWorldLastRole
+    string array WC3PocWorldLastContact
+    trigger WC3PocWorldRouteHook = null
+    player WC3PocWorldDispatchPlayer = null
+    button WC3PocWorldDispatchButton = null
+    boolean WC3PocWorldLandmarkArt = false
+    effect array WC3PocWorldLandmark

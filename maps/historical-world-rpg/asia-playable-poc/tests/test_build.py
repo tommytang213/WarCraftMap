@@ -56,18 +56,20 @@ class BuildTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             src, dst = Path(td) / "original.w3x", Path(td) / "copy.w3x"
             write_mpq(src, {'war3map.j': b'oldscript', 'war3map.w3i': b'oldinfo',
-                            'unknown.bin': b'\x01\x02\x03'})
+                            'war3map.w3u': b'old units', 'unknown.bin': b'\x01\x02\x03'})
             wrapper = (b'HM3W' + bytes(4) + b'old title\0\xaa\xbb').ljust(512, b'\0')
             src.write_bytes(wrapper + src.read_bytes())
             before = build.MpqReader(src)
             result = build.replace_members(before, {'war3map.j': b'new script',
-                                                     'war3map.w3i': b'new info'})
+                                                     'war3map.w3i': b'new info',
+                                                     'war3map.w3u': b'localized units'})
             dst.write_bytes(result)
             after = build.MpqReader(dst)
             self.assertEqual(after.hashes, before.hashes)
             self.assertEqual(after.read('unknown.bin'), before.read('unknown.bin'))
             self.assertEqual(after.read('war3map.j'), b'new script')
             self.assertEqual(after.read('war3map.w3i'), b'new info')
+            self.assertEqual(after.read('war3map.w3u'), b'localized units')
             self.assertEqual(result[544:len(before.data)], before.data[544:])
 
     def test_contract_content_is_generated_from_scenario_data(self):

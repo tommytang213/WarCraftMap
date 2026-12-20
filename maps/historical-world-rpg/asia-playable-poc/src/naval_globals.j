@@ -25,3 +25,4 @@
     boolean array WC3PocPatrolRaid
     boolean array WC3PocPirateRaidSpent
     integer array WC3PocFleetServiceAfter
+    hashtable WC3PocOriginalHullCustody = null

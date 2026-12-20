@@ -204,6 +204,11 @@
     dialog array WC3PocHarborGroup
     unit array WC3PocOriginalAccessionHero
     item array WC3PocOriginalAccessionSeal
+    real array WC3PocOriginalClueX
+    real array WC3PocOriginalClueY
+    trigger WC3PocOriginalClueHook = null
+    player WC3PocOriginalCluePlayer = null
+    integer WC3PocOriginalClueIndex = 0
     unit array WC3PocOriginalClueWitness
     dialog array WC3PocOldClueMenu
     button array WC3PocOldClueButton

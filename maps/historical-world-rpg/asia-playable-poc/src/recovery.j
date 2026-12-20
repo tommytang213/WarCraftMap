@@ -42,7 +42,7 @@ function WC3Poc_RecoveryBerthTick takes nothing returns nothing
         if GetPlayerController(Player(i)) == MAP_CONTROL_USER and GetPlayerSlotState(Player(i)) == PLAYER_SLOT_STATE_PLAYING then
             set slot = 1
             loop
-                exitwhen slot > 6
+                exitwhen slot > 7
                 call WC3Poc_RecoveryRememberBerth(Player(i), i * 8 + slot)
                 set slot = slot + 1
             endloop
@@ -59,7 +59,11 @@ function WC3Poc_RecoveryShip takes player p, integer i, integer n returns boolea
     local real y = 0.0
     local real bx = WC3PocPortBerthX[port]
     local real by = WC3PocPortBerthY[port]
-    if n < 1 or n > 6 or port <= 0 or u != WC3PocLastBerthShip[key] or WC3PocRecoveryClock - WC3PocLastBerthAt[key] > 45 or not WC3Poc_RecoveryShipLive(p, u) then
+    if n < 1 or n > 7 or port <= 0 or u != WC3PocLastBerthShip[key] or WC3PocRecoveryClock - WC3PocLastBerthAt[key] > 45 or not WC3Poc_RecoveryShipLive(p, u) then
+        set u = null
+        return false
+    endif
+    if n == 7 and LoadBoolean(WC3PocOriginalHullCustody, GetHandleId(u), 0) then
         set u = null
         return false
     endif

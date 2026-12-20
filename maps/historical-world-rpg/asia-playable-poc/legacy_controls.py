@@ -120,6 +120,17 @@ DISCOVERIES = (
 )
 
 
+def _show_original_encounter(index: bytes) -> bytes:
+    # The inherited code is compiled before authored JASS; dispatch through
+    # a fixed initialized trigger, with no event-context or chat spoofing.
+    return (b"if i >= 0 and i < 12 and WC3PocOriginalClueHook != null then\n"
+            b"set WC3PocOriginalCluePlayer = Player(i)\n"
+            b"set WC3PocOriginalClueIndex = " + index + b"\n"
+            b"call TriggerExecute(WC3PocOriginalClueHook)\n"
+            b"set WC3PocOriginalCluePlayer = null\n"
+            b"set WC3PocOriginalClueIndex = 0\nendif\n")
+
+
 def private_discovery(script: bytes, zone: int, prompt_sha: str, answer_sha: str) -> tuple[bytes, bytes]:
     region = str(zone).encode("ascii")
     trigger = b"gg_trg_MAP" + region + b"1"
@@ -151,8 +162,10 @@ def private_discovery(script: bytes, zone: int, prompt_sha: str, answer_sha: str
                    + start[1].replace(enabled,
                                       b"if i >= 0 and i < 12 then\n"
                                       b"set WC3PocOriginalClueWitness[i * 16 + " + region + b"] = visitor\n"
+             b"set WC3PocOriginalClueX[i * 16 + " + region + b"] = GetUnitX(visitor)\n"
+             b"set WC3PocOriginalClueY[i * 16 + " + region + b"] = GetUnitY(visitor)\n"
                                       b"endif\n" + enabled)
-                   + b"endif\nset visitor = null\n")
+                   + _show_original_encounter(region) + b"endif\nset visitor = null\n")
     action_body = (b"if " + trigger + b" == null or not IsTriggerEnabled(" + trigger + b") then\n"
                    b"return\nendif\n"
                    + finish[1].replace(destroy,
@@ -278,12 +291,14 @@ def add_private_quest_reply(script: bytes, index: int, start_name: bytes,
              b"set i = GetPlayerId(GetOwningPlayer(visitor))\n"
              b"if i >= 0 and i < 12 then\n"
              b"set WC3PocOriginalClueWitness[i * 16 + " + idx + b"] = visitor\n"
+             b"set WC3PocOriginalClueX[i * 16 + " + idx + b"] = GetUnitX(visitor)\n"
+             b"set WC3PocOriginalClueY[i * 16 + " + idx + b"] = GetUnitY(visitor)\n"
              b"endif\n" + enabled)
     body = opening[1]
     locals_end = re.match(rb"(?:local [^\n]+\n)*",body).end()
     body = (body[:locals_end] + b"local unit visitor = null\nlocal integer i = 0\n"
             + b"if " + trigger + b" == null then\nreturn\nendif\n"
-            + body[locals_end:].replace(enabled,learn) + b"set visitor = null\n")
+            + body[locals_end:].replace(enabled,learn) + _show_original_encounter(idx) + b"set visitor = null\n")
     final.append((opening.start(),opening.end(),opener + body + b"endfunction\n"))
     for a,b,replacement in sorted(final, reverse=True):
         script = script[:a] + replacement + script[b:]

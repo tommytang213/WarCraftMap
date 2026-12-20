@@ -331,11 +331,16 @@ function WC3Poc_StoryMenuBoard takes player p, integer i, integer page returns n
     local integer skip = (page - 1) * 5
     local integer active = WC3PocCurrentStory[i]
     call WC3Poc_StoryMenuClear(i)
+    if WC3PocQuestNpcReady then
+        set port = WC3Poc_QuestNpcSessionPort(p, i)
+    endif
     set WC3PocStoryMenuAt[i] = port
     set WC3PocStoryMenuPage[i] = page
     set WC3PocStoryMenuShown[i] = 0
     set WC3PocStoryMenuBranch[i] = 0
-    if WC3PocCurrentBranch[i] != 0 then
+    if WC3PocQuestNpcReady and port == 0 then
+        call DialogSetMessage(WC3PocStoryMenu[i], "Visit the local quest giver with your traveler.")
+    elseif WC3PocCurrentBranch[i] != 0 then
         call DialogSetMessage(WC3PocStoryMenu[i], "Story in progress")
         call WC3Poc_StoryMenuOption(i, 6, WC3PocStoryTitle[active])
     elseif port > 0 then
@@ -398,7 +403,7 @@ function WC3Poc_StoryMenuDetail takes player p, integer i, boolean confirmAbando
         call WC3Poc_Say(p, WC3PocStoryBrief[n])
         if WC3PocStoryGateKind[n] == 15 then
             call WC3Poc_Say(p, "Required companion: " + WC3PocCrewName[WC3PocStoryGateValue[n]] + ".")
-        else
+        elseif not WC3PocQuestNpcReady then
             call WC3Poc_StoryMenuOption(i, 12, "Use the nearest traveler")
             call WC3Poc_StoryMenuOption(i, 11, "Use the selected unit as traveler")
         endif
@@ -421,7 +426,7 @@ function WC3Poc_StoryMenuAction takes player p, integer i, integer action return
     elseif shown == 0 then
         if action >= 1 and action <= 5 then
             set n = WC3PocStoryMenuId[i * 24 + action]
-            if n > 0 and WC3Poc_LocalPort(p) == WC3PocStoryMenuAt[i] and WC3Poc_StoryIsOffered(n, i) and WC3Poc_StoryPreview(p, i, n) then
+            if n > 0 and (WC3PocQuestNpcReady or WC3Poc_LocalPort(p) == WC3PocStoryMenuAt[i]) and WC3Poc_StoryIsOffered(n, i) and WC3Poc_StoryPreview(p, i, n) then
                 call WC3Poc_StoryMenuDetail(p, i, false)
                 return
             endif
@@ -465,6 +470,23 @@ function WC3Poc_StoryMenuAction takes player p, integer i, integer action return
         return
     endif
     call WC3Poc_StoryMenuBoard(p, i, 1)
+endfunction
+
+function WC3Poc_QuestNpcInteract takes player p, unit npc, unit actor, integer port returns boolean
+    local integer i = GetPlayerId(p)
+    local integer branch = 0
+    if i < 0 or i >= 12 or not WC3PocQuestNpcReady or not WC3Poc_QuestNpcNear(p, npc, actor, port) then
+        return false
+    endif
+    set WC3PocQuestNpcActor[i] = actor
+    set WC3PocQuestNpcPort[i] = port
+    set branch = WC3PocCurrentBranch[i]
+    if branch != 0 and actor == WC3PocStoryTraveler[i] and port == WC3PocStoryDestination[branch] then
+        call WC3Poc_StoryMenuDetail(p, i, false)
+    else
+        call WC3Poc_StoryMenuBoard(p, i, 1)
+    endif
+    return true
 endfunction
 
 function WC3Poc_StoryMenuClick takes player p, integer i, button clicked returns nothing
@@ -1085,7 +1107,7 @@ function WC3Poc_DockShow takes player p, integer i, integer selected, integer vi
         set n = 1
         loop
             exitwhen n > 6
-            if (n != 4 or damage > 1) and (n < 5 or WC3PocShipClass[i * 8 + selected] == 3) then
+            if (selected != 7 or n == 4) and (n != 4 or damage > 1) and (n < 5 or WC3PocShipClass[i * 8 + selected] == 3) then
                 call WC3Poc_DockAdd(i, n, WC3Poc_DockRefitLabel(p, WC3PocDockYard[i], n, damage))
             endif
             set n = n + 1
@@ -1100,8 +1122,12 @@ function WC3Poc_DockShow takes player p, integer i, integer selected, integer vi
             call WC3Poc_DockAdd(i, 8, "Transfer all cargo to this ship")
         endif
         call WC3Poc_DockAdd(i, 6, "Local berth recovery")
-        call WC3Poc_DockAdd(i, 12, "Refit or repair this ship")
-        call WC3Poc_DockAdd(i, 13, "Naval orders and convoy escorts")
+        if selected == 7 then
+            call WC3Poc_DockAdd(i, 12, "Repair this original ship")
+        else
+            call WC3Poc_DockAdd(i, 12, "Refit or repair this ship")
+            call WC3Poc_DockAdd(i, 13, "Naval orders and convoy escorts")
+        endif
         set WC3PocDockYard[i] = WC3Poc_FindPort(p, u)
         if WC3PocShipVariant[i * 8 + selected] == 4 then
             call WC3Poc_DockAdd(i, 4, "Donate 2 rice lots to the shortage market")
@@ -1132,6 +1158,11 @@ function WC3Poc_DockShow takes player p, integer i, integer selected, integer vi
             endif
             set n = n + 1
         endloop
+        set u = WC3PocShip[i * 8 + 7]
+        if u != null and WC3Poc_OriginalShipAtBerth(p, u, WC3Poc_FindPort(p, u)) then
+            set WC3PocDockOffer[i * 16 + 7] = u
+            call WC3Poc_DockAdd(i, 7, "Original hull at berth: " + GetUnitName(u))
+        endif
     endif
     if view == 0 then
         call WC3Poc_DockAdd(i, 15, "Prize negotiations and havens")
@@ -1587,7 +1618,7 @@ function WC3Poc_GrowthAction takes player p, integer i, integer action returns n
     if action == 0 then
         call DialogDisplay(p, WC3PocHarborPanel[i], true)
     elseif WC3PocGrowthShip[i] then
-        if action == 6 and n >= 1 and n <= 6 and u != null and u == WC3PocShip[key] and u == WC3PocLastBerthShip[key] and WC3PocGrowthBerth[i] == WC3PocLastBerthPort[key] and WC3Poc_RecoveryShip(p, i, n) then
+        if action == 6 and n >= 1 and n <= 7 and u != null and u == WC3PocShip[key] and u == WC3PocLastBerthShip[key] and WC3PocGrowthBerth[i] == WC3PocLastBerthPort[key] and WC3Poc_RecoveryShip(p, i, n) then
             call WC3Poc_Say(p, "Returned locally to the recorded berth.")
         else
             call WC3Poc_Say(p, "The ship has no safe local recovery available.")
@@ -1716,7 +1747,7 @@ function WC3Poc_DockAction takes player p, integer i, integer action returns not
         set view = WC3Poc_DockSurveyAction(p, i, action, view)
     elseif view >= 3 then
         set view = WC3Poc_DockVoyageAction(p, i, action, view)
-    elseif action == 13 and view == 0 then
+    elseif action == 13 and view == 0 and selected != 7 then
         set view = 3
     elseif action == 5 and view == 0 and (WC3PocSurveyCourse[i] > 0 or (selected > 0 and same and WC3PocShipVariant[key] == 5)) then
         set view = 6
@@ -1732,7 +1763,7 @@ function WC3Poc_DockAction takes player p, integer i, integer action returns not
             set WC3PocDockQuotedPort[i] = port
             set view = 8
         endif
-    elseif action >= 1 and action <= 6 and view == 2 then
+    elseif action >= 1 and action <= 6 and view == 2 and (selected != 7 or action == 4) then
         if port > 0 and same and WC3Poc_FindPort(p, refit) == port and (action != 4 or BlzGetUnitMaxHP(refit) - R2I(GetWidgetLife(refit)) <= WC3PocDockRepairDamage[i]) then
             set WC3PocDockOrder[i] = action
             set WC3PocDockQuotedPort[i] = port
@@ -1743,13 +1774,13 @@ function WC3Poc_DockAction takes player p, integer i, integer action returns not
             endif
             set view = 9
         endif
-    elseif action >= 1 and action <= 6 and selected == 0 and WC3PocDockOffer[i * 16 + action] != null and WC3PocDockOffer[i * 16 + action] == WC3PocShip[i * 8 + action] then
+    elseif action >= 1 and action <= 7 and selected == 0 and WC3PocDockOffer[i * 16 + action] != null and WC3PocDockOffer[i * 16 + action] == WC3PocShip[i * 8 + action] then
         if WC3Poc_ShipSelect(p, i, action) then
             set selected = action
         endif
     elseif action == 9 then
         call WC3Poc_ShipCargoOrder(p, i, 3)
-    elseif (action == 7 or action == 8) and selected > 0 and selected <= 6 and WC3PocDockShip[i] != null and WC3PocDockShip[i] == WC3PocShip[key] and WC3PocDockCargo[i] == cargo then
+    elseif (action == 7 or action == 8) and selected > 0 and selected <= 7 and WC3PocDockShip[i] != null and WC3PocDockShip[i] == WC3PocShip[key] and WC3PocDockCargo[i] == cargo then
         if action == 7 or (cargo != null and WC3PocDockPort[i] > 0 and WC3Poc_FindPort(p, cargo) == WC3PocDockPort[i]) then
             if WC3Poc_ShipSelect(p, i, selected) then
                 call WC3Poc_ShipCargoOrder(p, i, action - 6)
@@ -3577,7 +3608,7 @@ function WC3Poc_OldClueTitle takes integer clue returns string
     elseif clue == 9 then
         return "The lesson at Longchang"
     endif
-    return "Original discoveries you have encountered"
+    return ""
 endfunction
 
 function WC3Poc_OldClueArmed takes integer clue returns boolean
@@ -3668,47 +3699,60 @@ function WC3Poc_OldClueControl takes integer i, integer action, string label ret
     set WC3PocOldClueButton[i * 16 + action] = DialogAddButton(WC3PocOldClueMenu[i], label, 0)
 endfunction
 
+function WC3Poc_OldClueHere takes player p, integer i, integer clue, unit visitor returns boolean
+    local integer key = i * 16 + clue
+    local real dx = 0.
+    local real dy = 0.
+    if i < 0 or i >= 12 or clue < 2 or clue > 9 or visitor == null or WC3PocOriginalClueWitness[key] != visitor or not WC3Poc_OldClueArmed(clue) or not WC3Poc_CrewAlive(visitor, p) or IsUnitLoaded(visitor) or IsUnitHidden(visitor) then
+        return false
+    endif
+    set dx = GetUnitX(visitor) - WC3PocOriginalClueX[key]
+    set dy = GetUnitY(visitor) - WC3PocOriginalClueY[key]
+    return dx * dx + dy * dy <= 48400.
+endfunction
+
+function WC3Poc_OldClueForHero takes player p, integer i, unit visitor returns integer
+    local integer n = 2
+    loop
+        exitwhen n > 9
+        if WC3Poc_OldClueHere(p, i, n, visitor) then
+            return n
+        endif
+        set n = n + 1
+    endloop
+    return 0
+endfunction
+
 function WC3Poc_OldClueShow takes player p, integer i, integer clue returns nothing
     local integer n = 0
     local integer offset = ModuloInteger(i + clue, 3)
     local unit u = WC3PocOriginalClueWitness[i * 16 + clue]
+    if not WC3Poc_OldClueHere(p, i, clue, u) then
+        set u = null
+        return
+    endif
     call DialogClear(WC3PocOldClueMenu[i])
     loop
         exitwhen n >= 16
         set WC3PocOldClueButton[i * 16 + n] = null
         set n = n + 1
     endloop
-    set WC3PocOldClueCurrent[i] = 0
-    set WC3PocOldClueSpeaker[i] = null
-    if (clue >= 2 and clue <= 9) and WC3Poc_OldClueArmed(clue) and WC3Poc_CrewAlive(u, p) then
-        set WC3PocOldClueCurrent[i] = clue
-        set WC3PocOldClueSpeaker[i] = u
-        if clue == 2 then
-            call DialogSetMessage(WC3PocOldClueMenu[i], "Which book did the scholar translate?")
-        elseif clue == 3 then
-            call DialogSetMessage(WC3PocOldClueMenu[i], "Which title fits the original word puzzle?")
-        else
-            call DialogSetMessage(WC3PocOldClueMenu[i], WC3Poc_OldClueTitle(clue) + " | Choose a reply while your original hero is nearby.")
-        endif
-        set n = 1
-        loop
-            exitwhen n > 3
-            call WC3Poc_OldClueControl(i, n, WC3Poc_OldClueAnswer(clue, ModuloInteger(n - 1 + offset, 3)))
-            set n = n + 1
-        endloop
-        call WC3Poc_OldClueControl(i, 12, "Leave this answer for later")
+    set WC3PocOldClueCurrent[i] = clue
+    set WC3PocOldClueSpeaker[i] = u
+    if clue == 2 then
+        call DialogSetMessage(WC3PocOldClueMenu[i], "Which book did the scholar translate?")
+    elseif clue == 3 then
+        call DialogSetMessage(WC3PocOldClueMenu[i], "Which title fits the original word puzzle?")
     else
-        call DialogSetMessage(WC3PocOldClueMenu[i], "Original discoveries you have encountered")
-        set n = 2
-        loop
-            exitwhen n > 9
-            if WC3Poc_OldClueArmed(n) and WC3Poc_CrewAlive(WC3PocOriginalClueWitness[i * 16 + n], p) then
-                call WC3Poc_OldClueControl(i, n + 2, WC3Poc_OldClueTitle(n))
-            endif
-            set n = n + 1
-        endloop
+        call DialogSetMessage(WC3PocOldClueMenu[i], WC3Poc_OldClueTitle(clue) + " | Choose a reply while your original hero is nearby.")
     endif
-    call WC3Poc_OldClueControl(i, 0, "Back to the logbook")
+    set n = 1
+    loop
+        exitwhen n > 3
+        call WC3Poc_OldClueControl(i, n, WC3Poc_OldClueAnswer(clue, ModuloInteger(n - 1 + offset, 3)))
+        set n = n + 1
+    endloop
+    call WC3Poc_OldClueControl(i, 12, "Leave this answer for later")
     call DialogDisplay(p, WC3PocOldClueMenu[i], true)
     set u = null
 endfunction
@@ -3716,14 +3760,8 @@ endfunction
 function WC3Poc_OldClueAction takes player p, integer i, integer action returns nothing
     local integer clue = WC3PocOldClueCurrent[i]
     local unit u = WC3PocOldClueSpeaker[i]
-    if action == 0 then
-        call DialogDisplay(p, WC3PocHarborPanel[i], true)
-    elseif action == 12 then
-        call WC3Poc_OldClueShow(p, i, 0)
-    elseif clue == 0 and action >= 4 and action <= 11 then
-        call WC3Poc_OldClueShow(p, i, action - 2)
-    elseif (clue >= 2 and clue <= 9) and action >= 1 and action <= 3 then
-        if not WC3Poc_OldClueArmed(clue) or u != WC3PocOriginalClueWitness[i * 16 + clue] or not WC3Poc_CrewAlive(u, p) then
+    if (clue >= 2 and clue <= 9) and action >= 1 and action <= 3 then
+        if not WC3Poc_OldClueHere(p, i, clue, u) then
             call WC3Poc_Say(p, "This original clue is no longer available to that traveler.")
         elseif ModuloInteger(action - 1 + ModuloInteger(i + clue, 3), 3) != 0 then
             call WC3Poc_Say(p, "That reply does not fit. Read the original clue again.")
@@ -3753,9 +3791,21 @@ function WC3Poc_OldClueAction takes player p, integer i, integer action returns 
                 call WC3Poc_Say(p, "Stay with the original quest giver and try your reply again.")
             endif
         endif
-        call WC3Poc_OldClueShow(p, i, 0)
+        call WC3Poc_OldClueShow(p, i, clue)
     endif
     set u = null
+endfunction
+
+function WC3Poc_OldClueAtEncounter takes nothing returns nothing
+    local player p = WC3PocOriginalCluePlayer
+    local integer i = 0
+    if p != null then
+        set i = GetPlayerId(p)
+        if i >= 0 and i < 12 and WC3PocUiPage[i] == null then
+            call WC3Poc_OldClueShow(p, i, WC3PocOriginalClueIndex)
+        endif
+    endif
+    set p = null
 endfunction
 
 function WC3Poc_OldClueClick takes player p, integer i, button clicked returns nothing
@@ -3965,12 +4015,7 @@ function WC3Poc_RecordsShow takes player p, integer i, integer view, integer pag
         call WC3Poc_RecordsAdd(i, 2, "Mark Guangzhou's sea berth")
         call WC3Poc_RecordsAdd(i, 3, "Charted destinations")
         call WC3Poc_RecordsAdd(i, 4, "Read local and active opportunities")
-        call WC3Poc_RecordsAdd(i, 5, "Local stories")
-        call WC3Poc_RecordsAdd(i, 6, "Freight offers")
-        call WC3Poc_RecordsAdd(i, 9, "Charts and clues")
         call WC3Poc_RecordsAdd(i, 10, "Restore the original camera view")
-        call WC3Poc_RecordsAdd(i, 11, "Original discoveries you have encountered")
-        call WC3Poc_RecordsAdd(i, 12, "Starter contracts")
         call WC3Poc_RecordsAdd(i, 13, "Bulletins, traditions and war maps")
     elseif view == 4 then
         call DialogSetMessage(WC3PocRecordsMenu[i], "Bulletins, traditions and war maps")
@@ -3981,7 +4026,6 @@ function WC3Poc_RecordsShow takes player p, integer i, integer view, integer pag
         call WC3Poc_RecordsAdd(i, 5, "Original campaign milestones")
         call WC3Poc_RecordsAdd(i, 6, "Mark the offensive inland post")
         call WC3Poc_RecordsAdd(i, 7, "Mark the defensive inland post")
-        call WC3Poc_RecordsAdd(i, 8, "Country commendations")
     elseif view == 5 then
         set n = WC3Poc_OriginalSponsor(i)
         call DialogSetMessage(WC3PocRecordsMenu[i], "Country commendations")
@@ -4097,18 +4141,8 @@ function WC3Poc_RecordsAction takes player p, integer i, integer action returns 
             call WC3Poc_RecordsShow(p, i, 3, 1)
         elseif action == 4 then
             call WC3Poc_NextAction(p, WC3Poc_LocalPort(p))
-        elseif action == 5 then
-            call WC3Poc_StoryMenuBoard(p, i, 1)
-        elseif action == 6 then
-            call WC3Poc_FreightMenuShow(p, i, 1, 0, false)
-        elseif action == 9 then
-            call WC3Poc_ChartMenuShow(p, i, false)
         elseif action == 10 then
             call WC3Poc_OriginalCameraReset(p)
-        elseif action == 11 then
-            call WC3Poc_OldClueShow(p, i, 0)
-        elseif action == 12 then
-            call WC3Poc_LedgerShow(p, i, 0, 0)
         elseif action == 13 then
             call WC3Poc_RecordsShow(p, i, 4, 1)
         endif
@@ -4125,8 +4159,6 @@ function WC3Poc_RecordsAction takes player p, integer i, integer action returns 
             call WC3Poc_DeedRead(p)
         elseif action == 6 or action == 7 then
             call WC3Poc_RouteInland(p, action == 7)
-        elseif action == 8 then
-            call WC3Poc_RecordsShow(p, i, 5, 1)
         endif
     elseif view == 5 then
         if action == 5 then
@@ -4211,6 +4243,15 @@ function WC3Poc_PanelRoute takes player p, dialog source, button pressed returns
     local integer i = GetPlayerId(p)
     local integer mode = 0
     if i < 0 or i >= 12 then
+        set p = null
+        return
+    endif
+    if source != null and source == WC3PocWorldContextPage[i] and WC3PocWorldRouteHook != null then
+        set WC3PocWorldDispatchPlayer = p
+        set WC3PocWorldDispatchButton = pressed
+        call TriggerExecute(WC3PocWorldRouteHook)
+        set WC3PocWorldDispatchButton = null
+        set WC3PocWorldDispatchPlayer = null
         set p = null
         return
     endif
@@ -4300,18 +4341,12 @@ function WC3Poc_PanelRoute takes player p, dialog source, button pressed returns
         return
     endif
     set mode = WC3Poc_PanelMode(i, source, pressed)
-    if mode >= 0 then
+    if (mode >= 0 and mode <= 2) or mode == 4 or mode == 5 or (mode >= 8 and mode <= 13) then
         call DialogDisplay(p, source, false)
-        if mode == 3 then
-            call WC3Poc_CrewMenuShow(p, i, 0, 0)
-        elseif mode < 4 then
+        if mode >= 0 and mode <= 2 then
             call WC3Poc_Logbook(p, mode)
         elseif mode == 4 then
             call WC3Poc_RecordsShow(p, i, 0, 1)
-        elseif mode == 6 then
-            call WC3Poc_StoryMenuBoard(p, i, 1)
-        elseif mode == 7 then
-            call WC3Poc_FreightMenuShow(p, i, 1, 0, false)
         elseif mode == 8 then
             call DialogDisplay(p, WC3PocLogbookDetails[i], true)
         elseif mode == 9 then
@@ -4321,28 +4356,6 @@ function WC3Poc_PanelRoute takes player p, dialog source, button pressed returns
         elseif mode == 11 then
             call WC3Poc_RecordsShow(p, i, 2, IMaxBJ(1, WC3PocRecordsStoryPage[i]))
         elseif mode == 12 then
-            call DialogDisplay(p, WC3PocHarborPanel[i], true)
-        elseif mode == 14 then
-            call WC3Poc_AccessoryShow(p, i, 0, 0, 0, 0)
-        elseif mode == 15 then
-            call WC3Poc_ChartMenuShow(p, i, false)
-        elseif mode == 16 or mode == 17 then
-            call WC3Poc_MarketMenuShow(p, i, mode == 16)
-        elseif mode == 18 then
-            call WC3Poc_WarehouseMenuShow(p, i, 0)
-        elseif mode == 19 then
-            call WC3Poc_DockShow(p, i, 0, 0)
-        elseif mode == 20 then
-            call WC3Poc_CompanyMenuShow(p, i, 0, 0)
-        elseif mode == 21 then
-            call WC3Poc_ResearchMenuShow(p, i, 0)
-        elseif mode == 22 then
-            call WC3Poc_CouncilMenuShow(p, i, 0, 0)
-        elseif mode == 23 then
-            call WC3Poc_DiplomacyShow(p, i, 0)
-        elseif mode >= 24 and mode <= 27 then
-            call DialogDisplay(p, WC3PocHarborGroup[i * 4 + mode - 24], true)
-        elseif mode >= 28 then
             call DialogDisplay(p, WC3PocHarborPanel[i], true)
         endif
     endif
@@ -4482,6 +4495,8 @@ function WC3Poc_PanelOpen takes nothing returns nothing
     local player p = GetTriggerPlayer()
     local integer i = GetPlayerId(p)
     if i >= 0 and i < 12 and WC3PocHarborPanel[i] != null then
+        set WC3PocWorldBoundSite[i] = 0
+        set WC3PocWorldBoundActor[i] = null
         call DialogDisplay(p, WC3PocHarborPanel[i], true)
     endif
     set p = null
@@ -4508,10 +4523,6 @@ function WC3Poc_PanelInit takes nothing returns nothing
     local trigger buttonClick = null
     local dialog picker = null
     local dialog details = null
-    local dialog voyages = null
-    local dialog commerce = null
-    local dialog roster = null
-    local dialog government = null
     local dialog market = null
     local dialog stories = null
     local dialog freight = null
@@ -4524,59 +4535,29 @@ function WC3Poc_PanelInit takes nothing returns nothing
     local integer i = 0
     local integer key = 0
     call WC3Poc_UiInit()
+    call WC3Poc_InvViewInit()
+    set WC3PocOriginalClueHook = CreateTrigger()
+    call TriggerAddAction(WC3PocOriginalClueHook, function WC3Poc_OldClueAtEncounter)
     loop
         exitwhen i >= 12
         if GetPlayerController(Player(i)) == MAP_CONTROL_USER and GetPlayerSlotState(Player(i)) == PLAYER_SLOT_STATE_PLAYING then
             set key = i * 32
             set picker = DialogCreate()
             set details = DialogCreate()
-            set voyages = DialogCreate()
-            set commerce = DialogCreate()
-            set roster = DialogCreate()
-            set government = DialogCreate()
             set WC3PocHarborPanel[i] = picker
             set WC3PocLogbookDetails[i] = details
-            set WC3PocHarborGroup[i * 4] = voyages
-            set WC3PocHarborGroup[i * 4 + 1] = commerce
-            set WC3PocHarborGroup[i * 4 + 2] = roster
-            set WC3PocHarborGroup[i * 4 + 3] = government
             call DialogSetMessage(picker, "Harbor Trials | Captain's logbook")
             call DialogSetMessage(details, "Harbor Trials | Personal records")
-            call DialogSetMessage(voyages, "Voyages and exploration")
-            call DialogSetMessage(commerce, "Trade and storage")
-            call DialogSetMessage(roster, "Fleet, companies and companions")
-            call DialogSetMessage(government, "Government and research")
             call WC3Poc_HarborOption(key, 0, picker, "Harbor overview", 79)
+            call WC3Poc_HarborOption(key, 1, picker, "Fleet and companies", 70)
+            call WC3Poc_HarborOption(key, 2, picker, "Ports and charters", 80)
             call WC3Poc_HarborOption(key, 4, picker, "What can I do here?", 78)
-            call WC3Poc_HarborOption(key, 24, picker, "Voyages and exploration", 86)
-            call WC3Poc_HarborOption(key, 25, picker, "Trade and storage", 84)
-            call WC3Poc_HarborOption(key, 26, picker, "Fleet, companies and companions", 70)
-            call WC3Poc_HarborOption(key, 27, picker, "Government and research", 71)
             call WC3Poc_HarborOption(key, 8, picker, "History, accounts and journal", 72)
             call WC3Poc_HarborOption(key, 5, picker, "Back to the map", 27)
 
-            call WC3Poc_HarborOption(key, 6, voyages, "Local stories", 81)
-            call WC3Poc_HarborOption(key, 7, voyages, "Freight offers", 84)
-            call WC3Poc_HarborOption(key, 15, voyages, "Charts and clues", 65)
-            call WC3Poc_HarborOption(key, 28, voyages, "Back to the logbook", 27)
 
-            call WC3Poc_HarborOption(key, 16, commerce, "Buy from market", 66)
-            call WC3Poc_HarborOption(key, 17, commerce, "Sell to market", 83)
-            call WC3Poc_HarborOption(key, 18, commerce, "Private warehouse", 87)
-            call WC3Poc_HarborOption(key, 14, commerce, "My inventory and cargo", 73)
-            call WC3Poc_HarborOption(key, 29, commerce, "Back to the logbook", 27)
 
-            call WC3Poc_HarborOption(key, 19, roster, "Ships and cargo assignment", 68)
-            call WC3Poc_HarborOption(key, 20, roster, "Land companies", 77)
-            call WC3Poc_HarborOption(key, 3, roster, "Companions and gear", 67)
-            call WC3Poc_HarborOption(key, 1, roster, "Fleet and companies", 70)
-            call WC3Poc_HarborOption(key, 30, roster, "Back to the logbook", 27)
 
-            call WC3Poc_HarborOption(key, 21, government, "Research, institutions and faith", 82)
-            call WC3Poc_HarborOption(key, 22, government, "Harbor council and bank", 75)
-            call WC3Poc_HarborOption(key, 23, government, "Diplomacy and commissions", 86)
-            call WC3Poc_HarborOption(key, 2, government, "Ports and charters", 80)
-            call WC3Poc_HarborOption(key, 31, government, "Back to the logbook", 27)
 
             call WC3Poc_HarborOption(key, 9, details, "Bank and treasury statement", 66)
             call WC3Poc_HarborOption(key, 10, details, "Dated chronicle", 72)
@@ -4585,10 +4566,6 @@ function WC3Poc_PanelInit takes nothing returns nothing
             call WC3Poc_HarborOption(key, 13, details, "Back to the map", 27)
             call TriggerRegisterDialogEvent(click, details)
             call TriggerRegisterDialogEvent(click, picker)
-            call TriggerRegisterDialogEvent(click, voyages)
-            call TriggerRegisterDialogEvent(click, commerce)
-            call TriggerRegisterDialogEvent(click, roster)
-            call TriggerRegisterDialogEvent(click, government)
             set WC3PocLedgerMenu[i] = DialogCreate()
             call TriggerRegisterDialogEvent(click, WC3PocLedgerMenu[i])
             set WC3PocOldClueMenu[i] = DialogCreate()
@@ -4642,7 +4619,7 @@ function WC3Poc_PanelInit takes nothing returns nothing
     if WC3PocHarborButton != null then
         call BlzFrameSetAbsPoint(WC3PocHarborButton, FRAMEPOINT_TOPRIGHT, 0.789, 0.542)
         call BlzFrameSetSize(WC3PocHarborButton, 0.105, 0.035)
-        call BlzFrameSetText(WC3PocHarborButton, "Harbor menu")
+        call BlzFrameSetText(WC3PocHarborButton, "Captain's logbook")
         set buttonClick = CreateTrigger()
         call BlzTriggerRegisterFrameEvent(buttonClick, WC3PocHarborButton, FRAMEEVENT_CONTROL_CLICK)
         call TriggerAddAction(buttonClick, function WC3Poc_HarborButtonClick)
@@ -4650,10 +4627,6 @@ function WC3Poc_PanelInit takes nothing returns nothing
     set buttonClick = null
     set picker = null
     set details = null
-    set voyages = null
-    set commerce = null
-    set roster = null
-    set government = null
     set market = null
     set stories = null
     set freight = null

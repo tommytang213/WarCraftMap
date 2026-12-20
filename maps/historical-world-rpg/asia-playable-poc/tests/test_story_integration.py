@@ -53,6 +53,7 @@ class StoryIntegrationTests(unittest.TestCase):
             self.s["WC3PocStoryImpactGood"][b] = impact["good"]
             self.s["WC3PocStoryImpactType"][b] = {"offer":1,"demand":2,"defense":3,"repair":4,"signal":5,"pilotWatch":6}[impact["kind"]]
         self.s["WC3Poc_TownPetitionChoice"] = lambda *_:0
+        self.s.update(WC3PocQuestNpcReady=False, WC3PocQuestNpcActor=defaultdict(lambda:None), WC3Poc_QuestNpcSessionPort=lambda p,i:0)
         run_functions(self.s, [(SRC / "accord_keys.j", "WC3Poc_Accord"+n) for n in ("Pair","Key")])
         run_functions(self.s, [(SRC / "ports.j", f"WC3Poc_{name}") for name in
                               ("StoryGateOpen","StoryPlayerGateOpen","StoryImpactText","StoryApplyImpact","StoryPick","StoryClose")])
@@ -69,6 +70,31 @@ class StoryIntegrationTests(unittest.TestCase):
     def cost(self,p,g,l):
         self.costs.append((p,g,l))
         return True
+
+    def test_npc_binding_blocks_legacy_acceptance_and_wrong_payout(self):
+        self.s["WC3PocQuestNpcReady"] = True
+        session = [0]
+        self.s["WC3Poc_QuestNpcSessionPort"] = lambda p,i:session[0]
+        self.s["WC3PocQuestNpcActor"][0] = "p0b"
+        self.s["WC3PocCurrentStory"][0] = self.n
+        self.s["WC3Poc_StoryPick"](0,0,1)
+        self.assertFalse(self.costs)
+        session[0] = 3
+        self.s["WC3Poc_StoryPick"](0,0,1)
+        self.assertEqual(self.s["WC3PocStoryTraveler"][0], "p0b")
+        self.positions["p0a"] = self.positions["p0b"] = 4
+        self.s["WC3PocQuestNpcActor"][0] = "p0a"
+        session[0] = 4
+        self.s["WC3Poc_StoryClose"](0,0,True)
+        self.assertEqual(len(self.costs),1)
+        self.s["WC3PocQuestNpcActor"][0] = "p0b"
+        session[0] = 3
+        self.s["WC3Poc_StoryClose"](0,0,True)
+        self.assertEqual(len(self.costs),1)
+        session[0] = 4
+        self.s["WC3Poc_StoryClose"](0,0,True)
+        self.s["WC3Poc_StoryClose"](0,0,True)
+        self.assertEqual(self.costs,[(0,0,1),(0,-51,-4)])
 
     def test_alternate_actor_does_not_finish_and_expiring_war_does_not_void_commitment(self):
         self.s["WC3PocCurrentStory"][0] = self.n

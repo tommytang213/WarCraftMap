@@ -74,7 +74,7 @@ class ShipRecoveryTests(unittest.TestCase):
                  GetUnitX=lambda _: where["x"], GetUnitY=lambda _: where["y"],
                  IsTerrainPathable=lambda x,y,p: 1050 < x < 1110,
                  GetUnitCurrentOrder=lambda _: 0, GetHandleId=lambda _: 100,
-                 LoadInteger=lambda h, k, s: h.get(k, 0),
+                 LoadInteger=lambda h, k, s: h.get(k, 0), LoadBoolean=lambda *_:False, WC3PocOriginalHullCustody={},
                  SetUnitPosition=lambda u,x,y: where.update(x=1300.0 if where["blocked_destination"] else x, y=y),
                  SetUnitX=lambda u,x: where.update(x=x), SetUnitY=lambda u,y: where.update(y=y))
         run_functions(s, [(SRC.with_name("ship_assignment.j"), "WC3Poc_ShipAssigned")] +

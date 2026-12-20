@@ -253,7 +253,7 @@ function WC3Poc_CountryRankRead takes player p returns nothing
         call WC3Poc_Say(p, "Country works warrant requires rank 4 and a current alliance with your original sponsor.")
     endif
     if port > 0 and not WC3PocCountryCommendation[i] then
-        call WC3Poc_Say(p, "Your country commendation is ready at " + WC3PocPortName[port] + ". Open Country commendations in the harbor menu.")
+        call WC3Poc_Say(p, "Your country commendation is ready at " + WC3PocPortName[port] + ". Visit the port council to claim it.")
         if sponsor == 7 then
             call WC3Poc_Say(p, "Choose public-market rice or, during a qualifying offensive, send it to the front. You may claim only one.")
         elseif sponsor == 10 then

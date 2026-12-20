@@ -24,7 +24,7 @@ class TransferTests(unittest.TestCase):
         self.hp = {"source": 200, "receiver": 250}
         g.update(GetOwningPlayer=self.owner.get, GetWidgetLife=self.hp.get, GetUnitTypeId=lambda _: 1,
                  WC3Poc_FindPort=lambda p,u:self.port[u], WC3Poc_FindPortMatching=lambda p,u,n:self.port[u],
-                 WC3Poc_UsesBerth=lambda u: True, WC3Poc_HoldCapacity=lambda *args:self.capacity,
+                 WC3Poc_UsesBerth=lambda u: True, WC3Poc_OriginalShipAtBerth=lambda *_: True, WC3Poc_HoldCapacity=lambda *args:self.capacity,
                  WC3PocMarketGoods=6, WC3Poc_PoliticalTradeOpen=lambda *_: self.open)
         run_functions(g, [(SRC/"merchant.j","WC3Poc_LotBase"), (SRC/"merchant.j","WC3Poc_HasIllicitPrefix"),
                           (SRC/"naval.j","WC3Poc_ShipTransfer")])

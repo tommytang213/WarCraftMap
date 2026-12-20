@@ -317,7 +317,7 @@ function WC3Poc_Intro takes nothing returns nothing
     loop
         exitwhen i >= 12
         if GetPlayerController(Player(i)) == MAP_CONTROL_USER and GetPlayerSlotState(Player(i)) == PLAYER_SLOT_STATE_PLAYING then
-            call WC3Poc_Say(Player(i), "Open the Harbor menu. In What can I do here?, mark the land approach or sea berth, then open Local stories when you arrive.")
+            call WC3Poc_Say(Player(i), "Use the captain's logbook to mark an approach. When you arrive, select a local contact to hear their story.")
         endif
         set i = i + 1
     endloop
@@ -357,6 +357,7 @@ function WC3Poc_Init takes nothing returns nothing
     call WC3Poc_GazetteInit()
     call WC3Poc_RoutesInit()
     call WC3Poc_PanelInit()
+    call WC3Poc_WorldServicesInit()
     call WC3Poc_RecoveryInit()
     call WC3Poc_RelicInit()
     call WC3Poc_DeedsInit()

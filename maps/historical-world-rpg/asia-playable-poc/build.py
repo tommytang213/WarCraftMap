@@ -8,13 +8,19 @@ import json
 import re
 import struct
 import sys
+import tempfile
 from pathlib import Path
 
+from authored_art import load_bundle, patch_service_art
 from company_catalog import compile_companies
+from import_pack import append_imports, key as import_key, metadata as import_metadata
+from legacy_locale_hk import localize_legacy_unit_text
+from skin_bindings import append_model_skins, compile_spawn_bindings
 from institution_catalog import compile_institutions
 from legacy_controls import add_original_controls
 from locale_tc import localize, read_catalog
 from original_vessels import compile_berths, verify_tradition_consumers
+from service_catalog import compile_services
 from port_catalog import compile_civic, compile_crews, compile_dispatches, compile_faith, compile_gazette, compile_history, compile_imports, compile_markets, compile_marches, compile_offices, compile_personal_stories, compile_polity_forms, compile_politics, compile_ports, compile_relics
 
 HERE = Path(__file__).resolve().parent
@@ -28,7 +34,7 @@ MAP_NAME = "大航海時代亞洲篇：港灣試煉".encode("utf-8")
 MAIN = b"function main takes nothing returns nothing"
 CONFIG = b"function config takes nothing returns nothing"
 INIT = b"call WC3Poc_Init()"
-MEMBERS = ("war3map.j", "war3map.w3i")
+MEMBERS = ("war3map.j", "war3map.w3i", "war3map.w3u")
 
 
 def digest(b: bytes) -> str:
@@ -262,7 +268,7 @@ def _member_index(archive: MpqReader, name: str) -> int:
 
 def replace_members(archive: MpqReader, replacements: dict[str, bytes]) -> bytes:
     if set(replacements) != set(MEMBERS):
-        raise ValueError("prototype may replace only script and map info")
+        raise ValueError("unexpected map replacement member")
     base, data = archive.base, archive.data
     if base != 512 or data[:4] != b"HM3W":
         raise ValueError("expected the classic 512-byte Warcraft map wrapper")
@@ -311,7 +317,7 @@ def verify_original_tradition_witness(base_script: bytes) -> None:
             raise ValueError("original combat tradition technology witness changed")
 
 
-def build(source: Path, output: Path, src: Path = HERE / "src") -> dict:
+def build(source: Path, output: Path, src: Path = HERE / "src", authored_assets: Path | None = None) -> dict:
     if source.resolve() == output.resolve() or output.exists():
         raise ValueError("choose a new output; the base map is never modified")
     original = source.read_bytes()
@@ -323,11 +329,16 @@ def build(source: Path, output: Path, src: Path = HERE / "src") -> dict:
     crew_data = json.loads((src.parent / "scenario" / "crew.json").read_text(encoding="utf-8"))
     ports = compile_ports(catalog, (src / "ports.j").read_bytes(), (event["id"] for event in history_data), len(crew_data["recruits"]))
     units = before.read("war3map.w3u")
+    assets, skins = load_bundle(authored_assets) if authored_assets else ({}, ())
+    units_rebuilt = append_model_skins(localize_legacy_unit_text(units), skins)
+    raw = {name: (src / name).read_bytes() for name in ("crew.j","company.j","naval.j")}
+    art_sources, art_helper = compile_spawn_bindings(raw, skins)
+
     verify_tradition_consumers(units, (src / "company.j").read_bytes(), (src / "naval.j").read_bytes())
     ports = compile_berths(ports, units)
     market_data = json.loads((src.parent / "scenario" / "markets.json").read_text(encoding="utf-8"))
     markets = compile_markets(market_data, (src / "market.j").read_bytes(), len(catalog["ports"]))
-    crews = compile_crews(crew_data, (src / "crew.j").read_bytes(), catalog["ports"])
+    crews = compile_crews(crew_data, art_sources["crew.j"], catalog["ports"])
     personal_data = json.loads((src.parent / "scenario" / "crew-stories.json").read_text(encoding="utf-8"))
     personal = compile_personal_stories(personal_data, (src / "crew_stories.j").read_bytes(), crew_data["recruits"], catalog["ports"])
     civic_data = json.loads((src.parent / "scenario" / "civic.json").read_text(encoding="utf-8"))
@@ -351,7 +362,7 @@ def build(source: Path, output: Path, src: Path = HERE / "src") -> dict:
     office_data = json.loads((src.parent / "scenario" / "offices.json").read_text(encoding="utf-8"))
     offices = compile_offices(office_data, (src / "offices.j").read_bytes(), len(catalog["ports"]), len(crew_data["recruits"]))
     company_data = json.loads((src.parent / "scenario" / "company-roster.json").read_text(encoding="utf-8"))
-    companies = compile_companies(company_data, (src / "company.j").read_bytes(),
+    companies = compile_companies(company_data, art_sources["company.j"],
                                   {row["port"] for row in crew_data["recruits"]})
     institution_data = json.loads((src.parent / "scenario" / "branch-research.json").read_text(encoding="utf-8"))
     institutions = compile_institutions(institution_data, (src / "institutions.j").read_bytes(),
@@ -369,16 +380,19 @@ def build(source: Path, output: Path, src: Path = HERE / "src") -> dict:
                              (b"DialogAddButton", b"WC3Poc_UiDialogButton"),
                              (b"DialogClear", b"WC3Poc_UiDialogClear")):
         panel = panel.replace(native + b"(", logical + b"(")
-    extensions = [(src / "service_curve.j").read_bytes(), (src / "loyalty.j").read_bytes(), (src / "sovereignty.j").read_bytes(), (src / "country_identity.j").read_bytes(), (src / "accord_keys.j").read_bytes(), (src / "trade_access.j").read_bytes(), ports, (src / "garrison.j").read_bytes(), marches, (src / "alliances.j").read_bytes(), (src / "accords.j").read_bytes(), commonwealth, politics, faith, gazette, history, (src / "merchant.j").read_bytes(), (src / "ship_assignment.j").read_bytes(), (src / "haven.j").read_bytes(), markets, (src / "warehouse.j").read_bytes(), doctrine, (src / "country.j").read_bytes(), (src / "naval.j").read_bytes(), imports, (src / "captives.j").read_bytes(), (src / "prize.j").read_bytes(),
-                  crews, personal, offices, institutions, companies, (src / "landwatch.j").read_bytes(), (src / "progression.j").read_bytes(), (src / "exchange.j").read_bytes(), civic, (src / "survey.j").read_bytes(), (src / "explore.j").read_bytes(), dispatches, (src / "audit.j").read_bytes(), (src / "routes.j").read_bytes(), (src / "recovery.j").read_bytes(), relics, (src / "deeds.j").read_bytes(), (src / "panel_nonmodal.j").read_bytes(), panel]
+    extensions = [art_helper, (src / "service_curve.j").read_bytes(), (src / "loyalty.j").read_bytes(), (src / "sovereignty.j").read_bytes(), (src / "country_identity.j").read_bytes(), (src / "accord_keys.j").read_bytes(), (src / "trade_access.j").read_bytes(), ports, (src / "garrison.j").read_bytes(), marches, (src / "alliances.j").read_bytes(), (src / "accords.j").read_bytes(), commonwealth, politics, faith, gazette, history, (src / "merchant.j").read_bytes(), (src / "ship_assignment.j").read_bytes(), (src / "haven.j").read_bytes(), markets, (src / "warehouse.j").read_bytes(), doctrine, (src / "country.j").read_bytes(), art_sources["naval.j"], imports, (src / "captives.j").read_bytes(), (src / "prize.j").read_bytes(),
+                  crews, personal, offices, institutions, companies, (src / "landwatch.j").read_bytes(), (src / "progression.j").read_bytes(), (src / "exchange.j").read_bytes(), civic, (src / "survey.j").read_bytes(), (src / "explore.j").read_bytes(), dispatches, (src / "audit.j").read_bytes(), (src / "routes.j").read_bytes(), (src / "recovery.j").read_bytes(), relics, (src / "deeds.j").read_bytes(), (src / "panel_nonmodal.j").read_bytes(), (src / "inventory_adapter.j").read_bytes(), (src / "inventory_view.j").read_bytes(), panel, compile_services(
+                      json.loads((src.parent / "scenario" / "service-sites.json").read_text(encoding="utf-8")),
+                      json.loads((src.parent / "scenario" / "quest-npcs.json").read_text(encoding="utf-8")),
+                      catalog["ports"], patch_service_art((src / "world_services.j").read_bytes(), skins, assets))]
     gameplay = replace_once(gameplay, anchor, b"\n\n".join([*extensions, anchor]))
     gameplay, untranslated = localize(gameplay, read_catalog(src.parent / "scenario" / "zh-Hant-HK.json"))
     if untranslated:
         raise ValueError(f"Traditional Chinese text missing for {len(untranslated)} authored strings: {untranslated[:5]}")
     declarations = b"\n".join((src / name).read_bytes() for name in (
-        "globals.j", "port_globals.j", "market_globals.j", "import_globals.j", "naval_globals.j", "panel_globals.j",
+        "globals.j", "port_globals.j", "quest_npc_globals.j", "world_services_globals.j", "market_globals.j", "import_globals.j", "naval_globals.j", "panel_globals.j",
         "crew_globals.j", "progression_globals.j", "civic_globals.j", "explore_globals.j",
-        "politic_globals.j", "office_globals.j", "dispatch_globals.j", "faith_globals.j", "company_globals.j", "landwatch_globals.j", "gazette_globals.j", "history_globals.j", "prize_globals.j", "merchant_globals.j", "doctrine_globals.j", "recovery_globals.j", "relic_globals.j",
+        "politic_globals.j", "office_globals.j", "inventory_view_globals.j", "dispatch_globals.j", "faith_globals.j", "company_globals.j", "landwatch_globals.j", "gazette_globals.j", "history_globals.j", "prize_globals.j", "merchant_globals.j", "doctrine_globals.j", "recovery_globals.j", "relic_globals.j",
     ))
     base_script = before.read("war3map.j")
     verify_original_sovereign_witness(base_script)
@@ -391,23 +405,41 @@ def build(source: Path, output: Path, src: Path = HERE / "src") -> dict:
     replacements = {
         "war3map.j": record_legacy_wood_delivery(combined),
         "war3map.w3i": map_info_name(before.read("war3map.w3i")),
+        "war3map.w3u": units_rebuilt,
     }
     payload = replace_members(before, replacements)
     output.parent.mkdir(parents=True, exist_ok=True)
+    imports_receipt = None
+    metadata_changes = set()
+    if assets:
+        for meta in ("(listfile)", "war3map.imp"):
+            ix, _ = import_metadata(before, meta)
+            if ix is not None:
+                metadata_changes.add(ix)
+        with tempfile.TemporaryDirectory(prefix="harbor-asset-") as d:
+            intermediate = Path(d) / "pre-art.w3x"
+            intermediate.write_bytes(payload)
+            payload, imports_receipt = append_imports(MpqReader(intermediate), assets)
     with output.open("xb") as f:
         f.write(payload)
     try:
         after = MpqReader(output)
-        if before.hashes != after.hashes or len(before.blocks) != len(after.blocks):
-            raise ValueError("archive member lookup changed")
-        expected = {_member_index(before, name) for name in MEMBERS}
+        if (not assets and (before.hashes != after.hashes or len(before.blocks) != len(after.blocks))
+                or assets and (len(before.hashes) != len(after.hashes)
+                  or any(row[4] not in (0xffffffff,0xfffffffe) and after.hashes[i]!=row
+                         for i,row in enumerate(before.hashes)))):
+            raise ValueError("original archive member lookup changed")
+        expected = {_member_index(before, name) for name in MEMBERS} | metadata_changes
         changed = {i for i, (a, b) in enumerate(zip(before.blocks, after.blocks)) if a != b}
         if expected != changed:
             raise ValueError("unexpected archive blocks changed")
         for name, value in replacements.items():
             if after.read(name) != value:
                 raise ValueError(f"verified readback failed: {name}")
-        for name in ("war3map.w3e", "war3map.w3u", "war3map.w3a", "war3map.doo", "war3map.wpm"):
+        for name, expected_bytes in assets.items():
+            if after.read(name) != expected_bytes:
+                raise ValueError(f"authored art readback failed: {name}")
+        for name in ("war3map.w3e", "war3map.w3a", "war3map.doo", "war3map.wpm"):
             if after.read(name) != before.read(name):
                 raise ValueError(f"unrelated map content changed: {name}")
         if source.read_bytes() != original:
@@ -416,7 +448,8 @@ def build(source: Path, output: Path, src: Path = HERE / "src") -> dict:
         output.unlink()
         raise
     return {"baseSha256": BASE_SHA, "mapSha256": digest(payload), "bytes": len(payload),
-            "changedMembers": list(MEMBERS), "preservedArchiveBlockRecords": len(after.blocks) - len(changed),
+            "changedMembers": list(MEMBERS), "preservedArchiveBlockRecords": len(before.blocks) - len(changed),
+            "authoredImports": imports_receipt, "authoredSkins": len(skins),
             "language": "zh-Hant-HK", "untranslatedStrings": len(untranslated),
             "nativeReforged": "not_run"}
 
@@ -425,5 +458,6 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("base", type=Path)
     p.add_argument("output", type=Path)
+    p.add_argument("--authored-assets", type=Path, help="World-integrated original art bundle manifest")
     a = p.parse_args()
-    print(json.dumps(build(a.base, a.output), indent=2))
+    print(json.dumps(build(a.base, a.output, authored_assets=a.authored_assets), indent=2))

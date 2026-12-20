@@ -73,27 +73,41 @@ class OriginalControlTests(unittest.TestCase):
     def test_discovery_choice_rechecks_witness_before_original_one_shot_reward(self):
         from collections import defaultdict
         from jass_subset import run_functions
-        state={"active":True}
+        state={"active":True,"x":0.0,"hidden":False}
         answers=[]
         def settle():
             answers.append("revealed")
             state["active"]=False
         g=dict(WC3PocOldClueCurrent={0:2},WC3PocOldClueSpeaker={0:"original"},
                WC3PocOriginalClueWitness=defaultdict(lambda:None,{2:"original"}),
-               WC3PocHarborPanel={0:"ledger"}, DialogDisplay=lambda *_:None,
+               WC3PocOriginalClueX={2:0.0}, WC3PocOriginalClueY={2:0.0},
+               GetUnitX=lambda _:state["x"], GetUnitY=lambda _:0.0,
+               IsUnitHidden=lambda _:state["hidden"], IsUnitLoaded=lambda _:False,
                WC3Poc_OldClueShow=lambda *_:None, WC3Poc_OldClueArmed=lambda _:state["active"],
                WC3Poc_CrewAlive=lambda u,p:u=="original" and p==0,
                WC3Poc_Say=lambda *_:None, ModuloInteger=lambda a,b:a%b,
                WC3Poc_OriginalDiscovery2=settle, WC3Poc_OriginalDiscovery3=settle)
         for n in range(4,10):
             g[f"WC3Poc_OriginalQuestReply{n}"] = lambda *_:None
-        run_functions(g,[(ROOT/"src/panel.j","WC3Poc_OldClueAction")])
+        run_functions(g,[(ROOT/"src/panel.j",f"WC3Poc_OldClue{name}") for name in ("Here","ForHero","Action")])
         click=g["WC3Poc_OldClueAction"]
         click(0,0,3)  # Incorrect, even while original clue is armed.
         g["WC3PocOriginalClueWitness"][2]="replaced"
         click(0,0,2)
         self.assertEqual(answers,[])
         g["WC3PocOriginalClueWitness"][2]="original"
+        state["x"] = 221.0
+        self.assertEqual(g["WC3Poc_OldClueForHero"](0,0,"original"),0)
+        click(0,0,2)
+        state["x"] = 220.0
+        state["hidden"] = True
+        click(0,0,2)
+        state["hidden"] = False
+        click(1,0,2)
+        self.assertEqual(answers,[])
+        self.assertEqual(g["WC3Poc_OldClueForHero"](0,0,"original"),2)
+        click(0,0,12)
+        self.assertEqual(answers,[])
         click(0,0,2)
         click(0,0,2)
         self.assertEqual(answers,["revealed"])
@@ -125,4 +139,7 @@ class OriginalControlTests(unittest.TestCase):
         self.assertIn(b"call WC3Poc_OriginalQuestReply4(GetTriggerPlayer())",transformed)
         self.assertIn(b"return \"original answer\"",transformed)
         self.assertIn(b"set WC3PocOriginalClueWitness[i * 16 + 4] = visitor",transformed)
+        self.assertIn(b"set WC3PocOriginalClueX[i * 16 + 4] = GetUnitX(visitor)",transformed)
+        self.assertIn(b"set WC3PocOriginalClueIndex = 4\ncall TriggerExecute(WC3PocOriginalClueHook)",transformed)
+        self.assertIn(b"set WC3PocOriginalCluePlayer = null\nset WC3PocOriginalClueIndex = 0",transformed)
         self.assertNotIn(b"DestroyTrigger(GetTriggeringTrigger())",transformed)

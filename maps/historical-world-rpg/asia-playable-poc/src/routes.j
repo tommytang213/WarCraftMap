@@ -434,7 +434,7 @@ function WC3Poc_HarborGuide takes nothing returns nothing
         call WC3Poc_Say(p, "Solo recovery: -god on or -god off. It affects damage only and resets on load.")
         call WC3Poc_Say(p, "Local recovery: -hero unstuck N or -ship unstuck N after stopping and leaving combat.")
         call WC3Poc_Say(p, "For story journeys choose -port hero N or -port ship N before A/B, or let the nearest eligible unit travel.")
-        call WC3Poc_Say(p, "View progress with -logbook or open the native menu with -harbor menu. The menu does not pause or save the map.")
+        call WC3Poc_Say(p, "The captain's logbook tracks your voyage. Talk to people and visit buildings to act.")
     endif
     set p = null
 endfunction

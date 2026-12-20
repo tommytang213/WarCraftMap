@@ -3,12 +3,12 @@ import json
 import re
 from pathlib import Path
 
-TOKEN = re.compile(r'"([^"\\\r\n]*)"')
+TOKEN = re.compile(r'"((?:[^"\\\r\n]|\\.)*)"')
 COMMAND = re.compile(r"(?:^|\s)(?:if|elseif|exitwhen)\s")
-PRIVATE_BUILD_TOKENS = frozenset({"@@ORIGINAL_DISCOVERY_2@@", "@@ORIGINAL_DISCOVERY_3@@"} |
+PRIVATE_BUILD_TOKENS = frozenset({"@@ORIGINAL_DISCOVERY_2@@", "@@ORIGINAL_DISCOVERY_3@@", ".blp"} |
                                  {f"@@ORIGINAL_QUEST_{n}@@" for n in range(4, 10)})
 COMMAND_FRAGMENTS = frozenset({"assault", "relief"})  # Appended to -company in help text.
-NATIVE = re.compile(r"\b(?:TriggerRegisterPlayerChatEvent|Issue\w*Order|ExecuteFunc|Preload|BlzCreateFrame(?:ByType)?|BlzFrameSetTexture|DialogSetMessageInternal)\s*\(")
+NATIVE = re.compile(r"\b(?:TriggerRegisterPlayerChatEvent|Issue\w*Order|ExecuteFunc|Preload|BlzCreateFrame(?:ByType)?|BlzFrameSetTexture|WC3Poc_InvViewArt|DialogSetMessageInternal)\s*\(")
 
 
 def read_catalog(path: Path):
@@ -39,6 +39,9 @@ def localize(authored_jass: bytes, translations: dict[str, str]):
         code = line.lstrip()
         if code.startswith("//"):
             continue
+        token = re.search(r'WC3Poc_InvViewText\("([A-Za-z0-9_-]+)"', code)
+        if token:
+            protected.add(token[1])
         outside_text = TOKEN.sub('""', code)
         if COMMAND.search(outside_text) or NATIVE.search(outside_text):
             protected.update(TOKEN.findall(code))
@@ -48,6 +51,8 @@ def localize(authored_jass: bytes, translations: dict[str, str]):
 
     def rewrite(m):
         key = m[1]
+        if "\\" in key:
+            return m[0]
         if key not in protected and re.search(r"[A-Za-z]", key):
             visible.add(key)
         if key not in translations:

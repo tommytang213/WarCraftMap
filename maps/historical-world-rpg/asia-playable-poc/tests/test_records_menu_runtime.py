@@ -104,7 +104,8 @@ class RecordsMenuTests(unittest.TestCase):
         # same roster slot. The confirmation may not refit a replacement hull.
         show(0,0,0,1)
         click(0,0,b[13])
-        click(0,0,b[8])
+        self.assertIsNone(b[8])  # No commendation claim from the journal.
+        show(0,0,5,1)  # Enter from a verified in-world council/yard.
         click(0,0,b[3])
         old = b[1]
         click(1,1,old)

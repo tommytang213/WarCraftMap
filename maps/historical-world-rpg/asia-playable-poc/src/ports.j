@@ -94,7 +94,38 @@ function WC3Poc_FindPort takes player p, unit bound returns integer
 endfunction
 
 function WC3Poc_LocalPort takes player p returns integer
-    return WC3Poc_FindPort(p, null)
+    local integer i = GetPlayerId(p)
+    local integer site = WC3PocWorldBoundSite[i]
+    local integer port = WC3PocWorldPort[site]
+    local unit actor = WC3PocWorldBoundActor[i]
+    local unit contact = WC3PocWorldSite[site]
+    local real dx = 0.0
+    local real dy = 0.0
+    if site <= 0 then
+        set actor = null
+        set contact = null
+        return WC3Poc_FindPort(p, null)
+    endif
+    // Work at the stated site with the exact actor. Do not fall through
+    // to a distant companion or switch ports while a job quote is open.
+    if port > 0 and contact != null and GetWidgetLife(contact) > 0.405 and GetUnitTypeId(contact) != 0 and actor != null and WC3Poc_FindPortMatching(p, actor, port) == port then
+        if WC3Poc_UsesBerth(actor) and WC3PocWorldRole[site] != WC3PocWorldCouncil and WC3Poc_PortDistance(actor, port, true) <= 32400.0 then
+            set actor = null
+            set contact = null
+            return port
+        elseif not WC3Poc_UsesBerth(actor) then
+            set dx = GetUnitX(actor) - GetUnitX(contact)
+            set dy = GetUnitY(actor) - GetUnitY(contact)
+            if dx * dx + dy * dy <= 25600.0 then
+                set actor = null
+                set contact = null
+                return port
+            endif
+        endif
+    endif
+    set actor = null
+    set contact = null
+    return 0
 endfunction
 
 function WC3Poc_StoryCost takes player p, integer gold, integer lumber returns boolean
@@ -308,10 +339,43 @@ function WC3Poc_StoryApplyImpact takes player p, integer n, integer b returns no
     call WC3Poc_Say(p, "The first resolution changed the harbor." + WC3Poc_StoryImpactText(b))
 endfunction
 
+// The shared dispatcher registers these exact handles after placing all NPCs.
+function WC3Poc_QuestNpcNear takes player p, unit npc, unit actor, integer port returns boolean
+    local real dx = 0.0
+    local real dy = 0.0
+    if port < 1 or port > WC3PocPortCount or npc == null or actor == null or npc == actor then
+        return false
+    endif
+    if npc != WC3PocQuestNpcUnit[port] or GetUnitTypeId(npc) == 0 or GetWidgetLife(npc) <= 0.405 or IsUnitHidden(npc) then
+        return false
+    endif
+    if GetOwningPlayer(actor) != p or not WC3Poc_PortVisitorValid(actor) then
+        return false
+    endif
+    // A ship checks in with the same named clerk by speaking station at the
+    // actual berth. It does not attempt to path to a land NPC.
+    if WC3Poc_UsesBerth(actor) then
+        return WC3Poc_PortDistance(actor, port, true) <= 180.0 * 180.0
+    endif
+    set dx = GetUnitX(actor) - GetUnitX(npc)
+    set dy = GetUnitY(actor) - GetUnitY(npc)
+    return dx * dx + dy * dy <= 320.0 * 320.0 and WC3Poc_PortDistance(actor, port, false) <= 400.0 * 400.0
+endfunction
+
+function WC3Poc_QuestNpcSessionPort takes player p, integer i returns integer
+    local integer port = WC3PocQuestNpcPort[i]
+    if WC3Poc_QuestNpcNear(p, WC3PocQuestNpcUnit[port], WC3PocQuestNpcActor[i], port) then
+        return port
+    endif
+    return 0
+endfunction
+
 function WC3Poc_StoryPreview takes player p, integer i, integer n returns boolean
     if n < 1 or n > WC3PocStoryCount then
         call WC3Poc_Say(p, "Unknown local story. Type -port for the local board.")
-    elseif WC3Poc_FindPortMatching(p, null, WC3PocStoryPort[n]) == 0 then
+    elseif WC3PocQuestNpcReady and WC3Poc_QuestNpcSessionPort(p, i) != WC3PocStoryPort[n] then
+        call WC3Poc_Say(p, "Visit the local quest giver with your traveler.")
+    elseif not WC3PocQuestNpcReady and WC3Poc_FindPortMatching(p, null, WC3PocStoryPort[n]) == 0 then
         call WC3Poc_Say(p, "Visit " + WC3PocPortName[WC3PocStoryPort[n]] + " to hear this story.")
     elseif WC3PocStoryResult[i * 256 + n] != 0 then
         call WC3Poc_Say(p, "This story is already closed. See -port journal.")
@@ -345,11 +409,16 @@ function WC3Poc_StoryPick takes player p, integer i, integer side returns nothin
     local integer n = WC3PocCurrentStory[i]
     local integer b = n * 2 + side
     local unit preferred = WC3PocStoryPreferredTraveler[i]
+    if WC3PocQuestNpcReady then
+        set preferred = WC3PocQuestNpcActor[i]
+    endif
     if n > 0 and WC3PocStoryGateKind[n] == 15 then
         set preferred = WC3PocCrewUnit[i * 8 + WC3PocStoryGateValue[n]]
     endif
     if n == 0 or WC3PocCurrentBranch[i] != 0 then
         call WC3Poc_Say(p, "Open an uncommitted story at its home port before choosing.")
+    elseif WC3PocQuestNpcReady and (WC3Poc_QuestNpcSessionPort(p, i) != WC3PocStoryPort[n] or preferred != WC3PocQuestNpcActor[i]) then
+        call WC3Poc_Say(p, "Return to this quest giver with the required traveler. Nothing charged.")
     elseif WC3PocStoryGateKind[n] == 15 and (preferred == null or not WC3Poc_StoryPlayerGateOpen(n, i) or WC3Poc_FindPortMatching(p, preferred, WC3PocStoryPort[n]) == 0) then
         call WC3Poc_Say(p, "Bring the living oathbound companion to accept and travel. No substitute may take this commission.")
     elseif WC3Poc_FindPortMatching(p, preferred, WC3PocStoryPort[n]) == 0 then
@@ -397,6 +466,8 @@ function WC3Poc_StoryClose takes player p, integer i, boolean finish returns not
         call WC3Poc_Say(p, "No committed story.")
     elseif finish and (traveler == null or GetUnitTypeId(traveler) == 0 or GetWidgetLife(traveler) <= 0.405 or GetOwningPlayer(traveler) != p) then
         call WC3Poc_Say(p, "The committed traveler is lost. Use -port abandon to close the story.")
+    elseif finish and WC3PocQuestNpcReady and (traveler != WC3PocQuestNpcActor[i] or WC3Poc_QuestNpcSessionPort(p, i) != WC3PocStoryDestination[b]) then
+        call WC3Poc_Say(p, "Bring the committed traveler to the destination quest giver.")
     elseif finish and WC3Poc_FindPortMatching(p, traveler, WC3PocStoryDestination[b]) == 0 then
         call WC3Poc_Say(p, "Your committed traveler has not reached " + WC3PocPortName[WC3PocStoryDestination[b]] + ".")
     else

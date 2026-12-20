@@ -132,7 +132,9 @@ class HavenTests(unittest.TestCase):
 
     def test_ordinary_yard_does_not_charge_or_repair_a_convoy_escort(self):
         s = self.s
-        s.update(GetPlayerId=int, WC3Poc_CoastalHonor=lambda *_:False, WC3Poc_FindPort=lambda *_:3, WC3Poc_Shipyard=lambda *_:True,
+        s.update(WC3Poc_OriginalShipAtBerth=lambda *_:True, GetUnitCurrentOrder=lambda _:0,
+                 LoadInteger=lambda *_:0, GetHandleId=lambda u:u,
+                 GetPlayerId=int, WC3Poc_CoastalHonor=lambda *_:False, WC3Poc_FindPort=lambda *_:3, WC3Poc_Shipyard=lambda *_:True,
                  WC3PocShipBraced=defaultdict(bool), WC3PocShipDrilled=defaultdict(bool),
                  WC3PocShipXP=defaultdict(int), WC3Poc_SponsorRefitCost=self.pay,
                  BlzSetUnitMaxHP=lambda *_:None, BlzSetUnitArmor=lambda *_:None,

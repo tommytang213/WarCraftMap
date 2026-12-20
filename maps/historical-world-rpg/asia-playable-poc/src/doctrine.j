@@ -84,7 +84,7 @@ function WC3Poc_DoctrineRead takes player p returns nothing
     local integer land = WC3PocLandDrills[i]
     local integer sea = WC3PocSeaDrills[i]
     local integer f = 1
-    call WC3Poc_Say(p, "Original map traditions are listed separately in the harbor menu.")
+    call WC3Poc_Say(p, "Read inherited traditions in the captain's logbook.")
     call WC3Poc_Say(p, "Land service: " + I2S(land) + ". Supplied Guards gain " + R2SW(WC3Poc_EffectiveService(land) * WC3PocGuardArmorPerService, 1, 1) + " armor; Bowmen gain " + I2S(R2I(WC3Poc_EffectiveService(land) * WC3PocBowDamagePerService)) + " base damage for Bowmen. Lancers use half the Guard armor bonus.")
     call WC3Poc_Say(p, "Sea service: " + I2S(sea) + ". All your Escorts gain " + I2S(R2I(WC3Poc_EffectiveService(sea) * WC3PocEscortDamagePerService)) + " damage, separate from individual veterancy.")
     call WC3Poc_Say(p, "Paid land watches and qualifying patrol victories train your command. Faction land service improves future inland forces; naval service improves new flotillas and guards.")

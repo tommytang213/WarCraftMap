@@ -1,0 +1,82 @@
+{
+  "schema": 1,
+  "npcs": [
+    {
+      "port": 1,
+      "portName": "Guangzhou",
+      "name": "Lin Guozhen",
+      "zhHantHK": "林國楨",
+      "role": "river pilots’ clerk"
+    },
+    {
+      "port": 2,
+      "portName": "Quanzhou",
+      "name": "Chen Wenhai",
+      "zhHantHK": "陳文海",
+      "role": "harbor survey registrar"
+    },
+    {
+      "port": 3,
+      "portName": "Wenzhou",
+      "name": "Xu Zicheng",
+      "zhHantHK": "徐子成",
+      "role": "landing watch clerk"
+    },
+    {
+      "port": 4,
+      "portName": "Hangzhou",
+      "name": "Qian Ruoshui",
+      "zhHantHK": "錢若水",
+      "role": "canal forwarding registrar"
+    },
+    {
+      "port": 5,
+      "portName": "Tainan",
+      "name": "Gao Shun",
+      "zhHantHK": "高順",
+      "role": "roadstead correspondent"
+    },
+    {
+      "port": 6,
+      "portName": "Ryukyu",
+      "name": "Uehara Chiru",
+      "zhHantHK": "上原千留",
+      "role": "port interpreter"
+    },
+    {
+      "port": 7,
+      "portName": "Hue",
+      "name": "Nguyen Thi Lan",
+      "zhHantHK": "阮氏蘭",
+      "role": "river landing correspondent"
+    },
+    {
+      "port": 8,
+      "portName": "Manila",
+      "name": "Isabel de los Reyes",
+      "zhHantHK": "伊莎貝爾・德洛斯雷耶斯",
+      "role": "wharf records clerk"
+    },
+    {
+      "port": 9,
+      "portName": "Haojing",
+      "name": "Beatriz Pereira",
+      "zhHantHK": "貝阿特麗斯・佩雷拉",
+      "role": "dispatch registrar"
+    },
+    {
+      "port": 10,
+      "portName": "Pasalun",
+      "name": "Phra Sombat",
+      "zhHantHK": "頌巴",
+      "role": "river exchange correspondent"
+    },
+    {
+      "port": 11,
+      "portName": "Nagasaki",
+      "name": "Hayashi Sōbei",
+      "zhHantHK": "林宗兵衛",
+      "role": "port brokers’ clerk"
+    }
+  ]
+}

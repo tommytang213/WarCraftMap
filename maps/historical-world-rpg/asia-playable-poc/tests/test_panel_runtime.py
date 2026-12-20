@@ -55,6 +55,8 @@ class PanelTests(unittest.TestCase):
                  WC3Poc_DispatchBoard=lambda *args: pages.append(("freight", *args)),
                  WC3Poc_AccessoryClick=lambda *args:pages.append(("accessory click",*args)), WC3Poc_AccessoryShow=lambda *args:pages.append(("inventory",*args)), WC3Poc_ChartMenuShow=lambda *args:pages.append(("chart",*args)),
                  WC3Poc_LocalPort=lambda p: 3, WC3Poc_NextAction=lambda *args: pages.append(("next", *args)))
+        s.update(WC3PocWorldContextPage=defaultdict(lambda:None),
+                 WC3PocWorldRouteHook=None, WC3PocWorldDispatchPlayer=None, WC3PocWorldDispatchButton=None, WC3PocWorldBoundSite={}, WC3PocWorldBoundActor={}, TriggerExecute=lambda *_:None)
         run_functions(s, [(SRC, "WC3Poc_Panel" + name) for name in ("Mode", "Open", "Route", "Click")])
         s["WC3Poc_PanelOpen"]()
         self.assertEqual(shows, [(0, "p0", True)])
@@ -73,21 +75,15 @@ class PanelTests(unittest.TestCase):
         s["WC3Poc_PanelClick"]()
         self.assertEqual(pages[-1], ("records", 0, 0, 0, 1))
 
-        active.update(dialog="p0",button="voyages")
-        s["WC3Poc_PanelClick"]()
-        self.assertEqual(shows[-2:],[(0,"p0",False),(0,"v-group0",True)])
-        last = len(shows),len(pages)
-        active.update(dialog="r-group0",button="stories")
-        s["WC3Poc_PanelClick"]()
-        self.assertEqual((len(shows),len(pages)), last)
-        for tab in ("stories", "freight"):
-            active.update(dialog="v-group0",button=tab)
+        # Former hub, commerce, and voyage controls cannot launch live actions.
+        last = len(shows), len(pages)
+        for dialog, button in (("p0","voyages"), ("v-group0","stories"),
+                               ("v-group0","freight"), ("v-group0","chart"),
+                               ("c-group0","inventory"), ("v-group0","group back")):
+            active.update(dialog=dialog, button=button)
             s["WC3Poc_PanelClick"]()
-            self.assertEqual(pages[-1], (tab, 0, 0, 1, 0, False) if tab == "freight" else (tab, 0, 0))
+            self.assertEqual((len(shows), len(pages)), last)
 
-        active.update(dialog="v-group0",button="group back")
-        s["WC3Poc_PanelClick"]()
-        self.assertEqual(shows[-2:],[(0,"v-group0",False),(0,"p0",True)])
         active.update(dialog="p0", button="details")
         s["WC3Poc_PanelClick"]()
         self.assertEqual(shows[-2:],[(0,"p0",False),(0,"d0",True)])
@@ -105,10 +101,6 @@ class PanelTests(unittest.TestCase):
         s["WC3Poc_PanelClick"]()
         self.assertEqual(shows[-2:],[(0,"d0",False),(0,"p0",True)])
 
-        for tab in ("inventory","chart"):
-            active.update(dialog="c-group0" if tab == "inventory" else "v-group0",button=tab)
-            s["WC3Poc_PanelClick"]()
-            self.assertEqual(pages[-1],(tab,0,0,False) if tab == "chart" else (tab,0,0,0,0,0,0))
         last=len(pages)
         active.update(dialog="p0",button="journal")
         s["WC3Poc_PanelClick"]()
@@ -146,6 +138,7 @@ class PanelTests(unittest.TestCase):
                WC3PocStoryPreferredTraveler={0:"old"},
                WC3Poc_StoryTravelerChoose=lambda *a:calls.append(("traveler",*a)),
                WC3Poc_StoryClose=lambda *a:calls.append(("settle",*a)))
+        g["WC3PocQuestNpcReady"] = False
         run_functions(g, [(SRC,"WC3Poc_StoryMenuAction")])
         action=g["WC3Poc_StoryMenuAction"]
         action(0,0,13)
@@ -349,7 +342,7 @@ class PanelTests(unittest.TestCase):
                  WC3PocEscortAssignment={0:0}, WC3PocPatrolPort={0:0}, WC3PocPatrolRaider={0:None},
                  WC3PocSurveyCourse={0:0}, WC3PocSurveyDone={}, WC3PocSurveyHull={},
                  WC3Poc_SurveyNext=lambda _:0, WC3PocDockSurveySerial={}, WC3PocSurveySerial={0:0}, WC3PocDockSurveyCourse={}, WC3PocDockSurveyNext={}, WC3PocDockSurveyHull={},
-                 WC3PocShipVariant={2:0},
+                 WC3PocShipVariant=defaultdict(int,{2:0}),
                  WC3PocDockVoyageId={}, WC3PocDockVoyageTarget={}, WC3PocDockConvoyCandidate={},
                  WC3PocImportCount=0, WC3PocImportSource={}, WC3PocImportShip={},
                  WC3PocImportThreatTried={}, WC3PocImportEscortCaptain={}, WC3PocImportTarget={},
@@ -366,11 +359,19 @@ class PanelTests(unittest.TestCase):
                  DialogClear=lambda *_:None, DialogDisplay=lambda *_:None, DialogSetMessage=lambda *_:None,
                  GetUnitName=str, GetOwningPlayer=lambda _:0, GetUnitTypeId=lambda _:1,
                  GetWidgetLife=lambda _:92, BlzGetUnitMaxHP=lambda _:100, R2I=int, I2S=str,
+                 WC3Poc_OriginalShipAtBerth=lambda *_:True,
                  WC3Poc_HoldCapacity=lambda *_:16, WC3Poc_DockAdd=lambda i,n,label:calls.append(n))
         run_functions(g, [(SRC,"WC3Poc_DockShow")])
         show=g["WC3Poc_DockShow"]
         show(0,0,2,0)
         self.assertEqual(calls,[7,6,12,13,10,15,14])
+        g["WC3PocShip"][7]="original"
+        calls.clear()
+        show(0,0,7,0)
+        self.assertEqual(calls,[7,6,12,10,15,14])
+        calls.clear()
+        show(0,0,7,2)
+        self.assertEqual(calls,[4,10,14])
         calls.clear()
         show(0,0,0,1)
         self.assertEqual(calls,[1,3,4,10,14])
