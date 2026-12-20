@@ -271,6 +271,7 @@ function WC3Poc_RecognitionSign takes player p, integer i, integer port returns 
     local integer f = WC3PocPoliticalOwner[port]
     local integer slot = i * 16 + f
     local integer trust = 8
+    local integer duration = WC3PocPolityFormRecognitionRounds[WC3PocCommonwealthForm[i]]
     if WC3PocPirateCharter[i] then
         set trust = 12
     endif
@@ -279,8 +280,8 @@ function WC3Poc_RecognitionSign takes player p, integer i, integer port returns 
     elseif WC3PocRecognitionUntil[slot] > WC3PocCouncilRounds then
         call WC3Poc_Say(p, "That faction already recognizes your commonwealth.")
     elseif WC3Poc_StoryCost(p, 28, 4) then
-        set WC3PocRecognitionUntil[slot] = WC3PocCouncilRounds + 12
-        call WC3Poc_Say(p, "Commercial recognition signed for 12 rounds. Both sides save 1 gold per lot at the other's open markets; war suspends this agreement.")
+        set WC3PocRecognitionUntil[slot] = WC3PocCouncilRounds + duration
+        call WC3Poc_Say(p, "Commercial recognition signed for " + I2S(duration) + " rounds. Both sides save up to 1 gold per lot bought at the other's open markets; war suspends this agreement.")
     else
         call WC3Poc_Say(p, "Seeking recognition costs 28 gold and 4 lumber.")
     endif
@@ -333,7 +334,7 @@ function WC3Poc_CommonwealthStatus takes player p, integer i, integer port retur
         set form = 1
         loop
             exitwhen form > WC3PocPolityFormCount
-            call WC3Poc_Say(p, I2S(form) + ". " + WC3PocPolityFormName[form] + " | levy " + I2S(WC3PocPolityFormLevy[form]) + " | treasury cap " + I2S(WC3PocPolityFormCap[form]) + " | rice limit and unit cost " + I2S(WC3PocPolityFormRice[form]) + "/" + I2S(WC3PocPolityFormRiceCost[form]))
+            call WC3Poc_Say(p, I2S(form) + ". " + WC3PocPolityFormName[form] + " | levy " + I2S(WC3PocPolityFormLevy[form]) + " | treasury cap " + I2S(WC3PocPolityFormCap[form]) + " | rice limit and unit cost " + I2S(WC3PocPolityFormRice[form]) + "/" + I2S(WC3PocPolityFormRiceCost[form]) + " | recognition term: " + I2S(WC3PocPolityFormRecognitionRounds[form]))
             set form = form + 1
         endloop
     endif

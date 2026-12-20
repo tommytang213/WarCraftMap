@@ -235,3 +235,12 @@ unchanged. No return grants freight credit, trust, or a new country
 guarantee. The combined offline path exercises Manila's first licensed
 delivery through a full country refund, a subsequent standard partial
 refund, then one actual first delivery after reopening.
+
+**Charter changes commercial planning:** The Merchant League signs
+18-round commercial recognition instead of 12, giving more time to earn
+back the 28-gold fee over multiple voyages, but keeps the smallest public
+levy and treasury. Other forms retain the 12-round term. The term is fixed
+at signing; alternating charters cannot extend a live agreement. Wartime
+suspension, genuine access, the price floor, and a non-stacking tariff all
+remain in effect. The offline check compares actual market quotes before,
+during, and after the extra term and tests war and amendment.

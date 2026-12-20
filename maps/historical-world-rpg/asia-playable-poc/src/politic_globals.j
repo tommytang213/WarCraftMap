@@ -73,6 +73,7 @@
     integer array WC3PocPolityFormCap
     integer array WC3PocPolityFormRice
     integer array WC3PocPolityFormRiceCost
+    integer array WC3PocPolityFormRecognitionRounds
     integer array WC3PocCommonwealthForm
     boolean array WC3PocPirateCharter
     integer array WC3PocOccupationOwner

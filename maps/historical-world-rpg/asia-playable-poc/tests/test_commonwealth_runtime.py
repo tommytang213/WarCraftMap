@@ -18,6 +18,7 @@ class CommonwealthTests(unittest.TestCase):
             "PolityFormName": {1: "Harbor Council",2:"Merchant League",3:"Public Granary Compact"},
             "PolityFormLevy": {1:2,2:1,3:3}, "PolityFormCap": {1:18,2:14,3:24},
             "PolityFormRice": {1:2,2:2,3:3}, "PolityFormRiceCost": {1:3,2:2,3:3},
+            "PolityFormRecognitionRounds": {1:12,2:18,3:12},
             "FactionSeat": {2: 8}, "RecognitionUntil": {}, "CoastalWar": {}, "PoliticalPressure": {}, "FreeReserve": {},
             "PortName": {3: "Wenzhou", 4: "Hangzhou", 8: "Manila"}, "PirateBanUntil": {}, "CivicLevel": {4: 3}, "PortRespect": {4: 16},
             "OfferCap": {65: 5}, "MarketOffer": {65: 2},
@@ -178,8 +179,10 @@ class CommonwealthTests(unittest.TestCase):
     def test_form_catalog_and_shared_charter_economic_choices(self):
         doc=json.loads((SRC.parents[1]/"scenario/polity-forms.json").read_text())
         self.assertIn(b"WC3PocPolityFormCap[3] = 24",compile_polity_forms(doc,SRC.read_bytes()))
-        with self.assertRaises(ValueError):
-            compile_polity_forms([*doc[:2],dict(doc[-1],cap=8)],SRC.read_bytes())
+        for invalid in (dict(cap=8), dict(recognitionRounds=25), dict(recognitionRounds=True)):
+            with self.assertRaises(ValueError):
+                compile_polity_forms([*doc[:2],dict(doc[-1],**invalid)],SRC.read_bytes())
+        self.assertIn(b"WC3PocPolityFormRecognitionRounds[2] = 18",compile_polity_forms(doc,SRC.read_bytes()))
         for form,outcome in ((1,(7,2,6)),(2,(8,2,4)),(3,(6,3,9))):
             with self.subTest(form=form):
                 self.setUp()
@@ -438,3 +441,41 @@ class CommonwealthTests(unittest.TestCase):
         self.assertEqual(self.cash[0],0)
         self.assertEqual((s["WC3PocMarketOffer"][54],s["WC3PocMarketOffer"][70]),(0,2))
         self.assertEqual(self.charges,[(0,185,40)])
+
+    def test_merchant_league_recognition_changes_real_quotes_without_rewriting_existing_terms(self):
+        s = self.s
+        s["WC3PocPoliticalOwner"][8] = 2
+        s["WC3PocPortRespect"][8] = 8
+        k = 8*16+4
+        for field, data in {
+            "OfferPrice":{k:12},"OfferCap":{k:5},"MarketOffer":{k:4},"MarketDemand":{},
+            "DemandCap":{},"GazetteAskNow":{},"PiracyRiskUntil":{},
+        }.items():
+            s.setdefault("WC3Poc"+field, defaultdict(int)).update(data)
+        s.update(WC3PocMarketGoods=6, WC3Poc_AccordTariff=lambda *_:0)
+        run_functions(s, [(SRC.parent/"market.j", "WC3Poc_"+n) for n in
+                          ("MarketPressureAtStock","BuyPriceAtStock","MarketLotEstimate")])
+        quote = lambda:s["WC3Poc_MarketLotEstimate"](0,8,4,3)
+        self.found(0,0,4)
+        sign, amend = s["WC3Poc_RecognitionSign"],s["WC3Poc_CommonwealthAmend"]
+        base = quote()
+        sign(0,0,8)
+        self.assertEqual(quote(),base-3)
+        self.assertEqual(s["WC3PocRecognitionUntil"][2],22)
+        self.assertTrue(amend(0,0,4,2))
+        sign(0,0,8)
+        self.assertEqual(s["WC3PocRecognitionUntil"][2],22)
+        s["WC3PocCouncilRounds"] = 22
+        self.assertEqual(quote(),base)
+        sign(0,0,8)
+        self.assertEqual(s["WC3PocRecognitionUntil"][2],40)
+        self.assertTrue(amend(0,0,4,1))
+        s["WC3PocCouncilRounds"] = 34
+        self.assertEqual(quote(),base-3)
+        s["WC3PocCoastalWar"][2] = 3
+        self.assertEqual(quote(),base)
+        s["WC3PocCoastalWar"][2] = 0
+        self.assertEqual(quote(),base-3)
+        s["WC3PocCouncilRounds"] = 40
+        self.assertEqual(quote(),base)
+        self.assertEqual(self.charges,[(0,185,40),(0,28,4),(0,70,12),(0,28,4),(0,70,12)])
