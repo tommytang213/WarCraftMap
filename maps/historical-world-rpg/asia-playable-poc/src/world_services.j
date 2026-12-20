@@ -477,26 +477,42 @@ function WC3Poc_WorldPlace takes integer port, integer role, real x, real y, rea
     local unit contact = null
     local integer slot = 0
     local integer art = WC3PocWorldSkin[role]
+    local boolean fallback = false
     if role == WC3PocWorldQuest then
         set art = WC3PocWorldNpcSkin[port]
     endif
+    // An art-free compatibility build keeps the original world unchanged.
     if art == 0 then
         return
     endif
     set contact = BlzCreateUnitWithSkin(Player(PLAYER_NEUTRAL_PASSIVE), 'nvil', x, y, facing, art)
-    if contact != null then
-        if GetUnitTypeId(contact) != 'nvil' or BlzGetUnitSkin(contact) != art then
-            call RemoveUnit(contact)
-        else
-            call SetUnitPathing(contact, false)
-            call SetUnitInvulnerable(contact, true)
-            call PauseUnit(contact, true)
-            call BlzSetUnitName(contact, label)
-            set slot = WC3Poc_WorldRegister(contact, port, role, label)
-            if slot > 0 and role == WC3PocWorldQuest then
+    if contact != null and (GetUnitTypeId(contact) != 'nvil' or BlzGetUnitSkin(contact) != art) then
+        call RemoveUnit(contact)
+        set contact = null
+    endif
+    // A rejected skin may not remove a real town service. Use a named
+    // neutral attendant at the same audited position, not a global menu.
+    if contact == null then
+        set contact = CreateUnit(Player(PLAYER_NEUTRAL_PASSIVE), 'nvil', x, y, facing)
+        set fallback = true
+    endif
+    if contact != null and GetUnitTypeId(contact) == 'nvil' then
+        call SetUnitPathing(contact, false)
+        call SetUnitInvulnerable(contact, true)
+        call PauseUnit(contact, true)
+        call BlzSetUnitName(contact, label)
+        set slot = WC3Poc_WorldRegister(contact, port, role, label)
+        if slot > 0 then
+            if role == WC3PocWorldQuest then
                 set WC3PocQuestNpcUnit[port] = contact
             endif
+            if fallback then
+                set WC3PocWorldFallbackSites = WC3PocWorldFallbackSites + 1
+            endif
         endif
+    endif
+    if slot == 0 and contact != null then
+        call RemoveUnit(contact)
     endif
     set contact = null
 endfunction
@@ -525,13 +541,19 @@ function WC3Poc_WorldLandmarks takes nothing returns nothing
     endif
 endfunction
 
+function WC3Poc_WorldHasSites takes integer expected, integer count returns boolean
+    return expected > 0 and count > 0 and count <= expected
+endfunction
+
 function WC3Poc_WorldServicesInit takes nothing returns nothing
     local integer i = 0
     local trigger pick = CreateTrigger()
     local trigger use = CreateTrigger()
     set WC3PocWorldObject = InitHashtable()
     call WC3Poc_WorldPlaceSites()
-    set WC3PocWorldLive = WC3PocWorldExpected > 0 and WC3PocWorldCount == WC3PocWorldExpected
+    // Partial registration must not disable unrelated ports. Only registered
+    // sites can drive the exact location and visitor checks.
+    set WC3PocWorldLive = WC3Poc_WorldHasSites(WC3PocWorldExpected, WC3PocWorldCount)
     set WC3PocQuestNpcReady = WC3PocWorldLive
     if WC3PocWorldLandmarkArt then
         call TimerStart(CreateTimer(), 2., true, function WC3Poc_WorldLandmarks)

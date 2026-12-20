@@ -6,6 +6,7 @@
     constant integer WC3PocWorldMuster = 6
     integer WC3PocWorldExpected = 0
     integer WC3PocWorldCount = 0
+    integer WC3PocWorldFallbackSites = 0
     hashtable WC3PocWorldObject = null
     boolean WC3PocWorldLive = false
     integer array WC3PocWorldSkin
