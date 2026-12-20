@@ -1,0 +1,74 @@
+# Developer runbook: native Reforged acceptance
+
+**Status: not run.** This is for whoever validates the build, not a playtest
+assignment for the player. Use a licensed, authorized Reforged client and
+one exact private candidate. Never put a map, save, replay, screenshot
+with account details, or original script on the public branch.
+
+Record the Reforged build, game mode, locale, candidate SHA-256 and source
+revision, base SHA-256, start settings, elapsed active play, and a private
+evidence reference for each run. Hash the file actually installed in the
+client before testing. If the client cannot open the exact candidate as a
+normal custom game, stop there and capture that failure; static compilation
+cannot replace this check.
+
+## Run 1: normal opening and meaningful resume
+
+Timebox the first observation to 90 minutes of ordinary play, not the
+whole acceptance suite. Use no cheats, debug grants, or accelerated
+clock. Record first times and outcomes, not just whether menus exist.
+
+1. Start with an original captain at a normal difficulty. Verify the
+   original setup remains reachable, then open `-harbor menu`. Look for
+   clipped or untranslated Traditional Chinese, an involuntary pause, or
+   an unusable command. Make one original transaction or quest and note
+   its actual reward.
+2. Play a Guangzhou opening, then take the exact courier on a port story
+   or freight voyage. Visit another harbor under normal orders. Compare
+   buy/sell prices, gold after costs, stock, source of reward, and travel
+   time. Try finishing with the wrong unit first. Neither this nor
+   reopening a different menu may settle the voyage.
+3. Save with a meaningful obligation in progress: use a real bound
+   carrier, nonzero cargo, money and some recorded trust. Capture a full
+   `-logbook audit` immediately before saving. Exit the client fully,
+   reopen it, and load the native save. Capture the second audit before
+   making any gameplay changes. Then finish the same obligation once
+   and reject a repeat payout. Reopening the map as a new custom game
+   does not count.
+4. Report any sustained lull: what the player could do, how long it took,
+   and whether useful choices were visible. Do not count elapsed in-game
+   years, idle waits, or debug-advanced dates as authored playtime.
+
+## Follow-up runs: use checkpoints, not repetitive fresh openings
+
+| Run | Compound witness | What must not happen |
+| --- | --- | --- |
+| Matched baseline | Same original hero, sponsor and difficulty in unmodified and derivative maps. Compare original promotion, research/upgrade, inventory and one battle credited to a tradition. In the derivative, redeem one earned sponsor privilege. | Duplicate promotion payout or tradition XP, hidden inventory loss, or unrelated original quest change. |
+| Military and political world | A funded AI company moves to an inland post, an actual defending company interrupts occupation, and an unopposed follow-up completes. Compare commercial control with the original residence and personal savings. Exercise truce/rebuild and continue from a mid-campaign save. | Remote capture, uninterrupted credit through defense, double levy, continued hostilities after a settled truce, or mistaken sovereign ownership. |
+| Divergent history | Branch 2 copies of the same setup before the triggering choice. Observe one early relief thread and a later linked dated milestone, including the inactive branch. Use private accelerated fixtures only for reachability; record normal pacing separately. | Pre-date effects, duplicate settlement, only numeric reward changing, or fictional port consequences described as fact. |
+| Deep progression | Exercise original bag use, new gear/transfer, same-handle recovery, mastery, named rank rewards and career choices. At each of the original milestones, continue gameplay and successfully save after it. | Extra hero, bonus duplicated after load, or milestone ending the game. |
+| Multiple players | If supported for shipping, test distinct owners, a second viewer's privacy, and repeated simultaneous attempts to claim one reward in an actual shared session. Report supported save behavior separately. | Cross-player cargo/quests/coordinates disclosed or paid twice; solo-only recovery enabled in a shared game. |
+
+These runs prioritize the most coupled risks. They do not replace individual
+checks in [acceptance](ACCEPTANCE.md) or the [original integration
+gate](BASE_INTEGRATION.md). Mark each untested family explicitly; don’t
+convert an offline pass into a native pass. Do not treat a debug-fixture
+save as evidence for ordinary play.
+
+## Persistence and recording
+
+Keep each audit transcript private. Run
+`python3 tests/compare_native_logbook.py before.txt after.txt`.
+Match or explain every difference. If a scheduled council tick advanced,
+the comparison is not controlled: repeat the capture across the same
+phase rather than ignoring rows. Log semantic state not encoded in the
+audit separately (for example original inventory/tech, visible orders,
+current dialog and account-free screenshots). A matching pair alone does
+not prove either the executable or the save is genuine, nor that a
+resumed action still works.
+
+Record result as **passed**, **failed**, or **not run** for each witness,
+with reproduction and expected vs observed results for failures. Record
+blocking conditions plainly. Do not hand off for routine QA; deliver only
+after the relevant combined flows, ordinary pacing and genuine
+save/reload have been checked on the exact artifact.

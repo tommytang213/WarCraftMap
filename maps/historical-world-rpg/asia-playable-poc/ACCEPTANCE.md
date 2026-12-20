@@ -48,6 +48,9 @@ preservation on its own does not pass this gate.
 
 ## Evidence required before delivery
 
+Use the [native Reforged verification runbook](NATIVE_VERIFICATION.md) to
+sequence the integrated checks on the exact private candidate.
+
 1. Record the source commit and exact output SHA-256. Inventory what is reachable
    in the map (locations, actors, ships, items, encounter/quest variants) and
    note omissions explicitly. A placeholder, data row or inherited base
