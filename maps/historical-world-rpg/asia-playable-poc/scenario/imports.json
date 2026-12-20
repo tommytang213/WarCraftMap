@@ -40,5 +40,19 @@
     "target": 8,
     "good": 5,
     "interval": 9
+  },
+  {
+    "id": 7,
+    "source": 7,
+    "target": 11,
+    "good": 6,
+    "interval": 13
+  },
+  {
+    "id": 8,
+    "source": 11,
+    "target": 7,
+    "good": 4,
+    "interval": 14
   }
 ]

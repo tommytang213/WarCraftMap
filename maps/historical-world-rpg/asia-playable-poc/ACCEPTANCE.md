@@ -92,7 +92,7 @@ price. Native evidence: pending.
 
 ### Physical merchant imports
 
-The 6 configured neutral convoys move actual inventory. A successful
+The 8 configured neutral convoys move actual inventory. A successful
 departure reserves exactly 1 lot from the source market. Arrival at the
 verified water berth adds it only when the same ship survives, both
 jurisdictions still match and the destination has room. Wait offshore
@@ -906,7 +906,7 @@ supply-flotilla screening paths remain separate. Native evidence: pending.
 
 ### Player escort for a scheduled merchant sailing
 
-Use `-convoy` to see the 6 routes, then `-convoy join N` with a living
+Use `-convoy` to see the 8 routes, then `-convoy join N` with a living
 registered Escort close to the convoy at its open departure harbor. A
 captain and a convoy can each hold only one assignment. With the exact
 hull present through the route and near final unloading, an intact delivery
@@ -1416,3 +1416,11 @@ the preferred campaign target; `-route defense` marks the inland post under
 threat at your own port. The war brief lists a second front rather than
 hiding it behind your own offensive objective. It cannot mark a routed,
 ended or already-lost defense and never moves units or issues a war order.
+
+Hue can now export surplus hardwood to Nagasaki, while Nagasaki supplies
+sailcloth to Hue at longer, staggered intervals. That connects both
+previously unserved harbors to the autonomous import and escort network.
+The existing source stock debit, actual berth arrival, shortage/capacity,
+blockade, raid and exact-escort checks apply. A connected static water
+corridor does not establish that either route completes within the live
+voyage window; exercise both round trips in Reforged.

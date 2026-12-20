@@ -119,7 +119,13 @@ class ImportTrafficTests(unittest.TestCase):
     def test_route_catalog_only_exports_a_real_surplus(self):
         market = json.loads((HERE / "scenario/markets.json").read_text())
         rows = json.loads((HERE / "scenario/imports.json").read_text())
-        self.assertIn(b"WC3PocImportCount = 6", compile_imports(rows, SRC.read_bytes(), market))
+        result = compile_imports(rows, SRC.read_bytes(), market)
+        self.assertIn(b"WC3PocImportCount = 8", result)
+        self.assertEqual({r[k] for r in rows for k in ("source","target")}, set(range(1,12)))
+        for n, source, target, good in ((7,7,11,6),(8,11,7,4)):
+            for field, value in (("Source",source),("Target",target),("Good",good)):
+                self.assertIn(f"set WC3PocImport{field}[{n}] = {value}\n".encode(),result)
+            self.assertIn(good,market["ports"][target-1]["demand"])
         rows[0]["good"] = 2
         with self.assertRaises(ValueError):
             compile_imports(rows, SRC.read_bytes(), market)
