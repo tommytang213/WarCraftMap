@@ -797,7 +797,10 @@ no longer silently omit the same optional row. The expanded snapshot covers
 player money, private balances, naval escort continuity, reconstruction,
 and each vessel’s bracing, rigging and drill flags. Audit schema 15 includes the haven’s repair cooldown, civic grant flag,
 and both active faith relief percentages. The receipt checker rejects
-shortened flag rows even when their row count still matches.
+shortened flag rows even when their row count still matches. For current
+schema 26 receipts it also requires all 5 faction faith-grant rows and
+the correct conversion-history sequence, even if matching transcripts
+were both truncated and their row counts edited.
 A matching transcript is useful but does not prove which client or artifact produced it, and synthetic
 fixtures are never native evidence.
 

@@ -19,6 +19,7 @@ HARBOR_WATCH_ROWS = {(36, 0)} | {(37, port) for port in range(1, 12)}
 ALLIANCE_ROWS = {(38, faction) for faction in range(1, 6)}
 MASTERY_ROWS = {(39, recruit) for recruit in range(1, 5)}
 LAND_WATCH_ROWS = {(40, 0), (41, 0)}
+FACTION_GRANT_ROWS = {(12, faction) for faction in range(1, 6)}
 VERSION_ROWS = {
     16: TRADE_AUTHORITY_ROWS,
     17: MERCHANT_ROWS,
@@ -34,6 +35,36 @@ VERSION_ROWS = {
 }
 
 
+def check_faith_snapshot(rows):
+    """All 5 faction flags and the captain's recent conversions are authoritative."""
+    for label in FACTION_GRANT_ROWS:
+        if not re.fullmatch(r"[01],[01]", rows.get(label, "")):
+            raise ValueError(f"missing or invalid faction grant row: {label}")
+    if not re.fullmatch(r"[0-2],[0-2],\d+,\d+", rows[(11, 0)]):
+        raise ValueError("invalid personal affiliation row")
+    current, support, count, last = map(int, rows[(11, 0)].split(","))
+    expected = set(range(max(1, count - 7), count + 1))
+    if {n for k, n in rows if k == 13} != expected:
+        raise ValueError("incomplete affiliation history")
+    if not re.fullmatch(r"\d+,\d+", rows[(12, 0)]) or (current == 0 and support):
+        raise ValueError("invalid current influence or support")
+    previous = None
+    for n in sorted(expected):
+        raw = rows[(13, n)]
+        if not re.fullmatch(r"\d+,[0-2],[0-2],\d+,\d+,\d+", raw):
+            raise ValueError(f"invalid affiliation transition: {n}")
+        stamp, before, after, port, gold, trust = map(int, raw.split(","))
+        if (before == after or not 0 <= port <= 11
+                or (after == 0 and (gold != 0 or trust != 0))
+                or (after != 0 and (port == 0 or gold != 10 or trust != int(before != 0)))
+                or (n == 1 and before != 0)
+                or (previous is not None and (before != previous[0] or stamp < previous[1] + 3))):
+            raise ValueError(f"inconsistent affiliation transition: {n}")
+        previous = (after, stamp)
+    if (previous is None and (current != 0 or last != 0)) or (previous is not None and previous != (current, last)):
+        raise ValueError("affiliation history disagrees with current state")
+
+
 def last_snapshot(text):
     result = None
     active = {}
@@ -43,6 +74,8 @@ def last_snapshot(text):
         kind, key, data = m.groups()
         label = int(kind), int(key)
         if label == (0, 0):
+            if active:
+                raise ValueError("unfinished native audit before next header")
             active = {}
         elif not active:
             continue
@@ -159,6 +192,8 @@ def last_snapshot(text):
             if (not mandatory.issubset(active) or unexpected.intersection(active)
                     or data != f"{version},{len(active)-1}"):
                 raise ValueError("incomplete native audit output")
+            if int(version) >= 26:
+                check_faith_snapshot(active)
             result = active.copy()
             active = {}
     if active or result is None:

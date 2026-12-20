@@ -258,9 +258,27 @@ class NativeReceiptTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 last_snapshot(damaged)
 
+    def current_snapshot(self):
+        grants = "".join(f"[#40] 12:{i}:{int(i == 1)},0\n" for i in range(1, 6))
+        return self.mastery_snapshot().replace("[#40] 99:0:25,75",
+            grants + "[#40] 40:0:8,90,1,1\n[#40] 41:0:12000301000\n[#40] 99:0:26,82")
+
+    def test_current_receipts_require_all_grants_and_recent_conversion_provenance(self):
+        source = self.current_snapshot()
+        changed = source.replace("12:1:1,0", "12:1:0,0")
+        self.assertEqual(compare(source, changed), [((12, 1), "1,0", "0,0")])
+        for invalid in (
+            source.replace("[#40] 12:1:1,0\n", "").replace("26,82", "26,81"),
+            source.replace("[#40] 13:1:6,0,2,1,10,0\n", "").replace("26,82", "26,81"),
+            source.replace("13:1:6,0,2,1,10,0", "13:1:6,0,1,1,10,0"),
+            source.replace("12:1:1,0", "12:1:1,2"),
+            "[#40] 0:0:0,10\n" + source,
+        ):
+            with self.assertRaises(ValueError):
+                compare(invalid, invalid)
+
     def test_land_watch_receipt_detects_timer_change_and_lost_attempt(self):
-        snapshot = self.mastery_snapshot().replace("[#40] 99:0:25,75",
-            "[#40] 40:0:8,90,1,1\n[#40] 41:0:12000301000\n[#40] 99:0:26,77")
+        snapshot = self.current_snapshot()
         changed = snapshot.replace("8,90,1,1", "8,89,1,1").replace("12000301000", "12000300000")
         self.assertEqual(compare(snapshot, changed), [
             ((40, 0), "8,90,1,1", "8,89,1,1"),
@@ -270,7 +288,7 @@ class NativeReceiptTests(unittest.TestCase):
             snapshot.replace("8,90,1,1", "6,90,1,1"),
             snapshot.replace("12000301000", "12001301000"),
             snapshot.replace("12000301000", "42000301000"),
-            snapshot.replace("[#40] 41:0:12000301000\n", "").replace("26,77", "26,76"),
+            snapshot.replace("[#40] 41:0:12000301000\n", "").replace("26,82", "26,81"),
         ):
             with self.assertRaises(ValueError):
                 last_snapshot(damaged)
