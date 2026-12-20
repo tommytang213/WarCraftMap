@@ -1,0 +1,40 @@
+# Harbor Trials private handoff scope
+
+This is the Asia derivative, not the global Age of Sail release. The agreed
+target is a coherent single-save expansion of the existing map: hours of
+substantive play, meaningful historical divergence, distinct country rewards,
+and no forced final ending. The original archive stays unchanged. Current
+offline assertions indicate what ran in the JASS model or packed archive;
+they do not constitute a Warcraft III client playthrough.
+
+## Original and new systems together
+
+| Player-facing system | Existing authority and verified extension behavior | Concrete next check or limit |
+| --- | --- | --- |
+| Start, difficulty and calendar | Original startup and timeline remain authoritative; the added guide can be ignored. The archive verifier pins the startup seam. The 3 original victory conditions record milestones without ending the new map. | Verify each inherited victory handler still has exactly one non-terminal journal outcome and cannot award the old objective twice. |
+| Traditions and navy | Original traditions and technology remain in their own ledger. New company training and individual ship service improve specific attached units. The inherited doctrine display is read-only. | Check exact spawn/ownership boundaries for any unit receiving both a base technology effect and an expansion modifier. Do not merge the XP ledgers or duplicate original controller rewards. |
+| Port research and works | Added school tiers unlock civic upgrades. Original naval technology tier 2 qualifies for a capped pilotage tuition credit; only the better applicable tuition discount is charged. | Civic and legacy research are not the same tree. Check progress before and after service denial and verify later research unlocks stay attainable across capture and embargo transitions. |
+| Items and cargo | The selected original unit's actual bag is readable. Expansion accessories and sets occupy separate slots; warehouse and ship cargo have single provenance records. A verified original timber hand-in can unlock a later story without paying the base reward again. | Preserve one custody and one payment per object. No general conversion of original inventory into trade lots; do not imply one exists. |
+| Country rewards | All 30 exact original promotion actions remain intact. Ranks 1–5 open sponsor-specific orders, fitting, freight and works privileges, and later commissions. Privileges require the earned rank and current bilateral sponsor; personal story branches remain personal. | Check unearned, defected, later rejoined and already-spent paths across all 3 sponsors. Do not mint the original rank reward again. |
+| Sovereignty and politics | Original sovereign ownership is read at exactly 3 verified residences. Verified transfers start reconstruction and vacate an appointed office. Expansion customs occupation is a separate authority across 11 harbors. Original declarations remain an access constraint where the original sovereign is mapped. | Do not call an expansion customs conquest an original city transfer. Unmapped original ownership is unknown. Preserve both player savings and steward charter during capture. |
+| Money and freight | The original signed bank balance, private civic deposits, cash and public treasury remain distinct. Freight bonds reserve exact lawful lots on exact assigned hulls. Convoys move stock and are not duplicate private deliveries. | Verify interrupted/cancelled/lost-hull settlement cannot credit the player twice or mint trade goods. |
+| Quests, date and aftermath | 5 optional starter contracts; 191 Traditional Chinese port stories, 382 branches and 40 dated openings; stories can leave public market, defense or policy effects and unlock personal sequels. Calendar continues after the final authored opening in 1713. | The 98 unpaused calendar hours are not measured gameplay or a playtime promise. Check that milestones, offers and routes remain reachable without deliberate idle waits; do not infer native pacing from terrain. |
+| Player progression | Original level cap 100, original item and bag thresholds preserved. Level-90 mastery and bounded personal and ship growth add choices without changing the engine cap. | Raising the cap is not shipped; it would require verifying the original level-linked inventory and promotions first. |
+| Rebuild, locale and release | Verified base input, deterministic rebuild and only 2 replaced archive members; authored player-facing text is Traditional Chinese. Private input and output binaries stay off GitHub. | Independent exact-revision review and final offline rebuild remain mandatory. Native playthrough and native save/reload are waived for private handoff and must be marked not run; multiplayer is not a supported claim. |
+
+## Order of work before handoff
+
+1. Close verified scope gaps against actual entry points. Start with original/new
+   ownership and progression seams, branch reachability, and transactions where a
+   bad repeat or ownership change could lose progress or double-pay. Treat pure UI
+   polish separately. Do not add more quests merely to make a counter larger.
+2. Audit early growth and at least 2 different routes through later years against
+   packed rules and catalog conditions. Record concrete viable alternatives and
+   encounter prerequisites. Distinguish fixture-backed balance from live pacing.
+3. Review the exact packed source revision independently. Triage findings
+   against the code; fix serious findings and repeat required exact-revision
+   checks. No review input includes original script extracts, original maps,
+   derived map archives or save files.
+4. Run the full offline suite, deterministic archive rebuild and static map and
+   JASS checks on the final source. Deliver the exact private map and a short,
+   spoiler-light starting guide. Do not hand the player a QA checklist.

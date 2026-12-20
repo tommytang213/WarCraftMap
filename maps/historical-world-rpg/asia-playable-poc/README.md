@@ -11,7 +11,8 @@ saved and reloaded in Reforged. This is not a player handoff.
 
 For the planned private handoff, finish the agreed scope, get an independent
 source review of the exact candidate revision, resolve verified serious
-issues, and rerun the complete offline checks on that revision. The private
+issues, and rerun the complete offline checks on that revision. See the
+[handoff scope and original/new integration matrix](HANDOFF_SCOPE.md). The private
 handoff does not require a native Reforged playthrough or native save/reload;
 record both as not run. A deterministic build and script tests do not prove
 native gameplay, and the player is not required to run a QA checklist.
@@ -55,14 +56,14 @@ Ledger text is Traditional Chinese; third-party base localization is unchanged.
 Content and tuning live in `scenario/contracts.json`; the build compiles them into the map.
 
 The 5 original POC contracts form a separate travel, combat, and resource loop.
-The additional systems below are not prerequisites for starting them. Developer
-playthroughs must verify rewards and route lengths before handoff.
+The additional systems below are not prerequisites for starting them. The offline suite checks payouts and travel accounting; no native
+playthrough is required for the private handoff.
 Current state lives in ordinary Warcraft game memory; save/reload, multiplayer
 and balance are not verified by the package build.
 
 ## Development checkpoint: Port stories
 
-The prototype adds 176 optional stories with 352 branches at 11 named harbors.
+The prototype adds 191 optional stories with 382 branches at 11 named harbors.
 Start at Guangzhou with a private land or water pin (`-route start` or
 `-route start sea`); the pin does not reveal chart rewards or move units.
 At a harbor use `-port` for its board and `-port <number>` for the briefing.
@@ -74,7 +75,7 @@ instead use `-port abandon` to close it without a payout and lose 1 local trust.
 `-port journal` reports the number of closed stories and `-port log <number>`
 rereads an outcome. Resources, local trust and recorded outcomes change in
 game state; descriptive events don't claim to alter inherited scenery.
-11 newer stories appear only when local works, wartime conditions, independence,
+Some stories appear only when local works, wartime conditions, independence,
 or a dated milestone make them relevant. The private candidate checks land
 approaches, ship berths and roadsteads separately. Native movement and
 save/reload still need independent validation.
