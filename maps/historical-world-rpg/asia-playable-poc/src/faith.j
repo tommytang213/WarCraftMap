@@ -66,16 +66,19 @@ function WC3Poc_FaithChange takes integer i, integer belief, integer port, integ
     set WC3PocFaithSupport[i] = 0
 endfunction
 
-function WC3Poc_FaithSponsor takes player p, integer i, integer port, integer belief returns boolean
+function WC3Poc_FaithSponsor takes player p, integer i, integer port, integer belief, boolean fund returns boolean
     local integer f = WC3PocAllegiance[i]
     local integer k = f * 4 + belief
-    if f == 0 or port == 0 or port != WC3PocFactionSeat[f] or WC3PocPoliticalOwner[port] != f or WC3PocCoastalWar[f] != 0 or WC3PocPortRespect[i * 32 + port] < 12 or WC3PocFaithPatron[k] then
+    if belief < 1 or belief > 2 or f == 0 or port == 0 or port != WC3PocFactionSeat[f] or WC3PocPoliticalOwner[port] != f or WC3PocCoastalWar[f] != 0 or WC3PocPortRespect[i * 32 + port] < 12 or not WC3Poc_PoliticalTradeOpen(p, port) then
         return false
     endif
-    if not WC3Poc_StoryCost(p, 45, 0) then
+    if WC3PocFaithPatron[k] == fund then
         return false
     endif
-    set WC3PocFaithPatron[k] = true
+    if fund and not WC3Poc_StoryCost(p, 45, 0) then
+        return false
+    endif
+    set WC3PocFaithPatron[k] = fund
     return true
 endfunction
 
@@ -112,6 +115,7 @@ function WC3Poc_FaithChat takes nothing returns nothing
     local integer f = WC3PocAllegiance[i]
     local integer n = 1
     local integer slot = 0
+    local boolean fund = false
     if cmd == "-faith" then
         if current == 0 then
             call WC3Poc_Say(p, "You are unaffiliated. Affiliation is voluntary and does not gate trade or research.")
@@ -129,7 +133,7 @@ function WC3Poc_FaithChat takes nothing returns nothing
         if host != 0 then
             call WC3Poc_Say(p, WC3PocFaithName[host] + " meets here. Enroll or support with 5 local trust. -faith join / switch / support / leave.")
         endif
-        call WC3Poc_Say(p, "At your faction seat: -faith sponsor 1 (schools) or -faith sponsor 2 (shrines). Recent changes: -faith history.")
+        call WC3Poc_Say(p, "At an open faction seat: -faith sponsor 1 (schools) or 2 (shrines). Use -faith withdraw 1 or 2 to end a grant. Recent changes: -faith history.")
         if port > 0 and port == WC3PocFreePort[i] and WC3Poc_CommonwealthGoverns(i, port) then
             if WC3PocFaithCivicGrant[i] then
                 call WC3Poc_Say(p, "Your civic grant is funded. It contributes influence for both networks while the capital is stable.")
@@ -147,14 +151,21 @@ function WC3Poc_FaithChat takes nothing returns nothing
             call WC3Poc_Say(p, "Affiliation record " + I2S(n) + " | council round " + I2S(WC3PocFaithHistory[slot + 1]) + " | " + WC3PocFaithName[WC3PocFaithHistory[slot + 2]] + " -> " + WC3PocFaithName[WC3PocFaithHistory[slot + 3]])
             set n = n + 1
         endloop
-    elseif cmd == "-faith sponsor 1" or cmd == "-faith sponsor 2" then
-        if cmd == "-faith sponsor 2" then
+    elseif cmd == "-faith sponsor 1" or cmd == "-faith sponsor 2" or cmd == "-faith withdraw 1" or cmd == "-faith withdraw 2" then
+        set fund = cmd == "-faith sponsor 1" or cmd == "-faith sponsor 2"
+        if cmd == "-faith sponsor 2" or cmd == "-faith withdraw 2" then
             set n = 2
         endif
-        if WC3Poc_FaithSponsor(p, i, port, n) then
-            call WC3Poc_Say(p, "Faction grant recorded. Influence increases without changing anyone's affiliation.")
+        if WC3Poc_FaithSponsor(p, i, port, n, fund) then
+            if fund then
+                call WC3Poc_Say(p, "Faction grant recorded. Influence increases without changing anyone's affiliation.")
+            else
+                call WC3Poc_Say(p, "Faction grant withdrawn. No refund or affiliation change.")
+            endif
+        elseif fund then
+            call WC3Poc_Say(p, "A new grant requires your open faction seat at peace, 12 local trust and 45 gold.")
         else
-            call WC3Poc_Say(p, "A new grant requires your own faction seat at peace, 12 local trust and 45 gold.")
+            call WC3Poc_Say(p, "Withdraw an existing grant at your open faction seat at peace with 12 local trust.")
         endif
     elseif cmd == "-faith leave" or cmd == "-faith join" or cmd == "-faith switch" then
         if WC3PocFaithChanges[i] != 0 and WC3PocCouncilRounds < WC3PocFaithChangedAt[i] + 3 then

@@ -58,19 +58,45 @@ class FaithRuntimeTests(unittest.TestCase):
 
     def test_ineligible_or_duplicate_grant_cannot_bill_and_does_not_convert(self):
         sponsor = self.s["WC3Poc_FaithSponsor"]
-        self.assertFalse(sponsor(0, 0, 1, 1))
+        self.assertFalse(sponsor(0, 0, 1, 1, True))
         self.gold = 90
-        self.assertFalse(sponsor(0, 0, 2, 1))
+        self.assertFalse(sponsor(0, 0, 2, 1, True))
         self.s["WC3PocCoastalWar"][1] = 2
-        self.assertFalse(sponsor(0, 0, 1, 1))
+        self.assertFalse(sponsor(0, 0, 1, 1, True))
         self.s["WC3PocCoastalWar"][1] = 0
-        self.assertTrue(sponsor(0, 0, 1, 1))
-        self.assertFalse(sponsor(0, 0, 1, 1))
-        self.assertTrue(sponsor(0, 0, 1, 2))
+        self.assertTrue(sponsor(0, 0, 1, 1, True))
+        self.assertFalse(sponsor(0, 0, 1, 1, True))
+        self.assertTrue(sponsor(0, 0, 1, 2, True))
         self.assertEqual(self.gold, 0)
         self.assertEqual(self.s["WC3PocFaith"][0], 0)
         self.assertEqual(self.s["WC3Poc_FaithInfluence"](1), 148)
         self.assertEqual(self.s["WC3Poc_FaithInfluence"](2), 163)
+
+    def test_withdrawal_changes_only_its_own_faction_grant_without_refunds(self):
+        s = self.s
+        self.gold = 90
+        self.access = False
+        self.chat("sponsor 1")
+        self.assertEqual(self.gold, 90)
+        self.access = True
+        self.chat("sponsor 1")
+        self.chat("sponsor 2")
+        s["WC3PocFaith"][0] = 1
+        s["WC3PocFaithSupport"][0] = 2
+        s["WC3PocFaithPatron"][9] = True
+        self.access = False
+        self.chat("withdraw 1")
+        self.assertTrue(s["WC3PocFaithPatron"][5])
+        self.access = True
+        self.chat("withdraw 1")
+        self.chat("withdraw 1")
+        self.assertFalse(s["WC3PocFaithPatron"][5])
+        self.assertTrue(s["WC3PocFaithPatron"][6])
+        self.assertTrue(s["WC3PocFaithPatron"][9])
+        self.assertEqual(self.gold, 0)
+        self.assertEqual((s["WC3PocFaith"][0], s["WC3PocFaithSupport"][0]), (1, 2))
+        self.assertEqual(s["WC3Poc_FaithInfluence"](1), 148)
+        self.assertEqual(s["WC3Poc_FaithInfluence"](2), 163)
 
     def test_conversion_gates_cost_reputation_and_records_same_transition_once(self):
         self.chat("join")

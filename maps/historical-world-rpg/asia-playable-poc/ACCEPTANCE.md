@@ -201,8 +201,11 @@ and regional influence. Join from an open host with 5 local trust and
 personal support and influence but stays under its data-defined cap.
 Working host institutions, pressure and faction grants change influence
 without automatically converting inhabitants. Each network affects only
-its own gold price. A qualified envoy may sponsor one of either network
-from the faction's seat at peace; duplicate grants must not charge.
+its own gold price. A captain with 12 local trust may fund either or both
+networks at an open faction seat at peace. Duplicate grants must not charge.
+The same authority may withdraw one grant with `-faith withdraw 1` or
+`-faith withdraw 2`; this removes only that faction’s contribution, without
+refund or conversion. Test both directions against a closed seat.
 Check insufficient funds, embargo, and a switch at a different host after
 3 council rounds: 10 gold, 1 trust, previous support cleared, and 1 entry
 showing the old/new faith, port, round and costs. Confirm that leaving
