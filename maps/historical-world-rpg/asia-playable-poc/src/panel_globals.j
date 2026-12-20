@@ -23,3 +23,8 @@
     integer array WC3PocFreightShown
     integer array WC3PocFreightDeadline
     unit array WC3PocFreightCarrier
+    dialog array WC3PocWarehouseMenu
+    button array WC3PocWarehouseMenuButton
+    integer array WC3PocWarehouseMenuAt
+    integer array WC3PocWarehouseMenuMode
+    unit array WC3PocWarehouseMenuShip

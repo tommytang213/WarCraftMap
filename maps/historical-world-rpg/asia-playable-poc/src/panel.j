@@ -47,7 +47,7 @@ endfunction
 
 function WC3Poc_PanelMode takes integer i, dialog clicked, button choice returns integer
     local integer mode = 0
-    local integer last = 17
+    local integer last = 18
     if i < 0 or i >= 12 or clicked == null or choice == null then
         return -1
     endif
@@ -487,11 +487,127 @@ function WC3Poc_FreightMenuClick takes player p, integer i, button clicked retur
     endif
 endfunction
 
+function WC3Poc_WarehouseMenuAdd takes integer i, integer action, string label returns nothing
+    set WC3PocWarehouseMenuButton[i * 16 + action] = DialogAddButton(WC3PocWarehouseMenu[i], label, 0)
+endfunction
+
+function WC3Poc_WarehouseMenuShow takes player p, integer i, integer mode returns nothing
+    local integer port = WC3Poc_LocalPort(p)
+    local integer row = WC3Poc_WarehouseRow(i, port)
+    local integer g = 0
+    local integer count = 0
+    call DialogClear(WC3PocWarehouseMenu[i])
+    loop
+        exitwhen g >= 16
+        set WC3PocWarehouseMenuButton[i * 16 + g] = null
+        set g = g + 1
+    endloop
+    set WC3PocWarehouseMenuAt[i] = port
+    set WC3PocWarehouseMenuMode[i] = mode
+    set WC3PocWarehouseMenuShip[i] = WC3PocCarrier[i]
+    if WC3PocCargoUsed[i] == 0 then
+        set WC3PocWarehouseMenuShip[i] = WC3PocPortVisitor[i]
+    endif
+    if WC3Poc_WarehouseAccess(p, i, port) then
+        call DialogSetMessage(WC3PocWarehouseMenu[i], WC3PocPortName[port] + " | Private warehouse: " + I2S(WC3PocWarehouseCount[row]) + "/8.")
+        if mode == 1 or mode == 2 then
+            set g = 1
+            loop
+                exitwhen g > WC3PocMarketGoods
+                if mode == 1 then
+                    set count = WC3PocCargo[i * 16 + g]
+                else
+                    set count = WC3Poc_WarehouseKindCount(row, g)
+                endif
+                if count > 0 then
+                    call WC3Poc_WarehouseMenuAdd(i, g, WC3PocGoodName[g] + " x" + I2S(count))
+                endif
+                set g = g + 1
+            endloop
+            call WC3Poc_WarehouseMenuAdd(i, 13, "Back to the warehouse")
+        elseif mode == 3 then
+            call DialogSetMessage(WC3PocWarehouseMenu[i], "Donate 1 rice lot without payment?")
+            call WC3Poc_WarehouseMenuAdd(i, 12, "Confirm rice donation")
+            call WC3Poc_WarehouseMenuAdd(i, 13, "Back to the warehouse")
+        else
+            call WC3Poc_WarehouseMenuAdd(i, 7, "Store cargo by the lot")
+            call WC3Poc_WarehouseMenuAdd(i, 8, "Withdraw cargo by the lot")
+            if WC3PocSteward[port] == i + 1 and WC3Poc_WarehouseKindCount(row, 1) > 0 then
+                call WC3Poc_WarehouseMenuAdd(i, 9, "Donate rice to the public shelf")
+            endif
+        endif
+    else
+        call DialogSetMessage(WC3PocWarehouseMenu[i], "No private warehouse available at this harbor.")
+    endif
+    call WC3Poc_WarehouseMenuAdd(i, 14, "Back to the logbook")
+    call DialogDisplay(p, WC3PocWarehouseMenu[i], true)
+endfunction
+
+function WC3Poc_WarehouseMenuAction takes player p, integer i, integer action returns nothing
+    local integer port = WC3Poc_LocalPort(p)
+    local integer mode = WC3PocWarehouseMenuMode[i]
+    local unit carrier = WC3PocCarrier[i]
+    local boolean moved = false
+    if WC3PocCargoUsed[i] == 0 then
+        set carrier = WC3PocPortVisitor[i]
+    endif
+    if action == 14 then
+        call DialogDisplay(p, WC3PocHarborPanel[i], true)
+        set carrier = null
+        return
+    elseif port != WC3PocWarehouseMenuAt[i] or not WC3Poc_WarehouseAccess(p, i, port) then
+        set mode = 0
+    elseif mode == 0 and action >= 7 and action <= 9 then
+        set mode = action - 6
+    elseif action == 13 then
+        set mode = 0
+    elseif mode == 3 and action == 12 then
+        call WC3Poc_WarehouseDonate(p, port)
+        set mode = 0
+    elseif (mode == 1 or mode == 2) and action >= 1 and action <= WC3PocMarketGoods then
+        if carrier != null and carrier == WC3PocWarehouseMenuShip[i] then
+            if mode == 1 then
+                set moved = WC3Poc_WarehouseDeposit(p, port, action)
+            else
+                set moved = WC3Poc_WarehouseWithdraw(p, port, action)
+            endif
+        endif
+        if moved then
+            call WC3Poc_Say(p, "Moved 1 warehouse lot.")
+        else
+            call WC3Poc_Say(p, "No cargo moved. Check your ship, reserved cargo and free space.")
+        endif
+    endif
+    call WC3Poc_WarehouseMenuShow(p, i, mode)
+    set carrier = null
+endfunction
+
+function WC3Poc_WarehouseMenuClick takes player p, integer i, button clicked returns nothing
+    local integer n = 0
+    if clicked != null then
+        loop
+            exitwhen n >= 16
+            if clicked == WC3PocWarehouseMenuButton[i * 16 + n] then
+                set WC3PocWarehouseMenuButton[i * 16 + n] = null
+                call DialogDisplay(p, WC3PocWarehouseMenu[i], false)
+                call WC3Poc_WarehouseMenuAction(p, i, n)
+                return
+            endif
+            set n = n + 1
+        endloop
+    endif
+endfunction
+
 function WC3Poc_PanelClick takes nothing returns nothing
     local player p = GetTriggerPlayer()
     local integer i = GetPlayerId(p)
     local integer mode = 0
     if i < 0 or i >= 12 then
+        set p = null
+        return
+    endif
+    if GetClickedDialog() != null and GetClickedDialog() == WC3PocWarehouseMenu[i] then
+        call WC3Poc_WarehouseMenuClick(p, i, GetClickedButton())
         set p = null
         return
     endif
@@ -537,6 +653,8 @@ function WC3Poc_PanelClick takes nothing returns nothing
             call WC3Poc_PanelChartHere(p, i)
         elseif mode == 16 or mode == 17 then
             call WC3Poc_MarketMenuShow(p, i, mode == 16)
+        elseif mode == 18 then
+            call WC3Poc_WarehouseMenuShow(p, i, 0)
         endif
     endif
     set p = null
@@ -566,6 +684,7 @@ function WC3Poc_PanelInit takes nothing returns nothing
     local dialog market = null
     local dialog stories = null
     local dialog freight = null
+    local dialog warehouse = null
     local integer i = 0
     local integer key = 0
     loop
@@ -587,6 +706,7 @@ function WC3Poc_PanelInit takes nothing returns nothing
             set WC3PocHarborPanelOption[key + 16] = DialogAddButton(picker, "Buy from market", 66)
             set WC3PocHarborPanelOption[key + 17] = DialogAddButton(picker, "Sell to market", 83)
             set WC3PocHarborPanelOption[key + 15] = DialogAddButton(picker, "Chart this harbor", 65)
+            set WC3PocHarborPanelOption[key + 18] = DialogAddButton(picker, "Private warehouse", 87)
             set WC3PocHarborPanelOption[key + 5] = DialogAddButton(picker, "Back to the map", 27)
             set details = DialogCreate()
             set WC3PocLogbookDetails[i] = details
@@ -607,6 +727,9 @@ function WC3Poc_PanelInit takes nothing returns nothing
             set freight = DialogCreate()
             set WC3PocFreightMenu[i] = freight
             call TriggerRegisterDialogEvent(click, freight)
+            set warehouse = DialogCreate()
+            set WC3PocWarehouseMenu[i] = warehouse
+            call TriggerRegisterDialogEvent(click, warehouse)
             call TriggerRegisterPlayerChatEvent(chat, Player(i), "-harbor menu", true)
         endif
         set i = i + 1
@@ -628,6 +751,7 @@ function WC3Poc_PanelInit takes nothing returns nothing
     set market = null
     set stories = null
     set freight = null
+    set warehouse = null
     set click = null
     set chat = null
 endfunction

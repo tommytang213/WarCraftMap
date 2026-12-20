@@ -14,6 +14,9 @@ class PanelTests(unittest.TestCase):
         s = dict(WC3PocHarborPanel=defaultdict(lambda: None, {0: "p0", 1: "p1"}),
                  WC3PocMarketMenu={0:"m0",1:"m1"}, WC3PocStoryMenu={0:"s0",1:"s1"},
                  WC3PocFreightMenu={0:"f0",1:"f1"},
+                 WC3PocWarehouseMenu={0:"w0",1:"w1"},
+                 WC3Poc_WarehouseMenuClick=lambda *args:pages.append(("warehouse click",*args)),
+                 WC3Poc_WarehouseMenuShow=lambda *args:pages.append(("warehouse",*args)),
                  WC3Poc_FreightMenuClick=lambda *args:pages.append(("freight click",*args)),
                  WC3Poc_FreightMenuShow=lambda *args:pages.append(("freight",*args)),
                  WC3Poc_StoryMenuClick=lambda *args:pages.append(("story click",*args)),
@@ -214,3 +217,38 @@ class PanelTests(unittest.TestCase):
         for button in (None,"other","own","own"):
             click(0,0,button)
         self.assertEqual(calls,[("show",0,"freight",False),("act",0,0,12)])
+
+    def test_warehouse_click_uses_exact_ship_port_and_donation_confirmation(self):
+        calls = []
+        port = [2]
+        g = dict(WC3PocWarehouseMenuMode={0:2}, WC3PocWarehouseMenuAt={0:2},
+                 WC3PocCarrier={0:None}, WC3PocCargoUsed={0:0}, WC3PocPortVisitor={0:"new"},
+                 WC3PocWarehouseMenuShip={0:"old"}, WC3PocHarborPanel={0:"home"},
+                 WC3PocMarketGoods=6, WC3Poc_LocalPort=lambda _:port[0],
+                 DialogDisplay=lambda *a:calls.append(("display",*a)),
+                 WC3Poc_WarehouseAccess=lambda *_:True,
+                 WC3Poc_Say=lambda *_:None,
+                 WC3Poc_WarehouseMenuShow=lambda *a:calls.append(("show",*a)),
+                 WC3Poc_WarehouseDeposit=lambda *a:calls.append(("deposit",*a)) or True,
+                 WC3Poc_WarehouseWithdraw=lambda *a:calls.append(("withdraw",*a)) or True,
+                 WC3Poc_WarehouseDonate=lambda *a:calls.append(("donate",*a)) or True)
+        run_functions(g, [(SRC,"WC3Poc_WarehouseMenuAction")])
+        action = g["WC3Poc_WarehouseMenuAction"]
+        action(0,0,1)
+        self.assertEqual(calls.pop(),("show",0,0,2))
+        g["WC3PocPortVisitor"][0] = "old"
+        action(0,0,1)
+        self.assertEqual(calls, [("withdraw",0,2,1),("show",0,0,2)])
+        calls.clear()
+        g["WC3PocWarehouseMenuMode"][0] = 0
+        action(0,0,9)
+        self.assertEqual(calls.pop(),("show",0,0,3))
+        g["WC3PocWarehouseMenuMode"][0] = 3
+        action(0,0,13)
+        self.assertEqual(calls.pop(),("show",0,0,0))
+        port[0] = 3
+        action(0,0,12)
+        self.assertEqual(calls.pop(),("show",0,0,0))
+        port[0] = 2
+        action(0,0,12)
+        self.assertEqual(calls,[("donate",0,2),("show",0,0,0)])
