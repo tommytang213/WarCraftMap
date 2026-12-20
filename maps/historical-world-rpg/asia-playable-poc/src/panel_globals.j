@@ -38,3 +38,6 @@
     integer array WC3PocDockYard
     integer array WC3PocDockRepairDamage
     integer array WC3PocDockView
+    unit array WC3PocDockVoyageTarget
+    unit array WC3PocDockConvoyCandidate
+    integer array WC3PocDockVoyageId

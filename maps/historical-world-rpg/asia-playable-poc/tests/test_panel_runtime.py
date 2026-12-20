@@ -259,6 +259,7 @@ class PanelTests(unittest.TestCase):
     def test_dock_rechecks_exact_ship_and_cargo_before_transfer(self):
         calls = []
         g = dict(WC3PocDockSlot={0:2}, WC3PocCarrier={0:"cargo"},
+                 WC3Poc_DockVoyageAction=lambda *_:3,
                  WC3PocDockView={0:0}, WC3PocDockYard={0:3}, WC3PocDockRepairDamage={0:40},
                  WC3Poc_LocalPort=lambda _:3, WC3Poc_DockYardOffer=lambda *_:True,
                  WC3Poc_ShipCommission=lambda *a:calls.append(("commission",*a)),
@@ -302,6 +303,12 @@ class PanelTests(unittest.TestCase):
     def test_dock_selected_ship_offers_refit_and_yard_lists_local_commissions(self):
         calls = []
         g = dict(WC3PocDockMenu={0:"dock"}, WC3PocDockButton=defaultdict(lambda:None),
+                 WC3PocEscortAssignment={0:0}, WC3PocPatrolPort={0:0}, WC3PocPatrolRaider={0:None},
+                 WC3PocDockVoyageId={}, WC3PocDockVoyageTarget={}, WC3PocDockConvoyCandidate={},
+                 WC3PocImportCount=0, WC3PocImportSource={}, WC3PocImportShip={},
+                 WC3PocImportThreatTried={}, WC3PocImportEscortCaptain={}, WC3PocImportTarget={},
+                 WC3PocPortName={}, WC3PocPrizePreviewAction={}, WC3Poc_ImportLive=lambda _:False,
+                 WC3Poc_RaidEligible=lambda *_:False,
                  WC3PocDockOffer=defaultdict(lambda:None), WC3PocDockSlot={}, WC3PocDockView={},
                  WC3PocDockYard={}, WC3PocDockRepairDamage={}, WC3PocDockShip={}, WC3PocDockCargo={},
                  WC3PocDockPort={}, WC3PocShip=defaultdict(lambda:None,{2:"ship"}),
@@ -316,7 +323,7 @@ class PanelTests(unittest.TestCase):
         run_functions(g, [(SRC,"WC3Poc_DockShow")])
         show=g["WC3Poc_DockShow"]
         show(0,0,2,0)
-        self.assertEqual(calls,[7,12,10,14])
+        self.assertEqual(calls,[7,12,13,10,14])
         calls.clear()
         show(0,0,0,1)
         self.assertEqual(calls,[1,3,4,10,14])
@@ -324,3 +331,48 @@ class PanelTests(unittest.TestCase):
         show(0,0,2,2)
         self.assertEqual(calls,[1,2,3,4,5,6,10,14])
         self.assertEqual(g["WC3PocDockRepairDamage"][0],8)
+
+    def test_convoy_identity_and_prize_preview_are_checked_before_commit(self):
+        calls=[]
+        g=dict(WC3PocEscortAssignment={0:1},WC3PocDockSlot={0:2},WC3PocDockVoyageTarget={0:"old"},
+               WC3PocDockShip={0:"own"},WC3PocDockVoyageId={0:1},
+               WC3PocImportShip={1:"new"},WC3PocImportEscortCaptain={1:1},
+               WC3Poc_ImportEscortEnd=lambda *a:calls.append(("withdraw",*a)),
+               WC3Poc_ImportLive=lambda *_:True,WC3Poc_ImportEscortValid=lambda *_:True,
+               PingMinimapForPlayer=lambda *_:None,GetUnitX=lambda _:0,GetUnitY=lambda _:0,
+               WC3Poc_EscortReadiness=lambda *_:None,WC3Poc_Say=lambda *_:None,
+               WC3PocPatrolPort={0:0},WC3PocPatrolRaider={0:"courier"},
+               WC3PocPrizePreviewTarget={0:"courier"},WC3PocPrizePreviewAction={0:3},
+               WC3Poc_PrizeConfirm=lambda *a:calls.append(("prize",*a)),
+               WC3Poc_PrizeClear=lambda *a:calls.append(("cancel",*a)),
+               WC3Poc_PrizePreview=lambda *a:calls.append(("preview",*a)),
+               WC3PocShip={2:"own"},WC3PocDockYard={0:2},WC3Poc_FindPort=lambda *_:2,
+               WC3Poc_ShipSelect=lambda *_:True,WC3Poc_ShipPatrol=lambda *_:None,
+               WC3Poc_ShipScreen=lambda *_:None,WC3Poc_ShipRaid=lambda *_:None,
+               WC3PocDockConvoyCandidate={1:"old"},
+               WC3Poc_ImportEscortJoin=lambda *a:calls.append(("join",*a)) or True)
+        run_functions(g,[(SRC,"WC3Poc_DockVoyageAction")])
+        act=g["WC3Poc_DockVoyageAction"]
+        self.assertEqual(act(0,0,13,4),3)
+        self.assertEqual(calls,[])
+        g["WC3PocDockVoyageTarget"][0]="new"
+        self.assertEqual(act(0,0,3,3),4)
+        self.assertEqual(calls,[])
+        act(0,0,13,4)
+        self.assertEqual(calls.pop(),("withdraw",1))
+        g["WC3PocEscortAssignment"][0]=0
+        act(0,0,1,3)
+        self.assertEqual(calls,[])
+        g["WC3PocDockConvoyCandidate"][1]="new"
+        act(0,0,1,3)
+        self.assertEqual(calls.pop(),("join",0,0,1))
+        g["WC3PocPatrolPort"][0]=2
+        g["WC3PocDockVoyageTarget"][0]="courier"
+        self.assertEqual(act(0,0,3,3),5)
+        self.assertEqual(calls.pop(),("preview",0,0,3))
+        g["WC3PocDockVoyageId"][0]=-1
+        act(0,0,13,5)
+        self.assertEqual(calls,[])
+        g["WC3PocDockVoyageId"][0]=-3
+        act(0,0,13,5)
+        self.assertEqual(calls,[("prize",0,0)])

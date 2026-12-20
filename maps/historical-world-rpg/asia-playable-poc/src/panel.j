@@ -648,11 +648,14 @@ function WC3Poc_DockShow takes player p, integer i, integer selected, integer vi
     local unit u = null
     local integer yard = WC3Poc_LocalPort(p)
     local integer damage = 0
+    local integer assignment = WC3PocEscortAssignment[i]
+    local integer patrol = WC3PocPatrolPort[i]
     call DialogClear(WC3PocDockMenu[i])
     loop
         exitwhen n >= 16
         set WC3PocDockButton[i * 16 + n] = null
         set WC3PocDockOffer[i * 16 + n] = null
+        set WC3PocDockConvoyCandidate[i * 16 + n] = null
         set n = n + 1
     endloop
     set WC3PocDockSlot[i] = selected
@@ -665,7 +668,58 @@ function WC3Poc_DockShow takes player p, integer i, integer selected, integer vi
     if WC3PocDockCargo[i] != null then
         set WC3PocDockPort[i] = WC3Poc_FindPort(p, WC3PocDockCargo[i])
     endif
-    if view == 1 then
+    if view >= 3 then
+        set WC3PocDockVoyageId[i] = assignment
+        set WC3PocDockVoyageTarget[i] = WC3PocPatrolRaider[i]
+        if assignment > 0 then
+            set WC3PocDockVoyageTarget[i] = WC3PocImportShip[assignment]
+            call DialogSetMessage(WC3PocDockMenu[i], "Assigned merchant convoy")
+            if view == 4 then
+                call WC3Poc_DockAdd(i, 13, "Confirm withdrawal without escort reward")
+                call WC3Poc_DockAdd(i, 12, "Keep escorting")
+            else
+                call WC3Poc_DockAdd(i, 1, "Mark the assigned convoy")
+                call WC3Poc_DockAdd(i, 2, "Check escort readiness")
+                call WC3Poc_DockAdd(i, 3, "Withdraw the escort")
+            endif
+        elseif patrol > 0 then
+            call DialogSetMessage(WC3PocDockMenu[i], WC3PocPortName[patrol] + " | Active sortie")
+            if view == 5 then
+                set WC3PocDockVoyageId[i] = -WC3PocPrizePreviewAction[i]
+                call WC3Poc_DockAdd(i, 13, "Confirm the previewed prize decision")
+                call WC3Poc_DockAdd(i, 12, "Cancel the prize preview")
+            else
+                call WC3Poc_DockAdd(i, 1, "Preview seizing cargo")
+                call WC3Poc_DockAdd(i, 2, "Preview releasing the prize")
+                call WC3Poc_DockAdd(i, 3, "Preview keeping the hull")
+                call WC3Poc_DockAdd(i, 4, "Preview detaining the captain")
+            endif
+        elseif selected > 0 and WC3PocDockShip[i] != null then
+            set u = WC3PocDockShip[i]
+            set yard = WC3Poc_FindPort(p, u)
+            set WC3PocDockYard[i] = yard
+            call DialogSetMessage(WC3PocDockMenu[i], GetUnitName(u) + " | Naval orders")
+            if yard > 0 and WC3PocShipClass[i * 8 + selected] == 2 then
+                set n = 1
+                loop
+                    exitwhen n > WC3PocImportCount or n > 8
+                    if WC3PocImportSource[n] == yard and WC3Poc_ImportLive(WC3PocImportShip[n]) and not WC3PocImportThreatTried[n] and WC3PocImportEscortCaptain[n] == 0 then
+                        set WC3PocDockConvoyCandidate[i * 16 + n] = WC3PocImportShip[n]
+                        call WC3Poc_DockAdd(i, n, "Escort convoy to " + WC3PocPortName[WC3PocImportTarget[n]])
+                    endif
+                    set n = n + 1
+                endloop
+                call WC3Poc_DockAdd(i, 9, "Patrol this harbor")
+                call WC3Poc_DockAdd(i, 10, "Screen against the hostile flotilla")
+                if WC3Poc_RaidEligible(i, yard) then
+                    call WC3Poc_DockAdd(i, 11, "Launch an unlicensed raid")
+                endif
+            endif
+        else
+            call DialogSetMessage(WC3PocDockMenu[i], "Select a living escort for naval orders.")
+        endif
+        call WC3Poc_DockAdd(i, 15, "Back to the ship registry")
+    elseif view == 1 then
         call DialogSetMessage(WC3PocDockMenu[i], "Local shipyard: commission a ship")
         set n = 1
         loop
@@ -700,11 +754,15 @@ function WC3Poc_DockShow takes player p, integer i, integer selected, integer vi
             call WC3Poc_DockAdd(i, 8, "Transfer all cargo to this ship")
         endif
         call WC3Poc_DockAdd(i, 12, "Refit or repair this ship")
+        call WC3Poc_DockAdd(i, 13, "Naval orders and convoy escorts")
         call WC3Poc_DockAdd(i, 10, "Back to the ship registry")
     else
         call DialogSetMessage(WC3PocDockMenu[i], "Ship registry and cargo assignment")
         if yard > 0 then
             call WC3Poc_DockAdd(i, 11, "Visit the local shipyard")
+        endif
+        if assignment > 0 or patrol > 0 then
+            call WC3Poc_DockAdd(i, 13, "Naval orders and convoy escorts")
         endif
         set n = 1
         loop
@@ -725,6 +783,66 @@ function WC3Poc_DockShow takes player p, integer i, integer selected, integer vi
     set u = null
 endfunction
 
+function WC3Poc_DockVoyageAction takes player p, integer i, integer action, integer view returns integer
+    local integer n = WC3PocEscortAssignment[i]
+    local integer selected = WC3PocDockSlot[i]
+    local unit target = WC3PocDockVoyageTarget[i]
+    local unit ownShip = WC3PocDockShip[i]
+    if n > 0 and n == WC3PocDockVoyageId[i] and target != null and target == WC3PocImportShip[n] and WC3PocImportEscortCaptain[n] == i + 1 then
+        if view == 4 then
+            if action == 13 then
+                call WC3Poc_ImportEscortEnd(n)
+                call WC3Poc_Say(p, "Escort withdrawn. The convoy continues independently.")
+            endif
+        elseif view == 3 then
+            if action == 1 and WC3Poc_ImportLive(target) and WC3Poc_ImportEscortValid(n) then
+                call PingMinimapForPlayer(p, GetUnitX(target), GetUnitY(target), 5.0)
+                call WC3Poc_Say(p, "Your assigned convoy is marked at its current position.")
+            elseif action == 2 then
+                call WC3Poc_EscortReadiness(p, i, n)
+            elseif action == 3 then
+                set ownShip = null
+                set target = null
+                return 4
+            endif
+        endif
+    elseif n == 0 and WC3PocPatrolPort[i] > 0 and target != null and target == WC3PocPatrolRaider[i] then
+        if view == 5 then
+            if action == 13 and target == WC3PocPrizePreviewTarget[i] and WC3PocDockVoyageId[i] == -WC3PocPrizePreviewAction[i] then
+                call WC3Poc_PrizeConfirm(p, i)
+            elseif action == 12 then
+                call WC3Poc_PrizeClear(i)
+            endif
+        elseif view == 3 and action >= 1 and action <= 4 then
+            call WC3Poc_PrizePreview(p, i, action)
+            if WC3PocPrizePreviewTarget[i] == target and WC3PocPrizePreviewAction[i] == action then
+                set ownShip = null
+                set target = null
+                return 5
+            endif
+        endif
+    elseif view == 3 and n == 0 and WC3PocPatrolPort[i] == 0 and selected > 0 and selected <= 6 and ownShip != null and ownShip == WC3PocShip[i * 8 + selected] and WC3PocDockYard[i] > 0 and WC3Poc_FindPort(p, ownShip) == WC3PocDockYard[i] then
+        if WC3Poc_ShipSelect(p, i, selected) then
+            if action == 9 then
+                call WC3Poc_ShipPatrol(p)
+            elseif action == 10 then
+                call WC3Poc_ShipScreen(p)
+            elseif action == 11 then
+                call WC3Poc_ShipRaid(p)
+            elseif action > 0 and action <= 8 and WC3PocDockConvoyCandidate[i * 16 + action] != null and WC3PocDockConvoyCandidate[i * 16 + action] == WC3PocImportShip[action] then
+                if WC3Poc_ImportEscortJoin(p, i, action) then
+                    call WC3Poc_Say(p, "Escort assigned to the exact convoy. Keep the selected hull nearby until unloading.")
+                else
+                    call WC3Poc_Say(p, "Take an idle, living Escort to the route's open departure harbor before the unassigned convoy sails away.")
+                endif
+            endif
+        endif
+    endif
+    set ownShip = null
+    set target = null
+    return 3
+endfunction
+
 function WC3Poc_DockAction takes player p, integer i, integer action returns nothing
     local integer selected = WC3PocDockSlot[i]
     local integer key = i * 8 + selected
@@ -738,6 +856,13 @@ function WC3Poc_DockAction takes player p, integer i, integer action returns not
         set cargo = null
         set refit = null
         return
+    elseif action == 15 and view >= 3 then
+        set view = 0
+        set selected = 0
+    elseif view >= 3 then
+        set view = WC3Poc_DockVoyageAction(p, i, action, view)
+    elseif action == 13 and view == 0 then
+        set view = 3
     elseif action == 11 and view == 0 and selected == 0 then
         set view = 1
     elseif action == 12 and view == 0 and selected > 0 and same then
