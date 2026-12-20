@@ -339,7 +339,8 @@ movement with cargo or active assignments, and a 120-second cooldown.
 within 96 units of their home landing. Stop the hero and wait for combat
 to clear first. It cannot move active objective actors or heal anyone.
 
-The `-relic` collection contains 21 named reward accessories, earned from
+The `-relic` collection contains 25 named reward accessories, shown 6 at
+a time. Use `-relic list N` to browse the other pages. Earn them from
 clues, watches, companion voyages, specific story branches, legal patrols,
 trade standing, and running or allying with a polity. Each companion may wear 1. Claim and inspect
 them there; swaps and transfers work at an open harbor when both

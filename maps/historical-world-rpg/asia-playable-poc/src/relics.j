@@ -235,12 +235,44 @@ function WC3Poc_RelicCompare takes player p, integer i, integer n, integer c ret
     set u = null
 endfunction
 
+function WC3Poc_RelicPage takes player p, integer i, integer page returns nothing
+    local integer maxPage = (WC3PocRelicCount + 5) / 6
+    local integer n = (page - 1) * 6 + 1
+    local integer c = 0
+    local string state = ""
+    if page < 1 or page > maxPage then
+        call WC3Poc_Say(p, "Choose an accessory page from 1 to " + I2S(maxPage) + ".")
+        return
+    endif
+    call WC3Poc_Say(p, "Accessories, page " + I2S(page) + "/" + I2S(maxPage) + ".")
+    loop
+        exitwhen n > page * 6 or n > WC3PocRelicCount
+        set c = WC3PocRelicWearer[i * 32 + n]
+        set state = WC3PocRelicSource[n]
+        if c != 0 then
+            set state = "Worn by companion " + I2S(c) + "."
+        elseif WC3PocRelicOwned[i * 32 + n] then
+            set state = "Owned, not equipped."
+        elseif WC3Poc_RelicAvailable(i, n) then
+            set state = "Collect at " + WC3PocPortName[WC3PocRelicPort[n]] + "."
+        endif
+        call WC3Poc_Say(p, I2S(n) + ". " + WC3PocRelicName[n] + " (" + WC3PocRelicGrade[n] + ") | hero level " + I2S(WC3PocRelicLevel[n]) + " | +" + I2S(WC3PocRelicValue[n] + WC3PocRelicRefined[i * 32 + n]) + " " + WC3Poc_RelicStatLabel(n) + ". " + state)
+        set n = n + 1
+    endloop
+    if page < maxPage then
+        call WC3Poc_Say(p, "Next page: -relic list " + I2S(page + 1) + ".")
+    endif
+    if page > 1 then
+        call WC3Poc_Say(p, "Previous page: -relic list " + I2S(page - 1) + ".")
+    endif
+endfunction
+
 function WC3Poc_RelicChat takes nothing returns nothing
     local player p = GetTriggerPlayer()
     local integer i = GetPlayerId(p)
     local integer n = 1
     local integer c = 1
-    local string state = ""
+    local integer page = 0
     local string cmd = GetEventPlayerChatString()
     if cmd == "-relic bag" then
         call WC3Poc_RelicSelectedBag(p)
@@ -256,26 +288,26 @@ function WC3Poc_RelicChat takes nothing returns nothing
         endif
         set c = c + 1
     endloop
+    if SubString(cmd, 0, 12) == "-relic list " then
+        set page = S2I(SubString(cmd, 12, StringLength(cmd)))
+        if cmd == "-relic list " + I2S(page) then
+            call WC3Poc_RelicPage(p, i, page)
+        endif
+        set p = null
+        return
+    endif
     if cmd == "-relic" then
         call WC3Poc_Say(p, "Use -relic bag after selecting one unit to inspect its original inventory.")
         call WC3Poc_Say(p, "Use -relic slots C to see the actual bag and separate gear of companion C.")
         call WC3Poc_Say(p, "Use -relic compare N C to preview exact accessory changes before equipping.")
         call WC3Poc_Say(p, "Accessories: -relic claim N, -relic equip N C (companion C), -relic store N, or -relic refine N. Each companion wears 1 accessory.")
+        call WC3Poc_RelicPage(p, i, 1)
+        set p = null
+        return
     endif
     loop
         exitwhen n > WC3PocRelicCount
-        if cmd == "-relic" then
-            set c = WC3PocRelicWearer[i * 32 + n]
-            set state = WC3PocRelicSource[n]
-            if c != 0 then
-                set state = "Worn by companion " + I2S(c) + "."
-            elseif WC3PocRelicOwned[i * 32 + n] then
-                set state = "Owned, not equipped."
-            elseif WC3Poc_RelicAvailable(i, n) then
-                set state = "Collect at " + WC3PocPortName[WC3PocRelicPort[n]] + "."
-            endif
-            call WC3Poc_Say(p, I2S(n) + ". " + WC3PocRelicName[n] + " (" + WC3PocRelicGrade[n] + ") | hero level " + I2S(WC3PocRelicLevel[n]) + " | +" + I2S(WC3PocRelicValue[n] + WC3PocRelicRefined[i * 32 + n]) + " " + WC3Poc_RelicStatLabel(n) + ". " + state)
-        elseif cmd == "-relic claim " + I2S(n) then
+        if cmd == "-relic claim " + I2S(n) then
             call WC3Poc_RelicClaim(p, i, n)
         elseif cmd == "-relic store " + I2S(n) then
             call WC3Poc_RelicUnequip(p, i, n)

@@ -1212,6 +1212,9 @@ A lost, substituted, out-of-position or otherwise unpaid hull earns
 nothing. A native witness should escort with one of two otherwise identical
 ships and compare movement, damage, progress and save/reload.
 
+`-relic` starts at page 1. `-relic list N` shows at most 6 accessories
+per page, retaining the same numbers for claim and equip on every page.
+
 `-relic compare N C` previews all 3 signed changes from the accessory
 slot alone, including refinement and the loss of the previous accessory.
 It reads the actual companion level and the current wearer, but makes no

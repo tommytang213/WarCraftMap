@@ -256,3 +256,46 @@ class RelicTests(unittest.TestCase):
                                  (0, "Separate trade hold: 5/16. See -market manifest for lots and freight bonds.")])
         self.assertEqual(s["WC3PocCargoUsed"], {0: 5})
         self.assertEqual(s["WC3PocCarrier"], {0: "Captain"})
+
+    def test_relic_chat_pages_keep_exact_ids_and_player_state(self):
+        count = 25
+        messages, actions = [], []
+        command = ["-relic"]
+        state = dict(
+            WC3PocRelicCount=count, WC3PocCrewCount=4, WC3PocPortName={11: "Nagasaki"},
+            WC3PocRelicSource={i: "A story choice." for i in range(1, count + 1)},
+            WC3PocRelicName={i: f"Accessory {i}" for i in range(1, count + 1)},
+            WC3PocRelicPort=defaultdict(lambda: 11), WC3PocRelicGrade=defaultdict(lambda: "Rare"),
+            WC3PocRelicLevel=defaultdict(lambda: 7), WC3PocRelicValue=defaultdict(lambda: 5),
+            WC3PocRelicOwned=defaultdict(bool, {25: True, 57: True}),
+            WC3PocRelicWearer=defaultdict(int, {25: 3}),
+            WC3PocRelicRefined=defaultdict(int, {25: 1}),
+            GetTriggerPlayer=lambda: 1, GetPlayerId=int, I2S=str, S2I=int,
+            GetEventPlayerChatString=lambda: command[0], StringLength=len,
+            SubString=lambda value, start, stop: value[start:stop],
+            WC3Poc_RelicAvailable=lambda player, relic: player == 1 and relic == 21,
+            WC3Poc_RelicStatLabel=lambda relic: "INT",
+            WC3Poc_Say=lambda player, message: messages.append((player, message)),
+        )
+        for name in ("SelectedBag", "Slots", "Claim", "Unequip", "Refine", "Compare", "Equip"):
+            state["WC3Poc_Relic" + name] = lambda *args, op=name: actions.append((op, args))
+        run_functions(state, [(SOURCE, "WC3Poc_Relic" + n) for n in ("Page", "Chat")])
+        chat = state["WC3Poc_RelicChat"]
+        chat()
+        self.assertEqual([int(msg.split(".")[0]) for _, msg in messages if ". Accessory " in msg], list(range(1, 7)))
+        self.assertEqual(messages[-1], (1, "Next page: -relic list 2."))
+        messages.clear()
+        command[0] = "-relic list 5"
+        chat()
+        self.assertEqual(len(messages), 3)
+        self.assertIn("25. Accessory 25", messages[1][1])
+        self.assertIn("+5 INT. Owned, not equipped.", messages[1][1])
+        self.assertEqual(messages[-1], (1, "Previous page: -relic list 4."))
+        messages.clear()
+        command[0] = "-relic list 6"
+        chat()
+        self.assertEqual(messages, [(1, "Choose an accessory page from 1 to 5.")])
+        self.assertEqual(actions, [])
+        command[0] = "-relic equip 25 4"
+        chat()
+        self.assertEqual(actions, [("Equip", (1, 1, 25, 4))])
