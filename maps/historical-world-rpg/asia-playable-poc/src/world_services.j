@@ -165,6 +165,9 @@ function WC3Poc_WorldSiteView takes player p, integer i, integer site, unit acto
         call WC3Poc_WorldActionAdd(i, 5, "Charts and clues")
     elseif role == WC3PocWorldYard then
         call WC3Poc_WorldActionAdd(i, 6, "Visit the local shipyard")
+        if port == 6 and WC3PocSurveyCourse[i] > 0 then
+            call WC3Poc_WorldActionAdd(i, 15, "Close an unfinished coastal survey")
+        endif
         if WC3Poc_UsesBerth(actor) then
             call WC3Poc_WorldActionAdd(i, 7, "Use services for this ship")
             if port == 8 and WC3Poc_OriginalSponsor(i) == 11 and WC3Poc_CountryCommendationPort(i, 11) > 0 then
@@ -335,6 +338,8 @@ function WC3Poc_WorldAction takes player p, integer i, integer action returns bo
         endif
     elseif role == WC3PocWorldYard and action == 6 and WC3Poc_LocalPort(p) == port then
         call WC3Poc_DockShow(p, i, 0, 1)
+    elseif role == WC3PocWorldYard and action == 15 and port == 6 and WC3Poc_LocalPort(p) == port and WC3PocSurveyCourse[i] > 0 then
+        call WC3Poc_DockShow(p, i, 0, 6)
     elseif role == WC3PocWorldYard and action == 7 then
         if not WC3Poc_WorldDockVessel(p, i, port, actor) then
             set actor = null

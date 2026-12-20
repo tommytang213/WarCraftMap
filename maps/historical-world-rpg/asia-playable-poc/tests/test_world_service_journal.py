@@ -130,6 +130,14 @@ class JournalWorldSeparation(unittest.TestCase):
         self.assertTrue(act(0, 0, 11))
         self.assertEqual(calls[-1],("companies",0,0,0,1))
         self.assertEqual([call[0] for call in calls], ["relic", "starter", "commendation", "school", "crew", "companies"])
+        roles[1], ports[1] = 3, 6
+        env["WC3PocSurveyCourse"] = {0:1}
+        self.assertFalse(act(0,0,15))  # Wrong local port even with a quoted yard.
+        state["port"] = 6
+        self.assertTrue(act(0,0,15))
+        self.assertEqual(calls[-1], ("dock",0,0,0,6))
+        env["WC3PocSurveyCourse"][0] = 0
+        self.assertFalse(act(0,0,15))
 
     def test_quest_contact_prefers_a_real_hero_but_never_swaps_an_active_story_traveler(self):
         heroes={"far captain","near captain"}

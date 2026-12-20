@@ -38,7 +38,7 @@ class SurveyRuntimeTests(unittest.TestCase):
             GetOwningPlayer=owner.get, GetWidgetLife=lambda _: 100.,
             IsUnitLoaded=lambda _: False, IsUnitHidden=lambda _: False,
             WC3Poc_ShipAssigned=lambda i, key, u: u in busy,
-            WC3Poc_FindPortMatching=lambda p, u, port: port if position.get(u) == port else 0,
+            WC3Poc_ExactVesselPort=lambda p, u: position.get(u, 0),
             WC3Poc_PoliticalTradeOpen=lambda p, port: port not in closed,
             WC3PocPortName={2: "Quanzhou", 5: "Tayouan", 6: "Ryukyu", 8: "Manila", 11: "Nagasaki"},
             WC3Poc_StoryCost=pay, WC3Poc_Say=lambda *_: None,

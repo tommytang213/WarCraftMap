@@ -1039,11 +1039,13 @@ function WC3Poc_DockShow takes player p, integer i, integer selected, integer vi
                 call WC3Poc_DockAdd(i, 5, "Confirm abandonment without refund")
                 call WC3Poc_DockAdd(i, 6, "Keep the survey")
             else
-                call WC3Poc_DockAdd(i, 1, "Mark the next survey berth")
-                call WC3Poc_DockAdd(i, 2, "Record arrival at the survey berth")
+                if selected > 0 and WC3PocDockShip[i] == WC3PocDockSurveyHull[i] then
+                    call WC3Poc_DockAdd(i, 1, "Mark the next survey berth")
+                    call WC3Poc_DockAdd(i, 2, "Record arrival at the survey berth")
+                endif
                 call WC3Poc_DockAdd(i, 3, "Abandon the survey")
             endif
-        else
+        elseif selected > 0 then
             set WC3PocDockSurveyGold[i] = WC3Poc_SurveyGold(p, 1)
             if not WC3PocSurveyDone[i * 4 + 1] then
                 call WC3Poc_DockAdd(i, 1, "Survey Tayouan (gold / lumber): " + I2S(WC3Poc_SurveyGold(p, 1)) + "/4")
@@ -1055,7 +1057,9 @@ function WC3Poc_DockShow takes player p, integer i, integer selected, integer vi
                 call WC3Poc_DockAdd(i, 4, "Survey Nagasaki and Quanzhou (gold / lumber): " + I2S(WC3Poc_SurveyGold(p, 3)) + "/10")
             endif
         endif
-        call WC3Poc_DockAdd(i, 15, "Back to the ship registry")
+        if selected > 0 then
+            call WC3Poc_DockAdd(i, 15, "Back to this ship")
+        endif
     elseif view >= 3 then
         set WC3PocDockVoyageId[i] = assignment
         set WC3PocDockVoyageTarget[i] = WC3PocPatrolRaider[i]
@@ -1151,7 +1155,7 @@ function WC3Poc_DockShow takes player p, integer i, integer selected, integer vi
         set WC3PocDockYard[i] = WC3Poc_FindPort(p, u)
         if WC3PocShipVariant[i * 8 + selected] == 4 then
             call WC3Poc_DockAdd(i, 4, "Donate 2 rice lots to the shortage market")
-        elseif WC3PocShipVariant[i * 8 + selected] == 5 then
+        elseif WC3PocShipVariant[i * 8 + selected] == 5 and (WC3PocSurveyCourse[i] == 0 or WC3PocSurveyHull[i] == u) then
             call WC3Poc_DockAdd(i, 5, "Survey from the signal cutter")
         elseif WC3PocShipVariant[i * 8 + selected] == 6 then
             call WC3Poc_DockAdd(i, 4, "Guardship station duty (1 stored hardwood)")
@@ -1161,9 +1165,6 @@ function WC3Poc_DockShow takes player p, integer i, integer selected, integer vi
         call DialogSetMessage(WC3PocDockMenu[i], "Ship registry and cargo assignment")
         if yard > 0 then
             call WC3Poc_DockAdd(i, 11, "Visit the local shipyard")
-        endif
-        if WC3PocSurveyCourse[i] > 0 then
-            call WC3Poc_DockAdd(i, 5, "Survey from the signal cutter")
         endif
         if assignment > 0 or patrol > 0 then
             call WC3Poc_DockAdd(i, 13, "Naval orders and convoy escorts")
@@ -1261,17 +1262,19 @@ function WC3Poc_DockSurveyAction takes player p, integer i, integer action, inte
     local integer slot = WC3PocDockSlot[i]
     local integer key = WC3PocSurveyKey[i]
     local unit u = WC3PocSurveyHull[i]
+    local boolean aboard = slot > 0 and slot <= 6 and i * 8 + slot == key and u != null and WC3PocDockShip[i] == u and WC3Poc_SurveyHullValid(p, i, key, u)
+    local boolean atYard = slot == 0 and WC3PocWorldRole[WC3PocWorldBoundSite[i]] == WC3PocWorldYard and WC3Poc_LocalPort(p) == 6
     if course > 0 and course == WC3PocDockSurveyCourse[i] and WC3PocSurveySerial[i] == WC3PocDockSurveySerial[i] and next == WC3PocDockSurveyNext[i] and u != null and u == WC3PocDockSurveyHull[i] then
         if view == 7 then
-            if action == 5 then
+            if action == 5 and (aboard or atYard) then
                 call WC3Poc_SurveyCancel(i)
             endif
-        elseif action == 3 then
+        elseif action == 3 and (aboard or atYard) then
             set u = null
             return 7
-        elseif action == 2 then
+        elseif action == 2 and aboard then
             call WC3Poc_SurveyCheck(p, i)
-        elseif action == 1 and next > 0 and WC3Poc_SurveyHullValid(p, i, key, u) and WC3Poc_PoliticalTradeOpen(p, next) then
+        elseif action == 1 and aboard and next > 0 and WC3Poc_PoliticalTradeOpen(p, next) then
             call WC3Poc_RoutePing(p, next, "Coastal survey", u)
         endif
     elseif view == 6 and course == 0 and WC3PocDockSurveyCourse[i] == 0 and WC3PocSurveySerial[i] == WC3PocDockSurveySerial[i] and (action == 1 or action == 2 or action == 4) and slot > 0 and slot <= 6 and WC3PocDockShip[i] != null and WC3PocDockShip[i] == WC3PocShip[i * 8 + slot] then
@@ -1761,15 +1764,22 @@ function WC3Poc_DockAction takes player p, integer i, integer action returns not
         set WC3PocDockQuotedHull[i] = null
         set view = 2
     elseif action == 15 and view >= 3 then
+        if view != 6 and view != 7 then
+            set selected = 0
+        endif
         set view = 0
-        set selected = 0
     elseif view == 6 or view == 7 then
         set view = WC3Poc_DockSurveyAction(p, i, action, view)
+        if selected == 0 and WC3PocSurveyCourse[i] == 0 then
+            set cargo = null
+            set refit = null
+            return
+        endif
     elseif view >= 3 then
         set view = WC3Poc_DockVoyageAction(p, i, action, view)
     elseif action == 13 and view == 0 and selected != 7 then
         set view = 3
-    elseif action == 5 and view == 0 and (WC3PocSurveyCourse[i] > 0 or (selected > 0 and same and WC3PocShipVariant[key] == 5)) then
+    elseif action == 5 and view == 0 and selected > 0 and same and WC3PocShipVariant[key] == 5 and (WC3PocSurveyCourse[i] == 0 or WC3PocSurveyHull[i] == refit) then
         set view = 6
     elseif action == 4 and view == 0 and selected > 0 and same then
         call WC3Poc_ShipSpecial(p, i, key, port)

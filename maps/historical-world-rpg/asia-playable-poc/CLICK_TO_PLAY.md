@@ -1,16 +1,16 @@
 # Harbor Trials: click-to-play acceptance
 
-The private 2519f85 download remains available. The next Asia build must allow
-all normal play through visible native game controls. Chat aliases may remain
-as shortcuts. A readout that only prints a command does not count. An existing
-original-map control counts only if it reaches the intended original action
-without requiring a typed command.
+The older private download is an archived checkpoint, not the current
+candidate. In the rebuilt Asia map, use local people, ships, companies and
+buildings for normal play. The optional journal is for records and directions,
+not a substitute for those interactions. Chat aliases may remain
+as shortcuts. Native rendering and save/reload are not verified.
 
-| Surface | Required player journey | Status of the first UI slice |
+| Surface | Required player journey | Offline implementation |
 | --- | --- | --- |
-| Entry and progress | Open from normal play; navigate, return, close, and see possible activities | Native frame launcher with a compact root and 4 grouped menus, plus personal records, contextual next steps and 5 clickable starter contracts with the starter permit; rendering not run in Reforged |
-| Inventory, gear, and warehouses | Browse selected unit's physical bag and separate equipment; compare, claim, refine, equip, unequip and transfer; inspect carrier, purchase basis, and local warehouse; store, retrieve, buy, sell | One ownership-checked inventory readout joins the existing sources. Single-lot warehouse deposits, withdrawals and confirmed public rice donations are clickable; bulk moves let you choose the exact quantity with existing freight reservations, legal cargo and provenance enforced. The accessory collection has pages, claim-source help, stat comparisons, transfer and storage confirmations, and paid workshop refinement. You can compare and change both companion set slots at their home port, with price confirmation and no charge for wardrobe pieces already owned |
-| Exploration, quests, and history | Select traveler, inspect and choose branches, track or cancel; chart, choose clue, claim and plan survey voyages; check journal and dated decisions | Charting and local story browsing, traveler selection, paid branches, route pin, settlement, and confirmed abandonment use real actions; all 6 cache clues now have a local board, bound-scout pin and search, safe release, and chart records; the records picker pages through dated events and personal outcomes and pins starter or charted port routes; all 4 companion requests, route pins, completions and oaths have a click path; the Signal Cutter can book, mark, record or abandon funded surveys from the dock |
+| Entry and progress | Open from normal play; navigate, return, close, and see possible activities | Select a nearby verified world service or the exact controlled unit; follow its contextual button. The optional journal offers records, maps, and local directions. Starter contracts and their permit are local wharf actions. Expansion interactions use nonmodal frames; original dialogs are not replaced. |
+| Inventory, gear, and warehouses | Browse selected unit's physical bag and separate equipment; compare, claim, refine, equip, unequip and transfer; inspect carrier, purchase basis, and local warehouse; store, retrieve, buy, sell | The selected hero has 6 original quick slots and 24 physical expansion storage positions, plus 9 typed equipment authorities. Earned gear uses the hero’s bag and can be equipped and unequipped; original quest items and their abilities remain in the native quick slots. Cargo and warehouse records are separate from items. Single-lot warehouse deposits, withdrawals and confirmed public rice donations are clickable; bulk moves let you choose the exact quantity with existing freight reservations, legal cargo and provenance enforced. The accessory collection has pages, claim-source help, stat comparisons, transfer and storage confirmations, and paid workshop refinement. You can compare and change both companion set slots at their home port, with price confirmation and no charge for wardrobe pieces already owned |
+| Exploration, quests, and history | Select traveler, inspect and choose branches, track or cancel; chart, choose clue, claim and plan survey voyages; check journal and dated decisions | Charting and local story browsing, traveler selection, paid branches, route pin, settlement, and confirmed abandonment use real actions; all 6 cache clues now have a local board, bound-scout pin and search, safe release, and chart records; the records picker pages through dated events and personal outcomes and pins starter or charted port routes; all 4 companion requests, route pins, completions and oaths have a click path; the exact Signal Cutter books and records funded surveys from its own controls at the berth; the Ryukyu shipyard can close an unfinished order without refund, even if the cutter is lost |
 | Commerce and shipyards | Buy/sell each good and quantity safely, choose carrier, book/fulfill/return freight, commission yards, refit/repair hulls, escort or abandon | Local one-lot buy/sell clicks use fresh quotes; freight browsing, booking, renewal, delivery, return, routing, and confirmed abandonment use shared game actions. Ship registry, empty-hold assignment and lawful whole-load transfer are clickable; commissions, refits and paid repairs also use the existing shipyard checks. Convoy escort, patrol, screening, raid, and previewed prize actions now also have clicks. Quanzhou exchange commissioning and fee-quoted warehouse deals are clickable, as are recorded bids, exact next-lot margin and native-hull selection. Markets show the actual total for chosen 1–8 lot orders and recheck current marginal prices, eligible lawful lots and carrier before transacting. Captive broker routes and confirmed ransom, demand and parole; haven joining, patching, rigging and surrender; market reports and quoted contraband sales are clickable |
 | Roster, administration, and diplomacy | Choose origin, take commissions, hire and supply an army/fleet, assign/withdraw operations, negotiate, govern, fund civic/faith/research actions, board/ransom/release | Companion recruitment, permanent growth point allocation, paid revival and local unstuck now have clicks; ship recovery checks the same recorded berth and safety rules. Company recruitment, rations, sharing, outfitting, war orders, harbor watch and campaign supply are clickable. Civic tiers and specialist research now have preview and funding clicks. Exact-amount local banking, charters, revenue, ordinary and public recovery, and granary orders are clickable. Office appointments and confirmed native timber rebuilding are clickable. Origins, commissions, war and main treaty controls are wired; free-port compacts, commonwealth forms, federal members, recognition, and rice orders now have real clicks as well. Faith affiliation, support tiers, grants and optional withdrawal are clickable |
 | Original-map play | Keep native commands optional when a built-in control exists; only add adapters where chat is still required for normal play | Inventory and authority must be rechecked on each real click; never copy custody or mutate synchronized state through an unvalidated local UI event. See [original control audit](ORIGINAL_CONTROL_AUDIT.md) for the inherited chat-only paths and outstanding work |
@@ -24,12 +24,12 @@ use and save/reload remain unrun unless separately authorized and observed.
 
 ### Strategic records
 
-From **What can I do here? → Bulletins, traditions and war maps**, read the
+From the journal, read the
 local gazette, command service, the original combat technology levels,
 country rank and privileges, and original milestones. Two distinct buttons
 mark the currently live offensive and defensive inland objectives. Clicking
 does not move a unit, place an order, grant rank, or alter any research.
-From the same menu, eligible players may preview and confirm the 1-time
+At each sponsor’s physical office or designated shipyard, eligible players may preview and confirm the 1-time
 commendation for all 3 sponsor families: Guangzhou rice to the local market
 or campaign reserve; Ryukyu speed rig or bracing; and Manila bond protection
 or a discounted Provision Junk deep hold. The confirm step binds the chosen
@@ -78,8 +78,7 @@ must not be needed or opened anywhere in this scenario:
    captain or ship. Check all on-screen copy reads naturally in Traditional
    Chinese.
 
-Offline fixtures cover parts of this sequence only. Run one connected
-scenario over the exact integrated handlers before handoff; do not call it
-a native-client playthrough. The separate physical satchel fixture and
-unverified native inventory adapter do not count as steps completed by
-the player in an actual candidate.
+The connected JASS test uses the actual Guangzhou contact, wharf market, story
+payout and gear handlers. It verifies a unique gift and a distinct effect on
+the hero that wears it. It does not render frames in Reforged, prove native
+controls, or use the separate developer satchel fixture as acceptance.

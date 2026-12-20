@@ -67,7 +67,7 @@ function WC3Poc_SurveyStart takes player p, integer i, integer course returns bo
         call WC3Poc_Say(p, "Fund the listed institution and chart the starting and outer harbors first.")
     elseif course == 3 and (not WC3PocSurveyDone[i * 4 + 1] or not WC3PocSurveyDone[i * 4 + 2] or not WC3PocExploreCharted[i * 32 + 2] or not WC3Poc_PoliticalTradeOpen(p, 2)) then
         call WC3Poc_Say(p, "The three-berth circuit requires both earlier surveys and a charted, open Quanzhou.")
-    elseif not WC3Poc_SurveyHullValid(p, i, key, u) or WC3Poc_FindPortMatching(p, u, 6) != 6 or not WC3Poc_PoliticalTradeOpen(p, 6) or not WC3Poc_PoliticalTradeOpen(p, stop) then
+    elseif not WC3Poc_SurveyHullValid(p, i, key, u) or WC3Poc_ExactVesselPort(p, u) != 6 or not WC3Poc_PoliticalTradeOpen(p, 6) or not WC3Poc_PoliticalTradeOpen(p, stop) then
         call WC3Poc_Say(p, "Select your living, unassigned Ryukyu Signal Cutter at the Ryukyu berth. Both harbors must be open.")
     elseif not WC3Poc_StoryCost(p, gold, wood) then
         call WC3Poc_Say(p, "Cannot pay the listed survey outfit cost.")
@@ -93,7 +93,7 @@ function WC3Poc_SurveyCheck takes player p, integer i returns boolean
     local unit u = WC3PocSurveyHull[i]
     if next == 0 then
         call WC3Poc_Say(p, "No survey is underway. Select your Ryukyu Signal Cutter and open its coastal surveys to choose a circuit.")
-    elseif not WC3Poc_SurveyHullValid(p, i, key, u) or WC3Poc_FindPortMatching(p, u, next) != next or not WC3Poc_PoliticalTradeOpen(p, next) then
+    elseif not WC3Poc_SurveyHullValid(p, i, key, u) or WC3Poc_ExactVesselPort(p, u) != next or not WC3Poc_PoliticalTradeOpen(p, next) then
         call WC3Poc_Say(p, "The same unassigned cutter must reach this open berth: " + WC3PocPortName[next] + ".")
     elseif not WC3PocSurveyOutbound[i] then
         set WC3PocSurveyOutbound[i] = true

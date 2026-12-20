@@ -384,6 +384,14 @@ class PanelTests(unittest.TestCase):
         show=g["WC3Poc_DockShow"]
         show(0,0,2,0)
         self.assertEqual(calls,[7,6,12,13,10,15,14])
+        g["WC3PocShip"][5]="fifth"
+        g["WC3PocSurveyCourse"][0]=1
+        calls.clear()
+        show(0,0,0,0)
+        self.assertEqual(calls.count(5),1)
+        self.assertEqual(g["WC3PocDockOffer"][5],"fifth")
+        del g["WC3PocShip"][5]
+        g["WC3PocSurveyCourse"][0]=0
         g["WC3PocShip"][7]="original"
         calls.clear()
         show(0,0,7,0)
@@ -587,6 +595,7 @@ class PanelTests(unittest.TestCase):
                WC3Poc_SurveyHullValid=lambda *_:True,WC3Poc_PoliticalTradeOpen=lambda *_:True,
                WC3Poc_RoutePing=lambda *a:calls.append(("pin",*a)),
                WC3PocDockShip={0:"old"},WC3PocShip={2:"old"},WC3Poc_ShipSelect=lambda *_:True,
+               WC3PocWorldRole={2:3},WC3PocWorldYard=3,WC3PocWorldBoundSite={0:2},WC3Poc_LocalPort=lambda _:6,
                WC3Poc_SurveyStart=lambda *a:calls.append(("start",*a)), WC3Poc_SurveyGold=lambda *_:30, WC3PocDockSurveyGold={0:30}, WC3Poc_Say=lambda *_:None)
         run_functions(g,[(SRC,"WC3Poc_DockSurveyAction")])
         act=g["WC3Poc_DockSurveyAction"]
@@ -606,6 +615,30 @@ class PanelTests(unittest.TestCase):
         g["WC3PocSurveyHull"][0]="new"
         act(0,0,2,6)
         self.assertEqual(calls,[])
+
+        # A second ship's helm cannot record the first ship's arrival.
+        g["WC3PocSurveyHull"][0]="old"
+        g["WC3PocDockSlot"][0]=3
+        g["WC3PocDockShip"][0]="new"
+        act(0,0,2,6)
+        act(0,0,5,7)
+        self.assertEqual(calls,[])
+        # A captain ashore at the original shipyard can close a lost-hull
+        # order without spending anything or advancing the route.
+        g["WC3PocDockSlot"][0]=0
+        g["WC3PocDockShip"][0]=None
+        act(0,0,2,6)
+        self.assertEqual(calls,[])
+        self.assertEqual(act(0,0,3,6),7)
+        g["WC3Poc_LocalPort"]=lambda _:1
+        act(0,0,5,7)
+        self.assertEqual(calls,[])
+        g["WC3Poc_LocalPort"]=lambda _:6
+        act(0,0,5,7)
+        self.assertEqual(calls,[("cancel",0)])
+        calls.clear()
+        g["WC3PocDockSlot"][0]=2
+        g["WC3PocDockShip"][0]="old"
 
         # Changing a commission invalidates the price shown on an unopened course.
         g["WC3PocSurveyCourse"][0]=0
