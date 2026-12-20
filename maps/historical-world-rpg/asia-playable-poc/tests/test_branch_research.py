@@ -30,7 +30,7 @@ class BranchResearchTests(unittest.TestCase):
 
     def test_study_checks_prerequisite_then_charges_exact_early_price_once_and_only_enables_that_player(self):
         script = compile_institutions(self.d, SRC.read_bytes(), self.companies, self.licensed).decode()
-        g = {"WC3PocBranchStudyCount":5, "WC3PocBranchStudyDone":defaultdict(bool),
+        g = {"WC3PocBranchStudyCount":len(self.d["institutions"]), "WC3PocBranchStudyDone":defaultdict(bool),
              "WC3PocResearchStage":defaultdict(int,{0:3,1:3}),
              "WC3PocPortRespect":defaultdict(int,{4:6,6:6,8:8,38:6,40:8})}
         for key,n,val in re.findall(r"set (\w+)\[(\d+)\] = (.*)", script):
@@ -77,10 +77,34 @@ class BranchResearchTests(unittest.TestCase):
         self.assertEqual(g["WC3PocBranchStudyTrade"][4],23)
         self.assertEqual(wallet,[30,15])
 
+        # Open two late lanes with separate technology and geography, not a
+        # global freight flag. One early request must cover its exact premium.
+        wallet[:] = [600, 80]
+        open_ports.update((7,11))
+        g["WC3PocPortRespect"].update({7:7,11:9})
+        g["udg_Date"][0] = 1671
+        study(0,7,9)
+        self.assertEqual(wallet,[600,80])
+        g["udg_Date"][0] = 1679
+        study(0,7,9)
+        self.assertEqual(receipts[-1],(0,122,10))
+        self.assertTrue(g["WC3PocBranchStudyDone"][9])
+        self.assertEqual(g["WC3PocBranchStudyTrade"][9],25)
+        g["udg_Date"][0] = 1715
+        study(0,11,10)
+        self.assertFalse(g["WC3PocBranchStudyDone"][10])
+        g["WC3PocPortRespect"][6]=8
+        study(0,6,7)
+        self.assertTrue(g["WC3PocBranchStudyDone"][7])
+        study(0,11,10)
+        self.assertEqual(receipts[-1],(0,121,17))
+        self.assertTrue(g["WC3PocBranchStudyDone"][10])
+        self.assertFalse(g["WC3PocBranchStudyDone"][42])
+
     def test_inspection_previews_actual_use_without_charging_or_granting(self):
         script = compile_institutions(self.d, SRC.read_bytes(), self.companies, self.licensed).decode()
         notes = []
-        g = dict(WC3PocBranchStudyCount=8, WC3PocBranchStudyDone=defaultdict(bool),
+        g = dict(WC3PocBranchStudyCount=len(self.d["institutions"]), WC3PocBranchStudyDone=defaultdict(bool),
                  WC3PocResearchStage=defaultdict(int), WC3PocPortRespect=defaultdict(int),
                  WC3PocCompanyOfferName={k:v["name"] for k,v in self.companies.items()},
                  WC3PocDispatchTitle={r["id"]:r["title"] for r in self.licensed},

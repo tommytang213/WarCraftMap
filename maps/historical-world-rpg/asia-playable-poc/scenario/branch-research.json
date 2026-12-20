@@ -8,6 +8,8 @@
     {"id": 5, "name": "Cargo Survey Office", "port": 8, "study": 2, "requires": 0, "year": 1611, "gold": 72, "lumber": 8, "trust": 6, "earlyPremium": 10, "trade": 24},
     {"id": 6, "name": "Pearl River Works School", "port": 1, "study": 2, "requires": 1, "year": 1638, "gold": 99, "lumber": 18, "trust": 7, "earlyPremium": 16, "company": 7},
     {"id": 7, "name": "Ryukyu Relay Office", "port": 6, "study": 2, "requires": 2, "year": 1655, "gold": 95, "lumber": 11, "trust": 8, "earlyPremium": 14, "company": 8},
-    {"id": 8, "name": "Manila Field Stables", "port": 8, "study": 3, "requires": 3, "year": 1675, "gold": 150, "lumber": 23, "trust": 9, "earlyPremium": 20, "company": 9}
+    {"id": 8, "name": "Manila Field Stables", "port": 8, "study": 3, "requires": 3, "year": 1675, "gold": 150, "lumber": 23, "trust": 9, "earlyPremium": 20, "company": 9},
+    {"id": 9, "name": "Hue Witness Office", "port": 7, "study": 2, "requires": 4, "year": 1682, "gold": 86, "lumber": 10, "trust": 7, "earlyPremium": 12, "trade": 25},
+    {"id": 10, "name": "Nagasaki Sail Survey Desk", "port": 11, "study": 3, "requires": 7, "year": 1715, "gold": 121, "lumber": 17, "trust": 9, "earlyPremium": 17, "trade": 26}
   ]
 }

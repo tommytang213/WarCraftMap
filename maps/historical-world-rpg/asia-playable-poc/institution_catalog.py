@@ -1,7 +1,7 @@
 """Compile data-backed, bounded on-map research with actual company consumers."""
 from port_catalog import _number, _text
 
-BOUNDS = dict(study=(1, 3), year=(1591, 1713), gold=(1, 800),
+BOUNDS = dict(study=(1, 3), year=(1591, 1720), gold=(1, 800),
               lumber=(0, 100), trust=(2, 20), earlyPremium=(1, 40))
 
 

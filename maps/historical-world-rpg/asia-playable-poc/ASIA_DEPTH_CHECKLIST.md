@@ -167,3 +167,13 @@ secession and loss of stewardship remove the order.
 services) using the same gate as the tuition action. From shore or sea,
 `-civic inspect N` previews the named company or licensed freight and
 any linked hull or fitting. It changes no eligibility, supplies or gold.
+
+**Late coastal licenses:** Two regional offices issue separate 5-lot
+commissions in the same established freight system. The 1682 Hue Witness
+Office builds on the Hangzhou cargo-checking practice and offers a
+witnessed rice cargo to Ryukyu. The 1715 Nagasaki Sail Survey Desk follows
+Ryukyu Relay Office studies and opens matched sail panels for Tainan.
+The two routes send real staple or repair stock to ports with demand;
+all bond, exact-hull, purchase, deadline, renewal, cargo, and local storage
+limits are inherited. Neither office grants free goods or a trade permit
+during a closure, and ordinary early freight remains available.

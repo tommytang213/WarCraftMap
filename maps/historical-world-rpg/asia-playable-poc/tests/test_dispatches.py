@@ -15,10 +15,12 @@ class DispatchTests(unittest.TestCase):
 
     def test_11_paired_offers_with_unique_terms_compiled(self):
         built = compile_dispatches(self.data, self.src, self.markets)
-        self.assertIn(b"set WC3PocDispatchCount = 24", built)
-        self.assertEqual(built.count(b"set WC3PocDispatchPay["), 24)
+        self.assertIn(b"set WC3PocDispatchCount = 26", built)
+        self.assertEqual(built.count(b"set WC3PocDispatchPay["), 26)
         self.assertIn(b"set WC3PocDispatchStudy[23] = 4", built)
         self.assertIn(b"set WC3PocDispatchStudy[24] = 5", built)
+        self.assertIn(b"set WC3PocDispatchStudy[25] = 9", built)
+        self.assertIn(b"set WC3PocDispatchStudy[26] = 10", built)
         self.assertEqual({row["origin"] for row in self.data["dispatches"]}, set(range(1, 12)))
 
     def test_reject_local_route_and_stock_unavailable(self):
