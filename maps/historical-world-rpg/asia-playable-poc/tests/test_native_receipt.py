@@ -240,10 +240,13 @@ class NativeReceiptTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 last_snapshot(damaged)
 
-    def test_mastery_receipt_detects_lost_native_stat_and_inconsistent_choice(self):
+    def mastery_snapshot(self):
         rows = "[#40] 39:1:90,4,5,3,2,19,22,17\n"
         rows += "".join(f"[#40] 39:{n}:0,0,0,0,0,0,0,0\n" for n in range(2, 5))
-        snapshot = self.alliance_snapshot().replace("[#40] 99:0:24,71", rows + "[#40] 99:0:25,75")
+        return self.alliance_snapshot().replace("[#40] 99:0:24,71", rows + "[#40] 99:0:25,75")
+
+    def test_mastery_receipt_detects_lost_native_stat_and_inconsistent_choice(self):
+        snapshot = self.mastery_snapshot()
         reduced = snapshot.replace("90,4,5,3,2,19,22,17", "90,4,5,3,2,19,21,17")
         self.assertEqual(compare(snapshot, reduced), [((39, 1), "90,4,5,3,2,19,22,17", "90,4,5,3,2,19,21,17")])
         for damaged in (
@@ -251,6 +254,23 @@ class NativeReceiptTests(unittest.TestCase):
             snapshot.replace("90,4,5,3,2,19", "90,4,5,3,1,19"),
             snapshot.replace("90,4,5,3,2,19", "90,4,4,4,0,19"),
             snapshot.replace("[#40] 39:2:0,0,0,0,0,0,0,0\n", "").replace("25,75", "25,74"),
+        ):
+            with self.assertRaises(ValueError):
+                last_snapshot(damaged)
+
+    def test_land_watch_receipt_detects_timer_change_and_lost_attempt(self):
+        snapshot = self.mastery_snapshot().replace("[#40] 99:0:25,75",
+            "[#40] 40:0:8,90,1,1\n[#40] 41:0:12000301000\n[#40] 99:0:26,77")
+        changed = snapshot.replace("8,90,1,1", "8,89,1,1").replace("12000301000", "12000300000")
+        self.assertEqual(compare(snapshot, changed), [
+            ((40, 0), "8,90,1,1", "8,89,1,1"),
+            ((41, 0), "12000301000", "12000300000"),
+        ])
+        for damaged in (
+            snapshot.replace("8,90,1,1", "6,90,1,1"),
+            snapshot.replace("12000301000", "12001301000"),
+            snapshot.replace("12000301000", "42000301000"),
+            snapshot.replace("[#40] 41:0:12000301000\n", "").replace("26,77", "26,76"),
         ):
             with self.assertRaises(ValueError):
                 last_snapshot(damaged)

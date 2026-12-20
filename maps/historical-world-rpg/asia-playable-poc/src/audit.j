@@ -173,6 +173,38 @@ function WC3Poc_AuditMastery takes player p, integer i returns nothing
     set u = null
 endfunction
 
+function WC3Poc_AuditLandWatch takes player p, integer i returns nothing
+    local integer port = WC3PocWatchPort[i]
+    local integer n = 1
+    local integer slot = 0
+    local unit captain = WC3PocWatchCaptain[i]
+    local unit threat = WC3PocWatchThreat[i]
+    local string attempts = ""
+    if port > 0 then
+        set slot = -1
+        loop
+            exitwhen n > 4
+            if captain != null and captain == WC3PocCompanyUnit[i * 8 + n] then
+                set slot = n
+                exitwhen true
+            endif
+            set n = n + 1
+        endloop
+        call WC3Poc_AuditRow(p, 40, 0, I2S(port) + "," + I2S(WC3PocWatchSeconds[i]) + "," + I2S(slot) + "," + I2S(WC3Poc_BoolAsInt(threat != null and GetUnitTypeId(threat) != 0 and GetWidgetLife(threat) > 0.405)))
+    else
+        call WC3Poc_AuditRow(p, 40, 0, "0,0,0,0")
+    endif
+    set n = 1
+    loop
+        exitwhen n > WC3PocPortCount
+        set attempts = attempts + I2S(WC3PocWatchAttempts[i * 32 + n])
+        set n = n + 1
+    endloop
+    call WC3Poc_AuditRow(p, 41, 0, attempts)
+    set captain = null
+    set threat = null
+endfunction
+
 function WC3Poc_Audit takes player p returns nothing
     local integer i = GetPlayerId(p)
     local integer n = 1
@@ -356,6 +388,7 @@ function WC3Poc_Audit takes player p returns nothing
     call WC3Poc_AuditHarborWatch(p, i)
     call WC3Poc_AuditAlliances(p)
     call WC3Poc_AuditMastery(p, i)
-    call WC3Poc_AuditRow(p, 99, 0, "25," + I2S(WC3PocAuditRows))
+    call WC3Poc_AuditLandWatch(p, i)
+    call WC3Poc_AuditRow(p, 99, 0, "26," + I2S(WC3PocAuditRows))
     set u = null
 endfunction

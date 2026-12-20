@@ -18,6 +18,7 @@ ORIGINAL_BANK_ROWS = {(35, 0)}
 HARBOR_WATCH_ROWS = {(36, 0)} | {(37, port) for port in range(1, 12)}
 ALLIANCE_ROWS = {(38, faction) for faction in range(1, 6)}
 MASTERY_ROWS = {(39, recruit) for recruit in range(1, 5)}
+LAND_WATCH_ROWS = {(40, 0), (41, 0)}
 VERSION_ROWS = {
     16: TRADE_AUTHORITY_ROWS,
     17: MERCHANT_ROWS,
@@ -29,6 +30,7 @@ VERSION_ROWS = {
     23: HARBOR_WATCH_ROWS,
     24: ALLIANCE_ROWS,
     25: MASTERY_ROWS,
+    26: LAND_WATCH_ROWS,
 }
 
 
@@ -131,10 +133,21 @@ def last_snapshot(text):
                     or any(value > (5 if mastery == stat else 4) or (mastery == stat and value != 5)
                            for stat, value in enumerate(allocations, 1))):
                 raise ValueError(f"invalid mastery state: {label}")
+        if label[0] == 40:
+            if (label != (40, 0) or len(parts) != 4 or not parts[0].isdigit() or not parts[1].isdigit()
+                    or not re.fullmatch(r"-?\d+", parts[2]) or parts[3] not in {"0", "1"}):
+                raise ValueError(f"invalid land watch fields: {label}")
+            port, timer, slot, _ = map(int, parts)
+            limits = {1: 90, 2: 75, 6: 45, 8: 110}
+            if data != "0,0,0,0" and (port not in limits or not 1 <= timer <= limits[port]
+                    or slot not in {-1, 1, 2, 3, 4}):
+                raise ValueError(f"invalid land watch state: {label}")
+        if label[0] == 41 and (label != (41, 0) or not re.fullmatch(r"[0-3]{2}000[0-3]0[0-3]000", data)):
+            raise ValueError(f"invalid land watch attempts: {label}")
         active[label] = data
         if label == (99, 0):
             version = parts[0]
-            if version not in {str(n) for n in range(15, 26)}:
+            if version not in {str(n) for n in range(15, 27)}:
                 raise ValueError("incomplete native audit output")
             mandatory = MANDATORY.copy()
             unexpected = set()

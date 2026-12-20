@@ -1316,3 +1316,9 @@ opponent. They can also abandon their own active watch, removing only
 its scripted threat. Abandonment does not refund the attempt or pay
 the bounty. Other captains' watches and the separate steward shipping
 watch remain unchanged.
+
+Schema 26 separately witnesses the bounty encounter and its 11-port
+attempt record. It compares timer, exact registered company slot,
+scripted threat liveness and used attempts without exposing handles.
+This distinguishes a real encounter from a steward's shipping watch
+and identifies a reset that would otherwise let a captain replay it.
