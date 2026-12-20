@@ -7104,6 +7104,132 @@
           }
         }
       ]
+    },
+    {
+      "id": 180,
+      "port": 11,
+      "gate": {
+        "kind": "milestone",
+        "value": "poc_nagasaki_portuguese_departure"
+      },
+      "title": "The Last Unclaimed Timber Bill",
+      "brief": "After the ban, a foreman must pay his workers. The old manifest names a ship that cannot return, but the quay book still names the workers and the timber they handled.",
+      "routes": [
+        {
+          "destination": 11,
+          "costGold": 18,
+          "costLumber": 2,
+          "rewardGold": 49,
+          "rewardLumber": 0,
+          "reputation": 4,
+          "label": "Pay the workers and clear verified local timber",
+          "outcome": "The foreman settles only what the quay book proves. No restricted ship is promised another berth.",
+          "impact": {
+            "kind": "offer",
+            "good": 6
+          }
+        },
+        {
+          "destination": 9,
+          "costGold": 24,
+          "costLumber": 0,
+          "rewardGold": 61,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Commission new sailcloth work in Haojing",
+          "outcome": "The Haojing order pays for new work alone. Its cargo and terms are not copied from the disputed bill.",
+          "impact": {
+            "kind": "demand",
+            "good": 4
+          }
+        }
+      ]
+    },
+    {
+      "id": 181,
+      "port": 11,
+      "gate": {
+        "kind": "priorStory",
+        "value": {
+          "story": 180,
+          "side": 0
+        }
+      },
+      "title": "A Wages Ledger at the Landing",
+      "brief": "The last worker collects his share. The foreman asks whether the repaired landing should keep a timber shelf or buy rice for those between jobs.",
+      "routes": [
+        {
+          "destination": 11,
+          "costGold": 13,
+          "costLumber": 0,
+          "rewardGold": 35,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Leave rice at the quay for crews out of work",
+          "outcome": "The rice is entered separately. Unpaid contracts are not accepted as a claim on it.",
+          "impact": {
+            "kind": "offer",
+            "good": 1
+          }
+        },
+        {
+          "destination": 6,
+          "costGold": 19,
+          "costLumber": 0,
+          "rewardGold": 46,
+          "rewardLumber": 0,
+          "reputation": 4,
+          "label": "Order seasoned planks from a Ryukyu yard",
+          "outcome": "The yard can quote and accept the new order without taking over Nagasaki wages.",
+          "impact": {
+            "kind": "demand",
+            "good": 6
+          }
+        }
+      ]
+    },
+    {
+      "id": 182,
+      "port": 9,
+      "gate": {
+        "kind": "priorStory",
+        "value": {
+          "story": 180,
+          "side": 1
+        }
+      },
+      "title": "A Sail Pattern without a Seal",
+      "brief": "A rigger finishes the new pattern. He can sell sound offcuts locally, or ask a Manila supplier for packing cloth without pledging the old order.",
+      "routes": [
+        {
+          "destination": 9,
+          "costGold": 14,
+          "costLumber": 0,
+          "rewardGold": 37,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Sell the usable cloth offcuts separately",
+          "outcome": "Boat crews can buy short lengths at the quay without taking on a broker's debt.",
+          "impact": {
+            "kind": "offer",
+            "good": 4
+          }
+        },
+        {
+          "destination": 8,
+          "costGold": 22,
+          "costLumber": 0,
+          "rewardGold": 52,
+          "rewardLumber": 0,
+          "reputation": 4,
+          "label": "Settle a separate Manila cloth bill",
+          "outcome": "Manila posts a new order backed by its own customer. The old cargo claim stays closed.",
+          "impact": {
+            "kind": "demand",
+            "good": 4
+          }
+        }
+      ]
     }
   ]
 }

@@ -365,3 +365,18 @@ no historical trade privileges are granted to the player.
 
 With this 36th dated opening, the widest date span is 1635-01-01 to
 1641-01-14, about 4.83 hours on the original unpaused campaign clock.
+
+The [City of Nagasaki's official chronology](https://www.city.nagasaki.lg.jp/page/2255.html)
+and the [National Diet Library's Deshima account](https://www.ndl.go.jp/nichiran/e/s1/s1_2.html)
+anchor the 1639 exclusion of Portuguese ships, before the 1641 Dutch
+factory relocation. The October board opening is fictional, not a
+conversion of the contemporary Japanese date. The 1635 numbered berth
+receipt changes the timber market in 1639: local witnesses can identify
+the handful of shipments already cleared. The captain can settle verified
+local wages against the old quay ledger or pay for a genuinely separate
+Haojing order. Those choices open different private follow-ups. The
+chapter neither lifts the historical restriction nor replaces the base
+map's actual access rules.
+
+With the 37th dated opening, the widest span is 1673-12-30 to
+1679-08-01, about 4.47 hours at the original unpaused clock speed.

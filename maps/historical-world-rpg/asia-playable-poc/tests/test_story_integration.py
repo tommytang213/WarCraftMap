@@ -290,6 +290,8 @@ class StoryIntegrationTests(unittest.TestCase):
              (1602,3,20), (1605,7,1), 174),
             ("poc_hirado_vermilion_pass", "poc_hirado_trade_limits", 149, 0, 11, 3,
              (1613,11,1), (1616,11,1), None),
+            ("sakoku_edicts", "poc_nagasaki_portuguese_departure", 49, 0, 11, 6,
+             (1635,1,1), (1639,10,1), 180),
             ("poc_munster_manila", "poc_manila_clove_arbitration", 130, 0, 8, 5,
              (1648,10,1), (1652,7,1), 169),
             ("poc_tayouan_accounts_1661", "poc_tayouan_english_orders", 146, 0, 5, 3,
@@ -349,10 +351,10 @@ class StoryIntegrationTests(unittest.TestCase):
                                          g["WC3PocHistory"+field+quote][later])
                     if followup is not None:
                         self.assertTrue(g["WC3Poc_StoryPlayerGateOpen"](followup, 0))
-                    if followup in (174, 177):
+                    if followup in (174, 177, 180):
                         # Different captains finish different routes at the same
                         # milestone. Each earns only their own personal sequel.
-                        sequels = {174: (175, 176), 177: (178, 179)}[followup]
+                        sequels = {174: (175, 176), 177: (178, 179), 180: (181, 182)}[followup]
                         gate = g["WC3Poc_StoryPlayerGateOpen"]
                         for sequel in sequels:
                             for captain in (0, 1):

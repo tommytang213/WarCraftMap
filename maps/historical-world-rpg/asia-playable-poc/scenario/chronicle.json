@@ -358,6 +358,31 @@
     }
   },
   {
+    "id": "poc_nagasaki_portuguese_departure",
+    "year": 1639,
+    "campaignDate": "1639-10-01",
+    "round": 54,
+    "port": 11,
+    "good": 6,
+    "condition": "works",
+    "duration": 7,
+    "title": "Nagasaki closes to Portuguese ships",
+    "open": "In this voyage, supervised stores release timber with clean local claims rather than tying it to an abandoned consignment.",
+    "closed": "In this voyage, agents wait for proof of ownership. Usable repair timber remains tied up in the disputed warehouse.",
+    "normalAsk": 0,
+    "normalBid": 0,
+    "divertedAsk": 2,
+    "divertedBid": 1,
+    "source": "https://www.city.nagasaki.lg.jp/page/2255.html",
+    "legacy": {
+      "story": 49,
+      "side": 0,
+      "ask": -1,
+      "bid": 1,
+      "text": "Alternate outcome: the 1635 numbered queue identifies the timber already cleared. It can still be traded inside the harbor."
+    }
+  },
+  {
     "id": "malacca_strait_competition",
     "year": 1641,
     "round": 56,
