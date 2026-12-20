@@ -9,7 +9,7 @@ function WC3Poc_SatchelRewardKind takes integer i, integer port returns integer
     elseif port == 2 and WC3PocDispatchFulfilled[i * 64 + 22] then
         // Sealed Sailcloth for Quanzhou, delivered and paid
         return 2
-    elseif port == 6 and WC3PocSurveyDone[i * 4 + 1] then
+    elseif port == 6 and WC3PocSurveyDone[i * 4 + 1] and not WC3PocSatchelRewardClaimed[i * 16 + 3] then
         // first full Ryukyu survey circuit
         return 3
     elseif port == 7 and WC3PocStoryResult[i * 256 + 45] > 0 then
@@ -21,6 +21,24 @@ function WC3Poc_SatchelRewardKind takes integer i, integer port returns integer
     elseif port == 4 and WC3PocBranchStudyDone[i * 32 + 4] then
         // Hangzhou Silk Inspection Guild
         return 6
+    elseif port == 3 and WC3PocStoryResult[i * 256 + 30] > 0 then
+        // The Tide Takes the Road, Wenzhou footbridge
+        return 7
+    elseif port == 9 and WC3PocDispatchFulfilled[i * 64 + 4] then
+        // Haojing Table Order, delivered and paid
+        return 8
+    elseif port == 6 and WC3PocSurveyDone[i * 4 + 2] then
+        // Second complete Ryukyu circuit, not the outbound mark
+        return 9
+    elseif port == 5 and WC3PocDispatchFulfilled[i * 64 + 6] then
+        // Three New Awning Rolls, delivered in Tainan
+        return 10
+    elseif port == 10 and WC3PocStoryResult[i * 256 + 37] > 0 then
+        // The Sounding Pole, Pasalun's channel record
+        return 11
+    elseif port == 11 and WC3PocBranchStudyDone[i * 32 + 10] then
+        // Nagasaki Sail Survey Desk
+        return 12
     endif
     return 0
 endfunction
@@ -38,6 +56,18 @@ function WC3Poc_SatchelRewardRaw takes integer kind returns integer
         return 'ZE05'
     elseif kind == 6 then
         return 'ZE06'
+    elseif kind == 7 then
+        return 'ZE07'
+    elseif kind == 8 then
+        return 'ZE08'
+    elseif kind == 9 then
+        return 'ZE09'
+    elseif kind == 10 then
+        return 'ZE0A'
+    elseif kind == 11 then
+        return 'ZE0B'
+    elseif kind == 12 then
+        return 'ZE0C'
     endif
     return 0
 endfunction
@@ -53,7 +83,7 @@ function WC3Poc_SatchelRewardReady takes player p, integer i, unit hero, integer
         return 0
     endif
     set kind = WC3Poc_SatchelRewardKind(i, port)
-    if kind <= 0 or WC3PocSatchelRewardBusy[i] or WC3PocSatchelRewardClaimed[i * 8 + kind] then
+    if kind <= 0 or WC3PocSatchelRewardBusy[i] or WC3PocSatchelRewardClaimed[i * 16 + kind] then
         return 0
     endif
     return kind
@@ -114,7 +144,7 @@ function WC3Poc_SatchelRewardClaim takes player p, integer i, unit hero, integer
         endif
         if granted or IsItemOwned(it) or GetItemTypeId(it) == 0 then
             // Do not issue a duplicate even if the engine intercepted the piece.
-            set WC3PocSatchelRewardClaimed[i * 8 + kind] = true
+            set WC3PocSatchelRewardClaimed[i * 16 + kind] = true
         else
             call RemoveItem(it)
         endif

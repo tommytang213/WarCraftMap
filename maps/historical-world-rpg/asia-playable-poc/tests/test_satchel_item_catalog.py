@@ -68,14 +68,14 @@ class SatchelNativeObjects(unittest.TestCase):
         assets = self.icons | {row["icon"]: b"BLP1"+bytes(12) for row in doc["gearItems"]}
         rows = read_gear_catalog(doc)
         w3t = compile_fixture(self.doc, assets=assets, occupied_ids=set(), gear=doc)
-        self.assertEqual(struct.unpack_from("<III", w3t), (2, 0, 9))
+        self.assertEqual(struct.unpack_from("<III", w3t), (2, 0, 15))
         self.assertEqual(sha256(w3t).hexdigest(), REVIEWED_GEAR_FIXTURE_W3T)
         for raw, row in rows.items():
             self.assertEqual({k: row[k] for k in FIELDS}, FIELDS)
             self.assertTrue(row[b"iico"].endswith("satchel_gear_" + GEAR[raw][1] + ".blp"))
         jass = (ROOT / "src/satchel_equipment.j").read_text()
-        authored = re.findall(r"GetItemTypeId\(it\) == '(ZE\d\d)' then\s*return (\d)", jass)
-        self.assertEqual(authored, [(k.decode(), str(n)) for n,k in enumerate(GEAR)])
+        authored = re.findall(r"GetItemTypeId\(it\) == '(ZE0[1-9ABC])' then\s*return (\d)", jass)
+        self.assertEqual(authored, [(k.decode(), str(n % 6)) for n,k in enumerate(GEAR)])
         for field, bad in (("slot", "belt"), ("icon", doc["gearItems"][2]["icon"]), ("raw", "ZI01")):
             unsafe = deepcopy(doc)
             unsafe["gearItems"][0][field] = bad

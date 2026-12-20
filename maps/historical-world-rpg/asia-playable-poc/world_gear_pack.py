@@ -13,7 +13,7 @@ def validate_art(assets, skins):
         roles[group].add(role)
     found = {key for key in assets if key.startswith(PREFIX+"satchel_")}
     if roles != SKINS or found != GEAR_ART:
-        raise ValueError("world gear needs a full world art build with only the six authored gear icons")
+        raise ValueError("world gear needs a full world art build with only the twelve authored gear icons")
 
 
 def omit(source, start, end, replacement=b""):

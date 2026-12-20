@@ -31,14 +31,14 @@ class IntegratedWorldGearPackage(unittest.TestCase):
         for bad, binding in ((arts,rows[:-1]),
                              ({**arts,"war3mapImported\\HarborTrials\\satchel_token.blp":b"BLP1placeholder"},rows),
                              ({k:v for n,(k,v) in enumerate(arts.items()) if n},rows)):
-            with self.assertRaisesRegex(ValueError,"six authored"):
+            with self.assertRaisesRegex(ValueError,"twelve authored"):
                 validate_art(bad,binding)
 
-    def test_exact_w3t_has_only_the_six_passive_free_world_gear_objects(self):
+    def test_exact_w3t_has_only_the_twelve_passive_free_world_gear_objects(self):
         d=json.loads((ROOT/"scenario/harbor-gear.json").read_text())
         arts={r["icon"]:b"BLP1" for r in d["gearItems"]}
         buf=compile_gear(d,assets=arts,occupied_ids=set())
-        self.assertEqual(struct.unpack_from("<III",buf),(2,0,6))
+        self.assertEqual(struct.unpack_from("<III",buf),(2,0,12))
         self.assertEqual(sha256(buf).hexdigest(), REVIEWED_WORLD_GEAR_W3T)
         i=12
         for expect in GEAR_IDS:

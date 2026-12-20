@@ -52,6 +52,12 @@ GEAR = {
     b"ZE04": ("offhand", "shield"),
     b"ZE05": ("weapon", "blade"),
     b"ZE06": ("belt", "belt"),
+    b"ZE07": ("head", "trailcap"),
+    b"ZE08": ("hands", "thumbguard"),
+    b"ZE09": ("boots", "watchboots"),
+    b"ZE0A": ("offhand", "hidebuckler"),
+    b"ZE0B": ("weapon", "convoyblade"),
+    b"ZE0C": ("belt", "physicbelt"),
 }
 GEAR_IDS = tuple(GEAR)
 

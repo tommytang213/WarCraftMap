@@ -90,3 +90,20 @@ class LocalGearRewards(unittest.TestCase):
         self.assertEqual(inv.get(0,"hero",0),"awarded-1")
         self.assertNotIn("awarded-1",inv.held["hero"])
         self.assertIn("native-quest",inv.held["hero"])
+
+    def test_distinct_ryukyu_circuits_can_award_two_different_pieces_in_order(self):
+        p=1
+        ctx=dict(WC3PocSurveyDone=defaultdict(bool,{p*4+1:True,p*4+2:True}),
+                 WC3PocSatchelRewardClaimed=defaultdict(bool),WC3PocStoryResult=defaultdict(int),
+                 WC3PocDispatchFulfilled=defaultdict(bool),WC3PocWatchPaid=defaultdict(bool),
+                 WC3PocBranchStudyDone=defaultdict(bool))
+        run_functions(ctx,[(REWARDS,"WC3Poc_Satchel"+n) for n in ("RewardKind","RewardRaw")])
+        kind, raw=(ctx["WC3Poc_Satchel"+n] for n in ("RewardKind","RewardRaw"))
+        self.assertEqual(raw(kind(p,6)),"ZE03")
+        ctx["WC3PocSatchelRewardClaimed"][p*16+3]=True
+        self.assertEqual(raw(kind(p,6)),"ZE09")
+        ctx["WC3PocSurveyDone"][p*4+2]=False
+        self.assertEqual(kind(p,6),0)
+        ctx["WC3PocDispatchFulfilled"][p*64+6]=True
+        self.assertEqual(raw(kind(p,5)),"ZE0A")
+        self.assertEqual(kind(0,5),0)

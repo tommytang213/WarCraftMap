@@ -32,10 +32,12 @@ class ExactWornGearEffects(unittest.TestCase):
             WC3Poc_FindPort=lambda p,u:self.ports.get(u,0), WC3Poc_PoliticalTradeOpen=lambda p,n:n==1,
             GetWidgetLife=self.hp.__getitem__, BlzGetUnitMaxHP=lambda _:100,
             SetWidgetLife=lambda u,v:self.hp.__setitem__(u,v), I2R=float,
+            UNIT_STATE_MANA="mana", UNIT_STATE_MAX_MANA="max",
+            GetUnitState=lambda *_:100, SetUnitState=lambda *a:None,
         )
         run_functions(self.g,[(SRC/"satchel_equipment.j","WC3Poc_SatchelGearSlot")])
         run_functions(self.g,[(SRC/"satchel_gear_effects.j","WC3Poc_Gear"+n) for n in
-                               ("LiveHero","Worn","ApplyDamage","RestOne")])
+                               ("LiveHero","WornRaw","ApplyDamage","RestOne")])
         self.g["WC3PocSatchelHero"].update({1:"hero",17:"other"})
         for unit, idx, number, slots in (("hero",1,1,range(6)), ("other",17,2,[0,2,3])):
             for slot in slots:
@@ -88,3 +90,38 @@ class ExactWornGearEffects(unittest.TestCase):
         self.assertFalse(rest(0,1,"hero"))
         self.assertEqual(self.hp["hero"],50.)
         self.assertFalse(rest(1,1,"hero"))
+
+    def test_sidegrades_switch_effects_instead_of_stacking_with_the_replaced_piece(self):
+        g=self.g
+        damage=g["WC3Poc_GearApplyDamage"]
+        def change(unit,slot,raw):
+            h=f"{unit}-{slot}"
+            self.raw[h]=raw
+            self.inv.items[h,0]=raw
+        change("other",0,"ZE07")
+        self.hp["other"]=39.
+        self.assertAlmostEqual(damage("hero","other",100,True),84.24)
+        self.orders["other"]=1
+        self.assertAlmostEqual(damage("hero","other",100,True),84.24) # incoming reduction capped at 22%
+        self.hp["other"]=100.
+        self.orders["other"]=0
+        self.assertAlmostEqual(damage("hero","other",100,True),95.04)
+        change("other",2,"ZE09")
+        change("other",3,"ZE0A")
+        self.types["hero"].add("ranged")
+        change("hero",1,"ZE08")
+        self.assertAlmostEqual(damage("hero","other",100,True),85.68)
+        self.orders["other"]=1
+        self.assertAlmostEqual(damage("hero","other",100,True),91.8)
+        self.types["hero"].remove("ranged")
+        change("hero",4,"ZE0B")
+        self.assertAlmostEqual(damage("hero","other",100,True),101.)
+        self.hp["other"]=39.
+        self.assertAlmostEqual(damage("hero","other",100,True),95.4)
+        mana=[87.]
+        g.update(GetUnitState=lambda u,field:mana[0] if field=="mana" else 100.,
+                 SetUnitState=lambda u,field,value:mana.__setitem__(0,value))
+        change("hero",5,"ZE0C")
+        self.hp["hero"]=50.
+        self.assertTrue(g["WC3Poc_GearRestOne"](0,1,"hero"))
+        self.assertEqual((self.hp["hero"],mana[0]),(50.,90.))

@@ -73,8 +73,8 @@ the fixture nor the inherited map is a public artifact.
 ### Typed gear experiment
 
 The private fixture also compiles an isolated authority for 6 additional
-typed gear slots alongside the existing coat, kit and accessory. The authored gear variant of the private fixture can claim its 6 original
-pieces from local contacts after the existing story, freight, survey, watch
+typed gear slots alongside the existing coat, kit and accessory. The authored gear variant of the private fixture can claim its 12 original
+pieces in 6 additional equipment slots from local contacts after the existing story, freight, survey, watch
 or school milestone. They remain absent from the normal build. The isolated
 gear authority can swap an
 eligible bag item and equipped item without a native drop or pickup. Both
@@ -104,8 +104,18 @@ dead wearer. These effects and controls are still isolated and modeled
 offline, not native-verified or ready for player handoff.
 
 The separate `--world-gear` internal candidate opts into the same verified
-satchel code with only the 6 real ZE objects and matching portraits. It
+satchel code with only the 12 real ZE objects and matching portraits. It
 removes test issuance functions, controls, translatable strings, and ZI
 object definitions, rather than hiding the fixtures. The original map is
 unaltered and the default compatible derivative remains separately
 rebuildable. This is not a release decision or native verification.
+
+Every added physical slot now has a sidegrade: ranged versus desperate melee
+protection, grip for bow or blade, standing versus moving protection, ranged
+versus melee shield, steady versus opportunistic blade, and rest for life
+versus mana. The later pieces are obtained at other existing contacts after
+verifiable ship surveys, paid freight, completed local quests or a funded
+school. When 2 Ryukyu circuits have been completed, the contact offers the
+first unclaimed reward before the next. The combined attack protection
+from these new pieces is capped at 22%; old armor and item effects are not
+rewritten.

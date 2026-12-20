@@ -6,6 +6,12 @@
     {"raw":"ZE03","slot":"boots","name":"琉球礁路草履","description":"鞋底編得粗密，纏繩繞過腳踝，走濕滑礁石時不易鬆脫。穿上後，執行移動指令時受到的普通攻擊傷害減少 6%。","icon":"war3mapImported\\HarborTrials\\satchel_gear_shoes.blp"},
     {"raw":"ZE04","slot":"offhand","name":"順化渡口藤盾","description":"藤面補過幾次，盾背仍看得見渡口木匠刻下的工記。持盾時，普通近戰攻擊對你造成的傷害減少 12%。","icon":"war3mapImported\\HarborTrials\\satchel_gear_shield.blp"},
     {"raw":"ZE05","slot":"weapon","name":"馬尼拉護舷短刀","description":"護航水手把刀柄纏上帆索，免得在搖晃的甲板上脫手。裝備後，普通近戰攻擊對非建築目標多造成 8% 傷害，上限 6 點。","icon":"war3mapImported\\HarborTrials\\satchel_gear_blade.blp"},
-    {"raw":"ZE06","slot":"belt","name":"杭州驛夫腰囊","description":"腰囊一邊容得下通行木牌，另一邊縫成窄袋，用來藏短札。佩戴後，在開放港口停步休息且脫離戰鬥時，每 4 秒回復 2 點生命。","icon":"war3mapImported\\HarborTrials\\satchel_gear_belt.blp"}
+    {"raw":"ZE06","slot":"belt","name":"杭州驛夫腰囊","description":"腰囊一邊容得下通行木牌，另一邊縫成窄袋，用來藏短札。佩戴後，在開放港口停步休息且脫離戰鬥時，每 4 秒回復 2 點生命。","icon":"war3mapImported\\HarborTrials\\satchel_gear_belt.blp"},
+    {"raw":"ZE07","slot":"head","name":"溫州山路笠","description":"竹笠下縫了一圈軟墊，山路跌撞也護得住額角。生命不足 40% 時，受到的普通近戰傷害減少 10%。","icon":"war3mapImported\\HarborTrials\\satchel_gear_trailcap.blp"},
+    {"raw":"ZE08","slot":"hands","name":"濠鏡弓弦護指","description":"海旁製弓師用厚皮護住拉弦的指節。普通遠程攻擊對非建築目標多造成 2 點傷害。","icon":"war3mapImported\\HarborTrials\\satchel_gear_thumbguard.blp"},
+    {"raw":"ZE09","slot":"boots","name":"琉球望樓短靴","description":"鞋底加了厚墊，守望時可在濕木梯上站穩。站定時，受到的普通遠程傷害減少 6%。","icon":"war3mapImported\\HarborTrials\\satchel_gear_watchboots.blp"},
+    {"raw":"ZE0A","slot":"offhand","name":"臺南覆皮藤盾","description":"藤面裹上兩層牛皮，留下了修補時的縫線。受到的普通遠程傷害減少 10%。","icon":"war3mapImported\\HarborTrials\\satchel_gear_hidebuckler.blp"},
+    {"raw":"ZE0B","slot":"weapon","name":"巴沙倫護貨刀","description":"船戶把家徽刻在刀背，隨船護送貴貨。普通近戰攻擊對非建築目標多造成 1 點傷害；目標生命不足 40% 時改為 6 點。","icon":"war3mapImported\\HarborTrials\\satchel_gear_convoyblade.blp"},
+    {"raw":"ZE0C","slot":"belt","name":"長崎配藥囊","description":"幾個小布包各寫着不同藥名，打開時不必翻找。佩戴後，在開放港口停步休息且脫離戰鬥時，每 4 秒回復 3 點法力。","icon":"war3mapImported\\HarborTrials\\satchel_gear_physicbelt.blp"}
   ]
 }

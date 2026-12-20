@@ -159,7 +159,7 @@ class GuangzhouInWorldLoop(unittest.TestCase):
                    IsUnitIllusion=lambda _:False, GetUnitCurrentOrder=lambda _:0, OrderId=lambda _:123,
                    WC3Poc_InvSelectedHero=lambda p:env["WC3PocCivicWoodActor"][p] if env["WC3PocCivicWoodActor"][p] in ("hero","other") else None,
                    GetItemTypeId=lambda it:types.get(it,0), GetItemName=lambda _: "Pearl River watchman's hat",
-                   CreateItem=create, RemoveItem=types.pop, RMinBJ=min, WC3Poc_PoliticalTradeOpen=lambda *_:True)
+                   CreateItem=create, RemoveItem=types.pop, RMinBJ=min, I2R=float, BlzGetUnitMaxHP=lambda _:100, WC3Poc_PoliticalTradeOpen=lambda *_:True)
         scene.owners["raider"]=1
         run_functions(env,[(SRC/"satchel_custody.j","WC3Poc_Satchel"+n) for n in ("IndexForHero","Index","AtCell","Item")]+
                       [(SRC/"satchel_rewards.j","WC3Poc_Satchel"+n) for n in
@@ -185,7 +185,7 @@ class GuangzhouInWorldLoop(unittest.TestCase):
         env["WC3PocSatchelUiShown"][0]="earned-cap"
         run_functions(env,[(SRC/"satchel_equipment.j","WC3Poc_Satchel"+n) for n in ("GearSlot","GearItem","ChangeGear")]+
                       [(SRC/"satchel_gear_ui.j","WC3Poc_GearUi"+n) for n in ("Clear","Input")]+
-                      [(SRC/"satchel_gear_effects.j","WC3Poc_Gear"+n) for n in ("LiveHero","Worn","ApplyDamage")])
+                      [(SRC/"satchel_gear_effects.j","WC3Poc_Gear"+n) for n in ("LiveHero","WornRaw","ApplyDamage")])
         wear=env["WC3Poc_GearUiInput"]
         damage=env["WC3Poc_GearApplyDamage"]
         self.assertEqual(damage("raider","hero",100,True),100)

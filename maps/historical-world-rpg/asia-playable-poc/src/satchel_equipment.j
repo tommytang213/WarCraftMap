@@ -16,6 +16,18 @@ function WC3Poc_SatchelGearSlot takes item it returns integer
         return 4
     elseif GetItemTypeId(it) == 'ZE06' then
         return 5
+    elseif GetItemTypeId(it) == 'ZE07' then
+        return 0
+    elseif GetItemTypeId(it) == 'ZE08' then
+        return 1
+    elseif GetItemTypeId(it) == 'ZE09' then
+        return 2
+    elseif GetItemTypeId(it) == 'ZE0A' then
+        return 3
+    elseif GetItemTypeId(it) == 'ZE0B' then
+        return 4
+    elseif GetItemTypeId(it) == 'ZE0C' then
+        return 5
     endif
     return -1
 endfunction
