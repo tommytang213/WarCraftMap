@@ -114,7 +114,9 @@ store two different goods at a harbor. The exact cargo carrier must be
 present. Test the 8-lot store cap and 12-lot cargo cap, no access by
 another player or from another port, and incompatible contraband or
 reserved lots. An active freight bond retains its existing reserved
-prefix, while an unreserved lawful lot can be moved. In the native
+prefix, while an unreserved lawful lot can be moved. Bulk orders use the
+same transaction for each lot and stop at the first ineligible lot, with
+the exact moved/requested count reported. In the native
 client lose the ship and verify the warehouse persists; return with a
 new exact carrier, withdraw and confirm both original cost and origin
 are reflected in a later realized sale. The transfer itself yields no

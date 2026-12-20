@@ -149,6 +149,25 @@ function WC3Poc_WarehouseDonate takes player p, integer port returns boolean
     return false
 endfunction
 
+// Repeat the exact single-lot transaction. A full, reserved or tainted
+// next lot stops the batch; skipped lots never change carrier or provenance.
+function WC3Poc_WarehouseBatch takes player p, integer port, integer good, integer requested, boolean storing returns integer
+    local integer moved = 0
+    if requested < 1 or requested > 8 or good < 1 or good > WC3PocMarketGoods then
+        return 0
+    endif
+    loop
+        exitwhen moved == requested
+        if storing then
+            exitwhen not WC3Poc_WarehouseDeposit(p, port, good)
+        else
+            exitwhen not WC3Poc_WarehouseWithdraw(p, port, good)
+        endif
+        set moved = moved + 1
+    endloop
+    return moved
+endfunction
+
 function WC3Poc_WarehouseChat takes nothing returns nothing
     local player p = GetTriggerPlayer()
     local integer i = GetPlayerId(p)
@@ -158,12 +177,15 @@ function WC3Poc_WarehouseChat takes nothing returns nothing
     local integer g = 1
     local integer n = 0
     local integer count = 0
-    local boolean done = false
+    local integer moved = 0
+    local integer qty = 1
+    local integer start = 0
+    local boolean storing = false
     if cmd == "-warehouse" then
         if not WC3Poc_WarehouseAccess(p, i, port) then
             call WC3Poc_Say(p, "Warehouses require an open local market and merchant standing 6, or Warehouse Accounts and local trust 4.")
         else
-            call WC3Poc_Say(p, WC3PocPortName[port] + " private warehouse: " + I2S(WC3PocWarehouseCount[row]) + "/8. -warehouse store N / take N, 1 lot.")
+            call WC3Poc_Say(p, WC3PocPortName[port] + " private warehouse: " + I2S(WC3PocWarehouseCount[row]) + "/8. -warehouse store N Q / take N Q (leave Q out for 1 lot).")
             if WC3PocSteward[port] == i + 1 then
                 call WC3Poc_Say(p, "-warehouse donate moves 1 private rice lot to the public shelf if there is room.")
             endif
@@ -187,19 +209,23 @@ function WC3Poc_WarehouseChat takes nothing returns nothing
     elseif cmd == "-warehouse donate" then
         call WC3Poc_WarehouseDonate(p, port)
     else
-        loop
-            exitwhen g > WC3PocMarketGoods
-            if cmd == "-warehouse store " + I2S(g) then
-                set done = WC3Poc_WarehouseDeposit(p, port, g)
-                exitwhen true
-            elseif cmd == "-warehouse take " + I2S(g) then
-                set done = WC3Poc_WarehouseWithdraw(p, port, g)
-                exitwhen true
+        if SubString(cmd, 0, 17) == "-warehouse store " then
+            set storing = true
+            set start = 17
+        elseif SubString(cmd, 0, 16) == "-warehouse take " then
+            set start = 16
+        endif
+        if start > 0 then
+            set g = S2I(SubString(cmd, start, start + 1))
+            if StringLength(cmd) == start + 3 and SubString(cmd, start + 1, start + 2) == " " then
+                set qty = S2I(SubString(cmd, start + 2, start + 3))
+            elseif StringLength(cmd) != start + 1 then
+                set qty = 0
             endif
-            set g = g + 1
-        endloop
-        if done then
-            call WC3Poc_Say(p, "Moved 1 lot of " + WC3PocGoodName[g] + ". No sale or profit was recorded.")
+            set moved = WC3Poc_WarehouseBatch(p, port, g, qty, storing)
+        endif
+        if moved > 0 then
+            call WC3Poc_Say(p, "Moved " + I2S(moved) + "/" + I2S(qty) + " lots of " + WC3PocGoodName[g] + ". No sale or profit was recorded.")
         else
             call WC3Poc_Say(p, "No lot moved. Check access, room, the exact local carrier and whether the lot is bonded or contraband.")
         endif

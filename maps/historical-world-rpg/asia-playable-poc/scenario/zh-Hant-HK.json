@@ -1201,8 +1201,6 @@
   " | campaign losses: ": " | 戰事損失：",
   "Warehouses require an open local market and merchant standing 6, or Warehouse Accounts and local trust 4.": "需要本地市集開放，並有 6 點商譽，或已研究倉務帳冊且有 4 點當地信任。",
   " private warehouse: ": "私人貨倉：",
-  "/8. -warehouse store N / take N, 1 lot.": "/8。輸入 -warehouse store N / take N，每次存入或取出 1 批。",
-  "Moved 1 lot of ": "已移動 1 批",
   ". No sale or profit was recorded.": "。未記作買賣，亦不計利潤。",
   "No lot moved. Check access, room, the exact local carrier and whether the lot is bonded or contraband.": "沒有移動貨物。請確認使用權、庫位及原有運輸單位是否在港；已作運單擔保的貨物或走私貨均不能入倉。",
   "Private port storage: -warehouse. Stock stays at that harbor.": "港口私人貨倉：-warehouse。貨物留在原港。",
@@ -2952,5 +2950,8 @@
   "Light the pier and put the bench on the night watch roster": "在碼頭加燈，將接待處納入夜巡路線",
   "The watch can see the waiting crews and keeps an eye on the shared bench without joining either network.": "夜巡守衛看得見候船的船員，也能照看共用接待處，毋須加入任何社群。",
   "Send a separately paid rice order to Guangzhou": "把一張獨立付款的米糧訂單送往廣州",
-  "Guangzhou gets a small rice order under both clerks' signatures; neither network controls the buyer list.": "廣州接獲由兩位書記聯署的小額米糧訂單，買家名單不由任何一方獨佔。"
+  "Guangzhou gets a small rice order under both clerks' signatures; neither network controls the buyer list.": "廣州接獲由兩位書記聯署的小額米糧訂單，買家名單不由任何一方獨佔。",
+  "/8. -warehouse store N Q / take N Q (leave Q out for 1 lot).": "/8。使用 -warehouse store N Q 存入或 -warehouse take N Q 取出；省略數量 Q 即調動 1 批。",
+  "Moved ": "已調動 ",
+  " lots of ": " 批 "
 }

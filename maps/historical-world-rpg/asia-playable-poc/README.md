@@ -216,7 +216,9 @@ accepts a contract, orders a unit or advances time.
 
 Use `-warehouse` to keep up to 8 lots per harbor once you have 6 merchant
 standing, or Warehouse Accounts and 4 local trust. `-warehouse store N`
-and `take N` move 1 lawful lot without selling it. The original purchase
+and `take N` move 1 lawful lot without selling it. Add a quantity of 1–8
+(e.g. `-warehouse store 1 8`) to move as many eligible lots as fit;
+the receipt shows exactly how much moved. The original purchase
 basis and origin are preserved, active freight reservations remain
 aboard, and stored goods survive losing the ship. Retrieval is local
 and still requires open trade and room on the visiting carrier.

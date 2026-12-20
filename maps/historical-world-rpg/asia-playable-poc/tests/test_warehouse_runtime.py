@@ -141,3 +141,45 @@ class WarehouseRuntimeTests(unittest.TestCase):
         self.assertEqual(s["WC3PocMerchantScore"][0], 6)
         self.assertEqual(s["WC3PocPortRespect"][1], 0)
         self.assertEqual((s["WC3PocCargo"][1],s["WC3PocLotBasis"][32]), (1,7))
+
+    def test_batch_commands_preserve_bonded_prefix_and_report_partial_movement(self):
+        s = self.s
+        messages = []
+        command = ["-warehouse store 1 8"]
+        s.update(
+            GetTriggerPlayer=lambda: 0, GetEventPlayerChatString=lambda: command[0],
+            WC3Poc_MarketPort=lambda p: 1, WC3PocPortName={1: "Quay"},
+            WC3PocGoodName={1: "Rice"}, StringLength=len,
+            S2I=lambda x: int(x) if x.isdecimal() else 0, SubString=lambda x, a, b: x[a:b],
+            WC3Poc_Say=lambda p, msg: messages.append(msg),
+        )
+        run_functions(s, [(SRC / "warehouse.j", "WC3Poc_" + name)
+                          for name in ("WarehouseBatch", "WarehouseChat")])
+        s["WC3PocCargo"][1] = s["WC3PocCargoUsed"][0] = 4
+        s["WC3PocLotBasis"].update({34: 11, 35: 12})
+        s["WC3PocLotOrigin"].update({34: 6, 35: 7})
+        s["WC3PocLotIllicit"][35] = True
+        chat = s["WC3Poc_WarehouseChat"]
+        chat()
+        self.assertIn("Moved 2/8 lots of Rice", messages[-1])
+        self.assertEqual(s["WC3PocCargoUsed"][0], 2)
+        self.assertEqual(s["WC3PocCarrier"][0], "original")
+        self.assertEqual([s["WC3PocLotBasis"][n] for n in (32, 33)], [7, 12])
+        self.assertTrue(s["WC3PocLotIllicit"][33])
+        self.assertEqual([s["WC3PocWarehouseOrigin"][n] for n in (8, 9)], [5, 6])
+
+        for invalid in ("-warehouse take 1 9", "-warehouse take 1 0", "-warehouse take 1 88"):
+            command[0] = invalid
+            chat()
+            self.assertEqual(s["WC3PocWarehouseCount"][1], 2)
+        command[0] = "-warehouse take 1 2"
+        s["WC3Poc_HoldCapacity"] = lambda *args: 3
+        chat()
+        self.assertIn("Moved 1/2 lots of Rice", messages[-1])
+        self.assertEqual(s["WC3PocWarehouseCount"][1], 1)
+        self.assertEqual(s["WC3PocLotOrigin"][34], 5)
+        s["WC3Poc_HoldCapacity"] = lambda *args: 12
+        command[0] = "-warehouse take 1"
+        chat()
+        self.assertIn("Moved 1/1 lots of Rice", messages[-1])
+        self.assertEqual(s["WC3PocLotOrigin"][35], 6)
