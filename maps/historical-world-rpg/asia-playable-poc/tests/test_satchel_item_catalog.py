@@ -55,3 +55,31 @@ class SatchelNativeObjects(unittest.TestCase):
         self.doc["fixtureItems"][0]["iabi"] = "AItg"
         with self.assertRaises(ValueError):
             compile_fixture(self.doc,assets=self.icons,occupied_ids=set())
+
+    def test_expanded_gear_catalog_is_typed_passive_free_and_has_pinned_bytes(self):
+        from copy import deepcopy
+        from hashlib import sha256
+        import re
+
+        from import_pack import REVIEWED_GEAR_FIXTURE_W3T
+        from satchel_item_catalog import GEAR, read_gear_catalog
+
+        doc = json.loads((ROOT / "scenario/harbor-gear.json").read_text())
+        assets = self.icons | {row["icon"]: b"BLP1"+bytes(12) for row in doc["gearItems"]}
+        rows = read_gear_catalog(doc)
+        w3t = compile_fixture(self.doc, assets=assets, occupied_ids=set(), gear=doc)
+        self.assertEqual(struct.unpack_from("<III", w3t), (2, 0, 9))
+        self.assertEqual(sha256(w3t).hexdigest(), REVIEWED_GEAR_FIXTURE_W3T)
+        for raw, row in rows.items():
+            self.assertEqual({k: row[k] for k in FIELDS}, FIELDS)
+            self.assertTrue(row[b"iico"].endswith("satchel_gear_" + GEAR[raw][1] + ".blp"))
+        jass = (ROOT / "src/satchel_equipment.j").read_text()
+        authored = re.findall(r"GetItemTypeId\(it\) == '(ZE\d\d)' then\s*return (\d)", jass)
+        self.assertEqual(authored, [(k.decode(), str(n)) for n,k in enumerate(GEAR)])
+        for field, bad in (("slot", "belt"), ("icon", doc["gearItems"][2]["icon"]), ("raw", "ZI01")):
+            unsafe = deepcopy(doc)
+            unsafe["gearItems"][0][field] = bad
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                compile_fixture(self.doc, assets=assets, occupied_ids=set(), gear=unsafe)
+        with self.assertRaises(ValueError):
+            compile_fixture(self.doc, assets=assets, occupied_ids={b"ZE06"}, gear=doc)

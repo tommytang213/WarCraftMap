@@ -121,6 +121,8 @@ class BranchResearchTests(unittest.TestCase):
         inspect(0,7)
         self.assertIn("opens in 1645",notes[0][1])
         self.assertIn("Hangzhou Guardship",notes[-1][1])
+        self.assertIn("Hangzhou shipyard",notes[-1][1])
+        self.assertNotIn("-ship",notes[-1][1])
         g["udg_Date"][0]=1655
         inspect(0,7)
         self.assertIn("needs civic tier 2",notes[-3][1])

@@ -37,7 +37,7 @@ class PhysicalSatchelCustody(unittest.TestCase):
             LoadInteger=lambda t,k,n:t.get((k,n),0),LoadBoolean=lambda t,k,n:t.get((k,n),False),
             SaveInteger=lambda t,k,n,v:t.__setitem__((k,n),v),
             SaveBoolean=lambda t,k,n,v:t.__setitem__((k,n),v))
-        run_functions(env,[(SOURCE,"WC3Poc_Satchel"+f) for f in ("Index","Item","CanStore","Stow","Retrieve")])
+        run_functions(env,[(SOURCE,"WC3Poc_Satchel"+f) for f in ("IndexForHero","Index","AtCell","Item","CanStore","Stow","Retrieve")])
         self.env=env
         self.get=env["WC3Poc_SatchelItem"];self.stow=env["WC3Poc_SatchelStow"];self.retrieve=env["WC3Poc_SatchelRetrieve"]
 
@@ -162,6 +162,67 @@ class PhysicalSatchelCustody(unittest.TestCase):
         self.assertTrue(self.retrieve(0,"replacement",0,"handle-a"))
         self.assertEqual(self.held["replacement"].count("handle-a"),1)
         self.assertNotIn("handle-a",self.held["hero"])
+
+    def test_typed_gear_moves_or_swaps_exact_physical_handles_only_in_port(self):
+        ctx=self.env
+        self.items["handle-a",0]="ZE01"
+        self.items["handle-b",0]="ZE01"
+        ctx["GetItemTypeId"]=lambda it:self.items.get((it,0),0)
+        current_port=[1]
+        open_port=[True]
+        ctx.update(WC3Poc_FindPort=lambda *_:current_port[0],
+                   WC3Poc_PoliticalTradeOpen=lambda *_:open_port[0])
+        run_functions(ctx,[(SOURCE.with_name("satchel_equipment.j"),"WC3Poc_Satchel"+f)
+                           for f in ("GearSlot","GearItem","ChangeGear")])
+        equip,gear=ctx["WC3Poc_SatchelChangeGear"],ctx["WC3Poc_SatchelGearItem"]
+        self.assertTrue(self.stow(0,"hero",0,0,"handle-a"))
+        self.assertTrue(self.stow(0,"hero",1,1,"handle-b"))
+        self.assertFalse(equip(0,"hero",1,0,1,"handle-a",None))  # A hat cannot be equipped as gloves.
+        current_port[0]=2
+        self.assertFalse(equip(0,"hero",1,0,0,"handle-a",None))
+        current_port[0]=1
+        open_port[0]=False
+        self.assertFalse(equip(0,"hero",1,0,0,"handle-a",None))
+        open_port[0]=True
+        self.assertTrue(equip(0,"hero",1,0,0,"handle-a",None))
+        self.assertEqual(gear(0,"hero",0),"handle-a")
+        self.assertIsNone(self.get(0,"hero",0))
+        self.assertIsNone(gear(1,"other",0))
+        self.assertFalse(equip(0,"hero",1,1,0,"handle-b",None))  # Exact stale empty quote.
+        self.assertTrue(equip(0,"hero",1,1,0,"handle-b","handle-a"))
+        self.assertEqual(gear(0,"hero",0),"handle-b")
+        self.assertEqual(self.get(0,"hero",1),"handle-a")
+        self.assertFalse(self.retrieve(0,"hero",24,"handle-b"))
+        self.assertFalse(equip(0,"hero",1,1,0,None,"handle-b")) # Occupied, not an unequip.
+        self.assertTrue(equip(0,"hero",1,0,0,None,"handle-b"))
+        self.assertEqual(self.get(0,"hero",0),"handle-b")
+        self.assertIsNone(gear(0,"hero",0))
+        self.assertEqual(self.charges,{"handle-a":2,"handle-b":7})
+        self.assertIn("native-quest",self.held["hero"])
+        self.assertFalse(self.visible["handle-a"])
+        self.assertFalse(self.visible["handle-b"])
+
+    def test_equipped_piece_can_be_recovered_but_not_by_foreign_owner(self):
+        ctx=self.env
+        self.items["handle-a",0]="ZE03"
+        self.held["replacement"]=[None]*4
+        owner={"hero":0,"replacement":0,"other":1}
+        ctx.update(WC3Poc_FindPort=lambda *_:1, WC3Poc_PoliticalTradeOpen=lambda *_:True,
+                   GetOwningPlayer=owner.get, GetUnitTypeId=lambda _:1,
+                   GetItemTypeId=lambda it:self.items.get((it,0),0))
+        run_functions(ctx,[(SOURCE.with_name("satchel_equipment.j"),"WC3Poc_Satchel"+f)
+                           for f in ("GearSlot","GearItem","ChangeGear")])
+        run_functions(ctx,[(SOURCE,"WC3Poc_Satchel"+f) for f in ("Abandoned","RecoverySource","Recover")])
+        self.assertTrue(self.stow(0,"hero",0,0,"handle-a"))
+        self.assertTrue(ctx["WC3Poc_SatchelChangeGear"](0,"hero",1,0,2,"handle-a",None))
+        self.selected[0]="replacement"
+        self.assertFalse(ctx["WC3Poc_SatchelRecover"](0,"replacement"))
+        owner["hero"]=1
+        self.assertFalse(ctx["WC3Poc_SatchelRecover"](1,"other"))
+        self.assertTrue(ctx["WC3Poc_SatchelRecover"](0,"replacement"))
+        self.assertEqual(self.get(0,"replacement",0),"handle-a")
+        self.assertTrue(self.retrieve(0,"replacement",0,"handle-a"))
+        self.assertFalse(ctx["WC3Poc_SatchelRecover"](0,"replacement"))
 
     def test_during_native_callback_another_item_cannot_enter_same_cell(self):
         outcomes=[]

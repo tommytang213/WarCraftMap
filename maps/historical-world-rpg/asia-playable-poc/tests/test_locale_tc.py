@@ -83,3 +83,22 @@ endfunction
             keys = set(TOKEN.findall(source.decode("ascii")))
             _, missing = localize(source, {k: v for k, v in translations.items() if k in keys})
             self.assertEqual(missing, [], name)
+
+    def test_signposted_hulls_match_at_shipyard_at_sea_and_in_school(self):
+        here = Path(__file__).resolve().parents[1]
+        catalog = read_catalog(here / "scenario/zh-Hant-HK.json")
+        for marker, canonical in (
+            ("Ryukyu Signal Cutter", "琉球信號快艇"),
+            ("Manila Provision Junk", "馬尼拉補給帆船"),
+            ("Hangzhou Guardship", "杭州重型護航船"),
+        ):
+            matches = [(k, v) for k, v in catalog.items() if marker in k]
+            self.assertGreaterEqual(len(matches), 4, marker)
+            for key, value in matches:
+                with self.subTest(key=key):
+                    self.assertIn(canonical, value)
+        self.assertIn("琉球信號快艇", catalog["Survey from the signal cutter"])
+        self.assertNotIn(" -ship", catalog[
+            "Also required for the Ryukyu Signal Cutter at the Ryukyu shipyard and the fast-sail fitting at merchant shipyards."])
+        for sm in ("琉球訊號快艇", "琉球信號快船", "馬尼拉補給船", "杭州巡防艦"):
+            self.assertFalse(any(sm in value for value in catalog.values()), sm)

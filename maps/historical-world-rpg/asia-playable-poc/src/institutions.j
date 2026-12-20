@@ -107,18 +107,18 @@ function WC3Poc_BranchStudyEffects takes player p, integer n returns nothing
     local integer company = WC3PocBranchStudyCompany[n]
     local integer freight = WC3PocBranchStudyTrade[n]
     if company > 0 then
-        call WC3Poc_Say(p, "Enables hiring eligibility: " + WC3PocCompanyOfferName[company] + ". See -company roster for sponsor and rank requirements.")
+        call WC3Poc_Say(p, "Enables hiring eligibility: " + WC3PocCompanyOfferName[company] + ". Ask the muster officer at its recruiting port about sponsor and rank requirements.")
     elseif freight > 0 then
-        call WC3Poc_Say(p, "Enables this licensed freight: " + WC3PocDispatchTitle[freight] + ". See -dispatch for booking.")
+        call WC3Poc_Say(p, "Enables this licensed freight: " + WC3PocDispatchTitle[freight] + ". Speak to the wharf clerk at the departure harbor to book.")
     endif
     if n == 2 then
-        call WC3Poc_Say(p, "Also required for the Ryukyu Signal Cutter and packet rigging. See -ship.")
+        call WC3Poc_Say(p, "Also required for the Ryukyu Signal Cutter at the Ryukyu shipyard and the fast-sail fitting at merchant shipyards.")
     elseif n == 5 then
-        call WC3Poc_Say(p, "Also required for the Manila surveyed deep hold. See -ship.")
+        call WC3Poc_Say(p, "Also required to deepen a merchant hold at the Manila shipyard.")
     elseif n == 6 then
         call WC3Poc_Say(p, "Also enables ration issues from surplus campaign reserves at an active inland front.")
     elseif n == 7 then
-        call WC3Poc_Say(p, "Also required for the Hangzhou Guardship. See -ship.")
+        call WC3Poc_Say(p, "Also required to commission the Hangzhou Guardship at the Hangzhou shipyard.")
     elseif n == 10 then
         call WC3Poc_Say(p, "Also licenses the advanced three-berth survey, after both earlier circuits.")
     endif
@@ -180,7 +180,7 @@ endfunction
 function WC3Poc_BranchStudyInspect takes player p, integer n returns nothing
     local integer i = GetPlayerId(p)
     if n < 1 or n > WC3PocBranchStudyCount then
-        call WC3Poc_Say(p, "Choose an institution number from -civic research.")
+        call WC3Poc_Say(p, "Choose an institution to inspect at its local school.")
         return
     endif
     call WC3Poc_Say(p, WC3PocBranchStudyName[n] + " | " + WC3PocPortName[WC3PocBranchStudyPort[n]] + WC3Poc_BranchStudyStatus(p, i, n, udg_Date[0]))

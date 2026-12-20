@@ -45,8 +45,45 @@ def read_catalog(doc):
     return objects
 
 
-def compile_fixture(doc, *, assets, occupied_ids, existing_w3t=None):
+GEAR = {
+    b"ZE01": ("head", "cap"),
+    b"ZE02": ("hands", "gloves"),
+    b"ZE03": ("boots", "shoes"),
+    b"ZE04": ("offhand", "shield"),
+    b"ZE05": ("weapon", "blade"),
+    b"ZE06": ("belt", "belt"),
+}
+GEAR_IDS = tuple(GEAR)
+
+
+def read_gear_catalog(doc):
+    if type(doc) is not dict or set(doc) != {"schema", "gearItems"} or type(doc["schema"]) is not int or doc["schema"] != 1:
+        raise ValueError("invalid authored gear schema")
+    rows = doc["gearItems"]
+    if type(rows) is not list or len(rows) != len(GEAR):
+        raise ValueError("unexpected authored gear count")
+    objects = {}
+    for row in rows:
+        if type(row) is not dict or set(row) != {"raw", "name", "description", "icon", "slot"} or any(type(x) is not str for x in row.values()):
+            raise ValueError("unexpected gear field")
+        raw = row["raw"].encode("ascii")
+        if raw not in GEAR or raw in objects:
+            raise ValueError("unknown or repeated authored gear ID")
+        slot, art = GEAR[raw]
+        if row["slot"] != slot or row["icon"] != f"war3mapImported\\HarborTrials\\satchel_gear_{art}.blp":
+            raise ValueError("gear slot and icon must match the reviewed raw ID")
+        for field in ("name", "description"):
+            value = row[field]
+            if not CJK.search(value) or len(value.encode()) > 300 or any(ord(c) < 32 or c == "|" for c in value):
+                raise ValueError("expected plain Traditional Chinese gear labels")
+        objects[raw] = {**FIELDS, b"unam": row["name"], b"utip": row["name"], b"utub": row["description"], b"iico": row["icon"]}
+    return objects
+
+
+def compile_fixture(doc, *, assets, occupied_ids, existing_w3t=None, gear=None):
     rows = read_catalog(doc)
+    if gear is not None:
+        rows.update(read_gear_catalog(gear))
     if existing_w3t is not None or set(rows).intersection(occupied_ids):
         raise ValueError("fixture cannot replace or shadow any map item")
     for v in rows.values():

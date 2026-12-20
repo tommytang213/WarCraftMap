@@ -65,6 +65,27 @@ For developer-only archive validation, `build.py --satchel-fixture` requires
 ending in `.satchel-fixture.w3x`. The private receipt is marked
 `fixtureOnly`, and the builder refuses the experimental icons for normal
 builds. It adds the audited W3T to the map's member directory, not to the
-art import table, and verifies readback. The fixture still does not spawn
-items, provide inventory interaction, or prove native behavior. Neither
+art import table, and verifies readback. The first fixture checkpoint did not spawn
+items or provide inventory interaction. Its later UI can issue 3 test items,
+move them and recover them, but is still not proof of native behavior. Neither
 the fixture nor the inherited map is a public artifact.
+
+### Typed gear experiment
+
+The private fixture also compiles an isolated authority for 6 additional
+typed gear slots alongside the existing coat, kit and accessory. The authored gear variant of the private fixture can claim its 6 original
+pieces from local contacts after the existing story, freight, survey, watch
+or school milestone. They remain absent from the normal build. The isolated
+gear authority can swap an
+eligible bag item and equipped item without a native drop or pickup. Both
+expected handles and the selected hero, type, location, trade status and two
+custody cells are checked. Unequipping to a genuinely empty bag slot moves
+the exact equipped item back, while a qualifying recovery in Guangzhou can
+restore an abandoned worn item to the bag without copying it. No stat or
+quest effect exists for these gear slots yet.
+
+A claim checks the neutral clerk actually selected, the exact bound visiting
+hero, the live contact session and the completed route. Full bags, stale
+selection, repeated or reentrant actions cannot create another item. The
+move into the satchel does not fire native pickup or replace the original
+payout. Wiring the 6 typed actions and earned effects is still required.

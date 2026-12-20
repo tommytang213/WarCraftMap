@@ -13,6 +13,7 @@ EMPTY, DELETED = 0xffffffff, 0xfffffffe
 LIST, IMP = "(listfile)", "war3map.imp"
 FIXTURE_W3T = "war3map.w3t"
 REVIEWED_FIXTURE_W3T = "5b848131d78e11d0a7ef1e860bf77f0f95becd9b3bfb8151811d80d237964a12"
+REVIEWED_GEAR_FIXTURE_W3T = "42e04b94b6ff859f1ecc0b3f210d8de16e9ed92bf776cd2dabd05888c7b95289"
 HDR = struct.Struct("<4sIIHHIIII")
 
 
@@ -67,7 +68,7 @@ def import_table(raw, names):
 
 
 def append_imports(archive, assets, *, fixture_w3t=None):
-    if fixture_w3t is not None and (type(fixture_w3t) is not bytes or digest(fixture_w3t) != REVIEWED_FIXTURE_W3T):
+    if fixture_w3t is not None and (type(fixture_w3t) is not bytes or digest(fixture_w3t) not in (REVIEWED_FIXTURE_W3T, REVIEWED_GEAR_FIXTURE_W3T)):
         raise ValueError("only the reviewed satchel fixture object member may be added")
     if not isinstance(assets, dict) or not 0 < len(assets) <= 256:
         raise ValueError("invalid asset count")

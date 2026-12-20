@@ -1,10 +1,10 @@
 // Development module. No item types are enabled by default.
 // Calls are synchronized only. The inherited quick inventory stays authoritative.
-function WC3Poc_SatchelIndex takes player p, unit hero, boolean allocate returns integer
+function WC3Poc_SatchelIndexForHero takes player p, unit hero, boolean allocate returns integer
     local integer i = GetPlayerId(p)
     local integer k = i * 16 + 1
     local integer vacant = 0
-    if i < 0 or i >= 12 or hero == null or hero != WC3Poc_InvSelectedHero(p) then
+    if i < 0 or i >= 12 or hero == null then
         return 0
     endif
     loop
@@ -24,16 +24,41 @@ function WC3Poc_SatchelIndex takes player p, unit hero, boolean allocate returns
     return 0
 endfunction
 
-function WC3Poc_SatchelItem takes player p, unit hero, integer slot returns item
-    local integer index = WC3Poc_SatchelIndex(p, hero, false)
-    local integer cell = index * 24 + slot
-    local item it = WC3PocSatchelCell[cell]
-    if index == 0 or slot < 0 or slot >= 24 or it == null or GetItemTypeId(it) == 0 or IsItemOwned(it) or IsItemVisible(it) or LoadInteger(WC3PocSatchelItems, GetHandleId(it), 1) != cell then
+function WC3Poc_SatchelIndex takes player p, unit hero, boolean allocate returns integer
+    if hero == null or hero != WC3Poc_InvSelectedHero(p) then
+        return 0
+    endif
+    return WC3Poc_SatchelIndexForHero(p, hero, allocate)
+endfunction
+
+// Bag and gear share one exact-handle ledger. Positions 0-23 are bag,
+// 24-29 typed equipment, and 30-31 reserved. Native quick slots are separate.
+function WC3Poc_SatchelAtCell takes player p, integer cell returns item
+    local item it = null
+    local integer id = 0
+    if cell < 32 or cell >= 6144 or WC3PocSatchelItems == null or WC3PocSatchelCellBusy[cell] then
+        return null
+    endif
+    set it = WC3PocSatchelCell[cell]
+    if it == null or GetItemTypeId(it) == 0 or IsItemOwned(it) or IsItemVisible(it) then
+        set it = null
+        return null
+    endif
+    set id = GetHandleId(it)
+    if LoadInteger(WC3PocSatchelItems, id, 0) != GetItemTypeId(it) or LoadInteger(WC3PocSatchelItems, id, 1) != cell or LoadInteger(WC3PocSatchelItems, id, 3) != GetPlayerId(p) + 1 or LoadBoolean(WC3PocSatchelItems, id, 2) then
         set it = null
         return null
     endif
     set it = null
     return WC3PocSatchelCell[cell]
+endfunction
+
+function WC3Poc_SatchelItem takes player p, unit hero, integer slot returns item
+    local integer index = WC3Poc_SatchelIndex(p, hero, false)
+    if index == 0 or slot < 0 or slot >= 24 then
+        return null
+    endif
+    return WC3Poc_SatchelAtCell(p, index * 32 + slot)
 endfunction
 
 function WC3Poc_SatchelCanStore takes player p, unit hero, item it returns boolean
@@ -54,7 +79,7 @@ function WC3Poc_SatchelStow takes player p, unit hero, integer quick, integer sl
         return false
     endif
     set index = WC3Poc_SatchelIndex(p, hero, true)
-    set cell = index * 24 + slot
+    set cell = index * 32 + slot
     if index == 0 or WC3PocSatchelCell[cell] != null or WC3PocSatchelCellBusy[cell] then
         return false
     endif
@@ -99,7 +124,8 @@ function WC3Poc_SatchelRetrieve takes player p, unit hero, integer slot, item ex
         return false
     endif
     set index = WC3Poc_SatchelIndex(p, hero, false)
-    set cell = index * 24 + slot
+    set cell = index * 32 + slot
+    set WC3PocSatchelCellBusy[cell] = true
     call SaveBoolean(WC3PocSatchelItems, id, 2, true)
     call SetItemVisible(expected, true)
     call UnitAddItem(hero, expected)
@@ -111,6 +137,7 @@ function WC3Poc_SatchelRetrieve takes player p, unit hero, integer slot, item ex
     else
         call SetItemVisible(expected, false)
     endif
+    set WC3PocSatchelCellBusy[cell] = false
     call SaveBoolean(WC3PocSatchelItems, id, 2, false)
     return reached
 endfunction
@@ -191,29 +218,21 @@ function WC3Poc_SatchelRecoverySource takes player p, integer i, integer dest re
     local integer n = i * 16 + 1
     local integer slot = 0
     local integer cell = 0
-    local integer id = 0
-    local item it = null
     loop
         exitwhen n > i * 16 + 12
         if n != dest and WC3Poc_SatchelAbandoned(p, WC3PocSatchelHero[n]) then
             set slot = 0
             loop
-                exitwhen slot >= 24
-                set cell = 24 * n + slot
-                set it = WC3PocSatchelCell[cell]
-                if it != null and not WC3PocSatchelCellBusy[cell] and GetItemTypeId(it) != 0 and not IsItemOwned(it) and not IsItemVisible(it) then
-                    set id = GetHandleId(it)
-                    if LoadInteger(WC3PocSatchelItems, id, 1) == cell and LoadInteger(WC3PocSatchelItems, id, 3) == i + 1 and not LoadBoolean(WC3PocSatchelItems, id, 2) then
-                        set it = null
-                        return cell
-                    endif
+                exitwhen slot >= 30
+                set cell = 32 * n + slot
+                if WC3Poc_SatchelAtCell(p, cell) != null then
+                    return cell
                 endif
                 set slot = slot + 1
             endloop
         endif
         set n = n + 1
     endloop
-    set it = null
     return 0
 endfunction
 
@@ -241,7 +260,7 @@ function WC3Poc_SatchelRecover takes player p, unit hero returns boolean
     endif
     loop
         exitwhen slot >= 24
-        set cell = dest * 24 + slot
+        set cell = dest * 32 + slot
         if WC3PocSatchelCell[cell] == null and not WC3PocSatchelCellBusy[cell] then
             set it = WC3PocSatchelCell[source]
             set WC3PocSatchelCell[source] = null

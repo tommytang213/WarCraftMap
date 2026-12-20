@@ -21,8 +21,9 @@ from legacy_controls import add_original_controls
 from locale_tc import localize, read_catalog
 from original_vessels import _unit_rows, compile_berths, verify_tradition_consumers
 from satchel_event_audit import guard_fixture
-from satchel_item_catalog import compile_fixture, IDS
+from satchel_item_catalog import compile_fixture, IDS, GEAR_IDS
 from satchel_ui_codegen import inject as inject_satchel_ui
+from satchel_reward_ui_codegen import wire as wire_satchel_rewards
 from service_catalog import compile_services
 from port_catalog import compile_civic, compile_crews, compile_dispatches, compile_faith, compile_gazette, compile_history, compile_imports, compile_markets, compile_marches, compile_offices, compile_personal_stories, compile_polity_forms, compile_politics, compile_ports, compile_relics
 
@@ -339,11 +340,16 @@ def build(source: Path, output: Path, src: Path = HERE / "src", authored_assets:
         raise ValueError("world-art manifest is missing a required service model binding")
     units_rebuilt = append_model_skins(localize_legacy_unit_text(units), skins)
     fixture_w3t = None
+    fixture_ids = IDS
     if satchel_fixture:
         _, inherited_w3t = import_metadata(before, "war3map.w3t")
         doc = json.loads((src.parent / "scenario" / "satchel-items.json").read_text(encoding="utf-8"))
         occupied = {rid for row in _unit_rows(units_rebuilt) for rid in row[:2] if rid}
-        fixture_w3t = compile_fixture(doc, assets=assets, occupied_ids=occupied, existing_w3t=inherited_w3t)
+        gear = None
+        if any(key.startswith("war3mapImported\\HarborTrials\\satchel_gear_") for key in assets):
+            gear = json.loads((src.parent / "scenario" / "harbor-gear.json").read_text(encoding="utf-8"))
+            fixture_ids += GEAR_IDS
+        fixture_w3t = compile_fixture(doc, assets=assets, occupied_ids=occupied, existing_w3t=inherited_w3t, gear=gear)
     elif any(key.startswith("war3mapImported\\HarborTrials\\satchel_") for key in assets):
         raise ValueError("experimental satchel artwork must not enter a default build")
     raw = {name: (src / name).read_bytes() for name in ("crew.j","company.j","naval.j")}
@@ -390,6 +396,8 @@ def build(source: Path, output: Path, src: Path = HERE / "src", authored_assets:
     # Only Harbor Trials UI is routed through nonmodal frames. Keep the
     # original map's native startup/difficulty dialogs untouched.
     panel = (src / "panel.j").read_bytes()
+    if GEAR_IDS[-1] in fixture_ids:
+        panel = wire_satchel_rewards(panel)
     for native, logical in ((b"DialogDisplay", b"WC3Poc_UiDisplay"),
                              (b"DialogSetMessage", b"WC3Poc_UiDialogTitle"),
                              (b"DialogAddButton", b"WC3Poc_UiDialogButton"),
@@ -406,7 +414,10 @@ def build(source: Path, output: Path, src: Path = HERE / "src", authored_assets:
         inv = (src / "inventory_view.j").read_bytes()
         at = extensions.index(inv)
         extensions[at:at+1] = [(src / "satchel_custody.j").read_bytes(),
+                              (src / "satchel_equipment.j").read_bytes(),
                               (src / "satchel_ui.j").read_bytes(), inject_satchel_ui(inv)]
+        if GEAR_IDS[-1] in fixture_ids:
+            extensions.insert(at + 2, (src / "satchel_rewards.j").read_bytes())
         gameplay = replace_once(gameplay, b"    call WC3Poc_PanelInit()", b"    call WC3Poc_SatchelInit()\n    call WC3Poc_PanelInit()")
     gameplay = replace_once(gameplay, anchor, b"\n\n".join([*extensions, anchor]))
     locale = read_catalog(src.parent / "scenario" / "zh-Hant-HK.json")
@@ -415,6 +426,11 @@ def build(source: Path, output: Path, src: Path = HERE / "src", authored_assets:
         if fixture_locale.keys() & locale.keys():
             raise ValueError("fixture text cannot shadow production localization")
         locale.update(fixture_locale)
+        if GEAR_IDS[-1] in fixture_ids:
+            gear_locale = read_catalog(src.parent / "scenario" / "harbor-gear-zh-Hant-HK.json")
+            if gear_locale.keys() & locale.keys():
+                raise ValueError("authored gear text cannot shadow production localization")
+            locale.update(gear_locale)
     gameplay, untranslated = localize(gameplay, locale)
     if untranslated:
         raise ValueError(f"Traditional Chinese text missing for {len(untranslated)} authored strings: {untranslated[:5]}")
@@ -430,7 +446,7 @@ def build(source: Path, output: Path, src: Path = HERE / "src", authored_assets:
     verify_original_bank_witness(base_script)
     verify_original_tradition_witness(base_script)
     if satchel_fixture:
-        base_script = guard_fixture(base_script, IDS)
+        base_script = guard_fixture(base_script, fixture_ids)
     legacy_observer = (src / "legacy_wood.j").read_bytes()
     combined = record_original_diplomacy(record_original_promotions(add_original_controls(inject_jass(base_script, declarations, gameplay))))
     combined = replace_once(combined, b"\nendglobals\n",

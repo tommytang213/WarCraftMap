@@ -13,3 +13,7 @@
     item array WC3PocSatchelUiShown
     item array WC3PocSatchelUiQuick
     integer array WC3PocSatchelUiQuickSlot
+    boolean array WC3PocSatchelRewardClaimed
+    boolean array WC3PocSatchelRewardBusy
+    unit array WC3PocSatchelRewardMenuHero
+    integer array WC3PocSatchelRewardMenuKind

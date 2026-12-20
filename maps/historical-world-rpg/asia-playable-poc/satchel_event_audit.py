@@ -5,7 +5,7 @@ import re
 EVENTS = rb"EVENT_PLAYER_UNIT_(?:PICKUP|DROP|PAWN|SELL)_ITEM"
 REG = re.compile(rb"(?m)^call TriggerRegisterAnyUnitEventBJ\((\w+),(" + EVENTS + rb")\)$")
 MARKERS = re.compile(EVENTS)
-RAW_ID = re.compile(rb"ZI[A-Z0-9]{2}\Z")
+RAW_ID = re.compile(rb"(?:ZI[A-Z0-9]{2}|ZE0[1-6])\Z")
 ACTION_SHA = "32247ca151224926d45ccd3f73de10037532b57c8c662ca8cac656a6d5031347"
 
 
