@@ -281,7 +281,7 @@ function WC3Poc_StoryApplyImpact takes player p, integer n, integer b returns no
     if kind == 0 or WC3PocStoryImpactSettled[n] then
         return
     endif
-    if kind == 4 and (WC3PocPortRepairUntil[port] <= WC3PocCouncilRounds or WC3PocPortRepairUntil[port] != WC3PocStoryRepairDeadline[GetPlayerId(p)]) then
+    if kind == 4 and (WC3PocPortRepairUntil[port] <= WC3PocCouncilRounds or WC3PocPortRepairUntil[port] != WC3PocStoryRepairDeadline[GetPlayerId(p)] or WC3PocPortRepairEpisode[port] != WC3PocStoryRepairEpisode[GetPlayerId(p)]) then
         call WC3Poc_Say(p, "The original repair schedule changed. Your agreement is settled without shortening a different closure.")
         return
     endif
@@ -365,8 +365,10 @@ function WC3Poc_StoryPick takes player p, integer i, integer side returns nothin
     else
         set WC3PocCurrentBranch[i] = b
         set WC3PocStoryRepairDeadline[i] = 0
+        set WC3PocStoryRepairEpisode[i] = 0
         if WC3PocStoryImpactType[b] == 4 then
             set WC3PocStoryRepairDeadline[i] = WC3PocPortRepairUntil[WC3PocStoryDestination[b]]
+            set WC3PocStoryRepairEpisode[i] = WC3PocPortRepairEpisode[WC3PocStoryDestination[b]]
         endif
         set WC3PocStoryTraveler[i] = WC3PocPortVisitor[i]
         set WC3PocStoryPreferredTraveler[i] = null
@@ -415,6 +417,7 @@ function WC3Poc_StoryClose takes player p, integer i, boolean finish returns not
             call WC3Poc_Say(p, "Closed without settlement: " + WC3PocStoryTitle[n] + ". The sponsor keeps the sunk costs on record and local trust falls by 1.")
         endif
         set WC3PocStoryRepairDeadline[i] = 0
+        set WC3PocStoryRepairEpisode[i] = 0
     endif
     set traveler = null
 endfunction

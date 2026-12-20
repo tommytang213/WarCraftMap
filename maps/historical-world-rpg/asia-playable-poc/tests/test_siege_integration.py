@@ -13,7 +13,7 @@ class SiegeIntegrationTests(unittest.TestCase):
         fields = (
             "FactionWarChest FactionCampaignGoal FactionExhaustion FactionSeat FactionPower FactionRival FactionName "
             "FactionTributeUntil FactionTributeTo FactionSupplyReserve CoastalWar CoastalTruce CoastalBulletin "
-            "PoliticalOwner PoliticalDefense PoliticalPressure PiracyRiskUntil PortRepairUntil OccupationOwner OccupationChoice PoliticalSortieRound PortName MarketOffer OfferCap Privateer Allegiance GranaryReady "
+            "PoliticalOwner PoliticalDefense PoliticalPressure PiracyRiskUntil PortRepairUntil PortRepairEpisode OccupationOwner OccupationChoice PoliticalSortieRound PortName MarketOffer OfferCap Privateer Allegiance GranaryReady "
             "FrontAssault FrontGuard FrontStage FrontStrength FrontResistance FrontLandingX FrontLandingY FrontPostX FrontPostY "
             "FrontMarchStep FrontMarchObserved FrontStalled FrontMarchDistance MarchCount MarchX MarchY FactionLandService FactionSeaWinRecorded LocalReserve ReserveLastWave FrontReserveWaves ReserveLosses FrontSupportKey FrontSupportRound FrontSupportUnit"
         )
@@ -100,6 +100,7 @@ class SiegeIntegrationTests(unittest.TestCase):
         self.assertEqual(self.s["WC3PocOccupationChoice"][3], 0)
         self.assertEqual(self.s["WC3PocPoliticalOwner"][2], 2)
         self.assertEqual(self.s["WC3PocPortRepairUntil"][3], self.s["WC3PocCouncilRounds"] + 4)
+        self.assertEqual(self.s["WC3PocPortRepairEpisode"][3],1)
         self.assertEqual(self.s["WC3PocCoastalWar"][1], 0)
         self.assertEqual(self.units, {})
         self.assertEqual(len(self.removed), 2)

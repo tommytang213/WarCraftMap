@@ -81,6 +81,7 @@ function WC3Poc_OriginalSeatChanged takes nothing returns nothing
         // ownership, balances, and trade authority stay on their own ledgers.
         call WC3Poc_OfficeVacate(port)
         // Reuse the same reconstruction system without duplicating awards.
+        set WC3PocPortRepairEpisode[port] = WC3PocPortRepairEpisode[port] + 1
         set WC3PocPortRepairUntil[port] = IMaxBJ(WC3PocPortRepairUntil[port], WC3PocCouncilRounds + 4)
     endif
     if owner != null then

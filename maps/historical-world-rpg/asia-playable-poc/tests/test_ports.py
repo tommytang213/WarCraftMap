@@ -250,7 +250,7 @@ class PortCatalogTests(unittest.TestCase):
         from collections import defaultdict
         from jass_subset import run_functions
         fields = ("StoryImpactType StoryImpactGood StoryDestination StoryImpactSettled StoryWorldBranch "
-                  "OfferCap DemandCap MarketOffer MarketDemand PoliticalDefense GoodName PortRepairUntil PiracyRiskUntil CivilianSignalWatch StoryRepairDeadline")
+                  "OfferCap DemandCap MarketOffer MarketDemand PoliticalDefense GoodName PortRepairUntil PiracyRiskUntil CivilianSignalWatch StoryRepairDeadline StoryRepairEpisode PortRepairEpisode")
         s = {f"WC3Poc{k}": defaultdict(int) for k in fields.split()}
         s.update(IMinBJ=min, IMaxBJ=max, GetPlayerId=int, WC3PocCouncilRounds=25, WC3Poc_Say=lambda *_: None)
         s["WC3PocStoryImpactType"].update({56: 1, 57: 2, 58: 3, 60: 4, 62: 5, 64: 4, 66: 6, 67: 6})

@@ -18,7 +18,7 @@ class StoryIntegrationTests(unittest.TestCase):
                   "StoryCostGold StoryCostLumber StoryRewardGold StoryRewardLumber StoryGateKind StoryGateValue "
                   "StoryDestination StoryLabel StoryOutcome StoryRespect StoryResult StoryTitle PortVisitor PortName "
                   "PoliticalOwner OccupationOwner OccupationChoice CoastalWar PiracyRiskUntil CivicLevel FreeFormerFaction HistoryOutcome PortRespect OfferCap "
-                  "MarketOffer DemandCap MarketDemand PoliticalDefense StoryImpactSettled StoryWorldBranch StoryImpactType StoryImpactGood GoodName StoryRepairDeadline PortRepairUntil")
+                  "MarketOffer DemandCap MarketDemand PoliticalDefense StoryImpactSettled StoryWorldBranch StoryImpactType StoryImpactGood GoodName StoryRepairDeadline StoryRepairEpisode PortRepairEpisode PortRepairUntil")
         self.s = {f"WC3Poc{field}": defaultdict(int) for field in fields.split()}
         for field in ("StoryPreferredTraveler", "StoryTraveler", "PortVisitor"):
             self.s[f"WC3Poc{field}"] = defaultdict(lambda: None)
@@ -123,6 +123,12 @@ class StoryIntegrationTests(unittest.TestCase):
         self.assertEqual(self.costs, [(0,13,2),(0,-44,-3)])
 
     def test_reconstruction_shortens_only_its_original_schedule(self):
+        for same_deadline in (False, True):
+            with self.subTest(reused_deadline=same_deadline):
+                self.setUp()
+                self.check_repair_schedule(same_deadline)
+
+    def check_repair_schedule(self, same_deadline):
         s=self.s
         n=self.n
         s["WC3PocStoryGateKind"][n]=18
@@ -131,20 +137,26 @@ class StoryIntegrationTests(unittest.TestCase):
         s["WC3PocStoryImpactGood"][2*n]=0
         s["WC3PocStoryDestination"][2*n]=3
         s["WC3PocPortRepairUntil"][3]=24
+        s["WC3PocPortRepairEpisode"][3]=2
         s["WC3PocCurrentStory"][0]=n
         s["WC3Poc_StoryPick"](0,0,0)
         self.assertEqual(s["WC3PocStoryRepairDeadline"][0],24)
-        s["WC3PocCouncilRounds"]=25
-        s["WC3PocPortRepairUntil"][3]=33
+        self.assertEqual(s["WC3PocStoryRepairEpisode"][0],2)
+        if same_deadline:
+            s["WC3PocPortRepairEpisode"][3]=3
+        else:
+            s["WC3PocCouncilRounds"]=25
+            s["WC3PocPortRepairUntil"][3]=33
+        current=s["WC3PocPortRepairUntil"][3]
         s["WC3Poc_StoryClose"](0,0,True)
-        self.assertEqual(s["WC3PocPortRepairUntil"][3],33)
+        self.assertEqual(s["WC3PocPortRepairUntil"][3],current)
         self.assertEqual(s["WC3PocStoryResult"][n],n*2)
         self.assertFalse(s["WC3PocStoryImpactSettled"][n])
         self.assertEqual(s["WC3PocStoryRepairDeadline"][0],0)
         s["WC3PocCurrentStory"][1]=n
         s["WC3Poc_StoryPick"](1,1,0)
         s["WC3Poc_StoryClose"](1,1,True)
-        self.assertEqual(s["WC3PocPortRepairUntil"][3],31)
+        self.assertEqual(s["WC3PocPortRepairUntil"][3],current-2)
         self.assertTrue(s["WC3PocStoryImpactSettled"][n])
 
     def test_journal_pages_list_only_the_requesting_captains_closed_stories(self):

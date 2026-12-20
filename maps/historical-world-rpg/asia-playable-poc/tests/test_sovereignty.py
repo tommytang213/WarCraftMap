@@ -71,7 +71,7 @@ class SovereigntyTests(unittest.TestCase):
                  WC3PocOfficeAtPort={3:5,12:6}, WC3PocOfficeTurnover={5:2,6:1},
                  WC3PocOfficeSince={5:11,6:38}, WC3PocSteward={5:1,6:2},
                  WC3PocCivicSavings={5:35,38:14}, WC3PocGrainCaptain={5:1}, WC3PocExchangeSteward={5:1}, WC3PocExchangeUntil={5:50},
-                 WC3PocCouncilRounds=40, WC3PocPortRepairUntil={1:0,5:0,6:9,8:0},
+                 WC3PocCouncilRounds=40, WC3PocPortRepairEpisode={1:0,5:0,6:0,8:0}, WC3PocPortRepairUntil={1:0,5:0,6:9,8:0},
                  WC3PocPoliticalOwner={5:2,6:1}, IMaxBJ=max,
                  GetTriggerUnit=lambda:target[0], GetUnitTypeId=lambda u:"h00T",
                  GetWidgetLife=lambda u:life[0], GetOwningPlayer=lambda u:owner[0])
@@ -117,5 +117,12 @@ class SovereigntyTests(unittest.TestCase):
         owner[0]=9
         event()
         self.assertEqual(s["WC3PocPortRepairUntil"],{1:47,5:50,6:9,8:48})
-        self.assertEqual(s["WC3PocOriginalOwner"][8],9)
+        self.assertEqual(s["WC3PocPortRepairEpisode"][8],1)
+        owner[0]=10
+        event()
+        self.assertEqual(s["WC3PocPortRepairUntil"][8],48)
+        self.assertEqual(s["WC3PocPortRepairEpisode"][8],2)
+        event()
+        self.assertEqual(s["WC3PocPortRepairEpisode"][8],2)
+        self.assertEqual(s["WC3PocOriginalOwner"][8],10)
         self.assertEqual(s["WC3PocPoliticalOwner"],{5:2,6:1})
