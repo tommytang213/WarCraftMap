@@ -16,6 +16,7 @@ saved and reloaded in Reforged. This is not a player handoff.
 | Read current quests and choose a branch | `-port`, `-port N`, `-port a` / `-port b` |
 | Browse progress in a clickable menu | `-harbor menu` |
 | Trade or book a voyage | `-market`, `-dispatch`, `-route freight` |
+| Check a blocked freight return | `-route return` (a pin, not a refund) |
 | Commission units, explore and recruit | `-ship`, `-company`, `-chart`, `-crew` |
 | Learn why prices or political access changed | `-gazette`, `-chronicle`, `-pact` |
 | Board, release, keep a hull, or detain a captain | `-prize` |

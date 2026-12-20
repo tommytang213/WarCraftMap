@@ -33,6 +33,27 @@ function WC3Poc_RouteFreightReturn takes player p, integer i returns nothing
     set carrier = null
 endfunction
 
+function WC3Poc_RouteFreightDelivery takes player p, integer i returns nothing
+    local integer n = WC3PocDispatchActive[i]
+    local integer destination = WC3PocDispatchTo[n]
+    local integer good = WC3PocDispatchGood[n]
+    local integer lots = WC3PocDispatchLots[n]
+    local unit carrier = WC3PocDispatchCarrier[i]
+    if n <= 0 then
+        call WC3Poc_Say(p, "No bonded delivery to mark.")
+    elseif WC3PocCouncilRounds >= WC3PocDispatchDeadline[i] then
+        call WC3Poc_Say(p, "This delivery deadline has passed. Use -dispatch to check the order.")
+    elseif carrier == null or carrier != WC3PocCarrier[i] or GetUnitTypeId(carrier) == 0 or GetOwningPlayer(carrier) != p or GetWidgetLife(carrier) <= 0.405 or WC3PocCargo[i * 16 + good] < lots or WC3Poc_HasIllicitPrefix(i, good, lots) then
+        call WC3Poc_Say(p, "There is no valid delivery route without the original live carrier and lawful bonded lots.")
+    elseif not WC3Poc_PoliticalTradeOpen(p, destination) then
+        call WC3Poc_Say(p, WC3Poc_MarketClosedMessage(p, destination))
+        call WC3Poc_Say(p, "Use -route return to check whether you can return to the booking harbor.")
+    else
+        call WC3Poc_RoutePing(p, destination, "Freight", carrier)
+    endif
+    set carrier = null
+endfunction
+
 function WC3Poc_RoutesChat takes nothing returns nothing
     local player p = GetTriggerPlayer()
     local integer i = GetPlayerId(p)
@@ -46,6 +67,7 @@ function WC3Poc_RoutesChat takes nothing returns nothing
     local string cmd = GetEventPlayerChatString()
     if cmd == "-route" then
         call WC3Poc_Say(p, "Use -route story / freight / convoy / clue / war / front / captive / watch, -route company N / crew N, or -route N for a charted harbor.")
+        call WC3Poc_Say(p, "Start with -route start by land or -route start sea aboard ship. Use -route return to check a blocked freight return.")
         if choice > 0 then
             call WC3Poc_Say(p, "Story: " + WC3PocStoryTitle[WC3PocCurrentStory[i]] + " -> " + WC3PocPortName[WC3PocStoryDestination[choice]] + ".")
         endif
@@ -64,7 +86,7 @@ function WC3Poc_RoutesChat takes nothing returns nothing
     elseif cmd == "-route story" then
         call WC3Poc_RoutePing(p, WC3PocStoryDestination[choice], "Story", WC3PocStoryTraveler[i])
     elseif cmd == "-route freight" then
-        call WC3Poc_RoutePing(p, WC3PocDispatchTo[freight], "Freight", WC3PocDispatchCarrier[i])
+        call WC3Poc_RouteFreightDelivery(p, i)
     elseif cmd == "-route return" then
         call WC3Poc_RouteFreightReturn(p, i)
     elseif cmd == "-route convoy" then

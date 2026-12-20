@@ -2474,5 +2474,10 @@
   "Buy a trial batch at Tainan": "到大員另訂一批試貨",
   "Tainan opens a small porcelain order without taking over Haojing's disputed consignment.": "大員另開一批小額瓷器訂單，不接手濠鏡的爭議貨物。",
   "A Crate Nobody Will Open": "無人肯開的貨箱",
-  "Your sponsor will pay for a licensed inspection of a crate. The shopkeepers want their stock back; the potters offer a separate batch at Tainan.": "國家願出資請人開箱驗貨。商舖想把舊貨取回，陶匠則提議在大員另備一批。"
+  "Your sponsor will pay for a licensed inspection of a crate. The shopkeepers want their stock back; the potters offer a separate batch at Tainan.": "國家願出資請人開箱驗貨。商舖想把舊貨取回，陶匠則提議在大員另備一批。",
+  "No bonded delivery to mark.": "目前沒有可標記的按金貨運。",
+  "This delivery deadline has passed. Use -dispatch to check the order.": "這張貨單已過交收限期。輸入 -dispatch 查看貨單。",
+  "There is no valid delivery route without the original live carrier and lawful bonded lots.": "原本的承運單位必須仍然健在，並載有合法的按金貨物，才可標記交收航線。",
+  "Use -route return to check whether you can return to the booking harbor.": "輸入 -route return 查看能否回到接單港口。",
+  "Start with -route start by land or -route start sea aboard ship. Use -route return to check a blocked freight return.": "陸路起步請用 -route start，乘船請用 -route start sea。貨運受阻時，可用 -route return 查看回程。"
 }

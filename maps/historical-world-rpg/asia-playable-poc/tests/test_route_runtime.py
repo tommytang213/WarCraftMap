@@ -44,7 +44,19 @@ class RouteTests(unittest.TestCase):
             "IMaxBJ": max, "WC3Poc_ExploreNextPort": lambda *_: 0,
         }
         self.s["WC3Poc_RouteFreightReturn"] = lambda *_: None  # Exercised with bonded cargo in the merchant fixture.
-        run_functions(self.s, [(SRC, "WC3Poc_RoutePing"), (SRC, "WC3Poc_RoutesChat")])
+        self.closed = set()
+        self.illicit = False
+        for suffix in ("DispatchTo", "DispatchGood", "DispatchLots", "DispatchDeadline", "DispatchCarrier", "Carrier", "Cargo"):
+            self.s["WC3Poc"+suffix] = defaultdict(int)
+        self.s["WC3PocPortX"][3] = 896.0
+        self.s["WC3PocPortY"][3] = -4608.0
+        self.s.update(WC3PocCouncilRounds=12, GetUnitTypeId=lambda u:int(u in self.owners),
+                      GetOwningPlayer=self.owners.get, GetWidgetLife=lambda _:30.,
+                      WC3Poc_HasIllicitPrefix=lambda *args:self.illicit,
+                      WC3Poc_MarketClosedMessage=lambda p,n:"Port closed.",
+                      WC3Poc_PoliticalTradeOpen=lambda p,n:n not in self.closed)
+        run_functions(self.s, [(SRC, "WC3Poc_" + n) for n in
+                               ("RoutePing","RouteFreightDelivery","RoutesChat")])
 
     def test_front_marks_post_not_port_or_berth(self):
         self.s["WC3Poc_RoutesChat"]()
@@ -112,3 +124,36 @@ class RouteTests(unittest.TestCase):
         self.s["WC3PocHarborWatchKey"][0] = 9
         query()
         self.assertEqual(len(self.pings), 1)
+
+
+    def test_delivery_pin_refuses_closed_expired_or_illicit_dispatch_without_mutation(self):
+        self.cmd = "-route freight"
+        s = self.s
+        query = s["WC3Poc_RoutesChat"]
+        query()
+        self.assertEqual(self.pings,[])
+        s["WC3PocDispatchActive"][0] = 2
+        s["WC3PocDispatchTo"][2] = 3
+        s["WC3PocDispatchGood"][2] = 2
+        s["WC3PocDispatchLots"][2] = 3
+        s["WC3PocDispatchDeadline"][0] = 15
+        s["WC3PocDispatchCarrier"][0] = "guard"
+        s["WC3PocCarrier"][0] = "guard"
+        s["WC3PocCargo"][2] = 3
+        query()
+        self.assertEqual(self.pings,[(0,896.0,-4608.0,5.0)])
+        self.closed.add(3)
+        query()
+        self.assertIn("-route return",self.messages[-1][1])
+        self.closed.clear()
+        self.illicit = True
+        query()
+        self.illicit = False
+        s["WC3PocCouncilRounds"] = 15
+        query()
+        self.assertIn("deadline has passed", self.messages[-1][1])
+        s["WC3PocCouncilRounds"] = 12
+        s["WC3PocCarrier"][0] = "other guard"
+        query()
+        self.assertEqual(len(self.pings),1)
+        self.assertEqual((s["WC3PocDispatchActive"][0],s["WC3PocCargo"][2],s["WC3PocDispatchDeadline"][0]),(2,3,15))
