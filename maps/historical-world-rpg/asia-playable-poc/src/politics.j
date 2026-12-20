@@ -678,6 +678,16 @@ function WC3Poc_PoliticsChat takes nothing returns nothing
         else
             call WC3Poc_Say(p, "New accords require a commission, an open foreign seat, peace, 8 home trust, 6 trust here and the posted fee.")
         endif
+    elseif cmd == "-pact renewtrade" or cmd == "-pact renewnonaggression" then
+        set form = 1
+        if cmd == "-pact renewnonaggression" then
+            set form = 2
+        endif
+        if WC3Poc_AccordTerm(p, i, port, form, true) then
+            call WC3Poc_Say(p, "Accord renewed. Its existing rounds and the full new term both count.")
+        else
+            call WC3Poc_Say(p, "Renew in the final 3 rounds at the same foreign seat. Both seats must be open, both factions at peace, and the usual fee and trust still apply.")
+        endif
     elseif cmd == "-pact petition" then
         call WC3Poc_PetitionWar(p, i, port)
     elseif cmd == "-pact ally" then

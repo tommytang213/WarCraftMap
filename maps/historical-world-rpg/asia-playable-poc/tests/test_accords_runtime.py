@@ -27,7 +27,7 @@ class AccordRuntimeTests(unittest.TestCase):
                       WC3PocMarchCount=defaultdict(int), WC3Poc_MarchKey=lambda f, port: (f - 1) * 32 + port,
                       WC3Poc_FlotillaDispatch=lambda *_: None, WC3Poc_WorldAnnounce=lambda *_: None)
         routines = {"accord_keys": ("AccordPair", "AccordKey"),
-                    "accords": ("AccordLeft", "AccordSign", "AccordTariff", "AccordTradeEnd"),
+                    "accords": ("AccordLeft", "AccordTerm", "AccordSign", "AccordTariff", "AccordTradeEnd"),
                     "politics": ("FactionWar",)}
         self.s["WC3PocWarSequence"] = 0
         self.s["WC3PocWarEpisode"] = defaultdict(int)
@@ -72,6 +72,31 @@ class AccordRuntimeTests(unittest.TestCase):
         s["WC3PocCouncilRounds"] = 20
         self.war(1, 2)
         self.assertEqual(s["WC3PocCoastalWar"][1], 2)
+
+    def test_renewal_keeps_remaining_time_but_cannot_stack_or_renew_during_war(self):
+        s = self.s
+        term, left = s["WC3Poc_AccordTerm"], s["WC3Poc_AccordLeft"]
+        self.assertFalse(term(0, 0, 2, 1, True))
+        self.assertTrue(self.sign(0, 0, 2, 1))
+        self.assertTrue(self.sign(0, 0, 2, 2))
+        s["WC3PocCouncilRounds"] = 14
+        self.assertFalse(term(0, 0, 2, 1, True))
+        s["WC3PocCouncilRounds"] = 15
+        self.open = False
+        self.assertFalse(term(0, 0, 2, 1, True))
+        self.open = True
+        s["WC3PocCoastalWar"][2] = 3
+        self.assertFalse(term(0, 0, 2, 1, True))
+        s["WC3PocCoastalWar"][2] = 0
+        self.assertTrue(term(0, 0, 2, 1, True))
+        self.assertEqual((left(2, 1, 1), left(2, 1, 2)), (15, 5))
+        self.assertFalse(term(1, 1, 1, 1, True))
+        self.assertEqual(self.payments, [(0, 70, 10), (0, 85, 12), (0, 70, 10)])
+        s["WC3PocCouncilRounds"] = 20
+        self.assertFalse(term(0, 0, 2, 2, True))  # Expired is a new signature.
+        self.assertEqual(self.tariff(0, 3), 1)
+        self.war(1, 2)
+        self.assertEqual(self.tariff(0, 3), 0)
 
     def test_all_faction_pairs_have_distinct_reciprocal_treaty_slots(self):
         key=self.s["WC3Poc_AccordKey"]

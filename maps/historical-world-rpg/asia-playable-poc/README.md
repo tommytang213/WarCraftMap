@@ -204,6 +204,9 @@ while repeatedly selling into a nearly filled market lowers its offer.
 
 A commissioned envoy at a foreign seat can sign a 12-round trade accord
 (`-pact trade`) or a 14-round non-aggression pact (`-pact nonaggression`).
+In the final 3 council rounds, renew either agreement at the same foreign
+seat with `-pact renewtrade` or `-pact renewnonaggression`. The original
+fee applies and any remaining rounds carry over.
 Trade reduces buying prices at the partner's open markets. Non-aggression
 blocks either faction from starting a war against the other. These are
 separate agreements from defensive alliances.

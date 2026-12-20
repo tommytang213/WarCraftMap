@@ -2953,5 +2953,8 @@
   "Guangzhou gets a small rice order under both clerks' signatures; neither network controls the buyer list.": "廣州接獲由兩位書記聯署的小額米糧訂單，買家名單不由任何一方獨佔。",
   "/8. -warehouse store N Q / take N Q (leave Q out for 1 lot).": "/8。使用 -warehouse store N Q 存入或 -warehouse take N Q 取出；省略數量 Q 即調動 1 批。",
   "Moved ": "已調動 ",
-  " lots of ": " 批 "
+  " lots of ": " 批 ",
+  "In an accord's final 3 rounds use -pact renewtrade or -pact renewnonaggression at that foreign seat. Same fee; remaining rounds are kept.": "協議最後 3 輪可到原外方首府輸入 -pact renewtrade 或 -pact renewnonaggression；費用不變，餘下輪數會保留。",
+  "Accord renewed. Its existing rounds and the full new term both count.": "協議已續期，原有餘下輪數與新一整期一併計算。",
+  "Renew in the final 3 rounds at the same foreign seat. Both seats must be open, both factions at peace, and the usual fee and trust still apply.": "請於最後 3 輪前往原外方首府續期。雙方首府須開放通商，兩個勢力須處於和平，並符合原有費用與信任要求。"
 }
