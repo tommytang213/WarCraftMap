@@ -14,6 +14,7 @@ LIST, IMP = "(listfile)", "war3map.imp"
 FIXTURE_W3T = "war3map.w3t"
 REVIEWED_FIXTURE_W3T = "5b848131d78e11d0a7ef1e860bf77f0f95becd9b3bfb8151811d80d237964a12"
 REVIEWED_GEAR_FIXTURE_W3T = "2605e94edcc05fb41ac9188d79b63ffa56216c9c71ac5ddaf587813e8cf024d8"
+REVIEWED_WORLD_GEAR_W3T = "461294278cb9542d9480d5bd0fcf1eeb8a669a45a8401e455d3e6813c9e0912b"
 HDR = struct.Struct("<4sIIHHIIII")
 
 
@@ -67,9 +68,14 @@ def import_table(raw, names):
         b"\x0d" + n.encode("ascii") + b"\0" for n in names)
 
 
-def append_imports(archive, assets, *, fixture_w3t=None):
+def append_imports(archive, assets, *, fixture_w3t=None, gear_w3t=None):
+    if fixture_w3t is not None and gear_w3t is not None:
+        raise ValueError("do not mix fixture and world gear item manifests")
     if fixture_w3t is not None and (type(fixture_w3t) is not bytes or digest(fixture_w3t) not in (REVIEWED_FIXTURE_W3T, REVIEWED_GEAR_FIXTURE_W3T)):
         raise ValueError("only the reviewed satchel fixture object member may be added")
+    if gear_w3t is not None and (type(gear_w3t) is not bytes or digest(gear_w3t) != REVIEWED_WORLD_GEAR_W3T):
+        raise ValueError("only the reviewed world gear item member may be added")
+    item_w3t = gear_w3t if gear_w3t is not None else fixture_w3t
     if not isinstance(assets, dict) or not 0 < len(assets) <= 256:
         raise ValueError("invalid asset count")
     for name, content in assets.items():
@@ -99,9 +105,9 @@ def append_imports(archive, assets, *, fixture_w3t=None):
     imp_idx, imp = metadata(archive, IMP)
     raw = raw or b""
     known = {key(n.decode("utf-8")) for n in raw.splitlines()}
-    if fixture_w3t is not None and (key(FIXTURE_W3T) in known or pair(FIXTURE_W3T) in active):
-        raise ValueError("fixture object member would shadow an inherited one")
-    extra = (FIXTURE_W3T,) if fixture_w3t is not None else ()
+    if item_w3t is not None and (key(FIXTURE_W3T) in known or pair(FIXTURE_W3T) in active):
+        raise ValueError("authored item member would shadow an inherited one")
+    extra = (FIXTURE_W3T,) if item_w3t is not None else ()
     if known.intersection(map(key, names)):
         raise ValueError("case/slash collision in original listfile")
     if raw and not raw.endswith((b"\r", b"\n")):
@@ -109,8 +115,8 @@ def append_imports(archive, assets, *, fixture_w3t=None):
     raw += b"".join(n.encode("ascii")+b"\r\n" for n in (LIST, IMP, *names, *extra) if key(n) not in known)
     entries = [(LIST,raw,list_idx),(IMP,import_table(imp,names),imp_idx)]
     entries += [(n, assets[n], None) for n in names]
-    if fixture_w3t is not None:
-        entries.append((FIXTURE_W3T, fixture_w3t, None))
+    if item_w3t is not None:
+        entries.append((FIXTURE_W3T, item_w3t, None))
     # Do not resize: original hash-0 positions for unnamed members are unknown.
     used = sum(r[4] not in (EMPTY, DELETED) for r in hashes)
     if used+sum(i is None for _,_,i in entries) >= hn:

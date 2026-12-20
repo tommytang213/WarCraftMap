@@ -84,6 +84,14 @@ def compile_fixture(doc, *, assets, occupied_ids, existing_w3t=None, gear=None):
     rows = read_catalog(doc)
     if gear is not None:
         rows.update(read_gear_catalog(gear))
+    return pack_objects(rows, assets=assets, occupied_ids=occupied_ids, existing_w3t=existing_w3t)
+
+
+def compile_gear(doc, *, assets, occupied_ids, existing_w3t=None):
+    return pack_objects(read_gear_catalog(doc), assets=assets, occupied_ids=occupied_ids, existing_w3t=existing_w3t)
+
+
+def pack_objects(rows, *, assets, occupied_ids, existing_w3t):
     if existing_w3t is not None or set(rows).intersection(occupied_ids):
         raise ValueError("fixture cannot replace or shadow any map item")
     for v in rows.values():

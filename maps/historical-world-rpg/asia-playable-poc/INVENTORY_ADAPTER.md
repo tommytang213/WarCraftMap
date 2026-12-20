@@ -102,3 +102,10 @@ per 4-second rest check at an open harbor outside combat. No benefit
 comes from a piece in the bag or from an enemy-owned, illusory, aboard or
 dead wearer. These effects and controls are still isolated and modeled
 offline, not native-verified or ready for player handoff.
+
+The separate `--world-gear` internal candidate opts into the same verified
+satchel code with only the 6 real ZE objects and matching portraits. It
+removes test issuance functions, controls, translatable strings, and ZI
+object definitions, rather than hiding the fixtures. The original map is
+unaltered and the default compatible derivative remains separately
+rebuildable. This is not a release decision or native verification.
