@@ -436,6 +436,13 @@ class NativeReceiptTests(unittest.TestCase):
         self.assertEqual(compare(new, new), [])
         v32 = new.replace("9:0:"+"0,"*44+"0", "9:0:"+"0,"*45+"0").replace("31,93","32,93")
         self.assertEqual(compare(v32, v32), [])
+        expanded = ",".join(bits + "0000" for bits in accessories.split(","))
+        v33 = v32.replace(accessories, expanded).replace("32,93", "33,93")
+        self.assertEqual(compare(v33, v33), [])
+        for wrong in (v33.replace("33,93", "32,93"), v32.replace("32,93", "33,93")):
+            with self.assertRaisesRegex(ValueError, "accessory slots"):
+                last_snapshot(wrong)
+
         for wrong in (new.replace("31,93","32,93"),v32.replace("32,93","31,93")):
             with self.assertRaisesRegex(ValueError,"incomplete dated"):
                 last_snapshot(wrong)

@@ -14,11 +14,25 @@ SOURCE = HERE / "src/relics.j"
 class RelicTests(unittest.TestCase):
     def test_catalog_is_bounded_and_local_unlocks_match_the_port(self):
         rows = json.loads((HERE / "scenario/relics.json").read_text())
-        self.assertIn(b"WC3PocRelicCount = 21", compile_relics(rows, SOURCE.read_bytes(), 11, 4, 191))
+        self.assertIn(b"WC3PocRelicCount = 25", compile_relics(rows, SOURCE.read_bytes(), 11, 4, 206))
         with self.assertRaises(ValueError):
-            compile_relics([*rows[:5], dict(rows[5], key=1), *rows[6:]], SOURCE.read_bytes(), 11, 4, 191)
+            compile_relics([*rows[:5], dict(rows[5], key=1), *rows[6:]], SOURCE.read_bytes(), 11, 4, 206)
         with self.assertRaises(ValueError):
-            compile_relics(rows + rows[:2], SOURCE.read_bytes(), 11, 4, 191)
+            compile_relics(rows + rows[:2], SOURCE.read_bytes(), 11, 4, 206)
+        full = rows + [dict(rows[0], name=f"Test slot {i}") for i in range(7)]
+        self.assertIn(b"WC3PocRelicCount = 31", compile_relics(full[:-1], SOURCE.read_bytes(), 11, 4, 206))
+        with self.assertRaises(ValueError):
+            compile_relics(full, SOURCE.read_bytes(), 11, 4, 206)
+
+    def test_late_accessories_match_their_alternate_story_destinations(self):
+        items = json.loads((HERE / "scenario/relics.json").read_text())
+        stories = json.loads((HERE / "scenario/ports.json").read_text())["stories"]
+        for item, expected in zip(items[21:], [(196, 0), (196, 1), (197, 0), (197, 1)], strict=True):
+            story, side = expected
+            self.assertEqual((item["key"], item["gate"]), (story, "storyA" if side == 0 else "storyB"))
+            self.assertEqual(item["port"], stories[story - 1]["routes"][side]["destination"])
+            self.assertGreaterEqual(item["level"], 7)
+
 
     def test_exact_transfer_conserves_single_bonus_and_rejects_wrong_port(self):
         fields = "RelicWearer RelicOwned RelicAtCrew CrewUnit RelicLevel CrewName RelicName RelicValue RelicStat RelicRefined RelicPort CivicLevel ResearchStage"

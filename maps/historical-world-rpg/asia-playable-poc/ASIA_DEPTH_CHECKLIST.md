@@ -292,3 +292,11 @@ commendation, so the choice neither adds a permanent unique stat bonus
 nor spends a separate sponsor writ. A blocked port, lapsed alliance,
 assigned ship, or already-installed fitting does not consume the award.
 The original rank and commission rewards are unchanged.
+
+**Late-campaign accessory choices:** The 1720 book-trade chain now offers
+4 distinct accessories across its 2 follow-up stories. Each unlocks only
+after its exact decision, at that branch's actual delivery port, with
+hero levels 7–8 and normal refinement/access checks. Different decisions
+favor agility, strength, or intellect; no extra accessory slot or new
+base inventory rules. The audit witness now tracks all 25 accessories
+without changing older receipt formats.

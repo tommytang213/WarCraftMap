@@ -436,6 +436,6 @@ function WC3Poc_Audit takes player p returns nothing
     call WC3Poc_AuditCampaignLogistics(p)
     call WC3Poc_AuditInstitutions(p, i)
     call WC3Poc_AuditRow(p, 45, 0, I2S(WC3Poc_BoolAsInt(WC3PocCommonwealthAutoRice[i])) + "," + I2S(WC3Poc_BoolAsInt(WC3PocCommonwealthAutoRepair[i])) + "," + I2S(WC3Poc_BoolAsInt(WC3PocPatrolPublicWatch[i])))
-    call WC3Poc_AuditRow(p, 99, 0, "32," + I2S(WC3PocAuditRows))
+    call WC3Poc_AuditRow(p, 99, 0, "33," + I2S(WC3PocAuditRows))
     set u = null
 endfunction

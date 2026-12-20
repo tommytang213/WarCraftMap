@@ -229,5 +229,49 @@
     "gate": "storyA",
     "key": 190,
     "source": "Open a local rack in The Copyist's Dry Shelf."
+  },
+  {
+    "name": "Quay Binder's Awl",
+    "grade": "Masterwork",
+    "port": 11,
+    "level": 8,
+    "stat": "AGI",
+    "bonus": 6,
+    "gate": "storyA",
+    "key": 196,
+    "source": "Open the public return shelf at Nagasaki."
+  },
+  {
+    "name": "Glazed Ledger Weight",
+    "grade": "Rare",
+    "port": 2,
+    "level": 7,
+    "stat": "STR",
+    "bonus": 5,
+    "gate": "storyB",
+    "key": 196,
+    "source": "Order glazed weights for the binder from Quanzhou."
+  },
+  {
+    "name": "Ryukyu Reading-Shelf Wedge",
+    "grade": "Masterwork",
+    "port": 6,
+    "level": 8,
+    "stat": "STR",
+    "bonus": 6,
+    "gate": "storyA",
+    "key": 197,
+    "source": "Build the covered shelf for the Ryukyu boat crews."
+  },
+  {
+    "name": "Manila Book-Cover Sample",
+    "grade": "Rare",
+    "port": 8,
+    "level": 7,
+    "stat": "INT",
+    "bonus": 5,
+    "gate": "storyB",
+    "key": 197,
+    "source": "Commission fresh book covers from Manila."
   }
 ]

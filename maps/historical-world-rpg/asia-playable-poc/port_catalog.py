@@ -503,8 +503,9 @@ def compile_gazette(rows, template, port_count, goods_count):
 
 
 def compile_relics(rows, template, port_count, crew_count, story_count=0):
+    # Player relic state uses a 32-slot stride with index 0 reserved.
     marker = b"    // @RELIC_CATALOG@"
-    if not isinstance(rows, list) or not 1 <= len(rows) <= 21 or template.count(marker) != 1:
+    if not isinstance(rows, list) or not 1 <= len(rows) < 32 or template.count(marker) != 1:
         raise ValueError("invalid relic count or catalog marker")
     gates = {"clue": (1, 3), "watch": (2, port_count), "voyage": (3, crew_count),
              "free": (4, port_count), "story": (5, story_count), "storyA": (6, story_count),
