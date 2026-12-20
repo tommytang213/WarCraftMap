@@ -31,12 +31,17 @@ function WC3Poc_ChooseWarGoal takes integer f, integer rival returns integer
     local integer port = 1
     local integer goal = 0
     local integer score = 0
+    local integer seat = WC3PocFactionSeat[f]
     local integer best = 0
     local boolean land = false
     local boolean bestLand = false
+    if f <= 0 or rival <= 0 or f == rival or seat <= 0 or WC3PocPoliticalOwner[seat] != f then
+        return 0
+    endif
     loop
         exitwhen port > WC3PocPortCount
-        if WC3PocPoliticalOwner[port] == rival and port != WC3PocFactionSeat[rival] and port != WC3PocFactionSeat[f] then
+        // A cheap target without a verified inland post cannot become a front.
+        if WC3PocPoliticalOwner[port] == rival and port != WC3PocFactionSeat[rival] and port != seat and (WC3PocFrontLandingX[port] != WC3PocFrontPostX[port] or WC3PocFrontLandingY[port] != WC3PocFrontPostY[port]) then
             set score = WC3PocFactionPower[f] - WC3PocPoliticalDefense[port] - WC3Poc_GarrisonStrength(port, rival)
             set land = WC3PocMarchCount[WC3Poc_MarchKey(f, port)] > 0
             if score > best or (score > 0 and score == best and land and not bestLand) then

@@ -11,7 +11,7 @@ class PoliticsRuntimeTests(unittest.TestCase):
     def setup_war(self, defense=0, funds=12):
         fields = (
             "Allegiance PoliticalOwner CoastalWar FactionSeat FactionPower PoliticalDefense MarchCount "
-            "FactionWarChest FactionCampaignGoal FactionExhaustion FrontStage CoastalBulletin "
+            "FactionWarChest FactionCampaignGoal FactionExhaustion FrontStage FrontLandingX FrontLandingY FrontPostX FrontPostY CoastalBulletin "
             "PortName FactionName CoastalTruce PoliticalPressure PortRepairUntil Privateer FactionRival MarketOffer OfferCap FactionSupplyReserve FactionTributeTo FactionTributeUntil PortRespect PirateBanUntil"
         )
         s = {f"WC3Poc{name}": defaultdict(int) for name in fields.split()}
@@ -44,6 +44,7 @@ class PoliticsRuntimeTests(unittest.TestCase):
             "FactionPower": {1: 6},
             "FactionWarChest": {1: funds},
             "PoliticalDefense": {3: 3},
+            "FrontLandingX": {3:64.,4:128.}, "FrontPostX": {3:384.,4:512.},
             "PortName": {1: "East Seat", 2: "West Seat", 3: "Peripheral Port"},
             "FactionName": {1: "East", 2: "West"},
             "FactionRival": {1: 2},
@@ -351,3 +352,22 @@ class PoliticsRuntimeTests(unittest.TestCase):
         self.assertTrue(any("another supplied, unopposed council round" in line for _,line in output))
         self.assertTrue(any("-company assault N" in line for _,line in output))
         self.assertEqual(s["WC3PocFactionWarChest"][1],5)
+
+    def test_council_does_not_petition_against_a_port_without_a_front(self):
+        s, notices, _ = self.setup_war()
+        s["WC3PocPortCount"] = 5
+        s["WC3PocPoliticalOwner"][5] = 2
+        s["WC3PocPoliticalDefense"][5] = 0  # Cheapest, but no inland post.
+        choose = s["WC3Poc_ChooseWarGoal"]
+        self.assertEqual(choose(1,2),3)
+        s["WC3PocFrontPostX"][3] = s["WC3PocFrontLandingX"][3]
+        self.assertEqual(choose(1,2),0)
+        s["WC3PocCouncilRounds"] = 4
+        s["WC3PocPortRespect"][1] = 12
+        calls = []
+        s["WC3Poc_StoryCost"] = lambda *args:(calls.append(args) or True)
+        self.assertFalse(s["WC3Poc_PetitionWar"](0,0,1))
+        self.assertEqual((notices,calls),([],[]))
+        s["WC3PocFrontPostX"][3] = 384.
+        s["WC3PocPoliticalOwner"][1] = 0
+        self.assertEqual(choose(1,2),0)
