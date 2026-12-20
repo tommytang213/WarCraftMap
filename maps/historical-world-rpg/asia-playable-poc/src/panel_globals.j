@@ -87,3 +87,7 @@
     integer array WC3PocDiplomacyMember
     integer array WC3PocDiplomacyForm
     integer array WC3PocDiplomacyTreasury
+    integer array WC3PocFaithMenuAffiliation
+    integer array WC3PocFaithMenuTier
+    integer array WC3PocFaithMenuFaction
+    integer array WC3PocFaithMenuHost

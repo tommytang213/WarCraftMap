@@ -104,80 +104,65 @@ function WC3Poc_FaithCivic takes player p, integer i, integer port, boolean fund
     return true
 endfunction
 
-function WC3Poc_FaithChat takes nothing returns nothing
-    local player p = GetTriggerPlayer()
-    local integer i = GetPlayerId(p)
-    local integer port = WC3Poc_LocalPort(p)
+function WC3Poc_FaithBoard takes player p, integer i, integer port returns nothing
     local integer current = WC3PocFaith[i]
     local integer host = WC3PocFaithHost[port]
     local integer supported = WC3PocFaithSupport[i]
-    local string cmd = GetEventPlayerChatString()
     local integer f = WC3PocAllegiance[i]
     local integer n = 1
-    local integer slot = 0
-    local boolean fund = false
-    if cmd == "-faith" then
-        if current == 0 then
-            call WC3Poc_Say(p, "You are unaffiliated. Affiliation is voluntary and does not gate trade or research.")
-        else
-            call WC3Poc_Say(p, "Affiliation: " + WC3PocFaithName[current] + ". Support tier " + I2S(supported) + "/2.")
+    if current == 0 then
+        call WC3Poc_Say(p, "You are unaffiliated. Affiliation is voluntary and does not gate trade or research.")
+    else
+        call WC3Poc_Say(p, "Affiliation: " + WC3PocFaithName[current] + ". Support tier " + I2S(supported) + "/2.")
+    endif
+    loop
+        exitwhen n > 2
+        call WC3Poc_Say(p, WC3PocFaithName[n] + " | local community: " + I2S(WC3PocFaithShare[port * 4 + n]) + "% | influence: " + I2S(WC3Poc_FaithInfluence(n)) + " | your relief: " + I2S(WC3Poc_FaithPercent(i, n)) + "% | cap: " + I2S(WC3PocFaithCap[n]) + "%")
+        if f != 0 and WC3PocFaithPatron[f * 4 + n] then
+            call WC3Poc_Say(p, WC3PocFaithName[n] + " has a grant from " + WC3PocFactionName[f] + ".")
         endif
-        loop
-            exitwhen n > 2
-            call WC3Poc_Say(p, WC3PocFaithName[n] + " | local community: " + I2S(WC3PocFaithShare[port * 4 + n]) + "% | influence: " + I2S(WC3Poc_FaithInfluence(n)) + " | your relief: " + I2S(WC3Poc_FaithPercent(i, n)) + "% | cap: " + I2S(WC3PocFaithCap[n]) + "%")
-            if f != 0 and WC3PocFaithPatron[f * 4 + n] then
-                call WC3Poc_Say(p, WC3PocFaithName[n] + " has a grant from " + WC3PocFactionName[f] + ".")
-            endif
-            set n = n + 1
-        endloop
-        if host != 0 then
-            call WC3Poc_Say(p, WC3PocFaithName[host] + " meets here. Enroll or support with 5 local trust. -faith join / switch / support / leave.")
+        set n = n + 1
+    endloop
+    if host != 0 then
+        call WC3Poc_Say(p, WC3PocFaithName[host] + " meets here. Enroll or support with 5 local trust. -faith join / switch / support / leave.")
+    endif
+    call WC3Poc_Say(p, "At an open faction seat: -faith sponsor 1 (schools) or 2 (shrines). Use -faith withdraw 1 or 2 to end a grant. Recent changes: -faith history.")
+    if port > 0 and port == WC3PocFreePort[i] and WC3Poc_CommonwealthGoverns(i, port) then
+        if WC3PocFaithCivicGrant[i] then
+            call WC3Poc_Say(p, "Your civic grant is funded. It contributes influence for both networks while the capital is stable.")
         endif
-        call WC3Poc_Say(p, "At an open faction seat: -faith sponsor 1 (schools) or 2 (shrines). Use -faith withdraw 1 or 2 to end a grant. Recent changes: -faith history.")
-        if port > 0 and port == WC3PocFreePort[i] and WC3Poc_CommonwealthGoverns(i, port) then
-            if WC3PocFaithCivicGrant[i] then
-                call WC3Poc_Say(p, "Your civic grant is funded. It contributes influence for both networks while the capital is stable.")
-            endif
-            call WC3Poc_Say(p, "Capital policy: -faith civic funds both networks (9 public credits); -faith civic end withdraws support.")
-        endif
+        call WC3Poc_Say(p, "Capital policy: -faith civic funds both networks (9 public credits); -faith civic end withdraws support.")
+    endif
         // @FAITH_HELP@
-    elseif cmd == "-faith civic" or cmd == "-faith civic end" then
-        call WC3Poc_FaithCivic(p, i, port, cmd == "-faith civic")
-    elseif cmd == "-faith history" then
-        set n = IMaxBJ(1, WC3PocFaithChanges[i] - 7)
-        loop
-            exitwhen n > WC3PocFaithChanges[i]
-            set slot = (i * 8 + ModuloInteger(n - 1, 8)) * 8
-            call WC3Poc_Say(p, "Affiliation record " + I2S(n) + " | council round " + I2S(WC3PocFaithHistory[slot + 1]) + " | " + WC3PocFaithName[WC3PocFaithHistory[slot + 2]] + " -> " + WC3PocFaithName[WC3PocFaithHistory[slot + 3]])
-            set n = n + 1
-        endloop
-    elseif cmd == "-faith sponsor 1" or cmd == "-faith sponsor 2" or cmd == "-faith withdraw 1" or cmd == "-faith withdraw 2" then
-        set fund = cmd == "-faith sponsor 1" or cmd == "-faith sponsor 2"
-        if cmd == "-faith sponsor 2" or cmd == "-faith withdraw 2" then
-            set n = 2
-        endif
-        if WC3Poc_FaithSponsor(p, i, port, n, fund) then
-            if fund then
-                call WC3Poc_Say(p, "Faction grant recorded. Influence increases without changing anyone's affiliation.")
-            else
-                call WC3Poc_Say(p, "Faction grant withdrawn. No refund or affiliation change.")
-            endif
-        elseif fund then
-            call WC3Poc_Say(p, "A new grant requires your open faction seat at peace, 12 local trust and 45 gold.")
-        else
-            call WC3Poc_Say(p, "Withdraw an existing grant at your open faction seat at peace with 12 local trust.")
-        endif
-    elseif cmd == "-faith leave" or cmd == "-faith join" or cmd == "-faith switch" then
+endfunction
+
+function WC3Poc_FaithHistoryRead takes player p, integer i returns nothing
+    local integer n = 1
+    local integer slot = 0
+    set n = IMaxBJ(1, WC3PocFaithChanges[i] - 7)
+    loop
+        exitwhen n > WC3PocFaithChanges[i]
+        set slot = (i * 8 + ModuloInteger(n - 1, 8)) * 8
+        call WC3Poc_Say(p, "Affiliation record " + I2S(n) + " | council round " + I2S(WC3PocFaithHistory[slot + 1]) + " | " + WC3PocFaithName[WC3PocFaithHistory[slot + 2]] + " -> " + WC3PocFaithName[WC3PocFaithHistory[slot + 3]])
+        set n = n + 1
+    endloop
+endfunction
+
+function WC3Poc_FaithPersonal takes player p, integer i, integer port, integer action returns nothing
+    local integer current = WC3PocFaith[i]
+    local integer host = WC3PocFaithHost[port]
+    local integer supported = WC3PocFaithSupport[i]
+    if action >= 1 and action <= 3 then
         if WC3PocFaithChanges[i] != 0 and WC3PocCouncilRounds < WC3PocFaithChangedAt[i] + 3 then
             call WC3Poc_Say(p, "Wait 3 council rounds between affiliation changes.")
-        elseif cmd == "-faith leave" then
+        elseif action == 3 then
             if current != 0 then
                 call WC3Poc_FaithChange(i, 0, port, 0, 0)
                 call WC3Poc_Say(p, "You are unaffiliated. Former support is not transferable or refundable.")
             endif
         elseif host == 0 or not WC3Poc_PoliticalTradeOpen(p, port) or WC3PocPortRespect[i * 32 + port] < 5 then
             call WC3Poc_Say(p, "You need access to a host port and 5 local trust.")
-        elseif current == host or (current != 0 and cmd == "-faith join") or (current == 0 and cmd == "-faith switch") then
+        elseif current == host or (current != 0 and action == 1) or (current == 0 and action == 2) then
             call WC3Poc_Say(p, "Use join if unaffiliated or switch at a different network's host.")
         elseif not WC3Poc_StoryCost(p, 10, 0) then
             call WC3Poc_Say(p, "Joining or switching costs 10 gold.")
@@ -190,7 +175,7 @@ function WC3Poc_FaithChat takes nothing returns nothing
             endif
             call WC3Poc_Say(p, "Joined " + WC3PocFaithName[host] + ". Support is optional.")
         endif
-    elseif cmd == "-faith support" then
+    elseif action == 4 then
         if host == 0 or not WC3Poc_PoliticalTradeOpen(p, port) or WC3PocPortRespect[i * 32 + port] < 5 then
             call WC3Poc_Say(p, "You need access to a host port and 5 local trust.")
         elseif current != host or supported >= 2 then
@@ -201,6 +186,48 @@ function WC3Poc_FaithChat takes nothing returns nothing
         else
             call WC3Poc_Say(p, "Support costs " + I2S(5 + 5 * supported) + " gold.")
         endif
+    endif
+endfunction
+
+function WC3Poc_FaithGrant takes player p, integer i, integer port, integer n, boolean fund returns nothing
+    if WC3Poc_FaithSponsor(p, i, port, n, fund) then
+        if fund then
+            call WC3Poc_Say(p, "Faction grant recorded. Influence increases without changing anyone's affiliation.")
+        else
+            call WC3Poc_Say(p, "Faction grant withdrawn. No refund or affiliation change.")
+        endif
+    elseif fund then
+        call WC3Poc_Say(p, "A new grant requires your open faction seat at peace, 12 local trust and 45 gold.")
+    else
+        call WC3Poc_Say(p, "Withdraw an existing grant at your open faction seat at peace with 12 local trust.")
+    endif
+endfunction
+
+function WC3Poc_FaithChat takes nothing returns nothing
+    local player p = GetTriggerPlayer()
+    local integer i = GetPlayerId(p)
+    local integer port = WC3Poc_LocalPort(p)
+    local string cmd = GetEventPlayerChatString()
+    local integer n = 1
+    if cmd == "-faith" then
+        call WC3Poc_FaithBoard(p, i, port)
+    elseif cmd == "-faith civic" or cmd == "-faith civic end" then
+        call WC3Poc_FaithCivic(p, i, port, cmd == "-faith civic")
+    elseif cmd == "-faith history" then
+        call WC3Poc_FaithHistoryRead(p, i)
+    elseif cmd == "-faith sponsor 1" or cmd == "-faith sponsor 2" or cmd == "-faith withdraw 1" or cmd == "-faith withdraw 2" then
+        if cmd == "-faith sponsor 2" or cmd == "-faith withdraw 2" then
+            set n = 2
+        endif
+        call WC3Poc_FaithGrant(p, i, port, n, cmd == "-faith sponsor 1" or cmd == "-faith sponsor 2")
+    elseif cmd == "-faith join" then
+        call WC3Poc_FaithPersonal(p, i, port, 1)
+    elseif cmd == "-faith switch" then
+        call WC3Poc_FaithPersonal(p, i, port, 2)
+    elseif cmd == "-faith leave" then
+        call WC3Poc_FaithPersonal(p, i, port, 3)
+    elseif cmd == "-faith support" then
+        call WC3Poc_FaithPersonal(p, i, port, 4)
     endif
     set p = null
 endfunction

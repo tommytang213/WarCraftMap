@@ -1189,6 +1189,83 @@ function WC3Poc_ResearchMenuAdd takes integer i, integer action, string label re
     set WC3PocResearchMenuButton[i * 24 + action] = DialogAddButton(WC3PocResearchMenu[i], label, 0)
 endfunction
 
+function WC3Poc_FaithMenuShow takes player p, integer i, integer selection, integer port returns nothing
+    local integer current = WC3PocFaith[i]
+    local integer host = WC3PocFaithHost[port]
+    local integer f = WC3PocAllegiance[i]
+    set WC3PocFaithMenuAffiliation[i] = current
+    set WC3PocFaithMenuHost[i] = host
+    set WC3PocFaithMenuTier[i] = WC3PocFaithSupport[i]
+    set WC3PocFaithMenuFaction[i] = f
+    if selection == -11 then
+        call DialogSetMessage(WC3PocResearchMenu[i], "Leave your current affiliation?")
+        call WC3Poc_Say(p, "Previous support is not refunded or transferred.")
+        call WC3Poc_ResearchMenuAdd(i, 3, "Confirm leaving your affiliation")
+        call WC3Poc_ResearchMenuAdd(i, 15, "Keep your current affiliation")
+    else
+        call DialogSetMessage(WC3PocResearchMenu[i], "Voluntary affiliations and civic grants")
+        if host > 0 then
+            if current == 0 then
+                call WC3Poc_ResearchMenuAdd(i, 1, "Join for 10 gold: " + WC3PocFaithName[host])
+            elseif current != host then
+                call WC3Poc_ResearchMenuAdd(i, 2, "Switch for 10 gold and 1 trust: " + WC3PocFaithName[host])
+            elseif WC3PocFaithSupport[i] < 2 then
+                call WC3Poc_ResearchMenuAdd(i, 4, "Support your network (gold): " + I2S(5 + 5 * WC3PocFaithSupport[i]))
+            endif
+        endif
+        if current != 0 then
+            call WC3Poc_ResearchMenuAdd(i, 3, "Leave your current affiliation")
+        endif
+        if f > 0 and port == WC3PocFactionSeat[f] then
+            if WC3PocFaithPatron[f * 4 + 1] then
+                call WC3Poc_ResearchMenuAdd(i, 7, "Withdraw the schools grant")
+            else
+                call WC3Poc_ResearchMenuAdd(i, 5, "Sponsor schools (45 gold)")
+            endif
+            if WC3PocFaithPatron[f * 4 + 2] then
+                call WC3Poc_ResearchMenuAdd(i, 8, "Withdraw the shrines grant")
+            else
+                call WC3Poc_ResearchMenuAdd(i, 6, "Sponsor shrines (45 gold)")
+            endif
+        endif
+        if port > 0 and port == WC3PocFreePort[i] and WC3Poc_CommonwealthGoverns(i, port) then
+            if WC3PocFaithCivicGrant[i] then
+                call WC3Poc_ResearchMenuAdd(i, 10, "End the commonwealth faith grant")
+            else
+                call WC3Poc_ResearchMenuAdd(i, 9, "Fund both networks (9 public gold)")
+            endif
+        endif
+        call WC3Poc_ResearchMenuAdd(i, 11, "View affiliation history")
+        call WC3Poc_ResearchMenuAdd(i, 12, "Read local communities and influence")
+        call WC3Poc_ResearchMenuAdd(i, 21, "Back to research")
+    endif
+endfunction
+
+function WC3Poc_FaithMenuAction takes player p, integer i, integer selection, integer port, integer action returns integer
+    if action == 21 then
+        return 0
+    elseif port != WC3PocResearchMenuPort[i] or WC3PocFaith[i] != WC3PocFaithMenuAffiliation[i] or WC3PocFaithHost[port] != WC3PocFaithMenuHost[i] or WC3PocAllegiance[i] != WC3PocFaithMenuFaction[i] then
+        return -10
+    elseif selection == -11 then
+        if action == 3 then
+            call WC3Poc_FaithPersonal(p, i, port, 3)
+        endif
+    elseif action == 3 then
+        return -11
+    elseif action == 1 or action == 2 or (action == 4 and WC3PocFaithSupport[i] == WC3PocFaithMenuTier[i]) then
+        call WC3Poc_FaithPersonal(p, i, port, action)
+    elseif action >= 5 and action <= 8 then
+        call WC3Poc_FaithGrant(p, i, port, 1 + ModuloInteger(action - 5, 2), action <= 6)
+    elseif action == 9 or action == 10 then
+        call WC3Poc_FaithCivic(p, i, port, action == 9)
+    elseif action == 11 then
+        call WC3Poc_FaithHistoryRead(p, i)
+    elseif action == 12 then
+        call WC3Poc_FaithBoard(p, i, port)
+    endif
+    return -10
+endfunction
+
 function WC3Poc_ResearchMenuShow takes player p, integer i, integer selection returns nothing
     local integer n = 0
     local integer port = WC3Poc_LocalPort(p)
@@ -1205,7 +1282,9 @@ function WC3Poc_ResearchMenuShow takes player p, integer i, integer selection re
     set WC3PocResearchMenuPort[i] = port
     set WC3PocResearchMenuGold[i] = 0
     set WC3PocResearchMenuLumber[i] = 0
-    if selection == -1 and tier > 0 then
+    if selection <= -10 then
+        call WC3Poc_FaithMenuShow(p, i, selection, port)
+    elseif selection == -1 and tier > 0 then
         call DialogSetMessage(WC3PocResearchMenu[i], WC3PocTechTitle[tier] + " | " + WC3PocPortName[port])
         call WC3Poc_CivicStudyNotice(p, tier)
         if WC3PocResearchStage[i] < tier and WC3Poc_PoliticalTradeOpen(p, port) then
@@ -1231,9 +1310,10 @@ function WC3Poc_ResearchMenuShow takes player p, integer i, integer selection re
         if tier > 0 then
             call WC3Poc_ResearchMenuAdd(i, 19, "Local civic school: " + WC3PocTechTitle[tier])
         endif
+        call WC3Poc_ResearchMenuAdd(i, 18, "Faith networks and grants")
         set n = 1
         loop
-            exitwhen n > WC3PocBranchStudyCount or n >= 19
+            exitwhen n > WC3PocBranchStudyCount or n >= 18
             call WC3Poc_ResearchMenuAdd(i, n, WC3PocBranchStudyName[n] + WC3Poc_BranchStudyStatus(p, i, n, year))
             set n = n + 1
         endloop
@@ -1250,6 +1330,10 @@ function WC3Poc_ResearchMenuAction takes player p, integer i, integer action ret
     if action == 22 then
         call DialogDisplay(p, WC3PocHarborPanel[i], true)
         return
+    elseif selection <= -10 then
+        set selection = WC3Poc_FaithMenuAction(p, i, selection, port, action)
+    elseif action == 18 and selection == 0 then
+        set selection = -10
     elseif action == 19 and selection == 0 and port == WC3PocResearchMenuPort[i] then
         set selection = -1
     elseif action > 0 and action < 19 and action <= WC3PocBranchStudyCount and selection == 0 then
@@ -2011,7 +2095,7 @@ function WC3Poc_PanelInit takes nothing returns nothing
             set WC3PocHarborPanelOption[key + 18] = DialogAddButton(picker, "Private warehouse", 87)
             set WC3PocHarborPanelOption[key + 19] = DialogAddButton(picker, "Ships and cargo assignment", 68)
             set WC3PocHarborPanelOption[key + 20] = DialogAddButton(picker, "Land companies", 77)
-            set WC3PocHarborPanelOption[key + 21] = DialogAddButton(picker, "Research and institutions", 82)
+            set WC3PocHarborPanelOption[key + 21] = DialogAddButton(picker, "Research, institutions and faith", 82)
             set WC3PocHarborPanelOption[key + 22] = DialogAddButton(picker, "Harbor council and bank", 75)
             set WC3PocHarborPanelOption[key + 23] = DialogAddButton(picker, "Diplomacy and commissions", 86)
             set WC3PocHarborPanelOption[key + 5] = DialogAddButton(picker, "Back to the map", 27)

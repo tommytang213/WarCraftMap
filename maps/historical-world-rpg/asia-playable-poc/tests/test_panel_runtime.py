@@ -475,6 +475,7 @@ class PanelTests(unittest.TestCase):
         port=[2]
         block=[0]
         g=dict(WC3PocResearchMenuSelected={0:0},WC3Poc_LocalPort=lambda _:port[0],
+               WC3Poc_FaithMenuAction=lambda *_:-10,
                udg_Date={0:1660},WC3PocCivicSchool={2:2,3:1},WC3PocHarborPanel={0:"home"},
                DialogDisplay=lambda *_:None, WC3PocResearchMenuPort={0:2},
                WC3PocBranchStudyCount=10,WC3PocBranchStudyPort={4:2},
@@ -643,3 +644,31 @@ class PanelTests(unittest.TestCase):
         self.assertEqual(calls.pop(),("amend",0,0,2,2))
         self.assertEqual(act(0,0,10,0,4),10)
         self.assertEqual(calls.pop(),("rice",0,0,0,False))
+
+    def test_faith_leaving_requires_confirmation_and_stale_support_price_is_rejected(self):
+        calls=[]
+        g=dict(WC3PocResearchMenuPort={0:3},WC3PocFaith={0:1},WC3PocFaithHost={3:1},
+               WC3PocFaithMenuAffiliation={0:1},WC3PocFaithMenuHost={0:1},
+               WC3PocAllegiance={0:2},WC3PocFaithMenuFaction={0:2},
+               WC3PocFaithSupport={0:1},WC3PocFaithMenuTier={0:0},ModuloInteger=lambda a,b:a%b,
+               WC3Poc_FaithPersonal=lambda *a:calls.append(("personal",*a)),
+               WC3Poc_FaithGrant=lambda *a:calls.append(("grant",*a)),
+               WC3Poc_FaithCivic=lambda *_:None,WC3Poc_FaithHistoryRead=lambda *_:None,
+               WC3Poc_FaithBoard=lambda *_:None)
+        run_functions(g,[(SRC,"WC3Poc_FaithMenuAction")])
+        act=g["WC3Poc_FaithMenuAction"]
+        self.assertEqual(act(0,0,-10,3,3),-11)
+        self.assertEqual(act(0,0,-11,3,15),-10)
+        self.assertEqual(act(0,0,-10,3,4),-10)
+        self.assertEqual(calls,[])
+        g["WC3PocFaithMenuTier"][0]=1
+        act(0,0,-10,3,4)
+        self.assertEqual(calls.pop(),("personal",0,0,3,4))
+        g["WC3PocFaith"][0]=2
+        act(0,0,-11,3,3)
+        self.assertEqual(calls,[])
+        g["WC3PocFaith"][0]=1
+        act(0,0,-11,3,3)
+        self.assertEqual(calls.pop(),("personal",0,0,3,3))
+        act(0,0,-10,3,8)
+        self.assertEqual(calls.pop(),("grant",0,0,3,2,False))

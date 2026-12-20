@@ -33,7 +33,7 @@ class FaithRuntimeTests(unittest.TestCase):
                       WC3PocPortCount=2, WC3PocFactionCount=2, WC3Poc_StoryCost=self.pay,
                       WC3Poc_PoliticalTradeOpen=lambda p, port: self.access, WC3Poc_Say=lambda *_: None)
         run_functions(self.s, [(SOURCE, "WC3Poc_" + n) for n in (
-            "FaithInfluence", "FaithPercent", "FaithRelief", "FaithChange", "FaithSponsor", "FaithCivic", "FaithChat"
+            "FaithInfluence", "FaithPercent", "FaithRelief", "FaithChange", "FaithSponsor", "FaithCivic", "FaithBoard", "FaithHistoryRead", "FaithPersonal", "FaithGrant", "FaithChat"
         )] + [(SOURCE.with_name("commonwealth.j"), "WC3Poc_Commonwealth" + n)
               for n in ("Capital", "Governs")])
 
