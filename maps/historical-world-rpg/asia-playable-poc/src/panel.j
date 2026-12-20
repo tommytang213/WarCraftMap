@@ -2057,11 +2057,171 @@ function WC3Poc_ChartMenuClick takes player p, integer i, button clicked returns
     endloop
 endfunction
 
+function WC3Poc_CrewMenuAdd takes integer i, integer action, string label returns nothing
+    set WC3PocCrewMenuButton[i * 24 + action] = DialogAddButton(WC3PocCrewMenu[i], label, 0)
+endfunction
+
+function WC3Poc_CrewMenuQuote takes integer key, integer action, boolean lumber returns integer
+    local integer setId = ModuloInteger(action - 11, 3)
+    if action == 5 then
+        if lumber then
+            return WC3PocCrewLumber[ModuloInteger(key, 8)]
+        endif
+        return WC3PocCrewGold[ModuloInteger(key, 8)]
+    endif
+    if setId == 0 or WC3PocCrewGearOwned[WC3Poc_GearKey(key, setId, action <= 13)] then
+        return 0
+    endif
+    if lumber then
+        return WC3PocEquipmentLumber[setId]
+    endif
+    return WC3PocEquipmentGold[setId]
+endfunction
+
+function WC3Poc_CrewMenuShow takes player p, integer i, integer n, integer pending returns nothing
+    local integer action = 0
+    local integer key = i * 8 + n
+    local integer home = WC3PocCrewPort[n]
+    local unit u = WC3PocCrewUnit[key]
+    call DialogClear(WC3PocCrewMenu[i])
+    loop
+        exitwhen action >= 24
+        set WC3PocCrewMenuButton[i * 24 + action] = null
+        set action = action + 1
+    endloop
+    set WC3PocCrewMenuIndex[i] = n
+    set WC3PocCrewMenuUnit[i] = u
+    set WC3PocCrewMenuRequest[i] = WC3PocCrewPersonal[key]
+    set WC3PocCrewMenuCoat[i] = WC3PocCrewCoat[key]
+    set WC3PocCrewMenuKit[i] = WC3PocCrewKit[key]
+    set WC3PocCrewMenuPending[i] = pending
+    set WC3PocCrewMenuWitness[i] = null
+    if n <= 0 then
+        call DialogSetMessage(WC3PocCrewMenu[i], "Companion roster")
+        set action = 1
+        loop
+            exitwhen action > WC3PocCrewCount
+            call WC3Poc_CrewMenuAdd(i, action, WC3PocCrewName[action])
+            set action = action + 1
+        endloop
+    elseif pending != 0 then
+        set WC3PocCrewMenuGold[i] = WC3Poc_CrewMenuQuote(key, pending, false)
+        set WC3PocCrewMenuLumber[i] = WC3Poc_CrewMenuQuote(key, pending, true)
+        if WC3Poc_FindPortMatching(p, u, home) == home then
+            set WC3PocCrewMenuWitness[i] = WC3PocPortVisitor[i]
+        endif
+        call DialogSetMessage(WC3PocCrewMenu[i], WC3PocCrewName[n] + ": " + I2S(WC3PocCrewMenuGold[i]) + " gold / " + I2S(WC3PocCrewMenuLumber[i]) + " lumber.")
+        call WC3Poc_CrewMenuAdd(i, 20, "Confirm companion action")
+        call WC3Poc_CrewMenuAdd(i, 21, "Cancel companion action")
+    else
+        call DialogSetMessage(WC3PocCrewMenu[i], WC3PocCrewName[n] + " | " + WC3PocPortName[home])
+        if u == null then
+            call WC3Poc_CrewMenuAdd(i, 5, "Review recruitment: " + I2S(WC3PocCrewRespect[n]) + " standing")
+        elseif WC3Poc_CrewAlive(u, p) then
+            if WC3PocCrewPersonal[key] == 0 then
+                call WC3Poc_CrewMenuAdd(i, 6, "Accept the companion's request")
+            elseif WC3PocCrewPersonal[key] == 1 then
+                call WC3Poc_CrewMenuAdd(i, 7, "Mark the companion's destination")
+                call WC3Poc_CrewMenuAdd(i, 8, "Complete the companion's request")
+            elseif not WC3PocCrewOath[key] then
+                call WC3Poc_CrewMenuAdd(i, 9, "Swear the lasting oath at home")
+            endif
+            call WC3Poc_CrewMenuAdd(i, 10, "Compare outfit bonuses and prices")
+            call WC3Poc_CrewMenuAdd(i, 11, "Store the equipped coat")
+            call WC3Poc_CrewMenuAdd(i, 12, "Choose the Marine coat")
+            call WC3Poc_CrewMenuAdd(i, 13, "Choose the Pilot coat")
+            call WC3Poc_CrewMenuAdd(i, 14, "Store the equipped kit")
+            call WC3Poc_CrewMenuAdd(i, 15, "Choose the Marine kit")
+            call WC3Poc_CrewMenuAdd(i, 16, "Choose the Pilot kit")
+        else
+            call DialogSetMessage(WC3PocCrewMenu[i], WC3PocCrewName[n] + ": companion unavailable.")
+        endif
+        call WC3Poc_CrewMenuAdd(i, 17, "Back to the companion roster")
+    endif
+    call WC3Poc_CrewMenuAdd(i, 0, "Back to the logbook")
+    call DialogDisplay(p, WC3PocCrewMenu[i], true)
+    set u = null
+endfunction
+
+function WC3Poc_CrewMenuAction takes player p, integer i, integer action returns nothing
+    local integer n = WC3PocCrewMenuIndex[i]
+    local integer pending = WC3PocCrewMenuPending[i]
+    local integer key = i * 8 + n
+    local unit u = WC3PocCrewUnit[key]
+    local integer home = WC3PocCrewPort[n]
+    if action == 0 then
+        call DialogDisplay(p, WC3PocHarborPanel[i], true)
+    elseif n == 0 and action >= 1 and action <= WC3PocCrewCount then
+        call WC3Poc_CrewMenuShow(p, i, action, 0)
+    elseif n > 0 and n <= WC3PocCrewCount and action == 17 then
+        call WC3Poc_CrewMenuShow(p, i, 0, 0)
+    elseif n > 0 and n <= WC3PocCrewCount and u == WC3PocCrewMenuUnit[i] then
+        if action == 21 and pending != 0 then
+            call WC3Poc_CrewMenuShow(p, i, n, 0)
+        elseif action == 20 and (pending == 5 or (pending >= 11 and pending <= 16)) then
+            if WC3PocCrewMenuGold[i] == WC3Poc_CrewMenuQuote(key, pending, false) and WC3PocCrewMenuLumber[i] == WC3Poc_CrewMenuQuote(key, pending, true) and WC3PocCrewMenuWitness[i] != null and WC3Poc_FindPortMatching(p, u, home) == home and WC3PocCrewMenuWitness[i] == WC3PocPortVisitor[i] and WC3PocCrewMenuCoat[i] == WC3PocCrewCoat[key] and WC3PocCrewMenuKit[i] == WC3PocCrewKit[key] then
+                if pending == 5 and u == null then
+                    call WC3Poc_CrewRecruit(p, n, key)
+                elseif pending != 5 and WC3Poc_CrewAlive(u, p) then
+                    call WC3Poc_CrewEquip(p, n, key, ModuloInteger(pending - 11, 3), pending <= 13)
+                endif
+            else
+                call WC3Poc_Say(p, "Companion, location or quote changed. No action taken.")
+            endif
+            call WC3Poc_CrewMenuShow(p, i, n, 0)
+        elseif pending == 0 and ((action == 5 and u == null) or (action >= 11 and action <= 16 and WC3Poc_CrewAlive(u, p))) then
+            call WC3Poc_CrewMenuShow(p, i, n, action)
+        elseif pending == 0 and WC3Poc_CrewAlive(u, p) then
+            if action == 10 then
+                call WC3Poc_GearCompare(p, key)
+            elseif WC3PocCrewMenuRequest[i] == WC3PocCrewPersonal[key] then
+                if action == 6 and WC3PocCrewPersonal[key] == 0 then
+                    call WC3Poc_CrewPersonalAction(p, n, key, 1)
+                elseif action == 7 and WC3PocCrewPersonal[key] == 1 then
+                    call WC3Poc_RoutePing(p, WC3PocCrewPersonalTo[n], "Companion voyage", u)
+                elseif action == 8 and WC3PocCrewPersonal[key] == 1 then
+                    call WC3Poc_CrewPersonalAction(p, n, key, 2)
+                elseif action == 9 and WC3PocCrewPersonal[key] == 2 and not WC3PocCrewOath[key] then
+                    call WC3Poc_CrewPersonalAction(p, n, key, 3)
+                endif
+            endif
+        endif
+    endif
+    set u = null
+endfunction
+
+function WC3Poc_CrewMenuClick takes player p, integer i, button clicked returns nothing
+    local integer action = 0
+    local integer k = 0
+    if clicked == null then
+        return
+    endif
+    loop
+        exitwhen action >= 24
+        if clicked == WC3PocCrewMenuButton[i * 24 + action] then
+            loop
+                exitwhen k >= 24
+                set WC3PocCrewMenuButton[i * 24 + k] = null
+                set k = k + 1
+            endloop
+            call DialogDisplay(p, WC3PocCrewMenu[i], false)
+            call WC3Poc_CrewMenuAction(p, i, action)
+            return
+        endif
+        set action = action + 1
+    endloop
+endfunction
+
 function WC3Poc_PanelClick takes nothing returns nothing
     local player p = GetTriggerPlayer()
     local integer i = GetPlayerId(p)
     local integer mode = 0
     if i < 0 or i >= 12 then
+        set p = null
+        return
+    endif
+    if GetClickedDialog() != null and GetClickedDialog() == WC3PocCrewMenu[i] then
+        call WC3Poc_CrewMenuClick(p, i, GetClickedButton())
         set p = null
         return
     endif
@@ -2118,7 +2278,9 @@ function WC3Poc_PanelClick takes nothing returns nothing
     set mode = WC3Poc_PanelMode(i, GetClickedDialog(), GetClickedButton())
     if mode >= 0 then
         call DialogDisplay(p, GetClickedDialog(), false)
-        if mode < 4 then
+        if mode == 3 then
+            call WC3Poc_CrewMenuShow(p, i, 0, 0)
+        elseif mode < 4 then
             call WC3Poc_Logbook(p, mode)
         elseif mode == 4 then
             call WC3Poc_NextAction(p, WC3Poc_LocalPort(p))
@@ -2227,6 +2389,8 @@ function WC3Poc_PanelInit takes nothing returns nothing
             set WC3PocHarborPanelOption[key + 13] = DialogAddButton(details, "Back to the map", 27)
             call TriggerRegisterDialogEvent(click, details)
             call TriggerRegisterDialogEvent(click, picker)
+            set WC3PocCrewMenu[i] = DialogCreate()
+            call TriggerRegisterDialogEvent(click, WC3PocCrewMenu[i])
             set WC3PocChartMenu[i] = DialogCreate()
             call TriggerRegisterDialogEvent(click, WC3PocChartMenu[i])
             set market = DialogCreate()

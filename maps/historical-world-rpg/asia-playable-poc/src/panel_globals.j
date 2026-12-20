@@ -99,3 +99,14 @@
     unit array WC3PocChartMenuScout
     unit array WC3PocChartMenuVisitor
     boolean array WC3PocChartMenuConfirm
+    dialog array WC3PocCrewMenu
+    button array WC3PocCrewMenuButton
+    integer array WC3PocCrewMenuIndex
+    unit array WC3PocCrewMenuUnit
+    integer array WC3PocCrewMenuRequest
+    integer array WC3PocCrewMenuCoat
+    integer array WC3PocCrewMenuKit
+    integer array WC3PocCrewMenuPending
+    integer array WC3PocCrewMenuGold
+    integer array WC3PocCrewMenuLumber
+    unit array WC3PocCrewMenuWitness

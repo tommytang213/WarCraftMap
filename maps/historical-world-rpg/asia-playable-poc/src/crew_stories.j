@@ -11,7 +11,7 @@ function WC3Poc_CrewPersonalAction takes player p, integer n, integer key, integ
             else
                 set WC3PocCrewPersonal[key] = 1
                 call WC3Poc_Say(p, WC3PocCrewPersonalTitle[n] + ": " + WC3PocCrewPersonalBrief[n])
-                call WC3Poc_Say(p, "Bring this companion to " + WC3PocPortName[dest] + " and type -crew finish " + I2S(n) + ".")
+                call WC3Poc_Say(p, "Bring this companion to " + WC3PocPortName[dest] + ", then complete the request from the companion roster.")
             endif
         elseif WC3PocCrewPersonal[key] == 1 then
             call WC3Poc_Say(p, "The request is active. Bring the companion to " + WC3PocPortName[dest] + ".")
