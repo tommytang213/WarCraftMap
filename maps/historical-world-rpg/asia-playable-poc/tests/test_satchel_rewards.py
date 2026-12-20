@@ -30,6 +30,7 @@ class LocalGearRewards(unittest.TestCase):
         inv.selected[0] = None  # The neutral clerk, not the hero, is selected in the world.
         region = [1]
         eligible, raw_for, status = defaultdict(int), {}, {"hide": True}
+        near={"hero"}
         minted, removed, notes, reentry = [], [], [], []
         def create(raw, *_):
             handle = "awarded-" + str(len(minted))
@@ -43,9 +44,11 @@ class LocalGearRewards(unittest.TestCase):
         def remove(item):
             removed.append(item)
             del raw_for[item]
-        g.update(UNIT_TYPE_HERO="heroType", IsUnitType=lambda u,t:u=="hero" and t=="heroType",
+        g.update(UNIT_TYPE_HERO="heroType", IsUnitType=lambda u,t:u in {"hero","other"} and t=="heroType",
                  WC3PocQuestNpcActor={0:"hero"}, WC3PocWorldLive=True, WC3PocQuestNpcReady=True,
-                 WC3Poc_QuestNpcSessionPort=lambda p,i:region[0],
+                 WC3PocQuestNpcPort={0:1}, WC3PocPortCount=11, WC3PocWorldQuest=1,
+                 WC3PocWorldBoundSite={0:1}, WC3PocWorldRole={1:1}, WC3PocWorldSite={1:"clerk"},
+                 WC3Poc_QuestNpcNear=lambda p,npc,u,port:region[0]==port and u in near and npc=="clerk",
                  WC3PocCivicSelectionCount={0:1}, WC3PocCivicWoodActor={0:"clerk"},
                  WC3PocQuestNpcUnit={1:"clerk"}, WC3PocWorldTarget={0:"clerk"},
                  WC3Poc_PoliticalTradeOpen=lambda p,n:True, WC3PocStoryResult=eligible,
@@ -57,7 +60,7 @@ class LocalGearRewards(unittest.TestCase):
                  GetUnitX=lambda u:30, GetUnitY=lambda u:50, GetItemName=lambda x:x,
                  WC3Poc_Say=lambda *x:notes.append(x))
         run_functions(g, [(REWARDS,"WC3Poc_Satchel"+name) for name in
-                          ("RewardKind","RewardRaw","RewardReady","FirstFree","RewardClaim")])
+                          ("RewardKind","RewardRaw","RewardContact","RewardNear","RewardReady","FirstFree","RewardClaim")])
         claim=g["WC3Poc_SatchelRewardClaim"]
         self.assertFalse(claim(0,0,"hero",1,1))
         eligible[1]=-1
@@ -71,6 +74,11 @@ class LocalGearRewards(unittest.TestCase):
         g["WC3PocCivicWoodActor"][0]="unknown"
         self.assertFalse(claim(0,0,"hero",1,1))
         g["WC3PocCivicWoodActor"][0]="clerk"
+        near.remove("hero")
+        near.add("other")
+        self.assertFalse(claim(0,0,"hero",1,1))  # No substitution of a nearer hero for the quote.
+        near.add("hero")
+        near.remove("other")
         self.assertEqual(minted,[])
         for index in range(32,56):
             g["WC3PocSatchelCell"][index]="full"

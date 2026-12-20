@@ -128,6 +128,13 @@ class GuangzhouInWorldLoop(unittest.TestCase):
         self.assertEqual(env["WC3PocStoryResult"][1],2)
         self.assertNotIn("journal",[v[0] for v in visits])
 
+        # A different voyage remains active and booked to a ship at this port.
+        env["WC3PocCurrentStory"][0]=2
+        env["WC3PocCurrentBranch"][0]=4
+        env["WC3PocStoryDestination"][4]=1
+        env["WC3PocStoryTraveler"][0]="ship"
+        self.assertTrue(world(0,1,"ship"))
+
         # Exercise the generated candidate's actual StoryMenuClick and action
         # router when returning while the neutral NPC (not the hero) is selected.
         types={}
@@ -145,9 +152,11 @@ class GuangzhouInWorldLoop(unittest.TestCase):
                    WC3PocGearUiPort=defaultdict(int), WC3PocGearUiWorn=defaultdict(lambda:None),
                    WC3PocGearUiItem=defaultdict(lambda:None), WC3PocGearUiShown=defaultdict(lambda:None),
                    WC3PocSatchelRewardBusy=defaultdict(bool), WC3PocSatchelRewardClaimed=defaultdict(bool),
-                   WC3PocSatchelRewardMenuHero={0:"hero"}, WC3PocSatchelRewardMenuKind={0:1},
+                   WC3PocSatchelRewardMenuHero={}, WC3PocSatchelRewardMenuKind={0:1}, WC3PocSatchelRewardMenuPort={0:1},
+                   WC3PocWorldSelectedHero={0:"hero"}, CreateGroup=list, GroupEnumUnitsOfPlayer=lambda *_:None,
+                   FirstOfGroup=lambda _:None, GroupRemoveUnit=lambda *_:None, DestroyGroup=lambda _:None,
                    WC3PocCivicSelectionCount={0:1}, WC3PocCivicWoodActor={0:"clerk"}, WC3PocWorldTarget={0:"clerk"},
-                   WC3PocStoryMenuAt={0:1}, WC3PocStoryMenuBranch={0:0}, WC3PocStoryMenuShown={0:0},
+                   WC3PocStoryMenuAt={0:1}, WC3PocStoryMenuBranch={0:4}, WC3PocStoryMenuShown={0:2},
                    WC3PocStoryMenuButton=defaultdict(lambda:None), WC3PocStoryMenuId=defaultdict(int),
                    WC3PocStoryMenu={0:"clerk-frame"}, WC3PocHarborPanel={0:"unused-journal"},
                    WC3PocStoryMenuPage={0:1}, WC3Poc_RouteStory=lambda *_:None, WC3Poc_StoryIsOffered=lambda *_:True,
@@ -163,7 +172,9 @@ class GuangzhouInWorldLoop(unittest.TestCase):
         scene.owners["raider"]=1
         run_functions(env,[(SRC/"satchel_custody.j","WC3Poc_Satchel"+n) for n in ("IndexForHero","Index","AtCell","Item")]+
                       [(SRC/"satchel_rewards.j","WC3Poc_Satchel"+n) for n in
-                       ("RewardKind","RewardRaw","RewardReady","FirstFree","RewardClaim")])
+                       ("RewardKind","RewardRaw","RewardContact","RewardNear","RewardHero","RewardReady","FirstFree","RewardClaim")])
+        env["WC3PocSatchelRewardMenuHero"][0]=env["WC3Poc_SatchelRewardHero"](0,0,1)
+        self.assertEqual(env["WC3PocSatchelRewardMenuHero"][0],"hero")
         with TemporaryDirectory() as tmp:
             panel=Path(tmp)/"candidate-panel.j"
             panel.write_bytes(wire((SRC/"panel.j").read_bytes()))
@@ -174,6 +185,9 @@ class GuangzhouInWorldLoop(unittest.TestCase):
         click(0,0,"claim")
         self.assertEqual(minted,["earned-cap"])
         self.assertTrue(env["WC3PocSatchelRewardClaimed"][1])
+        self.assertEqual(env["WC3PocStoryTraveler"][0],"ship")
+        self.assertEqual(env["WC3PocCurrentStory"][0],2)
+        self.assertEqual(env["WC3PocCurrentBranch"][0],4)
         self.assertNotIn("earned-cap", items.held["hero"])
         self.assertIn("native-quest",items.held["hero"])
 

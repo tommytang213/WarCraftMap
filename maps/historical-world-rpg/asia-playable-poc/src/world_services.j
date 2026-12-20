@@ -86,11 +86,11 @@ function WC3Poc_WorldSelectActor takes player p, integer site returns unit
     local integer port = WC3PocWorldPort[site]
     local integer role = WC3PocWorldRole[site]
     if role == WC3PocWorldQuest and WC3PocCurrentBranch[i] != 0 and WC3PocStoryDestination[WC3PocCurrentBranch[i]] == port then
-        // Do not silently substitute another actor at a delivery endpoint.
+        // Keep exact priority for delivery, but other visitors can still
+        // speak to this contact. StoryClose has its own no-substitution check.
         if WC3Poc_WorldActorAllowed(p, site, booked) then
             return booked
         endif
-        return null
     endif
     if role == WC3PocWorldQuest then
         // Visiting a person selects the NPC, not the visitor. Prefer the

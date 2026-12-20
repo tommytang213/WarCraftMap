@@ -17,6 +17,7 @@
     boolean array WC3PocSatchelRewardBusy
     unit array WC3PocSatchelRewardMenuHero
     integer array WC3PocSatchelRewardMenuKind
+    integer array WC3PocSatchelRewardMenuPort
     boolean WC3PocGearUiReady = false
     integer array WC3PocGearUiBag
     integer array WC3PocGearUiSlot

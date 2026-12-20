@@ -72,14 +72,76 @@ function WC3Poc_SatchelRewardRaw takes integer kind returns integer
     return 0
 endfunction
 
+// A clerk's story delivery and personal gift are independent services.
+// Recheck the actual neutral contact and the exact nearby hero, not the
+// booked cargo/quest traveler chosen for story settlement.
+function WC3Poc_SatchelRewardContact takes player p, integer i, integer port returns boolean
+    local integer site = 0
+    local unit clerk = null
+    if i < 0 or i >= 12 or i != GetPlayerId(p) or WC3PocSatchelItems == null or not WC3PocWorldLive or not WC3PocQuestNpcReady or port <= 0 or port > WC3PocPortCount then
+        return false
+    endif
+    set site = WC3PocWorldBoundSite[i]
+    if site <= 0 or WC3PocQuestNpcPort[i] != port or WC3PocWorldRole[site] != WC3PocWorldQuest or not WC3Poc_PoliticalTradeOpen(p, port) then
+        return false
+    endif
+    set clerk = WC3PocQuestNpcUnit[port]
+    if clerk == null or WC3PocWorldSite[site] != clerk or WC3PocCivicSelectionCount[i] != 1 or WC3PocCivicWoodActor[i] != clerk or WC3PocWorldTarget[i] != clerk then
+        set clerk = null
+        return false
+    endif
+    set clerk = null
+    return true
+endfunction
+
+function WC3Poc_SatchelRewardNear takes player p, unit hero, integer port returns boolean
+    return hero != null and IsUnitType(hero, UNIT_TYPE_HERO) and WC3Poc_QuestNpcNear(p, WC3PocQuestNpcUnit[port], hero, port)
+endfunction
+
+function WC3Poc_SatchelRewardHero takes player p, integer i, integer port returns unit
+    local unit best = null
+    local unit u = null
+    local group units = null
+    local real closest = 0.
+    local real distance = 0.
+    local integer kind = 0
+    if not WC3Poc_SatchelRewardContact(p, i, port) then
+        return null
+    endif
+    set kind = WC3Poc_SatchelRewardKind(i, port)
+    if kind <= 0 or WC3PocSatchelRewardClaimed[i * 16 + kind] then
+        return null
+    endif
+    set u = WC3PocWorldSelectedHero[i]
+    if WC3Poc_SatchelRewardNear(p, u, port) then
+        return u
+    endif
+    set u = WC3PocQuestNpcActor[i]
+    if WC3Poc_SatchelRewardNear(p, u, port) then
+        return u
+    endif
+    set units = CreateGroup()
+    call GroupEnumUnitsOfPlayer(units, p, null)
+    loop
+        set u = FirstOfGroup(units)
+        exitwhen u == null
+        call GroupRemoveUnit(units, u)
+        if WC3Poc_SatchelRewardNear(p, u, port) then
+            set distance = WC3Poc_PortDistance(u, port, false)
+            if best == null or distance < closest or (distance == closest and GetHandleId(u) < GetHandleId(best)) then
+                set best = u
+                set closest = distance
+            endif
+        endif
+    endloop
+    call DestroyGroup(units)
+    set units = null
+    return best
+endfunction
+
 function WC3Poc_SatchelRewardReady takes player p, integer i, unit hero, integer port returns integer
     local integer kind = 0
-    if i < 0 or i >= 12 or i != GetPlayerId(p) or hero == null or not IsUnitType(hero, UNIT_TYPE_HERO) or hero != WC3PocQuestNpcActor[i] or WC3PocSatchelItems == null or not WC3PocWorldLive or not WC3PocQuestNpcReady or port <= 0 or WC3Poc_QuestNpcSessionPort(p, i) != port or not WC3Poc_PoliticalTradeOpen(p, port) then
-        return 0
-    endif
-    // The selected unit is the neutral clerk in the native world click path;
-    // use the exact owned hero chosen when the visit opened, not that selection.
-    if WC3PocCivicSelectionCount[i] != 1 or WC3PocCivicWoodActor[i] != WC3PocQuestNpcUnit[port] or WC3PocWorldTarget[i] != WC3PocQuestNpcUnit[port] then
+    if not WC3Poc_SatchelRewardContact(p, i, port) or not WC3Poc_SatchelRewardNear(p, hero, port) then
         return 0
     endif
     set kind = WC3Poc_SatchelRewardKind(i, port)

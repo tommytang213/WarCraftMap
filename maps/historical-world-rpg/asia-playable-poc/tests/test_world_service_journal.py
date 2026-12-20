@@ -146,7 +146,7 @@ class JournalWorldSeparation(unittest.TestCase):
         g["WC3PocStoryTraveler"][0]="company"
         self.assertEqual(choose(0,1),"company")
         allowed.remove("company")
-        self.assertIsNone(choose(0,1))
+        self.assertEqual(choose(0,1),"near captain")  # Visiting need not settle the booked quest.
         self.assertEqual(choose(0,2),"ship")
 
     def test_world_action_panels_dismiss_to_map_without_reopening_central_journal(self):

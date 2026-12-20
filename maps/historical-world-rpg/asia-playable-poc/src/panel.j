@@ -402,7 +402,11 @@ function WC3Poc_StoryMenuDetail takes player p, integer i, boolean confirmAbando
     elseif b != 0 then
         call DialogSetMessage(WC3PocStoryMenu[i], WC3PocStoryTitle[n] + " | " + WC3PocPortName[WC3PocStoryDestination[b]])
         call WC3Poc_StoryMenuOption(i, 13, "Mark the story destination")
-        call WC3Poc_StoryMenuOption(i, 14, "Complete the story")
+        if not WC3PocQuestNpcReady or (WC3PocQuestNpcActor[i] == WC3PocStoryTraveler[i] and WC3Poc_QuestNpcSessionPort(p, i) == WC3PocStoryDestination[b]) then
+            call WC3Poc_StoryMenuOption(i, 14, "Complete the story")
+        else
+            call WC3Poc_Say(p, "Bring the committed traveler to the destination quest giver.")
+        endif
         call WC3Poc_StoryMenuOption(i, 15, "Abandon the story")
         call WC3Poc_StoryMenuOption(i, 9, "Back to the map")
     else
