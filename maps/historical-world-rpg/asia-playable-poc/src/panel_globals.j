@@ -62,3 +62,11 @@
     integer array WC3PocResearchMenuPort
     integer array WC3PocResearchMenuGold
     integer array WC3PocResearchMenuLumber
+    dialog array WC3PocCouncilMenu
+    button array WC3PocCouncilMenuButton
+    integer array WC3PocCouncilMenuPort
+    integer array WC3PocCouncilMenuView
+    integer array WC3PocCouncilMenuAmount
+    integer array WC3PocCouncilMenuLevel
+    integer array WC3PocCouncilMenuGold
+    integer array WC3PocCouncilMenuPublicGold

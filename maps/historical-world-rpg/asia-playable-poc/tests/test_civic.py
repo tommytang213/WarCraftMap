@@ -118,7 +118,7 @@ class CivicCatalogTests(unittest.TestCase):
             "CivicClaim", "GrainPolicy", "CivicGranary", "CivicRebuild", "CivicRebuildWood",
             "CivicRebuildPublic", "CivicRebuildStore", "OccupationPolicy",
             "CivicImprove", "BranchStudyBoard", "StudyBranch", "OfficeVacate",
-            "OfficeAppoint", "OfficeBoard", "CivicBank",
+            "OfficeAppoint", "OfficeBoard", "CivicBank", "CivicCollect",
         ):
             g["WC3Poc_" + name] = unrelated_command
 

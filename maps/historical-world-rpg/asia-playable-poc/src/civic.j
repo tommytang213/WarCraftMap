@@ -494,6 +494,22 @@ function WC3Poc_CivicBoard takes player p, integer port returns nothing
     call WC3Poc_Say(p, "Local bank: " + I2S(WC3PocCivicSavings[i * 32 + port]) + " gold. -civic deposit <amount> / -civic withdraw <amount>.")
 endfunction
 
+function WC3Poc_CivicCollect takes player p, integer port returns nothing
+    local integer i = GetPlayerId(p)
+    local integer n = 0
+    if port <= 0 or not WC3Poc_PoliticalTradeOpen(p, port) then
+        return
+    endif
+    if WC3PocSteward[port] != i + 1 or WC3PocCivicCredits[port] == 0 then
+        call WC3Poc_Say(p, "No steward revenue is available to you at this port.")
+    else
+        set n = WC3PocCivicCredits[port]
+        set WC3PocCivicCredits[port] = 0
+        call WC3Poc_StoryCost(p, -n, 0)
+        call WC3Poc_Say(p, "Collected " + I2S(n) + " gold from local production.")
+    endif
+endfunction
+
 function WC3Poc_CivicChat takes nothing returns nothing
     local player p = GetTriggerPlayer()
     local string cmd = GetEventPlayerChatString()
@@ -561,14 +577,7 @@ function WC3Poc_CivicChat takes nothing returns nothing
             endif
         endif
     elseif cmd == "-civic collect" then
-        if WC3PocSteward[port] != i + 1 or WC3PocCivicCredits[port] == 0 then
-            call WC3Poc_Say(p, "No steward revenue is available to you at this port.")
-        else
-            set n = WC3PocCivicCredits[port]
-            set WC3PocCivicCredits[port] = 0
-            call WC3Poc_StoryCost(p, -n, 0)
-            call WC3Poc_Say(p, "Collected " + I2S(n) + " gold from local production.")
-        endif
+        call WC3Poc_CivicCollect(p, port)
     elseif SubString(cmd, 0, 15) == "-civic deposit " then
         set n = S2I(SubString(cmd, 15, StringLength(cmd)))
         if cmd == "-civic deposit " + I2S(n) then

@@ -18,6 +18,9 @@ class PanelTests(unittest.TestCase):
                  WC3PocDockMenu={0:"h0",1:"h1"},
                  WC3PocCompanyMenu={0:"c0",1:"c1"},
                  WC3PocResearchMenu={0:"r0",1:"r1"},
+                 WC3PocCouncilMenu={0:"g0",1:"g1"},
+                 WC3Poc_CouncilMenuClick=lambda *args:pages.append(("council click",*args)),
+                 WC3Poc_CouncilMenuShow=lambda *args:pages.append(("council",*args)),
                  WC3Poc_ResearchMenuClick=lambda *args:pages.append(("research click",*args)),
                  WC3Poc_ResearchMenuShow=lambda *args:pages.append(("research",*args)),
                  WC3Poc_CompanyMenuClick=lambda *args:pages.append(("company click",*args)),
@@ -501,3 +504,54 @@ class PanelTests(unittest.TestCase):
         port[0]=2
         act(0,0,20)
         self.assertEqual(calls,[("civic",0,2),("show",0,0,0)])
+
+    def test_council_bank_uses_exact_port_and_amount_and_works_quote(self):
+        calls=[]
+        p=[2]
+        gold=[123]
+        works=[75]
+        g=dict(WC3Poc_LocalPort=lambda _:p[0],WC3PocCouncilMenuView={0:1},
+               WC3PocCouncilMenuAmount={0:0},WC3PocCouncilMenuPort={0:2},
+               WC3PocCouncilMenuLevel={0:1},WC3PocCivicSavings={2:7000,3:0},
+               GetPlayerState=lambda *_:gold[0],PLAYER_STATE_RESOURCE_GOLD=1,
+               IMinBJ=min,WC3PocHarborPanel={0:"home"},DialogDisplay=lambda *_:None,
+               WC3PocCivicLevel={2:1},WC3PocCivicGood={2:1},WC3PocCouncilMenuGold={0:60},
+               WC3Poc_SponsorWorksPrice=lambda *_:works[0],WC3Poc_PoliticalTradeOpen=lambda *_:True,
+               WC3PocCouncilMenuPublicGold={0:8},WC3PocPolityFormRepairGold={1:9},WC3PocCommonwealthForm={0:1},
+               WC3Poc_CouncilMenuShow=lambda *a:calls.append(("show",*a)),
+               WC3Poc_CivicBank=lambda *a:calls.append(("bank",*a)),
+               WC3Poc_CivicImprove=lambda *a:calls.append(("improve",*a)),
+               WC3Poc_CivicRebuildPublic=lambda *a:calls.append(("public",*a)),
+               WC3Poc_CivicRebuild=lambda *_:None,WC3Poc_CivicRebuildStore=lambda *_:None,
+               WC3Poc_OccupationPolicy=lambda *_:None,WC3Poc_GrainPolicy=lambda *_:None,
+               WC3Poc_CivicPublicRepairOrder=lambda *_:None,WC3Poc_CivicClaim=lambda *_:None,
+               WC3Poc_CivicCollect=lambda *_:None,WC3Poc_CivicBoard=lambda *_:None,
+               WC3Poc_FinanceStatement=lambda *_:None)
+        run_functions(g,[(SRC,"WC3Poc_CouncilMenuAction")])
+        act=g["WC3Poc_CouncilMenuAction"]
+        act(0,0,4)
+        self.assertEqual(calls.pop(),("show",0,0,1,123))
+        g["WC3PocCouncilMenuAmount"][0]=123
+        gold[0]=122
+        act(0,0,7)
+        self.assertEqual(calls.pop(),("show",0,0,1,123))
+        gold[0]=123
+        p[0]=3
+        act(0,0,7)
+        self.assertEqual(calls.pop(),("show",0,0,0,0))
+        p[0]=2
+        act(0,0,7)
+        self.assertEqual(calls,[("bank",0,2,123,True),("show",0,0,1,0)])
+        calls.clear()
+        g["WC3PocCouncilMenuView"][0]=3
+        act(0,0,1)
+        self.assertEqual(calls.pop(),("show",0,0,3,123))
+        works[0]=60
+        act(0,0,1)
+        self.assertEqual(calls,[("improve",0,2),("show",0,0,3,123)])
+        calls.clear()
+        act(0,0,4)
+        self.assertEqual(calls.pop(),("show",0,0,3,123))
+        g["WC3PocPolityFormRepairGold"][1]=8
+        act(0,0,4)
+        self.assertEqual(calls,[("public",0,2),("show",0,0,3,123)])
