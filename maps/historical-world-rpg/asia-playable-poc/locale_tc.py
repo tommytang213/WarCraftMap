@@ -8,7 +8,7 @@ COMMAND = re.compile(r"(?:^|\s)(?:if|elseif|exitwhen)\s")
 PRIVATE_BUILD_TOKENS = frozenset({"@@ORIGINAL_DISCOVERY_2@@", "@@ORIGINAL_DISCOVERY_3@@", ".blp"} |
                                  {f"@@ORIGINAL_QUEST_{n}@@" for n in range(4, 10)})
 COMMAND_FRAGMENTS = frozenset({"assault", "relief"})  # Appended to -company in help text.
-NATIVE = re.compile(r"\b(?:TriggerRegisterPlayerChatEvent|Issue\w*Order|ExecuteFunc|Preload|BlzCreateFrame(?:ByType)?|BlzFrameSetTexture|WC3Poc_InvViewArt|DialogSetMessageInternal)\s*\(")
+NATIVE = re.compile(r"\b(?:TriggerRegisterPlayerChatEvent|Issue\w*Order|OrderId|ExecuteFunc|Preload|BlzCreateFrame(?:ByType)?|BlzFrameSetTexture|WC3Poc_InvViewArt|DialogSetMessageInternal)\s*\(")
 
 
 def read_catalog(path: Path):

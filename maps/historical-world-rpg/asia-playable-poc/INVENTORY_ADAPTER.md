@@ -81,11 +81,24 @@ eligible bag item and equipped item without a native drop or pickup. Both
 expected handles and the selected hero, type, location, trade status and two
 custody cells are checked. Unequipping to a genuinely empty bag slot moves
 the exact equipped item back, while a qualifying recovery in Guangzhou can
-restore an abandoned worn item to the bag without copying it. No stat or
-quest effect exists for these gear slots yet.
+restore an abandoned worn item to the bag without copying it.
 
 A claim checks the neutral clerk actually selected, the exact bound visiting
 hero, the live contact session and the completed route. Full bags, stale
 selection, repeated or reentrant actions cannot create another item. The
 move into the satchel does not fire native pickup or replace the original
-payout. Wiring the 6 typed actions and earned effects is still required.
+payout. The same compact character sheet now exposes all 6 typed actions
+in this mode. Move an exact bag item to its matching slot or swap it with
+the exact worn item; click an equipped slot then an empty bag cell to
+stow the item. The base 6-slot bar and 3 wardrobe controls remain separate
+from physical expansion gear, and both sit on the same screen.
+
+The expansion effects read the exact item throughout, with no permanent
+rewrite of hero or item stats: a hat absorbs 10% of normal ranged hits,
+a shield 12% of normal melee hits, and traveling shoes another 6% while
+actually following a move order. Gloves add 2 and the blade adds 8% up to
+6 on normal melee hits against non-buildings. The belt restores 2 health
+per 4-second rest check at an open harbor outside combat. No benefit
+comes from a piece in the bag or from an enemy-owned, illusory, aboard or
+dead wearer. These effects and controls are still isolated and modeled
+offline, not native-verified or ready for player handoff.

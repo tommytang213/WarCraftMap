@@ -24,6 +24,7 @@ from satchel_event_audit import guard_fixture
 from satchel_item_catalog import compile_fixture, IDS, GEAR_IDS
 from satchel_ui_codegen import inject as inject_satchel_ui
 from satchel_reward_ui_codegen import wire as wire_satchel_rewards
+from satchel_gear_ui_codegen import wire as wire_satchel_gear
 from service_catalog import compile_services
 from port_catalog import compile_civic, compile_crews, compile_dispatches, compile_faith, compile_gazette, compile_history, compile_imports, compile_markets, compile_marches, compile_offices, compile_personal_stories, compile_polity_forms, compile_politics, compile_ports, compile_relics
 
@@ -413,11 +414,16 @@ def build(source: Path, output: Path, src: Path = HERE / "src", authored_assets:
     if satchel_fixture:
         inv = (src / "inventory_view.j").read_bytes()
         at = extensions.index(inv)
+        sheet, satchel = inject_satchel_ui(inv), (src / "satchel_ui.j").read_bytes()
+        equipment_files = []
+        if GEAR_IDS[-1] in fixture_ids:
+            sheet, satchel = wire_satchel_gear(sheet, satchel)
+            equipment_files = [(src / "satchel_rewards.j").read_bytes(), (src / "satchel_gear_effects.j").read_bytes(),
+                               (src / "satchel_gear_ui.j").read_bytes()]
+            gameplay = replace_once(gameplay, b"    call WC3Poc_RecoveryInit()", b"    call WC3Poc_RecoveryInit()\n    call WC3Poc_GearEffectsInit()")
         extensions[at:at+1] = [(src / "satchel_custody.j").read_bytes(),
                               (src / "satchel_equipment.j").read_bytes(),
-                              (src / "satchel_ui.j").read_bytes(), inject_satchel_ui(inv)]
-        if GEAR_IDS[-1] in fixture_ids:
-            extensions.insert(at + 2, (src / "satchel_rewards.j").read_bytes())
+                              *equipment_files, satchel, sheet]
         gameplay = replace_once(gameplay, b"    call WC3Poc_PanelInit()", b"    call WC3Poc_SatchelInit()\n    call WC3Poc_PanelInit()")
     gameplay = replace_once(gameplay, anchor, b"\n\n".join([*extensions, anchor]))
     locale = read_catalog(src.parent / "scenario" / "zh-Hant-HK.json")
