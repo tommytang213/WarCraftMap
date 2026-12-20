@@ -16,6 +16,9 @@ class PanelTests(unittest.TestCase):
                  WC3PocFreightMenu={0:"f0",1:"f1"},
                  WC3PocWarehouseMenu={0:"w0",1:"w1"},
                  WC3PocDockMenu={0:"h0",1:"h1"},
+                 WC3PocCompanyMenu={0:"c0",1:"c1"},
+                 WC3Poc_CompanyMenuClick=lambda *args:pages.append(("company click",*args)),
+                 WC3Poc_CompanyMenuShow=lambda *args:pages.append(("company",*args)),
                  WC3Poc_DockClick=lambda *args:pages.append(("dock click",*args)),
                  WC3Poc_DockShow=lambda *args:pages.append(("dock",*args)),
                  WC3Poc_WarehouseMenuClick=lambda *args:pages.append(("warehouse click",*args)),
@@ -376,3 +379,50 @@ class PanelTests(unittest.TestCase):
         g["WC3PocDockVoyageId"][0]=-3
         act(0,0,13,5)
         self.assertEqual(calls,[("prize",0,0)])
+
+    def test_company_rechecks_roster_unit_rice_price_and_war_objective(self):
+        calls=[]
+        price=[15]
+        objective=[4]
+        g=dict(WC3PocCompanyMenuSlot={0:1},WC3PocCompanyMenuView={0:0},
+               WC3PocCompanyMenuPort={0:1},WC3PocCompanyMenuUnit={0:"original"},
+               WC3PocCompanyMenuOffer=defaultdict(lambda:None),WC3PocCompanyMenuUnitPort={0:2},
+               WC3PocCompanyUnit={1:"replacement",2:"second"},WC3Poc_LocalPort=lambda _:1,
+               WC3Poc_FindPort=lambda *_:2,WC3PocHarborPanel={0:"home"},DialogDisplay=lambda *_:None,
+               WC3PocCompanyOfferLast=9, WC3Poc_CrewAlive=lambda u,p:bool(u),
+               WC3PocCompanyMenuRice={0:10},WC3Poc_BuyPrice=lambda *_:price[0],
+               WC3PocCompanyMenuAttack={0:2},WC3PocCompanyMenuDefense={0:3},WC3PocAllegiance={0:1},
+               WC3Poc_WarObjective=lambda _:objective[0],WC3Poc_DefensiveObjective=lambda _:3,
+               WC3PocCompanyMenuQuote={0:65},WC3PocCompanyRole={1:2},WC3Poc_CompanyOutfitPrice=lambda *_:65,
+               WC3Poc_CompanyMenuShow=lambda *a:calls.append(("show",*a)),
+               WC3Poc_CompanySupply=lambda *a:calls.append(("supply",*a)),
+               WC3Poc_CompanyCargoSupply=lambda *_:None,WC3Poc_CompanyStoreSupply=lambda *_:None,
+               WC3Poc_CompanyHire=lambda *_:None,WC3Poc_CompanyConvoy=lambda *_:None,
+               WC3Poc_CompanyConvoyStore=lambda *_:None,WC3Poc_CompanyShare=lambda *a:calls.append(("share",*a)),
+               WC3Poc_CompanyWarOrder=lambda *a:calls.append(("war",*a)),
+               WC3Poc_CompanyFrontSupport=lambda *_:True,WC3Poc_Say=lambda *_:None,
+               WC3Poc_HarborWatchOrder=lambda *_:None,WC3Poc_CompanyFit=lambda *_:None)
+        run_functions(g,[(SRC,"WC3Poc_CompanyMenuAction")])
+        act=g["WC3Poc_CompanyMenuAction"]
+        act(0,0,1)
+        self.assertEqual(calls.pop(),("show",0,0,0,0))
+        g["WC3PocCompanyUnit"][1]="original"
+        act(0,0,1)
+        self.assertEqual(calls.pop(),("show",0,0,1,0))
+        price[0]=10
+        act(0,0,1)
+        self.assertEqual(calls,[("supply",0,1),("show",0,0,1,0)])
+        calls.clear()
+        act(0,0,5)
+        self.assertEqual(calls.pop(),("show",0,0,1,0))
+        objective[0]=2
+        act(0,0,5)
+        self.assertEqual(calls,[("war",0,1,True),("show",0,0,1,0)])
+        calls.clear()
+        g["WC3PocCompanyMenuView"][0]=2
+        g["WC3PocCompanyMenuOffer"][2]="replaced-share-target"
+        act(0,0,2)
+        self.assertEqual(calls.pop(),("show",0,0,1,0))
+        g["WC3PocCompanyMenuOffer"][2]="second"
+        act(0,0,2)
+        self.assertEqual(calls,[("share",0,1,2),("show",0,0,1,0)])

@@ -47,7 +47,7 @@ endfunction
 
 function WC3Poc_PanelMode takes integer i, dialog clicked, button choice returns integer
     local integer mode = 0
-    local integer last = 19
+    local integer last = 20
     if i < 0 or i >= 12 or clicked == null or choice == null then
         return -1
     endif
@@ -914,11 +914,206 @@ function WC3Poc_DockClick takes player p, integer i, button clicked returns noth
     endif
 endfunction
 
+function WC3Poc_CompanyMenuAdd takes integer i, integer action, string label returns nothing
+    set WC3PocCompanyMenuButton[i * 24 + action] = DialogAddButton(WC3PocCompanyMenu[i], label, 0)
+endfunction
+
+function WC3Poc_CompanyMusterLabel takes integer offer returns string
+    if offer == 1 then
+        return "Harbor Guard (45 gold / 9 lumber)"
+    elseif offer == 2 then
+        return "Coastal Bowman (60 gold / 12 lumber)"
+    elseif offer == 3 then
+        return "Road Lancers (105 gold / 18 lumber)"
+    endif
+    return WC3PocCompanyOfferName[offer] + " (" + I2S(WC3PocCompanyOfferGold[offer]) + "/" + I2S(WC3PocCompanyOfferLumber[offer]) + ")"
+endfunction
+
+function WC3Poc_CompanyMenuShow takes player p, integer i, integer slot, integer view returns nothing
+    local integer n = 0
+    local integer key = i * 8 + slot
+    local integer port = WC3Poc_LocalPort(p)
+    local unit u = WC3PocCompanyUnit[key]
+    call DialogClear(WC3PocCompanyMenu[i])
+    loop
+        exitwhen n >= 24
+        set WC3PocCompanyMenuButton[i * 24 + n] = null
+        set WC3PocCompanyMenuOffer[i * 24 + n] = null
+        set n = n + 1
+    endloop
+    set WC3PocCompanyMenuPort[i] = port
+    set WC3PocCompanyMenuSlot[i] = slot
+    set WC3PocCompanyMenuUnit[i] = u
+    set WC3PocCompanyMenuView[i] = view
+    set WC3PocCompanyMenuUnitPort[i] = 0
+    if view == 1 then
+        call DialogSetMessage(WC3PocCompanyMenu[i], "Muster companies (gold / lumber)")
+        set n = 1
+        loop
+            exitwhen n > WC3PocCompanyOfferLast or n > 14
+            if n <= 3 or WC3PocCompanyOfferPort[n] == port then
+                call WC3Poc_CompanyMenuAdd(i, n, WC3Poc_CompanyMusterLabel(n))
+            endif
+            set n = n + 1
+        endloop
+    elseif view == 2 and slot > 0 and WC3Poc_CrewAlive(u, p) then
+        call DialogSetMessage(WC3PocCompanyMenu[i], "Share up to 3 rations with a nearby company")
+        set n = 1
+        loop
+            exitwhen n > 4
+            set u = WC3PocCompanyUnit[i * 8 + n]
+            if n != slot and WC3Poc_CrewAlive(u, p) then
+                set WC3PocCompanyMenuOffer[i * 24 + n] = u
+                call WC3Poc_CompanyMenuAdd(i, n, GetUnitName(u))
+            endif
+            set n = n + 1
+        endloop
+    elseif slot > 0 and WC3Poc_CrewAlive(u, p) then
+        set WC3PocCompanyMenuQuote[i] = WC3Poc_CompanyOutfitPrice(p, WC3PocCompanyRole[key])
+        call DialogSetMessage(WC3PocCompanyMenu[i], GetUnitName(u) + " | Rations: " + I2S(WC3PocCompanyRations[key]))
+        set WC3PocCompanyMenuUnitPort[i] = WC3Poc_FindPort(p, u)
+        set n = WC3PocCompanyMenuUnitPort[i]
+        if n > 0 then
+            set WC3PocCompanyMenuRice[i] = WC3Poc_BuyPrice(i, n, n * 16 + 1)
+            call WC3Poc_CompanyMenuAdd(i, 1, "Market rice (gold): " + I2S(WC3PocCompanyMenuRice[i]))
+        endif
+        set WC3PocCompanyMenuAttack[i] = WC3Poc_WarObjective(WC3PocAllegiance[i])
+        set WC3PocCompanyMenuDefense[i] = WC3Poc_DefensiveObjective(WC3PocAllegiance[i])
+        call WC3Poc_CompanyMenuAdd(i, 2, "Resupply from bonded ship cargo")
+        call WC3Poc_CompanyMenuAdd(i, 3, "Resupply from the private warehouse")
+        call WC3Poc_CompanyMenuAdd(i, 4, "Share rations with another company")
+        if WC3PocCompanyMenuAttack[i] > 0 then
+            call WC3Poc_CompanyMenuAdd(i, 5, "Assault: " + WC3PocPortName[WC3PocCompanyMenuAttack[i]])
+            call WC3Poc_CompanyMenuAdd(i, 7, "Reinforce inland post: " + WC3PocPortName[WC3PocCompanyMenuAttack[i]])
+        endif
+        if WC3PocCompanyMenuDefense[i] > 0 then
+            call WC3Poc_CompanyMenuAdd(i, 6, "Relieve: " + WC3PocPortName[WC3PocCompanyMenuDefense[i]])
+        endif
+        call WC3Poc_CompanyMenuAdd(i, 8, "Assign this company to the harbor watch")
+        if WC3PocCompanyKit[key] == 0 and WC3PocCompanyFieldWork[key] then
+            call WC3Poc_CompanyMenuAdd(i, 9, "Protection outfit (gold / 12 lumber): " + I2S(WC3PocCompanyMenuQuote[i]))
+            call WC3Poc_CompanyMenuAdd(i, 10, "Skirmishing outfit (gold / 12 lumber): " + I2S(WC3PocCompanyMenuQuote[i]))
+        endif
+    else
+        call DialogSetMessage(WC3PocCompanyMenu[i], "Land companies and campaign supply")
+        set n = 1
+        loop
+            exitwhen n > 4
+            set u = WC3PocCompanyUnit[i * 8 + n]
+            if WC3Poc_CrewAlive(u, p) then
+                set WC3PocCompanyMenuOffer[i * 24 + n] = u
+                call WC3Poc_CompanyMenuAdd(i, n, GetUnitName(u))
+            endif
+            set n = n + 1
+        endloop
+        call WC3Poc_CompanyMenuAdd(i, 5, "Recruit at a muster harbor")
+        call WC3Poc_CompanyMenuAdd(i, 6, "Supply the campaign from the market")
+        call WC3Poc_CompanyMenuAdd(i, 7, "Supply the campaign from your warehouse")
+    endif
+    if slot > 0 or view > 0 then
+        call WC3Poc_CompanyMenuAdd(i, 21, "Back to land companies")
+    endif
+    call WC3Poc_CompanyMenuAdd(i, 22, "Back to the logbook")
+    call DialogDisplay(p, WC3PocCompanyMenu[i], true)
+    set u = null
+endfunction
+
+function WC3Poc_CompanyMenuAction takes player p, integer i, integer action returns nothing
+    local integer slot = WC3PocCompanyMenuSlot[i]
+    local integer view = WC3PocCompanyMenuView[i]
+    local integer key = i * 8 + slot
+    local integer port = WC3PocCompanyMenuPort[i]
+    local boolean samePlace = WC3Poc_LocalPort(p) == port
+    local unit exact = WC3PocCompanyMenuUnit[i]
+    local unit offered = WC3PocCompanyMenuOffer[i * 24 + action]
+    local integer unitPort = WC3PocCompanyMenuUnitPort[i]
+    local boolean sameUnitPort = exact != null and unitPort > 0 and WC3Poc_FindPort(p, exact) == unitPort
+    if action == 22 then
+        call DialogDisplay(p, WC3PocHarborPanel[i], true)
+        set exact = null
+        set offered = null
+        return
+    elseif action == 21 then
+        set slot = 0
+        set view = 0
+    elseif view == 1 then
+        if samePlace and port > 0 and action > 0 and action <= WC3PocCompanyOfferLast then
+            call WC3Poc_CompanyHire(p, action)
+        endif
+    elseif slot == 0 and view == 0 then
+        if action > 0 and action <= 4 and offered == WC3PocCompanyUnit[i * 8 + action] and WC3Poc_CrewAlive(offered, p) then
+            set slot = action
+        elseif action == 5 then
+            set view = 1
+        elseif action == 6 and samePlace and port > 0 then
+            call WC3Poc_CompanyConvoy(p, i)
+        elseif action == 7 and samePlace and port > 0 then
+            call WC3Poc_CompanyConvoyStore(p, i)
+        endif
+    elseif slot > 0 and slot <= 4 and exact == WC3PocCompanyUnit[key] and WC3Poc_CrewAlive(exact, p) then
+        if view == 2 then
+            if action > 0 and action <= 4 and action != slot and offered == WC3PocCompanyUnit[i * 8 + action] and WC3Poc_CrewAlive(offered, p) then
+                call WC3Poc_CompanyShare(p, slot, action)
+            endif
+            set view = 0
+        elseif action == 1 and sameUnitPort and WC3Poc_BuyPrice(i, unitPort, unitPort * 16 + 1) <= WC3PocCompanyMenuRice[i] then
+            call WC3Poc_CompanySupply(p, key)
+        elseif action == 2 and sameUnitPort then
+            call WC3Poc_CompanyCargoSupply(p, i, key)
+        elseif action == 3 and sameUnitPort then
+            call WC3Poc_CompanyStoreSupply(p, key)
+        elseif action == 4 then
+            set view = 2
+        elseif action == 5 and sameUnitPort and WC3PocCompanyMenuAttack[i] == unitPort and WC3Poc_WarObjective(WC3PocAllegiance[i]) == unitPort then
+            call WC3Poc_CompanyWarOrder(p, key, true)
+        elseif action == 6 and sameUnitPort and WC3PocCompanyMenuDefense[i] == unitPort and WC3Poc_DefensiveObjective(WC3PocAllegiance[i]) == unitPort then
+            call WC3Poc_CompanyWarOrder(p, key, false)
+        elseif action == 7 and WC3PocCompanyMenuAttack[i] > 0 and WC3Poc_WarObjective(WC3PocAllegiance[i]) == WC3PocCompanyMenuAttack[i] then
+            if WC3Poc_CompanyFrontSupport(p, key) then
+                call WC3Poc_Say(p, "Reinforcements pledged. Keep that company at the contested inland post until the next council review.")
+            else
+                call WC3Poc_Say(p, "Reinforcements require an active offensive front, the exact company at the post and enough rations. Only one order per review.")
+            endif
+        elseif action == 8 and sameUnitPort then
+            call WC3Poc_HarborWatchOrder(p, i, key)
+        elseif (action == 9 or action == 10) and sameUnitPort and WC3Poc_CompanyOutfitPrice(p, WC3PocCompanyRole[key]) <= WC3PocCompanyMenuQuote[i] then
+            call WC3Poc_CompanyFit(p, key, action - 8)
+        endif
+    else
+        set slot = 0
+        set view = 0
+    endif
+    call WC3Poc_CompanyMenuShow(p, i, slot, view)
+    set exact = null
+    set offered = null
+endfunction
+
+function WC3Poc_CompanyMenuClick takes player p, integer i, button clicked returns nothing
+    local integer n = 0
+    if clicked != null then
+        loop
+            exitwhen n >= 24
+            if clicked == WC3PocCompanyMenuButton[i * 24 + n] then
+                set WC3PocCompanyMenuButton[i * 24 + n] = null
+                call DialogDisplay(p, WC3PocCompanyMenu[i], false)
+                call WC3Poc_CompanyMenuAction(p, i, n)
+                return
+            endif
+            set n = n + 1
+        endloop
+    endif
+endfunction
+
 function WC3Poc_PanelClick takes nothing returns nothing
     local player p = GetTriggerPlayer()
     local integer i = GetPlayerId(p)
     local integer mode = 0
     if i < 0 or i >= 12 then
+        set p = null
+        return
+    endif
+    if GetClickedDialog() != null and GetClickedDialog() == WC3PocCompanyMenu[i] then
+        call WC3Poc_CompanyMenuClick(p, i, GetClickedButton())
         set p = null
         return
     endif
@@ -978,6 +1173,8 @@ function WC3Poc_PanelClick takes nothing returns nothing
             call WC3Poc_WarehouseMenuShow(p, i, 0)
         elseif mode == 19 then
             call WC3Poc_DockShow(p, i, 0, 0)
+        elseif mode == 20 then
+            call WC3Poc_CompanyMenuShow(p, i, 0, 0)
         endif
     endif
     set p = null
@@ -1009,6 +1206,7 @@ function WC3Poc_PanelInit takes nothing returns nothing
     local dialog freight = null
     local dialog warehouse = null
     local dialog dock = null
+    local dialog companies = null
     local integer i = 0
     local integer key = 0
     loop
@@ -1032,6 +1230,7 @@ function WC3Poc_PanelInit takes nothing returns nothing
             set WC3PocHarborPanelOption[key + 15] = DialogAddButton(picker, "Chart this harbor", 65)
             set WC3PocHarborPanelOption[key + 18] = DialogAddButton(picker, "Private warehouse", 87)
             set WC3PocHarborPanelOption[key + 19] = DialogAddButton(picker, "Ships and cargo assignment", 68)
+            set WC3PocHarborPanelOption[key + 20] = DialogAddButton(picker, "Land companies", 77)
             set WC3PocHarborPanelOption[key + 5] = DialogAddButton(picker, "Back to the map", 27)
             set details = DialogCreate()
             set WC3PocLogbookDetails[i] = details
@@ -1058,6 +1257,9 @@ function WC3Poc_PanelInit takes nothing returns nothing
             set dock = DialogCreate()
             set WC3PocDockMenu[i] = dock
             call TriggerRegisterDialogEvent(click, dock)
+            set companies = DialogCreate()
+            set WC3PocCompanyMenu[i] = companies
+            call TriggerRegisterDialogEvent(click, companies)
             call TriggerRegisterPlayerChatEvent(chat, Player(i), "-harbor menu", true)
         endif
         set i = i + 1
@@ -1081,6 +1283,7 @@ function WC3Poc_PanelInit takes nothing returns nothing
     set freight = null
     set warehouse = null
     set dock = null
+    set companies = null
     set click = null
     set chat = null
 endfunction

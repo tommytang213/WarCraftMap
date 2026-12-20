@@ -41,3 +41,15 @@
     unit array WC3PocDockVoyageTarget
     unit array WC3PocDockConvoyCandidate
     integer array WC3PocDockVoyageId
+    dialog array WC3PocCompanyMenu
+    button array WC3PocCompanyMenuButton
+    unit array WC3PocCompanyMenuOffer
+    unit array WC3PocCompanyMenuUnit
+    integer array WC3PocCompanyMenuPort
+    integer array WC3PocCompanyMenuSlot
+    integer array WC3PocCompanyMenuView
+    integer array WC3PocCompanyMenuQuote
+    integer array WC3PocCompanyMenuUnitPort
+    integer array WC3PocCompanyMenuRice
+    integer array WC3PocCompanyMenuAttack
+    integer array WC3PocCompanyMenuDefense
