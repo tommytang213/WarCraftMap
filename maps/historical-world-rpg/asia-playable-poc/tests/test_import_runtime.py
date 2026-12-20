@@ -116,6 +116,29 @@ class ImportTrafficTests(unittest.TestCase):
         self.assertEqual(self.s["WC3PocImportDelivered"][1], 1)
         self.assertEqual(self.s["WC3PocMarketOffer"][145], 2)
 
+    def test_expiry_is_single_terminal_event_even_if_arrived_at_full_berth(self):
+        s = self.s
+        self.assertTrue(self.sail(1))
+        self.assertTrue(s["WC3Poc_ImportEscortJoin"](0, 0, 1))
+        expires = s["WC3PocImportExpires"][1]
+        self.step(1)
+        s["WC3PocCouncilRounds"] = expires - 1
+        self.x = self.escort_x = 500.0
+        s["WC3PocMarketOffer"][145] = 2
+        self.step(1)  # A full destination must not erase or pay the pending voyage.
+        self.assertIsNotNone(s["WC3PocImportShip"][1])
+        self.assertEqual(self.paid, [])
+        s["WC3PocCouncilRounds"] = expires
+        s["WC3PocMarketOffer"][145] = 1
+        self.step(1)
+        self.step(1)
+        self.assertEqual(s["WC3PocMarketOffer"][145], 1)
+        self.assertEqual(s["WC3PocMarketOffer"][17], 4)
+        self.assertEqual((s["WC3PocImportLost"][1], s["WC3PocImportDelivered"][1]), (1, 0))
+        self.assertEqual(s["WC3PocEscortAssignment"][0], 0)
+        self.assertEqual(self.paid, [])
+        self.assertEqual(self.removes, 1)
+
     def test_route_catalog_only_exports_a_real_surplus(self):
         market = json.loads((HERE / "scenario/markets.json").read_text())
         rows = json.loads((HERE / "scenario/imports.json").read_text())
