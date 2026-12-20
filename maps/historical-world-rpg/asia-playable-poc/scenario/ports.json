@@ -6580,6 +6580,78 @@
           }
         }
       ]
+    },
+    {
+      "id": 167,
+      "port": 6,
+      "title": "A Mark for the Shallow Landing",
+      "brief": "A washed-out marker has left small boats waiting behind deep-draft cargo ships. The pilot wants a better signal, or a second landing at the far end of the crossing.",
+      "routes": [
+        {
+          "destination": 6,
+          "costGold": 7,
+          "costLumber": 4,
+          "rewardGold": 20,
+          "rewardLumber": 2,
+          "reputation": 4,
+          "label": "Replace the harbor marker",
+          "outcome": "Local pilots can identify the shallow berth again and keep it clear for ferry traffic.",
+          "impact": {
+            "kind": "defense",
+            "good": 0
+          }
+        },
+        {
+          "destination": 5,
+          "costGold": 13,
+          "costLumber": 2,
+          "rewardGold": 36,
+          "rewardLumber": 0,
+          "reputation": 2,
+          "label": "Bring the second landing's timber order to Tainan",
+          "outcome": "The Tainan yard releases spare timber at the far landing. Small boats have a second place to unload.",
+          "impact": {
+            "kind": "offer",
+            "good": 6
+          }
+        }
+      ]
+    },
+    {
+      "id": 168,
+      "port": 10,
+      "title": "The Potter's Missing Peg",
+      "brief": "A rack on the river boat has come loose. One crew can repair it where they stand; another wants to commission new packing pegs from the woodworkers upriver.",
+      "routes": [
+        {
+          "destination": 10,
+          "costGold": 4,
+          "costLumber": 4,
+          "rewardGold": 19,
+          "rewardLumber": 1,
+          "reputation": 4,
+          "label": "Repair the rack and unpack the sound pottery",
+          "outcome": "The sound pottery can go to the local shelf instead of waiting aboard.",
+          "impact": {
+            "kind": "offer",
+            "good": 2
+          }
+        },
+        {
+          "destination": 7,
+          "costGold": 16,
+          "costLumber": 0,
+          "rewardGold": 34,
+          "rewardLumber": 4,
+          "reputation": 3,
+          "label": "Carry the peg order to Hue",
+          "outcome": "Hue's boatyard posts a hardwood order for the pegs and supplies spare cribbing for the trip home.",
+          "impact": {
+            "kind": "demand",
+            "good": 6
+          }
+        }
+      ]
     }
   ]
 }

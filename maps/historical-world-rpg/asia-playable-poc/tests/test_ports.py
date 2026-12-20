@@ -19,13 +19,13 @@ class PortCatalogTests(unittest.TestCase):
         result = compile_ports(self.data, self.src, self.milestones)
         self.assertNotIn(PORT_MARKER, result)
         self.assertIn(b"set WC3PocPortCount = 11", result)
-        self.assertIn(b"set WC3PocStoryCount = 166", result)
+        self.assertIn(b"set WC3PocStoryCount = 168", result)
         for row in self.data["stories"]:
             for side, route in enumerate(row["routes"]):
                 b = row["id"] * 2 + side
                 for k, val in (("Destination", route["destination"]), ("Respect", route["reputation"])):
                     self.assertEqual(result.count(f"set WC3PocStory{k}[{b}] = {val}\n".encode()), 1)
-        self.assertEqual(result.count(b"set WC3PocStoryOutcome["), 332)
+        self.assertEqual(result.count(b"set WC3PocStoryOutcome["), 336)
 
     def test_dong_nai_market_branches_have_distinct_local_followups(self):
         result = compile_ports(self.data, self.src, self.milestones)
@@ -84,6 +84,17 @@ class PortCatalogTests(unittest.TestCase):
         self.assertFalse(gate(165,1))
         self.assertFalse(gate(165,2))
         self.assertFalse(gate(166,2))
+
+    def test_ordinary_route_network_reaches_every_port_without_story_gates_or_rotation(self):
+        graph = {r["id"]: set() for r in self.data["ports"]}
+        for row in self.data["stories"]:
+            if not row.get("gate") and not row.get("rotation"):
+                graph[row["port"]].update(r["destination"] for r in row["routes"])
+        for start in graph:
+            reached = {start}
+            for _ in graph:
+                reached.update({dst for port in reached for dst in graph[port]})
+            self.assertEqual(reached, set(graph), f"opening routes out of harbor {start}")
 
     def test_bad_data_rejected(self):
         def mutation(change):
