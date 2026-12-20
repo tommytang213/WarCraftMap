@@ -3,7 +3,7 @@ import json
 import re
 
 
-MAX_HISTORY = 32
+MAX_HISTORY = 40
 PORT_MARKER = b"    // @PORT_STORY_CATALOG@"
 
 

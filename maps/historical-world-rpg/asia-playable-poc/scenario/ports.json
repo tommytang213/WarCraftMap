@@ -6652,6 +6652,46 @@
           }
         }
       ]
+    },
+    {
+      "id": 169,
+      "port": 8,
+      "gate": {
+        "kind": "milestone",
+        "value": "poc_manila_clove_arbitration"
+      },
+      "title": "A Scale Outside the Counting House",
+      "brief": "The brokers are arguing over old clove bonds. A cooper says the small traders could keep working if someone moves an inspected scale out of the disputed warehouse.",
+      "routes": [
+        {
+          "destination": 8,
+          "costGold": 11,
+          "costLumber": 5,
+          "rewardGold": 31,
+          "rewardLumber": 2,
+          "reputation": 5,
+          "label": "Fit a public scale on the sheltered quay",
+          "outcome": "The public scale keeps sale lots apart from bonded crates, and ordinary clove consignments reach the market.",
+          "impact": {
+            "kind": "offer",
+            "good": 5
+          }
+        },
+        {
+          "destination": 9,
+          "costGold": 19,
+          "costLumber": 0,
+          "rewardGold": 43,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Carry a fresh purchase order to Haojing",
+          "outcome": "Haojing bids for its own verified cloves; nobody there takes on the old Manila debts.",
+          "impact": {
+            "kind": "demand",
+            "good": 5
+          }
+        }
+      ]
     }
   ]
 }

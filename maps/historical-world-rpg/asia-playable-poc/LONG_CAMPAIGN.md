@@ -307,7 +307,7 @@ buying terms. Keeping ordinary household ceramics available or backing a
 Ryukyu repair-timber order produces a distinct follow-up; no earthquake
 is simulated on the map.
 
-Current largest dated gap: 1648–1656, about 6.2 unpaused clock hours.
+Before the 1652 interlude, the largest dated gap was 1648–1656, about 6.2 unpaused clock hours.
 
 Named expansion companions now have a final allocation at original hero
 level 90. Spending it in a stat that already has 4 points commits a
@@ -316,3 +316,16 @@ choose mastery with any unspent point after reaching 90, but cannot spend
 all 12 points without choosing one. Level cap 100, experience tables,
 original captain/bag logic and the revival price curve are unchanged.
 The balance of this small bonus still needs native play verification.
+
+The 1652 Manila clove-bond review is a fictional local consequence of the
+existing 1648 treaty chapter, not a newly claimed historical event. Its own
+market conditions reflect local works or the actual earlier public-stall
+decision. The optional next choice fits a public scale in Manila or posts a
+separate purchase order in Haojing. The year and date of this interlude do
+not change the inherited calendar. The catalog capacity is now 40; 33
+dated openings are authored. Saves still use the exact original private
+candidate that created them; cross-candidate native save compatibility is
+not asserted.
+
+Largest remaining gap between dated openings: 1690–1698, about 6.07
+unpaused clock hours. That is not measured downtime or player playtime.
