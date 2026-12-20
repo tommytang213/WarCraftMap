@@ -237,17 +237,27 @@ function WC3Poc_FrontRound takes integer f, integer rival, integer port, boolean
         elseif WC3PocFrontResistance[f] == 0.0 then
             call WC3Poc_FrontRemove(WC3PocFrontGuard[f])
             set WC3PocFrontGuard[f] = null
-            set WC3PocFrontStage[f] = 3
+            if defenders == 0 then
+                set WC3PocFrontStage[f] = 3
+            else
+                set WC3PocFrontStage[f] = 2
+            endif
         else
             set WC3PocFrontStage[f] = 2
         endif
         set a = null
         return false
     endif
+    // A defender interrupt is not an unopposed occupation round.
+    if defenders > 0 then
+        set WC3PocFrontStage[f] = 2
+        set a = null
+        return false
+    endif
     set WC3PocFrontStage[f] = 3
-    // Advance only after a second, supplied council round with the post held.
+    // Advance only after consecutive, supplied council rounds with the post held.
     set a = null
-    return stage >= 3 and defenders == 0
+    return stage >= 3
 endfunction
 
 function WC3Poc_FrontStatus takes integer stage, boolean overland returns string

@@ -1322,3 +1322,9 @@ attempt record. It compares timer, exact registered company slot,
 scripted threat liveness and used attempts without exposing handles.
 This distinguishes a real encounter from a steward's shipping watch
 and identifies a reset that would otherwise let a captain replay it.
+
+Occupation explicitly requires consecutive supplied, unopposed council
+rounds at the actual post. A supplied defender arriving mid-hold resets
+the hold phase rather than letting the attackers capture immediately
+after the defender leaves. Even when scripted resistance reaches zero,
+the first unopposed hold cannot be credited while defenders are present.

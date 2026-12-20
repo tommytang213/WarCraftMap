@@ -64,6 +64,31 @@ class FrontRuntimeTests(unittest.TestCase):
         self.assertFalse(self.step())
         self.assertTrue(self.step())
 
+    def test_a_late_defender_breaks_consecutive_occupation_rounds(self):
+        self.arrived = True
+        for _ in range(3):
+            self.assertFalse(self.step())
+        self.assertEqual(self.s["WC3PocFrontStage"][1], 3)
+        self.defenders = 1
+        self.assertFalse(self.step())
+        self.assertEqual(self.s["WC3PocFrontStage"][1], 2)
+        self.defenders = 0
+        self.assertFalse(self.step())
+        self.assertTrue(self.step())
+
+    def test_clear_resistance_under_defense_does_not_count_as_unopposed(self):
+        self.arrived = True
+        self.assertFalse(self.step())
+        self.defenders = 1
+        self.s["WC3PocFrontResistance"][1] = 1.0
+        self.assertFalse(self.step())
+        self.assertEqual(self.s["WC3PocFrontResistance"][1], 0)
+        self.assertEqual(self.s["WC3PocFrontStage"][1], 2)
+        self.assertEqual(self.removed, [self.d])
+        self.defenders = 0
+        self.assertFalse(self.step())
+        self.assertTrue(self.step())
+
     def test_defenders_rout_force_without_a_free_respawn(self):
         self.defenders, self.arrived = 2, True
         for _ in range(4):
