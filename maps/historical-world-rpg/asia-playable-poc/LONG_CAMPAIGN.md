@@ -322,10 +322,22 @@ existing 1648 treaty chapter, not a newly claimed historical event. Its own
 market conditions reflect local works or the actual earlier public-stall
 decision. The optional next choice fits a public scale in Manila or posts a
 separate purchase order in Haojing. The year and date of this interlude do
-not change the inherited calendar. The catalog capacity is now 40; 33
+not change the inherited calendar. The catalog capacity is now 40; 34
 dated openings are authored. Saves still use the exact original private
 candidate that created them; cross-candidate native save compatibility is
 not asserted.
 
-Largest remaining gap between dated openings: 1690–1698, about 6.07
-unpaused clock hours. That is not measured downtime or player playtime.
+In July 1694, a fictional Nagasaki sailcloth dispute opens between the
+1690 physician's arrival and 1698 trading office chapter. The [National
+Diet Library](https://www.ndl.go.jp/nichiran/e/s2/s2_1.html) records
+Kaempfer leaving Japan in 1692 and working with the Japanese interpreter Imamura Eisei during his
+visit; the 1694 quarrel does not involve him or claim a historical event.
+An actual earlier public ledger changes how quickly lots clear. At the
+quay the captain can help return verified cloth to local stock, or use
+separate measures to create a new Ryukyu order without assuming old debts.
+
+Calendar spans are not measured downtime or player playtime.
+
+The largest gap between authored dates is now 1602–1609 (5.63 hours on
+the original unpaused clock). This measures spacing between dated
+openings only, not how long an ordinary session spends without activity.

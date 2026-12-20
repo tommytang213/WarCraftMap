@@ -615,6 +615,31 @@
     "divertedBid": 1
   },
   {
+    "id": "poc_nagasaki_tally",
+    "year": 1694,
+    "campaignDate": "1694-07-01",
+    "round": 79,
+    "port": 11,
+    "good": 4,
+    "condition": "works",
+    "duration": 6,
+    "title": "The Nagasaki tally is reopened",
+    "open": "In this fictional port dispute, small sailcloth lots clear on separate receipts while the tally is checked.",
+    "closed": "In this fictional port dispute, the narrow sheds leave cloth bundles waiting behind larger cargo.",
+    "normalAsk": 0,
+    "normalBid": 0,
+    "divertedAsk": 2,
+    "divertedBid": -1,
+    "source": "https://www.ndl.go.jp/nichiran/e/s2/s2_1.html",
+    "legacy": {
+      "story": 137,
+      "side": 0,
+      "ask": -1,
+      "bid": -1,
+      "text": "Alternate outcome: the public register already names each owner. The cloth does not have to wait for a single broker."
+    }
+  },
+  {
     "id": "poc_nagasaki_kaisho",
     "year": 1698,
     "campaignDate": "1698-06-01",

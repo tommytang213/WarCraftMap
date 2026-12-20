@@ -19,14 +19,15 @@ class PortCatalogTests(unittest.TestCase):
         result = compile_ports(self.data, self.src, self.milestones)
         self.assertNotIn(PORT_MARKER, result)
         self.assertIn(b"set WC3PocPortCount = 11", result)
-        self.assertIn(b"set WC3PocStoryCount = 169", result)
+        self.assertIn(b"set WC3PocStoryCount = 170", result)
         for row in self.data["stories"]:
             for side, route in enumerate(row["routes"]):
                 b = row["id"] * 2 + side
                 for k, val in (("Destination", route["destination"]), ("Respect", route["reputation"])):
                     self.assertEqual(result.count(f"set WC3PocStory{k}[{b}] = {val}\n".encode()), 1)
-        self.assertEqual(result.count(b"set WC3PocStoryOutcome["), 338)
+        self.assertEqual(result.count(b"set WC3PocStoryOutcome["), 340)
         self.assertIn(b"set WC3PocStoryGateValue[169] = 20\n", result)
+        self.assertIn(b"set WC3PocStoryGateValue[170] = 29\n", result)
 
     def test_dong_nai_market_branches_have_distinct_local_followups(self):
         result = compile_ports(self.data, self.src, self.milestones)

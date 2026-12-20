@@ -6692,6 +6692,46 @@
           }
         }
       ]
+    },
+    {
+      "id": 170,
+      "port": 11,
+      "gate": {
+        "kind": "milestone",
+        "value": "poc_nagasaki_tally"
+      },
+      "title": "The Mark Beneath the Cord",
+      "brief": "A broker calls a bundle short. The weaver points to a tally carved beneath its cord. The quay needs a way to check both claims before the next batch sails.",
+      "routes": [
+        {
+          "destination": 11,
+          "costGold": 15,
+          "costLumber": 2,
+          "rewardGold": 44,
+          "rewardLumber": 0,
+          "reputation": 5,
+          "label": "Pay for public tally boards in Nagasaki",
+          "outcome": "The witnesses match each tally to a seller. The sound sailcloth returns to the shelf without settling anyone else's dispute.",
+          "impact": {
+            "kind": "offer",
+            "good": 4
+          }
+        },
+        {
+          "destination": 6,
+          "costGold": 20,
+          "costLumber": 0,
+          "rewardGold": 51,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Commission a separate trial lot in Ryukyu",
+          "outcome": "Ryukyu's ropemakers bid for their own trial lots, with the measure posted before delivery.",
+          "impact": {
+            "kind": "demand",
+            "good": 4
+          }
+        }
+      ]
     }
   ]
 }

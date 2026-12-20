@@ -234,6 +234,8 @@ class StoryIntegrationTests(unittest.TestCase):
              (1613,11,1), (1616,11,1), None),
             ("poc_munster_manila", "poc_manila_clove_arbitration", 130, 0, 8, 5,
              (1648,10,1), (1652,7,1), 169),
+            ("poc_kaempfer_notes", "poc_nagasaki_tally", 137, 0, 11, 4,
+             (1690,11,1), (1694,7,1), 170),
         )
         for prior_id, later_id, story, qualifying, city, good, first_date, next_date, followup in cases:
             prior, later = ids.index(prior_id) + 1, ids.index(later_id) + 1
@@ -253,7 +255,7 @@ class StoryIntegrationTests(unittest.TestCase):
                     g["WC3PocCivicLevel"][city] = 2
                     g["WC3PocCouncilRounds"] = 100
                     g["udg_Date"] = list(first_date)
-                    g["WC3PocGoodName"].update({3:"Silk",5:"Cloves"})
+                    g["WC3PocGoodName"].update({3:"Silk",4:"Sailcloth",5:"Cloves"})
                     run_functions(g, [(SRC / "history.j", "WC3Poc_History" + suffix)
                                       for suffix in ("Prepared", "LegacyReady", "Date", "Tick")])
                     tick = g["WC3Poc_HistoryTick"]

@@ -54,7 +54,7 @@ and balance are not verified by the package build.
 
 ## Development checkpoint: Port stories
 
-The prototype adds 169 optional stories with 338 branches at 11 named harbors.
+The prototype adds 170 optional stories with 340 branches at 11 named harbors.
 Start at Guangzhou with a private land or water pin (`-route start` or
 `-route start sea`); the pin does not reveal chart rewards or move units.
 At a harbor use `-port` for its board and `-port <number>` for the briefing.
