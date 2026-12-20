@@ -32,6 +32,10 @@
     unit array WC3PocDockShip
     unit array WC3PocDockCargo
     integer array WC3PocDockPort
+    integer array WC3PocDockOrder
+    integer array WC3PocDockQuotedPort
+    integer array WC3PocDockQuotedDamage
+    unit array WC3PocDockQuotedHull
     integer array WC3PocDockSlot
     unit array WC3PocDockOffer
     integer array WC3PocDockYard

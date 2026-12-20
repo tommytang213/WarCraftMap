@@ -969,7 +969,23 @@ function WC3Poc_DockShow takes player p, integer i, integer selected, integer vi
     if WC3PocDockCargo[i] != null then
         set WC3PocDockPort[i] = WC3Poc_FindPort(p, WC3PocDockCargo[i])
     endif
-    if view == 6 or view == 7 then
+    if view < 8 then
+        set WC3PocDockOrder[i] = 0
+        set WC3PocDockQuotedHull[i] = null
+    endif
+    if view == 8 or view == 9 then
+        set n = WC3PocDockOrder[i]
+        if view == 8 then
+            call DialogSetMessage(WC3PocDockMenu[i], WC3Poc_DockOrderLabel(n))
+        else
+            set u = WC3PocDockQuotedHull[i]
+            if u != null then
+                call DialogSetMessage(WC3PocDockMenu[i], GetUnitName(u) + " | " + WC3Poc_DockRefitLabel(n, WC3PocDockQuotedDamage[i]))
+            endif
+        endif
+        call WC3Poc_DockAdd(i, 1, "Confirm shipyard order")
+        call WC3Poc_DockAdd(i, 2, "Cancel without paying the yard")
+    elseif view == 6 or view == 7 then
         set WC3PocDockSurveyCourse[i] = WC3PocSurveyCourse[i]
         set WC3PocDockSurveyNext[i] = WC3Poc_SurveyNext(i)
         set WC3PocDockSurveyHull[i] = WC3PocSurveyHull[i]
@@ -1536,8 +1552,11 @@ function WC3Poc_DockAction takes player p, integer i, integer action returns not
     local unit refit = WC3PocDockShip[i]
     local integer view = WC3PocDockView[i]
     local integer port = WC3PocDockYard[i]
+    local integer order = WC3PocDockOrder[i]
     local boolean same = refit != null and refit == WC3PocShip[key]
     if action == 14 then
+        set WC3PocDockOrder[i] = 0
+        set WC3PocDockQuotedHull[i] = null
         call DialogDisplay(p, WC3PocHarborPanel[i], true)
         set cargo = null
         set refit = null
@@ -1552,6 +1571,31 @@ function WC3Poc_DockAction takes player p, integer i, integer action returns not
         set cargo = null
         set refit = null
         return
+    elseif view == 8 then
+        set port = WC3PocDockQuotedPort[i]
+        set WC3PocDockOrder[i] = 0
+        if action == 1 and order >= 1 and order <= 6 then
+            if port > 0 and WC3Poc_LocalPort(p) == port and WC3Poc_DockYardOffer(port, order) then
+                call WC3Poc_ShipCommission(p, order)
+            else
+                call WC3Poc_Say(p, "The quoted shipyard changed. Review the order again.")
+            endif
+        endif
+        set view = 1
+    elseif view == 9 then
+        set port = WC3PocDockQuotedPort[i]
+        set WC3PocDockOrder[i] = 0
+        if action == 1 and order >= 1 and order <= 6 then
+            if port > 0 and same and WC3PocDockQuotedHull[i] == refit and WC3Poc_FindPort(p, refit) == port and (order != 4 or BlzGetUnitMaxHP(refit) - R2I(GetWidgetLife(refit)) <= WC3PocDockQuotedDamage[i]) then
+                if WC3Poc_ShipSelect(p, i, selected) then
+                    call WC3Poc_Refit(p, order)
+                endif
+            else
+                call WC3Poc_Say(p, "The quoted hull, damage or yard changed. Review the order again.")
+            endif
+        endif
+        set WC3PocDockQuotedHull[i] = null
+        set view = 2
     elseif action == 15 and view >= 3 then
         set view = 0
         set selected = 0
@@ -1571,13 +1615,17 @@ function WC3Poc_DockAction takes player p, integer i, integer action returns not
         set view = 2
     elseif action >= 1 and action <= 6 and view == 1 then
         if port > 0 and WC3Poc_LocalPort(p) == port and WC3Poc_DockYardOffer(port, action) then
-            call WC3Poc_ShipCommission(p, action)
+            set WC3PocDockOrder[i] = action
+            set WC3PocDockQuotedPort[i] = port
+            set view = 8
         endif
     elseif action >= 1 and action <= 6 and view == 2 then
         if port > 0 and same and WC3Poc_FindPort(p, refit) == port and (action != 4 or BlzGetUnitMaxHP(refit) - R2I(GetWidgetLife(refit)) <= WC3PocDockRepairDamage[i]) then
-            if WC3Poc_ShipSelect(p, i, selected) then
-                call WC3Poc_Refit(p, action)
-            endif
+            set WC3PocDockOrder[i] = action
+            set WC3PocDockQuotedPort[i] = port
+            set WC3PocDockQuotedHull[i] = refit
+            set WC3PocDockQuotedDamage[i] = WC3PocDockRepairDamage[i]
+            set view = 9
         endif
     elseif action >= 1 and action <= 6 and selected == 0 and WC3PocDockOffer[i * 16 + action] != null and WC3PocDockOffer[i * 16 + action] == WC3PocShip[i * 8 + action] then
         if WC3Poc_ShipSelect(p, i, action) then

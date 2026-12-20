@@ -50,3 +50,9 @@ alliance changes, war, peace, marque and fortification require a second click
 after displaying the chosen terms. A changed port, counterpart, rival,
 alliance or war episode invalidates the confirmation; the underlying
 eligibility and funds are checked again before committing.
+
+Local ship commissions, paid fittings and repairs now show the selected
+order before purchase. Confirmation requires the same yard and, for a
+refit, the same registered hull. Damage worse than the quoted repair prevents
+an unexpected charge. Final funding, ship class, research and assignment
+checks run through the original shipyard functions.
