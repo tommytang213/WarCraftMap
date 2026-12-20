@@ -380,3 +380,14 @@ map's actual access rules.
 
 With the 37th dated opening, the widest span is 1673-12-30 to
 1679-08-01, about 4.47 hours at the original unpaused clock speed.
+
+### 1676: News of the Fujian surrender
+
+The [Palace Museum's account of the Three Feudatories](https://www.dpm.org.cn/court/event/160317.html)
+records Geng Jingzhong's 1676 surrender. The December notice date, local
+quay closures, witness books and cargo terms in this map are fictional.
+The earlier Guangzhou civilian rice ledger can produce a different price
+response when the news arrives. In Quanzhou, captains can separate civilian
+rice from disputed official cargo or commission independently witnessed
+cloth in Wenzhou. Each commitment unlocks its own personal sequel; no
+choice changes the real surrender, seizes a city or receives both payouts.

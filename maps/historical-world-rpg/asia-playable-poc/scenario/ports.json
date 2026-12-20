@@ -7230,6 +7230,132 @@
           }
         }
       ]
+    },
+    {
+      "id": 183,
+      "port": 2,
+      "gate": {
+        "kind": "milestone",
+        "value": "poc_fujian_surrender_news"
+      },
+      "title": "Receipts through a Change of Seals",
+      "brief": "News of the surrender has reached the coast. The Quanzhou weighmaster wants to keep rice on sale but will not accept freight papers stamped by an office that no longer answers.",
+      "routes": [
+        {
+          "destination": 2,
+          "costGold": 17,
+          "costLumber": 0,
+          "rewardGold": 43,
+          "rewardLumber": 0,
+          "reputation": 4,
+          "label": "Weigh civilian rice on a separate ledger",
+          "outcome": "The weighmaster opens the civilian shelf. Disputed government cargo stays in its own store.",
+          "impact": {
+            "kind": "offer",
+            "good": 1
+          }
+        },
+        {
+          "destination": 3,
+          "costGold": 23,
+          "costLumber": 0,
+          "rewardGold": 56,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Ask Wenzhou to witness sealed bale covers",
+          "outcome": "Wenzhou posts a new sailcloth order with its own witnesses. The older claims do not travel with it.",
+          "impact": {
+            "kind": "demand",
+            "good": 4
+          }
+        }
+      ]
+    },
+    {
+      "id": 184,
+      "port": 2,
+      "gate": {
+        "kind": "priorStory",
+        "value": {
+          "story": 183,
+          "side": 0
+        }
+      },
+      "title": "The Second Weight",
+      "brief": "A second family arrives with a basket but no buyer's seal. The weighmaster can afford a small open shelf or a separate reserve of planks for the grain shed.",
+      "routes": [
+        {
+          "destination": 2,
+          "costGold": 13,
+          "costLumber": 0,
+          "rewardGold": 36,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Open a small shelf without the buyer's seal",
+          "outcome": "Small households may buy measured rice without joining a merchant account.",
+          "impact": {
+            "kind": "offer",
+            "good": 1
+          }
+        },
+        {
+          "destination": 4,
+          "costGold": 20,
+          "costLumber": 0,
+          "rewardGold": 48,
+          "rewardLumber": 0,
+          "reputation": 4,
+          "label": "Order new grain shed planks from Hangzhou",
+          "outcome": "The grain shed commission has its own receipts, separate from the civilian rice register.",
+          "impact": {
+            "kind": "demand",
+            "good": 6
+          }
+        }
+      ]
+    },
+    {
+      "id": 185,
+      "port": 3,
+      "gate": {
+        "kind": "priorStory",
+        "value": {
+          "story": 183,
+          "side": 1
+        }
+      },
+      "title": "Cloth with Two Witnesses",
+      "brief": "Two Wenzhou clerks agree to witness the new work. A rigger asks whether spare cloth should stay local or whether returning ships should collect a separate order.",
+      "routes": [
+        {
+          "destination": 3,
+          "costGold": 14,
+          "costLumber": 0,
+          "rewardGold": 37,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Sell usable offcuts to the local boats",
+          "outcome": "Boat crews buy only the cloth they use. The witnessed order remains a separate lot.",
+          "impact": {
+            "kind": "offer",
+            "good": 4
+          }
+        },
+        {
+          "destination": 8,
+          "costGold": 22,
+          "costLumber": 0,
+          "rewardGold": 53,
+          "rewardLumber": 0,
+          "reputation": 4,
+          "label": "Settle a distinct cloth order for Manila",
+          "outcome": "A Manila buyer handles the new bill. No one promises that the earlier seals will be accepted there.",
+          "impact": {
+            "kind": "demand",
+            "good": 4
+          }
+        }
+      ]
     }
   ]
 }
