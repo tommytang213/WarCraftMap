@@ -1,9 +1,12 @@
 """Connected JASS handler scenario; game engine movement and frames are modeled."""
 from collections import defaultdict
 import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
 import unittest
 
 from jass_subset import run_functions
+from satchel_reward_ui_codegen import wire
 import test_story_integration as stories
 import test_satchel_custody as inventory
 
@@ -124,3 +127,72 @@ class GuangzhouInWorldLoop(unittest.TestCase):
                                       (0,-rout["rewardGold"],-rout["rewardLumber"])])
         self.assertEqual(env["WC3PocStoryResult"][1],2)
         self.assertNotIn("journal",[v[0] for v in visits])
+
+        # Exercise the generated candidate's actual StoryMenuClick and action
+        # router when returning while the neutral NPC (not the hero) is selected.
+        types={}
+        minted=[]
+        def create(raw, *_):
+            it="earned-cap"
+            minted.append(it)
+            types[it]=raw
+            return it
+        inv_ctx={k:v for k,v in g.items() if k.startswith(("WC3PocSatchel","WC3PocInvView")) or
+                 k in ("GetHandleId","IsItemOwned","IsItemVisible","SetItemVisible","SaveInteger",
+                       "LoadInteger","LoadBoolean","SaveBoolean")}
+        env.update(inv_ctx)
+        env.update(WC3PocGearUiBag=defaultdict(lambda:-1), WC3PocGearUiSlot=defaultdict(lambda:-1),
+                   WC3PocGearUiPort=defaultdict(int), WC3PocGearUiWorn=defaultdict(lambda:None),
+                   WC3PocGearUiItem=defaultdict(lambda:None), WC3PocGearUiShown=defaultdict(lambda:None),
+                   WC3PocSatchelRewardBusy=defaultdict(bool), WC3PocSatchelRewardClaimed=defaultdict(bool),
+                   WC3PocSatchelRewardMenuHero={0:"hero"}, WC3PocSatchelRewardMenuKind={0:1},
+                   WC3PocCivicSelectionCount={0:1}, WC3PocCivicWoodActor={0:"clerk"}, WC3PocWorldTarget={0:"clerk"},
+                   WC3PocStoryMenuAt={0:1}, WC3PocStoryMenuBranch={0:0}, WC3PocStoryMenuShown={0:0},
+                   WC3PocStoryMenuButton=defaultdict(lambda:None), WC3PocStoryMenuId=defaultdict(int),
+                   WC3PocStoryMenu={0:"clerk-frame"}, WC3PocHarborPanel={0:"unused-journal"},
+                   WC3PocStoryMenuPage={0:1}, WC3Poc_RouteStory=lambda *_:None, WC3Poc_StoryIsOffered=lambda *_:True,
+                   WC3Poc_StoryPreview=lambda *a:False, WC3Poc_StoryTravelerChoose=lambda *a:False,
+                   UNIT_TYPE_HERO="hero", UNIT_TYPE_RANGED_ATTACKER="ranged", UNIT_TYPE_STRUCTURE="structure",
+                   IsUnitType=lambda u,t: (u in ("hero","other") and t=="hero") or (u=="raider" and t=="ranged"),
+                   IsUnitEnemy=lambda u,p:scene.owners[u]!=p,
+                   WC3Poc_PortVisitorValid=lambda u:u in ("hero","other","ship","raider"),
+                   IsUnitIllusion=lambda _:False, GetUnitCurrentOrder=lambda _:0, OrderId=lambda _:123,
+                   WC3Poc_InvSelectedHero=lambda p:env["WC3PocCivicWoodActor"][p] if env["WC3PocCivicWoodActor"][p] in ("hero","other") else None,
+                   GetItemTypeId=lambda it:types.get(it,0), GetItemName=lambda _: "Pearl River watchman's hat",
+                   CreateItem=create, RemoveItem=types.pop, RMinBJ=min, WC3Poc_PoliticalTradeOpen=lambda *_:True)
+        scene.owners["raider"]=1
+        run_functions(env,[(SRC/"satchel_custody.j","WC3Poc_Satchel"+n) for n in ("IndexForHero","Index","AtCell","Item")]+
+                      [(SRC/"satchel_rewards.j","WC3Poc_Satchel"+n) for n in
+                       ("RewardKind","RewardRaw","RewardReady","FirstFree","RewardClaim")])
+        with TemporaryDirectory() as tmp:
+            panel=Path(tmp)/"candidate-panel.j"
+            panel.write_bytes(wire((SRC/"panel.j").read_bytes()))
+            run_functions(env,[(panel,"WC3Poc_StoryMenu"+n) for n in ("Click","Action")])
+        click=env["WC3Poc_StoryMenuClick"]
+        env["WC3PocStoryMenuButton"][18]="claim"
+        click(0,0,"claim")
+        click(0,0,"claim")
+        self.assertEqual(minted,["earned-cap"])
+        self.assertTrue(env["WC3PocSatchelRewardClaimed"][1])
+        self.assertNotIn("earned-cap", items.held["hero"])
+        self.assertIn("native-quest",items.held["hero"])
+
+        # The hero is selected again to open the personal sheet. No chat alias
+        # or global harbor page was used. The gear effect reads exact custody.
+        env["WC3PocCivicWoodActor"][0]="hero"
+        self.assertEqual(env["WC3Poc_SatchelItem"](0,"hero",0),"earned-cap")
+        env["WC3PocInvViewVisible"][0]=True
+        env["WC3PocSatchelUiShown"][0]="earned-cap"
+        run_functions(env,[(SRC/"satchel_equipment.j","WC3Poc_Satchel"+n) for n in ("GearSlot","GearItem","ChangeGear")]+
+                      [(SRC/"satchel_gear_ui.j","WC3Poc_GearUi"+n) for n in ("Clear","Input")]+
+                      [(SRC/"satchel_gear_effects.j","WC3Poc_Gear"+n) for n in ("LiveHero","Worn","ApplyDamage")])
+        wear=env["WC3Poc_GearUiInput"]
+        damage=env["WC3Poc_GearApplyDamage"]
+        self.assertEqual(damage("raider","hero",100,True),100)
+        self.assertTrue(wear(0,0,"hero",0,-1))
+        self.assertTrue(wear(0,0,"hero",-1,0))
+        self.assertEqual(env["WC3Poc_SatchelGearItem"](0,"hero",0),"earned-cap")
+        self.assertAlmostEqual(damage("raider","hero",100,True),90.)
+        self.assertEqual(damage("raider","hero",100,False),100)
+        self.assertIn("native-quest",items.held["hero"])
+        self.assertTrue(all("unused-journal" not in v for v in visits))

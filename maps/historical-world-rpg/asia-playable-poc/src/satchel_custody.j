@@ -244,7 +244,7 @@ function WC3Poc_SatchelRecover takes player p, unit hero returns boolean
     local integer slot = 0
     local integer cell = 0
     local item it = null
-    if i < 0 or i >= 12 or WC3PocSatchelItems == null or hero == null or hero != WC3Poc_InvSelectedHero(p) or WC3Poc_FindPort(p, hero) != 1 then
+    if i < 0 or i >= 12 or WC3PocSatchelItems == null or hero == null or hero != WC3Poc_InvSelectedHero(p) or WC3Poc_FindPort(p, hero) != 1 or not WC3Poc_PoliticalTradeOpen(p, 1) then
         return false
     endif
     set dest = WC3Poc_SatchelIndex(p, hero, false)

@@ -46,7 +46,7 @@ function WC3Poc_WorldActorAllowed takes player p, integer site, unit actor retur
     return dx * dx + dy * dy <= 25600.0
 endfunction
 
-function WC3Poc_WorldBestActor takes player p, integer site, boolean readyShip returns unit
+function WC3Poc_WorldBestActor takes player p, integer site, boolean readyShip, boolean needHero returns unit
     local group scan = null
     local unit u = null
     local unit best = null
@@ -64,7 +64,7 @@ function WC3Poc_WorldBestActor takes player p, integer site, boolean readyShip r
         set u = FirstOfGroup(scan)
         exitwhen u == null
         call GroupRemoveUnit(scan, u)
-        if WC3Poc_WorldActorAllowed(p, site, u) then
+        if (not needHero or IsUnitType(u, UNIT_TYPE_HERO)) and WC3Poc_WorldActorAllowed(p, site, u) then
             set ship = WC3Poc_UsesBerth(u)
             set distance = WC3Poc_PortDistance(u, port, ship)
             if best == null or (readyShip and ship and not bestShip) or ((not readyShip or ship == bestShip) and (distance < bestDistance or (distance == bestDistance and GetHandleId(u) < GetHandleId(best)))) then
@@ -92,7 +92,20 @@ function WC3Poc_WorldSelectActor takes player p, integer site returns unit
         endif
         return null
     endif
+    if role == WC3PocWorldQuest then
+        // Visiting a person selects the NPC, not the visitor. Prefer the
+        // player's last chosen local hero, rather than an unrelated closer unit.
+        set exact = WC3PocWorldSelectedHero[i]
+        if exact != null and IsUnitType(exact, UNIT_TYPE_HERO) and WC3Poc_WorldActorAllowed(p, site, exact) then
+            return exact
+        endif
+        set exact = WC3Poc_WorldBestActor(p, site, false, true)
+        if exact != null then
+            return exact
+        endif
+    endif
     if role == WC3PocWorldWharf and WC3PocCargoUsed[i] > 0 then
+        set exact = WC3PocCarrier[i]
         if WC3Poc_WorldActorAllowed(p, site, exact) then
             return exact
         endif
@@ -104,7 +117,7 @@ function WC3Poc_WorldSelectActor takes player p, integer site returns unit
     endif
     set exact = null
     set booked = null
-    return WC3Poc_WorldBestActor(p, site, role == WC3PocWorldYard or role == WC3PocWorldWharf)
+    return WC3Poc_WorldBestActor(p, site, role == WC3PocWorldYard or role == WC3PocWorldWharf, false)
 endfunction
 
 function WC3Poc_WorldActionAdd takes integer i, integer action, string label returns nothing
@@ -382,8 +395,12 @@ function WC3Poc_WorldSelect takes nothing returns nothing
         set WC3PocWorldTarget[i] = null
         if site > 0 and WC3PocWorldLive then
             set WC3PocWorldTarget[i] = target
-        elseif target != null and GetOwningPlayer(target) == p and WC3Poc_UsesBerth(target) then
-            set WC3PocWorldSelectedShip[i] = target
+        elseif target != null and GetOwningPlayer(target) == p then
+            if WC3Poc_UsesBerth(target) then
+                set WC3PocWorldSelectedShip[i] = target
+            elseif IsUnitType(target, UNIT_TYPE_HERO) and WC3Poc_PortVisitorValid(target) then
+                set WC3PocWorldSelectedHero[i] = target
+            endif
         endif
     endif
     set target = null

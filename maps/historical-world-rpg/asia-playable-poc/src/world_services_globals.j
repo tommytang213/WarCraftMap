@@ -18,6 +18,7 @@
     unit array WC3PocWorldBoundCompany
     unit array WC3PocWorldBoundVessel
     unit array WC3PocWorldSelectedShip
+    unit array WC3PocWorldSelectedHero
     dialog array WC3PocWorldContextPage
     integer array WC3PocWorldContextSite
     unit array WC3PocWorldContextActor

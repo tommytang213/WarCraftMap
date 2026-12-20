@@ -119,3 +119,32 @@ class JournalWorldSeparation(unittest.TestCase):
         self.assertTrue(act(0, 0, 11))
         self.assertEqual(calls[-1],("companies",0,0,0,1))
         self.assertEqual([call[0] for call in calls], ["relic", "starter", "commendation", "school", "crew", "companies"])
+
+    def test_quest_contact_prefers_a_real_hero_but_never_swaps_an_active_story_traveler(self):
+        heroes={"far captain","near captain"}
+        allowed={"company","far captain","near captain","ship"}
+        visitor_distance={"company":5.,"far captain":40.,"near captain":25.,"ship":3.}
+        units=["company","near captain","far captain","ship"]
+        g=dict(GetPlayerId=int, WC3PocStoryTraveler={0:None}, WC3PocCurrentBranch={0:0},
+               WC3PocStoryDestination={2:1}, WC3PocCarrier={0:"ship"}, WC3PocCargoUsed={0:1},
+               WC3PocWorldPort={1:1,2:1}, WC3PocWorldRole={1:1,2:2},
+               WC3PocWorldSelectedHero={0:"far captain"}, WC3PocWorldSelectedShip={0:"ship"},
+               WC3PocWorldQuest=1, WC3PocWorldWharf=2, WC3PocWorldYard=3, UNIT_TYPE_HERO=1,
+               IsUnitType=lambda u,_:u in heroes,
+               WC3Poc_WorldActorAllowed=lambda p,s,u:u in allowed,
+               CreateGroup=list, GroupEnumUnitsOfPlayer=lambda grp,p,f:grp.extend(units),
+               FirstOfGroup=lambda group:group[0] if group else None,
+               GroupRemoveUnit=lambda group,u:group.remove(u), DestroyGroup=lambda _:None,
+               WC3Poc_UsesBerth=lambda u:u=="ship", WC3Poc_PortDistance=lambda u,p,b:visitor_distance[u],
+               GetHandleId=units.index)
+        run_functions(g,[(SRC,"WC3Poc_World"+f) for f in ("BestActor","SelectActor")])
+        choose=g["WC3Poc_WorldSelectActor"]
+        self.assertEqual(choose(0,1),"far captain")
+        allowed.remove("far captain")
+        self.assertEqual(choose(0,1),"near captain")
+        g["WC3PocCurrentBranch"][0]=2
+        g["WC3PocStoryTraveler"][0]="company"
+        self.assertEqual(choose(0,1),"company")
+        allowed.remove("company")
+        self.assertIsNone(choose(0,1))
+        self.assertEqual(choose(0,2),"ship")

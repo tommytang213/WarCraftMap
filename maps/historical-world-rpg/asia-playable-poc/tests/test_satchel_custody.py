@@ -145,8 +145,9 @@ class PhysicalSatchelCustody(unittest.TestCase):
         present={"hero":True,"replacement":True}
         self.held["replacement"]=[None]*4
         port={0:1}
+        trade={0:True}
         ctx.update(GetOwningPlayer=holder.get, GetUnitTypeId=lambda u:int(present.get(u,False)),
-                   WC3Poc_FindPort=lambda p,u:port[p])
+                   WC3Poc_FindPort=lambda p,u:port[p], WC3Poc_PoliticalTradeOpen=lambda p,n:trade[p])
         run_functions(ctx,[(SOURCE,"WC3Poc_Satchel"+f) for f in ("Abandoned","RecoverySource","Recover")])
         recover=ctx["WC3Poc_SatchelRecover"]
         self.selected[0]="replacement"
@@ -155,6 +156,9 @@ class PhysicalSatchelCustody(unittest.TestCase):
         port[0]=2
         self.assertFalse(recover(0,"replacement"))
         port[0]=1
+        trade[0]=False
+        self.assertFalse(recover(0,"replacement"))
+        trade[0]=True
         self.assertTrue(recover(0,"replacement"))
         self.assertFalse(recover(0,"replacement"))  # No second transfer or recreated item.
         self.assertEqual(self.get(0,"replacement",0),"handle-a")
