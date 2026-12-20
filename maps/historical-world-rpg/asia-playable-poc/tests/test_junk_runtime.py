@@ -16,6 +16,7 @@ class MerchantJunkTests(unittest.TestCase):
         self.gold, self.lumber, self.near, self.disallow = 500, 60, 2, False
         self.open = True
         self.hp, self.life, self.speed, self.name = 450, 450.0, 300.0, ""
+        self.damage = 0
         self.s.update(
             GetPlayerId=int, Player=int, GetOwningPlayer=lambda u: 0, GetUnitTypeId=lambda u: 1,
             GetWidgetLife=lambda u: self.life, IsUnitLoaded=lambda _:False, IsUnitHidden=lambda _:False, WC3Poc_LocalPort=lambda p: self.near,
@@ -27,7 +28,8 @@ class MerchantJunkTests(unittest.TestCase):
             BlzGetUnitMaxHP=lambda _: self.hp, BlzSetUnitMaxHP=lambda u, n: setattr(self, "hp", n),
             SetWidgetLife=lambda u, n: setattr(self, "life", n),
             CreateUnit=lambda *_: "junk", GetUnitName=lambda u: self.name,
-            BlzGetUnitBaseDamage=lambda u, attack: 0, BlzSetUnitBaseDamage=lambda *_: None,
+            BlzGetUnitBaseDamage=lambda u, attack: self.damage,
+            BlzSetUnitBaseDamage=lambda u, n, attack: setattr(self, "damage", n), udg_Date=[1591, 1, 1],
             GetUnitMoveSpeed=lambda _: self.speed, SetUnitMoveSpeed=lambda u, n: setattr(self, "speed", n),
             BlzSetUnitName=lambda u, name: setattr(self, "name", name),
             BlzGetUnitArmor=lambda *_: 0.0, BlzSetUnitArmor=lambda *_: None,
@@ -128,6 +130,53 @@ class MerchantJunkTests(unittest.TestCase):
         self.assertEqual((self.hp, self.life), (382, 382))
         self.assertAlmostEqual(s["WC3PocShipLaunchSpeed"][1], 339.0)
         self.assertEqual(s["WC3Poc_HoldCapacity"](0, "junk"), 12)
+
+    def test_late_guardship_pays_for_station_combat_not_convoy_speed_or_cargo(self):
+        s = self.s
+        self.gold, self.lumber, self.damage = 1000, 120, 22
+        self.near = 4
+        s["WC3PocPortRespect"][4] = 10
+        s["WC3PocResearchStage"][0] = 3
+        s["WC3PocBranchStudyDone"][7] = True
+        s["WC3PocSeaDrills"][0] = 2
+        launch = s["WC3Poc_ShipCommission"]
+        for book, key, wrong in (
+            ("udg_Date", 0, 1664),
+            ("WC3PocPortRespect", 4, 9),
+            ("WC3PocResearchStage", 0, 2),
+            ("WC3PocBranchStudyDone", 7, False),
+            ("WC3PocSeaDrills", 0, 1),
+        ):
+            s["udg_Date"][0] = 1665
+            right = s[book][key]
+            s[book][key] = wrong
+            launch(0, 6)
+            self.assertEqual((self.gold, self.lumber, s["WC3PocShipSelected"][0]), (1000, 120, 0))
+            s[book][key] = right
+        self.disallow = True
+        launch(0, 6)
+        self.assertEqual((self.gold, self.lumber), (1000, 120))
+        self.disallow = False
+        # Reservation or an engine launch failure cannot charge for a hull.
+        create = s["CreateUnit"]
+        s["CreateUnit"] = lambda *_: None
+        launch(0, 6)
+        self.assertEqual((self.gold, self.lumber, s["WC3PocShipSelected"][0]), (1000, 120, 0))
+        s["CreateUnit"] = create
+        launch(0, 6)
+        self.assertEqual((self.gold, self.lumber, self.hp), (460, 48, 585))
+        self.assertEqual((self.name, s["WC3PocShipClass"][1], s["WC3PocShipVariant"][1]), ("Hangzhou Guardship 1", 2, 6))
+        self.assertEqual(s["WC3PocShipLaunchDamage"][1], 30)
+        self.assertEqual(s["WC3PocShipLaunchSpeed"][1], 234.0)
+        self.assertEqual(s["WC3Poc_HoldCapacity"](0, "junk"), 12)
+        s["WC3PocShipXP"][1] = 4
+        s["WC3PocShipFreight"][1] = 4
+        s["WC3Poc_VeteranUpdate"](1)
+        first = self.damage, self.speed
+        s["WC3Poc_VeteranUpdate"](1)
+        self.assertEqual((self.damage, self.speed), first)
+        self.assertLess(self.speed, 300)
+        self.assertGreater(self.damage, 30)
 
     def test_exact_ship_tradeoff_pricing_and_mission_protection(self):
         s = self.s

@@ -136,3 +136,12 @@ blockade or override original trade access. Cancellation works away from
 port. Dissolution, release, or invalid stewardship removes the standing
 order. This is autonomous administration of one real member service,
 not a claim that off-map colonies or general-purpose governors exist.
+
+**Late fleet choice:** Hangzhou's heavy guardship becomes available from
+1665 after Dockyard Logistics, Ryukyu Relay Office, 10 local trust and 2
+earned naval service marks. For 540 gold and 72 lumber it trades 22%
+of standard Escort launch speed for 30% more hull and 8 additional base
+damage. Its personal patrol and convoy history still applies and it
+has no additional cargo, so it does not displace the fast Ryukyu cutter
+or the Manila trade hull. The yard checks, combat registry and repair or
+refit system are shared with actual existing escorts.

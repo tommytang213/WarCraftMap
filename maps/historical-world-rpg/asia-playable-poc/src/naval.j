@@ -154,6 +154,9 @@ function WC3Poc_ShipCommission takes player p, integer hullClass returns nothing
         set variant = 5
         set hullClass = 2
         set study = 2
+    elseif hullClass == 6 and port == 4 then
+        set variant = 6
+        set hullClass = 2
     elseif hullClass < 1 or hullClass > 3 then
         call WC3Poc_Say(p, "Specialist hulls are offered only at their home yards.")
         return
@@ -186,7 +189,14 @@ function WC3Poc_ShipCommission takes player p, integer hullClass returns nothing
             return
         endif
     endif
-    if variant != 0 then
+    if variant == 6 then
+        if udg_Date[0] < 1665 or WC3PocResearchStage[i] < 3 or not WC3PocBranchStudyDone[i * 32 + 7] or WC3PocPortRespect[i * 32 + port] < 10 or WC3PocSeaDrills[i] < 2 then
+            call WC3Poc_Say(p, "The Hangzhou Guardship needs 1665, Dockyard Logistics, the Ryukyu Relay Office, 10 local trust and 2 naval service marks.")
+            return
+        endif
+        set g = 540
+        set l = 72
+    elseif variant != 0 then
         if WC3PocPortRespect[i * 32 + port] < 7 or (study > 0 and not WC3PocBranchStudyDone[i * 32 + study]) then
             call WC3Poc_Say(p, "This commission needs its listed requirements and 7 local trust.")
             return
@@ -224,6 +234,12 @@ function WC3Poc_ShipCommission takes player p, integer hullClass returns nothing
         call SetUnitMoveSpeed(ship, GetUnitMoveSpeed(ship) * 1.13)
         call BlzSetUnitMaxHP(ship, IMaxBJ(1, BlzGetUnitMaxHP(ship) * 85 / 100))
         call SetWidgetLife(ship, I2R(BlzGetUnitMaxHP(ship)))
+    elseif variant == 6 then
+        // Slower station ship; the baseline is captured only after yard work.
+        call SetUnitMoveSpeed(ship, GetUnitMoveSpeed(ship) * 0.78)
+        call BlzSetUnitMaxHP(ship, BlzGetUnitMaxHP(ship) * 130 / 100)
+        call SetWidgetLife(ship, I2R(BlzGetUnitMaxHP(ship)))
+        call BlzSetUnitBaseDamage(ship, BlzGetUnitBaseDamage(ship, 0) + 8, 0)
     endif
     call WC3Poc_RegisterShip(p, key, ship, hullClass)
     set WC3PocShipVariant[key] = variant
@@ -231,6 +247,8 @@ function WC3Poc_ShipCommission takes player p, integer hullClass returns nothing
         call BlzSetUnitName(ship, "Manila Provision Junk " + I2S(key - i * 8))
     elseif variant == 5 then
         call BlzSetUnitName(ship, "Ryukyu Signal Cutter " + I2S(key - i * 8))
+    elseif variant == 6 then
+        call BlzSetUnitName(ship, "Hangzhou Guardship " + I2S(key - i * 8))
     endif
     call WC3Poc_Say(p, "Launched " + GetUnitName(ship) + ". Use -ship for the registry.")
     set ship = null
@@ -714,6 +732,9 @@ function WC3Poc_ShipChat takes nothing returns nothing
         endif
         if port == 8 then
             call WC3Poc_Say(p, "Manila Provision Junk: 22 lots, slower than the Merchant Junk, 400 gold / 48 lumber. Coastal Pilotage and 7 trust. -ship provision")
+        elseif port == 4 then
+            call WC3Poc_Say(p, "Hangzhou Guardship: 30% more hull, 8 more base damage, 22% slower. 540 gold / 72 lumber. -ship guardship")
+            call WC3Poc_Say(p, "The Hangzhou Guardship needs 1665, Dockyard Logistics, the Ryukyu Relay Office, 10 local trust and 2 naval service marks.")
         elseif port == 6 then
             call WC3Poc_Say(p, "Ryukyu Signal Cutter: faster, 15% less hull health than the Escort, 410 gold / 49 lumber. Coastal Signal Schools and 7 trust. -ship cutter")
         endif
@@ -757,6 +778,8 @@ function WC3Poc_ShipChat takes nothing returns nothing
         call WC3Poc_ShipCommission(p, 4)
     elseif cmd == "-ship cutter" then
         call WC3Poc_ShipCommission(p, 5)
+    elseif cmd == "-ship guardship" then
+        call WC3Poc_ShipCommission(p, 6)
     elseif cmd == "-ship bind" then
         set key = WC3PocShipSelected[i]
         set u = WC3PocShip[key]
