@@ -34,7 +34,7 @@ class TimberRebuildTests(unittest.TestCase):
                  WC3Poc_StoryCost=charge, RemoveItem=remove,
                  WC3Poc_PoliticalTradeOpen=lambda *_:permit[0], WC3Poc_Say=lambda *_:None)
         run_functions(g, [(CIVIC,"WC3Poc_"+name) for name in
-                          ("CivicCanRebuild","CivicRebuildWood","CivicWoodSelect","CivicWoodDeselect")])
+                          ("CivicCanRebuild","CivicSelectedTimber","CivicRebuildWoodExact","CivicRebuildWood","CivicWoodSelect","CivicWoodDeselect")])
         repair = g["WC3Poc_CivicRebuildWood"]
         g["WC3Poc_CivicWoodSelect"]()
         selected_unit[0] = "second"
@@ -58,6 +58,12 @@ class TimberRebuildTests(unittest.TestCase):
         self.assertEqual(debits,[])
         self.assertEqual(removed,[])
         permit[0] = True
+        exact = g["WC3Poc_CivicSelectedTimber"](0,0,5)
+        items[2] = "substitute"
+        g["WC3Poc_CivicRebuildWoodExact"](0,5,"carrier",exact)
+        self.assertEqual(debits,[])
+        self.assertEqual(removed,[])
+        items[2] = "timber"
         repair(0,5)
         self.assertEqual(debits,[(0,35,6)])
         self.assertEqual(removed,[])

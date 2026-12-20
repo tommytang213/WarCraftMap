@@ -70,3 +70,8 @@
     integer array WC3PocCouncilMenuLevel
     integer array WC3PocCouncilMenuGold
     integer array WC3PocCouncilMenuPublicGold
+    unit array WC3PocCouncilMenuCandidate
+    integer array WC3PocCouncilMenuOfficeCrew
+    integer array WC3PocCouncilMenuTurnover
+    unit array WC3PocCouncilMenuWoodActor
+    item array WC3PocCouncilMenuWood

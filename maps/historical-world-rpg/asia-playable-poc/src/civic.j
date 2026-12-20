@@ -161,35 +161,43 @@ function WC3Poc_CivicRebuild takes player p, integer port returns nothing
     endif
 endfunction
 
-function WC3Poc_CivicRebuildWood takes player p, integer port returns nothing
-    local integer i = GetPlayerId(p)
+function WC3Poc_CivicSelectedTimber takes player p, integer i, integer port returns item
     local unit carrier = WC3PocCivicWoodActor[i]
     local item wood = null
     local integer slot = 0
+    if WC3PocCivicSelectionCount[i] != 1 or carrier == null or GetOwningPlayer(carrier) != p or GetUnitTypeId(carrier) == 0 or GetWidgetLife(carrier) <= 0.405 or WC3Poc_FindPortMatching(p, carrier, port) != port then
+        set carrier = null
+        return null
+    endif
+    loop
+        exitwhen slot >= UnitInventorySize(carrier)
+        set wood = UnitItemInSlot(carrier, slot)
+        exitwhen wood != null and GetItemTypeId(wood) == 'I014' and GetItemCharges(wood) <= 1
+        set wood = null
+        set slot = slot + 1
+    endloop
+    set carrier = null
+    return wood
+endfunction
+
+function WC3Poc_CivicRebuildWoodExact takes player p, integer port, unit actor, item exact returns nothing
+    local integer i = GetPlayerId(p)
     if not WC3Poc_CivicCanRebuild(p, port) then
         call WC3Poc_Say(p, "Early reconstruction needs the steward, disrupted works, open services and no active blockade.")
-    elseif WC3PocCivicSelectionCount[i] != 1 or carrier == null or GetOwningPlayer(carrier) != p or GetUnitTypeId(carrier) == 0 or GetWidgetLife(carrier) <= 0.405 or WC3Poc_FindPortMatching(p, carrier, port) != port then
-        call WC3Poc_Say(p, "Select exactly one of your units here carrying one original timber item.")
+    elseif actor == null or actor != WC3PocCivicWoodActor[i] or exact == null or exact != WC3Poc_CivicSelectedTimber(p, i, port) then
+        call WC3Poc_Say(p, "No single original timber item in your selected unit's bag. Ledger freight is not accepted here.")
+    elseif WC3Poc_StoryCost(p, 35, 6) then
+        call RemoveItem(exact)
+        set WC3PocPortRepairUntil[port] = WC3PocCouncilRounds
+        call WC3Poc_Say(p, "Reconstruction funded with 1 original timber item, 35 gold and 6 lumber. The item is no longer in your bag.")
     else
-        loop
-            exitwhen slot >= UnitInventorySize(carrier)
-            set wood = UnitItemInSlot(carrier, slot)
-            exitwhen wood != null and GetItemTypeId(wood) == 'I014' and GetItemCharges(wood) <= 1
-            set wood = null
-            set slot = slot + 1
-        endloop
-        if wood == null then
-            call WC3Poc_Say(p, "No single original timber item in your selected unit's bag. Ledger freight is not accepted here.")
-        elseif WC3Poc_StoryCost(p, 35, 6) then
-            call RemoveItem(wood)
-            set WC3PocPortRepairUntil[port] = WC3PocCouncilRounds
-            call WC3Poc_Say(p, "Reconstruction funded with 1 original timber item, 35 gold and 6 lumber. The item is no longer in your bag.")
-        else
-            call WC3Poc_Say(p, "This reconstruction needs 1 original timber item, 35 gold and 6 lumber. Nothing was taken.")
-        endif
+        call WC3Poc_Say(p, "This reconstruction needs 1 original timber item, 35 gold and 6 lumber. Nothing was taken.")
     endif
-    set carrier = null
-    set wood = null
+endfunction
+
+function WC3Poc_CivicRebuildWood takes player p, integer port returns nothing
+    local integer i = GetPlayerId(p)
+    call WC3Poc_CivicRebuildWoodExact(p, port, WC3PocCivicWoodActor[i], WC3Poc_CivicSelectedTimber(p, i, port))
 endfunction
 
 function WC3Poc_CivicRebuildStore takes player p, integer port returns nothing
@@ -563,10 +571,7 @@ function WC3Poc_CivicChat takes nothing returns nothing
             call WC3Poc_StudyBranch(p, port, n)
         endif
     elseif cmd == "-civic release" then
-        if WC3PocOfficeCaptain[port] == i + 1 and WC3PocSteward[port] == i + 1 then
-            call WC3Poc_OfficeVacate(port)
-            call WC3Poc_Say(p, "The resident resumes office. You retain the charter.")
-        endif
+        call WC3Poc_OfficeRelease(p, port)
     elseif SubString(cmd, 0, 15) == "-civic appoint " then
         set n = S2I(SubString(cmd, 15, StringLength(cmd)))
         if cmd == "-civic appoint " + I2S(n) then

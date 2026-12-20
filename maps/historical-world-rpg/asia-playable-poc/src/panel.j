@@ -1292,10 +1292,13 @@ function WC3Poc_CouncilMenuShow takes player p, integer i, integer view, integer
     local integer port = WC3Poc_LocalPort(p)
     local integer level = WC3PocCivicLevel[port]
     local integer limit = 0
+    local integer key = 0
+    local unit candidate = null
     call DialogClear(WC3PocCouncilMenu[i])
     loop
         exitwhen n >= 24
         set WC3PocCouncilMenuButton[i * 24 + n] = null
+        set WC3PocCouncilMenuCandidate[i * 24 + n] = null
         set n = n + 1
     endloop
     set WC3PocCouncilMenuPort[i] = port
@@ -1304,8 +1307,35 @@ function WC3Poc_CouncilMenuShow takes player p, integer i, integer view, integer
     set WC3PocCouncilMenuLevel[i] = level
     set WC3PocCouncilMenuGold[i] = 0
     set WC3PocCouncilMenuPublicGold[i] = 0
+    set WC3PocCouncilMenuOfficeCrew[i] = WC3PocOfficeCompanion[port]
+    set WC3PocCouncilMenuTurnover[i] = WC3PocOfficeTurnover[port]
     if port > 0 then
-        if view == 1 or view == 2 then
+        if view == 4 then
+            call DialogSetMessage(WC3PocCouncilMenu[i], WC3PocPortName[port] + " | Port office")
+            call WC3Poc_OfficeBoard(p, port)
+            if WC3PocSteward[port] == i + 1 then
+                set n = 1
+                loop
+                    exitwhen n > WC3PocCrewCount or n > 8
+                    set key = i * 8 + n
+                    set candidate = WC3PocCrewUnit[key]
+                    if WC3PocOfficeAtPort[key] == 0 and WC3PocGovernance[n] >= 2 and WC3PocCrewTrust[key] >= 3 and WC3Poc_CrewAlive(candidate, p) and WC3Poc_FindPortMatching(p, candidate, port) == port and WC3Poc_PoliticalTradeOpen(p, port) then
+                        set WC3PocCouncilMenuCandidate[i * 24 + n] = candidate
+                        call WC3Poc_CouncilMenuAdd(i, n, GetHeroProperName(candidate) + " | Appoint (20 gold)")
+                    endif
+                    set n = n + 1
+                endloop
+                if WC3PocOfficeCaptain[port] == i + 1 and WC3PocCouncilMenuOfficeCrew[i] > 0 then
+                    call WC3Poc_CouncilMenuAdd(i, 9, "Return the office to the resident")
+                endif
+            endif
+            call WC3Poc_CouncilMenuAdd(i, 21, "Back to the harbor council")
+        elseif view == 5 then
+            call DialogSetMessage(WC3PocCouncilMenu[i], "Spend the selected original timber item?")
+            call WC3Poc_Say(p, "This removes the exact original timber from the selected bag and spends 35 gold and 6 lumber. Do not spend timber reserved for a quest.")
+            call WC3Poc_CouncilMenuAdd(i, 1, "Confirm original timber reconstruction")
+            call WC3Poc_CouncilMenuAdd(i, 2, "Keep the original timber")
+        elseif view == 1 or view == 2 then
             if view == 1 then
                 set limit = IMinBJ(10000 - WC3PocCivicSavings[i * 32 + port], GetPlayerState(p, PLAYER_STATE_RESOURCE_GOLD))
                 call DialogSetMessage(WC3PocCouncilMenu[i], "Deposit gold: " + I2S(amount))
@@ -1338,6 +1368,9 @@ function WC3Poc_CouncilMenuShow takes player p, integer i, integer view, integer
                 if WC3Poc_CivicCanRebuild(p, port) then
                     call WC3Poc_CouncilMenuAdd(i, 2, "Reconstruct (35 gold / 8 lumber)")
                     call WC3Poc_CouncilMenuAdd(i, 3, "Reconstruct with 1 stored hardwood (35 gold / 6 lumber)")
+                    if WC3Poc_CivicSelectedTimber(p, i, port) != null then
+                        call WC3Poc_CouncilMenuAdd(i, 11, "Reconstruct with a selected original timber item")
+                    endif
                     if WC3Poc_CommonwealthGoverns(i, port) then
                         set WC3PocCouncilMenuPublicGold[i] = WC3PocPolityFormRepairGold[WC3PocCommonwealthForm[i]]
                         call WC3Poc_CouncilMenuAdd(i, 4, "Public reconstruction (treasury gold): " + I2S(WC3PocCouncilMenuPublicGold[i]))
@@ -1369,6 +1402,7 @@ function WC3Poc_CouncilMenuShow takes player p, integer i, integer view, integer
             call WC3Poc_CouncilMenuAdd(i, 5, "Local works and recovery policy")
             call WC3Poc_CouncilMenuAdd(i, 6, "Read the local council report")
             call WC3Poc_CouncilMenuAdd(i, 7, "Read accounts and balances")
+            call WC3Poc_CouncilMenuAdd(i, 8, "Port office and companions")
         endif
     else
         call DialogSetMessage(WC3PocCouncilMenu[i], "Approach a harbor to visit its council.")
@@ -1378,6 +1412,7 @@ function WC3Poc_CouncilMenuShow takes player p, integer i, integer view, integer
     endif
     call WC3Poc_CouncilMenuAdd(i, 22, "Back to the logbook")
     call DialogDisplay(p, WC3PocCouncilMenu[i], true)
+    set candidate = null
 endfunction
 
 function WC3Poc_CouncilMenuAction takes player p, integer i, integer action returns nothing
@@ -1386,6 +1421,7 @@ function WC3Poc_CouncilMenuAction takes player p, integer i, integer action retu
     local integer amount = WC3PocCouncilMenuAmount[i]
     local integer level = WC3PocCouncilMenuLevel[i]
     local integer limit = 0
+    local unit candidate = null
     if action == 22 then
         call DialogDisplay(p, WC3PocHarborPanel[i], true)
         return
@@ -1394,6 +1430,24 @@ function WC3Poc_CouncilMenuAction takes player p, integer i, integer action retu
     elseif action == 21 or port <= 0 or port != WC3PocCouncilMenuPort[i] then
         set view = 0
         set amount = 0
+    elseif view == 4 then
+        if WC3PocOfficeTurnover[port] == WC3PocCouncilMenuTurnover[i] and WC3PocOfficeCompanion[port] == WC3PocCouncilMenuOfficeCrew[i] then
+            if action >= 1 and action <= WC3PocCrewCount and action <= 8 then
+                set candidate = WC3PocCouncilMenuCandidate[i * 24 + action]
+                if candidate != null and candidate == WC3PocCrewUnit[i * 8 + action] then
+                    if not WC3Poc_OfficeAppoint(p, port, action) then
+                        call WC3Poc_Say(p, "Appointment needs your charter, open services, 20 gold and your unassigned local companion with 3 trust.")
+                    endif
+                endif
+            elseif action == 9 then
+                call WC3Poc_OfficeRelease(p, port)
+            endif
+        endif
+    elseif view == 5 then
+        if action == 1 then
+            call WC3Poc_CivicRebuildWoodExact(p, port, WC3PocCouncilMenuWoodActor[i], WC3PocCouncilMenuWood[i])
+        endif
+        set view = 3
     elseif view == 1 or view == 2 then
         if view == 1 then
             set limit = IMinBJ(10000 - WC3PocCivicSavings[i * 32 + port], GetPlayerState(p, PLAYER_STATE_RESOURCE_GOLD))
@@ -1431,6 +1485,12 @@ function WC3Poc_CouncilMenuAction takes player p, integer i, integer action retu
             call WC3Poc_GrainPolicy(p, i, port, action == 7)
         elseif action == 9 or action == 10 then
             call WC3Poc_CivicPublicRepairOrder(p, i, port, action == 9)
+        elseif action == 11 and WC3Poc_CivicCanRebuild(p, port) then
+            set WC3PocCouncilMenuWood[i] = WC3Poc_CivicSelectedTimber(p, i, port)
+            if WC3PocCouncilMenuWood[i] != null then
+                set WC3PocCouncilMenuWoodActor[i] = WC3PocCivicWoodActor[i]
+                set view = 5
+            endif
         endif
     elseif action == 1 or action == 2 then
         set view = action
@@ -1445,8 +1505,15 @@ function WC3Poc_CouncilMenuAction takes player p, integer i, integer action retu
         call WC3Poc_CivicBoard(p, port)
     elseif action == 7 then
         call WC3Poc_FinanceStatement(p)
+    elseif action == 8 then
+        set view = 4
+    endif
+    if view != 5 then
+        set WC3PocCouncilMenuWoodActor[i] = null
+        set WC3PocCouncilMenuWood[i] = null
     endif
     call WC3Poc_CouncilMenuShow(p, i, view, amount)
+    set candidate = null
 endfunction
 
 function WC3Poc_CouncilMenuClick takes player p, integer i, button clicked returns nothing

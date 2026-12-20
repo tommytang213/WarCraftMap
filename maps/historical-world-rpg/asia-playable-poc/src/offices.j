@@ -33,6 +33,14 @@ function WC3Poc_OfficeAppoint takes player p, integer port, integer crew returns
     return true
 endfunction
 
+function WC3Poc_OfficeRelease takes player p, integer port returns nothing
+    local integer i = GetPlayerId(p)
+    if port > 0 and WC3PocOfficeCaptain[port] == i + 1 and WC3PocSteward[port] == i + 1 then
+        call WC3Poc_OfficeVacate(port)
+        call WC3Poc_Say(p, "The resident resumes office. You retain the charter.")
+    endif
+endfunction
+
 // The resident keeps routine administration while the appointee sails.
 function WC3Poc_OfficeOnDuty takes integer port returns integer
     local integer crew = WC3Poc_OfficeEffective(port)

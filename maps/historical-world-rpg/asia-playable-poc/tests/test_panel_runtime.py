@@ -511,6 +511,13 @@ class PanelTests(unittest.TestCase):
         gold=[123]
         works=[75]
         g=dict(WC3Poc_LocalPort=lambda _:p[0],WC3PocCouncilMenuView={0:1},
+               WC3PocOfficeTurnover={2:0},WC3PocCouncilMenuTurnover={0:0},WC3PocOfficeCompanion={2:0},
+               WC3PocCouncilMenuOfficeCrew={0:0},WC3PocCrewCount=4,WC3PocCouncilMenuCandidate={},WC3PocCrewUnit={},
+               WC3PocCivicWoodActor={},WC3PocCouncilMenuWoodActor={},WC3PocCouncilMenuWood={},
+               WC3Poc_OfficeAppoint=lambda *_:True,WC3Poc_OfficeRelease=lambda *_:None,
+               WC3Poc_Say=lambda *_:None,
+               WC3Poc_CivicRebuildWoodExact=lambda *_:None,WC3Poc_CivicCanRebuild=lambda *_:True,
+               WC3Poc_CivicSelectedTimber=lambda *_:None,
                WC3PocCouncilMenuAmount={0:0},WC3PocCouncilMenuPort={0:2},
                WC3PocCouncilMenuLevel={0:1},WC3PocCivicSavings={2:7000,3:0},
                GetPlayerState=lambda *_:gold[0],PLAYER_STATE_RESOURCE_GOLD=1,
@@ -555,3 +562,17 @@ class PanelTests(unittest.TestCase):
         g["WC3PocPolityFormRepairGold"][1]=8
         act(0,0,4)
         self.assertEqual(calls,[("public",0,2),("show",0,0,3,123)])
+        calls.clear()
+        g["WC3PocCouncilMenuView"][0]=4
+        g["WC3Poc_OfficeAppoint"]=lambda *a:calls.append(("appoint",*a)) or True
+        g["WC3PocCouncilMenuCandidate"][1]="candidate"
+        g["WC3PocCrewUnit"][1]="replacement"
+        act(0,0,1)
+        self.assertEqual(calls.pop(),("show",0,0,4,123))
+        g["WC3PocCrewUnit"][1]="candidate"
+        g["WC3PocOfficeTurnover"][2]=1
+        act(0,0,1)
+        self.assertEqual(calls.pop(),("show",0,0,4,123))
+        g["WC3PocCouncilMenuTurnover"][0]=1
+        act(0,0,1)
+        self.assertEqual(calls,[("appoint",0,2,1),("show",0,0,4,123)])
