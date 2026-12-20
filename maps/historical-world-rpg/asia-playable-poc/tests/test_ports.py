@@ -142,6 +142,19 @@ class PortCatalogTests(unittest.TestCase):
         self.assertEqual(find(0,"ship",1),0)
         self.assertEqual(find(0,"ship",2),0)
         self.assertIsNone(visitors[0])
+        self.assertEqual(find(0,"ship",0),0)
+        self.assertEqual(find(0,"land",0),1)
+        self.assertEqual(visitors[0],"land")
+        s["WC3PocPortCount"] = 2
+        s["WC3PocPortX"][2], s["WC3PocPortY"][2] = 1800.0, 0.0
+        s["WC3PocPortBerthX"][2], s["WC3PocPortBerthY"][2] = 1240.0, 0.0
+        positions["ship"] = 1120.0
+        self.assertEqual(find(0,"ship",0),1)  # Tie keeps the smaller index.
+        positions["ship"] = 1121.0
+        self.assertEqual(find(0,"ship",0),2)
+        self.assertEqual(visitors[0],"ship")
+        self.assertEqual(find(0,"foreign",0),0)
+        self.assertIsNone(visitors[0])
         self.assertEqual(groups,[])
 
     def test_bad_data_rejected(self):

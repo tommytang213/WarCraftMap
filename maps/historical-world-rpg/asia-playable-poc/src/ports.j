@@ -31,20 +31,40 @@ function WC3Poc_FindPortMatching takes player p, unit bound, integer target retu
     local boolean naval = false
     local real best = 400.0 * 400.0
     set WC3PocPortVisitor[i] = null
-    // Bound actor and explicit port need no group or search over ports.
-    if bound != null and target != 0 then
-        if target >= 1 and target <= WC3PocPortCount and GetOwningPlayer(bound) == p and WC3Poc_PortVisitorValid(bound) and WC3Poc_PortDistance(bound, target, WC3Poc_UsesBerth(bound)) <= best then
-            set WC3PocPortVisitor[i] = bound
-            return target
-        endif
+    if target < 0 or target > WC3PocPortCount then
         return 0
     endif
-    set g = CreateGroup()
-    if bound == null then
-        call GroupEnumUnitsOfPlayer(g, p, null)
-    elseif GetOwningPlayer(bound) == p then
-        call GroupAddUnit(g, bound)
+    // Bound lookups never enumerate player units. Use the intended port
+    // directly or scan the fixed approaches in index order for closest.
+    if bound != null then
+        if GetOwningPlayer(bound) != p or not WC3Poc_PortVisitorValid(bound) then
+            return 0
+        endif
+        set naval = WC3Poc_UsesBerth(bound)
+        if target != 0 then
+            if WC3Poc_PortDistance(bound, target, naval) <= best then
+                set WC3PocPortVisitor[i] = bound
+                return target
+            endif
+            return 0
+        endif
+        set n = 1
+        loop
+            exitwhen n > WC3PocPortCount
+            set d = WC3Poc_PortDistance(bound, n, naval)
+            if d < best or (d == best and port == 0) then
+                set port = n
+                set best = d
+            endif
+            set n = n + 1
+        endloop
+        if port != 0 then
+            set WC3PocPortVisitor[i] = bound
+        endif
+        return port
     endif
+    set g = CreateGroup()
+    call GroupEnumUnitsOfPlayer(g, p, null)
     loop
         set u = FirstOfGroup(g)
         exitwhen u == null
