@@ -182,7 +182,7 @@ class CountryWritTests(unittest.TestCase):
         ports = SRC.with_name("ports.j")
         self.s.update(WC3PocStoryGateKind={81:14,82:14,83:14},
                       WC3PocStoryGateValue={81:7,82:10,83:11},
-                      WC3Poc_StoryGateOpen=lambda _:False, WC3PocStoryPort={81:1,82:11,83:9},
+                      WC3Poc_TownPetitionChoice=lambda *_:0, WC3Poc_StoryGateOpen=lambda _:False, WC3PocStoryPort={81:1,82:11,83:9},
                       WC3Poc_PoliticalTradeOpen=lambda *_:True)
         self.s.update(Player=int,GetOwningPlayer=lambda _:0,GetWidgetLife=lambda _:50.)
         run_functions(self.s, [(SRC.with_name("country_identity.j"),"WC3Poc_SponsorAudience"),
@@ -208,7 +208,7 @@ class CountryWritTests(unittest.TestCase):
     def test_earned_rank_one_petition_needs_the_current_bilateral_sponsor(self):
         self.s.update(WC3PocStoryGateKind={171:17,172:17,173:17},
                       WC3PocStoryGateValue={171:7,172:10,173:11},
-                      WC3Poc_StoryGateOpen=lambda _:False, WC3PocStoryPort={171:1,172:11,173:9},
+                      WC3Poc_TownPetitionChoice=lambda *_:0, WC3Poc_StoryGateOpen=lambda _:False, WC3PocStoryPort={171:1,172:11,173:9},
                       WC3Poc_PoliticalTradeOpen=lambda *_:True,
                       GetOwningPlayer=lambda _:0,GetWidgetLife=lambda _:50.)
         identity = SRC.with_name("country_identity.j")

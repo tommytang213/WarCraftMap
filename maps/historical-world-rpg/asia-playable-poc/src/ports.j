@@ -168,6 +168,49 @@ function WC3Poc_StoryGateOpen takes integer n returns boolean
     return kind == 0
 endfunction
 
+// Offers are authored, not generated; state determines which civic need
+// is urgent. A quiet board may offer ordinary work as a fallback.
+function WC3Poc_TownNeed takes integer port returns integer
+    if WC3PocPortRepairUntil[port] > WC3PocCouncilRounds then
+        return 2
+    elseif WC3PocPiracyRiskUntil[port] > WC3PocCouncilRounds then
+        return 3
+    elseif WC3PocMarketOffer[port * 16 + 1] <= 2 then
+        return 4
+    endif
+    return 1
+endfunction
+
+function WC3Poc_TownPetitionChoice takes integer port, integer i returns integer
+    local integer first = WC3PocTownPetitionFirst
+    local integer count = WC3PocStoryCount - first + 1
+    local integer offset = 0
+    local integer seen = 0
+    local integer n = 0
+    local integer best = 0
+    local integer priority = 0
+    local integer need = 0
+    if first <= 0 or count <= 0 or port <= 0 or port > WC3PocPortCount or i < 0 or i >= 12 or not WC3Poc_PoliticalTradeOpen(Player(i), port) then
+        return 0
+    endif
+    set need = WC3Poc_TownNeed(port)
+    set offset = ModuloInteger(WC3PocStorySeed + port * 11 + i * 7 + WC3PocCouncilRounds / 4, count)
+    loop
+        exitwhen seen >= count
+        set n = first + ModuloInteger(offset + seen, count)
+        if WC3PocStoryPort[n] == port and WC3PocStoryGateKind[n] == 18 and WC3PocStoryResult[i * 256 + n] == 0 then
+            if WC3PocStoryGateValue[n] == need then
+                return n
+            elseif WC3PocStoryGateValue[n] == 1 and priority == 0 then
+                set best = n
+                set priority = 1
+            endif
+        endif
+        set seen = seen + 1
+    endloop
+    return best
+endfunction
+
 function WC3Poc_StoryPlayerGateOpen takes integer n, integer i returns boolean
     local integer branch = WC3PocStoryGateValue[n]
     local unit companion = null
@@ -187,6 +230,8 @@ function WC3Poc_StoryPlayerGateOpen takes integer n, integer i returns boolean
         return WC3PocLegacyWoodDelivered[i]
     elseif WC3PocStoryGateKind[n] == 14 then
         return WC3Poc_SponsorAudience(i, branch) and WC3Poc_PoliticalTradeOpen(Player(i), WC3PocStoryPort[n])
+    elseif WC3PocStoryGateKind[n] == 18 then
+        return n == WC3Poc_TownPetitionChoice(WC3PocStoryPort[n], i)
     elseif WC3PocStoryGateKind[n] == 17 then
         return WC3Poc_SponsorPetition(i, branch) and WC3Poc_PoliticalTradeOpen(Player(i), WC3PocStoryPort[n])
     elseif WC3PocStoryGateKind[n] == 12 then

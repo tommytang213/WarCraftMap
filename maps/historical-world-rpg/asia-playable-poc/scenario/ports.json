@@ -8656,6 +8656,206 @@
           }
         }
       ]
+    },
+    {
+      "id": 217,
+      "port": 1,
+      "gate": {
+        "kind": "townPetition",
+        "value": 2
+      },
+      "title": "A Bell Above the Flood Line",
+      "brief": "The watch bell still works, but the landing bridge has gone. Ah Yan says the night crews have been calling from the far bank and no one hears.",
+      "routes": [
+        {
+          "destination": 1,
+          "costGold": 11,
+          "rewardGold": 38,
+          "costLumber": 0,
+          "rewardLumber": 0,
+          "reputation": 4,
+          "label": "Move the bell to the only landing still in use",
+          "outcome": "Crews can call for the watch again. Ah Yan leaves the old pier off the route instead of pretending it is safe.",
+          "impact": {
+            "kind": "defense",
+            "good": 0
+          }
+        },
+        {
+          "destination": 2,
+          "costGold": 16,
+          "rewardGold": 46,
+          "costLumber": 0,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Buy bridge timbers from the Quanzhou carpenters",
+          "outcome": "Quanzhou cuts a new order to the width of the surviving bridge piles, not the dimensions on the old plan.",
+          "impact": {
+            "kind": "demand",
+            "good": 6
+          }
+        }
+      ]
+    },
+    {
+      "id": 218,
+      "port": 1,
+      "gate": {
+        "kind": "townPetition",
+        "value": 1
+      },
+      "title": "The Last Crossing Before Dusk",
+      "brief": "The ferryman is holding the last crossing for a midwife. Regular passengers want their deposits back before he sets off.",
+      "routes": [
+        {
+          "destination": 1,
+          "costGold": 9,
+          "rewardGold": 32,
+          "costLumber": 0,
+          "rewardLumber": 0,
+          "reputation": 4,
+          "label": "Have the watch witness both the refund and departure",
+          "outcome": "The last boat leaves with the midwife. The passengers can collect their deposits without holding up the next crossing.",
+          "impact": {
+            "kind": "defense",
+            "good": 0
+          }
+        },
+        {
+          "destination": 9,
+          "costGold": 14,
+          "rewardGold": 41,
+          "costLumber": 0,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Arrange a morning awning and replacement ferry from Haojing",
+          "outcome": "The spare ferry takes the regular passengers at dawn. Haojing sells its remaining canvas in smaller cuts for other boatmen.",
+          "impact": {
+            "kind": "offer",
+            "good": 4
+          }
+        }
+      ]
+    },
+    {
+      "id": 219,
+      "port": 1,
+      "gate": {
+        "kind": "townPetition",
+        "value": 1
+      },
+      "title": "The Porter Who Wont Take Tips",
+      "brief": "A porter refuses tips. A merchant has been calling the tips a wage and refuses to pay the agreed day rate. The other porters are listening.",
+      "routes": [
+        {
+          "destination": 1,
+          "costGold": 8,
+          "rewardGold": 29,
+          "costLumber": 0,
+          "rewardLumber": 0,
+          "reputation": 4,
+          "label": "Pay the day rate and record it with the watch",
+          "outcome": "The porters return to the quay with a named payer. The watch keeps the record so the argument cannot be reset tomorrow.",
+          "impact": {
+            "kind": "defense",
+            "good": 0
+          }
+        },
+        {
+          "destination": 2,
+          "costGold": 12,
+          "rewardGold": 36,
+          "costLumber": 0,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Find a new employer with the Quanzhou ceramics crews",
+          "outcome": "The crew books a private loading job. Quanzhou adds a ceramics order now that paid hands will be there when the crates arrive.",
+          "impact": {
+            "kind": "demand",
+            "good": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": 220,
+      "port": 2,
+      "gate": {
+        "kind": "townPetition",
+        "value": 4
+      },
+      "title": "Save a Scoop for the Boatman",
+      "brief": "Rice is down to the last sacks. The man who brought them has not eaten since dawn; several buyers insist his bowl should come out of his fee.",
+      "routes": [
+        {
+          "destination": 2,
+          "costGold": 9,
+          "rewardGold": 33,
+          "costLumber": 0,
+          "rewardLumber": 0,
+          "reputation": 4,
+          "label": "Pay the boatman and open a separate small rice sale",
+          "outcome": "The market opens a separate small lot. The boatman gets his meal without losing pay.",
+          "impact": {
+            "kind": "offer",
+            "good": 1
+          }
+        },
+        {
+          "destination": 4,
+          "costGold": 16,
+          "rewardGold": 43,
+          "costLumber": 0,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Find a Hangzhou rice order under the buyers own names",
+          "outcome": "Hangzhou merchants set up a named order and leave the boatman out of the buyers debt.",
+          "impact": {
+            "kind": "demand",
+            "good": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": 221,
+      "port": 2,
+      "gate": {
+        "kind": "townPetition",
+        "value": 1
+      },
+      "title": "Where the Scales Sit",
+      "brief": "A bean seller needs an even floor. The only dry boards belong to the night watch, which wants its lane kept clear.",
+      "routes": [
+        {
+          "destination": 2,
+          "costGold": 8,
+          "rewardGold": 29,
+          "costLumber": 0,
+          "rewardLumber": 0,
+          "reputation": 4,
+          "label": "Mark a shared corner without blocking the watch lane",
+          "outcome": "The seller can weigh a bag steadily. The night watch can still reach the landing without stepping over a queue.",
+          "impact": {
+            "kind": "defense",
+            "good": 0
+          }
+        },
+        {
+          "destination": 3,
+          "costGold": 12,
+          "rewardGold": 39,
+          "costLumber": 0,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Order a separate weighing bench from Wenzhou",
+          "outcome": "Wenzhou takes a small bench order. The dry boards stay with the watch while one shared scale remains public.",
+          "impact": {
+            "kind": "demand",
+            "good": 6
+          }
+        }
+      ]
     }
   ]
 }

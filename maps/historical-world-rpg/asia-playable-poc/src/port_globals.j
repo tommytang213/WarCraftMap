@@ -1,4 +1,5 @@
     integer WC3PocPortCount = 0
+    integer WC3PocTownPetitionFirst = 0
     integer WC3PocStoryCount = 0
     string array WC3PocPortName
     real array WC3PocPortX
