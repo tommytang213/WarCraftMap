@@ -2822,5 +2822,11 @@
   "Finish replacement boxes and sell offcuts": "補造木箱並出售邊料",
   "The offcuts and boxes are entered separately, so buyers can take what they actually need.": "邊料和木箱分開入帳，買家可按實際需要選購。",
   "Place a Guangzhou order for new ceramic weights": "向廣州另訂一批陶製秤砣",
-  "The new weights answer a new order and leave all the rejected porcelain claims closed.": "新秤砣用新單結算，原先拒收的瓷貨糾紛不會重開。"
+  "The new weights answer a new order and leave all the rejected porcelain claims closed.": "新秤砣用新單結算，原先拒收的瓷貨糾紛不會重開。",
+  "The standing rice order is cancelled.": "已取消常設調糧令。",
+  "Authorize the standing rice order at your open capital with an open member port.": "請在開放的首府簽發常設調糧令，成員港亦須開放。",
+  "The council can move capital rice to a short member port. Each lot costs 1 public gold; it keeps 2 capital rice and 3 public gold in reserve.": "議會可從首府調米到缺糧的成員港。每批運費為 1 金，由公帑支付；首府至少保留 2 批米，公庫至少留 3 金。",
+  "Council rice sent to ": "議會已調米到",
+  "Standing rice order active. Use -pact granary auto off to stop it.": "常設調糧令已生效。輸入 -pact granary auto off 即可取消。",
+  "Use -pact granary auto on to keep up to 2 public rice at the member port when possible.": "輸入 -pact granary auto on；在存糧和公帑足夠時，議會會為成員港補至 2 批公米。"
 }

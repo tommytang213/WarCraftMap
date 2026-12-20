@@ -54,6 +54,7 @@ class PoliticsRuntimeTests(unittest.TestCase):
             s[f"WC3Poc{name}"].update(values)
         names = ("TradeRestriction", "PoliticalTradeOpen", "MarketClosedMessage", "JoinCommission", "ChooseWarGoal", "FactionWar",
                  "FactionPeace", "DemobilizeRice", "PetitionWar", "CampaignSupply", "TreatyPaymentRound", "PeaceTerms", "PoliticalMinute", "WarObjective")
+        s["WC3Poc_CommonwealthRiceRound"] = lambda: None
         s["WC3Poc_OfficeVacate"] = lambda *_: None
         s["WC3Poc_OriginalTradeRestricted"] = lambda *_: False
         s["WC3PocWarSequence"] = 0

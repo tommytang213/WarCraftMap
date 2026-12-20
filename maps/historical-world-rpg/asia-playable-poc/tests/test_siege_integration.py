@@ -49,6 +49,7 @@ class SiegeIntegrationTests(unittest.TestCase):
             "garrison": ("ReserveCap", "ReserveWave", "ReserveRecruit", "ReserveMinute"),
             "front": ("MarchKey", "FrontAlive", "FrontRemove", "FrontClear", "FrontDeploy", "FrontAtPost", "FrontMarchSustain", "FrontRound"),
         }
+        s["WC3Poc_CommonwealthRiceRound"] = lambda: None
         s["WC3Poc_OfficeVacate"] = lambda *_: None
         run_functions(s, [(SRC / "service_curve.j", "WC3Poc_EffectiveService")])
         s["WC3PocWarSequence"] = 0

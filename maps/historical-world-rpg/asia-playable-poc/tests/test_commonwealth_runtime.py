@@ -14,7 +14,7 @@ class CommonwealthTests(unittest.TestCase):
         self.s = {f"WC3Poc{k}": defaultdict(int, d) for k, d in {
             "FreePort": {0: 4}, "FreeFormerFaction": {4: 1}, "PoliticalOwner": {},
             "Steward": {4: 1}, "Allegiance": {}, "Commonwealth": {}, "CommonwealthTreasury": {}, "FaithCivicGrant": {},
-            "CommonwealthReliefRound": {}, "CommonwealthMember": {}, "CommonwealthForm": {}, "PirateCharter": {}, "HavenPort": {}, "PirateInfamy": {}, "PiratePrizeCases": {}, "PiratePrizeProceeds": {},
+            "CommonwealthAutoRice": {}, "CommonwealthReliefRound": {}, "CommonwealthMember": {}, "CommonwealthForm": {}, "PirateCharter": {}, "HavenPort": {}, "PirateInfamy": {}, "PiratePrizeCases": {}, "PiratePrizeProceeds": {},
             "PolityFormName": {1: "Harbor Council",2:"Merchant League",3:"Public Granary Compact"},
             "PolityFormLevy": {1:2,2:1,3:3}, "PolityFormCap": {1:18,2:14,3:24},
             "PolityFormRice": {1:2,2:2,3:3}, "PolityFormRiceCost": {1:3,2:2,3:3},
@@ -28,7 +28,7 @@ class CommonwealthTests(unittest.TestCase):
                       WC3Poc_StoryCost=lambda *args: self.charges.append(args) or True)
         self.s["WC3Poc_OfficeVacate"] = lambda *_: None
         run_functions(self.s, [(SRC, f"WC3Poc_Commonwealth{name}") for name in
-                              ("Capital", "Governs", "Federate", "Secede", "Close", "Found", "Amend", "Levy", "Relief", "RiceTransfer")] + [(SRC, "WC3Poc_"+n) for n in ("RecognitionLeft", "RecognitionTariff", "RecognitionSign")])
+                              ("Capital", "Governs", "Federate", "Secede", "Close", "Found", "Amend", "Levy", "Relief", "RiceRoute", "RiceMove", "RiceTransfer", "RiceOrders", "RiceRound")] + [(SRC, "WC3Poc_"+n) for n in ("RecognitionLeft", "RecognitionTariff", "RecognitionSign")])
         self.found = lambda p,i,port: self.s["WC3Poc_CommonwealthFound"](p,i,port,1,False)
         self.levy = self.s["WC3Poc_CommonwealthLevy"]
         self.relief = self.s["WC3Poc_CommonwealthRelief"]
@@ -243,6 +243,92 @@ class CommonwealthTests(unittest.TestCase):
         s["WC3PocCouncilRounds"]=11
         transfer(0,0,3)
         self.assertEqual((s["WC3PocMarketOffer"][49],s["WC3PocMarketOffer"][65],self.cash[0]),(3,2,8))
+
+    def test_member_standing_rice_orders_run_through_player_command_and_council_tick(self):
+        s = self.s
+        self.found(0, 0, 4)
+        s["WC3PocCommonwealthMember"][0] = 3
+        s["WC3PocFreeFormerFaction"][3] = 2
+        s["WC3PocSteward"][3] = 1
+        s["WC3PocOfferCap"][49] = 5
+        s["WC3PocMarketOffer"][49] = 0
+        s["WC3PocMarketOffer"][65] = 5
+        self.cash[0] = 4
+        self.last_command = "-pact granary auto on"
+        self.local_port = 3
+        s.update(WC3PocFactionCount=0, WC3Poc_TreatyPaymentRound=lambda: None,
+                 WC3Poc_ReserveMinute=lambda: None, GetTriggerPlayer=lambda: 0,
+                 GetPlayerId=int, GetEventPlayerChatString=lambda: self.last_command,
+                 WC3Poc_LocalPort=lambda _: self.local_port,
+                 SubString=lambda text,a,b: text[a:b], S2I=int, StringLength=len,
+                 ModuloInteger=lambda a,b: a%b)
+        def wrong_route(*_):
+            self.fail("the granary command or neutral timer took an unrelated politics route")
+        for handler in ("PoliticsBoard AccordSign PetitionWar AllianceSign AllianceRenew AllianceWithdraw "
+                        "ChooseOrigin FreePortAction JoinCommission PeaceTerms LetterIssue LetterStatus "
+                        "FactionPeace CampaignSupply MarchKey FlotillaBonus FrontRound GarrisonStrength "
+                        "AlliedRelief WorldAnnounce FactionWar").split():
+            s["WC3Poc_" + handler] = wrong_route
+        run_functions(s, [(SRC.with_name("politics.j"), "WC3Poc_" + name)
+                          for name in ("PoliticsChat", "PoliticalMinute")])
+        chat, tick = s["WC3Poc_PoliticsChat"], s["WC3Poc_PoliticalMinute"]
+        report = lambda: (s["WC3PocMarketOffer"][49], s["WC3PocMarketOffer"][65], self.cash[0])
+        tick()
+        chat()
+        self.assertFalse(s["WC3PocCommonwealthAutoRice"][0])
+        self.local_port = 4
+        chat()
+        self.assertTrue(s["WC3PocCommonwealthAutoRice"][0])
+        self.assertEqual(report(), (0, 5, 4))
+        s["WC3PocPoliticalPressure"][3] = 5
+        tick()
+        self.assertEqual(report(), (0, 5, 4))
+        self.assertTrue(s["WC3PocCommonwealthAutoRice"][0])
+        s["WC3PocPoliticalPressure"][3] = 0
+        closed = {4}
+        s["WC3Poc_PoliticalTradeOpen"] = lambda _, port: port not in closed
+        tick()
+        self.assertEqual(report(), (0, 5, 4))
+        closed.clear()
+        tick()
+        self.assertEqual(report(), (1, 4, 3))  # Preserve the treasury reserve.
+        s["WC3Poc_CommonwealthRiceTransfer"](0, 0, 3)
+        self.assertEqual(report(), (1, 4, 3))  # Manual shares the same window.
+        self.cash[0] = 10
+        tick()
+        self.assertEqual(report(), (2, 3, 9))  # Supply to 2, not a full market.
+        tick()
+        self.assertEqual(report(), (2, 3, 9))
+        self.last_command = "-pact granary auto off"
+        self.local_port = 0  # Can cancel from sea; can't enable there.
+        chat()
+        s["WC3PocMarketOffer"][49] = 0
+        tick()
+        self.assertEqual(report(), (0, 3, 9))
+
+    def test_standing_orders_never_inherit_a_released_port(self):
+        s = self.s
+        self.found(0, 0, 4)
+        s["WC3PocCommonwealthMember"][0] = 3
+        s["WC3PocFreeFormerFaction"][3] = 2
+        s["WC3PocSteward"][3] = 1
+        s["WC3PocOfferCap"][49] = 5
+        s["WC3PocMarketOffer"][65] = 2  # Even a full treasury can't strip the capital.
+        self.cash[0] = 10
+        order, tick = s["WC3Poc_CommonwealthRiceOrders"], s["WC3Poc_CommonwealthRiceRound"]
+        order(0, 0, 4, True)
+        tick()
+        self.assertEqual((s["WC3PocMarketOffer"][49], self.cash[0]), (0, 10))
+        s["WC3Poc_CommonwealthSecede"](0, 0, 3)
+        self.assertFalse(s["WC3PocCommonwealthAutoRice"][0])
+        s["WC3PocCommonwealthMember"][0] = 3
+        s["WC3PocFreeFormerFaction"][3] = 2
+        s["WC3PocPoliticalOwner"][3] = 0
+        order(0, 0, 4, True)
+        s["WC3PocSteward"][3] = 2
+        tick()
+        self.assertFalse(s["WC3PocCommonwealthAutoRice"][0])
+        self.assertEqual((s["WC3PocMarketOffer"][49], self.cash[0]), (0, 10))
 
     def test_charter_amendment_preserves_funds_deadlines_and_recognition(self):
         s=self.s

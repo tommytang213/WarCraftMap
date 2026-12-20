@@ -126,3 +126,13 @@ without injecting synthetic items into original inventory. Ownership,
 refinement and fitting remain personal; companion slots and the native bag
 remain separate. Receipt schema 29 covers all 21 accessory slots and still
 reads older 15-slot receipts according to their old schema.
+
+**Standing member-port relief:** From an open commonwealth capital, opt in to
+delegate public rice transfers to an open member port. On council review,
+a member below 2 lots can receive actual capital surplus; the capital
+keeps 2 rice and the public treasury keeps 3 gold. Each lot costs the usual
+1 public gold, shares the manual relief window, and cannot cross a
+blockade or override original trade access. Cancellation works away from
+port. Dissolution, release, or invalid stewardship removes the standing
+order. This is autonomous administration of one real member service,
+not a claim that off-map colonies or general-purpose governors exist.

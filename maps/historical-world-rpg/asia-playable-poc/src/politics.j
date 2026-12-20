@@ -380,6 +380,7 @@ function WC3Poc_PoliticalMinute takes nothing returns nothing
         endif
         set f = f + 1
     endloop
+    call WC3Poc_CommonwealthRiceRound()
 endfunction
 
 function WC3Poc_ChooseOrigin takes player p, integer kind returns nothing
@@ -654,6 +655,10 @@ function WC3Poc_PoliticsChat takes nothing returns nothing
         call WC3Poc_CommonwealthFederate(p, i, port)
     elseif cmd == "-pact secede" then
         call WC3Poc_CommonwealthSecede(p, i, port)
+    elseif cmd == "-pact granary auto on" then
+        call WC3Poc_CommonwealthRiceOrders(p, i, port, true)
+    elseif cmd == "-pact granary auto off" then
+        call WC3Poc_CommonwealthRiceOrders(p, i, port, false)
     elseif cmd == "-pact granary transfer" then
         call WC3Poc_CommonwealthRiceTransfer(p, i, port)
     elseif cmd == "-pact granary" then
