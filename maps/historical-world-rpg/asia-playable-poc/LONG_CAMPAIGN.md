@@ -476,3 +476,10 @@ army, and has a 2-round shared faction cooldown. The existing dispatch cavalry
 deposit takes 4 rations, so cycling it with field issue loses supplies rather
 than creating them. Replacing the front or restarting the war invalidates a
 pending confirmation.
+
+The late Nagasaki Sail Survey Desk and both earlier surveys unlock an advanced
+Ryukyu → Nagasaki → Quanzhou → Ryukyu circuit. 75 gold and 10 lumber fund it,
+with three existing charts and open berths required. Its exact registered
+Signal Cutter must report in order at all three stops. Returning earns two
+bounded navigation marks on that hull, no gold or trust. The private build
+checks the water corridor for each leg; no claim of engine navigation time.

@@ -1006,6 +1006,9 @@ function WC3Poc_DockShow takes player p, integer i, integer selected, integer vi
             if not WC3PocSurveyDone[i * 4 + 2] then
                 call WC3Poc_DockAdd(i, 2, "Survey Manila (50 gold / 6 lumber)")
             endif
+            if WC3PocSurveyDone[i * 4 + 1] and WC3PocSurveyDone[i * 4 + 2] and not WC3PocSurveyDone[i * 4 + 3] then
+                call WC3Poc_DockAdd(i, 4, "Survey Nagasaki and Quanzhou (75 gold / 10 lumber)")
+            endif
         endif
         call WC3Poc_DockAdd(i, 15, "Back to the ship registry")
     elseif view >= 3 then
@@ -1217,9 +1220,13 @@ function WC3Poc_DockSurveyAction takes player p, integer i, integer action, inte
         elseif action == 1 and next > 0 and WC3Poc_SurveyHullValid(p, i, key, u) and WC3Poc_PoliticalTradeOpen(p, next) then
             call WC3Poc_RoutePing(p, next, "Coastal survey", u)
         endif
-    elseif view == 6 and course == 0 and WC3PocDockSurveyCourse[i] == 0 and (action == 1 or action == 2) and slot > 0 and slot <= 6 and WC3PocDockShip[i] != null and WC3PocDockShip[i] == WC3PocShip[i * 8 + slot] then
+    elseif view == 6 and course == 0 and WC3PocDockSurveyCourse[i] == 0 and (action == 1 or action == 2 or action == 4) and slot > 0 and slot <= 6 and WC3PocDockShip[i] != null and WC3PocDockShip[i] == WC3PocShip[i * 8 + slot] then
         if WC3Poc_ShipSelect(p, i, slot) then
-            call WC3Poc_SurveyStart(p, i, action)
+            if action == 4 then
+                call WC3Poc_SurveyStart(p, i, 3)
+            else
+                call WC3Poc_SurveyStart(p, i, action)
+            endif
         endif
     endif
     set u = null

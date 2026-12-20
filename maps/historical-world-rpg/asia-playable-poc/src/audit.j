@@ -33,13 +33,13 @@ function WC3Poc_AuditSurvey takes player p, integer i returns nothing
     local integer stage = 0
     local integer key = WC3PocSurveyKey[i]
     if course > 0 then
-        set stage = 1 + WC3Poc_BoolAsInt(WC3PocSurveyOutbound[i])
+        set stage = 1 + WC3Poc_BoolAsInt(WC3PocSurveyOutbound[i]) + WC3Poc_BoolAsInt(WC3PocSurveySecond[i])
         set slot = WC3Poc_AuditShipSlot(i, WC3PocSurveyHull[i])
         if slot <= 0 or key != i * 8 + slot or WC3PocShipVariant[key] != 5 then
             set slot = -1
         endif
     endif
-    call WC3Poc_AuditRow(p, 48, 0, I2S(course) + "," + I2S(stage) + "," + I2S(slot) + "," + I2S(WC3Poc_BoolAsInt(WC3PocSurveyDone[i * 4 + 1])) + "," + I2S(WC3Poc_BoolAsInt(WC3PocSurveyDone[i * 4 + 2])))
+    call WC3Poc_AuditRow(p, 48, 0, I2S(course) + "," + I2S(stage) + "," + I2S(slot) + "," + I2S(WC3Poc_BoolAsInt(WC3PocSurveyDone[i * 4 + 1])) + "," + I2S(WC3Poc_BoolAsInt(WC3PocSurveyDone[i * 4 + 2])) + "," + I2S(WC3Poc_BoolAsInt(WC3PocSurveyDone[i * 4 + 3])))
 endfunction
 
 function WC3Poc_AuditGranaryStorage takes player p returns nothing
@@ -467,6 +467,6 @@ function WC3Poc_Audit takes player p returns nothing
     call WC3Poc_AuditSurvey(p, i)
     call WC3Poc_AuditGranaryStorage(p)
     call WC3Poc_AuditRow(p, 50, 0, I2S(WC3PocGrainCaptain[1]) + "," + I2S(WC3PocGrainNext[1]) + "," + I2S(WC3PocExchangeSteward[2]) + "," + I2S(WC3PocExchangeUntil[2]) + "," + I2S(WC3Poc_BoolAsInt(WC3Poc_ExchangeActive(2))))
-    call WC3Poc_AuditRow(p, 99, 0, "35," + I2S(WC3PocAuditRows))
+    call WC3Poc_AuditRow(p, 99, 0, "36," + I2S(WC3PocAuditRows))
     set u = null
 endfunction

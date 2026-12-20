@@ -10,7 +10,7 @@ SRC = Path(__file__).resolve().parents[1] / "src"
 class SurveyRuntimeTests(unittest.TestCase):
     def test_paid_exact_cutter_must_complete_both_legs_before_one_service(self):
         state = {f"WC3Poc{name}": defaultdict(int) for name in (
-            "SurveyCourse SurveyKey SurveyHull SurveyOutbound SurveyDone Ship ShipSelected "
+            "SurveyCourse SurveyKey SurveyHull SurveyOutbound SurveySecond SurveyDone Ship ShipSelected "
             "ShipClass ShipVariant ShipFreight BranchStudyDone ExploreCharted"
         ).split()}
         for name, values in {
@@ -39,7 +39,7 @@ class SurveyRuntimeTests(unittest.TestCase):
             WC3Poc_ShipAssigned=lambda i, key, u: u in busy,
             WC3Poc_FindPortMatching=lambda p, u, port: port if position.get(u) == port else 0,
             WC3Poc_PoliticalTradeOpen=lambda p, port: port not in closed,
-            WC3PocPortName={5: "Tayouan", 6: "Ryukyu", 8: "Manila"},
+            WC3PocPortName={2: "Quanzhou", 5: "Tayouan", 6: "Ryukyu", 8: "Manila", 11: "Nagasaki"},
             WC3Poc_StoryCost=pay, WC3Poc_Say=lambda *_: None,
             WC3Poc_VeteranUpdate=lambda key: updates.append(key),
         )
@@ -80,3 +80,29 @@ class SurveyRuntimeTests(unittest.TestCase):
         self.assertFalse(check(0, 0))
         self.assertEqual(updates, [1])
         self.assertEqual(payments, [(0, 30, 4), (0, 50, 6)])
+
+        state["WC3PocBranchStudyDone"][10] = True
+        state["WC3PocExploreCharted"].update({2:True,11:True})
+        cash[0]=100
+        self.assertFalse(start(0,0,3))
+        state["WC3PocSurveyDone"][2] = True
+        self.assertTrue(start(0,0,3))
+        next_port=state["WC3Poc_SurveyNext"]
+        self.assertEqual(next_port(0),11)
+        position["cutter"]=2
+        self.assertFalse(check(0,0))
+        position["cutter"]=11
+        self.assertTrue(check(0,0))
+        self.assertEqual(next_port(0),2)
+        position["cutter"]=6
+        self.assertFalse(check(0,0))
+        position["cutter"]=2
+        self.assertTrue(check(0,0))
+        self.assertEqual(next_port(0),6)
+        self.assertEqual(state["WC3PocShipFreight"][1],1)
+        position["cutter"]=6
+        self.assertTrue(check(0,0))
+        self.assertFalse(check(0,0))
+        self.assertTrue(state["WC3PocSurveyDone"][3])
+        self.assertEqual(state["WC3PocShipFreight"][1],3)
+        self.assertEqual(payments[-1],(0,75,10))

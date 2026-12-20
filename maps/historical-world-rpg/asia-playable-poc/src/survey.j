@@ -1,9 +1,11 @@
-// Both out-and-back corridors are checked against the packed water pathing.
+// All survey berth corridors are checked against the packed water pathing.
 function WC3Poc_SurveyStop takes integer course returns integer
     if course == 1 then
         return 5
     elseif course == 2 then
         return 8
+    elseif course == 3 then
+        return 11
     endif
     return 0
 endfunction
@@ -12,6 +14,9 @@ function WC3Poc_SurveyNext takes integer i returns integer
     if WC3PocSurveyCourse[i] == 0 then
         return 0
     elseif WC3PocSurveyOutbound[i] then
+        if WC3PocSurveyCourse[i] == 3 and not WC3PocSurveySecond[i] then
+            return 2
+        endif
         return 6
     endif
     return WC3Poc_SurveyStop(WC3PocSurveyCourse[i])
@@ -26,6 +31,7 @@ function WC3Poc_SurveyCancel takes integer i returns nothing
     set WC3PocSurveyKey[i] = 0
     set WC3PocSurveyHull[i] = null
     set WC3PocSurveyOutbound[i] = false
+    set WC3PocSurveySecond[i] = false
 endfunction
 
 function WC3Poc_SurveyStart takes player p, integer i, integer course returns boolean
@@ -39,11 +45,17 @@ function WC3Poc_SurveyStart takes player p, integer i, integer course returns bo
         set study = 7
         set gold = 50
         set wood = 6
+    elseif course == 3 then
+        set study = 10
+        set gold = 75
+        set wood = 10
     endif
     if stop == 0 or WC3PocSurveyCourse[i] != 0 or WC3PocSurveyDone[i * 4 + course] then
         call WC3Poc_Say(p, "Choose a survey you have not completed, with no survey already active.")
     elseif not WC3PocBranchStudyDone[i * 32 + study] or not WC3PocExploreCharted[i * 32 + 6] or not WC3PocExploreCharted[i * 32 + stop] then
-        call WC3Poc_Say(p, "Study the listed Ryukyu school and chart both harbors first.")
+        call WC3Poc_Say(p, "Fund the listed institution and chart the starting and outer harbors first.")
+    elseif course == 3 and (not WC3PocSurveyDone[i * 4 + 1] or not WC3PocSurveyDone[i * 4 + 2] or not WC3PocExploreCharted[i * 32 + 2] or not WC3Poc_PoliticalTradeOpen(p, 2)) then
+        call WC3Poc_Say(p, "The three-berth circuit requires both earlier surveys and a charted, open Quanzhou.")
     elseif not WC3Poc_SurveyHullValid(p, i, key, u) or WC3Poc_FindPortMatching(p, u, 6) != 6 or not WC3Poc_PoliticalTradeOpen(p, 6) or not WC3Poc_PoliticalTradeOpen(p, stop) then
         call WC3Poc_Say(p, "Select your living, unassigned Ryukyu Signal Cutter at the Ryukyu berth. Both harbors must be open.")
     elseif not WC3Poc_StoryCost(p, gold, wood) then
@@ -53,7 +65,8 @@ function WC3Poc_SurveyStart takes player p, integer i, integer course returns bo
         set WC3PocSurveyKey[i] = key
         set WC3PocSurveyHull[i] = u
         set WC3PocSurveyOutbound[i] = false
-        call WC3Poc_Say(p, "Survey outfitted. Sail the same cutter to the marked berth, then use -chart survey check.")
+        set WC3PocSurveySecond[i] = false
+        call WC3Poc_Say(p, "Survey outfitted. Sail that same cutter and record arrival from the dock survey menu.")
         set u = null
         return true
     endif
@@ -72,7 +85,16 @@ function WC3Poc_SurveyCheck takes player p, integer i returns boolean
         call WC3Poc_Say(p, "The same unassigned cutter must reach this open berth: " + WC3PocPortName[next] + ".")
     elseif not WC3PocSurveyOutbound[i] then
         set WC3PocSurveyOutbound[i] = true
-        call WC3Poc_Say(p, "Outer survey recorded. Sail this cutter back to Ryukyu and check again.")
+        if course == 3 then
+            call WC3Poc_Say(p, "Nagasaki survey recorded. Continue with the same cutter to Quanzhou.")
+        else
+            call WC3Poc_Say(p, "Outer survey recorded. Sail this cutter back to Ryukyu and check again.")
+        endif
+        set u = null
+        return true
+    elseif course == 3 and not WC3PocSurveySecond[i] then
+        set WC3PocSurveySecond[i] = true
+        call WC3Poc_Say(p, "Quanzhou survey recorded. Return to Ryukyu in the same cutter to register the circuit.")
         set u = null
         return true
     else
@@ -80,7 +102,12 @@ function WC3Poc_SurveyCheck takes player p, integer i returns boolean
         call WC3Poc_SurveyCancel(i)
         // Use the same bounded exact-hull navigation service as escort work.
         call WC3Poc_ConvoyService(p, key, u)
-        call WC3Poc_Say(p, "Survey registered. This cutter earned 1 navigation service; no freight, trust or gold was awarded.")
+        if course == 3 then
+            call WC3Poc_ConvoyService(p, key, u)
+            call WC3Poc_Say(p, "Three-berth survey registered. This cutter earned 2 navigation services; no trust or gold was awarded.")
+        else
+            call WC3Poc_Say(p, "Survey registered. This cutter earned 1 navigation service; no freight, trust or gold was awarded.")
+        endif
         set u = null
         return true
     endif
@@ -101,8 +128,10 @@ function WC3Poc_SurveyBoard takes player p, integer i returns nothing
         if not WC3PocSurveyDone[i * 4 + 2] then
             call WC3Poc_Say(p, "-chart survey 2: Manila and return; Ryukyu Relay Office, 50 gold and 6 lumber.")
         endif
-        if WC3PocSurveyDone[i * 4 + 1] and WC3PocSurveyDone[i * 4 + 2] then
-            call WC3Poc_Say(p, "Both of your survey circuits have been registered.")
+        if not WC3PocSurveyDone[i * 4 + 3] then
+            call WC3Poc_Say(p, "Advanced circuit: Ryukyu, Nagasaki, Quanzhou and back. Requires the Nagasaki Sail Survey Desk and both earlier circuits.")
+        else
+            call WC3Poc_Say(p, "All 3 survey circuits have been registered.")
         endif
     endif
 endfunction

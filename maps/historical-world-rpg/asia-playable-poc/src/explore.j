@@ -114,6 +114,8 @@ function WC3Poc_ExploreCommand takes nothing returns nothing
         call WC3Poc_SurveyStart(p, i, 1)
     elseif s == "-chart survey 2" then
         call WC3Poc_SurveyStart(p, i, 2)
+    elseif s == "-chart survey 3" then
+        call WC3Poc_SurveyStart(p, i, 3)
     elseif s == "-chart survey check" then
         call WC3Poc_SurveyCheck(p, i)
     elseif s == "-chart survey abandon" then

@@ -456,6 +456,13 @@ class NativeReceiptTests(unittest.TestCase):
         row = f"50:0:0,0,1,{round_now + 5},1"
         v35 = v34.replace("[#40] 99:0:34,95", f"[#40] {row}\n[#40] 99:0:35,96")
         self.assertEqual(compare(v35, v35), [])
+        v36 = v35.replace("48:0:1,2,1,0,1","48:0:3,3,1,1,1,0").replace("35,96","36,96")
+        self.assertEqual(compare(v36, v36), [])
+        for field in ("3,3,1,1,0,0", "2,3,1,1,0,0", "3,3,1,1,1,1"):
+            with self.assertRaisesRegex(ValueError, "survey receipt"):
+                last_snapshot(v36.replace("3,3,1,1,1,0",field))
+        with self.assertRaisesRegex(ValueError, "receipt version"):
+            last_snapshot(v36.replace("36,96","35,96"))
         paused_row = row[:-1] + "0"
         self.assertEqual([part[0] for part in compare(v35, v35.replace(row, paused_row))], [(50, 0)])
         for bad in ("50:0:1,0,0,0,0", "50:0:13,0,0,0,0", f"50:0:0,0,1,{round_now},1",

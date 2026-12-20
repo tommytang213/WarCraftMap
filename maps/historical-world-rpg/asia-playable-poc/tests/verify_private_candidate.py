@@ -280,10 +280,18 @@ def verify(candidate, expected_sha, ports, recruits=(), fronts=(), marches=(), f
         require(steps is not None and steps > 0, f"convoy {rid}: no static berth corridor")
         corridors.append({"route": rid, "source": source, "target": target,
                           "staticOrthogonalTiles": steps, "staticOrthogonalUnits": steps * 32})
+    surveys = []
+    for source, target in ((6, 5), (6, 8), (6, 11), (11, 2), (2, 6)):
+        edge = tuple(sorted((source, target)))
+        if edge not in step_cache:
+            step_cache[edge] = water_steps(pw, corridor, berths[source], berths[target])
+        steps = step_cache[edge]
+        require(steps is not None and steps > 0, f"survey {source}–{target}: no static berth corridor")
+        surveys.append({"source": source, "target": target, "staticOrthogonalUnits": steps * 32})
     require(reachable == len(naval_points),
             f"only {reachable} of {len(naval_points)} moorings share a 3-cell water route")
     return {"candidateSha256": actual_sha, "portPointsChecked": len(points), "recruitSpawnsChecked": len(recruits), "landFrontsChecked": len(fronts), "overlandMarchesChecked": len(marches),
-            "navalMooringsChecked": len(naval_points), "connectedMoorings": reachable, "convoyStaticCorridors": corridors, "archiveJassTerrainPathing": "pass", "originalNonTerminalGoalsChecked": goals, "calendarPacing": calendar_pacing(jass), "nativeReforged": "not_run"}
+            "navalMooringsChecked": len(naval_points), "connectedMoorings": reachable, "convoyStaticCorridors": corridors, "surveyStaticCorridors": surveys, "archiveJassTerrainPathing": "pass", "originalNonTerminalGoalsChecked": goals, "calendarPacing": calendar_pacing(jass), "nativeReforged": "not_run"}
 
 
 if __name__ == "__main__":

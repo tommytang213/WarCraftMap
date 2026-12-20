@@ -69,6 +69,8 @@ function WC3Poc_BranchStudyEffects takes player p, integer n returns nothing
         call WC3Poc_Say(p, "Also enables ration issues from surplus campaign reserves at an active inland front.")
     elseif n == 7 then
         call WC3Poc_Say(p, "Also required for the Hangzhou Guardship. See -ship.")
+    elseif n == 10 then
+        call WC3Poc_Say(p, "Also licenses the advanced three-berth survey, after both earlier circuits.")
     endif
 endfunction
 

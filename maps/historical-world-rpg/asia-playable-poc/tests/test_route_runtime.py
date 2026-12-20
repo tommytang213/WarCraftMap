@@ -212,7 +212,7 @@ class RouteTests(unittest.TestCase):
         s = self.s
         self.cmd = "-route survey"
         self.owners["cutter"] = 0
-        s.update(WC3PocSurveyCourse={0: 1}, WC3PocSurveyOutbound={0: False},
+        s.update(WC3PocSurveyCourse={0: 1}, WC3PocSurveyOutbound={0: False}, WC3PocSurveySecond={0: False},
                  WC3PocSurveyHull={0: "cutter"}, WC3PocSurveyKey={0: 1},
                  WC3PocShip={1: "cutter"}, WC3PocShipClass={1: 2}, WC3PocShipVariant={1: 5},
                  WC3Poc_UsesBerth=lambda u: u == "cutter", IsUnitHidden=lambda u: False,

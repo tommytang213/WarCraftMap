@@ -212,11 +212,15 @@ def last_snapshot(text):
             if kit and not work:
                 raise ValueError(f"outfit has no qualifying field service: {label}")
         if label[0] == 48:
-            if label != (48, 0) or not re.fullmatch(r"[0-2],[0-2],(?:-1|[0-6]),[01],[01]", data):
+            bound = 3 if len(parts) == 6 else 2
+            pattern = fr"[0-{bound}],[0-{bound}],(?:-1|[0-6]),[01],[01]" + (r",[01]" if bound == 3 else "")
+            if label != (48, 0) or not re.fullmatch(pattern, data):
                 raise ValueError("invalid survey receipt")
-            course, stage, slot, first, second = map(int, parts)
+            course, stage, slot, *done = map(int, parts)
             if ((course == 0 and (stage != 0 or slot != 0))
-                    or (course > 0 and (stage == 0 or slot == 0 or (first, second)[course - 1]))):
+                    or (course > 0 and (stage == 0 or slot == 0 or done[course - 1]))
+                    or (stage == 3 and course != 3)
+                    or (bound == 3 and (course == 3 or done[2]) and not all(done[:2]))):
                 raise ValueError("inconsistent survey receipt")
         if label[0] == 49 and (label != (49, 0) or not re.fullmatch(r"[0-3]{11}", data)):
             raise ValueError("invalid granary storage receipt")
@@ -229,7 +233,7 @@ def last_snapshot(text):
         active[label] = data
         if label == (99, 0):
             version = parts[0]
-            if version not in {str(n) for n in range(15, 36)}:
+            if version not in {str(n) for n in range(15, 37)}:
                 raise ValueError("incomplete native audit output")
             if (42, 0) in active and len(active[42, 0].split(",")[0]) != (25 if int(version) >= 33 else 21 if int(version) >= 29 else 15):
                 raise ValueError("accessory slots do not match receipt version")
@@ -244,7 +248,10 @@ def last_snapshot(text):
                     or data != f"{version},{len(active)-1}"):
                 raise ValueError("incomplete native audit output")
             if int(version) >= 34:
-                _, _, survey_slot, _, _ = map(int, active[(48, 0)].split(","))
+                survey = active[(48, 0)].split(",")
+                if len(survey) != (6 if int(version) >= 36 else 5):
+                    raise ValueError("survey does not match receipt version")
+                survey_slot = int(survey[2])
                 if survey_slot > 0 and not active.get((46, survey_slot), "").startswith("5,"):
                     raise ValueError("survey cutter disagrees with registered ship")
                 for port, storage in enumerate(active[(49, 0)], 1):
