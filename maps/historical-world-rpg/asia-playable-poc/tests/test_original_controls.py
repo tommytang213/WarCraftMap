@@ -85,6 +85,8 @@ class OriginalControlTests(unittest.TestCase):
                WC3Poc_CrewAlive=lambda u,p:u=="original" and p==0,
                WC3Poc_Say=lambda *_:None, ModuloInteger=lambda a,b:a%b,
                WC3Poc_OriginalDiscovery2=settle, WC3Poc_OriginalDiscovery3=settle)
+        for n in range(4,10):
+            g[f"WC3Poc_OriginalQuestReply{n}"] = lambda *_:None
         run_functions(g,[(ROOT/"src/panel.j","WC3Poc_OldClueAction")])
         click=g["WC3Poc_OldClueAction"]
         click(0,0,3)  # Incorrect, even while original clue is armed.
@@ -95,3 +97,32 @@ class OriginalControlTests(unittest.TestCase):
         click(0,0,2)
         click(0,0,2)
         self.assertEqual(answers,["revealed"])
+
+    def test_private_quest_adapter_shares_actor_scope_and_closes_both_triggers_once(self):
+        from legacy_controls import add_private_quest_reply
+        prompt = b"local integer existing = 2\ncall EnableTrigger(gg_trg_End)\n"
+        body = (b"if((IsUnitInRange(GetEnumUnit(),npc,100.)==true))then\n"
+                b"call Award(GetTriggerUnit(),GetTriggerPlayer())\n"
+                b"call DestroyTrigger(gg_trg_Start)\n"
+                b"call DestroyTrigger(GetTriggeringTrigger())\nendif\n")
+        main = (b"local unit old = null\n"
+                b"call ForGroupBJ(Owned(GetTriggerPlayer()),function Trig_EndFirstA)\n"
+                b"call ForGroupBJ(Owned(GetTriggerPlayer()),function Trig_EndSecondA)\n")
+        groups=[(b"Trig_EndFirstA",body),(b"Trig_EndSecondA",body),(b"Trig_EndActions",main)]
+        span = b"".join(b"function "+n+b" takes nothing returns nothing\n"+b+b"endfunction\n"
+                        for n,b in groups)
+        tokens = b"".join(f'call TriggerRegisterPlayerChatEvent(gg_trg_End,Player({i}),"original answer",true)\n'.encode()
+                         for i in range(16))
+        sample = (b"function Trig_StartActions takes nothing returns nothing\n" +
+                  prompt + b"endfunction\n" + span + tokens + b'return "@@ORIGINAL_QUEST_4@@"\n')
+        transformed = add_private_quest_reply(
+            sample,4,b"Start",b"End",hashlib.sha256(prompt).hexdigest(),
+            hashlib.sha256(b"".join(n+b"\n"+b for n,b in groups)).hexdigest())
+        self.assertEqual(transformed.count(b"call DestroyTrigger(gg_trg_End)"),1)
+        self.assertEqual(transformed.count(b"call DestroyTrigger(gg_trg_Start)"),1)
+        self.assertEqual(transformed.count(b"GetEnumUnit()==WC3PocOriginalReplyHero"),2)
+        self.assertIn(b"call Award(WC3PocOriginalReplyHero,WC3PocOriginalReplyPlayer)",transformed)
+        self.assertIn(b"call WC3Poc_OriginalQuestReply4(GetTriggerPlayer())",transformed)
+        self.assertIn(b"return \"original answer\"",transformed)
+        self.assertIn(b"set WC3PocOriginalClueWitness[i * 16 + 4] = visitor",transformed)
+        self.assertNotIn(b"DestroyTrigger(GetTriggeringTrigger())",transformed)

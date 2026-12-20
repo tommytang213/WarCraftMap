@@ -43,7 +43,10 @@ def add_original_controls(script: bytes) -> bytes:
         script = share_player_action(script, *args)
     for world in WORLD_ACTIONS:
         script = share_world_action(script, *world)
-    return add_private_discoveries(script)
+    script = add_private_discoveries(script)
+    for quest in QUEST_REPLIES:
+        script = add_private_quest_reply(script, *quest)
+    return script
 
 WORLD_ACTIONS = (
     (b"JIATIE", b"WC3Poc_OriginalInvitation",
@@ -147,7 +150,7 @@ def private_discovery(script: bytes, zone: int, prompt_sha: str, answer_sha: str
                    b"if " + trigger + b" != null then\n"
                    + start[1].replace(enabled,
                                       b"if i >= 0 and i < 12 then\n"
-                                      b"set WC3PocOriginalClueWitness[i * 8 + " + region + b"] = visitor\n"
+                                      b"set WC3PocOriginalClueWitness[i * 16 + " + region + b"] = visitor\n"
                                       b"endif\n" + enabled)
                    + b"endif\nset visitor = null\n")
     action_body = (b"if " + trigger + b" == null or not IsTriggerEnabled(" + trigger + b") then\n"
@@ -173,3 +176,115 @@ def add_private_discoveries(script: bytes) -> bytes:
             raise ValueError("original discovery answer marker drifted")
         script = script.replace(marker, b'"' + token + b'"')
     return script
+
+QUEST_REPLIES = (
+    (4, b"RENWU75KAISHI", b"RENWU75JIESHU",
+     "336837a19e3e5b2efdea70ceef666a6ae1bafe5eabf0f539e4ff3fada7990f48",
+     "f67fac1387341c13899ed7b5a518a4f8e314177163239ccae99e99671b451657"),
+    (5, b"RENWU96KAISHI", b"RENWU96JIESHU",
+     "c4c54ba9f3e0409c36c8303e39d3caf36b055a5e20c4d33f33d3b69f7feecde7",
+     "c90fcf55ef65195e568af98cc1818ab5963391b8048d86518a379bebae0a1409"),
+    (6, b"RENWU105KAISHI", b"RENWU105JIESHU",
+     "44b3295906dfe15168e70d81b68f1a6211bd60f7f976273265dbc2234491edc0",
+     "429efae33f3fb9c38e2441d023ba9f390db9a9d25b58bf988bae73f7b6374557"),
+    (7, b"RENWU106KAISHI", b"RENWU106JIESHU",
+     "1e770bd47933c133b82d0574794466ef2592190bf55398e8f0dcbad99c12b6c0",
+     "8763fe672bbda172b48f116a28574699f21c8335396b89f49648febbb40b0c57"),
+    (8, b"RENWU112KAISHI", b"RENWU112JIESHU",
+     "ec6f5f933b593746d4c444d855ee415786a39351aff87370e0138d9fbea78d6c",
+     "2cd5b34de9600b4221fc4fba1a12e9caf05b807a3fff8eb83ef02e1fa6ef1073"),
+    (9, b"JUQING7JIESHU1", b"JUQING7JIESHU2",
+     "4d09e04b89739ea4e74249ab6efdeff4af7bf14d1b62f33b84e372aec05515cc",
+     "3a7ae3934a99ecdcb3081135386a4a6c883cff9d01d404f4a7dcd12cfc3a2aec"),
+)
+
+
+def add_private_quest_reply(script: bytes, index: int, start_name: bytes,
+                            finish: bytes, opener_sha: str, finish_sha: str) -> bytes:
+    """Bind the original quest reply to its witnessed hero, without fabricating chat."""
+    idx = str(index).encode("ascii")
+    trigger = b"gg_trg_" + finish
+    starter = b"gg_trg_" + start_name
+    shared = b"WC3Poc_OriginalQuestReply" + idx
+    end = b"WC3Poc_EndOriginalQuestReply" + idx
+    opener = b"function Trig_" + start_name + b"Actions takes nothing returns nothing\n"
+    openings = list(re.finditer(rb"(?ms)^" + re.escape(opener) + rb"(.*?)^endfunction\n", script))
+    group = list(re.finditer(rb"(?ms)^function (Trig_" + re.escape(finish)
+                            + rb"\w+) takes nothing returns nothing\n(.*?)^endfunction\n", script))
+    action = b"Trig_" + finish + b"Actions"
+    original = b"".join(m[1] + b"\n" + m[2] for m in group)
+    tokens = re.findall(rb'(?m)^call TriggerRegisterPlayerChatEvent\(' + trigger
+                        + rb',Player\(\d+\),"([^"\\\r\n]+)",true\)$', script)
+    marker = b'"@@ORIGINAL_QUEST_' + idx + b'@@"'
+    destroy_end = b"call DestroyTrigger(GetTriggeringTrigger())"
+    destroy_start = b"call DestroyTrigger(" + starter + b")\n"
+    enabled = b"call EnableTrigger(" + trigger + b")\n"
+    if (len(openings) != 1 or not group or group[-1][1] != action
+            or hashlib.sha256(openings[0][1]).hexdigest() != opener_sha
+            or hashlib.sha256(original).hexdigest() != finish_sha
+            or original.count(destroy_end) != 2 or original.count(destroy_start) != 2
+            or openings[0][1].count(enabled) != 1
+            or len(tokens) != 16 or len(set(tokens)) != 1 or script.count(marker) != 1
+            or re.search(rb"\b(?:TriggerSleepAction|PolledWait|GetEventPlayerChatString)\b", original)):
+        raise ValueError("original quest reply witness changed: " + finish.decode())
+
+    # Preserve the original range, item/title and quest-book conditions.
+    # Original chat lacked an event unit; the witnessed hero is now supplied
+    # explicitly by both click and optional chat to the same reward code.
+    final = []
+    for match in group:
+        name, body = match.groups()
+        header = b"function " + name + b" takes nothing returns nothing\n"
+        if name == action:
+            body = body.replace(b"GetTriggerPlayer()", b"p")
+            first_call = body.index(b"call ForGroupBJ(")
+            body = (body[:first_call]
+                    + b"local integer i = GetPlayerId(p)\n"
+                    + b"local unit hero = null\n"
+                    + b"if i < 0 or i >= 12 or " + trigger + b" == null or not IsTriggerEnabled(" + trigger + b") or WC3PocOriginalReplyPlayer != null then\nreturn\nendif\n"
+                    + b"set hero = WC3PocOriginalClueWitness[i * 16 + " + idx + b"]\n"
+                    + b"if hero == null or GetOwningPlayer(hero) != p or GetWidgetLife(hero) <= 0.405 or IsUnitType(hero, UNIT_TYPE_DEAD) then\nset hero = null\nreturn\nendif\n"
+                    + b"set WC3PocOriginalReplyPlayer = p\nset WC3PocOriginalReplyHero = hero\n"
+                    + body[first_call:]
+                    + b"set WC3PocOriginalReplyHero = null\nset WC3PocOriginalReplyPlayer = null\nset hero = null\n")
+            replacement = (b"function " + shared + b" takes player p returns nothing\n" + body
+                           + b"endfunction\n\n" + header + b"call " + shared
+                           + b"(GetTriggerPlayer())\nendfunction\n")
+        else:
+            if destroy_end in body:
+                gate = b'if((IsUnitInRange(GetEnumUnit(),'
+                if body.count(gate) != 1:
+                    raise ValueError("original quest range gate drifted")
+                body = body.replace(gate, b"if((" + trigger
+                                    + b"!=null)and(GetEnumUnit()==WC3PocOriginalReplyHero)and(IsUnitInRange(GetEnumUnit(),")
+            body = (body.replace(destroy_start, b"")
+                    .replace(destroy_end, b"call " + end + b"()")
+                    .replace(b"GetTriggerPlayer()", b"WC3PocOriginalReplyPlayer")
+                    .replace(b"GetTriggerUnit()", b"WC3PocOriginalReplyHero"))
+            if b"GetTriggeringTrigger()" in body:
+                raise ValueError("unbound original quest trigger response")
+            replacement = header + body + b"endfunction\n"
+        final.append((match.start(), match.end(), replacement))
+
+    lifecycle = (b"function " + end + b" takes nothing returns nothing\n"
+                 + b"if " + starter + b" != null then\ncall DestroyTrigger(" + starter
+                 + b")\nset " + starter + b" = null\nendif\n"
+                 + b"if " + trigger + b" != null then\ncall DestroyTrigger(" + trigger
+                 + b")\nset " + trigger + b" = null\nendif\nendfunction\n\n")
+    a,b,r = final[0]
+    final[0] = (a,b,lifecycle + r)
+    opening = openings[0]
+    learn = (b"set visitor = GetTriggerUnit()\n"
+             b"set i = GetPlayerId(GetOwningPlayer(visitor))\n"
+             b"if i >= 0 and i < 12 then\n"
+             b"set WC3PocOriginalClueWitness[i * 16 + " + idx + b"] = visitor\n"
+             b"endif\n" + enabled)
+    body = opening[1]
+    locals_end = re.match(rb"(?:local [^\n]+\n)*",body).end()
+    body = (body[:locals_end] + b"local unit visitor = null\nlocal integer i = 0\n"
+            + b"if " + trigger + b" == null then\nreturn\nendif\n"
+            + body[locals_end:].replace(enabled,learn) + b"set visitor = null\n")
+    final.append((opening.start(),opening.end(),opener + body + b"endfunction\n"))
+    for a,b,replacement in sorted(final, reverse=True):
+        script = script[:a] + replacement + script[b:]
+    return script.replace(marker, b'"' + tokens[0] + b'"')

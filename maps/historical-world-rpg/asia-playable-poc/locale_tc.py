@@ -5,7 +5,8 @@ from pathlib import Path
 
 TOKEN = re.compile(r'"([^"\\\r\n]*)"')
 COMMAND = re.compile(r"(?:^|\s)(?:if|elseif|exitwhen)\s")
-PRIVATE_BUILD_TOKENS = frozenset({"@@ORIGINAL_DISCOVERY_2@@", "@@ORIGINAL_DISCOVERY_3@@"})
+PRIVATE_BUILD_TOKENS = frozenset({"@@ORIGINAL_DISCOVERY_2@@", "@@ORIGINAL_DISCOVERY_3@@"} |
+                                 {f"@@ORIGINAL_QUEST_{n}@@" for n in range(4, 10)})
 COMMAND_FRAGMENTS = frozenset({"assault", "relief"})  # Appended to -company in help text.
 NATIVE = re.compile(r"\b(?:TriggerRegisterPlayerChatEvent|Issue\w*Order|ExecuteFunc|Preload|BlzCreateFrame|DialogSetMessageInternal)\s*\(")
 

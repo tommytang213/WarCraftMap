@@ -183,3 +183,5 @@
     button array WC3PocOldClueButton
     integer array WC3PocOldClueCurrent
     unit array WC3PocOldClueSpeaker
+    player WC3PocOriginalReplyPlayer = null
+    unit WC3PocOriginalReplyHero = null
