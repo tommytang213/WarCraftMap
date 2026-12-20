@@ -19,14 +19,18 @@ endfunction
 
 function WC3Poc_HoldCapacity takes integer i, unit carrier returns integer
     local integer n = i * 8 + 1
+    local integer extra = 0
     if carrier != null and GetOwningPlayer(carrier) == Player(i) and GetUnitTypeId(carrier) != 0 and GetWidgetLife(carrier) > 0.405 then
         loop
             exitwhen n > i * 8 + 6
             if WC3PocShip[n] == carrier and WC3PocShipClass[n] == 3 then
-                if WC3PocShipVariant[n] == 4 then
-                    return 22
+                if WC3PocShipMerchantFit[n] == 1 then
+                    set extra = 3
                 endif
-                return 16
+                if WC3PocShipVariant[n] == 4 then
+                    return 22 + extra
+                endif
+                return 16 + extra
             endif
             set n = n + 1
         endloop

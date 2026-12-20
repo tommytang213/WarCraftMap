@@ -50,6 +50,13 @@ function WC3Poc_VeteranUpdate takes integer key returns nothing
     local integer damage = WC3PocShipLaunchDamage[key]
     if WC3PocShipClass[key] == 1 or WC3PocShipClass[key] == 3 then
         set speed = speed * (1.0 + 0.01 * I2R(WC3Poc_VeteranBonus(WC3PocShipFreight[key])))
+        if WC3PocShipClass[key] == 3 then
+            if WC3PocShipMerchantFit[key] == 1 then
+                set speed = speed - 24.0
+            elseif WC3PocShipMerchantFit[key] == 2 then
+                set speed = speed + 28.0
+            endif
+        endif
     else
         set speed = speed * (1.0 + 0.01 * I2R(WC3Poc_ConvoySpeedBonus(WC3PocShipFreight[key])))
         set damage = damage + damage * WC3Poc_VeteranBonus(WC3PocShipXP[key]) / 100
@@ -117,6 +124,7 @@ function WC3Poc_RegisterShip takes player p, integer key, unit ship, integer hul
     set WC3PocShip[key] = ship
     set WC3PocShipClass[key] = hullClass
     set WC3PocShipVariant[key] = 0
+    set WC3PocShipMerchantFit[key] = 0
     set WC3PocShipXP[key] = 0
     set WC3PocShipFreight[key] = 0
     set WC3PocShipLaunchDamage[key] = BlzGetUnitBaseDamage(ship, 0)
@@ -324,6 +332,30 @@ function WC3Poc_Refit takes player p, integer kind returns nothing
             call WC3Poc_Say(p, "Crew drilled: +8 base attack damage and up to 15 percent faster reload.")
         else
             call WC3Poc_Say(p, "Broadside drill requires 110 gold and 12 lumber before an eligible country discount.")
+        endif
+    elseif kind == 5 or kind == 6 then
+        if WC3PocShipClass[key] != 3 or IsUnitHidden(u) or IsUnitLoaded(u) or WC3Poc_FindPortMatching(p, u, port) != port or (WC3PocDispatchActive[i] != 0 and WC3PocDispatchCarrier[i] == u) then
+            call WC3Poc_Say(p, "Bring the selected merchant junk to the berth without an active dispatch.")
+        elseif WC3PocShipMerchantFit[key] != 0 then
+            call WC3Poc_Say(p, "This hull already has its permanent merchant fitting.")
+        elseif kind == 5 then
+            if port != 8 or not WC3PocBranchStudyDone[32 * i + 5] then
+                call WC3Poc_Say(p, "Deep holds need the Cargo Survey Office and the Manila shipyard.")
+            elseif WC3Poc_StoryCost(p, 105, 17) then
+                set WC3PocShipMerchantFit[key] = 1
+                call WC3Poc_VeteranUpdate(key)
+                call WC3Poc_Say(p, "Deep hold installed: 3 additional lots, 24 less speed.")
+            else
+                call WC3Poc_Say(p, "A deep hold costs 105 gold and 17 lumber.")
+            endif
+        elseif not WC3PocBranchStudyDone[32 * i + 2] or WC3PocShipFreight[key] < 1 then
+            call WC3Poc_Say(p, "Packet rig needs Coastal Signal Schools and a delivery by this hull.")
+        elseif WC3Poc_StoryCost(p, 92, 14) then
+            set WC3PocShipMerchantFit[key] = 2
+            call WC3Poc_VeteranUpdate(key)
+            call WC3Poc_Say(p, "Packet rig installed: 28 more speed, no additional cargo space.")
+        else
+            call WC3Poc_Say(p, "A packet rig costs 92 gold and 14 lumber.")
         endif
     elseif kind == 4 then
         set missing = BlzGetUnitMaxHP(u) - R2I(GetWidgetLife(u))
@@ -685,6 +717,9 @@ function WC3Poc_ShipChat takes nothing returns nothing
         elseif port == 6 then
             call WC3Poc_Say(p, "Ryukyu Signal Cutter: faster, 15% less hull health than the Escort, 410 gold / 49 lumber. Coastal Signal Schools and 7 trust. -ship cutter")
         endif
+        if WC3Poc_Shipyard(port, 3) then
+            call WC3Poc_Say(p, "One permanent merchant fitting per junk: -ship deepen in Manila for more space, or -ship packet-rig at a junk yard for more speed.")
+        endif
         call WC3Poc_Say(p, "Use -ship bind for the next empty hold, -ship unbind for automatic selection, or -ship transfer to move lawful cargo at an open harbor.")
         loop
             exitwhen s > 6
@@ -697,6 +732,14 @@ function WC3Poc_ShipChat takes nothing returns nothing
                 endif
                 if WC3PocShipClass[key] == 1 or WC3PocShipClass[key] == 3 then
                     call WC3Poc_Say(p, I2S(s) + ". " + GetUnitName(u) + badge + " | freight " + I2S(WC3PocShipFreight[key]) + " | navigation +" + I2S(WC3Poc_VeteranBonus(WC3PocShipFreight[key])) + "% base speed.")
+                    if WC3PocShipClass[key] == 3 then
+                        if WC3PocShipMerchantFit[key] == 1 then
+                            call WC3Poc_Say(p, "Merchant fitting: deep hold.")
+                        elseif WC3PocShipMerchantFit[key] == 2 then
+                            call WC3Poc_Say(p, "Merchant fitting: packet rig.")
+                        endif
+                        call WC3Poc_Say(p, "Registered hold capacity: " + I2S(WC3Poc_HoldCapacity(i, u)) + ".")
+                    endif
                 else
                     call WC3Poc_Say(p, "Escorted convoys: " + I2S(WC3PocShipFreight[key]) + " | formation speed +" + I2S(WC3Poc_ConvoySpeedBonus(WC3PocShipFreight[key])) + "%.")
                     call WC3Poc_Say(p, I2S(s) + ". " + GetUnitName(u) + badge + " | patrol victories " + I2S(WC3PocShipXP[key]) + " | gunnery +" + I2S(WC3Poc_VeteranBonus(WC3PocShipXP[key])) + "% base damage before rounding.")
@@ -740,6 +783,10 @@ function WC3Poc_ShipChat takes nothing returns nothing
         call WC3Poc_Refit(p, 3)
     elseif cmd == "-ship repair" then
         call WC3Poc_Refit(p, 4)
+    elseif cmd == "-ship deepen" then
+        call WC3Poc_Refit(p, 5)
+    elseif cmd == "-ship packet-rig" then
+        call WC3Poc_Refit(p, 6)
     elseif cmd == "-ship patrol" then
         call WC3Poc_ShipPatrol(p)
     elseif cmd == "-ship screen" then

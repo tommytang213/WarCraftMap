@@ -9,7 +9,7 @@ SRC = Path(__file__).resolve().parents[1] / "src"
 
 class MerchantJunkTests(unittest.TestCase):
     def setUp(self):
-        keys = ("Ship ShipClass ShipVariant BranchStudyDone PortRespect ResearchStage PortBerthX PortBerthY ShipXP ShipFreight "
+        keys = ("Ship ShipClass ShipVariant ShipMerchantFit DispatchActive DispatchCarrier BranchStudyDone PortRespect ResearchStage PortBerthX PortBerthY ShipXP ShipFreight "
                 "ShipLaunchDamage ShipLaunchSpeed ShipBraced ShipRigged ShipDrilled ShipSelected SeaDrills PatrolPort PatrolShip EscortAssignment ImportEscortHull OriginalRank SponsorWritSpent")
         self.s = {f"WC3Poc{k}": defaultdict(int) for k in keys.split()}
         self.s["WC3PocPortRespect"][2] = 6
@@ -18,9 +18,10 @@ class MerchantJunkTests(unittest.TestCase):
         self.hp, self.life, self.speed, self.name = 450, 450.0, 300.0, ""
         self.s.update(
             GetPlayerId=int, Player=int, GetOwningPlayer=lambda u: 0, GetUnitTypeId=lambda u: 1,
-            GetWidgetLife=lambda u: self.life, WC3Poc_LocalPort=lambda p: self.near,
+            GetWidgetLife=lambda u: self.life, IsUnitLoaded=lambda _:False, IsUnitHidden=lambda _:False, WC3Poc_LocalPort=lambda p: self.near,
             WC3Poc_FindFreeShip=lambda p: 1, WC3Poc_PoliticalTradeOpen=lambda *_: self.open,
             WC3Poc_FindPort=lambda p,u: self.near,
+            WC3Poc_FindPortMatching=lambda p,u,port: self.near if self.near==port else 0,
             IsTerrainPathable=lambda *_: self.disallow, PATHING_TYPE_FLOATABILITY=1,
             WC3Poc_StoryCost=self.pay, WC3Poc_Say=lambda *_: None,
             BlzGetUnitMaxHP=lambda _: self.hp, BlzSetUnitMaxHP=lambda u, n: setattr(self, "hp", n),
@@ -127,3 +128,41 @@ class MerchantJunkTests(unittest.TestCase):
         self.assertEqual((self.hp, self.life), (382, 382))
         self.assertAlmostEqual(s["WC3PocShipLaunchSpeed"][1], 339.0)
         self.assertEqual(s["WC3Poc_HoldCapacity"](0, "junk"), 12)
+
+    def test_exact_ship_tradeoff_pricing_and_mission_protection(self):
+        s = self.s
+        self.gold, self.lumber, self.near = 850, 120, 8
+        s["WC3PocPortRespect"][8] = 7
+        s["WC3PocResearchStage"][0] = 2
+        s["WC3Poc_ShipCommission"](0, 4)
+        fit = s["WC3Poc_Refit"]
+        hold = s["WC3Poc_HoldCapacity"]
+        fit(0,5)
+        self.assertEqual((self.gold,self.lumber,self.speed),(450,72,204))
+        s["WC3PocBranchStudyDone"][5] = True
+        s["WC3PocDispatchActive"][0] = 1
+        s["WC3PocDispatchCarrier"][0] = "junk"
+        fit(0,5)
+        self.assertEqual((self.gold,self.lumber),(450,72))
+        s["WC3PocDispatchActive"][0]=0
+        fit(0,5)
+        self.assertEqual((self.gold,self.lumber,self.speed),(345,55,180))
+        self.assertEqual((hold(0,"junk"),hold(0,"other")),(25,12))
+        s["WC3PocBranchStudyDone"][2] = True
+        s["WC3Poc_VeteranFreight"](0,"junk")
+        fit(0,6)
+        self.assertEqual((self.gold,self.lumber),(345,55))
+        self.assertAlmostEqual(self.speed,204*1.03-24)
+
+        self.speed=240
+        s["WC3Poc_RegisterShip"](0,2,"other",3)
+        self.assertEqual((hold(0,"junk"),hold(0,"other")),(25,16))
+        fit(0,6)
+        self.assertEqual((self.gold,self.lumber),(345,55))
+        s["WC3Poc_VeteranFreight"](0,"other")
+        fit(0,6)
+        self.assertEqual((self.gold,self.lumber),(253,41))
+        self.assertAlmostEqual(self.speed,240*1.03+28)
+        self.assertEqual((hold(0,"junk"),hold(0,"other")),(25,16))
+        s["WC3Poc_RegisterShip"](0,1,"new",3)
+        self.assertEqual(hold(0,"new"),16)

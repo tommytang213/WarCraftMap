@@ -1,6 +1,7 @@
     unit array WC3PocShip
     integer array WC3PocShipClass
     integer array WC3PocShipVariant
+    integer array WC3PocShipMerchantFit
     integer array WC3PocShipXP
     integer array WC3PocShipSelected
     boolean array WC3PocShipBraced

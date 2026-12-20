@@ -71,3 +71,13 @@ lighter scouts put in 1.25 for only 1 ration; heavier lancers provide 2.5 for
 location, allegiance, and per-round limits. An order cannot spend more than
 half the company's available rations; the usual minute-by-minute upkeep
 continues. The roster shows each profile's real support and ration cost.
+
+**Merchant refit specialization:** An owned junk at a permitted yard can
+take one permanent merchant fitting, in addition to existing basic refits.
+Manila offers a surveyed deep hold for 3 more lots and 24 less speed; packet
+rigging offers 28 more speed with no added cargo capacity and requires
+signal-school research plus service on the exact ship. The package cannot be
+bought again or switched; a reserved dispatch blocks refitting its carrier.
+The registry shows the fitting and actual capacity; market purchases,
+warehouses and transfers use that same hold. A reused registry slot starts
+without either fitting.
