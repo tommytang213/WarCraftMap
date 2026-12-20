@@ -49,10 +49,9 @@ remain available. They are not the intended controls for normal play.
 
 ## Development checkpoint: Harbor Ledger
 
-The base factions, terrain, assets and game rules remain. The optional Harbor
-Ledger offers five small contracts and a warehouse permit:
+The base factions, terrain, assets and game rules remain. Open **What can I do here? → Starter contracts** to preview, accept, track, claim, or cancel one of the 5 Harbor Ledger jobs, or buy the optional starter permit. The aliases below are optional:
 
-| Command | Objective | Outcome |
+| Optional shortcut | Objective | Outcome |
 | --- | --- | --- |
 | `-hc1` | Chart 2,200 units of travel with a living hero. | 38 gold, 6 lumber. |
 | `-hc2` | Defeat three hostile non-structure units. | 46 gold, 10 lumber. |

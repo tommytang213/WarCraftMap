@@ -3381,6 +3381,142 @@ function WC3Poc_OldClueClick takes player p, integer i, button clicked returns n
     endloop
 endfunction
 
+function WC3Poc_LedgerAdd takes integer i, integer action, string label returns nothing
+    set WC3PocLedgerButton[i * 16 + action] = DialogAddButton(WC3PocLedgerMenu[i], label, 0)
+endfunction
+
+function WC3Poc_LedgerShow takes player p, integer i, integer view, integer offer returns nothing
+    local integer n = 0
+    local integer active = WC3PocActive[i]
+    local string message = "Starter contracts"
+    call DialogClear(WC3PocLedgerMenu[i])
+    loop
+        exitwhen n >= 16
+        set WC3PocLedgerButton[i * 16 + n] = null
+        set n = n + 1
+    endloop
+    set WC3PocLedgerMenuVersion[i] = WC3PocLedgerVersion[i]
+    set WC3PocLedgerMenuActive[i] = active
+    set WC3PocLedgerView[i] = view
+    set WC3PocLedgerOffer[i] = offer
+    set WC3PocLedgerMenuHero[i] = WC3PocVessel[i]
+    if view == 1 and offer > 0 and offer <= 5 then
+        set message = WC3PocTitle[offer] + " | " + WC3PocBrief[offer] + " Pay: " + I2S(WC3PocGoldPay[offer]) + " gold and " + I2S(WC3PocLumberPay[offer]) + " lumber."
+        if offer == 1 or offer == 4 then
+            set WC3PocLedgerMenuHero[i] = WC3Poc_Hero(p)
+            if WC3PocLedgerMenuHero[i] != null then
+                set message = message + " | Tracked captain: " + GetUnitName(WC3PocLedgerMenuHero[i])
+            endif
+        endif
+        if (offer != 1 and offer != 4) or WC3PocLedgerMenuHero[i] != null then
+            call WC3Poc_LedgerAdd(i, 11, "Accept this starter contract")
+        endif
+        call WC3Poc_LedgerAdd(i, 12, "Back to starter contracts")
+    elseif view == 2 then
+        set message = "Abandon the active starter contract without payment?"
+        call WC3Poc_LedgerAdd(i, 11, "Confirm abandoning this contract")
+        call WC3Poc_LedgerAdd(i, 12, "Back to starter contracts")
+    elseif view == 3 then
+        set message = "Buy the starter permit for 35 gold and 15 lumber? Your next 3 payouts each gain 8 lumber."
+        call WC3Poc_LedgerAdd(i, 11, "Confirm buying the starter permit")
+        call WC3Poc_LedgerAdd(i, 12, "Back to starter contracts")
+    elseif active > 0 then
+        set message = WC3PocTitle[active] + " | In progress"
+        call WC3Poc_LedgerAdd(i, 6, "Read starter contract progress")
+        if WC3Poc_State(p, i, false) then
+            call WC3Poc_LedgerAdd(i, 7, "Claim the completed starter contract")
+        endif
+        call WC3Poc_LedgerAdd(i, 8, "Review abandoning the starter contract")
+        if (active == 1 or active == 4) and WC3PocVessel[i] != null then
+            call WC3Poc_LedgerAdd(i, 10, "Mark this contract's starting point")
+        endif
+    else
+        set n = 1
+        loop
+            exitwhen n > 5
+            if not WC3Poc_Completed(i, n) then
+                call WC3Poc_LedgerAdd(i, n, WC3PocTitle[n])
+            endif
+            set n = n + 1
+        endloop
+    endif
+    if view == 0 then
+        if WC3PocLicense[i] == 0 and WC3Poc_Remaining(i) >= 3 then
+            call WC3Poc_LedgerAdd(i, 9, "Review the starter permit")
+        elseif WC3PocLicense[i] != 0 then
+            set message = message + " | Bonus claims left: " + I2S(WC3PocBonus[i])
+        endif
+    endif
+    call DialogSetMessage(WC3PocLedgerMenu[i], message)
+    call WC3Poc_LedgerAdd(i, 0, "Back to the logbook")
+    call DialogDisplay(p, WC3PocLedgerMenu[i], true)
+endfunction
+
+function WC3Poc_LedgerAction takes player p, integer i, integer action returns nothing
+    local integer view = WC3PocLedgerView[i]
+    local integer offer = WC3PocLedgerOffer[i]
+    local integer active = WC3PocActive[i]
+    if action == 0 then
+        call DialogDisplay(p, WC3PocHarborPanel[i], true)
+    elseif action == 12 then
+        call WC3Poc_LedgerShow(p, i, 0, 0)
+    elseif WC3PocLedgerMenuVersion[i] != WC3PocLedgerVersion[i] or WC3PocLedgerMenuActive[i] != active then
+        call WC3Poc_Say(p, "The active starter contract changed. Nothing committed.")
+        call WC3Poc_LedgerShow(p, i, 0, 0)
+    elseif view == 1 and action == 11 and active == 0 and offer >= 1 and offer <= 5 then
+        if (offer != 1 and offer != 4) or (WC3PocLedgerMenuHero[i] != null and WC3Poc_Hero(p) == WC3PocLedgerMenuHero[i]) then
+            call WC3Poc_Take(p, i, offer)
+        else
+            call WC3Poc_Say(p, "The chosen route captain changed. No contract accepted.")
+        endif
+        call WC3Poc_LedgerShow(p, i, 0, 0)
+    elseif view == 2 and action == 11 and active > 0 then
+        call WC3Poc_LedgerCancel(p, i)
+        call WC3Poc_LedgerShow(p, i, 0, 0)
+    elseif view == 3 and action == 11 then
+        call WC3Poc_Charter(p, i)
+        call WC3Poc_LedgerShow(p, i, 0, 0)
+    elseif view == 0 then
+        if action >= 1 and action <= 5 and active == 0 and not WC3Poc_Completed(i, action) then
+            call WC3Poc_LedgerShow(p, i, 1, action)
+        elseif action == 6 and active > 0 then
+            call WC3Poc_State(p, i, true)
+        elseif action == 7 and active > 0 and WC3PocVessel[i] == WC3PocLedgerMenuHero[i] then
+            call WC3Poc_Claim(p, i)
+            call WC3Poc_LedgerShow(p, i, 0, 0)
+        elseif action == 8 and active > 0 then
+            call WC3Poc_LedgerShow(p, i, 2, 0)
+        elseif action == 9 and WC3PocLicense[i] == 0 and WC3Poc_Remaining(i) >= 3 then
+            call WC3Poc_LedgerShow(p, i, 3, 0)
+        elseif action == 10 and (active == 1 or active == 4) and WC3PocVessel[i] == WC3PocLedgerMenuHero[i] and WC3Poc_CrewAlive(WC3PocVessel[i], p) then
+            call PingMinimapForPlayer(p, WC3PocOriginX[i], WC3PocOriginY[i], 5.0)
+            call WC3Poc_Say(p, "Marked the original starting point of this contract.")
+        endif
+    endif
+endfunction
+
+function WC3Poc_LedgerClick takes player p, integer i, button clicked returns nothing
+    local integer action = 0
+    local integer k = 0
+    if clicked == null then
+        return
+    endif
+    loop
+        exitwhen action >= 16
+        if clicked == WC3PocLedgerButton[i * 16 + action] then
+            loop
+                exitwhen k >= 16
+                set WC3PocLedgerButton[i * 16 + k] = null
+                set k = k + 1
+            endloop
+            call DialogDisplay(p, WC3PocLedgerMenu[i], false)
+            call WC3Poc_LedgerAction(p, i, action)
+            return
+        endif
+        set action = action + 1
+    endloop
+endfunction
+
 function WC3Poc_RecordsAdd takes integer i, integer action, string label returns nothing
     set WC3PocRecordsButton[i * 16 + action] = DialogAddButton(WC3PocRecordsMenu[i], label, 0)
 endfunction
@@ -3411,6 +3547,7 @@ function WC3Poc_RecordsShow takes player p, integer i, integer view, integer pag
         call WC3Poc_RecordsAdd(i, 9, "Charts and clues")
         call WC3Poc_RecordsAdd(i, 10, "Restore the original camera view")
         call WC3Poc_RecordsAdd(i, 11, "Original discoveries you have encountered")
+        call WC3Poc_RecordsAdd(i, 12, "Starter contracts")
     elseif view == 1 then
         set n = 1
         loop
@@ -3507,6 +3644,8 @@ function WC3Poc_RecordsAction takes player p, integer i, integer action returns 
             call WC3Poc_OriginalCameraReset(p)
         elseif action == 11 then
             call WC3Poc_OldClueShow(p, i, 0)
+        elseif action == 12 then
+            call WC3Poc_LedgerShow(p, i, 0, 0)
         endif
     elseif action == 7 and page > 1 then
         call WC3Poc_RecordsShow(p, i, view, page - 1)
@@ -3548,6 +3687,11 @@ function WC3Poc_PanelClick takes nothing returns nothing
     local integer i = GetPlayerId(p)
     local integer mode = 0
     if i < 0 or i >= 12 then
+        set p = null
+        return
+    endif
+    if GetClickedDialog() != null and GetClickedDialog() == WC3PocLedgerMenu[i] then
+        call WC3Poc_LedgerClick(p, i, GetClickedButton())
         set p = null
         return
     endif
@@ -3787,6 +3931,8 @@ function WC3Poc_PanelInit takes nothing returns nothing
             call TriggerRegisterDialogEvent(click, commerce)
             call TriggerRegisterDialogEvent(click, roster)
             call TriggerRegisterDialogEvent(click, government)
+            set WC3PocLedgerMenu[i] = DialogCreate()
+            call TriggerRegisterDialogEvent(click, WC3PocLedgerMenu[i])
             set WC3PocOldClueMenu[i] = DialogCreate()
             call TriggerRegisterDialogEvent(click, WC3PocOldClueMenu[i])
             set WC3PocRecordsMenu[i] = DialogCreate()

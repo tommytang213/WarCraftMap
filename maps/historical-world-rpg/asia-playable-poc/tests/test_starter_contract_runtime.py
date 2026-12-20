@@ -14,7 +14,7 @@ class StarterContractRuntime(unittest.TestCase):
     def setUp(self):
         self.g = g = {f"WC3Poc{k}": defaultdict(int) for k in (
             "Done Active Distance Turned Ready Kills LumberBefore OriginX OriginY LastX LastY "
-            "Target GoldPay LumberPay Title Brief Bonus License"
+            "Target GoldPay LumberPay Title Brief Bonus License LedgerVersion"
         ).split()}
         g["WC3PocVessel"] = defaultdict(lambda: None)
         self.resources = defaultdict(int)
@@ -41,7 +41,7 @@ class StarterContractRuntime(unittest.TestCase):
                  IsUnitType=lambda victim, _: victim == "structure", UNIT_TYPE_STRUCTURE=1,
                  IsUnitIllusion=lambda victim: victim == "illusion",
                  GetTriggerPlayer=lambda: 0, GetEventPlayerChatString=lambda: self.chat)
-        funcs = "Completed Reset Help Take State Claim Remaining Charter Chat Kill Tick"
+        funcs = "Completed Reset Help Take State Claim Remaining Charter LedgerCancel Chat Kill Tick"
         run_functions(g, [(ROOT / "src/gameplay.j", "WC3Poc_" + name) for name in funcs.split()])
 
     def command(self, value):

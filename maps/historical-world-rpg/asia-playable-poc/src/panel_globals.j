@@ -185,3 +185,11 @@
     unit array WC3PocOldClueSpeaker
     player WC3PocOriginalReplyPlayer = null
     unit WC3PocOriginalReplyHero = null
+    dialog array WC3PocLedgerMenu
+    button array WC3PocLedgerButton
+    integer array WC3PocLedgerOffer
+    integer array WC3PocLedgerVersion
+    integer array WC3PocLedgerMenuVersion
+    integer array WC3PocLedgerMenuActive
+    integer array WC3PocLedgerView
+    unit array WC3PocLedgerMenuHero

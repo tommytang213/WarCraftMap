@@ -33,6 +33,7 @@ function WC3Poc_Hero takes player p returns unit
 endfunction
 
 function WC3Poc_Reset takes integer i returns nothing
+    set WC3PocLedgerVersion[i] = WC3PocLedgerVersion[i] + 1
     set WC3PocActive[i] = 0
     set WC3PocVessel[i] = null
     set WC3PocDistance[i] = 0.0
@@ -80,6 +81,7 @@ function WC3Poc_Take takes player p, integer i, integer n returns nothing
         set WC3PocLastY[i] = WC3PocOriginY[i]
     endif
     set WC3PocLumberBefore[i] = GetPlayerState(p, PLAYER_STATE_RESOURCE_LUMBER)
+    set WC3PocLedgerVersion[i] = WC3PocLedgerVersion[i] + 1
     set WC3PocActive[i] = n
     call WC3Poc_Say(p, "Accepted: " + WC3PocTitle[n] + ". " + WC3PocBrief[n] + " Pay: " + I2S(WC3PocGoldPay[n]) + " gold and " + I2S(WC3PocLumberPay[n]) + " lumber.")
     if u != null then
@@ -117,9 +119,9 @@ function WC3Poc_State takes player p, integer i, boolean announce returns boolea
     endif
     if announce then
         if n == 0 then
-            call WC3Poc_Say(p, "No active contract. Type -hc to see the board.")
+            call WC3Poc_Say(p, "No active contract. Open Starter contracts to see the board.")
         elseif ready then
-            call WC3Poc_Say(p, WC3PocTitle[n] + " is ready. Type -hc claim.")
+            call WC3Poc_Say(p, WC3PocTitle[n] + " is ready. Claim it from Starter contracts.")
         else
             call WC3Poc_Say(p, WC3PocTitle[n] + ": " + detail)
         endif
@@ -198,6 +200,15 @@ function WC3Poc_Charter takes player p, integer i returns nothing
     endif
 endfunction
 
+function WC3Poc_LedgerCancel takes player p, integer i returns nothing
+    if WC3PocActive[i] != 0 then
+        call WC3Poc_Reset(i)
+        call WC3Poc_Say(p, "Contract abandoned. No resources charged.")
+    else
+        call WC3Poc_Say(p, "No active contract to abandon.")
+    endif
+endfunction
+
 function WC3Poc_Chat takes nothing returns nothing
     local player p = GetTriggerPlayer()
     local integer i = GetPlayerId(p)
@@ -212,12 +223,7 @@ function WC3Poc_Chat takes nothing returns nothing
     elseif cmd == "-hc charter" then
         call WC3Poc_Charter(p, i)
     elseif cmd == "-hc cancel" then
-        if WC3PocActive[i] != 0 then
-            call WC3Poc_Reset(i)
-            call WC3Poc_Say(p, "Contract abandoned. No resources charged.")
-        else
-            call WC3Poc_Say(p, "No active contract to abandon.")
-        endif
+        call WC3Poc_LedgerCancel(p, i)
     else
         loop
             exitwhen n > 5
@@ -241,7 +247,7 @@ function WC3Poc_Kill takes nothing returns nothing
         if i >= 0 and i < 12 and WC3PocActive[i] == 2 and WC3PocKills[i] < WC3PocTarget[2] and IsUnitEnemy(victim, owner) and not IsUnitType(victim, UNIT_TYPE_STRUCTURE) and not IsUnitIllusion(victim) then
             set WC3PocKills[i] = WC3PocKills[i] + 1
             if WC3PocKills[i] == WC3PocTarget[2] then
-                call WC3Poc_Say(owner, "The watch is clear. Type -hc claim to receive payment.")
+                call WC3Poc_Say(owner, "The watch is clear. Open Starter contracts to receive payment.")
             endif
         endif
     endif
@@ -294,7 +300,7 @@ function WC3Poc_Tick takes nothing returns nothing
                         endif
                     endif
                     if WC3PocReady[i] then
-                        call WC3Poc_Say(Player(i), "Route complete. Type -hc claim to receive payment.")
+                        call WC3Poc_Say(Player(i), "Route complete. Open Starter contracts to receive payment.")
                     endif
                 endif
                 set WC3PocLastX[i] = x
@@ -311,7 +317,7 @@ function WC3Poc_Intro takes nothing returns nothing
     loop
         exitwhen i >= 12
         if GetPlayerController(Player(i)) == MAP_CONTROL_USER and GetPlayerSlotState(Player(i)) == PLAYER_SLOT_STATE_PLAYING then
-            call WC3Poc_Say(Player(i), "Start with -route start (land) or -route start sea (ship). Use -harbor for the guide, or -port when you arrive.")
+            call WC3Poc_Say(Player(i), "Open the Harbor menu. In What can I do here?, mark the land approach or sea berth, then open Local stories when you arrive.")
         endif
         set i = i + 1
     endloop
