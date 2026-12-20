@@ -93,6 +93,7 @@ function WC3Poc_MarketMenuShow takes player p, integer i, boolean buying returns
     set WC3PocMarketMenuBuying[i] = buying
     set WC3PocMarketMenuPort[i] = port
     set WC3PocMarketMenuVisitor[i] = visitor
+    set WC3PocMarketWorldSite[i] = WC3PocWorldBoundSite[i]
     call DialogClear(page)
     // Clear old handles before issuing new goods buttons.
     loop
@@ -136,6 +137,14 @@ function WC3Poc_MarketMenuShow takes player p, integer i, boolean buying returns
     set page = null
 endfunction
 
+function WC3Poc_MarketWorldCurrent takes player p, integer i, integer port, unit carrier returns boolean
+    local integer site = WC3PocMarketWorldSite[i]
+    if site <= 0 then
+        return not WC3PocWorldLive
+    endif
+    return site == WC3PocWorldBoundSite[i] and WC3PocWorldRole[site] == WC3PocWorldWharf and carrier == WC3PocWorldBoundActor[i] and WC3Poc_LocalPort(p) == port
+endfunction
+
 // Trace the same stock/demand transitions as consecutive Trade calls. Each
 // quote binds the marginal price and the ordered sellable lots, not an average.
 function WC3Poc_MarketBulkQuote takes player p, integer i, integer choice, integer wanted, boolean snapshot returns integer
@@ -152,7 +161,7 @@ function WC3Poc_MarketBulkQuote takes player p, integer i, integer choice, integ
     local integer price = 0
     local integer sum = 0
     local boolean buy = choice < 6
-    if choice < 0 or choice > 11 or port <= 0 or carrier == null or GetPlayerId(p) != i or wanted < 1 or wanted > 8 or (WC3PocCargoUsed[i] > 0 and WC3PocCarrier[i] != carrier) or WC3Poc_MarketPeekPort(p) != port or WC3PocPortVisitor[i] != carrier or not WC3Poc_PoliticalTradeOpen(p, port) then
+    if choice < 0 or choice > 11 or port <= 0 or carrier == null or GetPlayerId(p) != i or wanted < 1 or wanted > 8 or (WC3PocCargoUsed[i] > 0 and WC3PocCarrier[i] != carrier) or not WC3Poc_MarketWorldCurrent(p, i, port, carrier) or WC3Poc_MarketPeekPort(p) != port or WC3PocPortVisitor[i] != carrier or not WC3Poc_PoliticalTradeOpen(p, port) then
         set carrier = null
         return -1
     endif
@@ -524,6 +533,8 @@ function WC3Poc_FreightMenuShow takes player p, integer i, integer page, integer
         set n = n + 1
     endloop
     set WC3PocFreightPage[i] = page
+    set WC3PocFreightWorldSite[i] = WC3PocWorldBoundSite[i]
+    set WC3PocFreightWorldActor[i] = WC3PocWorldBoundActor[i]
     set WC3PocFreightAt[i] = port
     set WC3PocFreightShown[i] = active
     set WC3PocFreightDeadline[i] = WC3PocDispatchDeadline[i]
@@ -588,7 +599,7 @@ function WC3Poc_FreightMenuShow takes player p, integer i, integer page, integer
             call WC3Poc_FreightAdd(i, 6, "Previous offers")
         endif
     endif
-    call WC3Poc_FreightAdd(i, 14, "Back to the logbook")
+    call WC3Poc_FreightAdd(i, 14, "Back to the map")
     call DialogDisplay(p, WC3PocFreightMenu[i], true)
 endfunction
 
@@ -598,10 +609,19 @@ function WC3Poc_FreightMenuAction takes player p, integer i, integer action retu
     local integer port = WC3PocFreightAt[i]
     local integer page = WC3PocFreightPage[i]
     local integer offering = 0
+    local integer site = WC3PocFreightWorldSite[i]
+    local unit actor = WC3PocFreightWorldActor[i]
     if action == 14 then
-        call DialogDisplay(p, WC3PocHarborPanel[i], true)
+        set actor = null
         return
-    elseif active > 0 and active == n and WC3PocFreightDeadline[i] == WC3PocDispatchDeadline[i] and WC3PocFreightCarrier[i] == WC3PocDispatchCarrier[i] then
+    endif
+    if site > 0 and (site != WC3PocWorldBoundSite[i] or WC3PocWorldRole[site] != WC3PocWorldWharf or actor == null or actor != WC3PocWorldBoundActor[i] or GetOwningPlayer(actor) != p or GetWidgetLife(actor) <= 0.405 or WC3Poc_LocalPort(p) != port) then
+        call WC3Poc_Say(p, "Your ship is no longer at this wharf. Return to the berth to resume the order.")
+        set actor = null
+        return
+    endif
+    set actor = null
+    if active > 0 and active == n and WC3PocFreightDeadline[i] == WC3PocDispatchDeadline[i] and WC3PocFreightCarrier[i] == WC3PocDispatchCarrier[i] then
         if action == 7 then
             call WC3Poc_RouteFreightDelivery(p, i)
         elseif action == 8 then

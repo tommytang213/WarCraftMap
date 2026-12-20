@@ -29,7 +29,10 @@ class MarketBulkMenuTests(unittest.TestCase):
                WC3Poc_BidAtDemand=lambda i,p,k,demand:demand+live["bump"],
                GetPlayerState=lambda *a:live["gold"],WC3Poc_Say=lambda *a:None,
                WC3Poc_Trade=lambda *a:calls.append(a))
-        run_functions(g,[(SRC,"WC3Poc_MarketBulkQuote"),(SRC,"WC3Poc_MarketBulkCommit")])
+        g.update(WC3PocMarketWorldSite={0:5}, WC3PocWorldBoundSite={0:5},
+                 WC3PocWorldRole={5:2}, WC3PocWorldWharf=2, WC3PocWorldLive=True,
+                 WC3PocWorldBoundActor={0:"ship"}, WC3Poc_LocalPort=lambda _:live["port"])
+        run_functions(g,[(SRC,"WC3Poc_MarketWorldCurrent"),(SRC,"WC3Poc_MarketBulkQuote"),(SRC,"WC3Poc_MarketBulkCommit")])
         quote, commit = g["WC3Poc_MarketBulkQuote"], g["WC3Poc_MarketBulkCommit"]
         self.assertEqual(quote(0,0,0,2,True),11)
         live["gold"]=10
@@ -39,6 +42,9 @@ class MarketBulkMenuTests(unittest.TestCase):
             live[field]=bad
             self.assertFalse(commit(0,0,2))
             live[field]=ok
+        g["WC3PocWorldBoundSite"][0]=0
+        self.assertFalse(commit(0,0,2))
+        g["WC3PocWorldBoundSite"][0]=5
         g["WC3PocCarrier"][0]="changed"
         self.assertFalse(commit(0,0,2))
         g["WC3PocCarrier"][0]="ship"

@@ -396,6 +396,10 @@ endfunction
 
 function WC3Poc_QuestNpcSessionPort takes player p, integer i returns integer
     local integer port = WC3PocQuestNpcPort[i]
+    local integer site = WC3PocWorldBoundSite[i]
+    if WC3PocWorldLive and (site <= 0 or WC3PocWorldRole[site] != WC3PocWorldQuest or WC3PocWorldSite[site] != WC3PocQuestNpcUnit[port] or WC3PocWorldBoundActor[i] != WC3PocQuestNpcActor[i]) then
+        return 0
+    endif
     if WC3Poc_QuestNpcNear(p, WC3PocQuestNpcUnit[port], WC3PocQuestNpcActor[i], port) then
         return port
     endif
@@ -404,13 +408,13 @@ endfunction
 
 function WC3Poc_StoryPreview takes player p, integer i, integer n returns boolean
     if n < 1 or n > WC3PocStoryCount then
-        call WC3Poc_Say(p, "Unknown local story. Type -port for the local board.")
+        call WC3Poc_Say(p, "Unknown local story. Speak to the harbor contact to see current offers.")
     elseif WC3PocQuestNpcReady and WC3Poc_QuestNpcSessionPort(p, i) != WC3PocStoryPort[n] then
         call WC3Poc_Say(p, "Visit the local quest giver with your traveler.")
     elseif not WC3PocQuestNpcReady and WC3Poc_FindPortMatching(p, null, WC3PocStoryPort[n]) == 0 then
         call WC3Poc_Say(p, "Visit " + WC3PocPortName[WC3PocStoryPort[n]] + " to hear this story.")
     elseif WC3PocStoryResult[i * 256 + n] != 0 then
-        call WC3Poc_Say(p, "This story is already closed. See -port journal.")
+        call WC3Poc_Say(p, "This story is already closed. Read its outcome in your logbook.")
     elseif not WC3Poc_StoryIsOffered(n, i) and WC3PocCurrentStory[i] != n then
         call WC3Poc_Say(p, "That notice is not posted right now. The rotating harbor board refreshes every 3 council rounds.")
     elseif WC3PocCurrentStory[i] != 0 and WC3PocCurrentBranch[i] != 0 then
@@ -473,7 +477,7 @@ function WC3Poc_StoryPick takes player p, integer i, integer side returns nothin
         endif
         set WC3PocStoryTraveler[i] = WC3PocPortVisitor[i]
         set WC3PocStoryPreferredTraveler[i] = null
-        call WC3Poc_Say(p, "Committed: " + WC3PocStoryLabel[b] + ". Bring " + GetUnitName(WC3PocStoryTraveler[i]) + " to " + WC3PocPortName[WC3PocStoryDestination[b]] + " and type -port finish. Abandoning forfeits expenses and local trust.")
+        call WC3Poc_Say(p, "Committed: " + WC3PocStoryLabel[b] + ". Bring " + GetUnitName(WC3PocStoryTraveler[i]) + " to " + WC3PocPortName[WC3PocStoryDestination[b]] + " and speak to the contact there. Abandoning forfeits expenses and local trust.")
     endif
     set preferred = null
 endfunction
@@ -497,7 +501,7 @@ function WC3Poc_StoryClose takes player p, integer i, boolean finish returns not
     if n == 0 or b == 0 then
         call WC3Poc_Say(p, "No committed story.")
     elseif finish and (traveler == null or GetUnitTypeId(traveler) == 0 or GetWidgetLife(traveler) <= 0.405 or GetOwningPlayer(traveler) != p) then
-        call WC3Poc_Say(p, "The committed traveler is lost. Use -port abandon to close the story.")
+        call WC3Poc_Say(p, "The committed traveler is lost. Speak to a local contact to abandon the story.")
     elseif finish and WC3PocQuestNpcReady and (traveler != WC3PocQuestNpcActor[i] or WC3Poc_QuestNpcSessionPort(p, i) != WC3PocStoryDestination[b]) then
         call WC3Poc_Say(p, "Bring the committed traveler to the destination quest giver.")
     elseif finish and WC3Poc_FindPortMatching(p, traveler, WC3PocStoryDestination[b]) == 0 then

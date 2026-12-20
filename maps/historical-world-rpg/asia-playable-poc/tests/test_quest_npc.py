@@ -9,7 +9,7 @@ class QuestNpc(unittest.TestCase):
         self.pos={'npc1':(0,0),'npc2':(1800,0),'actor':(30,30),'boat':(580,0),'other':(30,31)}
         self.events=[]
         self.s=dict(WC3PocPortCount=11, WC3PocQuestNpcUnit=defaultdict(lambda:None,{1:'npc1',2:'npc2'}),
-            WC3PocQuestNpcReady=True, WC3PocQuestNpcActor=defaultdict(lambda:None),
+            WC3PocWorldLive=False, WC3PocWorldBoundSite=defaultdict(int), WC3PocQuestNpcReady=True, WC3PocQuestNpcActor=defaultdict(lambda:None),
             WC3PocQuestNpcPort=defaultdict(int), WC3PocCurrentBranch=defaultdict(int),
             WC3PocStoryTraveler=defaultdict(lambda:None), WC3PocStoryDestination=defaultdict(int),
             GetPlayerId=int, GetUnitTypeId=lambda u:int(u in self.pos), GetWidgetLife=lambda u:10,

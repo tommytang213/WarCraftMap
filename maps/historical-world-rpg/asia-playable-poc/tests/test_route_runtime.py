@@ -78,7 +78,7 @@ class RouteTests(unittest.TestCase):
         self.assertEqual(self.pings, [(0, -4304.0, -10096.0, 5.0)])
         self.owners["escort"] = 1
         query()
-        self.assertIn("-port abandon", self.messages[-1][1])
+        self.assertIn("local contact", self.messages[-1][1])
         self.owners["escort"] = 0
         s["GetWidgetLife"] = lambda _: 0.0
         query()
@@ -194,7 +194,7 @@ class RouteTests(unittest.TestCase):
         self.assertEqual(self.pings,[(0,896.0,-4608.0,5.0)])
         self.closed.add(3)
         query()
-        self.assertIn("-route return",self.messages[-1][1])
+        self.assertIn("wharf",self.messages[-1][1])
         self.closed.clear()
         self.illicit = True
         query()

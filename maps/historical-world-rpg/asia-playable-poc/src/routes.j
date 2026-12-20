@@ -28,7 +28,7 @@ function WC3Poc_RouteFreightReturn takes player p, integer i returns nothing
         call WC3Poc_Say(p, "A return needs the original live carrier, lawful bonded lots and an open booking harbor.")
     else
         call WC3Poc_RoutePing(p, origin, "Freight bond return", carrier)
-        call WC3Poc_Say(p, "At the marked harbor, -dispatch return refunds 6 gold before expiry. The pin does not refund or move anything.")
+        call WC3Poc_Say(p, "Take the same loaded ship to the marked harbor and request the bond at its wharf before expiry. Marking the route does not move the ship or refund the bond.")
     endif
     set carrier = null
 endfunction
@@ -42,12 +42,12 @@ function WC3Poc_RouteFreightDelivery takes player p, integer i returns nothing
     if n <= 0 then
         call WC3Poc_Say(p, "No bonded delivery to mark.")
     elseif WC3PocCouncilRounds >= WC3PocDispatchDeadline[i] then
-        call WC3Poc_Say(p, "This delivery deadline has passed. Use -dispatch to check the order.")
+        call WC3Poc_Say(p, "The delivery deadline has passed. Check the order at the wharf.")
     elseif carrier == null or carrier != WC3PocCarrier[i] or GetUnitTypeId(carrier) == 0 or GetOwningPlayer(carrier) != p or GetWidgetLife(carrier) <= 0.405 or WC3PocCargo[i * 16 + good] < lots or WC3Poc_HasIllicitPrefix(i, good, lots) then
         call WC3Poc_Say(p, "There is no valid delivery route without the original live carrier and lawful bonded lots.")
     elseif not WC3Poc_PoliticalTradeOpen(p, destination) then
         call WC3Poc_Say(p, WC3Poc_MarketClosedMessage(p, destination))
-        call WC3Poc_Say(p, "Use -route return to check whether you can return to the booking harbor.")
+        call WC3Poc_Say(p, "Check the wharf's freight offers for a return route to the booking harbor.")
     else
         call WC3Poc_RoutePing(p, destination, "Freight", carrier)
     endif
@@ -61,7 +61,7 @@ function WC3Poc_RouteStory takes player p, integer i returns nothing
     if WC3PocCurrentStory[i] == 0 or choice == 0 then
         call WC3Poc_Say(p, "No committed story.")
     elseif traveler == null or GetUnitTypeId(traveler) == 0 or GetWidgetLife(traveler) <= 0.405 or GetOwningPlayer(traveler) != p then
-        call WC3Poc_Say(p, "The committed traveler is lost. Use -port abandon to close the story.")
+        call WC3Poc_Say(p, "The committed traveler is lost. Speak to a local contact to abandon the story.")
     else
         call WC3Poc_RoutePing(p, WC3PocStoryDestination[choice], "Story", traveler)
     endif

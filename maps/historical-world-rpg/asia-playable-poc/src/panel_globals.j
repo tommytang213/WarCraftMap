@@ -5,6 +5,7 @@
     dialog array WC3PocMarketMenu
     button array WC3PocMarketMenuButton
     button array WC3PocMarketMenuBack
+    integer array WC3PocMarketWorldSite
     integer array WC3PocMarketMenuPort
     unit array WC3PocMarketMenuVisitor
     dialog array WC3PocStoryMenu
@@ -19,6 +20,8 @@
     integer array WC3PocFreightOfferId
     integer array WC3PocFreightAt
     integer array WC3PocFreightPage
+    integer array WC3PocFreightWorldSite
+    unit array WC3PocFreightWorldActor
     integer array WC3PocFreightShown
     integer array WC3PocFreightDeadline
     unit array WC3PocFreightCarrier

@@ -14,6 +14,14 @@
       "sha256": "d09364da166e471af68df1b0630e2e5c0d0c858a495e098512b5ba3f3f4097be"
     },
     {
+      "file": "coastal_packet.blp",
+      "sha256": "9e3381c22f208d739b281513dde60d393f8611a8b2ccaa9c82d9004ed8b81ddc"
+    },
+    {
+      "file": "coastal_packet.mdx",
+      "sha256": "fbd8a734b0499f0e936e8bd9cb465d774ec256246be0fde20eee7ad9042603c5"
+    },
+    {
       "file": "customs_market.mdx",
       "sha256": "b4e50b82bb9767a76f462351e3e218b3e6952476c0f896260d4f8d26d64a48d5"
     },
@@ -36,6 +44,14 @@
     {
       "file": "harbor_council.mdx",
       "sha256": "ebe23cfe17082bbe73284f48be94c002d11bf50ee471bd4a12e72a2ca13f1a4a"
+    },
+    {
+      "file": "harbor_escort.blp",
+      "sha256": "9e3381c22f208d739b281513dde60d393f8611a8b2ccaa9c82d9004ed8b81ddc"
+    },
+    {
+      "file": "harbor_escort.mdx",
+      "sha256": "634a5e9348b7480e8b6845caa1ea4670d8ccd36fcb159a98ae307bddd3ab8a0d"
     },
     {
       "file": "harbor_muster.mdx",
@@ -108,6 +124,14 @@
     {
       "file": "night_register_signal_station.mdx",
       "sha256": "3e913618a0b61a8c6bdee34649e8d55c3bc0283fe8edccf86df2dc58fa565bda"
+    },
+    {
+      "file": "ocean_merchant_junk.blp",
+      "sha256": "9e3381c22f208d739b281513dde60d393f8611a8b2ccaa9c82d9004ed8b81ddc"
+    },
+    {
+      "file": "ocean_merchant_junk.mdx",
+      "sha256": "4610806cf782184dab4352788aa7eaa0d7ada413e527300bada973918ead33fc"
     },
     {
       "file": "pearl_river_granary.mdx",
@@ -362,6 +386,9 @@
       "4": "war3mapImported\\HarborTrials\\felisasantos.mdx"
     },
     "ship": {
+      "1": "war3mapImported\\HarborTrials\\coastal_packet.mdx",
+      "2": "war3mapImported\\HarborTrials\\harbor_escort.mdx",
+      "3": "war3mapImported\\HarborTrials\\ocean_merchant_junk.mdx",
       "4": "war3mapImported\\HarborTrials\\manilaprovisionjunk.mdx",
       "5": "war3mapImported\\HarborTrials\\ryukyusignalcutter.mdx",
       "6": "war3mapImported\\HarborTrials\\hangzhouguardship.mdx"

@@ -146,7 +146,7 @@ function WC3Poc_DispatchBook takes player p, integer i, integer n, boolean recur
     set port = WC3Poc_MarketPort(p)
     set u = WC3PocCarrier[i]
     if port != origin or not WC3Poc_DispatchOffer(n) or (not recurring and WC3PocDispatchClosed[i * 64 + n]) then
-        call WC3Poc_Say(p, "That offer is not open here. Check -dispatch.")
+        call WC3Poc_Say(p, "That offer is no longer open here. Check the wharf's freight offers.")
     elseif WC3PocDispatchStudy[n] > 0 and not WC3PocBranchStudyDone[i * 32 + WC3PocDispatchStudy[n]] then
         call WC3Poc_Say(p, "Fund the listed freight institution before posting this bond.")
     elseif not WC3Poc_PoliticalTradeOpen(p, port) then
@@ -170,7 +170,7 @@ function WC3Poc_DispatchBook takes player p, integer i, integer n, boolean recur
         set WC3PocDispatchCarrier[i] = u
         set window = WC3Poc_DispatchTerms(p, i, n)
         set WC3PocDispatchDeadline[i] = WC3PocCouncilRounds + window
-        call WC3Poc_Say(p, "Booked on " + GetUnitName(u) + ". Keep the cargo aboard and use -dispatch deliver at " + WC3PocPortName[WC3PocDispatchTo[n]] + " before the deadline. Time allowed in council rounds: " + I2S(window) + ".")
+        call WC3Poc_Say(p, "Booked on " + GetUnitName(u) + ". Keep the cargo aboard and deliver it at the wharf in " + WC3PocPortName[WC3PocDispatchTo[n]] + " before the deadline. Time allowed in council rounds: " + I2S(window) + ".")
     endif
     set u = null
 endfunction
@@ -203,16 +203,16 @@ function WC3Poc_DispatchBoard takes player p, integer i returns nothing
     local integer quote = 0
     local string status = ""
     if n != 0 then
-        call WC3Poc_Say(p, "Active: " + WC3PocDispatchTitle[n] + " | destination: " + WC3PocPortName[WC3PocDispatchTo[n]] + ". Use -dispatch deliver or -dispatch abandon.")
+        call WC3Poc_Say(p, "Active: " + WC3PocDispatchTitle[n] + " | destination: " + WC3PocPortName[WC3PocDispatchTo[n]] + ". Use the wharf's freight offers to deliver or abandon it.")
         call WC3Poc_Say(p, "Council rounds remaining: " + I2S(IMaxBJ(0, WC3PocDispatchDeadline[i] - WC3PocCouncilRounds)) + ".")
         if WC3PocCouncilRounds < WC3PocDispatchDeadline[i] and not WC3Poc_PoliticalTradeOpen(p, WC3PocDispatchTo[n]) then
-            call WC3Poc_Say(p, "The destination closed after booking. The deadline has not changed. Use -route return to mark the booking harbor.")
+            call WC3Poc_Say(p, "The destination closed after booking. The deadline is unchanged. Mark the return harbor from the wharf's freight offers.")
             if WC3PocCountryBondReady[i] and WC3Poc_SponsorAudience(i, 11) then
-                call WC3Poc_Say(p, "Before the deadline, take the same loaded carrier back to " + WC3PocPortName[WC3PocDispatchFrom[n]] + " and use -dispatch return to claim your full 10 gold guarantee.")
+                call WC3Poc_Say(p, "Before the deadline, take the same loaded carrier back to " + WC3PocPortName[WC3PocDispatchFrom[n]] + " and reclaim the full 10 gold bond at the wharf.")
             elseif not WC3PocFujianGuaranteeUsed[i] and WC3Poc_CoastalHonor(p, 2, WC3PocDispatchFrom[n]) then
                 call WC3Poc_Say(p, "Quanzhou guarantee available for this qualifying bond return: 10 gold.")
             else
-                call WC3Poc_Say(p, "Before the deadline, take the same loaded carrier back to " + WC3PocPortName[WC3PocDispatchFrom[n]] + " and use -dispatch return for a 6 gold partial bond refund.")
+                call WC3Poc_Say(p, "Before the deadline, take the same loaded carrier back to " + WC3PocPortName[WC3PocDispatchFrom[n]] + " and reclaim 6 gold of the bond at the wharf.")
             endif
         endif
         return

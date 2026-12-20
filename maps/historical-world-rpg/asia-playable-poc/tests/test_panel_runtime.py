@@ -161,12 +161,17 @@ class PanelTests(unittest.TestCase):
 
     def test_freight_accepts_only_the_quoted_ship_and_active_order(self):
         calls = []
+        current_port = [2]
         g = dict(WC3PocFreightShown={0:-3}, WC3PocDispatchActive={0:0},
-                 DialogDisplay=lambda *a:calls.append(("display",*a)), WC3PocHarborPanel={0:"home"},
+                 WC3PocFreightWorldSite={0:7}, WC3PocFreightWorldActor={0:"quoted"},
+                 WC3PocWorldBoundSite={0:7}, WC3PocWorldBoundActor={0:"quoted"},
+                 WC3PocWorldRole={7:2}, WC3PocWorldWharf=2,
+                 GetOwningPlayer=lambda _:0, GetWidgetLife=lambda _:100,
+                 WC3Poc_Say=lambda *a:calls.append(("say",*a)),
                  WC3PocFreightOfferId={}, WC3PocDispatchFrom={}, WC3Poc_DispatchOffer=lambda _:True,
                  WC3Poc_RouteFreightDelivery=lambda *a:calls.append(("delivery route",*a)),
                  WC3PocFreightAt={0:2}, WC3PocFreightPage={0:1},
-                 WC3Poc_LocalPort=lambda _:2, WC3PocFreightCarrier={0:"quoted"},
+                 WC3Poc_LocalPort=lambda _:current_port[0], WC3PocFreightCarrier={0:"quoted"},
                  WC3PocCarrier={0:"changed"}, WC3PocDispatchCarrier={0:"quoted"},
                  WC3PocFreightDeadline={0:10}, WC3PocDispatchDeadline={0:10},
                  WC3Poc_FreightMenuShow=lambda *a:calls.append(("show",*a)),
@@ -198,6 +203,20 @@ class PanelTests(unittest.TestCase):
         g["WC3PocDispatchDeadline"][0] = 11
         action(0,0,8)
         self.assertEqual(calls, [("show",0,0,1,0,False)])
+        calls.clear()
+        g["WC3PocDispatchDeadline"][0] = 10
+        current_port[0] = 0
+        action(0,0,8)
+        self.assertEqual(calls, [("say", 0, "Your ship is no longer at this wharf. Return to the berth to resume the order.")])
+        calls.clear()
+        current_port[0] = 2
+        g["WC3PocWorldBoundActor"][0] = "substitute"
+        action(0,0,10)
+        self.assertEqual(len(calls), 1)
+        self.assertEqual(calls[0][0], "say")
+        calls.clear()
+        action(0,0,14)
+        self.assertEqual(calls, [])  # Close does not reopen the global logbook.
 
     def test_freight_click_rejects_foreign_and_replayed_handles(self):
         calls = []
