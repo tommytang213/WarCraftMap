@@ -112,7 +112,11 @@ Tainan trade story only for that captain. The receipt is not a freestanding
 cargo lot, conversion, rebate or repeated payout. The two exact base actions
 are build-checked and preserved apart from the appended observer. Native test:
 buy and deliver the original item normally, confirm the original reward once,
-then open the new branch; other captains must not gain its offer.
+then open the new branch; other captains must not gain its offer. The local
+quay branch leads to a Tainan choice between bracing its slip or helping
+Guangzhou's rice crews. The market branch leads to a Quanzhou choice between
+dry timber supply and a separate Tainan canvas order. Each unlocks only for
+the captain with the corresponding committed timber-story outcome.
 
 Guangzhou is also mapped exactly: its named original siege trigger and
 capture announcement reference the same verified residence. Original

@@ -6494,6 +6494,92 @@
           }
         }
       ]
+    },
+    {
+      "id": 165,
+      "port": 5,
+      "gate": {
+        "kind": "priorStory",
+        "value": {
+          "story": 70,
+          "side": 0
+        }
+      },
+      "title": "The Plank Over the Slip",
+      "brief": "The quay's reserved planks have arrived. The carpenters can brace the old slip before the next heavy tide, but the rice boats are waiting for portable loading boards.",
+      "routes": [
+        {
+          "destination": 5,
+          "costGold": 8,
+          "costLumber": 7,
+          "rewardGold": 21,
+          "rewardLumber": 0,
+          "reputation": 5,
+          "label": "Brace the slip before the tide turns",
+          "outcome": "The repaired slip can haul a tender clear of the water while the harbor watch works from the quay.",
+          "impact": {
+            "kind": "defense",
+            "good": 0
+          }
+        },
+        {
+          "destination": 1,
+          "costGold": 14,
+          "costLumber": 3,
+          "rewardGold": 42,
+          "rewardLumber": 0,
+          "reputation": 2,
+          "label": "Deliver the loading boards to Guangzhou's rice crews",
+          "outcome": "The rice crews unload on the smaller landing without waiting for a berth at the main quay. More rice reaches the market shelf.",
+          "impact": {
+            "kind": "offer",
+            "good": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": 166,
+      "port": 2,
+      "gate": {
+        "kind": "priorStory",
+        "value": {
+          "story": 70,
+          "side": 1
+        }
+      },
+      "title": "A Yard That Can Season the Wood",
+      "brief": "The Quanzhou buyer wants a second shipment, but fresh planks warped beside the salt shed. The sawyers offer seasoned stock if the buyer pays for sheltered storage.",
+      "routes": [
+        {
+          "destination": 2,
+          "costGold": 25,
+          "costLumber": 1,
+          "rewardGold": 39,
+          "rewardLumber": 5,
+          "reputation": 4,
+          "label": "Reserve sheltered racks for replacement planks",
+          "outcome": "Dry replacement wood becomes available to passing captains, and the yard returns its unused bracing timber.",
+          "impact": {
+            "kind": "offer",
+            "good": 6
+          }
+        },
+        {
+          "destination": 5,
+          "costGold": 12,
+          "costLumber": 5,
+          "rewardGold": 37,
+          "rewardLumber": 1,
+          "reputation": 3,
+          "label": "Bring a canvas-shed commission to Tainan",
+          "outcome": "Tainan buys sailcloth for a movable shelter. The replacement wood stays under the buyer's original account.",
+          "impact": {
+            "kind": "demand",
+            "good": 4
+          }
+        }
+      ]
     }
   ]
 }

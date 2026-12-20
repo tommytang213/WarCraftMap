@@ -19,13 +19,13 @@ class PortCatalogTests(unittest.TestCase):
         result = compile_ports(self.data, self.src, self.milestones)
         self.assertNotIn(PORT_MARKER, result)
         self.assertIn(b"set WC3PocPortCount = 11", result)
-        self.assertIn(b"set WC3PocStoryCount = 164", result)
+        self.assertIn(b"set WC3PocStoryCount = 166", result)
         for row in self.data["stories"]:
             for side, route in enumerate(row["routes"]):
                 b = row["id"] * 2 + side
                 for k, val in (("Destination", route["destination"]), ("Respect", route["reputation"])):
                     self.assertEqual(result.count(f"set WC3PocStory{k}[{b}] = {val}\n".encode()), 1)
-        self.assertEqual(result.count(b"set WC3PocStoryOutcome["), 328)
+        self.assertEqual(result.count(b"set WC3PocStoryOutcome["), 332)
 
     def test_dong_nai_market_branches_have_distinct_local_followups(self):
         result = compile_ports(self.data, self.src, self.milestones)
@@ -59,6 +59,31 @@ class PortCatalogTests(unittest.TestCase):
         for sid, branch, port in zip(range(153, 159), range(162, 168), (1, 2, 11, 6, 9, 8)):
             for tag, value in (("GateKind", 12), ("GateValue", branch), ("Port", port)):
                 self.assertIn(f"set WC3PocStory{tag}[{sid}] = {value}\n".encode(), result)
+
+    def test_legacy_timber_followups_bind_the_actual_captains_branch(self):
+        from collections import defaultdict
+        from jass_subset import run_functions
+        result = compile_ports(self.data, self.src, self.milestones)
+        for field, story, value in (("GateKind",165,12),("GateValue",165,140),("Port",165,5),
+                                    ("GateKind",166,12),("GateValue",166,141),("Port",166,2)):
+            self.assertIn(f"set WC3PocStory{field}[{story}] = {value}\n".encode(), result)
+        choices = defaultdict(int)
+        s = dict(WC3PocStoryGateKind={165:12,166:12}, WC3PocStoryGateValue={165:140,166:141},
+                 WC3PocStoryResult=choices, WC3Poc_StoryGateOpen=lambda _:False,
+                 WC3Poc_SponsorAudience=lambda *_:False, Player=int,
+                 GetOwningPlayer=lambda _:0, GetWidgetLife=lambda _:50.)
+        run_functions(s, [(HERE / "src/ports.j", "WC3Poc_StoryPlayerGateOpen")])
+        gate = s["WC3Poc_StoryPlayerGateOpen"]
+        self.assertFalse(gate(165,0))
+        self.assertFalse(gate(166,0))
+        choices[70] = 140
+        choices[256+70] = 141
+        self.assertTrue(gate(165,0))
+        self.assertFalse(gate(166,0))
+        self.assertTrue(gate(166,1))
+        self.assertFalse(gate(165,1))
+        self.assertFalse(gate(165,2))
+        self.assertFalse(gate(166,2))
 
     def test_bad_data_rejected(self):
         def mutation(change):
