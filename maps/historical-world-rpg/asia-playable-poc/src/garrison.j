@@ -1,16 +1,3 @@
-// Political authority changes fall back to the resident without changing charter ownership.
-function WC3Poc_OfficeVacate takes integer port returns nothing
-    local integer captain = WC3PocOfficeCaptain[port]
-    local integer crew = WC3PocOfficeCompanion[port]
-    if captain > 0 and crew > 0 then
-        set WC3PocOfficeAtPort[(captain - 1) * 8 + crew] = 0
-        set WC3PocOfficeCaptain[port] = 0
-        set WC3PocOfficeCompanion[port] = 0
-        set WC3PocOfficeTurnover[port] = WC3PocOfficeTurnover[port] + 1
-        set WC3PocOfficeSince[port] = WC3PocCouncilRounds
-    endif
-endfunction
-
 function WC3Poc_NearbyGarrison takes real x, real y, real radiusSquared, integer faction returns integer
     local integer i = 0
     local integer n = 0

@@ -35,7 +35,7 @@ class OfficeTests(unittest.TestCase):
                       WC3Poc_PoliticalTradeOpen=lambda p, port: self.open,
                       WC3Poc_FindPortMatching=lambda p, u, port: self.location[u] if p == 0 else 0,
                       WC3Poc_StoryCost=self.pay, WC3Poc_CommonwealthLevy=lambda p, credits: credits)
-        units = {"garrison": ("OfficeVacate",), "civic": ("CivicMinute", "CivicCanRebuild", "CivicRebuild"),
+        units = {"sovereignty": ("OfficeVacate",), "civic": ("CivicMinute", "CivicCanRebuild", "CivicRebuild"),
                  "offices": ("OfficeEffective", "OfficeAppoint", "OfficeStock", "OfficeRevenue", "OfficeReserve")}
         run_functions(self.s, [(HERE / ("src/" + file + ".j"), "WC3Poc_" + n)
                                for file, names in units.items() for n in names])

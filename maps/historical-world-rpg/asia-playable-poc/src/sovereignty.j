@@ -1,3 +1,16 @@
+// Political authority changes fall back to the resident without changing charter ownership.
+function WC3Poc_OfficeVacate takes integer port returns nothing
+    local integer captain = WC3PocOfficeCaptain[port]
+    local integer crew = WC3PocOfficeCompanion[port]
+    if captain > 0 and crew > 0 then
+        set WC3PocOfficeAtPort[(captain - 1) * 8 + crew] = 0
+        set WC3PocOfficeCaptain[port] = 0
+        set WC3PocOfficeCompanion[port] = 0
+        set WC3PocOfficeTurnover[port] = WC3PocOfficeTurnover[port] + 1
+        set WC3PocOfficeSince[port] = WC3PocCouncilRounds
+    endif
+endfunction
+
 // Original campaign authority, not the expansion's customs controller.
 function WC3Poc_OriginalResidence takes integer port returns unit
     if port == 1 then
@@ -60,6 +73,9 @@ function WC3Poc_OriginalSeatChanged takes nothing returns nothing
     endif
     set owner = WC3Poc_OriginalSovereign(port)
     if owner != null and WC3PocOriginalOwner[port] != null and owner != WC3PocOriginalOwner[port] then
+        // A real sovereign transfer ends this appointment. Existing charter
+        // ownership, balances, and trade authority stay on their own ledgers.
+        call WC3Poc_OfficeVacate(port)
         // Reuse the same reconstruction system without duplicating awards.
         set WC3PocPortRepairUntil[port] = IMaxBJ(WC3PocPortRepairUntil[port], WC3PocCouncilRounds + 4)
     endif

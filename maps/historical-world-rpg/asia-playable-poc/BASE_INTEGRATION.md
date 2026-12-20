@@ -240,3 +240,13 @@ aftermath remains accessible to the captain who actually completed that
 branch, even if their commission later changes. The follow-ups neither
 award rank nor alter original sponsorship. Each changes a specific
 market or defense outcome rather than substituting a second payout.
+
+A verified native sovereign change now releases the appointed companion
+from that harbor's administrative office once and brings back its resident
+administrator while repair begins. The steward's charter, the original and
+new private balances, and separate customs controller do not get assigned
+to the conquering player. Wrong, destroyed, or repeated residence events
+do not vacate a second office. The former officer can be appointed again
+through normal rules if the steward still holds access. Native verification
+must exercise both an original sovereign transfer and an independent
+expansion customs takeover without conflating their authorities.

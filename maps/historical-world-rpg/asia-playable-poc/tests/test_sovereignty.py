@@ -67,20 +67,32 @@ class SovereigntyTests(unittest.TestCase):
     def test_exact_owner_change_starts_existing_reconstruction_without_duplicate(self):
         target, owner, life = ["nearby"], [9], [50.]
         s = dict(gg_unit_h00T_0359="guangzhou-seat", gg_unit_h00T_0616="manila-seat", gg_unit_h00T_0043="legacy-seat", WC3PocOriginalOwner={1:7,5:7,8:11}, WC3PocPortCount=11,
+                 WC3PocOfficeCaptain={1:0,5:1,6:2,8:0}, WC3PocOfficeCompanion={1:0,5:3,6:4,8:0},
+                 WC3PocOfficeAtPort={3:5,12:6}, WC3PocOfficeTurnover={5:2,6:1},
+                 WC3PocOfficeSince={5:11,6:38}, WC3PocSteward={5:1,6:2},
+                 WC3PocCivicSavings={5:35,38:14},
                  WC3PocCouncilRounds=40, WC3PocPortRepairUntil={1:0,5:0,6:9,8:0},
                  WC3PocPoliticalOwner={5:2,6:1}, IMaxBJ=max,
                  GetTriggerUnit=lambda:target[0], GetUnitTypeId=lambda u:"h00T",
                  GetWidgetLife=lambda u:life[0], GetOwningPlayer=lambda u:owner[0])
-        run_functions(s, [(SOURCE,"WC3Poc_"+n) for n in ("OriginalResidence", "OriginalSovereign","OriginalSeatChanged")])
+        run_functions(s, [(SOURCE, "WC3Poc_OfficeVacate")] +
+                         [(SOURCE,"WC3Poc_"+n) for n in ("OriginalResidence", "OriginalSovereign","OriginalSeatChanged")])
         event=s["WC3Poc_OriginalSeatChanged"]
         event()
         self.assertEqual(s["WC3PocPortRepairUntil"][5],0)
         target[0]="legacy-seat"
         event()
         self.assertEqual((s["WC3PocPortRepairUntil"][5],s["WC3PocOriginalOwner"][5]),(44,9))
+        self.assertEqual(s["WC3PocOfficeCaptain"], {1:0,5:0,6:2,8:0})
+        self.assertEqual(s["WC3PocOfficeAtPort"], {3:0,12:6})
+        self.assertEqual(s["WC3PocOfficeTurnover"], {5:3,6:1})
+        self.assertEqual(s["WC3PocOfficeSince"], {5:40,6:38})
+        self.assertEqual(s["WC3PocSteward"], {5:1,6:2})
+        self.assertEqual(s["WC3PocCivicSavings"], {5:35,38:14})
         s["WC3PocCouncilRounds"]=43
         event()
         self.assertEqual(s["WC3PocPortRepairUntil"][5],44)
+        self.assertEqual(s["WC3PocOfficeTurnover"], {5:3,6:1})
         life[0]=0
         owner[0]=7
         event()
