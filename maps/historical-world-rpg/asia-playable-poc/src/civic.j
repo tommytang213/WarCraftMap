@@ -279,6 +279,50 @@ function WC3Poc_CivicGranaryOpen takes integer port returns nothing
     endif
 endfunction
 
+// The local works pay for handling; neither private gold nor customs levies are duplicated.
+function WC3Poc_GrainQualifies takes integer i, integer port returns boolean
+    if i < 0 or i >= 12 or port <= 0 or port > WC3PocPortCount then
+        return false
+    endif
+    return WC3PocCivicGood[port] == 1 and WC3PocCivicLevel[port] >= 2 and WC3PocGranaryStorage[port] > 0 and WC3PocResearchStage[i] >= 1 and WC3PocSteward[port] == i + 1 and WC3Poc_OfficeOnDuty(port) > 0 and WC3Poc_PoliticalTradeOpen(Player(i), port) and WC3PocPoliticalPressure[port] < 5 and WC3PocPortRepairUntil[port] <= WC3PocCouncilRounds
+endfunction
+
+function WC3Poc_GrainPolicy takes player p, integer i, integer port, boolean active returns boolean
+    if port <= 0 or port > WC3PocPortCount or WC3PocSteward[port] != i + 1 then
+        call WC3Poc_Say(p, "Only the local steward may set the grain works order.")
+    elseif not active then
+        set WC3PocGrainCaptain[port] = 0
+        call WC3Poc_Say(p, "The grain works order is off.")
+        return true
+    elseif not WC3Poc_GrainQualifies(i, port) then
+        call WC3Poc_Say(p, "A grain works order needs Warehouse Accounts, tier 2 rice works, a working granary, an on-duty deputy and an open stable harbor.")
+    else
+        set WC3PocGrainCaptain[port] = i + 1
+        set WC3PocGrainController[port] = WC3PocPoliticalOwner[port]
+        set WC3PocGrainOffice[port] = WC3PocOfficeTurnover[port]
+        call WC3Poc_Say(p, "Grain works order set. At most every 3 rounds, spend 2 stored works gold and 1 local hardwood lot for 2 public rice lots. Keeps 2 works gold and 1 hardwood lot in reserve.")
+        return true
+    endif
+    return false
+endfunction
+
+function WC3Poc_GrainWork takes integer port, integer remaining returns integer
+    local integer i = WC3PocGrainCaptain[port] - 1
+    local integer timber = port * 16 + 6
+    if i < 0 then
+        return 0
+    endif
+    if WC3PocSteward[port] != i + 1 or WC3PocPoliticalOwner[port] != WC3PocGrainController[port] or WC3PocOfficeTurnover[port] != WC3PocGrainOffice[port] then
+        set WC3PocGrainCaptain[port] = 0
+    elseif remaining >= 2 and WC3PocCouncilRounds >= WC3PocGrainNext[port] and not WC3PocFreeReserve[port] and WC3Poc_GrainQualifies(i, port) and WC3PocCivicCredits[port] >= 4 and WC3PocMarketOffer[timber] >= 2 then
+        set WC3PocCivicCredits[port] = WC3PocCivicCredits[port] - 2
+        set WC3PocMarketOffer[timber] = WC3PocMarketOffer[timber] - 1
+        set WC3PocGrainNext[port] = WC3PocCouncilRounds + 3
+        return 2
+    endif
+    return 0
+endfunction
+
 function WC3Poc_CivicMinute takes nothing returns nothing
     local integer port = 1
     local integer g = 0
@@ -314,6 +358,9 @@ function WC3Poc_CivicMinute takes nothing returns nothing
                     set admitted = admitted + 1
                     set credits = credits - 2
                 endif
+            endif
+            if g == 1 then
+                set admitted = admitted + WC3Poc_GrainWork(port, cap - stock - admitted)
             endif
             if admitted > 0 then
                 set WC3PocMarketOffer[key] = stock + admitted
@@ -395,6 +442,11 @@ function WC3Poc_CivicBoard takes player p, integer port returns nothing
     call WC3Poc_Say(p, WC3PocCivicWorkName[port] + " tier " + I2S(WC3PocCivicLevel[port]) + ". -civic charter / improve / collect.")
     call WC3Poc_OfficeBoard(p, port)
     if WC3PocCivicGood[port] == 1 then
+        if WC3PocGrainCaptain[port] > 0 then
+            call WC3Poc_Say(p, "Grain works order is on. It pauses without room, supplies, an on-duty deputy or open services. -civic grain off")
+        else
+            call WC3Poc_Say(p, "Stewards with an operational granary can set a funded rice works order: -civic grain on.")
+        endif
         if WC3PocGranaryReady[port] == 0 then
             call WC3Poc_Say(p, "Rice works can add a granary: -civic granary (50 gold and 2 hardwood lots in your local warehouse).")
         elseif WC3PocGranaryReady[port] > WC3PocCouncilRounds then
@@ -462,6 +514,10 @@ function WC3Poc_CivicChat takes nothing returns nothing
         call WC3Poc_Say(p, "Political services are suspended for rival commissions. Your deposits remain accessible.")
     elseif cmd == "-civic charter" then
         call WC3Poc_CivicClaim(p, port)
+    elseif cmd == "-civic grain on" then
+        call WC3Poc_GrainPolicy(p, i, port, true)
+    elseif cmd == "-civic grain off" then
+        call WC3Poc_GrainPolicy(p, i, port, false)
     elseif cmd == "-civic granary" then
         call WC3Poc_CivicGranary(p, i, port)
     elseif cmd == "-civic rebuild" then

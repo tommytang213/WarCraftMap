@@ -115,7 +115,7 @@ class CivicCatalogTests(unittest.TestCase):
 
         for name in (
             "BranchStudyInspect", "CivicPublicRepairOrder", "CivicBoard",
-            "CivicClaim", "CivicGranary", "CivicRebuild", "CivicRebuildWood",
+            "CivicClaim", "GrainPolicy", "CivicGranary", "CivicRebuild", "CivicRebuildWood",
             "CivicRebuildPublic", "CivicRebuildStore", "OccupationPolicy",
             "CivicImprove", "BranchStudyBoard", "StudyBranch", "OfficeVacate",
             "OfficeAppoint", "OfficeBoard", "CivicBank",

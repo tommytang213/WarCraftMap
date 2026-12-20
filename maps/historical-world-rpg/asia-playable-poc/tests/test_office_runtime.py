@@ -14,7 +14,7 @@ class OfficeTests(unittest.TestCase):
         fields = (
             "OfficeCaptain OfficeCompanion OfficeAtPort OfficeTurnover OfficeSince Steward "
             "Governance CrewUnit CrewTrust OfficeSpecialty MarketOffer OfferCap "
-            "CivicLevel CivicGood FreeReserve CivicCredits PoliticalOwner PoliticalPressure PortRepairUntil CivicSavings GranaryReady GranaryStorage"
+            "CivicLevel CivicGood FreeReserve CivicCredits PoliticalOwner PoliticalPressure PortRepairUntil CivicSavings GranaryReady GranaryStorage GrainCaptain GrainController GrainOffice GrainNext ResearchStage"
         )
         self.s = {f"WC3Poc{k}": defaultdict(int) for k in fields.split()}
         for field, vals in {
@@ -35,7 +35,7 @@ class OfficeTests(unittest.TestCase):
                       WC3Poc_PoliticalTradeOpen=lambda p, port: self.open,
                       WC3Poc_FindPortMatching=lambda p, u, port: self.location[u] if p == 0 else 0,
                       WC3Poc_StoryCost=self.pay, WC3Poc_CommonwealthLevy=lambda p, credits: credits)
-        units = {"sovereignty": ("OfficeVacate",), "civic": ("CivicMinute", "CivicGranaryOpen", "CivicCanRebuild", "CivicRebuild"),
+        units = {"sovereignty": ("OfficeVacate",), "civic": ("CivicMinute", "CivicGranaryOpen", "GrainQualifies", "GrainWork", "GrainPolicy", "CivicCanRebuild", "CivicRebuild"),
                  "offices": ("OfficeEffective", "OfficeAppoint", "OfficeOnDuty", "OfficeStock", "OfficeRevenue", "OfficeReserve")}
         self.s["WC3Poc_CivicPublicRepairRound"] = lambda: None
         run_functions(self.s, [(HERE / ("src/" + file + ".j"), "WC3Poc_" + n)
@@ -205,3 +205,54 @@ class OfficeTests(unittest.TestCase):
         minute()
         self.assertEqual(g["WC3PocMarketOffer"][19],6)
         self.assertEqual(g["WC3PocCivicCredits"][1],16)
+
+    def test_paid_grain_order_charges_existing_stock_only_when_usable(self):
+        g = self.s
+        p, rice, wood = 1, 17, 22
+        g["WC3PocCivicGood"][p] = 1
+        g["WC3PocGranaryStorage"][p] = 1
+        g["WC3PocResearchStage"][0] = 1
+        g["WC3PocOfferCap"][rice] = 12
+        g["WC3PocCivicCredits"][p] = 6
+        g["WC3PocMarketOffer"][wood] = 3
+        # Use deputy 1, whose bookkeeper revenue is predictable.
+        policy, minute = g["WC3Poc_GrainPolicy"], g["WC3Poc_CivicMinute"]
+        self.assertFalse(policy(0,0,p,True))
+        self.assertTrue(g["WC3Poc_OfficeAppoint"](0,p,1))
+        self.assertFalse(policy(1,1,p,True))
+        self.assertFalse(policy(0,0,2,True))  # importing is insufficient
+        self.assertTrue(policy(0,0,p,True))
+        g["WC3PocMarketOffer"][rice] = 9
+        minute()
+        self.assertEqual((g["WC3PocMarketOffer"][rice],g["WC3PocMarketOffer"][wood],g["WC3PocGrainNext"][p]), (11,3,0))
+        g["WC3PocMarketOffer"][rice] = 3
+        before = g["WC3PocCivicCredits"][p]
+        minute()
+        self.assertEqual((g["WC3PocMarketOffer"][rice],g["WC3PocMarketOffer"][wood],g["WC3PocGrainNext"][p]), (7,2,10))
+        self.assertEqual(g["WC3PocCivicCredits"][p], before + 7 - 2)
+        self.assertTrue(policy(0,0,p,False))
+        self.assertTrue(policy(0,0,p,True))  # toggles cannot reset cooldown
+        g["WC3PocMarketOffer"][rice] = 3
+        minute()
+        self.assertEqual((g["WC3PocMarketOffer"][rice],g["WC3PocMarketOffer"][wood]), (5,2))
+        g["WC3PocCouncilRounds"] = 10
+        for field, key, blocked in (("MarketOffer",wood,1), ("CivicCredits",p,3), ("PoliticalPressure",p,5),
+                                    ("PortRepairUntil",p,11), ("FreeReserve",p,True)):
+            row=g["WC3Poc"+field]
+            old,row[key]=row[key],blocked
+            self.assertEqual(g["WC3Poc_GrainWork"](p,4),0)
+            self.assertEqual(g["WC3PocGrainNext"][p],10)
+            row[key]=old
+        self.open = False
+        self.assertEqual(g["WC3Poc_GrainWork"](p,4),0)
+        self.open = True
+        self.location["trade"] = 2
+        self.assertEqual(g["WC3Poc_GrainWork"](p,4),0)
+        self.location["trade"] = 1
+        g["WC3PocPoliticalOwner"][p]=3
+        self.assertEqual(g["WC3Poc_GrainWork"](p,4),0)
+        self.assertEqual(g["WC3PocGrainCaptain"][p],0)
+        self.assertEqual(g["WC3PocMarketOffer"][wood],2)
+        self.assertTrue(policy(0,0,p,True))
+        g["WC3Poc_OfficeVacate"](p)
+        self.assertEqual(g["WC3PocGrainCaptain"][p],0)
