@@ -142,8 +142,8 @@ class MerchantRuntimeTests(unittest.TestCase):
         self.trade(3, False)
         self.assertEqual(self.cash, 100)
         self.assertEqual(self.s["WC3PocMerchantProfit"][0], 5)
-        self.assertEqual(self.s["WC3PocLotBasis"][64], 5)
-        self.assertEqual(self.s["WC3PocLotOrigin"][64], 1)
+        self.assertEqual(self.s["WC3PocLotBasis"][128], 5)
+        self.assertEqual(self.s["WC3PocLotOrigin"][128], 1)
         self.trade(3, False)
         self.assertEqual(self.cash, 100)
         self.assertEqual(self.s["WC3PocCargo"][4], 1)
@@ -172,7 +172,7 @@ class MerchantRuntimeTests(unittest.TestCase):
         self.trade(1, True)
         self.trade(1, True)
         self.assertEqual(self.cash, 79)  # 10 then 11, real previous buy lowered stock.
-        self.assertEqual((s["WC3PocLotBasis"][64], s["WC3PocLotBasis"][65]), (10, 11))
+        self.assertEqual((s["WC3PocLotBasis"][128], s["WC3PocLotBasis"][129]), (10, 11))
         self.assertEqual(s["WC3Poc_Bid"](0, 1, k), 8)
         self.trade(1, False)
         self.assertEqual(s["WC3Poc_Bid"](0, 1, k), 7)
@@ -199,13 +199,28 @@ class MerchantRuntimeTests(unittest.TestCase):
     def test_max_hold_has_no_per_good_ledger_overlap(self):
         self.prices(1, ask=5, bid=3)
         s = self.s
-        s["WC3Poc_HoldCapacity"] = lambda i, unit: 16 if unit == "carrier" else 12
-        s["WC3PocLotBasis"][80] = 44  # Next commodity's entry.
-        for _ in range(17):
+        s["WC3Poc_HoldCapacity"] = lambda i, unit: 25 if unit == "carrier" else 12
+        s["WC3PocMarketOffer"][20] = s["WC3PocOfferCap"][20] = 27
+        self.cash = 1000
+        base=s["WC3Poc_LotBase"]
+        next_good=base(0,5)
+        other_player=base(1,1)
+        s["WC3PocLotBasis"][next_good] = 44
+        s["WC3PocLotOrigin"][other_player] = 9
+        for _ in range(26):
             self.trade(1, True)
-        self.assertEqual(s["WC3PocCargoUsed"][0], 16)
-        self.assertEqual(s["WC3PocCargo"][4], 16)
-        self.assertEqual(s["WC3PocLotBasis"][80], 44)
+        self.assertEqual(s["WC3PocCargoUsed"][0], 25)
+        self.assertEqual(s["WC3PocCargo"][4], 25)
+        self.assertEqual(s["WC3PocLotBasis"][next_good],44)
+        self.assertEqual(s["WC3PocLotOrigin"][other_player],9)
+        self.assertEqual([s["WC3PocLotOrigin"][base(0,4)+j] for j in range(25)],[1]*25)
+        s["WC3PocMarketDemand"][20]=25
+        for _ in range(25):
+            self.trade(1,False)
+        self.assertEqual(s["WC3PocCargoUsed"][0],0)
+        self.assertEqual(s["WC3PocLotBasis"][next_good],44)
+        self.assertEqual(s["WC3PocLotOrigin"][other_player],9)
+        self.assertEqual(len({base(i,g)+n for i in range(12) for g in range(1,7) for n in range(25)}),1800)
 
     def test_new_destination_has_its_own_standing_even_for_same_source_and_good(self):
         self.prices(1, ask=5, bid=3)
@@ -486,3 +501,70 @@ class MerchantRuntimeTests(unittest.TestCase):
         s["WC3PocCouncilRounds"] = 24
         book(0,0,1,True)
         self.assertEqual(self.cash,168)
+
+    def test_early_middle_late_quote_stress_keeps_provenance_and_local_spread(self):
+        """Exercise real JASS quotes/trades over every actual port and good."""
+        import json
+
+        market=json.loads((SRC.parent/"scenario/markets.json").read_text())
+        s=self.s
+        state_phases=(
+            # Base levels; unfriendly and monopolized markets; late developed
+            # works with overlapping historical, accord, piracy and trust terms.
+            dict(round=6, expansion=0, trust=0, tariff=0, siege=0, risk=0, ask=0, bid=0),
+            dict(round=50, expansion=2, trust=-4, tariff=0, siege=5, risk=2, ask=3, bid=-2),
+            dict(round=90, expansion=6, trust=12, tariff=3, siege=0, risk=2, ask=-6, bid=8),
+        )
+        quote=s["WC3Poc_BuyPrice"]
+        bid=s["WC3Poc_Bid"]
+        estimate=s["WC3Poc_MarketLotEstimate"]
+        trade=s["WC3Poc_Trade"]
+        restock=s["WC3Poc_MarketRestock"] if "WC3Poc_MarketRestock" in s else None
+        if restock is None:
+            s["WC3PocPortCount"]=11
+            run_functions(s,[(SRC/"market.j","WC3Poc_MarketRestock")])
+            restock=s["WC3Poc_MarketRestock"]
+        s["WC3PocPortVisitor"][0]="captain's merchant ship"
+        self.cash=1000000
+        for phase in state_phases:
+            s["WC3PocCouncilRounds"]=phase["round"]
+            s["WC3Poc_AccordTariff"]=lambda *args: phase["tariff"]
+            s["WC3Poc_RecognitionTariff"]=lambda *args: max(0,phase["tariff"]-1)
+            for row in market["ports"]:
+                port=row["port"]
+                s["WC3PocPortRespect"][port]=phase["trust"]
+                s["WC3PocPiracyRiskUntil"][port]=phase["round"]+phase["risk"]
+                s["WC3PocPoliticalPressure"][port]=phase["siege"]
+                for good,name in enumerate(market["goods"],1):
+                    key=port*16+good
+                    cap=(5 if good in row["surplus"] else 2)+phase["expansion"]
+                    wanted=4 if good in row["demand"] else 1
+                    s["WC3PocGoodName"][good]=name
+                    s["WC3PocOfferPrice"][key]=row["offer"][good-1]
+                    s["WC3PocBidPrice"][key]=row["bid"][good-1]
+                    s["WC3PocOfferCap"][key]=cap
+                    s["WC3PocDemandCap"][key]=wanted
+                    s["WC3PocGazetteAskNow"][key]=phase["ask"]
+                    s["WC3PocGazetteBidNow"][key]=phase["bid"]
+                    for stock in range(1,cap+1):
+                        for demand in {1,wanted}:
+                            s["WC3PocMarketOffer"][key]=stock
+                            s["WC3PocMarketDemand"][key]=demand
+                            before=self.cash
+                            price=quote(0,port,key)
+                            self.assertEqual(estimate(0,port,good,1),price)
+                            self.assertGreaterEqual(price,3)
+                            trade(0,port,good,True)
+                            self.assertEqual((self.cash,s["WC3PocCargoUsed"][0]),(before-price,1))
+                            self.assertEqual(s["WC3PocLotOrigin"][s["WC3Poc_LotBase"](0,good)],port)
+                            offered=bid(0,port,key)
+                            self.assertLess(offered,price,(phase,port,good,stock,demand))
+                            trade(0,port,good,False)
+                            self.assertEqual((self.cash,s["WC3PocCargoUsed"][0]),(before-price+offered,0))
+                            self.assertEqual(s["WC3PocMarketOffer"][key],stock-1)
+                            self.assertEqual(s["WC3PocMarketDemand"][key],demand-1)
+                    for _ in range(cap+1):
+                        restock()
+                    self.assertEqual((s["WC3PocMarketOffer"][key],s["WC3PocMarketDemand"][key]),(cap,wanted))
+        self.assertEqual(s["WC3PocMerchantScore"][0],0)
+        self.assertEqual(s["WC3PocMerchantProfit"][0],self.cash-1000000)

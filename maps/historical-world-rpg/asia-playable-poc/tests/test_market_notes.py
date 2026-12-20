@@ -47,8 +47,8 @@ class MarketNotesTests(unittest.TestCase):
                  GetUnitTypeId=lambda _: 1, GetWidgetLife=lambda _: 20.0,
                  WC3Poc_FindPort=lambda p,u: context["port"] if u == "packet" else 0,
                  WC3Poc_PoliticalTradeOpen=lambda *_: context["open"], WC3PocMarketDemand={33: 2},
-                 WC3PocLotBasis={16: 3, 17: 13}, WC3PocLotOrigin={16: 1, 17: 1},
-                 WC3PocCargo={1: 3}, WC3PocLotIllicit={16: False, 17: False, 18: False},
+                 WC3PocLotBasis={32: 3, 33: 13}, WC3PocLotOrigin={32: 1, 33: 1},
+                 WC3PocCargo={1: 3}, WC3PocLotIllicit={32: False, 33: False, 34: False},
                  WC3Poc_Bid=lambda i,p,k: 11 if (i,p,k)==(0,2,33) else 0,
                  WC3Poc_Say=lambda p,m: lines.append(m))
         run_functions(s, [(ROOT / "merchant.j", "WC3Poc_" + n) for n in ("LotBase","LawfulCargoAt")] +
@@ -56,10 +56,10 @@ class MarketNotesTests(unittest.TestCase):
         margin = s["WC3Poc_MarketMargin"]
         margin(0,1)
         self.assertIn("bid: 11 | original cost: 13 | net gold: -2", lines[-1])
-        s["WC3PocLotIllicit"][17] = True
+        s["WC3PocLotIllicit"][33] = True
         margin(0,1)
         self.assertIn("No eligible next sale", lines[-1])
-        s["WC3PocLotIllicit"][17] = False
+        s["WC3PocLotIllicit"][33] = False
         context["open"] = False
         margin(0,1)
         self.assertIn("No eligible next sale", lines[-1])
@@ -68,4 +68,4 @@ class MarketNotesTests(unittest.TestCase):
         self.assertIn("No eligible next sale", lines[-1])
         self.assertEqual(s["WC3PocCargo"], {1:3})
         self.assertEqual(s["WC3PocMarketDemand"], {33:2})
-        self.assertEqual(s["WC3PocLotBasis"], {16:3,17:13})
+        self.assertEqual(s["WC3PocLotBasis"], {32:3,33:13})

@@ -99,3 +99,13 @@ charter to the current customs controller, then freeze the result when the
 dated event resolves. Existing exact quest-choice branches win if their
 requirements also hold. It changes actual market prices for its own bounded
 window; expiry subtracts only that event's contribution.
+
+**Cargo and economy stress:** Expanding holds exposed a 16-lot
+per-commodity ledger stride. Loading the 17th lot of one commodity would
+overlap the next commodity's records. Each good now has 32 independent
+slots and each captain has a separate region. Individually verified a full
+25-lot load and FIFO sale without touching another good or captain. Real
+market code also exercised purchase, valuation, provenance, sale and
+restocking across all 11 ports and 6 goods under early, middle, and late
+quotation conditions (trust, blockade, piracy and overlapping price effects).
+These are offline behavioral checks, not native playtime or balance claims.

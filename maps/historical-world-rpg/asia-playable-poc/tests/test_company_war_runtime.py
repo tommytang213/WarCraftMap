@@ -80,11 +80,11 @@ class CompanyWarRuntimeTests(unittest.TestCase):
         opened[0]=False
         deliver(0,0)
         opened[0]=True
-        s["WC3PocLotIllicit"][17]=True
+        s["WC3PocLotIllicit"][33]=True
         deliver(0,0)
         self.assertEqual(spent,[])
         self.assertEqual(s["WC3PocCargo"][1],2)
-        s["WC3PocLotIllicit"][17]=False
+        s["WC3PocLotIllicit"][33]=False
         deliver(0, 0)
         deliver(0, 0)
         self.assertEqual(spent, [(0, 0, 1, 1, 1, 0, 0)])

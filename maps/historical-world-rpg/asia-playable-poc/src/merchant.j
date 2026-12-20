@@ -1,5 +1,6 @@
 function WC3Poc_LotBase takes integer i, integer good returns integer
-    return i * 128 + good * 16
+    // Reserve room for a full 25-lot deep-hold junk carrying one good.
+    return i * 256 + good * 32
 endfunction
 
 function WC3Poc_QuoteKey takes integer i, integer port, integer good returns integer

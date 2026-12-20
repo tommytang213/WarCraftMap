@@ -17,7 +17,7 @@ class WarehouseRuntimeTests(unittest.TestCase):
             "Cargo": {1: 2}, "CargoUsed": {0: 2}, "Carrier": {0: "original"},
             "MerchantScore": {0: 6, 1: 6}, "PortVisitor": {0: "replacement", 1: "other"},
             "DispatchActive": {0: 1}, "DispatchGood": {1: 1}, "DispatchLots": {1: 1},
-            "LotBasis": {16: 7, 17: 10}, "LotOrigin": {16: 4, 17: 5},
+            "LotBasis": {32: 7, 33: 10}, "LotOrigin": {32: 4, 33: 5},
         }.items():
             self.s[f"WC3Poc{key}"].update(value)
         self.locations = {"original": (0, 1), "replacement": (0, 1), "other": (1, 1)}
@@ -40,20 +40,20 @@ class WarehouseRuntimeTests(unittest.TestCase):
         s = self.s
         self.assertTrue(self.deposit(0, 1, 1))
         self.assertFalse(self.deposit(0, 1, 1))
-        self.assertEqual((s["WC3PocLotBasis"][16], s["WC3PocLotOrigin"][16]), (7, 4))
+        self.assertEqual((s["WC3PocLotBasis"][32], s["WC3PocLotOrigin"][32]), (7, 4))
         self.assertEqual((s["WC3PocWarehouseBasis"][8], s["WC3PocWarehouseOrigin"][8]), (10, 5))
         self.assertFalse(self.withdraw(1, 1, 1))
         self.assertFalse(self.withdraw(0, 2, 1))
         self.assertTrue(self.withdraw(0, 1, 1))
         self.assertEqual(s["WC3PocCargoUsed"][0], 2)
         self.assertEqual(s["WC3PocCarrier"][0], "original")
-        self.assertEqual((s["WC3PocLotBasis"][17], s["WC3PocLotOrigin"][17]), (10, 5))
+        self.assertEqual((s["WC3PocLotBasis"][33], s["WC3PocLotOrigin"][33]), (10, 5))
 
     def test_cannot_move_contraband_or_trade_through_wrong_or_blocked_port(self):
         s = self.s
-        s["WC3PocLotIllicit"][17] = True
+        s["WC3PocLotIllicit"][33] = True
         self.assertFalse(self.deposit(0, 1, 1))
-        s["WC3PocLotIllicit"][17] = False
+        s["WC3PocLotIllicit"][33] = False
         self.locations["original"] = (0, 2)
         self.assertFalse(self.deposit(0, 1, 1))
         self.locations["original"] = (0, 1)
@@ -71,7 +71,7 @@ class WarehouseRuntimeTests(unittest.TestCase):
         self.assertTrue(self.withdraw(0, 1, 1))
         self.assertFalse(self.withdraw(0, 1, 1))
         self.assertEqual(s["WC3PocCarrier"][0], "replacement")
-        self.assertEqual((s["WC3PocLotBasis"][16], s["WC3PocLotOrigin"][16]), (10, 5))
+        self.assertEqual((s["WC3PocLotBasis"][32], s["WC3PocLotOrigin"][32]), (10, 5))
 
     def test_warehouse_and_carrier_caps_do_not_move_a_lot(self):
         s = self.s
@@ -140,4 +140,4 @@ class WarehouseRuntimeTests(unittest.TestCase):
         self.assertEqual(s["WC3PocWarehouseCount"][1], 0)
         self.assertEqual(s["WC3PocMerchantScore"][0], 6)
         self.assertEqual(s["WC3PocPortRespect"][1], 0)
-        self.assertEqual((s["WC3PocCargo"][1],s["WC3PocLotBasis"][16]), (1,7))
+        self.assertEqual((s["WC3PocCargo"][1],s["WC3PocLotBasis"][32]), (1,7))
