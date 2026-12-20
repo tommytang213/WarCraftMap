@@ -1386,3 +1386,7 @@ If a booked destination closes while the deadline remains live, the private
 harbor, only with the required lawful bonded lots. A pin neither changes
 orders nor refunds the bond. Verify that the real `-dispatch return` still
 requires that same carrier and cargo to arrive before expiry.
+
+A present engineering appointee cannot cancel post-capture production loss.
+Before the reconstruction deadline, baseline works lose 1 lot and produce no
+ordinary revenue; the specialty resumes when normal production returns.

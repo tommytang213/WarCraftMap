@@ -103,6 +103,18 @@ class OfficeTests(unittest.TestCase):
         self.assertEqual(g["WC3PocOfficeTurnover"][1], count)
         self.assertEqual(self.gold, 60)
 
+    def test_present_engineer_cannot_cancel_capture_disruption(self):
+        g = self.s
+        self.assertTrue(g["WC3Poc_OfficeAppoint"](0, 1, 2))
+        g["WC3PocPortRepairUntil"][1] = 8
+        minute = g["WC3Poc_CivicMinute"]
+        minute()
+        self.assertEqual((g["WC3PocMarketOffer"][19], g["WC3PocCivicCredits"][1]), (6,0))
+        self.assertEqual(g["WC3Poc_OfficeOnDuty"](1), 2)
+        g["WC3PocCouncilRounds"] = 8
+        minute()
+        self.assertEqual((g["WC3PocMarketOffer"][19], g["WC3PocCivicCredits"][1]), (9,6))
+
     def test_occupation_disrupts_new_work_not_saved_assets_and_can_be_rebuilt_once(self):
         g = self.s
         g["WC3PocPortRepairUntil"][1] = 11

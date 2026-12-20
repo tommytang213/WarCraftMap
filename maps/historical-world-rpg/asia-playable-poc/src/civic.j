@@ -223,12 +223,15 @@ function WC3Poc_CivicMinute takes nothing returns nothing
             set key = port * 16 + g
             set cap = WC3PocOfferCap[key]
             set stock = WC3PocMarketOffer[key]
-            set output = WC3Poc_OfficeStock(port, WC3PocCivicLevel[port], cap, stock)
-            set admitted = IMaxBJ(0, IMinBJ(output, cap - stock))
             set credits = 0
             if WC3PocPortRepairUntil[port] > WC3PocCouncilRounds then
-                set admitted = IMaxBJ(0, IMinBJ(output - 1, cap - stock))
-            elseif admitted > 0 then
+                // Disrupted works produce less regardless of staffing.
+                set admitted = IMaxBJ(0, IMinBJ(WC3PocCivicLevel[port] - 1, cap - stock))
+            else
+                set output = WC3Poc_OfficeStock(port, WC3PocCivicLevel[port], cap, stock)
+                set admitted = IMaxBJ(0, IMinBJ(output, cap - stock))
+            endif
+            if admitted > 0 and WC3PocPortRepairUntil[port] <= WC3PocCouncilRounds then
                 // Credits are earned only by base production actually admitted.
                 // Extra office output helps supply, not a second base payout.
                 set credits = WC3Poc_OfficeRevenue(port, stock, cap, IMinBJ(admitted, WC3PocCivicLevel[port]) * 3)
