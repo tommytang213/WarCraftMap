@@ -482,6 +482,62 @@ function WC3Poc_WarehouseMenuAdd takes integer i, integer action, string label r
     set WC3PocWarehouseMenuButton[i * 16 + action] = DialogAddButton(WC3PocWarehouseMenu[i], label, 0)
 endfunction
 
+// A single read-only walk of the same admissible sequence as WarehouseBatch.
+// Save or verify each lot's provenance before accepting a quantity.
+function WC3Poc_WarehouseBulkQuote takes player p, integer i, integer port, unit carrier, integer good, integer wanted, boolean deposit, boolean snapshot returns integer
+    local integer row = WC3Poc_WarehouseRow(i, port)
+    local integer limit = 0
+    local integer count = 0
+    local integer slot = 0
+    local integer dispatch = WC3PocDispatchActive[i]
+    local integer reserved = 0
+    local integer basis = 0
+    local integer origin = 0
+    local integer key = 0
+    local integer bound = 0
+    if good < 1 or good > WC3PocMarketGoods or carrier == null or wanted < 1 or wanted > 8 or not WC3Poc_WarehouseAccess(p, i, port) or WC3Poc_FindPortMatching(p, carrier, port) != port then
+        return 0
+    endif
+    if deposit then
+        set limit = 8 - WC3PocWarehouseCount[row]
+        if dispatch != 0 and WC3PocDispatchGood[dispatch] == good then
+            set reserved = WC3PocDispatchLots[dispatch]
+        endif
+        set bound = WC3PocCargo[i * 16 + good]
+        set slot = reserved
+    else
+        set limit = WC3Poc_HoldCapacity(i, carrier) - WC3PocCargoUsed[i]
+        set bound = WC3PocWarehouseCount[row]
+    endif
+    loop
+        exitwhen slot >= bound or count >= limit or count >= wanted
+        if deposit then
+            set key = WC3Poc_LotBase(i, good) + slot
+            exitwhen WC3PocLotIllicit[key]
+            set basis = WC3PocLotBasis[key]
+            set origin = WC3PocLotOrigin[key]
+        else
+            set key = row * 8 + slot
+            if WC3PocWarehouseGood[key] == good then
+                set basis = WC3PocWarehouseBasis[key]
+                set origin = WC3PocWarehouseOrigin[key]
+            endif
+        endif
+        if deposit or WC3PocWarehouseGood[key] == good then
+            set key = i * 8 + count
+            if snapshot then
+                set WC3PocWarehouseBulkBasis[key] = basis
+                set WC3PocWarehouseBulkOrigin[key] = origin
+            elseif WC3PocWarehouseBulkBasis[key] != basis or WC3PocWarehouseBulkOrigin[key] != origin then
+                return 0
+            endif
+            set count = count + 1
+        endif
+        set slot = slot + 1
+    endloop
+    return count
+endfunction
+
 function WC3Poc_WarehouseMenuShow takes player p, integer i, integer mode returns nothing
     local integer port = WC3Poc_LocalPort(p)
     local integer row = WC3Poc_WarehouseRow(i, port)
@@ -501,11 +557,11 @@ function WC3Poc_WarehouseMenuShow takes player p, integer i, integer mode return
     endif
     if WC3Poc_WarehouseAccess(p, i, port) then
         call DialogSetMessage(WC3PocWarehouseMenu[i], WC3PocPortName[port] + " | Private warehouse: " + I2S(WC3PocWarehouseCount[row]) + "/8.")
-        if mode == 1 or mode == 2 then
+        if mode == 1 or mode == 2 or mode == 6 or mode == 7 then
             set g = 1
             loop
                 exitwhen g > WC3PocMarketGoods
-                if mode == 1 then
+                if mode == 1 or mode == 6 then
                     set count = WC3PocCargo[i * 16 + g]
                 else
                     set count = WC3Poc_WarehouseKindCount(row, g)
@@ -516,6 +572,24 @@ function WC3Poc_WarehouseMenuShow takes player p, integer i, integer mode return
                 set g = g + 1
             endloop
             call WC3Poc_WarehouseMenuAdd(i, 13, "Back to the warehouse")
+        elseif mode == 4 or mode == 5 then
+            set g = WC3PocWarehouseBulkGood[i]
+            set count = WC3Poc_WarehouseBulkQuote(p, i, port, WC3PocWarehouseMenuShip[i], g, 8, mode == 4, true)
+            set WC3PocWarehouseBulkLimit[i] = count
+            if count == 0 then
+                call DialogSetMessage(WC3PocWarehouseMenu[i], "No eligible lots fit this move.")
+            elseif mode == 4 then
+                call DialogSetMessage(WC3PocWarehouseMenu[i], "Choose lots to store: " + WC3PocGoodName[g])
+            else
+                call DialogSetMessage(WC3PocWarehouseMenu[i], "Choose lots to withdraw: " + WC3PocGoodName[g])
+            endif
+            set g = 1
+            loop
+                exitwhen g > count
+                call WC3Poc_WarehouseMenuAdd(i, g, "Move exactly " + I2S(g))
+                set g = g + 1
+            endloop
+            call WC3Poc_WarehouseMenuAdd(i, 13, "Back to the warehouse")
         elseif mode == 3 then
             call DialogSetMessage(WC3PocWarehouseMenu[i], "Donate 1 rice lot without payment?")
             call WC3Poc_WarehouseMenuAdd(i, 12, "Confirm rice donation")
@@ -523,6 +597,8 @@ function WC3Poc_WarehouseMenuShow takes player p, integer i, integer mode return
         else
             call WC3Poc_WarehouseMenuAdd(i, 7, "Store cargo by the lot")
             call WC3Poc_WarehouseMenuAdd(i, 8, "Withdraw cargo by the lot")
+            call WC3Poc_WarehouseMenuAdd(i, 10, "Store several lots")
+            call WC3Poc_WarehouseMenuAdd(i, 11, "Withdraw several lots")
             if WC3PocSteward[port] == i + 1 and WC3Poc_WarehouseKindCount(row, 1) > 0 then
                 call WC3Poc_WarehouseMenuAdd(i, 9, "Donate rice to the public shelf")
             endif
@@ -539,6 +615,8 @@ function WC3Poc_WarehouseMenuAction takes player p, integer i, integer action re
     local integer mode = WC3PocWarehouseMenuMode[i]
     local unit carrier = WC3PocCarrier[i]
     local boolean moved = false
+    local integer quantity = 0
+    local integer good = 0
     if WC3PocCargoUsed[i] == 0 then
         set carrier = WC3PocPortVisitor[i]
     endif
@@ -550,6 +628,19 @@ function WC3Poc_WarehouseMenuAction takes player p, integer i, integer action re
         set mode = 0
     elseif mode == 0 and action >= 7 and action <= 9 then
         set mode = action - 6
+    elseif mode == 0 and (action == 10 or action == 11) then
+        set mode = action - 4
+    elseif (mode == 6 or mode == 7) and action >= 1 and action <= WC3PocMarketGoods and carrier != null and carrier == WC3PocWarehouseMenuShip[i] then
+        set WC3PocWarehouseBulkGood[i] = action
+        set mode = mode - 2
+    elseif (mode == 4 or mode == 5) and action >= 1 and action <= 8 then
+        set good = WC3PocWarehouseBulkGood[i]
+        if carrier != null and carrier == WC3PocWarehouseMenuShip[i] and action <= WC3PocWarehouseBulkLimit[i] and WC3Poc_WarehouseBulkQuote(p, i, port, carrier, good, action, mode == 4, false) == action then
+            set quantity = WC3Poc_WarehouseBatch(p, port, good, action, mode == 4)
+            call WC3Poc_Say(p, "Warehouse lots moved: " + I2S(quantity) + ".")
+        else
+            call WC3Poc_Say(p, "Warehouse lots, carrier or capacity changed. Nothing moved.")
+        endif
     elseif action == 13 then
         set mode = 0
     elseif mode == 3 and action == 12 then

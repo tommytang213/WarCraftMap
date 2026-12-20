@@ -160,3 +160,7 @@
     integer array WC3PocRecordsPage
     integer array WC3PocRecordsChroniclePage
     integer array WC3PocRecordsStoryPage
+    integer array WC3PocWarehouseBulkGood
+    integer array WC3PocWarehouseBulkLimit
+    integer array WC3PocWarehouseBulkBasis
+    integer array WC3PocWarehouseBulkOrigin

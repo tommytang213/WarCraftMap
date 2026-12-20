@@ -248,7 +248,9 @@ class PanelTests(unittest.TestCase):
                  WC3Poc_WarehouseMenuShow=lambda *a:calls.append(("show",*a)),
                  WC3Poc_WarehouseDeposit=lambda *a:calls.append(("deposit",*a)) or True,
                  WC3Poc_WarehouseWithdraw=lambda *a:calls.append(("withdraw",*a)) or True,
-                 WC3Poc_WarehouseDonate=lambda *a:calls.append(("donate",*a)) or True)
+                 WC3Poc_WarehouseDonate=lambda *a:calls.append(("donate",*a)) or True,
+                 WC3PocWarehouseBulkGood={}, WC3PocWarehouseBulkLimit={}, I2S=str,
+                 WC3Poc_WarehouseBatch=lambda *a:0, WC3Poc_WarehouseBulkQuote=lambda *a:0)
         run_functions(g, [(SRC,"WC3Poc_WarehouseMenuAction")])
         action = g["WC3Poc_WarehouseMenuAction"]
         action(0,0,1)
