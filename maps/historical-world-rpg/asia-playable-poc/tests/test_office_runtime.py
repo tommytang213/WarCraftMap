@@ -103,6 +103,47 @@ class OfficeTests(unittest.TestCase):
         self.assertEqual(g["WC3PocOfficeTurnover"][1], count)
         self.assertEqual(self.gold, 60)
 
+    def test_legacy_capture_through_denied_and_paid_civic_rebuild(self):
+        g = self.s
+        paid = []
+        owner = [7]
+        g.update(
+            gg_unit_h00T_0359="legacy-guangzhou", gg_unit_h00T_0043="legacy-tainan",
+            gg_unit_h00T_0616="legacy-manila", WC3PocOriginalOwner={1: 7},
+            GetTriggerUnit=lambda: "legacy-guangzhou", GetOwningPlayer=lambda _: owner[0],
+            GetWidgetLife=lambda _: 50.0, GetUnitTypeId=lambda _: "h00T",
+        )
+        run_functions(g, [(HERE / "src/sovereignty.j", "WC3Poc_" + n)
+                          for n in ("OriginalResidence", "OriginalSovereign", "OriginalSeatChanged")])
+        self.assertTrue(g["WC3Poc_OfficeAppoint"](0, 1, 2))
+        g["WC3PocCivicSavings"][1] = 17
+        g["WC3Poc_StoryCost"] = lambda p, gold, lumber: paid.append((p, gold, lumber)) or True
+        capture, minute = g["WC3Poc_OriginalSeatChanged"], g["WC3Poc_CivicMinute"]
+        repair = g["WC3Poc_CivicRebuild"]
+        owner[0] = 6
+        capture()
+        self.assertEqual((g["WC3PocOriginalOwner"][1], g["WC3PocPoliticalOwner"][1]), (6, 2))
+        self.assertEqual((g["WC3Poc_OfficeOnDuty"](1), g["WC3PocPortRepairUntil"][1]), (0, 11))
+        minute()
+        self.assertEqual((g["WC3PocMarketOffer"][19], g["WC3PocCivicCredits"][1]), (6, 0))
+        self.open = False
+        repair(0, 1)
+        self.assertEqual(paid, [])
+        self.open = True
+        g["WC3PocPoliticalPressure"][1] = 5
+        repair(0, 1)
+        self.assertEqual(paid, [])
+        self.assertEqual(g["WC3PocPortRepairUntil"][1], 11)
+        g["WC3PocPoliticalPressure"][1] = 4
+        repair(0, 1)
+        repair(0, 1)
+        capture()  # A duplicate notice does not reopen the reconstruction window.
+        self.assertEqual(paid, [(0, 35, 8)])
+        self.assertEqual(g["WC3PocPortRepairUntil"][1], 7)
+        minute()
+        self.assertEqual((g["WC3PocMarketOffer"][19], g["WC3PocCivicCredits"][1]), (8, 6))
+        self.assertEqual((g["WC3PocCivicSavings"][1], g["WC3PocSteward"][1]), (17, 1))
+
     def test_present_engineer_cannot_cancel_capture_disruption(self):
         g = self.s
         self.assertTrue(g["WC3Poc_OfficeAppoint"](0, 1, 2))

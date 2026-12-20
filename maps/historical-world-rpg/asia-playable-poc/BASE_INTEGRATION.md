@@ -267,3 +267,12 @@ pay the usual cost, and bring the exact unit to the chosen harbor.
 Completing it once changes local silk, landings, or ceramics. The
 bilateral alliance and live trade access gate new orders; a completed
 or higher rank does not mint a second starter commission.
+
+The Guangzhou fixture now drives the original seat-transfer handler through
+the civic production and payment paths. Capture vacates the engineering
+appointment, reduces the next work cycle from 2 lots to 1 and pays no civic
+revenue. Closed trade or blockade prevents early repair without charging.
+When open, 35 gold and 8 lumber restore ordinary production once. A duplicate
+owner notice does not undo the repair. Customs ownership, charter and savings
+stay intact. The fixture simulates the owner-change native; live Reforged
+verification is still required.
