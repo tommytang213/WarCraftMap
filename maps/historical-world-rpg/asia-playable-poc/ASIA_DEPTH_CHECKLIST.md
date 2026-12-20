@@ -261,3 +261,16 @@ requirement. Both the local order and delegated member repairs use the
 charter's current quote. Delegated repairs still preserve 5 gold and 1
 hardwood lot. This favors recovery after a campaign, while the Merchant
 League specializes in foreign receipts and the Granary Compact in relief.
+
+**Two financed career paths (offline):** Starting from the same modeled
+85 gold and 30 lumber, one captain runs ordinary freight, then funds
+Manila's Cargo Survey Office and crosses to Tayouan with its licensed
+timber. Another runs a different set of ordinary freight, pays for the
+Hangzhou and Hue schools in order, and sails the licensed rice route.
+Their starting funds, civic tier, trust and time are explicit fixture
+assumptions, not claims about original starting resources or hours to
+earn them. Each has one continuous wallet, cargo ledger, exact carrier,
+and market stock. Actual earlier voyage proceeds cover the cash tuition.
+A depleted port refills on the real market tick rather than a fixture
+reset. The late branch checks a closed destination, posts its own bond,
+spends actual cargo and settles once.

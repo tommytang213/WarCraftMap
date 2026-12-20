@@ -713,3 +713,135 @@ class MerchantRuntimeTests(unittest.TestCase):
         s["WC3PocAllegiance"][buyer]=4
         self.trade(port,True)
         self.assertEqual(treasury[governor],12)
+
+    def test_two_trade_careers_reinvest_actual_freight_proceeds_in_specialist_research(self):
+        import json
+        import tempfile
+        from institution_catalog import compile_institutions
+        from port_catalog import compile_dispatches, compile_markets
+
+        def catalog(name):
+            return json.loads((SRC.parent/"scenario"/(name+".json")).read_text())
+
+        def seed_function(name, marker):
+            return f"function {name} takes nothing returns nothing\n    // @{marker}@\nendfunction\n".encode()
+
+        market, routes, studies = (catalog(v) for v in ("markets","dispatches","branch-research"))
+        companies = {row["id"]:row for row in catalog("company-roster")["companies"]}
+        by_id = {row["id"]:row for row in routes["dispatches"]+routes["licensed"]}
+        by_school = {row["id"]:row for row in studies["institutions"]}
+        setup = (
+            compile_markets(market,seed_function("SeedMarkets","PORT_MARKET_CATALOG"),11) +
+            compile_dispatches(routes,seed_function("SeedRoutes","DISPATCH_CATALOG"),market) +
+            compile_institutions(studies,seed_function("SeedStudies","BRANCH_RESEARCH"),companies,routes["licensed"])
+        )
+        cases = (
+            ("Manila timber", (2,15,21), (5,), 24, 1611),
+            ("Hue rice", (1,11,14,21), (4,9), 25, 1682),
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            seed = Path(tmp)/"career.j"
+            seed.write_bytes(setup)
+            for path, voyages, syllabus, license_id, year in cases:
+                with self.subTest(path=path):
+                    self.setUp()
+                    s = self.s
+                    for field in ("DispatchFrom DispatchTo DispatchPay DispatchTitle DispatchBrief DispatchCarrier "
+                                  "DispatchDeadline DispatchClosed PortName BranchStudyDone BranchStudyYear "
+                                  "BranchStudyName BranchStudyPort BranchStudyRequires BranchStudyStudy BranchStudyTrust "
+                                  "BranchStudyGold BranchStudyLumber BranchStudyEarlyPremium BranchStudyCompany "
+                                  "BranchStudyForCompany BranchStudyTrade OriginalRank").split():
+                        s["WC3Poc"+field] = defaultdict(int)
+                    self.cash = 85
+                    timber = [30]
+                    reserve = []
+                    location, denied, lessons = [1], set(), []
+                    def pay(p,g,l):
+                        if timber[0] < l or not self.cost(p,g,l):
+                            return False
+                        timber[0] -= l
+                        return True
+                    s.update(Player=int, WC3PocDispatchCount=0, WC3PocBranchStudyCount=0, WC3PocPortCount=11,
+                             WC3Poc_StoryCost=pay, udg_Date=[1591], ModuloInteger=lambda a,b:a%b,
+                             GetUnitName=str, WC3Poc_MarketPort=lambda p:location[0],
+                             WC3Poc_PoliticalTradeOpen=lambda p,k:k not in denied,
+                             WC3Poc_FindPortMatching=lambda p,u,k:k if u=="career-hull" and k==location[0] else 0,
+                             IsPlayerAlly=lambda a,b:(a,b) in {(0,7),(7,0)},
+                             WC3Poc_VeteranFreight=lambda p,u:reserve.append((p,u)))
+                    s["WC3PocOriginalRank"][0]=3
+                    s["WC3PocPortVisitor"][0]="career-hull"
+                    s["WC3PocPortName"].update({i:f"port {i}" for i in range(1,12)})
+                    run_functions(s, [(seed,v) for v in ("SeedMarkets","SeedRoutes","SeedStudies")] +
+                                  [(SRC/file,"WC3Poc_"+name) for file,names in (
+                                      ("country_identity.j","OriginalSponsor"),
+                                      ("country.j","SponsorDispatchKind DispatchWindow"),
+                                      ("institutions.j","BranchStudyPrice BranchStudyBlock StudyBranch"),
+                                      ("dispatch.j","DispatchOffer DispatchRenewable DispatchBook DispatchStart DispatchClose"),
+                                      ("market.j","MarketRestock"),
+                                  ) for name in names.split()])
+                    for fn in ("SeedMarkets","SeedRoutes","SeedStudies"):
+                        s[fn]()
+
+                    def sail(n, obstruct=False):
+                        leg=by_id[n]
+                        origin, dst, good, lots = (leg[k] for k in ("origin","destination","good","lots"))
+                        location[0] = origin
+                        # No transition resets cash, hold, local trust, or markets.
+                        # A depleted origin must recover via the actual restock
+                        # tick (the normal game timer runs it every 150 seconds).
+                        for _ in range(5):
+                            if s["WC3PocMarketOffer"][origin*16+good] >= lots:
+                                break
+                            s["WC3Poc_MarketRestock"]()
+                            s["WC3PocCouncilRounds"] += 2
+                        if not s["WC3Poc_DispatchOffer"](n):
+                            s["WC3PocCouncilRounds"] += 3
+                        quoted=s["WC3Poc_MarketLotEstimate"](0,origin,good,lots)
+                        self.assertGreaterEqual(quoted,0)
+                        before=self.cash
+                        self.assertGreaterEqual(before,quoted+10)
+                        for _ in range(lots):
+                            s["WC3Poc_Trade"](0,origin,good,True)
+                        self.assertEqual(self.cash,before-quoted)
+                        if obstruct:
+                            denied.add(dst)
+                            s["WC3Poc_DispatchStart"](0,0,n)
+                            self.assertEqual(self.cash,before-quoted)
+                            denied.remove(dst)
+                        s["WC3Poc_DispatchStart"](0,0,n)
+                        window=15 if good==1 else 12
+                        self.assertEqual(s["WC3PocDispatchDeadline"][0],s["WC3PocCouncilRounds"]+window)
+                        self.assertEqual(self.cash,before-quoted-10)
+                        location[0]=dst
+                        s["WC3PocCouncilRounds"] += 2
+                        s["WC3Poc_DispatchClose"](0,0,True)
+                        self.assertEqual(self.cash,before-quoted+leg["gold"])
+                        self.assertEqual(s["WC3PocCargoUsed"][0],0)
+                        return leg["gold"]-quoted
+
+                    earned=sum(sail(n) for n in voyages)
+                    self.assertEqual(self.cash,85+earned)
+                    self.assertGreaterEqual(earned,sum(by_school[n]["gold"] for n in syllabus))
+                    s["WC3PocResearchStage"][0]=2
+                    # Trust elsewhere is established before this accounting scenario.
+                    for n in syllabus:
+                        school=by_school[n]
+                        loc=school["port"]
+                        s["WC3PocPortRespect"][loc] = max(s["WC3PocPortRespect"][loc],school["trust"])
+                        s["udg_Date"][0]=school["year"]-11
+                        before=self.cash
+                        s["WC3Poc_StudyBranch"](0,loc,n)
+                        self.assertEqual(self.cash,before)
+                        self.assertFalse(s["WC3PocBranchStudyDone"][n])
+                        s["udg_Date"][0]=school["year"]
+                        s["WC3Poc_StudyBranch"](0,loc,n)
+                        s["WC3Poc_StudyBranch"](0,loc,n)
+                        self.assertTrue(s["WC3PocBranchStudyDone"][n])
+                        self.assertEqual(self.cash,before-school["gold"])
+                        lessons.append(school["gold"])
+                    self.assertEqual(s["udg_Date"][0],year)
+                    earned_license=sail(license_id,obstruct=True)
+                    self.assertGreater(earned_license,0)
+                    self.assertEqual(self.cash,85+earned-sum(lessons)+earned_license)
+                    self.assertEqual(timber[0],30-sum(by_school[n]["lumber"] for n in syllabus))
+                    self.assertEqual(len(reserve),len(voyages)+1)
