@@ -8856,6 +8856,366 @@
           }
         }
       ]
+    },
+    {
+      "id": 222,
+      "port": 3,
+      "gate": {
+        "kind": "townPetition",
+        "value": 1
+      },
+      "title": "A Measure of Blue Dye",
+      "brief": "Dyer Lin will not charge by the bucket: his apprentice has found that one bucket holds less than the other.",
+      "routes": [
+        {
+          "destination": 3,
+          "costGold": 9,
+          "rewardGold": 31,
+          "costLumber": 0,
+          "rewardLumber": 0,
+          "reputation": 4,
+          "label": "Swap the small bucket for a marked jar",
+          "outcome": "The apprentice keeps both old buckets as evidence and puts the marked jar next to the scale.",
+          "impact": {
+            "kind": "defense",
+            "good": 0
+          }
+        },
+        {
+          "destination": 4,
+          "costGold": 14,
+          "rewardGold": 42,
+          "costLumber": 0,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Ask Hangzhou to honor orders by cloth length",
+          "outcome": "The next Hangzhou order names the cloth length and payment together, so the dye house cannot change the measure later.",
+          "impact": {
+            "kind": "demand",
+            "good": 4
+          }
+        }
+      ]
+    },
+    {
+      "id": 223,
+      "port": 4,
+      "gate": {
+        "kind": "townPetition",
+        "value": 1
+      },
+      "title": "The Weaver on the Lease",
+      "brief": "Widow Qiu can keep her loom if the landlord finally names her on the lease. Until now only her late husband could sign.",
+      "routes": [
+        {
+          "destination": 4,
+          "costGold": 9,
+          "rewardGold": 31,
+          "costLumber": 0,
+          "rewardLumber": 0,
+          "reputation": 4,
+          "label": "Have the guild witness Qius new lease",
+          "outcome": "Qiu keeps her own key and takes orders under her own name. The guild reads her terms aloud before anyone signs.",
+          "impact": {
+            "kind": "defense",
+            "good": 0
+          }
+        },
+        {
+          "destination": 3,
+          "costGold": 14,
+          "rewardGold": 42,
+          "costLumber": 0,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Guarantee a trial order with the Wenzhou dye house",
+          "outcome": "Wenzhou buys one bolt at an agreed price and accepts her signature on its receipt.",
+          "impact": {
+            "kind": "demand",
+            "good": 3
+          }
+        }
+      ]
+    },
+    {
+      "id": 224,
+      "port": 5,
+      "gate": {
+        "kind": "townPetition",
+        "value": 1
+      },
+      "title": "Water for the Far Jetty",
+      "brief": "Fisher Wen has put a water jar on the far jetty. The well keeper says it is all right until the bigger boats start filling barrels from it.",
+      "routes": [
+        {
+          "destination": 5,
+          "costGold": 9,
+          "rewardGold": 31,
+          "costLumber": 0,
+          "rewardLumber": 0,
+          "reputation": 4,
+          "label": "Keep the jar for crews carrying cups",
+          "outcome": "The harbor clerk posts the rule at the jar. Crews with barrels can still pay for a separate well run.",
+          "impact": {
+            "kind": "defense",
+            "good": 0
+          }
+        },
+        {
+          "destination": 2,
+          "costGold": 14,
+          "rewardGold": 42,
+          "costLumber": 0,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Bring a separate cistern order to Quanzhou",
+          "outcome": "The potter agrees to deliver one larger vessel. Wen keeps his drinking jar on the jetty.",
+          "impact": {
+            "kind": "demand",
+            "good": 6
+          }
+        }
+      ]
+    },
+    {
+      "id": 225,
+      "port": 6,
+      "gate": {
+        "kind": "townPetition",
+        "value": 1
+      },
+      "title": "A Missing Knot in the Roster",
+      "brief": "Pilot Iha is meant to teach a new signal every third afternoon. The roster gives him two watches on the same day and the student has already arrived.",
+      "routes": [
+        {
+          "destination": 6,
+          "costGold": 9,
+          "rewardGold": 31,
+          "costLumber": 0,
+          "rewardLumber": 0,
+          "reputation": 4,
+          "label": "Move one watch with the other pilot present",
+          "outcome": "Both pilots take one shift and the pupil learns the first signal before the wind changes.",
+          "impact": {
+            "kind": "defense",
+            "good": 0
+          }
+        },
+        {
+          "destination": 5,
+          "costGold": 14,
+          "rewardGold": 42,
+          "costLumber": 0,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Ask Tayouan for a replacement practice sail",
+          "outcome": "The Tayouan sailmaker cuts a small panel instead of billing the school for an ocean rig.",
+          "impact": {
+            "kind": "demand",
+            "good": 4
+          }
+        }
+      ]
+    },
+    {
+      "id": 226,
+      "port": 7,
+      "gate": {
+        "kind": "townPetition",
+        "value": 1
+      },
+      "title": "The Grains on the Floor",
+      "brief": "A rice sorter notices that a torn sack loses its last handful at every crossing. She wants a mat, not another steward with an account book.",
+      "routes": [
+        {
+          "destination": 7,
+          "costGold": 9,
+          "rewardGold": 31,
+          "costLumber": 0,
+          "rewardLumber": 0,
+          "reputation": 4,
+          "label": "Lay mats where unloaders cross",
+          "outcome": "The sorter weighs what she saves and returns it to the same sacks, without cutting any crew pay.",
+          "impact": {
+            "kind": "defense",
+            "good": 0
+          }
+        },
+        {
+          "destination": 8,
+          "costGold": 14,
+          "rewardGold": 42,
+          "costLumber": 0,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Buy Manila cloth on a separate receipt",
+          "outcome": "Manila makes a small repair order while the old rice weights stay on their original receipts.",
+          "impact": {
+            "kind": "demand",
+            "good": 4
+          }
+        }
+      ]
+    },
+    {
+      "id": 227,
+      "port": 8,
+      "gate": {
+        "kind": "townPetition",
+        "value": 1
+      },
+      "title": "The Sling That Failed",
+      "brief": "Pilar saw the sling fray before it snapped. The yard wants to charge the last porter for a whole crate that never left the platform.",
+      "routes": [
+        {
+          "destination": 8,
+          "costGold": 9,
+          "rewardGold": 31,
+          "costLumber": 0,
+          "rewardLumber": 0,
+          "reputation": 4,
+          "label": "Let Pilar show the old sling to the dock watch",
+          "outcome": "The watch sees the wear and clears the porter. The yard takes the old sling out of service.",
+          "impact": {
+            "kind": "defense",
+            "good": 0
+          }
+        },
+        {
+          "destination": 6,
+          "costGold": 14,
+          "rewardGold": 42,
+          "costLumber": 0,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Take the measurements to a Ryukyu sailmaker",
+          "outcome": "The sailmaker marks the rated load on new cloth; Pilar keeps the damaged piece for the inquiry.",
+          "impact": {
+            "kind": "demand",
+            "good": 4
+          }
+        }
+      ]
+    },
+    {
+      "id": 228,
+      "port": 9,
+      "gate": {
+        "kind": "townPetition",
+        "value": 1
+      },
+      "title": "Two Languages on One Board",
+      "brief": "An interpreter keeps being called from supper because a debt board lists the numbers in one language and the due dates in another.",
+      "routes": [
+        {
+          "destination": 9,
+          "costGold": 9,
+          "rewardGold": 31,
+          "costLumber": 0,
+          "rewardLumber": 0,
+          "reputation": 4,
+          "label": "Post a second reading of each full entry",
+          "outcome": "Both groups can read the same terms at the quay. The interpreter finally gets to eat with his family.",
+          "impact": {
+            "kind": "defense",
+            "good": 0
+          }
+        },
+        {
+          "destination": 1,
+          "costGold": 14,
+          "rewardGold": 42,
+          "costLumber": 0,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Carry matched receipt tiles to Guangzhou",
+          "outcome": "Guangzhou fires two matching tiles so each clerk can keep a copy rather than borrow the only original.",
+          "impact": {
+            "kind": "demand",
+            "good": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": 229,
+      "port": 10,
+      "gate": {
+        "kind": "townPetition",
+        "value": 1
+      },
+      "title": "A Mooring for the Early Boat",
+      "brief": "A night seller tied her empty prau to the short berth so the morning boats could use the long one. The clerk billed her for both.",
+      "routes": [
+        {
+          "destination": 10,
+          "costGold": 9,
+          "rewardGold": 31,
+          "costLumber": 0,
+          "rewardLumber": 0,
+          "reputation": 4,
+          "label": "Correct the berth ledger with a witness",
+          "outcome": "The clerk crosses out the second charge in public and leaves the short berth on the night roster.",
+          "impact": {
+            "kind": "defense",
+            "good": 0
+          }
+        },
+        {
+          "destination": 8,
+          "costGold": 14,
+          "rewardGold": 42,
+          "costLumber": 0,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Ask Manila for a separate short-berth ladder",
+          "outcome": "The new ladder lets crews use the short berth without borrowing the ladder from the passenger dock.",
+          "impact": {
+            "kind": "demand",
+            "good": 6
+          }
+        }
+      ]
+    },
+    {
+      "id": 230,
+      "port": 11,
+      "gate": {
+        "kind": "townPetition",
+        "value": 1
+      },
+      "title": "The Mat at the Letter House",
+      "brief": "A letter carrier has put down a mat for three waiting sailors. The keeper says the mat belongs inside, but two men have nowhere else to sit.",
+      "routes": [
+        {
+          "destination": 11,
+          "costGold": 9,
+          "rewardGold": 31,
+          "costLumber": 0,
+          "rewardLumber": 0,
+          "reputation": 4,
+          "label": "Leave the mat outside and mark the walking path",
+          "outcome": "The sailors wait without crowding the doorway; the keeper can see when the letter bag arrives.",
+          "impact": {
+            "kind": "defense",
+            "good": 0
+          }
+        },
+        {
+          "destination": 6,
+          "costGold": 14,
+          "rewardGold": 42,
+          "costLumber": 0,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Buy a sheltered bench with Ryukyu wood",
+          "outcome": "The bench takes the next waiting crew. The old mat goes back indoors dry.",
+          "impact": {
+            "kind": "demand",
+            "good": 6
+          }
+        }
+      ]
     }
   ]
 }
