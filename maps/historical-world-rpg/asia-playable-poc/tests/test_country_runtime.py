@@ -102,9 +102,9 @@ class CountryWritTests(unittest.TestCase):
 
     def test_rank_four_works_warrant_keeps_prerequisites_and_debits_once(self):
         civic = SRC.with_name("civic.j")
-        for field in ("SponsorWorksSpent Steward CivicLevel CivicGood CivicWorkName ResearchStage OfferCap MarketOffer GoodName TechTitle").split():
+        for field in ("SponsorWorksSpent Steward CivicLevel CivicGood CivicWorkName ResearchStage OfferCap MarketOffer GoodName TechTitle PortRepairUntil PoliticalPressure").split():
             self.s["WC3Poc"+field] = defaultdict(int)
-        self.s["I2S"] = str
+        self.s.update(I2S=str, WC3PocCouncilRounds=10)
         run_functions(self.s, [(SRC,"WC3Poc_"+fn) for fn in
                                ("SponsorWorksKind","SponsorWorksPrice","SponsorWorksPay")] +
                               [(civic,"WC3Poc_CivicImprove")])
@@ -126,6 +126,17 @@ class CountryWritTests(unittest.TestCase):
             self.assertEqual((self.accounts[p],self.s["WC3PocCivicLevel"][port]),(39,0))
             self.assertFalse(self.s["WC3PocSponsorWorksSpent"][p])
             self.accounts[p] = 40
+            current = self.s["WC3PocCouncilRounds"]
+            self.s["WC3PocPortRepairUntil"][port] = current + 1
+            works(p,port)
+            self.s["WC3PocPortRepairUntil"][port] = current
+            self.s["WC3PocPoliticalPressure"][port] = 5
+            works(p,port)
+            self.assertEqual((self.accounts[p],self.s["WC3PocCivicLevel"][port]),(40,0))
+            self.assertFalse(self.s["WC3PocSponsorWorksSpent"][p])
+            self.assertEqual((self.s["WC3PocOfferCap"][16*port+good],
+                              self.s["WC3PocMarketOffer"][16*port+good]),(0,0))
+            self.s["WC3PocPoliticalPressure"][port] = 0
             self.allies.remove((sponsor,p))
             works(p,port)
             self.assertFalse(self.s["WC3PocSponsorWorksSpent"][p])

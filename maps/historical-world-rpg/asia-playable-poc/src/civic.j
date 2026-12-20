@@ -21,6 +21,8 @@ function WC3Poc_CivicImprove takes player p, integer port returns nothing
         call WC3Poc_Say(p, "Only the local steward can improve the works.")
     elseif level >= 3 then
         call WC3Poc_Say(p, "This site's production is fully improved.")
+    elseif WC3PocPortRepairUntil[port] > WC3PocCouncilRounds or WC3PocPoliticalPressure[port] >= 5 then
+        call WC3Poc_Say(p, "Works cannot expand during reconstruction or a blockade. Your funds and any sponsor warrant were not used.")
     elseif WC3PocResearchStage[i] < level + 1 then
         call WC3Poc_Say(p, "Fund " + WC3PocTechTitle[level + 1] + " first.")
     elseif WC3Poc_SponsorWorksPay(p, good, 60 + 35 * level, 15 + 8 * level) then

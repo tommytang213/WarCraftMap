@@ -282,3 +282,9 @@ if the selection is the exact loaded carrier. A vessel with no physical
 inventory can still have trade lots. The summary points to the detailed
 market manifest, without treating physical items as cargo, inspecting a
 different selected unit's hold, discarding lots or altering freight.
+
+A steward may not buy a new works tier while capture recovery is still active
+or the port is blockaded. This prevents a tier purchase from adding stock
+and capacity before the damaged works reopen. Denial preserves both funds
+and the original rank-based sponsor warrant. Reconstruction, ordinary
+research and bank access keep their separate rules.
