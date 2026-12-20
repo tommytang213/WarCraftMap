@@ -8324,6 +8324,86 @@
           }
         }
       ]
+    },
+    {
+      "id": 209,
+      "port": 5,
+      "gate": {
+        "kind": "civicGrant",
+        "value": 0
+      },
+      "title": "Ink from Both Accounts",
+      "brief": "Tayouan's two funded networks share a writing desk. Fishers want sturdy boards for the public price list; the school wants a second slate.",
+      "routes": [
+        {
+          "destination": 5,
+          "costGold": 10,
+          "costLumber": 3,
+          "rewardGold": 39,
+          "rewardLumber": 0,
+          "reputation": 4,
+          "label": "Put the public price board beside the repair yard",
+          "outcome": "The yard reserves its offcuts for local sale and opens the price board to both networks.",
+          "impact": {
+            "kind": "offer",
+            "good": 6
+          }
+        },
+        {
+          "destination": 6,
+          "costGold": 14,
+          "costLumber": 0,
+          "rewardGold": 46,
+          "rewardLumber": 1,
+          "reputation": 3,
+          "label": "Pool orders for a glazed slate from Ryukyu",
+          "outcome": "Ryukyu takes a new ceramic order with both accounts named. Neither network has to surrender its own books.",
+          "impact": {
+            "kind": "demand",
+            "good": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": 210,
+      "port": 9,
+      "gate": {
+        "kind": "civicGrant",
+        "value": 0
+      },
+      "title": "A Lamp at the Shared Quay",
+      "brief": "Haojing's public grant keeps a common reception bench open. Night crews ask for a lit waiting point, but rice sellers want more room for small orders.",
+      "routes": [
+        {
+          "destination": 9,
+          "costGold": 10,
+          "costLumber": 2,
+          "rewardGold": 38,
+          "rewardLumber": 0,
+          "reputation": 4,
+          "label": "Light the pier and put the bench on the night watch roster",
+          "outcome": "The watch can see the waiting crews and keeps an eye on the shared bench without joining either network.",
+          "impact": {
+            "kind": "defense",
+            "good": 0
+          }
+        },
+        {
+          "destination": 1,
+          "costGold": 14,
+          "costLumber": 0,
+          "rewardGold": 48,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Send a separately paid rice order to Guangzhou",
+          "outcome": "Guangzhou gets a small rice order under both clerks' signatures; neither network controls the buyer list.",
+          "impact": {
+            "kind": "demand",
+            "good": 1
+          }
+        }
+      ]
     }
   ]
 }

@@ -426,6 +426,51 @@ class StoryIntegrationTests(unittest.TestCase):
                     tick()
                     self.assertEqual((g["WC3PocGazetteAskNow"][key], g["WC3PocGazetteBidNow"][key]), before)
 
+    def test_funded_capital_opens_distinct_civic_stories_without_affiliation(self):
+        self.load_compiled_campaign()
+        g = self.s
+        for field in ("FaithCivicGrant", "FreePort", "Steward", "Commonwealth",
+                      "CommonwealthTreasury", "Allegiance", "PoliticalPressure",
+                      "Faith", "CommonwealthMember"):
+            g["WC3Poc" + field] = defaultdict(int)
+        run_functions(g, [(SRC / "commonwealth.j", "WC3Poc_Commonwealth" + name)
+                          for name in ("Capital", "Governs")] +
+                         [(SRC / "faith.j", "WC3Poc_FaithCivic")])
+        grant = g["WC3Poc_FaithCivic"]
+        gate = g["WC3Poc_StoryGateOpen"]
+        for story, port, captain, field, index in (
+            (209, 5, 0, "OfferCap", 5 * 16 + 6),
+            (210, 9, 1, "PoliticalDefense", 9),
+        ):
+            self.assertFalse(gate(story))
+            for name, slot, value in (
+                ("FreePort", captain, port), ("Steward", port, captain + 1),
+                ("Commonwealth", captain, True), ("Allegiance", captain, 0),
+                ("CommonwealthTreasury", captain, 13), ("PoliticalOwner", port, 0),
+                ("FreeFormerFaction", port, 1), ("Faith", captain, 2),
+            ):
+                g["WC3Poc" + name][slot] = value
+            self.assertFalse(gate(story))
+            self.assertTrue(grant(captain, captain, port, True))
+            self.assertEqual(g["WC3PocCommonwealthTreasury"][captain], 4)
+            self.assertEqual(g["WC3PocFaith"][captain], 2)
+            self.assertTrue(gate(story))
+            g["WC3PocPoliticalPressure"][port] = 5
+            self.assertFalse(gate(story))
+            g["WC3PocPoliticalPressure"][port] = 0
+            self.assertTrue(gate(story))
+            actor = f"p{captain}a"
+            self.positions[actor] = port
+            g["WC3PocCurrentStory"][captain] = story
+            before = g["WC3Poc" + field][index]
+            g["WC3Poc_StoryPick"](captain, captain, 0)
+            g["WC3Poc_StoryClose"](captain, captain, True)
+            self.assertEqual(g["WC3Poc" + field][index], before + 1)
+            self.assertTrue(grant(captain, captain, port, False))
+            self.assertFalse(gate(story))
+            self.assertEqual(g["WC3Poc" + field][index], before + 1)
+            self.assertEqual(g["WC3PocCommonwealthTreasury"][captain], 4)
+
     def test_early_and_late_routes_keep_live_journal_and_pay_once_in_one_campaign_state(self):
         for side in (0, 1):
             with self.subTest(route=side):
