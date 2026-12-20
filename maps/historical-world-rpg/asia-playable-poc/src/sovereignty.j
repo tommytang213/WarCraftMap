@@ -76,6 +76,7 @@ function WC3Poc_OriginalSeatChanged takes nothing returns nothing
     endif
     set owner = WC3Poc_OriginalSovereign(port)
     if owner != null and WC3PocOriginalOwner[port] != null and owner != WC3PocOriginalOwner[port] then
+        set WC3PocOriginalSeatEpoch[port] = WC3PocOriginalSeatEpoch[port] + 1
         // A real sovereign transfer ends this appointment. Existing charter
         // ownership, balances, and trade authority stay on their own ledgers.
         call WC3Poc_OfficeVacate(port)

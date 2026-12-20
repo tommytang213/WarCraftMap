@@ -421,6 +421,60 @@ function WC3Poc_CompanyConvoy takes player p, integer i returns nothing
     set carrier = null
 endfunction
 
+// One sealed lot per captain. It is removed from their private warehouse at
+// pickup; it never becomes normal cargo, rations, treasury income or a pursuit reward.
+function WC3Poc_FieldSupplyCampaign takes integer f, integer rival, integer source, integer target, integer epoch, unit front returns boolean
+    return f > 0 and rival > 0 and source > 0 and target > 0 and source != target and WC3PocFactionSeat[f] == source and WC3PocPoliticalOwner[source] == f and WC3PocPoliticalOwner[target] == rival and WC3PocCoastalWar[f] == rival and WC3PocCoastalWar[rival] == f and WC3PocWarEpisode[f] == epoch and WC3PocFactionCampaignGoal[f] == target and WC3PocFrontStage[f] > 0 and WC3PocFrontAssault[f] == front and WC3Poc_FrontAlive(front)
+endfunction
+
+function WC3Poc_FieldSupplyPickup takes player p, integer i, integer key, integer source, integer target, integer epoch, unit front returns boolean
+    local integer f = WC3PocAllegiance[i]
+    local integer rival = WC3PocCoastalWar[f]
+    local integer row = WC3Poc_WarehouseRow(i, source)
+    local unit u = WC3PocCompanyUnit[key]
+    if p != Player(i) or key <= i * 8 or key > i * 8 + 4 or WC3PocFieldSupplyTarget[i] != 0 or not WC3Poc_FieldSupplyCampaign(f, rival, source, target, epoch, front) or not WC3Poc_CrewAlive(u, p) or IsUnitIllusion(u) or IsUnitLoaded(u) or IsUnitHidden(u) or WC3PocCompanyRations[key] <= 0 or WC3Poc_FindPort(p, u) != source or not WC3Poc_WarehouseAccess(p, i, source) or WC3Poc_WarehouseKindCount(row, 1) < 1 then
+        set u = null
+        return false
+    endif
+    call WC3Poc_WarehouseSpend(row, 1, 1)
+    set WC3PocFieldSupplySource[i] = source
+    set WC3PocFieldSupplyTarget[i] = target
+    set WC3PocFieldSupplyFaction[i] = f
+    set WC3PocFieldSupplyRival[i] = rival
+    set WC3PocFieldSupplyEpoch[i] = epoch
+    set WC3PocFieldSupplyKey[i] = key
+    set WC3PocFieldSupplyCourier[i] = u
+    set WC3PocFieldSupplyFront[i] = front
+    set u = null
+    return true
+endfunction
+
+function WC3Poc_FieldSupplyClear takes integer i returns nothing
+    set WC3PocFieldSupplySource[i] = 0
+    set WC3PocFieldSupplyTarget[i] = 0
+    set WC3PocFieldSupplyFaction[i] = 0
+    set WC3PocFieldSupplyRival[i] = 0
+    set WC3PocFieldSupplyEpoch[i] = 0
+    set WC3PocFieldSupplyKey[i] = 0
+    set WC3PocFieldSupplyCourier[i] = null
+    set WC3PocFieldSupplyFront[i] = null
+endfunction
+
+function WC3Poc_FieldSupplyDeliver takes player p, integer i, integer key returns boolean
+    local integer f = WC3PocFieldSupplyFaction[i]
+    local integer port = WC3PocFieldSupplyTarget[i]
+    local unit u = WC3PocFieldSupplyCourier[i]
+    if p != Player(i) or f == 0 or WC3PocAllegiance[i] != f or key <= i * 8 or key > i * 8 + 4 or key != WC3PocFieldSupplyKey[i] or not WC3Poc_FieldSupplyCampaign(f, WC3PocFieldSupplyRival[i], WC3PocFieldSupplySource[i], port, WC3PocFieldSupplyEpoch[i], WC3PocFieldSupplyFront[i]) or WC3PocFrontStage[f] < 2 or WC3PocFactionSupplyReserve[f] >= 3 or not WC3Poc_OperatingCompany(key, u, f, port) or IsUnitIllusion(u) then
+        set u = null
+        return false
+    endif
+    call WC3Poc_FieldSupplyClear(i)
+    set WC3PocFactionSupplyReserve[f] = WC3PocFactionSupplyReserve[f] + 1
+    set WC3PocCompanyFieldWork[key] = true
+    set u = null
+    return true
+endfunction
+
 // Use local pre-positioned warehouse stock, never a bonded lot or public rice.
 function WC3Poc_CompanyConvoyStore takes player p, integer i returns nothing
     local integer faction = WC3PocAllegiance[i]

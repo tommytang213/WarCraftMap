@@ -119,6 +119,7 @@ class OfficeTests(unittest.TestCase):
         self.assertTrue(g["WC3Poc_OfficeAppoint"](0, 1, 2))
         g["WC3PocCivicSavings"][1] = 17
         g["WC3Poc_StoryCost"] = lambda p, gold, lumber: paid.append((p, gold, lumber)) or True
+        g["WC3PocOriginalSeatEpoch"]={1:0,2:0,3:0,4:0,5:0,6:0,7:0,8:0,9:0,10:0,11:0}
         capture, minute = g["WC3Poc_OriginalSeatChanged"], g["WC3Poc_CivicMinute"]
         repair = g["WC3Poc_CivicRebuild"]
         owner[0] = 6

@@ -1,3 +1,14 @@
+// Quote and booking use the same personal surety; it never reopens a
+// closed market or modifies the deadline of an already accepted order.
+function WC3Poc_DispatchTerms takes player p, integer i, integer n returns integer
+    local integer rounds = WC3Poc_DispatchWindow(p, WC3PocDispatchGood[n])
+    local integer port = WC3PocDispatchFrom[n]
+    if (port == 4 and WC3PocStoryResult[i * 256 + 216] == 432) or (port == 2 and WC3PocStoryResult[i * 256 + 216] == 433) then
+        set rounds = rounds + 2
+    endif
+    return rounds
+endfunction
+
 function WC3Poc_DispatchOffer takes integer n returns boolean
     return ModuloInteger(n + WC3PocCouncilRounds / 3, 2) == 1
 endfunction
@@ -148,7 +159,7 @@ function WC3Poc_DispatchBook takes player p, integer i, integer n, boolean recur
             set WC3PocDispatchRenewAfter[i * 64 + n] = WC3PocCouncilRounds + 18
         endif
         set WC3PocDispatchCarrier[i] = u
-        set window = WC3Poc_DispatchWindow(p, WC3PocDispatchGood[n])
+        set window = WC3Poc_DispatchTerms(p, i, n)
         set WC3PocDispatchDeadline[i] = WC3PocCouncilRounds + window
         call WC3Poc_Say(p, "Booked on " + GetUnitName(u) + ". Keep the cargo aboard and use -dispatch deliver at " + WC3PocPortName[WC3PocDispatchTo[n]] + " before the deadline. Time allowed in council rounds: " + I2S(window) + ".")
     endif
@@ -217,7 +228,7 @@ function WC3Poc_DispatchBoard takes player p, integer i returns nothing
                 set status = " [destination closed]"
             endif
             call WC3Poc_Say(p, I2S(n) + ". " + WC3PocDispatchTitle[n] + ": " + WC3PocDispatchBrief[n])
-            call WC3Poc_Say(p, "-dispatch take " + I2S(n) + " | " + I2S(WC3PocDispatchLots[n]) + " " + WC3PocGoodName[WC3PocDispatchGood[n]] + " lots to " + WC3PocPortName[WC3PocDispatchTo[n]] + " | payout: " + I2S(WC3PocDispatchPay[n]) + " gold and 2 destination trust." + " Council rounds allowed: " + I2S(WC3Poc_DispatchWindow(p, good)) + "." + status)
+            call WC3Poc_Say(p, "-dispatch take " + I2S(n) + " | " + I2S(WC3PocDispatchLots[n]) + " " + WC3PocGoodName[WC3PocDispatchGood[n]] + " lots to " + WC3PocPortName[WC3PocDispatchTo[n]] + " | payout: " + I2S(WC3PocDispatchPay[n]) + " gold and 2 destination trust." + " Council rounds allowed: " + I2S(WC3Poc_DispatchTerms(p, i, n)) + "." + status)
             if status == "" then
                 set quote = WC3Poc_MarketLotEstimate(i, port, good, WC3PocDispatchLots[n])
                 if quote < 0 then

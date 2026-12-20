@@ -8592,11 +8592,7 @@
           "rewardLumber": 0,
           "reputation": 4,
           "label": "Release new sacks and keep the old claim on file",
-          "outcome": "The new sacks are sold under their own receipts; the old buyer may still claim the original order.",
-          "impact": {
-            "kind": "offer",
-            "good": 1
-          }
+          "outcome": "At the Quanzhou storehouse the clerk gives you the small side-door key. The old sack stays under its own seal; your name now opens a private warehouse account here."
         },
         {
           "destination": 3,
@@ -8606,11 +8602,7 @@
           "rewardLumber": 0,
           "reputation": 3,
           "label": "Pay for Wenzhou shelves and retain the reserve",
-          "outcome": "The local reserve stays intact as Wenzhou records a fresh lumber order.",
-          "impact": {
-            "kind": "demand",
-            "good": 6
-          }
+          "outcome": "The Wenzhou carpenter tests the new shelves with his own weight. He offers you a warehouse account in his town; the old rice stays untouched."
         }
       ]
     },
@@ -8635,11 +8627,7 @@
           "rewardLumber": 0,
           "reputation": 4,
           "label": "Make the weaver responsible for local replacement",
-          "outcome": "The weaver makes extra cloth available and names the limits of the guarantee.",
-          "impact": {
-            "kind": "offer",
-            "good": 4
-          }
+          "outcome": "The Hangzhou weaver puts up his own cloth as surety. His word buys you 2 extra council rounds on future Hangzhou freight bookings."
         },
         {
           "destination": 2,
@@ -8649,11 +8637,7 @@
           "rewardLumber": 0,
           "reputation": 3,
           "label": "Send a replacement order back to Quanzhou",
-          "outcome": "Quanzhou takes a new cloth order without reviving the disputed wartime bill.",
-          "impact": {
-            "kind": "demand",
-            "good": 4
-          }
+          "outcome": "The Quanzhou clerk cuts the old stamp from the replacement order. Her clean bill buys you 2 extra council rounds on future Quanzhou freight bookings."
         }
       ]
     },

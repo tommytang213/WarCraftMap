@@ -92,6 +92,8 @@
     integer array WC3PocDiplomacyPendingAction
     string array WC3PocDiplomacyPendingLabel
     integer array WC3PocDiplomacyEpisode
+    integer array WC3PocDiplomacyCoastSerial
+    integer array WC3PocDiplomacyCoastAction
     integer array WC3PocDiplomacyView
     integer array WC3PocDiplomacyPort
     integer array WC3PocDiplomacyOwner

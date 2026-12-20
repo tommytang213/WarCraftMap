@@ -12,7 +12,7 @@ class MerchantRuntimeTests(unittest.TestCase):
     def setUp(self):
         fields = (
             "LotBasis LotOrigin LotIllicit PirateInfamy PiratePrizeProceeds Cargo CargoUsed MerchantProfit MerchantScore MerchantRoutes "
-            "PortRespect GazetteAskNow GazetteBidNow OfferPrice BidPrice MarketOffer MarketDemand "
+            "PortRespect StoryResult GazetteAskNow GazetteBidNow OfferPrice BidPrice MarketOffer MarketDemand "
             "Carrier PortVisitor DispatchActive CountryBondReady DispatchStudy DispatchGood DispatchLots DispatchRenewing DispatchRenewAfter DispatchFulfilled ResearchStage GoodName PiracyRiskUntil OfferCap DemandCap PoliticalPressure"
         )
         self.s = {f"WC3Poc{name}": defaultdict(int) for name in fields.split()}
@@ -274,7 +274,7 @@ class MerchantRuntimeTests(unittest.TestCase):
                     s["WC3Poc_FindPortMatching"]=lambda p, hull, port: port if hull=="carrier" and location[0]==port else 0
                     s["WC3PocPortVisitor"][0]="carrier"
                     run_functions(s,[(seed,"SeedMarket"),(seed,"SeedFreight")] +
-                                  [(SRC/"dispatch.j","WC3Poc_Dispatch"+n) for n in ("Offer","Renewable","Book","Start","Close")])
+                                  [(SRC/"dispatch.j","WC3Poc_Dispatch"+n) for n in ("Offer","Renewable","Terms","Book","Start","Close")])
                     s["SeedMarket"]()
                     s["SeedFreight"]()
                     start,close=s["WC3Poc_DispatchStart"],s["WC3Poc_DispatchClose"]
@@ -377,7 +377,7 @@ class MerchantRuntimeTests(unittest.TestCase):
                  WC3Poc_FindPortMatching=lambda p,u,port: port if u=="real-carrier" and location[0]==port else 0,
                  WC3Poc_PoliticalTradeOpen=lambda p,port:port not in closed,
                  WC3Poc_DispatchWindow=lambda *_:12, GetUnitName=str)
-        run_functions(s,[(SRC/"dispatch.j","WC3Poc_Dispatch"+name) for name in ("Renewable","Book","Start","Return")])
+        run_functions(s,[(SRC/"dispatch.j","WC3Poc_Dispatch"+name) for name in ("Renewable","Terms","Book","Start","Return")])
         s["WC3Poc_DispatchStart"](0,0,3)
         cancel = s["WC3Poc_DispatchReturn"]
         pins = []
@@ -445,7 +445,7 @@ class MerchantRuntimeTests(unittest.TestCase):
                  WC3Poc_VeteranFreight=lambda *a:visits.append(a),
                  WC3Poc_FindPortMatching=lambda p,u,dst:dst if u=="ship" and port[0]==dst else 0,
                  WC3Poc_PoliticalTradeOpen=lambda p,dst:dst not in closed)
-        run_functions(s,[(SRC/"dispatch.j","WC3Poc_Dispatch"+n) for n in ("Renewable","Book","Start","Close")])
+        run_functions(s,[(SRC/"dispatch.j","WC3Poc_Dispatch"+n) for n in ("Renewable","Terms","Book","Start","Close")])
         book,close = s["WC3Poc_DispatchBook"],s["WC3Poc_DispatchClose"]
         def cargo():
             self.assertEqual(s["WC3PocCargoUsed"][0],0)
@@ -621,7 +621,7 @@ class MerchantRuntimeTests(unittest.TestCase):
                  WC3Poc_PoliticalTradeOpen=lambda p,d:d not in closed)
         run_functions(s, [(SRC/"country_identity.j", "WC3Poc_"+name) for name in ("OriginalSponsor","SponsorAudience")]
                       + [(SRC/"country.j", "WC3Poc_"+name) for name in ("SponsorDispatchKind","DispatchWindow")]
-                      + [(SRC/"dispatch.j","WC3Poc_Dispatch"+name) for name in ("Renewable","Book","Start","Return","Close")])
+                      + [(SRC/"dispatch.j","WC3Poc_Dispatch"+name) for name in ("Renewable","Terms","Book","Start","Return","Close")])
         for _ in range(5):
             s["WC3Poc_LotAdd"](p,good,11,origin)
         start, cancel, close = (s["WC3Poc_Dispatch"+name] for name in ("Start","Return","Close"))
@@ -778,7 +778,7 @@ class MerchantRuntimeTests(unittest.TestCase):
                                       ("country_identity.j","OriginalSponsor"),
                                       ("country.j","SponsorDispatchKind DispatchWindow"),
                                       ("institutions.j","BranchStudyPrice BranchStudyBlock StudyBranch"),
-                                      ("dispatch.j","DispatchOffer DispatchRenewable DispatchBook DispatchStart DispatchClose DispatchReturn"),
+                                      ("dispatch.j","DispatchOffer DispatchRenewable DispatchTerms DispatchBook DispatchStart DispatchClose DispatchReturn"),
                                       ("market.j","MarketRestock"),
                                       ("trade_access.j","OriginalTradeRestricted TradeRestriction PoliticalTradeOpen"),
                                   ) for name in names.split()])

@@ -629,6 +629,10 @@ function WC3Poc_ResignCommission takes player p, integer i, integer port returns
         call WC3Poc_Say(p, "Resign at your faction seat when it is at peace.")
     else
         set WC3PocAllegiance[i] = 0
+        if WC3PocCoastEnvoy == i + 1 and WC3PocCoastActive == 0 then
+            set WC3PocCoastUntil = 0
+            set WC3PocCoastSerial = WC3PocCoastSerial + 1
+        endif
         set WC3PocPrivateer[i] = 0
         call WC3Poc_Say(p, "Returned to neutral status.")
     endif

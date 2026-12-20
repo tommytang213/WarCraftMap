@@ -454,11 +454,38 @@ class PanelTests(unittest.TestCase):
                WC3PocWarEpisode={1:4},WC3PocFrontAssault={1:"live front"},
                WC3PocCompanyMenuFrontUnit={0:"live front"},
                WC3Poc_FrontRationIssue=lambda *a:calls.append(("ration",*a)),
+               WC3PocCompanyMenu={0:"company menu"},WC3PocCompanyMenuButton=defaultdict(lambda:None),
+               WC3PocFieldSupplyTarget=defaultdict(int), WC3PocFieldSupplyKey=defaultdict(int),
+               WC3PocFieldSupplyCourier=defaultdict(lambda:None), WC3PocFrontPostX={3:91}, WC3PocFrontPostY={3:56},
+               WC3Poc_FieldSupplyPickup=lambda *a:not calls.append(("pickup",*a)),
+               WC3Poc_FieldSupplyDeliver=lambda *a:not calls.append(("deliver",*a)),
+               WC3Poc_FieldSupplyClear=lambda *a:calls.append(("discard",*a)),
+               PingMinimapForPlayer=lambda *a:calls.append(("ping",*a)),
                WC3Poc_WatchPreview=lambda *a:calls.append(("preview",*a)),
                WC3Poc_WatchStart=lambda *a:calls.append(("start",*a)),
                WC3Poc_WatchAbandon=lambda *a:calls.append(("withdraw",*a)))
-        run_functions(g,[(SRC,"WC3Poc_CompanyMenuAction")])
+        run_functions(g,[(SRC,"WC3Poc_CompanyMenuAction"),(SRC,"WC3Poc_CompanyMenuClick")])
         act=g["WC3Poc_CompanyMenuAction"]
+        click=g["WC3Poc_CompanyMenuClick"]
+        g["WC3PocCompanyMenuButton"][16]="load"
+        click(0,0,"load")
+        self.assertNotIn(("pickup",0,0,1,2,2,4,"live front"),calls)
+        g["WC3PocCompanyUnit"][1]="original"
+        g["WC3PocCompanyMenuButton"][16]="new load"
+        click(0,0,"new load")
+        click(0,0,"new load")  # Duplicate clicks cannot reopen a used button.
+        self.assertEqual(sum(row[0]=="pickup" for row in calls),1)
+        self.assertIn(("pickup",0,0,1,2,2,4,"live front"),calls)
+        g["WC3PocFieldSupplyTarget"][0]=3
+        g["WC3PocFieldSupplyKey"][0]=1
+        g["WC3PocFieldSupplyCourier"][0]="original"
+        act(0,0,18)
+        self.assertIn(("ping",0,91,56,5.0),calls)
+        act(0,0,17)
+        self.assertIn(("deliver",0,0,1),calls)
+        g["WC3PocFieldSupplyTarget"][0]=0
+        g["WC3PocCompanyUnit"][1]="replacement"
+        calls.clear()
         act(0,0,1)
         self.assertEqual(calls.pop(),("show",0,0,0,0))
         g["WC3PocCompanyUnit"][1]="original"
@@ -719,6 +746,8 @@ class PanelTests(unittest.TestCase):
         g["WC3Poc_OpenOriginalDiplomacy"] = lambda p:calls.append(("original diplomacy",p))
         g["WC3Poc_OriginalInvitation"] = lambda p:calls.append(("invitation",p))
         g["WC3Poc_OriginalAccessionClick"] = lambda *a:calls.append(("accession",*a))
+        g["WC3Poc_CoastOffer"]=lambda *_:0
+        g["WC3Poc_CoastCommit"]=lambda *_:False
         run_functions(g,[(SRC,"WC3Poc_DiplomacyAction")])
         act=g["WC3Poc_DiplomacyAction"]
         act(0,0,4)
@@ -754,6 +783,24 @@ class PanelTests(unittest.TestCase):
         g["WC3PocDiplomacyView"][0]=0
         act(0,0,8)
         self.assertEqual(calls[-2:],[("authority",0,3),("show",0,0,0)])
+
+        g.update(WC3PocCoastSerial=5, WC3PocDiplomacyCoastSerial={}, WC3PocDiplomacyCoastAction={},
+                 WC3Poc_CoastOffer=lambda *_:2,
+                 WC3Poc_CoastCommit=lambda *a:calls.append(("coast",*a)))
+        calls.clear()
+        act(0,0,9)
+        act(0,0,1)
+        self.assertEqual(calls,[("show",0,0,60),("show",0,0,61)])
+        act(0,0,2)
+        self.assertEqual(calls[-1],("show",0,0,60))
+        act(0,0,1)
+        g["WC3PocPoliticalOwner"][3]=5
+        act(0,0,1)
+        self.assertFalse(any(row[0]=="coast" for row in calls))
+        g["WC3PocPoliticalOwner"][3]=2
+        act(0,0,1)
+        act(0,0,1)
+        self.assertEqual(calls[-2:],[("coast",0,0,3,2,5),("show",0,0,60)])
 
     def test_polity_previews_founding_and_rechecks_return_and_form(self):
         calls=[]

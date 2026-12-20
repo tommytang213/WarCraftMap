@@ -3,6 +3,18 @@
     string array WC3PocFactionName
     string array WC3PocFactionTitle
     string array WC3PocCoastalBulletin
+    integer WC3PocCoastSerial = 0
+    integer WC3PocCoastEnvoy = 0
+    integer WC3PocCoastOrigin = 0
+    integer WC3PocCoastUntil = 0
+    integer WC3PocCoastActive = 0
+    integer WC3PocCoastCount = 0
+    boolean array WC3PocCoastSigned
+    integer array WC3PocCoastSeat
+    integer array WC3PocCoastEpisode
+    integer array WC3PocCoastTurnover
+    integer array WC3PocCoastSovereignSeal
+    integer array WC3PocOriginalSeatEpoch
     integer array WC3PocFactionSeat
     integer array WC3PocFactionRival
     integer array WC3PocFactionPower

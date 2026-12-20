@@ -529,6 +529,7 @@ function WC3Poc_FreightMenuShow takes player p, integer i, integer page, integer
         set pay = WC3PocDispatchPay[offer]
         call DialogSetMessage(WC3PocFreightMenu[i], WC3PocDispatchTitle[offer])
         call WC3Poc_Say(p, WC3PocDispatchBrief[offer])
+        call WC3Poc_Say(p, "Booking window in council rounds: " + I2S(WC3Poc_DispatchTerms(p, i, offer)) + ".")
         call WC3Poc_Say(p, WC3PocPortName[WC3PocDispatchTo[offer]] + " | " + WC3PocGoodName[WC3PocDispatchGood[offer]] + " x" + I2S(WC3PocDispatchLots[offer]))
         if WC3PocDispatchStudy[offer] > 0 and not WC3PocBranchStudyDone[i * 32 + WC3PocDispatchStudy[offer]] then
             call WC3Poc_Say(p, "Required research: " + WC3PocBranchStudyName[WC3PocDispatchStudy[offer]])
@@ -1890,6 +1891,17 @@ function WC3Poc_CompanyMenuShow takes player p, integer i, integer slot, integer
         call WC3Poc_CompanyMenuAdd(i, 8, "Assign this company to the harbor watch")
         call WC3Poc_CompanyMenuAdd(i, 12, "Mark this company on the minimap")
         call WC3Poc_CompanyMenuAdd(i, 13, "Preview a timed land encounter")
+        set WC3PocCompanyMenuFrontFaction[i] = WC3PocAllegiance[i]
+        set WC3PocCompanyMenuFrontEpoch[i] = WC3PocWarEpisode[WC3PocCompanyMenuFrontFaction[i]]
+        if WC3PocFieldSupplyTarget[i] > 0 and WC3PocFieldSupplyCourier[i] == u and WC3PocFieldSupplyKey[i] == key then
+            call WC3Poc_CompanyMenuAdd(i, 17, "Unload sealed rice at the recorded inland post")
+            call WC3Poc_CompanyMenuAdd(i, 18, "Mark the supply destination: " + WC3PocPortName[WC3PocFieldSupplyTarget[i]])
+        elseif WC3PocFieldSupplyTarget[i] == 0 and n > 0 and n == WC3PocFactionSeat[WC3PocCompanyMenuFrontFaction[i]] and WC3PocCompanyMenuAttack[i] > 0 then
+            set WC3PocCompanyMenuFrontUnit[i] = WC3PocFrontAssault[WC3PocCompanyMenuFrontFaction[i]]
+            if WC3PocCompanyMenuFrontUnit[i] != null then
+                call WC3Poc_CompanyMenuAdd(i, 16, "Load 1 private warehouse rice lot for the inland front")
+            endif
+        endif
         if WC3Poc_FrontRationEligible(p, i, key, WC3PocCompanyMenuAttack[i]) then
             call WC3Poc_CompanyMenuAdd(i, 14, "Request surplus field rations")
         endif
@@ -1919,6 +1931,9 @@ function WC3Poc_CompanyMenuShow takes player p, integer i, integer slot, integer
         call WC3Poc_CompanyMenuAdd(i, 5, "Recruit at a muster harbor")
         call WC3Poc_CompanyMenuAdd(i, 6, "Supply the campaign from the market")
         call WC3Poc_CompanyMenuAdd(i, 7, "Supply the campaign from your warehouse")
+        if WC3PocFieldSupplyTarget[i] > 0 then
+            call WC3Poc_CompanyMenuAdd(i, 19, "Discard the sealed rice shipment (no refund)")
+        endif
         if WC3PocWatchPort[i] > 0 then
             call WC3Poc_CompanyMenuAdd(i, 8, "Active land encounter")
         endif
@@ -1982,6 +1997,9 @@ function WC3Poc_CompanyMenuAction takes player p, integer i, integer action retu
             set view = 3
         elseif action == 9 then
             call WC3Poc_RouteHarborWatch(p, i)
+        elseif action == 19 and WC3PocFieldSupplyTarget[i] > 0 then
+            call WC3Poc_FieldSupplyClear(i)
+            call WC3Poc_Say(p, "Sealed rice discarded. No warehouse refund.")
         endif
     elseif slot > 0 and slot <= 4 and exact == WC3PocCompanyUnit[key] and WC3Poc_CrewAlive(exact, p) then
         if view == 6 then
@@ -2023,6 +2041,20 @@ function WC3Poc_CompanyMenuAction takes player p, integer i, integer action retu
             else
                 call WC3Poc_Say(p, "Reinforcements require an active offensive front, the exact company at the post and enough rations. Only one order per review.")
             endif
+        elseif action == 16 and sameUnitPort and faction == WC3PocCompanyMenuFrontFaction[i] then
+            if WC3Poc_FieldSupplyPickup(p, i, key, unitPort, WC3PocCompanyMenuAttack[i], WC3PocCompanyMenuFrontEpoch[i], WC3PocCompanyMenuFrontUnit[i]) then
+                call WC3Poc_Say(p, "Rice sealed for this company. Mark the destination and move the company to its recorded inland post.")
+            else
+                call WC3Poc_Say(p, "Loading requires this supplied company, an active offensive front and 1 private rice lot at your open faction seat.")
+            endif
+        elseif action == 17 then
+            if WC3Poc_FieldSupplyDeliver(p, i, key) then
+                call WC3Poc_Say(p, "The company delivered 1 sealed rice lot to the campaign reserve. This counts as field service.")
+            else
+                call WC3Poc_Say(p, "Nothing unloaded. The reserve needs room and the original supplied company must reach the same active inland post.")
+            endif
+        elseif action == 18 and WC3PocFieldSupplyTarget[i] > 0 and WC3PocFieldSupplyCourier[i] == exact and WC3PocFieldSupplyKey[i] == key then
+            call PingMinimapForPlayer(p, WC3PocFrontPostX[WC3PocFieldSupplyTarget[i]], WC3PocFrontPostY[WC3PocFieldSupplyTarget[i]], 5.0)
         elseif action == 8 and sameUnitPort then
             call WC3Poc_HarborWatchOrder(p, i, key)
         elseif action == 12 then
@@ -2769,6 +2801,23 @@ function WC3Poc_DiplomacyShow takes player p, integer i, integer view returns no
         call DialogSetMessage(WC3PocDiplomacyMenu[i], WC3PocDiplomacyPendingLabel[i])
         call WC3Poc_DiplomacyAdd(i, 1, "Confirm political decision")
         call WC3Poc_DiplomacyAdd(i, 2, "Cancel without changing terms")
+    elseif view == 60 then
+        call DialogSetMessage(WC3PocDiplomacyMenu[i], "Guangzhou, Ryukyu and Hue coastal compact")
+        if WC3Poc_CoastLive() then
+            call WC3Poc_Say(p, "The coastal compact is active. Normal trade restrictions still apply.")
+        elseif WC3Poc_CoastPending() then
+            call WC3Poc_Say(p, "Independent councils signed: " + I2S(WC3PocCoastCount) + "/3")
+        else
+            call WC3Poc_Say(p, "Commissioned envoys begin at their own seat with 8 trust. Both foreign delegates require 7 trust and 2 public rice lots in stock.")
+        endif
+        if WC3Poc_CoastOffer(p, i, port) > 0 then
+            call WC3Poc_DiplomacyAdd(i, 1, "Preview the local council decision")
+        endif
+    elseif view == 61 then
+        call DialogSetMessage(WC3PocDiplomacyMenu[i], "Request this council's independent signature?")
+        call WC3Poc_Say(p, "Only the final signature costs 90 gold and 12 lumber. Earlier signatures and canceling cost nothing.")
+        call WC3Poc_DiplomacyAdd(i, 1, "Confirm local coastal compact decision")
+        call WC3Poc_DiplomacyAdd(i, 2, "Return without signing")
     elseif view == 50 then
         call DialogSetMessage(WC3PocDiplomacyMenu[i], "Original invitations and accession")
         call WC3Poc_DiplomacyAdd(i, 1, "Review signing my original invitations")
@@ -2856,6 +2905,7 @@ function WC3Poc_DiplomacyShow takes player p, integer i, integer view returns no
         call WC3Poc_DiplomacyAdd(i, 5, "Free ports and commonwealth government")
         call WC3Poc_DiplomacyAdd(i, 6, "Open original player diplomacy")
         call WC3Poc_DiplomacyAdd(i, 7, "Original invitations and accession")
+        call WC3Poc_DiplomacyAdd(i, 9, "Three-council coastal compact")
         call WC3Poc_DiplomacyAdd(i, 8, "Read local sovereignty and trade control")
     endif
     if view > 0 and view != 53 then
@@ -2896,6 +2946,18 @@ function WC3Poc_DiplomacyAction takes player p, integer i, integer action return
     endif
     if action == 13 then
         set view = 0
+    elseif view == 60 and action == 1 then
+        set WC3PocDiplomacyCoastAction[i] = WC3Poc_CoastOffer(p, i, port)
+        if WC3PocDiplomacyCoastAction[i] > 0 then
+            set WC3PocDiplomacyCoastSerial[i] = WC3PocCoastSerial
+            set view = 61
+        endif
+    elseif view == 61 then
+        if action == 1 and current then
+            call WC3Poc_CoastCommit(p, i, port, WC3PocDiplomacyCoastAction[i], WC3PocDiplomacyCoastSerial[i])
+        endif
+        set WC3PocDiplomacyCoastAction[i] = 0
+        set view = 60
     elseif view == 50 and action == 1 then
         set view = 51
     elseif view == 50 and action == 2 then
@@ -2920,6 +2982,8 @@ function WC3Poc_DiplomacyAction takes player p, integer i, integer action return
             return
         elseif action == 5 then
             set view = 4
+        elseif action == 9 then
+            set view = 60
         elseif action == 8 then
             call WC3Poc_SovereigntyRead(p, port)
         endif

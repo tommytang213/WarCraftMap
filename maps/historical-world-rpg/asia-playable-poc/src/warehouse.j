@@ -56,7 +56,9 @@ function WC3Poc_WarehouseAccess takes player p, integer i, integer port returns 
     if port <= 0 or port > WC3PocPortCount or not WC3Poc_PoliticalTradeOpen(p, port) then
         return false
     endif
-    return WC3PocMerchantScore[i] >= 6 or (WC3PocResearchStage[i] >= 1 and WC3PocPortRespect[i * 32 + port] >= 4)
+    // The unclaimed-rice decision awards one personal account, not cargo
+    // or public stock. It cannot override any customs restriction.
+    return WC3PocMerchantScore[i] >= 6 or (WC3PocResearchStage[i] >= 1 and WC3PocPortRespect[i * 32 + port] >= 4) or (port == 2 and WC3PocStoryResult[i * 256 + 215] == 430) or (port == 3 and WC3PocStoryResult[i * 256 + 215] == 431)
 endfunction
 
 function WC3Poc_WarehouseDeposit takes player p, integer port, integer good returns boolean

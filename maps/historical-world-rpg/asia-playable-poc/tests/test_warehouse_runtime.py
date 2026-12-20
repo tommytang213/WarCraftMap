@@ -10,7 +10,7 @@ SRC = Path(__file__).resolve().parents[1] / "src"
 class WarehouseRuntimeTests(unittest.TestCase):
     def setUp(self):
         keys = ("WarehouseCount WarehouseGood WarehouseBasis WarehouseOrigin Cargo CargoUsed Carrier "
-                "MerchantScore ResearchStage PortRespect PortVisitor DispatchActive DispatchGood "
+                "MerchantScore ResearchStage PortRespect StoryResult PortVisitor DispatchActive DispatchGood "
                 "DispatchLots LotIllicit LotBasis LotOrigin Steward PoliticalPressure MarketOffer OfferCap")
         self.s = {f"WC3Poc{k}": defaultdict(int) for k in keys.split()}
         for key, value in {
@@ -35,6 +35,21 @@ class WarehouseRuntimeTests(unittest.TestCase):
                                for file, names in routines.items() for n in names])
         self.deposit = self.s["WC3Poc_WarehouseDeposit"]
         self.withdraw = self.s["WC3Poc_WarehouseWithdraw"]
+
+    def test_rice_receipt_unlocks_only_earned_captain_warehouse_and_respects_closed_ports(self):
+        s = self.s
+        s["WC3PocMerchantScore"].clear()
+        access = s["WC3Poc_WarehouseAccess"]
+        self.assertFalse(access(0, 0, 2))
+        s["WC3PocStoryResult"][215] = 430
+        self.assertTrue(access(0, 0, 2))
+        self.assertFalse(access(0, 0, 3))
+        self.assertFalse(access(1, 1, 2))
+        s["WC3PocStoryResult"][256 + 215] = 431
+        self.assertTrue(access(1, 1, 3))
+        self.assertFalse(access(1, 1, 2))
+        self.access = False
+        self.assertFalse(access(1, 1, 3))
 
     def test_reserved_original_is_untouched_and_deposited_lot_preserves_basis(self):
         s = self.s

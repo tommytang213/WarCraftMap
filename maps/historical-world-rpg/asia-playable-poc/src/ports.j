@@ -247,7 +247,11 @@ endfunction
 function WC3Poc_StoryImpactText takes integer b returns string
     local integer kind = WC3PocStoryImpactType[b]
     local integer good = WC3PocStoryImpactGood[b]
-    if kind == 1 then
+    if b == 430 or b == 431 then
+        return " Personal reward: warehouse access at the destination."
+    elseif b == 432 or b == 433 then
+        return " Personal reward: 2 extra council rounds for freight booked at the destination."
+    elseif kind == 1 then
         return " First settlement: +1 permanent " + WC3PocGoodName[good] + " supply."
     elseif kind == 2 then
         return " First settlement: +1 permanent " + WC3PocGoodName[good] + " demand."

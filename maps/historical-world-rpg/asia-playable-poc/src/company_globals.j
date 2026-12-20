@@ -34,3 +34,11 @@
     integer array WC3PocScoutReportAfter
     integer array WC3PocCourierSupplyAfter
     integer array WC3PocFrontRationAfter
+    integer array WC3PocFieldSupplySource
+    integer array WC3PocFieldSupplyTarget
+    integer array WC3PocFieldSupplyFaction
+    integer array WC3PocFieldSupplyRival
+    integer array WC3PocFieldSupplyEpoch
+    integer array WC3PocFieldSupplyKey
+    unit array WC3PocFieldSupplyCourier
+    unit array WC3PocFieldSupplyFront

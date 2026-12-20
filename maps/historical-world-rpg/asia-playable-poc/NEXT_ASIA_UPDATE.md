@@ -26,3 +26,19 @@ unchanged while developing this pass.
   command exists. Keep Traditional Chinese, integrated source-only GitHub,
   final exact review and paired private artifact. No native client or save
   verification as agreed.
+
+## Integrated follow-up
+
+- The Quanzhou peace ledger now turns into either a personal warehouse account
+  (Quanzhou or Wenzhou), or signed freight surety (Hangzhou or Quanzhou). It
+  does not mint public stock or waive trade restrictions. The chosen service
+  is disclosed before commitment; the freight board uses the same term as
+  actual booking.
+- Guangzhou, Ryukyu, and Hue can ratify a coastal compact. Independent
+  delegations verify current seats, local standing, and available rice.
+  Only the third signature charges the envoy. Interrupted authority
+  invalidates old signatures; the foreign-market credit cannot stack.
+- Field supplies now travel in a named company from a private warehouse to
+  its exact campaign post. The sealed lot is not interchangeable with
+  company rations or market cargo; changing the front or company does not
+  make it redeemable somewhere else.

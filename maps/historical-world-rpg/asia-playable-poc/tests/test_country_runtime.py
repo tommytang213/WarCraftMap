@@ -67,7 +67,8 @@ class CountryWritTests(unittest.TestCase):
                       WC3Poc_PoliticalTradeOpen=lambda _,port:port not in unavailable, WC3Poc_HasIllicitPrefix=lambda *_:False,
                       GetUnitName=str, I2S=str)
         run_functions(self.s, [(SRC,"WC3Poc_SponsorDispatchKind"),(SRC,"WC3Poc_DispatchWindow"),
-                               (dispatch,"WC3Poc_DispatchBook"),(dispatch,"WC3Poc_DispatchStart")])
+                               (dispatch,"WC3Poc_DispatchTerms"),(dispatch,"WC3Poc_DispatchBook"),(dispatch,"WC3Poc_DispatchStart")])
+        self.s["WC3PocStoryResult"] = defaultdict(int)
         window = self.s["WC3Poc_DispatchWindow"]
         start = self.s["WC3Poc_DispatchStart"]
         for n, (p,sponsor,g) in enumerate(((0,7,1),(2,10,3),(4,11,5)),1):
@@ -99,6 +100,19 @@ class CountryWritTests(unittest.TestCase):
             self.assertEqual(self.s["WC3PocDispatchDeadline"][p],55)
             start(p,p,n)
             self.assertEqual(self.accounts[p],before-10)
+
+    def test_covercloth_surety_is_personal_and_local(self):
+        self.s.update(WC3PocDispatchGood={1: 4, 2: 4, 3: 4},
+                      WC3PocDispatchFrom={1: 4, 2: 2, 3: 5}, WC3PocStoryResult=defaultdict(int))
+        run_functions(self.s, [(SRC, "WC3Poc_SponsorDispatchKind"), (SRC, "WC3Poc_DispatchWindow"),
+                               (SRC.with_name("dispatch.j"), "WC3Poc_DispatchTerms")])
+        terms = self.s["WC3Poc_DispatchTerms"]
+        self.assertEqual([terms(0, 0, n) for n in (1,2,3)], [12,12,12])
+        self.s["WC3PocStoryResult"][216] = 432
+        self.s["WC3PocStoryResult"][2 * 256 + 216] = 433
+        self.assertEqual([terms(0, 0, n) for n in (1,2,3)], [14,12,12])
+        self.assertEqual([terms(2, 2, n) for n in (1,2,3)], [12,14,12])
+        self.assertEqual([terms(4, 4, n) for n in (1,2,3)], [12,12,12])
 
     def test_rank_four_works_warrant_keeps_prerequisites_and_debits_once(self):
         civic = SRC.with_name("civic.j")

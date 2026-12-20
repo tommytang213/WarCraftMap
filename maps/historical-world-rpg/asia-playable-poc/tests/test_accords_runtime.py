@@ -31,6 +31,7 @@ class AccordRuntimeTests(unittest.TestCase):
                     "politics": ("FactionWar",)}
         self.s["WC3PocWarSequence"] = 0
         self.s["WC3PocWarEpisode"] = defaultdict(int)
+        self.s["WC3Poc_CoastTariff"]=lambda *_:0
         run_functions(self.s, [(SRC / (file + ".j"), "WC3Poc_" + n)
                                for file, names in routines.items() for n in names])
         self.sign = self.s["WC3Poc_AccordSign"]

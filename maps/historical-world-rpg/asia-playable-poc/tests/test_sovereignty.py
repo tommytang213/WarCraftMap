@@ -77,6 +77,7 @@ class SovereigntyTests(unittest.TestCase):
                  GetWidgetLife=lambda u:life[0], GetOwningPlayer=lambda u:owner[0])
         run_functions(s, [(SOURCE, "WC3Poc_OfficeVacate")] +
                          [(SOURCE,"WC3Poc_"+n) for n in ("OriginalResidence", "OriginalSovereign","OriginalSeatChanged")])
+        s["WC3PocOriginalSeatEpoch"]={1:0,2:0,3:0,4:0,5:0,6:0,7:0,8:0,9:0,10:0,11:0}
         event=s["WC3Poc_OriginalSeatChanged"]
         event()
         self.assertEqual(s["WC3PocPortRepairUntil"][5],0)
