@@ -168,3 +168,9 @@
     integer array WC3PocMarketBulkPrice
     integer array WC3PocMarketBulkBasis
     integer array WC3PocMarketBulkOrigin
+    boolean array WC3PocMarketMenuBuying
+    integer array WC3PocExchangeMenuQuote
+    integer array WC3PocExchangeMenuTerm
+    integer array WC3PocExchangeMenuDeputy
+    integer array WC3PocExchangeMenuSteward
+    integer array WC3PocExchangeMenuWorks

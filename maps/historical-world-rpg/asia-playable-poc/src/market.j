@@ -369,7 +369,7 @@ function WC3Poc_MarketNotes takes player p, integer good returns nothing
         set port = port + 1
     endloop
     if shown == 0 then
-        call WC3Poc_Say(p, "No past quotes for that good. Visit an open market and use -market.")
+        call WC3Poc_Say(p, "No past quotes for that good. Open the market at a harbor to record its current prices.")
     endif
 endfunction
 

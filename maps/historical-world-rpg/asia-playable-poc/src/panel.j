@@ -58,6 +58,33 @@ function WC3Poc_PanelMode takes integer i, dialog clicked, button choice returns
     return -1
 endfunction
 
+function WC3Poc_MarketToolsShow takes player p, integer i, boolean notes returns nothing
+    local integer g = 0
+    local dialog page = WC3PocMarketMenu[i]
+    call DialogClear(page)
+    loop
+        exitwhen g >= 16
+        set WC3PocMarketMenuButton[i * 16 + g] = null
+        set g = g + 1
+    endloop
+    if notes then
+        set WC3PocMarketBulkChoice[i] = -2
+        call DialogSetMessage(page, "Compare recorded prices by good")
+    else
+        set WC3PocMarketBulkChoice[i] = -3
+        call DialogSetMessage(page, "Preview profit on the next lawful lot")
+    endif
+    set g = 1
+    loop
+        exitwhen g > WC3PocMarketGoods
+        set WC3PocMarketMenuButton[i * 16 + g - 1] = DialogAddButton(page, WC3PocGoodName[g], 0)
+        set g = g + 1
+    endloop
+    set WC3PocMarketMenuBack[i] = DialogAddButton(page, "Back to the market", 27)
+    call DialogDisplay(p, page, true)
+    set page = null
+endfunction
+
 function WC3Poc_MarketMenuShow takes player p, integer i, boolean buying returns nothing
     local dialog page = WC3PocMarketMenu[i]
     local integer port = WC3Poc_MarketPeekPort(p)
@@ -66,14 +93,16 @@ function WC3Poc_MarketMenuShow takes player p, integer i, boolean buying returns
     local integer post = 0
     local integer buy = 0
     local integer sell = 0
+    local integer note = 0
     local unit visitor = WC3PocPortVisitor[i]
     set WC3PocMarketBulkChoice[i] = -1
+    set WC3PocMarketMenuBuying[i] = buying
     set WC3PocMarketMenuPort[i] = port
     set WC3PocMarketMenuVisitor[i] = visitor
     call DialogClear(page)
     // Clear old handles before issuing new goods buttons.
     loop
-        exitwhen g > 12
+        exitwhen g > 16
         set WC3PocMarketMenuButton[offset + g - 1] = null
         set g = g + 1
     endloop
@@ -87,6 +116,9 @@ function WC3Poc_MarketMenuShow takes player p, integer i, boolean buying returns
         loop
             exitwhen g > WC3PocMarketGoods
             set post = port * 16 + g
+            set note = WC3Poc_QuoteKey(i, port, g)
+            set WC3PocMerchantLastPrice[note] = WC3Poc_Bid(i, port, post)
+            set WC3PocMerchantLastRound[note] = WC3PocCouncilRounds
             if buying and WC3PocMarketOffer[post] > 0 then
                 set buy = WC3Poc_BuyPrice(i, port, post)
                 set WC3PocMarketMenuButton[offset + g - 1] = DialogAddButton(page, "Buy: " + WC3PocGoodName[g] + " | " + I2S(buy) + " gold", 0)
@@ -100,6 +132,10 @@ function WC3Poc_MarketMenuShow takes player p, integer i, boolean buying returns
     else
         call DialogSetMessage(page, "Trade needs a carrier at an open harbor.")
     endif
+    set WC3PocMarketMenuButton[offset + 12] = DialogAddButton(page, "My recorded market prices", 0)
+    set WC3PocMarketMenuButton[offset + 13] = DialogAddButton(page, "Preview cargo sale margin", 0)
+    set WC3PocMarketMenuButton[offset + 14] = DialogAddButton(page, "Use a selected original ship for future cargo", 0)
+    set WC3PocMarketMenuButton[offset + 15] = DialogAddButton(page, "Read merchant standing and net profit", 0)
     set WC3PocMarketMenuBack[i] = DialogAddButton(page, "Back to the logbook", 27)
     call DialogDisplay(p, page, true)
     set visitor = null
@@ -202,7 +238,7 @@ function WC3Poc_MarketBulkShow takes player p, integer i, integer choice returns
     set WC3PocMarketBulkLimit[i] = 0
     call DialogClear(page)
     loop
-        exitwhen n >= 12
+        exitwhen n >= 16
         set WC3PocMarketMenuButton[i * 16 + n] = null
         set n = n + 1
     endloop
@@ -237,26 +273,40 @@ function WC3Poc_MarketMenuClick takes player p, integer i, button clicked return
     endif
     if clicked == WC3PocMarketMenuBack[i] then
         call DialogDisplay(p, WC3PocMarketMenu[i], false)
-        if choice >= 0 then
-            call WC3Poc_MarketMenuShow(p, i, choice < 6)
+        if choice != -1 then
+            call WC3Poc_MarketMenuShow(p, i, WC3PocMarketMenuBuying[i])
         else
             call DialogDisplay(p, WC3PocHarborPanel[i], true)
         endif
         return
     endif
     loop
-        exitwhen n >= 12
+        exitwhen n >= 16
         if clicked == WC3PocMarketMenuButton[i * 16 + n] then
             loop
-                exitwhen k >= 12
+                exitwhen k >= 16
                 set WC3PocMarketMenuButton[i * 16 + k] = null
                 set k = k + 1
             endloop
             if choice >= 0 then
                 call WC3Poc_MarketBulkCommit(p, i, n + 1)
                 call WC3Poc_MarketMenuShow(p, i, choice < 6)
-            else
+            elseif choice == -2 and n < WC3PocMarketGoods then
+                call DialogDisplay(p, WC3PocMarketMenu[i], false)
+                call WC3Poc_MarketNotes(p, n + 1)
+            elseif choice == -3 and n < WC3PocMarketGoods then
+                call DialogDisplay(p, WC3PocMarketMenu[i], false)
+                call WC3Poc_MarketMargin(p, n + 1)
+            elseif choice == -1 and n < 12 then
                 call WC3Poc_MarketBulkShow(p, i, n)
+            elseif choice == -1 and (n == 12 or n == 13) then
+                call WC3Poc_MarketToolsShow(p, i, n == 12)
+            elseif choice == -1 and n == 14 then
+                call DialogDisplay(p, WC3PocMarketMenu[i], false)
+                call WC3Poc_MarketSelectHull(p)
+            elseif choice == -1 and n == 15 then
+                call DialogDisplay(p, WC3PocMarketMenu[i], false)
+                call WC3Poc_Say(p, "Merchant standing: " + I2S(WC3PocMerchantScore[i]) + " | Realized chosen sales: " + I2S(WC3PocMerchantProfit[i]) + " gold net on purchased lots. Repeating the same good between the same two ports earns less standing.")
             endif
             return
         endif
@@ -648,6 +698,8 @@ function WC3Poc_WarehouseMenuShow takes player p, integer i, integer mode return
     local integer row = WC3Poc_WarehouseRow(i, port)
     local integer g = 0
     local integer count = 0
+    local integer quote = 0
+    local integer post = 0
     call DialogClear(WC3PocWarehouseMenu[i])
     loop
         exitwhen g >= 16
@@ -699,7 +751,47 @@ function WC3Poc_WarehouseMenuShow takes player p, integer i, integer mode return
             call DialogSetMessage(WC3PocWarehouseMenu[i], "Donate 1 rice lot without payment?")
             call WC3Poc_WarehouseMenuAdd(i, 12, "Confirm rice donation")
             call WC3Poc_WarehouseMenuAdd(i, 13, "Back to the warehouse")
+        elseif mode >= 8 and port == 2 then
+            set WC3PocExchangeMenuTerm[i] = WC3PocExchangeUntil[port]
+            set WC3PocExchangeMenuSteward[i] = WC3PocSteward[port]
+            set WC3PocExchangeMenuDeputy[i] = WC3Poc_OfficeOnDuty(port)
+            set WC3PocExchangeMenuWorks[i] = WC3PocCivicCredits[port]
+            call DialogSetMessage(WC3PocWarehouseMenu[i], "Quanzhou warehouse exchange")
+            if mode == 11 then
+                call DialogSetMessage(WC3PocWarehouseMenu[i], "Open for 10 rounds using 24 gold from the local works balance?")
+                call WC3Poc_WarehouseMenuAdd(i, 12, "Confirm exchange commission")
+            elseif WC3Poc_ExchangeActive(port) then
+                if mode == 8 then
+                    call WC3Poc_WarehouseMenuAdd(i, 7, "Buy directly into my warehouse")
+                    call WC3Poc_WarehouseMenuAdd(i, 8, "Sell directly from my warehouse")
+                else
+                    set g = 1
+                    loop
+                        exitwhen g > WC3PocMarketGoods
+                        set post = port * 16 + g
+                        set quote = 0
+                        if mode == 9 and WC3PocMarketOffer[post] > 0 and WC3PocWarehouseCount[row] < 8 then
+                            set quote = WC3Poc_BuyPrice(i, port, post) + 1
+                        elseif mode == 10 and WC3PocMarketDemand[post] > 0 and WC3Poc_WarehouseKindCount(row, g) > 0 then
+                            set quote = WC3Poc_Bid(i, port, post) - 1
+                        endif
+                        if quote > 0 then
+                            set WC3PocExchangeMenuQuote[i * 8 + g] = quote
+                            call WC3Poc_WarehouseMenuAdd(i, g, WC3PocGoodName[g] + " | 1 lot with fee: " + I2S(quote) + " gold")
+                        endif
+                        set g = g + 1
+                    endloop
+                endif
+            elseif mode == 8 and WC3PocSteward[port] == i + 1 then
+                call WC3Poc_WarehouseMenuAdd(i, 9, "Review commissioning the exchange")
+            else
+                call DialogSetMessage(WC3PocWarehouseMenu[i], "The exchange is closed or not staffed.")
+            endif
+            call WC3Poc_WarehouseMenuAdd(i, 13, "Back to the warehouse")
         else
+            if port == 2 then
+                call WC3Poc_WarehouseMenuAdd(i, 15, "Quanzhou warehouse exchange")
+            endif
             call WC3Poc_WarehouseMenuAdd(i, 7, "Store cargo by the lot")
             call WC3Poc_WarehouseMenuAdd(i, 8, "Withdraw cargo by the lot")
             call WC3Poc_WarehouseMenuAdd(i, 10, "Store several lots")
@@ -722,6 +814,7 @@ function WC3Poc_WarehouseMenuAction takes player p, integer i, integer action re
     local boolean moved = false
     local integer quantity = 0
     local integer good = 0
+    local integer quote = 0
     if WC3PocCargoUsed[i] == 0 then
         set carrier = WC3PocPortVisitor[i]
     endif
@@ -731,6 +824,33 @@ function WC3Poc_WarehouseMenuAction takes player p, integer i, integer action re
         return
     elseif port != WC3PocWarehouseMenuAt[i] or not WC3Poc_WarehouseAccess(p, i, port) then
         set mode = 0
+    elseif mode == 0 and action == 15 and port == 2 then
+        set mode = 8
+    elseif mode >= 8 and port == 2 and action != 13 then
+        if mode == 8 and action >= 7 and action <= 9 then
+            set mode = action + 2
+        elseif WC3PocExchangeUntil[port] != WC3PocExchangeMenuTerm[i] or WC3PocSteward[port] != WC3PocExchangeMenuSteward[i] or WC3Poc_OfficeOnDuty(port) != WC3PocExchangeMenuDeputy[i] then
+            call WC3Poc_Say(p, "Exchange authority or term changed. Nothing committed.")
+            set mode = 8
+        elseif mode == 11 and action == 12 then
+            if WC3PocExchangeMenuWorks[i] == WC3PocCivicCredits[port] then
+                call WC3Poc_ExchangeCommission(p, port)
+            else
+                call WC3Poc_Say(p, "Local works balance changed. No commission funded.")
+            endif
+            set mode = 8
+        elseif (mode == 9 or mode == 10) and action >= 1 and action <= WC3PocMarketGoods and WC3Poc_ExchangeActive(port) then
+            if mode == 9 then
+                set quote = WC3Poc_BuyPrice(i, port, port * 16 + action) + 1
+            else
+                set quote = WC3Poc_Bid(i, port, port * 16 + action) - 1
+            endif
+            if quote > 0 and quote == WC3PocExchangeMenuQuote[i * 8 + action] then
+                call WC3Poc_ExchangeDeal(p, port, action, mode == 9)
+            else
+                call WC3Poc_Say(p, "Exchange quote changed. No trade made.")
+            endif
+        endif
     elseif mode == 0 and action >= 7 and action <= 9 then
         set mode = action - 6
     elseif mode == 0 and (action == 10 or action == 11) then
