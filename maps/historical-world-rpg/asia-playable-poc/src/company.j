@@ -268,6 +268,20 @@ function WC3Poc_RationBurn takes integer role returns integer
     return 1
 endfunction
 
+// Upkeep is evaluated at the shared minute tick, not from the time the
+// company was last fed. Label this in checks rather than wall-clock minutes.
+function WC3Poc_CompanyRationNotice takes player p, integer n, integer key returns nothing
+    local integer ration = WC3PocCompanyRations[key]
+    local integer rate = WC3Poc_RationBurn(WC3PocCompanyRole[key])
+    local unit u = WC3PocCompanyUnit[key]
+    if ration <= 0 then
+        call WC3Poc_Say(p, I2S(n) + ". " + GetUnitName(u) + " | out of rice; movement -20%.")
+    else
+        call WC3Poc_Say(p, I2S(n) + ". " + GetUnitName(u) + " | " + I2S(ration) + " rations; " + I2S(rate) + " per upkeep check. Runs out in " + I2S((ration + rate - 1) / rate) + " checks if no other rations are used.")
+    endif
+    set u = null
+endfunction
+
 function WC3Poc_CompanyMinute takes nothing returns nothing
     local integer i = 0
     local integer n = 0
@@ -437,7 +451,7 @@ function WC3Poc_CompanyShare takes player p, integer fromSlot, integer toSlot re
     if fromSlot >= 1 and fromSlot <= 4 and toSlot >= 1 and toSlot <= 4 and src != dst then
         set donor = WC3PocCompanyUnit[src]
         set receiver = WC3PocCompanyUnit[dst]
-        if WC3Poc_CrewAlive(donor, p) and WC3Poc_CrewAlive(receiver, p) and donor != receiver and not IsUnitLoaded(donor) and not IsUnitLoaded(receiver) and IsUnitInRange(donor, receiver, 300.0) then
+        if WC3Poc_CrewAlive(donor, p) and WC3Poc_CrewAlive(receiver, p) and donor != receiver and not IsUnitHidden(donor) and not IsUnitHidden(receiver) and not IsUnitLoaded(donor) and not IsUnitLoaded(receiver) and IsUnitInRange(donor, receiver, 300.0) then
             set amount = IMinBJ(3, IMinBJ(WC3PocCompanyRations[src] - WC3Poc_RationBurn(WC3PocCompanyRole[src]), 10 - WC3PocCompanyRations[dst]))
             if amount > 0 then
                 if WC3PocCompanyRations[dst] == 0 then
@@ -458,7 +472,7 @@ function WC3Poc_CompanyShare takes player p, integer fromSlot, integer toSlot re
             return false
         endif
     endif
-    call WC3Poc_Say(p, "Bring two different living companies you own within 300 range and unload them first.")
+    call WC3Poc_Say(p, "Bring two visible, living companies you own within 300 range and unload them first.")
     set donor = null
     set receiver = null
     return false
@@ -539,7 +553,7 @@ function WC3Poc_CompanyChat takes nothing returns nothing
             exitwhen n > 4
             set key = i * 8 + n
             if WC3Poc_CrewAlive(WC3PocCompanyUnit[key], p) then
-                call WC3Poc_Say(p, I2S(n) + ". " + GetUnitName(WC3PocCompanyUnit[key]) + " | " + I2S(WC3PocCompanyRations[key]) + " rations.")
+                call WC3Poc_CompanyRationNotice(p, n, key)
                 if WC3PocCompanyKit[key] == 1 then
                     call WC3Poc_Say(p, "Outfit: protection. More armor, less base damage while supplied.")
                 elseif WC3PocCompanyKit[key] == 2 then

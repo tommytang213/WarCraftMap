@@ -681,7 +681,6 @@
   "Bring your exact cargo carrier and 1 unreserved rice lot to ": "請駕指定貨船，載 1 批未預留的米糧到",
   "Donated 1 lot of rice to the campaign reserve. No trade or freight rewards apply.": "已捐出 1 批米糧作戰事儲備。不獲交易或貨運獎勵。",
   "Land companies: -company guard (45 gold/9 lumber), -company bow (60 gold/12 lumber), -company supply N (1 local rice lot). Wartime: -company assault N / relief N (2 rations).": "陸軍：-company guard（45 金及 9 木材）、-company bow（60 金及 12 木材）、-company supply N（1 批本地米糧）。戰時：-company assault N / relief N（2 份軍糧）。",
-  " rations.": " 份軍糧。",
   " First settlement: +1 permanent ": " 初次解決：以下貨物永久增加 1 批",
   " supply.": "供應。",
   " demand.": "需求。",
@@ -2229,7 +2228,6 @@
   "A factor wants the household roll written into the commercial order. The crews will accept proof of delivery, but they will not turn their families into collateral.": "有經紀想把家眷名冊寫進買賣單。船戶同意簽收貨證明，卻不肯把家人變成抵押。",
   "Rations handed over: ": "已交接口糧：",
   "Cannot share: keep one minute of food with the donor and do not exceed 10 rations at the recipient.": "未能分糧：交糧部隊須保留 1 分鐘的口糧，收糧部隊最多可持有 10 份。",
-  "Bring two different living companies you own within 300 range and unload them first.": "請先讓兩支由你指揮、仍然存活的不同部隊下船，並靠近至 300 距離以內。",
   "-company share A B hands up to 3 rations from nearby company A to company B.": "輸入 -company share A B，讓附近的 A 部隊交最多 3 份口糧給 B 部隊。",
   "Harbor watch": "港口巡守",
   "No pending harbor watch with its original living company.": "沒有由原定在生部隊執行的待辦港口巡守。",
@@ -2925,5 +2923,10 @@
   "Choose an accessory page from 1 to ": "請輸入配飾頁碼，範圍為 1 至 ",
   "Accessories, page ": "配飾，第 ",
   "Next page: -relic list ": "下一頁：-relic list ",
-  "Previous page: -relic list ": "上一頁：-relic list "
+  "Previous page: -relic list ": "上一頁：-relic list ",
+  "Bring two visible, living companies you own within 300 range and unload them first.": "請先讓兩支由你指揮、仍然存活的可見隊伍下船，並靠近至 300 距離內。",
+  " | out of rice; movement -20%.": " | 米糧用盡，移動速度 -20%。",
+  " rations; ": " 份口糧；每次補給結算消耗 ",
+  " per upkeep check. Runs out in ": " 份。如無其他消耗，再經 ",
+  " checks if no other rations are used.": " 次結算便會用盡。"
 }
