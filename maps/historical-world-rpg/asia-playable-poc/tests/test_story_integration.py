@@ -213,7 +213,7 @@ class StoryIntegrationTests(unittest.TestCase):
         self.assertTrue(open_gate(109,0))
         self.assertEqual(self.costs,[])
 
-    def test_1613_committed_cargo_receipt_changes_1616_market_only_in_its_branch(self):
+    def test_compiled_cargo_choices_change_dated_markets_only_in_their_own_branch(self):
         from port_catalog import compile_history, compile_ports
 
         catalog = json.loads((HERE / "scenario/ports.json").read_text())
@@ -222,11 +222,6 @@ class StoryIntegrationTests(unittest.TestCase):
         ids = [row["id"] for row in events]
         ports = compile_ports(catalog, (SRC / "ports.j").read_bytes(), ids).decode("ascii")
         history = compile_history(events, (SRC / "history.j").read_bytes(), regions, 11, 6, catalog["stories"]).decode("ascii")
-        city = 11
-        silk = city * 16 + 3
-        prior = ids.index("poc_hirado_vermilion_pass") + 1
-        later = ids.index("poc_hirado_trade_limits") + 1
-
         def apply_catalog(src, prefixes, state):
             # Load the exact compiled catalog instructions as fixture data.
             import re
@@ -234,46 +229,64 @@ class StoryIntegrationTests(unittest.TestCase):
                 if any(kind.startswith("WC3Poc" + prefix) for prefix in prefixes):
                     state.setdefault(kind, defaultdict(int))[int(index)] = json.loads(literal)
 
-        for side, expected_result, expected_ask in ((0, 3, -1), (1, 1, 0)):
-            with self.subTest(side=side):
-                self.setUp()
-                g = self.s
-                apply_catalog(ports, ("Story",), g)
-                apply_catalog(history, ("History",), g)
-                for name in ("HistoryAsk", "HistoryBid", "HistoryUntil", "HistoryOccurredOn",
-                             "GazetteAskNow", "GazetteBidNow"):
-                    g["WC3Poc" + name] = defaultdict(int)
-                g["WC3PocHistoryCount"] = len(ids)
-                g["WC3Poc_GarrisonStrength"] = lambda *_: 0
-                g["WC3Poc_WorldAnnounce"] = lambda msg: self.messages.append((None, msg))
-                g["WC3PocCivicLevel"][city] = 2
-                g["WC3PocCouncilRounds"] = 100
-                g["udg_Date"] = [1613, 11, 1]
-                g["WC3PocGoodName"][3] = "Silk"
-                run_functions(g, [(SRC / "history.j", "WC3Poc_History" + suffix)
-                                  for suffix in ("Prepared", "LegacyReady", "Date", "Tick")])
-                tick = g["WC3Poc_HistoryTick"]
-                tick()
-                self.assertGreater(g["WC3PocHistoryOutcome"][prior], 0)
-                self.assertEqual(g["WC3PocHistoryOutcome"][later], 0)
-                self.positions["p0a"] = city
-                g["WC3PocCurrentStory"][0] = 149
-                g["WC3Poc_StoryPick"](0, 0, side)
-                expected_branch = 298 + side
-                self.assertEqual(g["WC3PocStoryWorldBranch"][149], 0)
-                self.positions["p0a"] = g["WC3PocStoryDestination"][expected_branch]
-                g["WC3Poc_StoryClose"](0, 0, True)
-                self.assertEqual(g["WC3PocStoryWorldBranch"][149], expected_branch)
-                g["WC3PocCouncilRounds"] = 1000
-                g["udg_Date"] = [1616, 10, 30]
-                tick()
-                self.assertEqual(g["WC3PocHistoryOutcome"][later], 0)
-                before = g["WC3PocGazetteAskNow"][silk]
-                g["udg_Date"] = [1616, 11, 1]
-                tick()
-                tick()
-                self.assertEqual(g["WC3PocHistoryOutcome"][later], expected_result)
-                self.assertEqual(g["WC3PocGazetteAskNow"][silk] - before, expected_ask)
-                g["WC3PocCouncilRounds"] += 7
-                tick()
-                self.assertEqual(g["WC3PocGazetteAskNow"][silk], before)
+        cases = (
+            ("poc_hirado_vermilion_pass", "poc_hirado_trade_limits", 149, 0, 11, 3,
+             (1613,11,1), (1616,11,1), None),
+            ("poc_munster_manila", "poc_manila_clove_arbitration", 130, 0, 8, 5,
+             (1648,10,1), (1652,7,1), 169),
+        )
+        for prior_id, later_id, story, qualifying, city, good, first_date, next_date, followup in cases:
+            prior, later = ids.index(prior_id) + 1, ids.index(later_id) + 1
+            key = city * 16 + good
+            for side in (0,1):
+                with self.subTest(event=later_id, side=side):
+                    self.setUp()
+                    g = self.s
+                    apply_catalog(ports, ("Story",), g)
+                    apply_catalog(history, ("History",), g)
+                    for name in ("HistoryAsk", "HistoryBid", "HistoryUntil", "HistoryOccurredOn",
+                                 "GazetteAskNow", "GazetteBidNow"):
+                        g["WC3Poc" + name] = defaultdict(int)
+                    g["WC3PocHistoryCount"] = len(ids)
+                    g["WC3Poc_GarrisonStrength"] = lambda *_: 0
+                    g["WC3Poc_WorldAnnounce"] = lambda msg: self.messages.append((None, msg))
+                    g["WC3PocCivicLevel"][city] = 2
+                    g["WC3PocCouncilRounds"] = 100
+                    g["udg_Date"] = list(first_date)
+                    g["WC3PocGoodName"].update({3:"Silk",5:"Cloves"})
+                    run_functions(g, [(SRC / "history.j", "WC3Poc_History" + suffix)
+                                      for suffix in ("Prepared", "LegacyReady", "Date", "Tick")])
+                    tick = g["WC3Poc_HistoryTick"]
+                    tick()
+                    self.assertGreater(g["WC3PocHistoryOutcome"][prior], 0)
+                    self.assertEqual(g["WC3PocHistoryOutcome"][later], 0)
+                    if followup is not None:
+                        self.assertFalse(g["WC3Poc_StoryPlayerGateOpen"](followup, 0))
+                    self.positions["p0a"] = city
+                    g["WC3PocCurrentStory"][0] = story
+                    g["WC3Poc_StoryPick"](0, 0, side)
+                    expected_branch = 2 * story + side
+                    self.assertEqual(g["WC3PocStoryWorldBranch"][story], 0)
+                    self.positions["p0a"] = g["WC3PocStoryDestination"][expected_branch]
+                    g["WC3Poc_StoryClose"](0, 0, True)
+                    self.assertEqual(g["WC3PocStoryWorldBranch"][story], expected_branch)
+                    g["WC3PocCouncilRounds"] = 1000
+                    y, m, day = next_date
+                    g["udg_Date"] = [y, m - 1, 30] if day == 1 else [y, m, day - 1]
+                    tick()
+                    self.assertEqual(g["WC3PocHistoryOutcome"][later], 0)
+                    before = g["WC3PocGazetteAskNow"][key], g["WC3PocGazetteBidNow"][key]
+                    g["udg_Date"] = list(next_date)
+                    tick()
+                    tick()
+                    qualifying_outcome = side == qualifying
+                    self.assertEqual(g["WC3PocHistoryOutcome"][later], 3 if qualifying_outcome else 1)
+                    for offset, quote in enumerate(("Ask","Bid")):
+                        field = "Legacy" if qualifying_outcome else "Normal"
+                        self.assertEqual(g["WC3PocGazette"+quote+"Now"][key] - before[offset],
+                                         g["WC3PocHistory"+field+quote][later])
+                    if followup is not None:
+                        self.assertTrue(g["WC3Poc_StoryPlayerGateOpen"](followup, 0))
+                    g["WC3PocCouncilRounds"] += 7
+                    tick()
+                    self.assertEqual((g["WC3PocGazetteAskNow"][key], g["WC3PocGazetteBidNow"][key]), before)
