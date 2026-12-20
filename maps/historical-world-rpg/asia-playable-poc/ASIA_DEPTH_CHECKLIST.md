@@ -145,3 +145,10 @@ damage. Its personal patrol and convoy history still applies and it
 has no additional cargo, so it does not displace the fast Ryukyu cutter
 or the Manila trade hull. The yard checks, combat registry and repair or
 refit system are shared with actual existing escorts.
+
+**Public convoy and sortie exclusivity:** A captain actively escorting a
+neutral convoy cannot start a harbor patrol, fleet screen or independent
+raid, even after changing selected hulls. Leaving the assignment explicitly
+or completing it restores eligibility. The reverse check happens before
+any convoy selection is committed. On an engine-rejected attack order a
+new patrol removes its abandoned target without starting a sortie.

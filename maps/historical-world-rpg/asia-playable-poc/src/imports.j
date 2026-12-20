@@ -96,7 +96,7 @@ function WC3Poc_ImportEscortJoin takes player p, integer i, integer n returns bo
     if n > 0 and n <= WC3PocImportCount then
         set port = WC3PocImportSource[n]
         set convoy = WC3PocImportShip[n]
-        if WC3Poc_ImportLive(convoy) and not WC3PocImportThreatTried[n] and WC3PocImportEscortCaptain[n] == 0 and WC3PocEscortAssignment[i] == 0 and WC3Poc_PoliticalTradeOpen(p, port) and WC3Poc_PoliticalTradeOpen(p, WC3PocImportTarget[n]) and escort != null and WC3Poc_FindPortMatching(p, escort, port) == port and WC3Poc_ImportEscortNear(escort, convoy, 520.0) then
+        if WC3PocPatrolPort[i] == 0 and WC3Poc_ImportLive(convoy) and not WC3PocImportThreatTried[n] and WC3PocImportEscortCaptain[n] == 0 and WC3PocEscortAssignment[i] == 0 and WC3Poc_PoliticalTradeOpen(p, port) and WC3Poc_PoliticalTradeOpen(p, WC3PocImportTarget[n]) and escort != null and WC3Poc_FindPortMatching(p, escort, port) == port and WC3Poc_ImportEscortNear(escort, convoy, 520.0) then
             set WC3PocImportEscortCaptain[n] = i + 1
             set WC3PocImportEscortKey[n] = key
             set WC3PocImportEscortHull[n] = escort

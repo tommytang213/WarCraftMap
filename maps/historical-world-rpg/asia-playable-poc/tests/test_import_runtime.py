@@ -143,6 +143,20 @@ class ImportTrafficTests(unittest.TestCase):
         self.assertEqual(self.s["WC3PocImportDelivered"][1], 1)
         self.assertEqual(self.s["WC3PocMarketOffer"][145], 2)
 
+    def test_a_local_sortie_does_not_touch_open_convoy_assignment(self):
+        g = self.s
+        self.assertTrue(self.sail(1))
+        g["WC3PocPatrolPort"][0] = 1
+        self.assertFalse(g["WC3Poc_ImportEscortJoin"](0, 0, 1))
+        self.assertEqual(g["WC3PocImportEscortCaptain"][1], 0)
+        self.assertEqual(g["WC3PocEscortAssignment"][0], 0)
+        self.assertFalse(g["WC3PocImportEscortHull"][1])
+        self.assertEqual(g["WC3PocImportShip"][1], "convoy")
+        self.assertEqual(self.removes, 0)
+        g["WC3PocPatrolPort"][0] = 0
+        self.assertTrue(g["WC3Poc_ImportEscortJoin"](0, 0, 1))
+        self.assertEqual(g["WC3PocImportEscortHull"][1], "escort")
+
     def test_expiry_is_single_terminal_event_even_if_arrived_at_full_berth(self):
         s = self.s
         self.assertTrue(self.sail(1))
