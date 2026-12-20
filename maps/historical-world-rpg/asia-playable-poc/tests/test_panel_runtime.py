@@ -259,6 +259,11 @@ class PanelTests(unittest.TestCase):
     def test_dock_rechecks_exact_ship_and_cargo_before_transfer(self):
         calls = []
         g = dict(WC3PocDockSlot={0:2}, WC3PocCarrier={0:"cargo"},
+                 WC3PocDockView={0:0}, WC3PocDockYard={0:3}, WC3PocDockRepairDamage={0:40},
+                 WC3Poc_LocalPort=lambda _:3, WC3Poc_DockYardOffer=lambda *_:True,
+                 WC3Poc_ShipCommission=lambda *a:calls.append(("commission",*a)),
+                 WC3Poc_Refit=lambda *a:calls.append(("refit",*a)),
+                 BlzGetUnitMaxHP=lambda _:100, GetWidgetLife=lambda _:55, R2I=int,
                  WC3PocDockCargo={0:"cargo"}, WC3PocDockPort={0:3},
                  WC3PocDockShip={0:"quoted"}, WC3PocShip={2:"replacement"},
                  WC3PocDockOffer={2:"quoted"}, WC3PocHarborPanel={0:"home"},
@@ -270,11 +275,52 @@ class PanelTests(unittest.TestCase):
         run_functions(g, [(SRC,"WC3Poc_DockAction")])
         action = g["WC3Poc_DockAction"]
         action(0,0,8)
-        self.assertEqual(calls.pop(),("show",0,0,2))
+        self.assertEqual(calls.pop(),("show",0,0,2,0))
         g["WC3PocShip"][2] = "quoted"
         g["WC3PocDockPort"][0] = 4
         action(0,0,8)
-        self.assertEqual(calls.pop(),("show",0,0,2))
+        self.assertEqual(calls.pop(),("show",0,0,2,0))
         g["WC3PocDockPort"][0] = 3
         action(0,0,8)
-        self.assertEqual(calls, [("select",0,0,2),("order",0,0,2),("show",0,0,2)])
+        self.assertEqual(calls, [("select",0,0,2),("order",0,0,2),("show",0,0,2,0)])
+        calls.clear()
+        g["WC3PocDockView"][0] = 2
+        action(0,0,4)
+        self.assertEqual(calls.pop(), ("show",0,0,2,2))
+        g["WC3PocDockRepairDamage"][0] = 45
+        action(0,0,4)
+        self.assertEqual(calls, [("select",0,0,2),("refit",0,4),("show",0,0,2,2)])
+        calls.clear()
+        g["WC3PocDockView"][0] = 1
+        g["WC3PocDockYard"][0] = 2
+        action(0,0,1)
+        self.assertEqual(calls.pop(),("show",0,0,2,1))
+        g["WC3PocDockYard"][0] = 3
+        action(0,0,1)
+        self.assertEqual(calls,[("commission",0,1),("show",0,0,2,1)])
+
+    def test_dock_selected_ship_offers_refit_and_yard_lists_local_commissions(self):
+        calls = []
+        g = dict(WC3PocDockMenu={0:"dock"}, WC3PocDockButton=defaultdict(lambda:None),
+                 WC3PocDockOffer=defaultdict(lambda:None), WC3PocDockSlot={}, WC3PocDockView={},
+                 WC3PocDockYard={}, WC3PocDockRepairDamage={}, WC3PocDockShip={}, WC3PocDockCargo={},
+                 WC3PocDockPort={}, WC3PocShip=defaultdict(lambda:None,{2:"ship"}),
+                 WC3PocCarrier={0:None}, WC3PocCargoUsed={0:0}, WC3PocPreferredCarrier={0:None},
+                 WC3PocShipClass={2:3}, WC3Poc_LocalPort=lambda _:8,
+                 WC3Poc_FindPort=lambda *_:8, WC3Poc_DockYardOffer=lambda p,n:n in (1,3,4),
+                 WC3Poc_DockOrderLabel=lambda n:str(n), WC3Poc_DockRefitLabel=lambda n,d:str(n),
+                 DialogClear=lambda *_:None, DialogDisplay=lambda *_:None, DialogSetMessage=lambda *_:None,
+                 GetUnitName=str, GetOwningPlayer=lambda _:0, GetUnitTypeId=lambda _:1,
+                 GetWidgetLife=lambda _:92, BlzGetUnitMaxHP=lambda _:100, R2I=int, I2S=str,
+                 WC3Poc_HoldCapacity=lambda *_:16, WC3Poc_DockAdd=lambda i,n,label:calls.append(n))
+        run_functions(g, [(SRC,"WC3Poc_DockShow")])
+        show=g["WC3Poc_DockShow"]
+        show(0,0,2,0)
+        self.assertEqual(calls,[7,12,10,14])
+        calls.clear()
+        show(0,0,0,1)
+        self.assertEqual(calls,[1,3,4,10,14])
+        calls.clear()
+        show(0,0,2,2)
+        self.assertEqual(calls,[1,2,3,4,5,6,10,14])
+        self.assertEqual(g["WC3PocDockRepairDamage"][0],8)

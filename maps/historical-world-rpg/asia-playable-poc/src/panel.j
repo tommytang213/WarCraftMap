@@ -602,9 +602,52 @@ function WC3Poc_DockAdd takes integer i, integer slot, string label returns noth
     set WC3PocDockButton[i * 16 + slot] = DialogAddButton(WC3PocDockMenu[i], label, 0)
 endfunction
 
-function WC3Poc_DockShow takes player p, integer i, integer selected returns nothing
+function WC3Poc_DockYardOffer takes integer port, integer hull returns boolean
+    if hull == 4 then
+        return port == 8
+    elseif hull == 5 then
+        return port == 6
+    elseif hull == 6 then
+        return port == 4
+    endif
+    return hull >= 1 and hull <= 3 and WC3Poc_Shipyard(port, hull)
+endfunction
+
+function WC3Poc_DockOrderLabel takes integer hull returns string
+    if hull == 1 then
+        return "Coastal Packet (180 gold / 24 lumber)"
+    elseif hull == 2 then
+        return "Harbor Escort (360 gold / 46 lumber)"
+    elseif hull == 3 then
+        return "Ocean Merchant Junk (290 gold / 35 lumber)"
+    elseif hull == 4 then
+        return "Manila Provision Junk (400 gold / 48 lumber)"
+    elseif hull == 5 then
+        return "Ryukyu Signal Cutter (410 gold / 49 lumber)"
+    endif
+    return "Hangzhou Guardship (540 gold / 72 lumber)"
+endfunction
+
+function WC3Poc_DockRefitLabel takes integer fitting, integer damage returns string
+    if fitting == 1 then
+        return "Hull bracing (up to 95 gold / 18 lumber)"
+    elseif fitting == 2 then
+        return "Rig upgrade (up to 65 gold / 9 lumber)"
+    elseif fitting == 3 then
+        return "Broadside drill (up to 110 gold / 12 lumber)"
+    elseif fitting == 4 then
+        return "Repair (gold / lumber): " + I2S(8 + (damage + 19) / 20) + "/" + I2S(2 + damage / 150)
+    elseif fitting == 5 then
+        return "Deep hold (105 gold / 17 lumber)"
+    endif
+    return "Packet rig (92 gold / 14 lumber)"
+endfunction
+
+function WC3Poc_DockShow takes player p, integer i, integer selected, integer view returns nothing
     local integer n = 0
     local unit u = null
+    local integer yard = WC3Poc_LocalPort(p)
+    local integer damage = 0
     call DialogClear(WC3PocDockMenu[i])
     loop
         exitwhen n >= 16
@@ -613,13 +656,42 @@ function WC3Poc_DockShow takes player p, integer i, integer selected returns not
         set n = n + 1
     endloop
     set WC3PocDockSlot[i] = selected
+    set WC3PocDockYard[i] = yard
+    set WC3PocDockRepairDamage[i] = 0
+    set WC3PocDockView[i] = view
     set WC3PocDockShip[i] = WC3PocShip[i * 8 + selected]
     set WC3PocDockCargo[i] = WC3PocCarrier[i]
     set WC3PocDockPort[i] = 0
     if WC3PocDockCargo[i] != null then
         set WC3PocDockPort[i] = WC3Poc_FindPort(p, WC3PocDockCargo[i])
     endif
-    if selected > 0 and WC3PocDockShip[i] != null then
+    if view == 1 then
+        call DialogSetMessage(WC3PocDockMenu[i], "Local shipyard: commission a ship")
+        set n = 1
+        loop
+            exitwhen n > 6
+            if WC3Poc_DockYardOffer(yard, n) then
+                call WC3Poc_DockAdd(i, n, WC3Poc_DockOrderLabel(n))
+            endif
+            set n = n + 1
+        endloop
+        call WC3Poc_DockAdd(i, 10, "Back to the ship registry")
+    elseif view == 2 and selected > 0 and WC3PocDockShip[i] != null then
+        set u = WC3PocDockShip[i]
+        set WC3PocDockYard[i] = WC3Poc_FindPort(p, u)
+        set damage = BlzGetUnitMaxHP(u) - R2I(GetWidgetLife(u))
+        set WC3PocDockRepairDamage[i] = damage
+        call DialogSetMessage(WC3PocDockMenu[i], GetUnitName(u) + " | Shipyard refits")
+        set n = 1
+        loop
+            exitwhen n > 6
+            if (n != 4 or damage > 1) and (n < 5 or WC3PocShipClass[i * 8 + selected] == 3) then
+                call WC3Poc_DockAdd(i, n, WC3Poc_DockRefitLabel(n, damage))
+            endif
+            set n = n + 1
+        endloop
+        call WC3Poc_DockAdd(i, 10, "Back to the ship registry")
+    elseif selected > 0 and WC3PocDockShip[i] != null then
         set u = WC3PocDockShip[i]
         call DialogSetMessage(WC3PocDockMenu[i], GetUnitName(u) + " | Hold capacity: " + I2S(WC3Poc_HoldCapacity(i, u)))
         if WC3PocCargoUsed[i] == 0 then
@@ -627,9 +699,13 @@ function WC3Poc_DockShow takes player p, integer i, integer selected returns not
         elseif WC3PocCarrier[i] != u then
             call WC3Poc_DockAdd(i, 8, "Transfer all cargo to this ship")
         endif
+        call WC3Poc_DockAdd(i, 12, "Refit or repair this ship")
         call WC3Poc_DockAdd(i, 10, "Back to the ship registry")
     else
         call DialogSetMessage(WC3PocDockMenu[i], "Ship registry and cargo assignment")
+        if yard > 0 then
+            call WC3Poc_DockAdd(i, 11, "Visit the local shipyard")
+        endif
         set n = 1
         loop
             exitwhen n > 6
@@ -653,10 +729,29 @@ function WC3Poc_DockAction takes player p, integer i, integer action returns not
     local integer selected = WC3PocDockSlot[i]
     local integer key = i * 8 + selected
     local unit cargo = WC3PocCarrier[i]
+    local unit refit = WC3PocDockShip[i]
+    local integer view = WC3PocDockView[i]
+    local integer port = WC3PocDockYard[i]
+    local boolean same = refit != null and refit == WC3PocShip[key]
     if action == 14 then
         call DialogDisplay(p, WC3PocHarborPanel[i], true)
         set cargo = null
+        set refit = null
         return
+    elseif action == 11 and view == 0 and selected == 0 then
+        set view = 1
+    elseif action == 12 and view == 0 and selected > 0 and same then
+        set view = 2
+    elseif action >= 1 and action <= 6 and view == 1 then
+        if port > 0 and WC3Poc_LocalPort(p) == port and WC3Poc_DockYardOffer(port, action) then
+            call WC3Poc_ShipCommission(p, action)
+        endif
+    elseif action >= 1 and action <= 6 and view == 2 then
+        if port > 0 and same and WC3Poc_FindPort(p, refit) == port and (action != 4 or BlzGetUnitMaxHP(refit) - R2I(GetWidgetLife(refit)) <= WC3PocDockRepairDamage[i]) then
+            if WC3Poc_ShipSelect(p, i, selected) then
+                call WC3Poc_Refit(p, action)
+            endif
+        endif
     elseif action >= 1 and action <= 6 and selected == 0 and WC3PocDockOffer[i * 16 + action] != null and WC3PocDockOffer[i * 16 + action] == WC3PocShip[i * 8 + action] then
         if WC3Poc_ShipSelect(p, i, action) then
             set selected = action
@@ -670,10 +765,12 @@ function WC3Poc_DockAction takes player p, integer i, integer action returns not
             endif
         endif
     elseif action == 10 then
+        set view = 0
         set selected = 0
     endif
-    call WC3Poc_DockShow(p, i, selected)
+    call WC3Poc_DockShow(p, i, selected, view)
     set cargo = null
+    set refit = null
 endfunction
 
 function WC3Poc_DockClick takes player p, integer i, button clicked returns nothing
@@ -755,7 +852,7 @@ function WC3Poc_PanelClick takes nothing returns nothing
         elseif mode == 18 then
             call WC3Poc_WarehouseMenuShow(p, i, 0)
         elseif mode == 19 then
-            call WC3Poc_DockShow(p, i, 0)
+            call WC3Poc_DockShow(p, i, 0, 0)
         endif
     endif
     set p = null

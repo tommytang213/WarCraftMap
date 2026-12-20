@@ -35,3 +35,6 @@
     integer array WC3PocDockPort
     integer array WC3PocDockSlot
     unit array WC3PocDockOffer
+    integer array WC3PocDockYard
+    integer array WC3PocDockRepairDamage
+    integer array WC3PocDockView
