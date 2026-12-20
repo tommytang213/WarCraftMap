@@ -773,6 +773,7 @@ class MerchantRuntimeTests(unittest.TestCase):
                     s["WC3PocCoastalWar"][1]=2
                     s["WC3PocPortVisitor"][0]="career-hull"
                     s["WC3PocPortName"].update({i:f"port {i}" for i in range(1,12)})
+                    s["WC3Poc_BranchStudyLocalPrice"] = lambda p,n,y: s["WC3Poc_BranchStudyPrice"](n,y)
                     run_functions(s, [(seed,v) for v in ("SeedMarkets","SeedRoutes","SeedStudies")] +
                                   [(SRC/file,"WC3Poc_"+name) for file,names in (
                                       ("country_identity.j","OriginalSponsor"),

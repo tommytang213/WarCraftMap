@@ -11,7 +11,7 @@ SRC = Path(__file__).resolve().parents[1] / "src/ports.j"
 class TownPetitionTests(unittest.TestCase):
     def test_authored_offers_follow_actual_port_state_and_personal_completion(self):
         closed = set()
-        g = dict(WC3PocTownPetitionFirst=217, WC3PocStoryCount=222,
+        g = dict(WC3PocTownPetitionFirst=217, WC3PocTownPetitionLast=222,
                  WC3PocStoryPort={217:1,218:1,219:1,220:2,221:2,222:2},
                  WC3PocStoryGateKind={n:18 for n in range(217,223)},
                  WC3PocStoryGateValue={217:2,218:1,219:1,220:4,221:1,222:3},
@@ -48,7 +48,7 @@ class TownPetitionTests(unittest.TestCase):
         d=json.loads((SRC.parent.parent/"scenario/ports.json").read_text())
         petitions=[s for s in d["stories"] if s.get("gate",{}).get("kind")=="townPetition"]
         r, raid, stock = defaultdict(int), defaultdict(int), defaultdict(lambda:9)
-        g=dict(WC3PocTownPetitionFirst=petitions[0]["id"], WC3PocStoryCount=len(d["stories"]),
+        g=dict(WC3PocTownPetitionFirst=petitions[0]["id"], WC3PocTownPetitionLast=petitions[-1]["id"],
                WC3PocStoryPort={s["id"]:s["port"] for s in petitions},
                WC3PocStoryGateKind={s["id"]:18 for s in petitions},
                WC3PocStoryGateValue={s["id"]:s["gate"]["value"] for s in petitions},

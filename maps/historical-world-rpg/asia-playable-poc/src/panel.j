@@ -2234,7 +2234,7 @@ function WC3Poc_ResearchMenuShow takes player p, integer i, integer selection re
         call WC3Poc_ResearchMenuAdd(i, 21, "Back to research")
     elseif selection > 0 and selection <= WC3PocBranchStudyCount then
         set studyPort = WC3PocBranchStudyPort[selection]
-        set WC3PocResearchMenuGold[i] = WC3Poc_BranchStudyPrice(selection, year)
+        set WC3PocResearchMenuGold[i] = WC3Poc_BranchStudyLocalPrice(p, selection, year)
         set WC3PocResearchMenuLumber[i] = WC3PocBranchStudyLumber[selection]
         call DialogSetMessage(WC3PocResearchMenu[i], WC3PocBranchStudyName[selection] + " | " + WC3PocPortName[studyPort])
         call WC3Poc_BranchStudyInspect(p, selection)
@@ -2277,7 +2277,7 @@ function WC3Poc_ResearchMenuAction takes player p, integer i, integer action ret
     elseif action > 0 and action < 19 and action <= WC3PocBranchStudyCount and selection == 0 then
         set selection = action
     elseif action == 20 and port > 0 and port == WC3PocResearchMenuPort[i] then
-        if selection > 0 and selection <= WC3PocBranchStudyCount and port == WC3PocBranchStudyPort[selection] and WC3Poc_BranchStudyBlock(p, i, selection, year) == 0 and WC3Poc_BranchStudyPrice(selection, year) <= WC3PocResearchMenuGold[i] and WC3PocBranchStudyLumber[selection] <= WC3PocResearchMenuLumber[i] then
+        if selection > 0 and selection <= WC3PocBranchStudyCount and port == WC3PocBranchStudyPort[selection] and WC3Poc_BranchStudyBlock(p, i, selection, year) == 0 and WC3Poc_BranchStudyLocalPrice(p, selection, year) <= WC3PocResearchMenuGold[i] and WC3PocBranchStudyLumber[selection] <= WC3PocResearchMenuLumber[i] then
             call WC3Poc_StudyBranch(p, port, selection)
         elseif tier > 0 and selection == -tier - 1 and WC3Poc_PoliticalTradeOpen(p, port) and WC3Poc_CivicStudyLocalPrice(p, tier, port) <= WC3PocResearchMenuGold[i] and WC3PocTechLumber[tier] <= WC3PocResearchMenuLumber[i] then
             call WC3Poc_CivicStudy(p, port)

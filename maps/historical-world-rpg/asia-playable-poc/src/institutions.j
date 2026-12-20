@@ -33,6 +33,56 @@ function WC3Poc_BranchStudyBlock takes player p, integer i, integer n, integer y
     return 0
 endfunction
 
+// Local public bursaries are distinct from personal faith relief.
+function WC3Poc_SchoolFundSite takes integer i, integer port returns boolean
+    return port > 0 and WC3PocFaithCivicGrant[i] and WC3Poc_CommonwealthGoverns(i, port) and WC3Poc_PoliticalTradeOpen(Player(i), port) and WC3PocCivicSchool[port] > 0 and WC3PocOfficeCaptain[port] == i + 1 and WC3Poc_OfficeOnDuty(port) > 0 and WC3PocPoliticalPressure[port] < 5 and WC3PocPortRepairUntil[port] <= WC3PocCouncilRounds and WC3PocFaithShare[port * 4 + 1] > 0 and WC3PocFaithShare[port * 4 + 2] > 0
+endfunction
+
+function WC3Poc_SchoolFundAvailable takes integer port returns boolean
+    local integer donor = WC3PocSchoolFundDonor[port]
+    return donor > 0 and WC3PocSchoolFundUntil[port] > WC3PocCouncilRounds and WC3PocSchoolFundOffice[port] == WC3PocOfficeTurnover[port] and WC3Poc_SchoolFundSite(donor - 1, port)
+endfunction
+
+function WC3Poc_SchoolFundOffer takes integer i, integer port returns boolean
+    local integer n = 1
+    if not WC3Poc_SchoolFundSite(i, port) or WC3PocCommonwealthTreasury[i] < 9 or WC3Poc_SchoolFundAvailable(port) then
+        return false
+    endif
+    // A sovereign has already completed the original civic tiers. Show
+    // funding only if the sovereign has an eligible specialist path here.
+    loop
+        exitwhen n > WC3PocBranchStudyCount
+        if WC3PocBranchStudyPort[n] == port and WC3Poc_BranchStudyBlock(Player(i), i, n, udg_Date[0]) == 0 then
+            return true
+        endif
+        set n = n + 1
+    endloop
+    return false
+endfunction
+
+function WC3Poc_SchoolFundOpen takes player p, integer i, integer port returns boolean
+    if GetPlayerId(p) != i or not WC3Poc_SchoolFundOffer(i, port) then
+        return false
+    endif
+    set WC3PocCommonwealthTreasury[i] = WC3PocCommonwealthTreasury[i] - 9
+    set WC3PocSchoolFundDonor[port] = i + 1
+    set WC3PocSchoolFundUntil[port] = WC3PocCouncilRounds + 12
+    set WC3PocSchoolFundOffice[port] = WC3PocOfficeTurnover[port]
+    call WC3Poc_Say(p, "Open School Fund paid from public treasury. One local tuition scholarship is available for 12 rounds.")
+    return true
+endfunction
+
+function WC3Poc_SchoolFundCredit takes player p, integer port returns integer
+    if WC3Poc_SchoolFundAvailable(port) and WC3Poc_PoliticalTradeOpen(p, port) then
+        return 9
+    endif
+    return 0
+endfunction
+
+function WC3Poc_BranchStudyLocalPrice takes player p, integer n, integer year returns integer
+    return IMaxBJ(1, WC3Poc_BranchStudyPrice(n, year) - WC3Poc_SchoolFundCredit(p, WC3PocBranchStudyPort[n]))
+endfunction
+
 function WC3Poc_BranchStudyStatus takes player p, integer i, integer n, integer year returns string
     local integer block = WC3Poc_BranchStudyBlock(p, i, n, year)
     if block == 1 then
@@ -90,8 +140,12 @@ function WC3Poc_StudyBranch takes player p, integer port, integer n returns noth
     elseif block != 0 then
         call WC3Poc_Say(p, "Fund the listed prerequisites and earn local trust. Specialist research is available up to 10 years early.")
     else
-        set gold = WC3Poc_BranchStudyPrice(n, year)
+        set gold = WC3Poc_BranchStudyLocalPrice(p, n, year)
         if WC3Poc_StoryCost(p, gold, WC3PocBranchStudyLumber[n]) then
+            if gold < WC3Poc_BranchStudyPrice(n, year) then
+                set WC3PocSchoolFundDonor[port] = 0
+                call WC3Poc_Say(p, "The local school scholarship covered part of your tuition.")
+            endif
             set WC3PocBranchStudyDone[i * 32 + n] = true
             if WC3PocBranchStudyTrade[n] > 0 then
                 call WC3Poc_Say(p, "Specialist institution funded: " + WC3PocBranchStudyName[n] + ". See -dispatch for licensed freight.")
@@ -118,7 +172,7 @@ function WC3Poc_BranchStudyBoard takes player p returns nothing
         if WC3PocBranchStudyRequires[n] > 0 then
             call WC3Poc_Say(p, "Prerequisite institution: " + WC3PocBranchStudyName[WC3PocBranchStudyRequires[n]])
         endif
-        call WC3Poc_Say(p, "Current gold / lumber tuition: " + I2S(WC3Poc_BranchStudyPrice(n, year)) + "/" + I2S(WC3PocBranchStudyLumber[n]))
+        call WC3Poc_Say(p, "Current gold / lumber tuition: " + I2S(WC3Poc_BranchStudyLocalPrice(p, n, year)) + "/" + I2S(WC3PocBranchStudyLumber[n]))
         set n = n + 1
     endloop
 endfunction

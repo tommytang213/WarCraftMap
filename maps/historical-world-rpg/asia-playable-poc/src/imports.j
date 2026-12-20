@@ -180,7 +180,7 @@ function WC3Poc_ImportDelay takes integer n returns integer
         return 2
     endif
     // High risk delays new departures, not a ship that has already reserved stock.
-    if WC3PocPiracyRiskUntil[src] - WC3PocCouncilRounds >= 6 or WC3PocPiracyRiskUntil[dst] - WC3PocCouncilRounds >= 6 then
+    if WC3PocPiracyRiskUntil[src] - WC3PocCouncilRounds >= WC3Poc_ConvoyRiskCutoff(src) or WC3PocPiracyRiskUntil[dst] - WC3PocCouncilRounds >= WC3Poc_ConvoyRiskCutoff(dst) then
         return 3
     endif
     if WC3PocMarketOffer[src * 16 + g] < 3 then

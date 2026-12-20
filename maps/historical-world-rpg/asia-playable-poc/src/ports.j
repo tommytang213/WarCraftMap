@@ -170,6 +170,13 @@ endfunction
 
 // Offers are authored, not generated; state determines which civic need
 // is urgent. A quiet board may offer ordinary work as a fallback.
+function WC3Poc_ConvoyRiskCutoff takes integer port returns integer
+    if WC3PocCivilianSignalWatch[port] then
+        return 7
+    endif
+    return 6
+endfunction
+
 function WC3Poc_TownPriority takes integer port, integer kind returns integer
     if kind == 2 and WC3PocPortRepairUntil[port] > WC3PocCouncilRounds then
         return 4
@@ -185,7 +192,7 @@ endfunction
 
 function WC3Poc_TownPetitionChoice takes integer port, integer i returns integer
     local integer first = WC3PocTownPetitionFirst
-    local integer count = WC3PocStoryCount - first + 1
+    local integer count = WC3PocTownPetitionLast - first + 1
     local integer offset = 0
     local integer seen = 0
     local integer n = 0
@@ -261,6 +268,8 @@ function WC3Poc_StoryImpactText takes integer b returns string
         return " First settlement: shorten current reconstruction by up to 2 rounds."
     elseif kind == 5 then
         return " First settlement: improve harbor defense by 1 (max 6) and shorten active shipping risk by up to 2 rounds."
+    elseif kind == 6 then
+        return " First settlement: civilian convoys can depart at 6 rounds of shipping risk here, but not at 7."
     endif
     return ""
 endfunction
@@ -284,6 +293,8 @@ function WC3Poc_StoryApplyImpact takes player p, integer n, integer b returns no
     elseif kind == 2 then
         set WC3PocDemandCap[k] = WC3PocDemandCap[k] + 1
         set WC3PocMarketDemand[k] = IMinBJ(WC3PocDemandCap[k], WC3PocMarketDemand[k] + 1)
+    elseif kind == 6 then
+        set WC3PocCivilianSignalWatch[port] = true
     elseif kind == 4 then
         if WC3PocPortRepairUntil[port] > WC3PocCouncilRounds then
             set WC3PocPortRepairUntil[port] = IMaxBJ(WC3PocCouncilRounds, WC3PocPortRepairUntil[port] - 2)

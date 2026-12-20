@@ -104,10 +104,11 @@ def compile_ports(document, template, history_ids=(), crew_count=4):
             if kind in (14,17) and value not in (7, 10, 11):
                 raise ValueError("country audience must name an original sponsor slot")
             emit("StoryGateValue", i, _number(value, lo, hi))
-        if story.get("gate", {}).get("kind") == "townPetition" and not any(
-            previous.get("gate", {}).get("kind") == "townPetition" for previous in stories[:i-1]
-        ):
-            rows.append(f"    set WC3PocTownPetitionFirst = {i}")
+        if story.get("gate", {}).get("kind") == "townPetition":
+            if not any(previous.get("gate", {}).get("kind") == "townPetition" for previous in stories[:i-1]):
+                rows.append(f"    set WC3PocTownPetitionFirst = {i}")
+            if not any(later.get("gate", {}).get("kind") == "townPetition" for later in stories[i:]):
+                rows.append(f"    set WC3PocTownPetitionLast = {i}")
         emit("StoryTitle", i, title)
         emit("StoryBrief", i, _text(story["brief"]))
         routes = story["routes"]
@@ -126,13 +127,15 @@ def compile_ports(document, template, history_ids=(), crew_count=4):
                 values.append(value)
             if "impact" in route:
                 effect = route["impact"]
-                effect_ids = {"offer": 1, "demand": 2, "defense": 3, "repair": 4, "signal": 5}
+                effect_ids = {"offer": 1, "demand": 2, "defense": 3, "repair": 4, "signal": 5, "pilotWatch": 6}
                 if not isinstance(effect, dict) or set(effect) != {"kind", "good"} or not isinstance(effect["kind"], str) or effect["kind"] not in effect_ids:
                     raise ValueError("invalid story impact")
                 kind = effect_ids[effect["kind"]]
                 good = _number(effect["good"], 0, 0) if kind >= 3 else _number(effect["good"], 1, 6)
-                if kind >= 4 and (story.get("gate") != {"kind": "townPetition", "value": kind - 2} or route["destination"] != port):
+                if 4 <= kind <= 5 and (story.get("gate") != {"kind": "townPetition", "value": kind - 2} or route["destination"] != port):
                     raise ValueError("repair and signal effects must address the matching urgent need at the same port")
+                if kind == 6 and (story.get("gate", {}).get("kind") != "priorStory" or route["destination"] != port or port not in (1, 2)):
+                    raise ValueError("civil watch must be a local Guangzhou or Quanzhou story sequel")
                 emit("StoryImpactType", j, kind)
                 emit("StoryImpactGood", j, good)
             terms.append(values)

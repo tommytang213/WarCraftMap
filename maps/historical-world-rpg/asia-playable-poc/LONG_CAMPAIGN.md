@@ -507,3 +507,13 @@ same living companion; level 100 does not stop this progression.
 The exact companion, port authority, career stage, and specialist terms are
 rechecked at confirmation. No original level, bag, promotion, XP or revival
 settings change. Native save/reload and late-game balance are not yet verified.
+
+
+The fictional 1659 night-register dispute follows the previously documented
+1656 restrictions; it represents neither a historical decree nor relaxation
+of those restrictions. Either branch follows a distinct witness and can
+establish a civilian signal station at the appropriate harbor. Its convoy
+departure threshold changes from 6 to 7 rounds of local risk; the other
+endpoint can still be closed and no war, blockade or stock check is bypassed.
+The largest authored gap is now 1635-01-01 to 1639-10-01, about 3.8 unpaused
+calendar hours at the unchanged original clock. That is not native playtime.

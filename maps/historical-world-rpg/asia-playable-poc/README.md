@@ -76,7 +76,7 @@ and balance are not verified by the package build.
 
 ## Development checkpoint: Port stories
 
-The prototype adds 216 optional stories with 432 branches at 11 named harbors.
+The prototype adds 243 optional stories with 486 branches at 11 named harbors.
 Start at Guangzhou with a private land or water pin (`-route start` or
 `-route start sea`); the pin does not reveal chart rewards or move units.
 At a harbor use `-port` for its board and `-port <number>` for the briefing.
@@ -89,7 +89,9 @@ instead use `-port abandon` to close it without a payout and lose 1 local trust.
 rereads an outcome. Resources, local trust and recorded outcomes change in
 game state; descriptive events don't claim to alter inherited scenery.
 Some stories appear only when local works, wartime conditions, independence,
-or a dated milestone make them relevant. The private candidate checks land
+or a dated milestone make them relevant. All 11 harbors have authored quiet
+and urgent offers selected from actual reconstruction, shipping risk and rice
+stock. Some choices change lasting access and convoy service, not market stock. The private candidate checks land
 approaches, ship berths and roadsteads separately. Native movement and
 save/reload still need independent validation.
 

@@ -21,7 +21,7 @@ unchanged while developing this pass.
   actual faith-related secular policies into public treasury, open schools,
   office staffing and authority. Naval/land supply and governance must honor
   single ownership and consumed stock.
-- **Country rewards:** three native ranks are verified. Other regions can earn
+- **Country rewards:** three native sponsorship tracks have 5 verified ranks each. Other regions can earn
   real but separately labeled coastal commissions via current allegiance and
   service; do not synthesize native rank or alter the original promotions.
 - **Delivery:** all core mechanics require actual clicks, not a note that a

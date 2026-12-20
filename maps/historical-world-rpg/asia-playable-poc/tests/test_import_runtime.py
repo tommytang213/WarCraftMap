@@ -15,7 +15,7 @@ class ImportTrafficTests(unittest.TestCase):
     def setUp(self):
         fields = ("ImportSource ImportTarget ImportGood ImportInterval ImportFromFaction ImportToFaction "
                   "ImportExpires ImportLastDispatch ImportDelivered ImportLost ImportShip ImportEscortCaptain ImportEscortKey ImportEscortMiss ImportEscortSamples ImportEscortHull ImportThreat ImportThreatTried EscortAssignment ShipSelected Ship ShipClass PatrolPort PortRespect "
-                  "PoliticalOwner PoliticalPressure PiracyRiskUntil CoastalWar MarketOffer OfferCap PortBerthX PortBerthY PortRoadsteadX PortRoadsteadY")
+                  "PoliticalOwner PoliticalPressure PiracyRiskUntil CivilianSignalWatch CoastalWar MarketOffer OfferCap PortBerthX PortBerthY PortRoadsteadX PortRoadsteadY")
         self.s = {f"WC3Poc{k}": defaultdict(int) for k in fields.split()}
         self.s["WC3PocImportShip"] = defaultdict(lambda: None)
         self.s["WC3PocImportThreat"] = defaultdict(lambda: None)
@@ -54,6 +54,7 @@ class ImportTrafficTests(unittest.TestCase):
             WC3Poc_Say=lambda *_: None, WC3Poc_FindPortMatching=lambda p,u,n: n if p==0 else 0,
             WC3Poc_PoliticalTradeOpen=lambda *_: True,
         )
+        run_functions(self.s, [(SRC.with_name("ports.j"), "WC3Poc_ConvoyRiskCutoff")])
         run_functions(self.s, [(SRC, "WC3Poc_" + n) for n in
                                ("ImportOpen", "ImportLive", "ImportClose", "ImportDelay", "ImportDelayLabel", "ImportSail", "ImportStep", "ImportEscortEnd", "ImportEscortNear", "ImportEscortValid", "ImportEscortJoin", "ImportEscortStep", "ImportEscortSettle", "ImportThreatClear", "ImportThreatStart", "ImportThreatBeaten")])
         self.step = self.s["WC3Poc_ImportStep"]
@@ -142,6 +143,24 @@ class ImportTrafficTests(unittest.TestCase):
         self.step(1)
         self.assertEqual(self.s["WC3PocImportDelivered"][1], 1)
         self.assertEqual(self.s["WC3PocMarketOffer"][145], 2)
+
+    def test_civil_signal_watch_changes_only_its_local_departure_cutoff(self):
+        s=self.s
+        risk=s["WC3PocPiracyRiskUntil"]
+        risk[1]=s["WC3PocCouncilRounds"]+6
+        self.assertFalse(self.sail(1))
+        s["WC3PocCivilianSignalWatch"][1]=True
+        risk[9]=s["WC3PocCouncilRounds"]+6
+        self.assertFalse(self.sail(1))  # The other harbor is unchanged.
+        risk[9]-=1
+        s["WC3PocPoliticalPressure"][1]=5
+        self.assertFalse(self.sail(1))  # Civil signals cannot lift a blockade.
+        s["WC3PocPoliticalPressure"][1]=0
+        risk[1]+=1
+        self.assertFalse(self.sail(1))
+        risk[1]-=1
+        self.assertTrue(self.sail(1))
+        self.assertEqual(s["WC3PocMarketOffer"][17],4)
 
     def test_a_local_sortie_does_not_touch_open_convoy_assignment(self):
         g = self.s

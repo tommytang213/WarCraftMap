@@ -153,6 +153,7 @@ class CompanyRosterTests(unittest.TestCase):
                  GetUnitX=lambda u:position[0], GetUnitY=lambda u:position[1],
                  IsUnitHidden=lambda u:False, IsUnitLoaded=lambda u:False,
                  GetOwningPlayer=lambda u:i)
+        s["WC3Poc_BranchStudyLocalPrice"] = lambda p,n,y:s["WC3Poc_BranchStudyPrice"](n,y)
         run_functions(s, [(SRC / file, "WC3Poc_" + n) for file, names in (
             ("country_identity.j", "OriginalSponsor SponsorPetition"),
             ("institutions.j", "BranchStudyPrice BranchStudyBlock BranchStudyReady StudyBranch"),

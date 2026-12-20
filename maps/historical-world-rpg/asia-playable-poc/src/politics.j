@@ -506,7 +506,7 @@ function WC3Poc_PoliticsBoard takes player p, integer port returns nothing
             call WC3Poc_Say(p, "The granary adds 1 slot, not a free reserve. In peace, each replacement uses 2 local rice lots and 1 point from the current controller's war chest.")
         endif
         if WC3PocPiracyRiskUntil[port] > WC3PocCouncilRounds then
-            call WC3Poc_Say(p, "Shipping risk at this harbor: " + I2S(WC3PocPiracyRiskUntil[port] - WC3PocCouncilRounds) + " rounds left. New convoys wait while at least 6 remain.")
+            call WC3Poc_Say(p, "Shipping risk at this harbor: " + I2S(WC3PocPiracyRiskUntil[port] - WC3PocCouncilRounds) + " rounds left. New departures wait at or above this threshold: " + I2S(WC3Poc_ConvoyRiskCutoff(port)) + ".")
         endif
         call WC3Poc_Say(p, "-pact fortify (stewards), -pact truce (commission at seat), -pact letter (issue), -pact letters (status).")
         if WC3PocFreeFormerFaction[port] != 0 then

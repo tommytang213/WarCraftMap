@@ -9600,6 +9600,132 @@
           }
         }
       ]
+    },
+    {
+      "id": 241,
+      "port": 2,
+      "gate": {
+        "kind": "milestone",
+        "value": "poc_quanzhou_night_register"
+      },
+      "title": "The Last Name before the Shutter",
+      "brief": "A ruined night tally left ferryman Luo without proof of work. The clerk can take witnesses here, or file a duplicate with a guild outside Fujian.",
+      "routes": [
+        {
+          "destination": 2,
+          "costGold": 18,
+          "rewardGold": 43,
+          "costLumber": 1,
+          "rewardLumber": 0,
+          "reputation": 5,
+          "label": "Find two workers willing to sign in Quanzhou",
+          "outcome": "Luo finds one in a queue and one asleep beside a rope coil. The clerk keeps their names, not the shipowners stamp.",
+          "impact": {
+            "kind": "defense",
+            "good": 0
+          }
+        },
+        {
+          "destination": 1,
+          "costGold": 23,
+          "rewardGold": 53,
+          "costLumber": 2,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Pay for a witnessed duplicate in Guangzhou",
+          "outcome": "The Guangzhou clerk writes Luo down first. He can claim the wages in his own name without passing through the old broker.",
+          "impact": {
+            "kind": "defense",
+            "good": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": 242,
+      "port": 2,
+      "gate": {
+        "kind": "priorStory",
+        "value": {
+          "story": 241,
+          "side": 0
+        }
+      },
+      "title": "When Luo Stops Calling Names",
+      "brief": "Luo has his wages, but the youngest deckhands still have to wait in the cold. He offers his place on the register to someone who can keep the lamps.",
+      "routes": [
+        {
+          "destination": 2,
+          "costGold": 34,
+          "rewardGold": 54,
+          "costLumber": 5,
+          "rewardLumber": 0,
+          "reputation": 5,
+          "label": "Seat A-He at the Quanzhou night register",
+          "outcome": "A-He keeps two matched lamps and sends families inside when the warning rises. Civilian convoys can sail one risk round longer.",
+          "impact": {
+            "kind": "pilotWatch",
+            "good": 0
+          }
+        },
+        {
+          "destination": 3,
+          "costGold": 23,
+          "rewardGold": 49,
+          "costLumber": 4,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Move the waiting crews to the Wenzhou shelter",
+          "outcome": "Wenzhou puts a watchman at the shelter door. Luo goes with the youngest two and leaves the Quanzhou register as it was.",
+          "impact": {
+            "kind": "defense",
+            "good": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": 243,
+      "port": 1,
+      "gate": {
+        "kind": "priorStory",
+        "value": {
+          "story": 241,
+          "side": 1
+        }
+      },
+      "title": "A Second Lamp on the Towpath",
+      "brief": "The duplicate has given Luo a new paymaster. His niece has been making the dark walk to collect his wages while he finishes the crossing.",
+      "routes": [
+        {
+          "destination": 1,
+          "costGold": 35,
+          "rewardGold": 55,
+          "costLumber": 5,
+          "rewardLumber": 0,
+          "reputation": 5,
+          "label": "Put a signal keeper on the Guangzhou towpath",
+          "outcome": "Luo's niece takes the keys and shows the pilots the second lamp. Civilian convoys can sail one risk round longer here.",
+          "impact": {
+            "kind": "pilotWatch",
+            "good": 0
+          }
+        },
+        {
+          "destination": 9,
+          "costGold": 24,
+          "rewardGold": 51,
+          "costLumber": 4,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Have the Haojing landing guard the pay chest",
+          "outcome": "The Haojing guard lends her a chair and keeps the chest in sight. Guangzhou pilots still wait for their old signal.",
+          "impact": {
+            "kind": "defense",
+            "good": 0
+          }
+        }
+      ]
     }
   ]
 }

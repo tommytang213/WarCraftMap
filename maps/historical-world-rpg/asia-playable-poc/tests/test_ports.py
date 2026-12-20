@@ -22,22 +22,31 @@ class PortCatalogTests(unittest.TestCase):
         result = compile_ports(self.data, self.src, self.milestones)
         self.assertNotIn(PORT_MARKER, result)
         self.assertIn(b"set WC3PocPortCount = 11", result)
-        self.assertIn(b"set WC3PocStoryCount = 240", result)
+        self.assertIn(b"set WC3PocStoryCount = 243", result)
         for row in self.data["stories"]:
             for side, route in enumerate(row["routes"]):
                 b = row["id"] * 2 + side
                 for k, val in (("Destination", route["destination"]), ("Respect", route["reputation"])):
                     self.assertEqual(result.count(f"set WC3PocStory{k}[{b}] = {val}\n".encode()), 1)
-        self.assertEqual(result.count(b"set WC3PocStoryOutcome["), 480)
+        self.assertEqual(result.count(b"set WC3PocStoryOutcome["), 486)
         self.assertIn(self.milestone_binding(169, "poc_manila_clove_arbitration"), result)
         self.assertIn(self.milestone_binding(170, "poc_nagasaki_tally"), result)
         self.assertIn(self.milestone_binding(174, "poc_ambon_news_haojing"), result)
 
     def test_every_harbor_has_authored_quiet_fallback_petition(self):
-        offered = self.data["stories"][216:]
+        offered = [row for row in self.data["stories"] if row.get("gate", {}).get("kind") == "townPetition"]
         self.assertEqual({row["port"] for row in offered if row["gate"] == {"kind":"townPetition","value":1}},set(range(1,12)))
         self.assertTrue(all(row["gate"]["kind"] == "townPetition" for row in offered))
         self.assertNotIn("Automatically generated",str(offered))
+
+    def test_1659_wage_dispute_has_port_specific_civil_watch_sequels(self):
+        result = compile_ports(self.data, self.src, self.milestones)
+        self.assertIn(self.milestone_binding(241, "poc_quanzhou_night_register"), result)
+        self.assertIn(b"set WC3PocStoryGateValue[242] = 482", result)
+        self.assertIn(b"set WC3PocStoryGateValue[243] = 483", result)
+        for branch,port in ((484,2),(486,1)):
+            self.assertIn(f"set WC3PocStoryImpactType[{branch}] = 6".encode(), result)
+            self.assertIn(f"set WC3PocStoryDestination[{branch}] = {port}".encode(), result)
 
     def test_jinju_and_peace_talks_gate_split_and_distinct_port_effects(self):
         result = compile_ports(self.data, self.src, self.milestones)
@@ -241,12 +250,12 @@ class PortCatalogTests(unittest.TestCase):
         from collections import defaultdict
         from jass_subset import run_functions
         fields = ("StoryImpactType StoryImpactGood StoryDestination StoryImpactSettled StoryWorldBranch "
-                  "OfferCap DemandCap MarketOffer MarketDemand PoliticalDefense GoodName PortRepairUntil PiracyRiskUntil")
+                  "OfferCap DemandCap MarketOffer MarketDemand PoliticalDefense GoodName PortRepairUntil PiracyRiskUntil CivilianSignalWatch")
         s = {f"WC3Poc{k}": defaultdict(int) for k in fields.split()}
         s.update(IMinBJ=min, IMaxBJ=max, WC3PocCouncilRounds=25, WC3Poc_Say=lambda *_: None)
-        s["WC3PocStoryImpactType"].update({56: 1, 57: 2, 58: 3, 60: 4, 62: 5, 64: 4})
+        s["WC3PocStoryImpactType"].update({56: 1, 57: 2, 58: 3, 60: 4, 62: 5, 64: 4, 66: 6, 67: 6})
         s["WC3PocStoryImpactGood"].update({56: 1, 57: 4})
-        s["WC3PocStoryDestination"].update({56: 2, 57: 3, 58: 4, 60: 5, 62: 6, 64: 7})
+        s["WC3PocStoryDestination"].update({56: 2, 57: 3, 58: 4, 60: 5, 62: 6, 64: 7, 66: 2, 67: 1})
         s["WC3PocPortRepairUntil"].update({5: 29, 7: 24})
         s["WC3PocPiracyRiskUntil"][6] = 26
         s["WC3PocGoodName"].update({1: "Rice", 4: "Sailcloth"})
@@ -269,6 +278,10 @@ class PortCatalogTests(unittest.TestCase):
         apply(0, 31, 62)
         apply(1, 31, 62)
         apply(0, 32, 64)
+        apply(0, 33, 66)
+        apply(1, 33, 67)
+        self.assertTrue(s["WC3PocCivilianSignalWatch"][2])
+        self.assertFalse(s["WC3PocCivilianSignalWatch"][1])
         self.assertEqual(s["WC3PocPortRepairUntil"][5], 27)
         self.assertEqual(s["WC3PocPortRepairUntil"][7], 24)
         self.assertEqual(s["WC3PocPiracyRiskUntil"][6], 25)

@@ -604,7 +604,7 @@ class PanelTests(unittest.TestCase):
                udg_Date={0:1660},WC3PocCivicSchool={2:2,3:1},WC3PocHarborPanel={0:"home"},
                DialogDisplay=lambda *_:None, WC3PocResearchMenuPort={0:2},
                WC3PocBranchStudyCount=10,WC3PocBranchStudyPort={4:2},
-               WC3Poc_BranchStudyBlock=lambda *_:block[0],WC3Poc_BranchStudyPrice=lambda *_:gold[0],
+               WC3Poc_BranchStudyBlock=lambda *_:block[0],WC3Poc_BranchStudyLocalPrice=lambda *_:gold[0],
                WC3PocResearchMenuGold={0:70},WC3PocResearchMenuLumber={0:10},
                WC3PocBranchStudyLumber={4:10},WC3Poc_PoliticalTradeOpen=lambda *_:True,
                WC3Poc_CivicStudyLocalPrice=lambda *_:gold[0],WC3PocTechLumber={2:10},
