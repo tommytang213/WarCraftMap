@@ -91,6 +91,7 @@ class JournalWorldSeparation(unittest.TestCase):
             WC3Poc_AccessoryShow=capture("relic"), WC3Poc_ResearchMenuShow=capture("school"),
             WC3Poc_MarketMenuShow=capture("market"), WC3Poc_FreightMenuShow=capture("freight"),
             WC3Poc_WarehouseMenuShow=capture("storage"), WC3Poc_ChartMenuShow=capture("chart"),
+            WC3PocExploreScout={0:None},
             WC3Poc_DockShow=capture("dock"), WC3Poc_WorldDockVessel=lambda *_:False,
             WC3Poc_UsesBerth=lambda _:False, WC3Poc_CouncilMenuShow=capture("council"),
             WC3Poc_DiplomacyShow=capture("diplomacy"), WC3Poc_CrewMenuShow=capture("crew"),
@@ -101,6 +102,16 @@ class JournalWorldSeparation(unittest.TestCase):
         self.assertTrue(act(0, 0, 14))
         self.assertTrue(act(0, 0, 15))
         self.assertEqual([call[0] for call in calls], ["relic", "starter"])
+        env.update(WC3PocWorldBoundSite={0:1}, WC3PocWorldBoundActor={0:"hero"})
+        env["WC3PocCargoUsed"][0] = 1
+        env["WC3PocCarrier"][0] = "distant ship"
+        env["WC3PocPreferredCarrier"][0] = "distant ship"
+        self.assertTrue(act(0, 0, 5))
+        self.assertEqual(calls.pop()[0], "chart")
+        self.assertFalse(act(0, 0, 1))
+        self.assertFalse(act(0, 0, 3))
+        self.assertEqual(env["WC3PocPreferredCarrier"][0], "distant ship")
+        env["WC3PocCargoUsed"][0] = 0
         state["owner_near"] = False
         self.assertFalse(act(0, 0, 15))
         state["owner_near"] = True
@@ -148,6 +159,8 @@ class JournalWorldSeparation(unittest.TestCase):
         allowed.remove("company")
         self.assertEqual(choose(0,1),"near captain")  # Visiting need not settle the booked quest.
         self.assertEqual(choose(0,2),"ship")
+        allowed.remove("ship")  # Cargo elsewhere must not prevent speaking to a local chart desk.
+        self.assertEqual(choose(0,2),"near captain")
 
     def test_world_action_panels_dismiss_to_map_without_reopening_central_journal(self):
         import re

@@ -116,6 +116,7 @@
     integer array WC3PocFaithMenuHost
     dialog array WC3PocChartMenu
     button array WC3PocChartMenuButton
+    integer array WC3PocChartMenuSite
     integer array WC3PocChartMenuPort
     integer array WC3PocChartMenuClue
     integer array WC3PocChartMenuNext

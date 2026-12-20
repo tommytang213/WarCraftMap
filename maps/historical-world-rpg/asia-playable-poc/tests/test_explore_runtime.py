@@ -37,7 +37,7 @@ class ExploreRuntimeTests(unittest.TestCase):
                      "WaypointText": "Next stop Quanzhou", "Gold": 55, "Lumber": 8}.items():
             s[f"WC3PocExplore{k}"][4] = v
         run_functions(s, [(SRC, "WC3Poc_Explore" + k)
-                          for k in ("Record", "Start", "NextPort", "Search")])
+                          for k in ("Record", "StartFor", "Start", "NextPort", "Search")])
         start, search = s["WC3Poc_ExploreStart"], s["WC3Poc_ExploreSearch"]
         start(0, 0, 4)
         self.assertEqual(s["WC3PocExploreScout"][0], "Scout")
@@ -64,11 +64,17 @@ class ExploreRuntimeTests(unittest.TestCase):
         self.assertEqual(s["WC3PocExploreActive"][0], 0)
 
     def test_click_board_rechecks_scout_and_route_and_consumes_stale_buttons(self):
+        self.check_board(False)
+
+    def test_local_chart_desk_binds_the_exact_visitor_across_each_wharf(self):
+        self.check_board(True)
+
+    def check_board(self, world):
         fields = (
             "ExploreFound ExploreCharted ExploreActive ExploreWaypointSeen ExploreScout "
             "ExploreOrigin ExploreWaypoint ExploreDestination ExploreTitle ExploreClue "
             "ExploreWaypointText ExploreGold ExploreLumber PortName PortVisitor "
-            "ChartMenu ChartMenuButton ChartMenuPort ChartMenuClue ChartMenuNext "
+            "ChartMenu ChartMenuButton ChartMenuPort ChartMenuSite ChartMenuClue ChartMenuNext "
             "ChartMenuScout ChartMenuVisitor ChartMenuConfirm HarborPanel"
         )
         g = {}
@@ -84,6 +90,10 @@ class ExploreRuntimeTests(unittest.TestCase):
             g["WC3PocExplore"+k][4] = v
         view = {"port":3, "visitor":"scout", "scout_port":3}
         payments, pins, buttons = [], [], []
+        bound_sites = {3: 13, 4: 14, 2: 12}
+        g.update(WC3PocWorldLive=world, WC3PocWorldWharf=2,
+                 WC3PocWorldRole={n:2 for n in bound_sites.values()},
+                 WC3PocWorldBoundActor={0:"scout"}, WC3PocWorldBoundSite={0:13 if world else 0})
         def match(p, u, port):
             if u is not None:
                 return port if p == 0 and u == "scout" and view["scout_port"] == port else 0
@@ -99,7 +109,7 @@ class ExploreRuntimeTests(unittest.TestCase):
                  DialogAddButton=button, DialogClear=lambda *_:None,
                  DialogSetMessage=lambda *_:None, DialogDisplay=lambda *_:None, I2S=str)
         run_functions(g, [(SRC, "WC3Poc_Explore"+k)
-                          for k in ("Record","Start","NextPort","Search","Cancel","Journal")]
+                          for k in ("Record","StartFor","Start","NextPort","Search","Cancel","Journal")]
                          + [(SRC.with_name("panel.j"), "WC3Poc_ChartMenu"+k)
                             for k in ("Add","Show","Action","Click")])
         show, click = g["WC3Poc_ChartMenuShow"], g["WC3Poc_ChartMenuClick"]
@@ -109,20 +119,31 @@ class ExploreRuntimeTests(unittest.TestCase):
         stale = button_at(4)
         click(1,1,stale)
         self.assertFalse(active[1])
+        if world:
+            g["WC3PocWorldBoundActor"][0] = "replacement"
         view["visitor"] = "replacement"
         click(0,0,stale)
         self.assertFalse(active[0])
-        view["visitor"] = "scout"
+        if world:
+            g["WC3PocWorldBoundActor"][0] = "scout"
+        else:
+            view["visitor"] = "scout"
         show(0,0,False)
         click(0,0,button_at(4))
         self.assertEqual(active[0],4)
         click(0,0,button_at(8))
         self.assertEqual(pins,[(0,4,"Seal","scout")])
         view["scout_port"] = 2
-        click(0,0,button_at(9))
+        if world:
+            self.assertIsNone(button_at(9))
+        else:
+            click(0,0,button_at(9))
         self.assertFalse(payments)
         view["scout_port"] = 4
         view["port"] = 4
+        if world:
+            g["WC3PocWorldBoundSite"][0] = 14
+            show(0,0,False)
         stale = button_at(9)
         click(0,0,stale)
         click(0,0,stale)
@@ -132,6 +153,9 @@ class ExploreRuntimeTests(unittest.TestCase):
         click(0,0,button_at(13))
         self.assertEqual(active[0],4)
         view["port"] = view["scout_port"] = 2
+        if world:
+            g["WC3PocWorldBoundSite"][0] = 12
+            show(0,0,False)
         stale = button_at(9)
         click(0,0,stale)
         click(0,0,stale)

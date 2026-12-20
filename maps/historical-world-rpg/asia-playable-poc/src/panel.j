@@ -3145,11 +3145,16 @@ endfunction
 
 function WC3Poc_ChartMenuShow takes player p, integer i, boolean confirm returns nothing
     local integer active = WC3PocExploreActive[i]
+    local integer site = WC3PocWorldBoundSite[i]
     local integer port = WC3Poc_LocalPort(p)
     local integer n = 0
     local integer next = 0
     local unit visitor = null
-    if port > 0 and WC3Poc_FindPortMatching(p, null, port) == port then
+    if site > 0 then
+        if port > 0 and WC3PocWorldRole[site] == WC3PocWorldWharf then
+            set visitor = WC3PocWorldBoundActor[i]
+        endif
+    elseif not WC3PocWorldLive and port > 0 and WC3Poc_FindPortMatching(p, null, port) == port then
         set visitor = WC3PocPortVisitor[i]
     endif
     call DialogClear(WC3PocChartMenu[i])
@@ -3158,6 +3163,7 @@ function WC3Poc_ChartMenuShow takes player p, integer i, boolean confirm returns
         set WC3PocChartMenuButton[i * 16 + n] = null
         set n = n + 1
     endloop
+    set WC3PocChartMenuSite[i] = site
     set WC3PocChartMenuPort[i] = port
     set WC3PocChartMenuVisitor[i] = visitor
     set WC3PocChartMenuClue[i] = active
@@ -3179,7 +3185,9 @@ function WC3Poc_ChartMenuShow takes player p, integer i, boolean confirm returns
         if active > 0 then
             call DialogSetMessage(WC3PocChartMenu[i], WC3PocExploreTitle[active] + " | " + WC3PocPortName[next])
             call WC3Poc_ChartMenuAdd(i, 8, "Mark the next clue approach")
-            call WC3Poc_ChartMenuAdd(i, 9, "Search with the bound scout")
+            if not WC3PocWorldLive or (visitor != null and visitor == WC3PocExploreScout[i] and port == next) then
+                call WC3Poc_ChartMenuAdd(i, 9, "Search with the bound scout")
+            endif
             call WC3Poc_ChartMenuAdd(i, 11, "Release the clue")
         else
             set n = 1
@@ -3199,38 +3207,50 @@ function WC3Poc_ChartMenuShow takes player p, integer i, boolean confirm returns
 endfunction
 
 function WC3Poc_ChartMenuAction takes player p, integer i, integer action returns boolean
+    local integer site = WC3PocChartMenuSite[i]
     local integer port = WC3PocChartMenuPort[i]
     local integer active = WC3PocExploreActive[i]
     local integer next = WC3PocChartMenuNext[i]
     local unit u = WC3PocExploreScout[i]
     local boolean confirm = false
+    local unit visitor = WC3PocChartMenuVisitor[i]
+    local boolean localVisit = false
+    if port > 0 and visitor != null and WC3Poc_LocalPort(p) == port then
+        if site > 0 then
+            set localVisit = site == WC3PocWorldBoundSite[i] and WC3PocWorldRole[site] == WC3PocWorldWharf and visitor == WC3PocWorldBoundActor[i]
+        elseif not WC3PocWorldLive then
+            set localVisit = WC3Poc_FindPortMatching(p, null, port) == port and visitor == WC3PocPortVisitor[i]
+        endif
+    endif
     if action == 0 then
         set u = null
+        set visitor = null
         return false
     elseif action == 10 and not WC3PocChartMenuConfirm[i] then
         call WC3Poc_ExploreJournal(p, i)
     elseif (action == 7 or (action >= 1 and action <= WC3PocExploreCount and active == 0 and WC3PocChartMenuClue[i] == 0 and WC3PocExploreOrigin[action] == port)) and not WC3PocChartMenuConfirm[i] then
-        if port > 0 and WC3Poc_LocalPort(p) == port and WC3Poc_FindPortMatching(p, null, port) == port and WC3PocChartMenuVisitor[i] != null and WC3PocPortVisitor[i] == WC3PocChartMenuVisitor[i] then
+        if localVisit then
             if action == 7 then
                 call WC3Poc_ExploreRecord(p, i, port)
             else
-                call WC3Poc_ExploreStart(p, i, action)
+                call WC3Poc_ExploreStartFor(p, i, action, visitor)
             endif
         endif
-    elseif active > 0 and active == WC3PocChartMenuClue[i] and next == WC3Poc_ExploreNextPort(i, active) and u == WC3PocChartMenuScout[i] then
+    elseif active > 0 and active == WC3PocChartMenuClue[i] and next == WC3Poc_ExploreNextPort(i, active) and u == WC3PocChartMenuScout[i] and (not WC3PocWorldLive or localVisit) then
         if WC3PocChartMenuConfirm[i] then
             if action == 12 then
                 call WC3Poc_ExploreCancel(p, i)
             endif
         elseif action == 8 and u != null and GetOwningPlayer(u) == p and GetWidgetLife(u) > 0.405 and not IsUnitType(u, UNIT_TYPE_DEAD) then
             call WC3Poc_RoutePing(p, next, WC3PocExploreTitle[active], u)
-        elseif action == 9 then
+        elseif action == 9 and (not WC3PocWorldLive or (visitor == u and port == next)) then
             call WC3Poc_ExploreSearch(p, i)
         elseif action == 11 then
             set confirm = true
         endif
     endif
     set u = null
+    set visitor = null
     return confirm
 endfunction
 

@@ -109,7 +109,7 @@ function WC3Poc_WorldSelectActor takes player p, integer site returns unit
         if WC3Poc_WorldActorAllowed(p, site, exact) then
             return exact
         endif
-        return null
+        // Other local visitors can consult the chart desk, but may not transact.
     endif
     set exact = WC3PocWorldSelectedShip[i]
     if (role == WC3PocWorldYard or role == WC3PocWorldWharf) and WC3Poc_WorldActorAllowed(p, site, exact) then
@@ -154,13 +154,15 @@ function WC3Poc_WorldSiteView takes player p, integer i, integer site, unit acto
     set WC3PocWorldContextActor[i] = actor
     call WC3Poc_UiDialogTitle(page, WC3PocPortName[port] + " | " + WC3PocWorldName[site])
     if role == WC3PocWorldWharf then
-        call WC3Poc_WorldActionAdd(i, 1, "Buy from market")
-        call WC3Poc_WorldActionAdd(i, 2, "Sell at market")
-        call WC3Poc_WorldActionAdd(i, 3, "Freight offers")
-        call WC3Poc_WorldActionAdd(i, 4, "Private warehouse")
+        if WC3PocCargoUsed[i] <= 0 or WC3PocCarrier[i] == actor then
+            call WC3Poc_WorldActionAdd(i, 1, "Buy from market")
+            call WC3Poc_WorldActionAdd(i, 2, "Sell at market")
+            call WC3Poc_WorldActionAdd(i, 3, "Freight offers")
+            call WC3Poc_WorldActionAdd(i, 4, "Private warehouse")
+            call WC3Poc_WorldActionAdd(i, 14, "Inspect cargo and relics")
+            call WC3Poc_WorldActionAdd(i, 15, "Starter contracts")
+        endif
         call WC3Poc_WorldActionAdd(i, 5, "Charts and clues")
-        call WC3Poc_WorldActionAdd(i, 14, "Inspect cargo and relics")
-        call WC3Poc_WorldActionAdd(i, 15, "Starter contracts")
     elseif role == WC3PocWorldYard then
         call WC3Poc_WorldActionAdd(i, 6, "Visit the local shipyard")
         if WC3Poc_UsesBerth(actor) then
@@ -302,7 +304,17 @@ function WC3Poc_WorldAction takes player p, integer i, integer action returns bo
     if action == 0 then
         set actor = null
         return true
-    elseif role == WC3PocWorldWharf and ((action >= 1 and action <= 5) or action == 14 or action == 15) then
+    elseif role == WC3PocWorldWharf and action == 5 then
+        // Consulting a chart does not change the commercial actor or move freight.
+        if WC3PocWorldBoundSite[i] != site or WC3PocWorldBoundActor[i] != actor then
+            set actor = null
+            return false
+        endif
+        if WC3Poc_WorldActorAllowed(p, site, WC3PocExploreScout[i]) then
+            set WC3PocWorldBoundActor[i] = WC3PocExploreScout[i]
+        endif
+        call WC3Poc_ChartMenuShow(p, i, false)
+    elseif role == WC3PocWorldWharf and ((action >= 1 and action <= 4) or action == 14 or action == 15) then
         // Keep the one existing cargo carrier; never transfer or create a lot
         // as a consequence of opening the physical wharf.
         if WC3PocCargoUsed[i] > 0 and WC3PocCarrier[i] != actor then
@@ -318,10 +330,8 @@ function WC3Poc_WorldAction takes player p, integer i, integer action returns bo
             call WC3Poc_WarehouseMenuShow(p, i, 0)
         elseif action == 14 then
             call WC3Poc_AccessoryShow(p, i, 0, 0, 0, 0)
-        elseif action == 15 then
-            call WC3Poc_LedgerShow(p, i, 0, 0)
         else
-            call WC3Poc_ChartMenuShow(p, i, false)
+            call WC3Poc_LedgerShow(p, i, 0, 0)
         endif
     elseif role == WC3PocWorldYard and action == 6 and WC3Poc_LocalPort(p) == port then
         call WC3Poc_DockShow(p, i, 0, 1)

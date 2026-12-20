@@ -6,22 +6,30 @@ function WC3Poc_ExploreRecord takes player p, integer i, integer port returns no
     endif
 endfunction
 
-function WC3Poc_ExploreStart takes player p, integer i, integer n returns nothing
+function WC3Poc_ExploreStartFor takes player p, integer i, integer n, unit visitor returns nothing
     local integer port = WC3PocExploreOrigin[n]
     if WC3PocExploreFound[i*16+n] then
         call WC3Poc_Say(p, "This cache has already paid out.")
     elseif WC3PocExploreActive[i] != 0 then
         call WC3Poc_Say(p, "Finish or release your existing clue from Charts and clues.")
-    elseif WC3Poc_FindPortMatching(p, null, port) == 0 then
+    elseif WC3Poc_FindPortMatching(p, visitor, port) == 0 then
         call WC3Poc_Say(p, "Read this clue at " + WC3PocPortName[port] + ".")
     else
         set WC3PocExploreActive[i] = n
         set WC3PocExploreWaypointSeen[i] = false
-        set WC3PocExploreScout[i] = WC3PocPortVisitor[i]
+        if visitor == null then
+            set WC3PocExploreScout[i] = WC3PocPortVisitor[i]
+        else
+            set WC3PocExploreScout[i] = visitor
+        endif
         call WC3Poc_ExploreRecord(p, i, port)
         call WC3Poc_Say(p, WC3PocExploreTitle[n] + ": " + WC3PocExploreClue[n])
         call WC3Poc_Say(p, "Bring the same scout to the next approach, then search from Charts and clues.")
     endif
+endfunction
+
+function WC3Poc_ExploreStart takes player p, integer i, integer n returns nothing
+    call WC3Poc_ExploreStartFor(p, i, n, null)
 endfunction
 
 function WC3Poc_ExploreNextPort takes integer i, integer n returns integer
