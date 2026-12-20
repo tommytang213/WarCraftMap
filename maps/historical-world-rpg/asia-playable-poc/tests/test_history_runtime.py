@@ -48,9 +48,9 @@ class HistoryTests(unittest.TestCase):
             "poc_kaempfer_notes": dict(StartDate=16901101),
             "poc_nagasaki_tally": dict(StartDate=16940701, LegacyBranch=274),
             "poc_nagasaki_kaisho": dict(StartDate=16980601, LegacyBranch=274),
-            "johor_riau_network": dict(StartDate=16990903, LegacyBranch=212),
-            "poc_genroku_relief_orders": dict(StartDate=17040201, LegacyBranch=280),
-            "kangxi_atlas": dict(LegacyBranch=156, Year=1708),
+            "johor_riau_network": dict(StartDate=16990903, LegacyBranch=212, RecoveryPolicy=2),
+            "poc_genroku_relief_orders": dict(StartDate=17040201, LegacyBranch=280, RecoveryPolicy=1),
+            "kangxi_atlas": dict(LegacyBranch=156, Year=1708, RecoveryPolicy=1),
             "poc_joseon_embassy_news": dict(StartDate=17111201, LegacyBranch=340),
             "poc_johor_correspondence": dict(StartDate=17130701, LegacyBranch=229),
         }
@@ -81,7 +81,7 @@ class HistoryTests(unittest.TestCase):
             ).items()
         }
         notes = []
-        s.update(WC3PocHistoryCount=1, WC3PocHistoryLegacyBranch=defaultdict(int), WC3PocStoryWorldBranch=defaultdict(int), WC3PocCouncilRounds=11, WC3Poc_WorldAnnounce=notes.append,
+        s.update(WC3PocHistoryCount=1, WC3PocHistoryRecoveryPolicy=defaultdict(int), WC3PocHistoryLegacyBranch=defaultdict(int), WC3PocStoryWorldBranch=defaultdict(int), WC3PocCouncilRounds=11, WC3Poc_WorldAnnounce=notes.append,
                  WC3Poc_GarrisonStrength=lambda *_: 0, udg_Date=[1591, 1, 10])
         run_functions(s, [(SRC, "WC3Poc_History" + n) for n in ("Prepared", "LegacyReady", "Date", "Tick")])
         tick = s["WC3Poc_HistoryTick"]
@@ -114,7 +114,7 @@ class HistoryTests(unittest.TestCase):
             "GazetteAskNow": {}, "GazetteBidNow": {}, "PoliticalOwner": {}, "CoastalWar": {},
         }.items()}
         announced = []
-        s.update(WC3PocHistoryCount=1, WC3PocHistoryLegacyBranch=defaultdict(int), WC3PocStoryWorldBranch=defaultdict(int), WC3PocCouncilRounds=600, udg_Date=[0, 0, 0],
+        s.update(WC3PocHistoryCount=1, WC3PocHistoryRecoveryPolicy=defaultdict(int), WC3PocHistoryLegacyBranch=defaultdict(int), WC3PocStoryWorldBranch=defaultdict(int), WC3PocCouncilRounds=600, udg_Date=[0, 0, 0],
                  WC3Poc_WorldAnnounce=announced.append, WC3Poc_GarrisonStrength=lambda *_: 0)
         run_functions(s, [(SRC, "WC3Poc_History" + n) for n in ("Prepared", "LegacyReady", "Date", "Tick")])
         tick = s["WC3Poc_HistoryTick"]
@@ -138,7 +138,7 @@ class HistoryTests(unittest.TestCase):
                 "HistoryAsk": {}, "HistoryBid": {}, "HistoryNormalAsk": {1: 0}, "HistoryNormalBid": {1: 1},
                 "HistoryDivertedAsk": {1: 3}, "HistoryDivertedBid": {1: 1}, "HistoryCondition": {1: 3},
                 "HistoryDuration": {1: 6}, "HistoryUntil": {}, "HistoryTitle": {1: "Ryukyu"},
-                "HistoryLegacyBranch": {1: 138}, "HistoryLegacyAsk": {1: -2}, "HistoryLegacyBid": {1: 2},
+                "HistoryRecoveryPolicy": {}, "HistoryLegacyBranch": {1: 138}, "HistoryLegacyAsk": {1: -2}, "HistoryLegacyBid": {1: 2},
                 "StoryWorldBranch": {69: world_branch}, "PoliticalOwner": {6: 3},
                 "PoliticalDefense": {6:defense}, "GazetteAskNow": {}, "GazetteBidNow": {},
             }.items()}
@@ -205,3 +205,40 @@ class HistoryTests(unittest.TestCase):
             env["WC3Poc_HistoryRead"]()
         self.assertEqual(requested,[(1,6),(1,1)])
         self.assertEqual(len(message),3)
+
+    def test_recovery_effect_is_one_time_and_needs_current_occupation(self):
+        for former, legacy, expected, change in ((2,0,2,3),(1,0,4,-2),(1,20,3,-1)):
+            with self.subTest(former=former, legacy=legacy):
+                s={f"WC3Poc{k}":defaultdict(int,v) for k,v in {
+                    "HistoryPort":{1:11},"HistoryGood":{1:2},"HistoryStartDate":{1:17040201},
+                    "HistoryOccurredOn":{},"HistoryOutcome":{},"HistoryRound":{1:85},
+                    "HistoryCondition":{1:1},"HistoryNormalAsk":{1:0},"HistoryNormalBid":{1:0},
+                    "HistoryDivertedAsk":{1:3},"HistoryDivertedBid":{1:1},"HistoryUntil":{},
+                    "HistoryAsk":{},"HistoryBid":{},"HistoryDuration":{1:5},"GazetteAskNow":{178:4},
+                    "GazetteBidNow":{178:2},"CivicLevel":{11:2 if legacy else 0},
+                    "PoliticalOwner":{11:1},"OccupationOwner":{11:former},"OccupationChoice":{11:1},
+                    "HistoryTitle":{1:"Relief"},"HistoryRecoveryPolicy":{1:1},
+                    "HistoryRecoveryAsk":{1:-2},"HistoryRecoveryBid":{1:0},
+                    "HistoryLegacyBranch":{1:20},"HistoryLegacyAsk":{1:-1},"HistoryLegacyBid":{1:0},
+                    "StoryWorldBranch":{10:legacy},
+                }.items()}
+                notices=[]
+                s.update(WC3PocHistoryCount=1, WC3PocCouncilRounds=85,
+                         WC3Poc_WorldAnnounce=notices.append, udg_Date=[1704,1,30],
+                         WC3Poc_GarrisonStrength=lambda *_: 0)
+                run_functions(s, [(SRC, "WC3Poc_History"+n) for n in ("Prepared","LegacyReady","Date","Tick")])
+                tick=s["WC3Poc_HistoryTick"]
+                tick()
+                self.assertEqual(s["WC3PocHistoryOutcome"][1],0)
+                s["udg_Date"]=[1704,2,1]
+                tick()
+                self.assertEqual(s["WC3PocHistoryOutcome"][1],expected)
+                self.assertEqual(s["WC3PocGazetteAskNow"][178],4+change)
+                s["WC3PocOccupationChoice"][11]=2
+                tick()
+                self.assertEqual(len(notices),1)
+                self.assertEqual(s["WC3PocHistoryOutcome"][1],expected)
+                s["WC3PocCouncilRounds"]=90
+                tick()
+                self.assertEqual(s["WC3PocGazetteAskNow"][178],4)
+                self.assertEqual(s["WC3PocGazetteBidNow"][178],2)

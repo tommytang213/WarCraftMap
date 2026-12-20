@@ -17,7 +17,7 @@ class StoryIntegrationTests(unittest.TestCase):
         fields = ("CurrentStory CurrentBranch StoryPort StoryPreferredTraveler StoryTraveler "
                   "StoryCostGold StoryCostLumber StoryRewardGold StoryRewardLumber StoryGateKind StoryGateValue "
                   "StoryDestination StoryLabel StoryOutcome StoryRespect StoryResult StoryTitle PortVisitor PortName "
-                  "PoliticalOwner CoastalWar PiracyRiskUntil CivicLevel FreeFormerFaction HistoryOutcome PortRespect OfferCap "
+                  "PoliticalOwner OccupationOwner OccupationChoice CoastalWar PiracyRiskUntil CivicLevel FreeFormerFaction HistoryOutcome PortRespect OfferCap "
                   "MarketOffer DemandCap MarketDemand PoliticalDefense StoryImpactSettled StoryWorldBranch StoryImpactType StoryImpactGood GoodName")
         self.s = {f"WC3Poc{field}": defaultdict(int) for field in fields.split()}
         for field in ("StoryPreferredTraveler", "StoryTraveler", "PortVisitor"):

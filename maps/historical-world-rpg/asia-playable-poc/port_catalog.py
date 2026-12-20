@@ -544,7 +544,7 @@ def compile_history(rows, template, region_history, port_count, goods_count, sto
     out = [f"    set WC3PocHistoryCount = {len(rows)}"]
     prior_year, prior_round = 0, 0
     for i, row in enumerate(rows, 1):
-        if set(row) - {"legacy", "campaignDate"} != keys or row["id"] in used:
+        if set(row) - {"legacy", "recovery", "campaignDate"} != keys or row["id"] in used:
             raise ValueError("history must reference a distinct event")
         if row["id"] in parent_date:
             if "campaignDate" in row:
@@ -593,6 +593,18 @@ def compile_history(rows, template, region_history, port_count, goods_count, sto
                 raise ValueError("historical alternate outcome must change both text and markets")
             v.update(LegacyBranch=2*story+side, LegacyText=_text(legacy["text"], 185),
                      LegacyAsk=_number(legacy["ask"], -4, 4), LegacyBid=_number(legacy["bid"], -4, 4))
+        if "recovery" in row:
+            policy = row["recovery"]
+            if not isinstance(policy, dict) or set(policy) != {"policy", "text", "ask", "bid"}:
+                raise ValueError("invalid recovery outcome")
+            alternatives = [(row["open"], row["normalAsk"], row["normalBid"]),
+                            (row["closed"], row["divertedAsk"], row["divertedBid"])]
+            if "legacy" in row:
+                alternatives.append((legacy["text"], legacy["ask"], legacy["bid"]))
+            if any(policy["text"] == t or (policy["ask"], policy["bid"]) == (a,b) for t,a,b in alternatives):
+                raise ValueError("recovery branch needs distinct text and market effects")
+            v.update(RecoveryPolicy=_number(policy["policy"], 1, 2), RecoveryText=_text(policy["text"], 185),
+                     RecoveryAsk=_number(policy["ask"], -4, 4), RecoveryBid=_number(policy["bid"], -4, 4))
         out.extend(f"    set WC3PocHistory{k}[{i}] = {val}" for k, val in v.items())
     return template.replace(marker, "\n".join(out).encode("ascii"))
 

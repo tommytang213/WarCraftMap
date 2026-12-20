@@ -91,3 +91,11 @@ Reserve recruitment spends local rice and personal gold, preserves at least
 repair. Neither affects old charters, saved gold, or original sovereign
 units. The decision is recorded in the council view, cannot be stacked, and
 becomes available again only on another actual customs conquest.
+
+**Recovery changes dated outcomes:** The existing 1699 Johor succession
+news, 1704 Genroku relief orders, and 1708 survey openings now have a fourth
+possible fictional local consequence. They compare the prior relief/reserve
+charter to the current customs controller, then freeze the result when the
+dated event resolves. Existing exact quest-choice branches win if their
+requirements also hold. It changes actual market prices for its own bounded
+window; expiry subtracts only that event's contribution.

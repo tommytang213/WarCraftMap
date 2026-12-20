@@ -22,3 +22,7 @@
     string array WC3PocHistoryLegacyText
     integer array WC3PocHistoryLegacyAsk
     integer array WC3PocHistoryLegacyBid
+    integer array WC3PocHistoryRecoveryPolicy
+    string array WC3PocHistoryRecoveryText
+    integer array WC3PocHistoryRecoveryAsk
+    integer array WC3PocHistoryRecoveryBid

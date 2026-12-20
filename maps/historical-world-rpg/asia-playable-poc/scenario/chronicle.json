@@ -811,6 +811,12 @@
       "ask": -1,
       "bid": 0,
       "text": "Alternate outcome: the public berth you kept open in 1641 now holds disputed porcelain under its own witnesses. Ordinary sellers can still unload."
+    },
+    "recovery": {
+      "policy": 2,
+      "ask": 0,
+      "bid": 2,
+      "text": "Alternate outcome: the new reserve roster puts a guard at the public depot. Smaller merchants can lodge their own crates while the succession claims are reviewed."
     }
   },
   {
@@ -836,6 +842,12 @@
       "ask": -1,
       "bid": 1,
       "text": "Alternate outcome: individually verified porcelain receipts keep small sellers on the market while new relief orders are checked."
+    },
+    "recovery": {
+      "policy": 1,
+      "ask": -2,
+      "bid": 0,
+      "text": "Alternate outcome: the civilian relief charter reserves a receiving shed for donated goods, so ordinary ceramics do not compete with emergency consignments."
     }
   },
   {
@@ -860,7 +872,13 @@
       "ask": -1,
       "bid": 1
     },
-    "source": "https://www.loc.gov/item/74650033/"
+    "source": "https://www.loc.gov/item/74650033/",
+    "recovery": {
+      "policy": 1,
+      "ask": -2,
+      "bid": 2,
+      "text": "Alternate outcome: the relief board keeps a civilian loading list separate from the survey contracts. Small crews can still buy cloth at the public quay."
+    }
   },
   {
     "id": "poc_joseon_embassy_news",

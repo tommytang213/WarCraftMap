@@ -46,6 +46,10 @@ function WC3Poc_HistoryTick takes nothing returns nothing
                 set WC3PocHistoryOutcome[n] = 3
                 set WC3PocHistoryAsk[n] = WC3PocHistoryLegacyAsk[n]
                 set WC3PocHistoryBid[n] = WC3PocHistoryLegacyBid[n]
+            elseif WC3PocHistoryRecoveryPolicy[n] > 0 and WC3PocOccupationChoice[port] == WC3PocHistoryRecoveryPolicy[n] and WC3PocOccupationOwner[port] == WC3PocPoliticalOwner[port] and WC3PocOccupationOwner[port] > 0 then
+                set WC3PocHistoryOutcome[n] = 4
+                set WC3PocHistoryAsk[n] = WC3PocHistoryRecoveryAsk[n]
+                set WC3PocHistoryBid[n] = WC3PocHistoryRecoveryBid[n]
             elseif WC3Poc_HistoryPrepared(port, WC3PocHistoryCondition[n]) then
                 set WC3PocHistoryOutcome[n] = 1
                 set WC3PocHistoryAsk[n] = WC3PocHistoryNormalAsk[n]
@@ -90,6 +94,8 @@ function WC3Poc_HistoryPage takes player p, integer page returns nothing
                     set outcome = WC3PocHistoryOpen[n]
                 elseif WC3PocHistoryOutcome[n] == 3 then
                     set outcome = WC3PocHistoryLegacyText[n]
+                elseif WC3PocHistoryOutcome[n] == 4 then
+                    set outcome = WC3PocHistoryRecoveryText[n]
                 endif
                 set title = WC3PocHistoryTitle[n]
                 if WC3PocHistoryYear[n] < 1591 then
