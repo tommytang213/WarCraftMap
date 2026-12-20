@@ -152,3 +152,12 @@ raid, even after changing selected hulls. Leaving the assignment explicitly
 or completing it restores eligibility. The reverse check happens before
 any convoy selection is committed. On an engine-rejected attack order a
 new patrol removes its abandoned target without starting a sortie.
+
+**Standing member-port reconstruction:** The capital can authorize a
+second independent public order. The works review repairs only the
+currently governed member, with at least 2 rounds of disruption remaining,
+open authority at both ports, 8 spendable public gold and real locally sold
+hardwood. Its budget always leaves 5 public gold and 1 local hardwood lot.
+Shares the manual repair transaction, uses neither reserves from private
+bags nor cash, and cannot charge twice. Cancellation is allowed from sea;
+secession and loss of stewardship remove the order.

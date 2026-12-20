@@ -25,6 +25,7 @@ function WC3Poc_CommonwealthFederate takes player p, integer i, integer port ret
         call WC3Poc_Say(p, "A member port needs tier 2 works and 14 local trust.")
     elseif WC3Poc_StoryCost(p, 140, 24) then
         set WC3PocCommonwealthAutoRice[i] = false
+        set WC3PocCommonwealthAutoRepair[i] = false
         set WC3PocCommonwealthMember[i] = port
         set WC3PocFreeFormerFaction[port] = owner
         set WC3PocFreeReserve[port] = false
@@ -50,6 +51,7 @@ function WC3Poc_CommonwealthSecede takes player p, integer i, integer port retur
         set WC3PocFreeFormerFaction[port] = 0
         set WC3PocFreeReserve[port] = false
         set WC3PocCommonwealthAutoRice[i] = false
+        set WC3PocCommonwealthAutoRepair[i] = false
         set WC3PocCommonwealthMember[i] = 0
         call WC3Poc_Say(p, "The member port returned to its former authority. The commonwealth capital and its treasury remain.")
     endif
@@ -60,6 +62,7 @@ function WC3Poc_CommonwealthClose takes integer i returns nothing
     set WC3PocPirateCharter[i] = false
     set WC3PocFaithCivicGrant[i] = false
     set WC3PocCommonwealthAutoRice[i] = false
+    set WC3PocCommonwealthAutoRepair[i] = false
     set WC3PocCommonwealth[i] = false
     set WC3PocCommonwealthForm[i] = 0
     set WC3PocCommonwealthTreasury[i] = 0
@@ -159,7 +162,7 @@ function WC3Poc_CommonwealthRelief takes player p, integer i, integer port retur
     endif
 endfunction
 
-function WC3Poc_CommonwealthRiceRoute takes player p, integer i, integer source, integer port returns boolean
+function WC3Poc_CommonwealthPortsOpen takes player p, integer i, integer source, integer port returns boolean
     return port > 0 and source > 0 and source != port and WC3Poc_CommonwealthGoverns(i, port) and WC3Poc_CommonwealthGoverns(i, source) and WC3Poc_PoliticalTradeOpen(p, port) and WC3Poc_PoliticalTradeOpen(p, source) and WC3PocPoliticalPressure[port] < 5 and WC3PocPoliticalPressure[source] < 5
 endfunction
 
@@ -192,7 +195,7 @@ function WC3Poc_CommonwealthRiceTransfer takes player p, integer i, integer port
     if port != capital then
         set source = capital
     endif
-    if not WC3Poc_CommonwealthRiceRoute(p, i, source, port) then
+    if not WC3Poc_CommonwealthPortsOpen(p, i, source, port) then
         call WC3Poc_Say(p, "Rice transfers need 2 governed open ports outside a blockade. Request the rice at the receiving port.")
     elseif WC3PocCouncilRounds < WC3PocCommonwealthReliefRound[i] then
         call WC3Poc_Say(p, "The relief store will not reopen before the next council review.")
@@ -210,7 +213,7 @@ function WC3Poc_CommonwealthRiceOrders takes player p, integer i, integer port, 
     if not enabled then
         set WC3PocCommonwealthAutoRice[i] = false
         call WC3Poc_Say(p, "The standing rice order is cancelled.")
-    elseif port != WC3PocFreePort[i] or not WC3Poc_CommonwealthRiceRoute(p, i, port, WC3PocCommonwealthMember[i]) then
+    elseif port != WC3PocFreePort[i] or not WC3Poc_CommonwealthPortsOpen(p, i, port, WC3PocCommonwealthMember[i]) then
         call WC3Poc_Say(p, "Authorize the standing rice order at your open capital with an open member port.")
     else
         set WC3PocCommonwealthAutoRice[i] = true
@@ -231,7 +234,7 @@ function WC3Poc_CommonwealthRiceRound takes nothing returns nothing
             set port = WC3PocCommonwealthMember[i]
             if not WC3Poc_CommonwealthGoverns(i, capital) or not WC3Poc_CommonwealthGoverns(i, port) then
                 set WC3PocCommonwealthAutoRice[i] = false
-            elseif WC3Poc_CommonwealthRiceRoute(Player(i), i, capital, port) then
+            elseif WC3Poc_CommonwealthPortsOpen(Player(i), i, capital, port) then
                 set missing = 2 - WC3PocMarketOffer[port * 16 + 1]
                 if missing > 0 then
                     set lots = WC3Poc_CommonwealthRiceMove(i, capital, port, missing, 3)

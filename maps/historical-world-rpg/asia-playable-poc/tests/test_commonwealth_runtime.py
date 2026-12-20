@@ -14,7 +14,7 @@ class CommonwealthTests(unittest.TestCase):
         self.s = {f"WC3Poc{k}": defaultdict(int, d) for k, d in {
             "FreePort": {0: 4}, "FreeFormerFaction": {4: 1}, "PoliticalOwner": {},
             "Steward": {4: 1}, "Allegiance": {}, "Commonwealth": {}, "CommonwealthTreasury": {}, "FaithCivicGrant": {},
-            "CommonwealthAutoRice": {}, "CommonwealthReliefRound": {}, "CommonwealthMember": {}, "CommonwealthForm": {}, "PirateCharter": {}, "HavenPort": {}, "PirateInfamy": {}, "PiratePrizeCases": {}, "PiratePrizeProceeds": {},
+            "CommonwealthAutoRice": {}, "CommonwealthAutoRepair": {}, "CommonwealthReliefRound": {}, "CommonwealthMember": {}, "CommonwealthForm": {}, "PirateCharter": {}, "HavenPort": {}, "PirateInfamy": {}, "PiratePrizeCases": {}, "PiratePrizeProceeds": {},
             "PolityFormName": {1: "Harbor Council",2:"Merchant League",3:"Public Granary Compact"},
             "PolityFormLevy": {1:2,2:1,3:3}, "PolityFormCap": {1:18,2:14,3:24},
             "PolityFormRice": {1:2,2:2,3:3}, "PolityFormRiceCost": {1:3,2:2,3:3},
@@ -28,7 +28,7 @@ class CommonwealthTests(unittest.TestCase):
                       WC3Poc_StoryCost=lambda *args: self.charges.append(args) or True)
         self.s["WC3Poc_OfficeVacate"] = lambda *_: None
         run_functions(self.s, [(SRC, f"WC3Poc_Commonwealth{name}") for name in
-                              ("Capital", "Governs", "Federate", "Secede", "Close", "Found", "Amend", "Levy", "Relief", "RiceRoute", "RiceMove", "RiceTransfer", "RiceOrders", "RiceRound")] + [(SRC, "WC3Poc_"+n) for n in ("RecognitionLeft", "RecognitionTariff", "RecognitionSign")])
+                              ("Capital", "Governs", "Federate", "Secede", "Close", "Found", "Amend", "Levy", "Relief", "PortsOpen", "RiceMove", "RiceTransfer", "RiceOrders", "RiceRound")] + [(SRC, "WC3Poc_"+n) for n in ("RecognitionLeft", "RecognitionTariff", "RecognitionSign")])
         self.found = lambda p,i,port: self.s["WC3Poc_CommonwealthFound"](p,i,port,1,False)
         self.levy = self.s["WC3Poc_CommonwealthLevy"]
         self.relief = self.s["WC3Poc_CommonwealthRelief"]
@@ -361,6 +361,50 @@ class CommonwealthTests(unittest.TestCase):
         self.assertFalse(amend(0,0,4,3))
         self.assertFalse(s["WC3PocPirateCharter"][0])
 
+    def test_standing_reconstruction_reserves_and_authority(self):
+        s = self.s
+        self.found(0, 0, 4)
+        s["WC3PocSteward"][3] = 1
+        s["WC3PocCommonwealthMember"][0] = 3
+        s["WC3PocFreeFormerFaction"][3] = 2
+        s["WC3PocCivicLevel"][3] = 2
+        s["WC3PocMarketOffer"][54] = 2
+        s["WC3PocMarketOffer"][70] = 3
+        s["WC3PocPortRepairUntil"] = {3: 13, 4: 13}
+        s["WC3PocPortCount"] = 11
+        s["GetPlayerId"] = int
+        run_functions(s, [(SRC.with_name("civic.j"), "WC3Poc_" + fn) for fn in
+                          ("CivicCanRebuild", "CivicPublicRepairCommit",
+                           "CivicPublicRepairOrder", "CivicPublicRepairRound")])
+        order, tick = s["WC3Poc_CivicPublicRepairOrder"], s["WC3Poc_CivicPublicRepairRound"]
+        self.cash[0] = 13
+        tick()
+        order(0, 0, 3, True)
+        self.assertFalse(s["WC3PocCommonwealthAutoRepair"][0])
+        order(0, 0, 4, True)
+        self.assertTrue(s["WC3PocCommonwealthAutoRepair"][0])
+        s["WC3PocPoliticalPressure"][3] = 5
+        tick()
+        s["WC3PocPoliticalPressure"][3] = 0
+        self.cash[0] = 12
+        tick()
+        self.cash[0] = 13
+        s["WC3PocMarketOffer"][54] = 1
+        tick()
+        s["WC3PocMarketOffer"][54] = 2
+        s["WC3PocCouncilRounds"] = 12
+        tick()
+        self.assertEqual((self.cash[0], s["WC3PocMarketOffer"][54]), (13, 2))
+        s["WC3PocCouncilRounds"] = 10
+        tick()
+        tick()
+        self.assertEqual((self.cash[0], s["WC3PocMarketOffer"][54]), (5, 1))
+        self.assertEqual(s["WC3PocPortRepairUntil"], {3: 10, 4: 13})
+        self.assertEqual(s["WC3PocMarketOffer"][70], 3)
+        s["WC3Poc_CommonwealthSecede"](0, 0, 3)
+        self.assertFalse(s["WC3PocCommonwealthAutoRepair"][0])
+        self.assertEqual(self.charges, [(0, 185, 40)])
+
     def test_public_repair_spends_shared_funds_and_real_local_timber_once(self):
         s = self.s
         self.found(0,0,4)
@@ -374,7 +418,7 @@ class CommonwealthTests(unittest.TestCase):
         s["WC3PocPortCount"] = 11
         s["GetPlayerId"] = int
         run_functions(s,[(SRC.with_name("civic.j"),"WC3Poc_"+fn) for fn in
-                        ("CivicCanRebuild","CivicRebuildPublic")])
+                        ("CivicCanRebuild","CivicPublicRepairCommit","CivicRebuildPublic")])
         repair = s["WC3Poc_CivicRebuildPublic"]
         self.cash[0] = 7
         self.assertFalse(repair(0,3))

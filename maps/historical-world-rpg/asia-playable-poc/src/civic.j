@@ -208,6 +208,14 @@ function WC3Poc_CivicRebuildStore takes player p, integer port returns nothing
     endif
 endfunction
 
+// Admission is checked by the manual or standing public order.
+function WC3Poc_CivicPublicRepairCommit takes integer i, integer port returns nothing
+    local integer wood = port * 16 + 6
+    set WC3PocCommonwealthTreasury[i] = WC3PocCommonwealthTreasury[i] - 8
+    set WC3PocMarketOffer[wood] = WC3PocMarketOffer[wood] - 1
+    set WC3PocPortRepairUntil[port] = WC3PocCouncilRounds
+endfunction
+
 function WC3Poc_CivicRebuildPublic takes player p, integer port returns boolean
     local integer i = GetPlayerId(p)
     local integer wood = port * 16 + 6
@@ -216,13 +224,44 @@ function WC3Poc_CivicRebuildPublic takes player p, integer port returns boolean
     elseif WC3PocCommonwealthTreasury[i] < 8 or WC3PocMarketOffer[wood] <= 0 then
         call WC3Poc_Say(p, "Public reconstruction needs 8 treasury gold and 1 hardwood lot on sale here. Nothing taken.")
     else
-        set WC3PocCommonwealthTreasury[i] = WC3PocCommonwealthTreasury[i] - 8
-        set WC3PocMarketOffer[wood] = WC3PocMarketOffer[wood] - 1
-        set WC3PocPortRepairUntil[port] = WC3PocCouncilRounds
+        call WC3Poc_CivicPublicRepairCommit(i, port)
         call WC3Poc_Say(p, "Public reconstruction paid: 8 treasury gold and 1 local hardwood lot. Production resumes on the next work cycle.")
         return true
     endif
     return false
+endfunction
+
+function WC3Poc_CivicPublicRepairOrder takes player p, integer i, integer capital, boolean enabled returns nothing
+    local integer member = WC3PocCommonwealthMember[i]
+    if not enabled then
+        set WC3PocCommonwealthAutoRepair[i] = false
+        call WC3Poc_Say(p, "The standing reconstruction order is cancelled.")
+    elseif capital != WC3PocFreePort[i] or not WC3Poc_CommonwealthPortsOpen(p, i, capital, member) then
+        call WC3Poc_Say(p, "Authorize reconstruction at your open capital with an open member port.")
+    else
+        set WC3PocCommonwealthAutoRepair[i] = true
+        call WC3Poc_Say(p, "Standing reconstruction enabled. Early repairs preserve 5 public gold and 1 local hardwood lot.")
+    endif
+endfunction
+
+function WC3Poc_CivicPublicRepairRound takes nothing returns nothing
+    local integer i = 0
+    local integer capital = 0
+    local integer member = 0
+    loop
+        exitwhen i >= 12
+        if WC3PocCommonwealthAutoRepair[i] then
+            set capital = WC3PocFreePort[i]
+            set member = WC3PocCommonwealthMember[i]
+            if not WC3Poc_CommonwealthGoverns(i, capital) or not WC3Poc_CommonwealthGoverns(i, member) then
+                set WC3PocCommonwealthAutoRepair[i] = false
+            elseif WC3Poc_CommonwealthPortsOpen(Player(i), i, capital, member) and WC3Poc_CivicCanRebuild(Player(i), member) and WC3PocPortRepairUntil[member] >= WC3PocCouncilRounds + 2 and WC3PocCommonwealthTreasury[i] >= 13 and WC3PocMarketOffer[member * 16 + 6] >= 2 then
+                call WC3Poc_CivicPublicRepairCommit(i, member)
+                call WC3Poc_Say(Player(i), "The council rebuilt the member port with 8 public gold and 1 local hardwood lot: " + WC3PocPortName[member] + ".")
+            endif
+        endif
+        set i = i + 1
+    endloop
 endfunction
 
 function WC3Poc_CivicMinute takes nothing returns nothing
@@ -267,6 +306,7 @@ function WC3Poc_CivicMinute takes nothing returns nothing
         endif
         set port = port + 1
     endloop
+    call WC3Poc_CivicPublicRepairRound()
 endfunction
 
 // Only the authored rice-producing works qualify, not any rice importer.
@@ -360,6 +400,13 @@ function WC3Poc_CivicBoard takes player p, integer port returns nothing
             call WC3Poc_Say(p, "-civic rebuild public uses 8 public gold and 1 lot from the local hardwood market.")
         endif
     endif
+    if port == WC3PocFreePort[i] and WC3Poc_CommonwealthGoverns(i, port) and WC3PocCommonwealthMember[i] > 0 then
+        if WC3PocCommonwealthAutoRepair[i] then
+            call WC3Poc_Say(p, "Standing reconstruction active. Use -civic rebuild auto off to cancel.")
+        else
+            call WC3Poc_Say(p, "Use -civic rebuild auto on to let the council repair disrupted member works when reserves allow.")
+        endif
+    endif
     if school > 0 then
         if WC3PocResearchStage[i] >= school then
             call WC3Poc_Say(p, "Institution: " + WC3PocTechTitle[school] + ".")
@@ -377,7 +424,11 @@ function WC3Poc_CivicChat takes nothing returns nothing
     local integer i = GetPlayerId(p)
     local integer port = WC3Poc_LocalPort(p)
     local integer n = 0
-    if port == 0 then
+    if cmd == "-civic rebuild auto off" then
+        call WC3Poc_CivicPublicRepairOrder(p, i, port, false)
+    elseif cmd == "-civic rebuild auto on" then
+        call WC3Poc_CivicPublicRepairOrder(p, i, port, true)
+    elseif port == 0 then
         call WC3Poc_Say(p, "Bring a unit to a harbor to use its council.")
     elseif cmd == "-civic" then
         call WC3Poc_CivicBoard(p, port)

@@ -37,6 +37,7 @@ class OfficeTests(unittest.TestCase):
                       WC3Poc_StoryCost=self.pay, WC3Poc_CommonwealthLevy=lambda p, credits: credits)
         units = {"sovereignty": ("OfficeVacate",), "civic": ("CivicMinute", "CivicCanRebuild", "CivicRebuild"),
                  "offices": ("OfficeEffective", "OfficeAppoint", "OfficeOnDuty", "OfficeStock", "OfficeRevenue", "OfficeReserve")}
+        self.s["WC3Poc_CivicPublicRepairRound"] = lambda: None
         run_functions(self.s, [(HERE / ("src/" + file + ".j"), "WC3Poc_" + n)
                                for file, names in units.items() for n in names])
 

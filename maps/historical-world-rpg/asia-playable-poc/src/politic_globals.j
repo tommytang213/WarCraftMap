@@ -51,6 +51,7 @@
     boolean array WC3PocCommonwealth
     integer array WC3PocCommonwealthTreasury
     integer array WC3PocCommonwealthReliefRound
+    boolean array WC3PocCommonwealthAutoRepair
     boolean array WC3PocCommonwealthAutoRice
     integer array WC3PocCommonwealthMember
     integer array WC3PocRecognitionUntil
