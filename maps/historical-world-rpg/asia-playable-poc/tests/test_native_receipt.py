@@ -434,6 +434,11 @@ class NativeReceiptTests(unittest.TestCase):
         self.assertTrue(last_snapshot(old))
         new = old.replace("[#40] 99:0:30,92", "[#40] 47:1:8,1,2,-500,19\n[#40] 99:0:31,93")
         self.assertEqual(compare(new, new), [])
+        v32 = new.replace("9:0:"+"0,"*44+"0", "9:0:"+"0,"*45+"0").replace("31,93","32,93")
+        self.assertEqual(compare(v32, v32), [])
+        for wrong in (new.replace("31,93","32,93"),v32.replace("32,93","31,93")):
+            with self.assertRaisesRegex(ValueError,"incomplete dated"):
+                last_snapshot(wrong)
         self.assertEqual([row[0] for row in compare(new, new.replace("8,1,2,-500,19", "8,0,0,500,14"))], [(47, 1)])
         for bad in (new.replace("31,93", "30,93"),
                     new.replace("[#40] 47:1:8,1,2,-500,19\n","").replace("31,93","31,92"),

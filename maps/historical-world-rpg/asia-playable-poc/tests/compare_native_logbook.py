@@ -212,7 +212,7 @@ def last_snapshot(text):
         active[label] = data
         if label == (99, 0):
             version = parts[0]
-            if version not in {str(n) for n in range(15, 32)}:
+            if version not in {str(n) for n in range(15, 33)}:
                 raise ValueError("incomplete native audit output")
             if (42, 0) in active and len(active[42, 0].split(",")[0]) != (21 if int(version) >= 29 else 15):
                 raise ValueError("accessory slots do not match receipt version")
@@ -252,7 +252,8 @@ def last_snapshot(text):
             if int(version) < 30 and fleet:
                 raise ValueError("fleet fitting rows require receipt version 30")
             if int(version) >= 30:
-                if not re.fullmatch(r"(?:[0-4],){44}0", active[(9, 0)]):
+                milestones = 45 if int(version) >= 32 else 44
+                if not re.fullmatch(r"(?:[0-4],){" + str(milestones) + r"}0", active[(9, 0)]):
                     raise ValueError("incomplete dated campaign witness")
                 if fleet != {n for k,n in active if k == 5}:
                     raise ValueError("fleet fittings disagree with living hulls")

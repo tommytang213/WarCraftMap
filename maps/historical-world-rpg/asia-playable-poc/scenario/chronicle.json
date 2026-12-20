@@ -549,6 +549,31 @@
     }
   },
   {
+    "id": "poc_jilong_north_news",
+    "year": 1664,
+    "campaignDate": "1664-09-10",
+    "round": 70,
+    "port": 5,
+    "good": 6,
+    "condition": "works",
+    "duration": 7,
+    "title": "Northern notices reach the Tayouan timber market",
+    "open": "In this voyage, the quay has room to keep family repair boards separate from disputed northern cargo.",
+    "closed": "In this voyage, brokers hold back timber while families wait to learn whether their old receipts will still be honored.",
+    "normalAsk": 0,
+    "normalBid": 1,
+    "divertedAsk": 2,
+    "divertedBid": -1,
+    "source": "https://www.lym.gov.tw/ch/collection/epaper/epaper-detail/Page1760000903575/",
+    "legacy": {
+      "story": 146,
+      "side": 0,
+      "ask": -1,
+      "bid": 0,
+      "text": "Alternate outcome: the older two-name register identifies the real owners, so merchants release timber without claiming the northern cargo."
+    }
+  },
+  {
     "id": "makassar_war",
     "year": 1666,
     "round": 72,

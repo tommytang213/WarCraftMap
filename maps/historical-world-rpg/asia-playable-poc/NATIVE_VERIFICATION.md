@@ -73,7 +73,7 @@ blocking conditions plainly. Do not hand off for routine QA; deliver only
 after the agreed offline verification and independent exact-source review pass.
 The owner waived native testing for this handoff; label it not run.
 
-Receipt v31 checks all 26 dispatch slots, all 44 dated outcomes, exact
+Receipt v32 checks all 26 dispatch slots, all 45 dated outcomes, exact
 specialist institutions, autonomous member orders, and variants/fittings
 of each live registered ship, and each living company's specialization,
 field service, retained kit, actual armor, and actual base attack damage. The parser still accepts older receipt

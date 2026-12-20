@@ -38,6 +38,7 @@ class HistoryTests(unittest.TestCase):
             "poc_manila_clove_arbitration": dict(StartDate=16520701, LegacyBranch=260),
             "poc_qing_maritime_restrictions": dict(StartDate=16560701),
             "poc_tayouan_accounts_1661": dict(StartDate=16610801, LegacyBranch=268),
+            "poc_jilong_north_news": dict(StartDate=16640910, Round=70, LegacyBranch=292),
             "makassar_war": dict(LegacyBranch=153, Year=1666, StartDate=16661219),
             "poc_tayouan_english_orders": dict(StartDate=16700701, LegacyBranch=292),
             "poc_feudatory_crisis": dict(StartDate=16731230, LegacyBranch=220),

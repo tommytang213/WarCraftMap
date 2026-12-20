@@ -8112,6 +8112,132 @@
           }
         }
       ]
+    },
+    {
+      "id": 204,
+      "port": 5,
+      "gate": {
+        "kind": "milestone",
+        "value": "poc_jilong_north_news"
+      },
+      "title": "The Planks on the Quay",
+      "brief": "Word of the Dutch return to Jilong has reached Tayouan. A timber broker wants families to sign away old cargo claims before he sells them a plank.",
+      "routes": [
+        {
+          "destination": 5,
+          "costGold": 17,
+          "costLumber": 0,
+          "rewardGold": 48,
+          "rewardLumber": 0,
+          "reputation": 4,
+          "label": "Open a separate repair-board shelf at Tayouan",
+          "outcome": "The carpenters sell spare boards under new receipts. Families keep their old claims.",
+          "impact": {
+            "kind": "offer",
+            "good": 6
+          }
+        },
+        {
+          "destination": 6,
+          "costGold": 21,
+          "costLumber": 0,
+          "rewardGold": 57,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Arrange a rice shipment without a timber clause",
+          "outcome": "Ryukyu rice merchants take the order without buying anyone's old timber debt.",
+          "impact": {
+            "kind": "demand",
+            "good": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": 205,
+      "port": 5,
+      "gate": {
+        "kind": "priorStory",
+        "value": {
+          "story": 204,
+          "side": 0
+        }
+      },
+      "title": "A Shelf High Enough to Stay Dry",
+      "brief": "The new repair shelf works until the spring tide reaches its lowest boards. A carpenter asks who should pay for dry storage.",
+      "routes": [
+        {
+          "destination": 5,
+          "costGold": 16,
+          "costLumber": 0,
+          "rewardGold": 44,
+          "rewardLumber": 0,
+          "reputation": 4,
+          "label": "Put sailcloth over the public inspection bench",
+          "outcome": "The covered bench takes sailcloth out of its dry reserve and orders replacements.",
+          "impact": {
+            "kind": "demand",
+            "good": 4
+          }
+        },
+        {
+          "destination": 2,
+          "costGold": 24,
+          "costLumber": 0,
+          "rewardGold": 61,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Buy raised shelving through Quanzhou carpenters",
+          "outcome": "Quanzhou shops open an extra plank allotment for local builders as the shelving leaves.",
+          "impact": {
+            "kind": "offer",
+            "good": 6
+          }
+        }
+      ]
+    },
+    {
+      "id": 206,
+      "port": 6,
+      "gate": {
+        "kind": "priorStory",
+        "value": {
+          "story": 204,
+          "side": 1
+        }
+      },
+      "title": "The Broker's Missing Receipt",
+      "brief": "A new rice order has arrived, but the broker says the next load must cover a missing fee. The crew has kept its copy.",
+      "routes": [
+        {
+          "destination": 6,
+          "costGold": 14,
+          "costLumber": 0,
+          "rewardGold": 43,
+          "rewardLumber": 0,
+          "reputation": 4,
+          "label": "Post both copies by the rice scales",
+          "outcome": "The published receipts let traders release extra rice without collecting the fee twice.",
+          "impact": {
+            "kind": "offer",
+            "good": 1
+          }
+        },
+        {
+          "destination": 5,
+          "costGold": 20,
+          "costLumber": 0,
+          "rewardGold": 55,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Keep an independent rice account at Tayouan",
+          "outcome": "Tayouan sellers book a new shipment directly and keep the disputed fee off the manifest.",
+          "impact": {
+            "kind": "demand",
+            "good": 1
+          }
+        }
+      ]
     }
   ]
 }

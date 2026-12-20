@@ -438,3 +438,17 @@ minimum, but a separate map date must be reached and the compiler rejects
 out-of-order dates. Existing dates and minimum round thresholds are unchanged.
 The longest remaining dated gap in the packaged catalog is 1661-08-01 to
 1666-12-19, about 4.31 hours on the unchanged calendar.
+
+The [Lanyang Museum's history of the north coast](https://www.lym.gov.tw/ch/collection/epaper/epaper-detail/Page1760000903575/)
+anchors the 1664 Dutch return to Jilong. September 10 is the fictional
+in-game date on which the news reaches Tayouan. Jilong is not playable
+and no original sovereignty, declaration, or port access is altered.
+The two-name tally from 1661 can unlock a separate price outcome on
+Tayouan's real hardwood market. The captain can set up a repair-board
+shelf or commission rice independently at Ryukyu; each choice reveals
+its own optional sequel and distinct economic effect. The 1661–1666
+gap is now split. New chapters do not lengthen the legacy clock or prove
+how long a player spends between openings.
+
+The packaged verifier now reports the longest dated gap as 1592-05-23 to
+1597-09-01, or 4.22 unpaused clock hours.
