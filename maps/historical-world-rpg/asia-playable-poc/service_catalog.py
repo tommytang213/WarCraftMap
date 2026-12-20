@@ -2,10 +2,10 @@
 import json
 
 MARKER = b"    // @WORLD_SERVICE_SITE_CATALOG@"
-ROLES = {1: "Harbor quest contact", 2: "Wharf and customs", 3: "Local shipyard", 4: "Harbor council"}
+ROLES = {1: "Harbor quest contact", 2: "Wharf and customs", 3: "Local shipyard", 4: "Harbor council", 5: "Harbor school", 6: "Harbor muster post"}
 
 
-def compile_services(data, contacts, ports, source):
+def compile_services(data, contacts, ports, source, *, schools, muster):
     if set(data) != {"schema", "sites"} or data["schema"] != 1 or source.count(MARKER) != 1:
         raise ValueError("invalid world service manifest")
     if not isinstance(ports, list) or len(ports) != 11:
@@ -38,7 +38,8 @@ def compile_services(data, contacts, ports, source):
         if not label.isascii() or any(c in label for c in ("\\","\"","\n","\r")):
             raise ValueError("invalid runtime label")
         rows.append(f"    call WC3Poc_WorldPlace({p}, {r}, {x}.0, {y}.0, {f}.0, {json.dumps(label)})")
-    expected = {(p,r) for p in range(1, len(ports)+1) for r in ROLES} - {(3,3)}
+    expected = ({(p,r) for p in range(1, len(ports)+1) for r in range(1,5)} - {(3,3)}) | {(p,5) for p in schools} | {(p,6) for p in muster}
     if seen != expected:
         raise ValueError("world service coverage differs from supported harbor roles")
+    rows.append(f"    set WC3PocWorldExpected = {len(expected)}")
     return source.replace(MARKER, "\n".join(rows).encode("ascii"), 1)

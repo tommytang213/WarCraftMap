@@ -19,7 +19,10 @@ from skin_bindings import append_model_skins, compile_spawn_bindings
 from institution_catalog import compile_institutions
 from legacy_controls import add_original_controls
 from locale_tc import localize, read_catalog
-from original_vessels import compile_berths, verify_tradition_consumers
+from original_vessels import _unit_rows, compile_berths, verify_tradition_consumers
+from satchel_event_audit import guard_fixture
+from satchel_item_catalog import compile_fixture, IDS
+from satchel_ui_codegen import inject as inject_satchel_ui
 from service_catalog import compile_services
 from port_catalog import compile_civic, compile_crews, compile_dispatches, compile_faith, compile_gazette, compile_history, compile_imports, compile_markets, compile_marches, compile_offices, compile_personal_stories, compile_polity_forms, compile_politics, compile_ports, compile_relics
 
@@ -317,7 +320,9 @@ def verify_original_tradition_witness(base_script: bytes) -> None:
             raise ValueError("original combat tradition technology witness changed")
 
 
-def build(source: Path, output: Path, src: Path = HERE / "src", authored_assets: Path | None = None) -> dict:
+def build(source: Path, output: Path, src: Path = HERE / "src", authored_assets: Path | None = None, *, satchel_fixture=False) -> dict:
+    if satchel_fixture and (not output.name.endswith(".satchel-fixture.w3x") or authored_assets is None):
+        raise ValueError("satchel experiments require an explicit fixture filename and authored assets")
     if source.resolve() == output.resolve() or output.exists():
         raise ValueError("choose a new output; the base map is never modified")
     original = source.read_bytes()
@@ -330,7 +335,17 @@ def build(source: Path, output: Path, src: Path = HERE / "src", authored_assets:
     ports = compile_ports(catalog, (src / "ports.j").read_bytes(), (event["id"] for event in history_data), len(crew_data["recruits"]))
     units = before.read("war3map.w3u")
     assets, skins = load_bundle(authored_assets) if authored_assets else ({}, ())
+    if authored_assets and not {2,3,4,5,6}.issubset({role for group, role, *_ in skins if group == 5}):
+        raise ValueError("world-art manifest is missing a required service model binding")
     units_rebuilt = append_model_skins(localize_legacy_unit_text(units), skins)
+    fixture_w3t = None
+    if satchel_fixture:
+        _, inherited_w3t = import_metadata(before, "war3map.w3t")
+        doc = json.loads((src.parent / "scenario" / "satchel-items.json").read_text(encoding="utf-8"))
+        occupied = {rid for row in _unit_rows(units_rebuilt) for rid in row[:2] if rid}
+        fixture_w3t = compile_fixture(doc, assets=assets, occupied_ids=occupied, existing_w3t=inherited_w3t)
+    elif any(key.startswith("war3mapImported\\HarborTrials\\satchel_") for key in assets):
+        raise ValueError("experimental satchel artwork must not enter a default build")
     raw = {name: (src / name).read_bytes() for name in ("crew.j","company.j","naval.j")}
     art_sources, art_helper = compile_spawn_bindings(raw, skins)
 
@@ -384,9 +399,23 @@ def build(source: Path, output: Path, src: Path = HERE / "src", authored_assets:
                   crews, personal, offices, institutions, companies, (src / "landwatch.j").read_bytes(), (src / "progression.j").read_bytes(), (src / "exchange.j").read_bytes(), civic, (src / "survey.j").read_bytes(), (src / "explore.j").read_bytes(), dispatches, (src / "audit.j").read_bytes(), (src / "routes.j").read_bytes(), (src / "recovery.j").read_bytes(), relics, (src / "deeds.j").read_bytes(), (src / "panel_nonmodal.j").read_bytes(), (src / "inventory_adapter.j").read_bytes(), (src / "inventory_view.j").read_bytes(), panel, compile_services(
                       json.loads((src.parent / "scenario" / "service-sites.json").read_text(encoding="utf-8")),
                       json.loads((src.parent / "scenario" / "quest-npcs.json").read_text(encoding="utf-8")),
-                      catalog["ports"], patch_service_art((src / "world_services.j").read_bytes(), skins, assets))]
+                      catalog["ports"], patch_service_art((src / "world_services.j").read_bytes(), skins, assets),
+                      schools={row["port"] for row in civic_data["ports"] if row["school"] > 0} | {row["port"] for row in institution_data["institutions"]},
+                      muster={row["port"] for row in crew_data["recruits"]})]
+    if satchel_fixture:
+        inv = (src / "inventory_view.j").read_bytes()
+        at = extensions.index(inv)
+        extensions[at:at+1] = [(src / "satchel_custody.j").read_bytes(),
+                              (src / "satchel_ui.j").read_bytes(), inject_satchel_ui(inv)]
+        gameplay = replace_once(gameplay, b"    call WC3Poc_PanelInit()", b"    call WC3Poc_SatchelInit()\n    call WC3Poc_PanelInit()")
     gameplay = replace_once(gameplay, anchor, b"\n\n".join([*extensions, anchor]))
-    gameplay, untranslated = localize(gameplay, read_catalog(src.parent / "scenario" / "zh-Hant-HK.json"))
+    locale = read_catalog(src.parent / "scenario" / "zh-Hant-HK.json")
+    if satchel_fixture:
+        fixture_locale = read_catalog(src.parent / "scenario" / "satchel-zh-Hant-HK.json")
+        if fixture_locale.keys() & locale.keys():
+            raise ValueError("fixture text cannot shadow production localization")
+        locale.update(fixture_locale)
+    gameplay, untranslated = localize(gameplay, locale)
     if untranslated:
         raise ValueError(f"Traditional Chinese text missing for {len(untranslated)} authored strings: {untranslated[:5]}")
     declarations = b"\n".join((src / name).read_bytes() for name in (
@@ -394,10 +423,14 @@ def build(source: Path, output: Path, src: Path = HERE / "src", authored_assets:
         "crew_globals.j", "progression_globals.j", "civic_globals.j", "explore_globals.j",
         "politic_globals.j", "office_globals.j", "inventory_view_globals.j", "dispatch_globals.j", "faith_globals.j", "company_globals.j", "landwatch_globals.j", "gazette_globals.j", "history_globals.j", "prize_globals.j", "merchant_globals.j", "doctrine_globals.j", "recovery_globals.j", "relic_globals.j",
     ))
+    if satchel_fixture:
+        declarations += b"\n" + (src / "satchel_custody_globals.j").read_bytes()
     base_script = before.read("war3map.j")
     verify_original_sovereign_witness(base_script)
     verify_original_bank_witness(base_script)
     verify_original_tradition_witness(base_script)
+    if satchel_fixture:
+        base_script = guard_fixture(base_script, IDS)
     legacy_observer = (src / "legacy_wood.j").read_bytes()
     combined = record_original_diplomacy(record_original_promotions(add_original_controls(inject_jass(base_script, declarations, gameplay))))
     combined = replace_once(combined, b"\nendglobals\n",
@@ -419,7 +452,7 @@ def build(source: Path, output: Path, src: Path = HERE / "src", authored_assets:
         with tempfile.TemporaryDirectory(prefix="harbor-asset-") as d:
             intermediate = Path(d) / "pre-art.w3x"
             intermediate.write_bytes(payload)
-            payload, imports_receipt = append_imports(MpqReader(intermediate), assets)
+            payload, imports_receipt = append_imports(MpqReader(intermediate), assets, fixture_w3t=fixture_w3t)
     with output.open("xb") as f:
         f.write(payload)
     try:
@@ -439,6 +472,8 @@ def build(source: Path, output: Path, src: Path = HERE / "src", authored_assets:
         for name, expected_bytes in assets.items():
             if after.read(name) != expected_bytes:
                 raise ValueError(f"authored art readback failed: {name}")
+        if fixture_w3t is not None and after.read("war3map.w3t") != fixture_w3t:
+            raise ValueError("cannot read back the exact satchel fixture object member")
         for name in ("war3map.w3e", "war3map.w3a", "war3map.doo", "war3map.wpm"):
             if after.read(name) != before.read(name):
                 raise ValueError(f"unrelated map content changed: {name}")
@@ -451,7 +486,7 @@ def build(source: Path, output: Path, src: Path = HERE / "src", authored_assets:
             "changedMembers": list(MEMBERS), "preservedArchiveBlockRecords": len(before.blocks) - len(changed),
             "authoredImports": imports_receipt, "authoredSkins": len(skins),
             "language": "zh-Hant-HK", "untranslatedStrings": len(untranslated),
-            "nativeReforged": "not_run"}
+            "nativeReforged": "not_run", **({"fixtureOnly": True} if satchel_fixture else {})}
 
 
 if __name__ == "__main__":
@@ -459,5 +494,6 @@ if __name__ == "__main__":
     p.add_argument("base", type=Path)
     p.add_argument("output", type=Path)
     p.add_argument("--authored-assets", type=Path, help="World-integrated original art bundle manifest")
+    p.add_argument("--satchel-fixture", action="store_true", help="Experimental private satchel object/custody fixture only")
     a = p.parse_args()
-    print(json.dumps(build(a.base, a.output, authored_assets=a.authored_assets), indent=2))
+    print(json.dumps(build(a.base, a.output, authored_assets=a.authored_assets, satchel_fixture=a.satchel_fixture), indent=2))

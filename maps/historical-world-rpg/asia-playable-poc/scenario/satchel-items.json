@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "fixtureItems": [
+    {
+      "raw": "ZI01",
+      "name": "雙印船簿",
+      "description": "封面有船主和碼頭書記的印記。它只是一份見證，不會改變船貨、聲望或角色能力。",
+      "icon": "war3mapImported\\HarborTrials\\satchel_document.blp"
+    },
+    {
+      "raw": "ZI02",
+      "name": "水先行船憑單",
+      "description": "領航人簽下的憑單。放入或取出行囊不會觸發原有任務。",
+      "icon": "war3mapImported\\HarborTrials\\satchel_writ.blp"
+    },
+    {
+      "raw": "ZI03",
+      "name": "更房木牌",
+      "description": "港口換更時用的小木牌。不會加強裝備或提升武藝。",
+      "icon": "war3mapImported\\HarborTrials\\satchel_token.blp"
+    }
+  ]
+}

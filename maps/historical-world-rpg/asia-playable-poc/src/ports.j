@@ -93,6 +93,28 @@ function WC3Poc_FindPort takes player p, unit bound returns integer
     return WC3Poc_FindPortMatching(p, bound, 0)
 endfunction
 
+function WC3Poc_ExactVesselPort takes player p, unit vessel returns integer
+    local integer n = 1
+    local integer found = 0
+    local real distance = 0.
+    local real best = 32400.
+    // Pure berth lookup: the button refresh must not change the active
+    // commercial visitor or cargo authority.
+    if vessel == null or GetOwningPlayer(vessel) != p or not WC3Poc_PortVisitorValid(vessel) or not WC3Poc_UsesBerth(vessel) then
+        return 0
+    endif
+    loop
+        exitwhen n > WC3PocPortCount
+        set distance = WC3Poc_PortDistance(vessel, n, true)
+        if distance < best or (distance == best and found == 0) then
+            set found = n
+            set best = distance
+        endif
+        set n = n + 1
+    endloop
+    return found
+endfunction
+
 function WC3Poc_LocalPort takes player p returns integer
     local integer i = GetPlayerId(p)
     local integer site = WC3PocWorldBoundSite[i]
@@ -101,6 +123,16 @@ function WC3Poc_LocalPort takes player p returns integer
     local unit contact = WC3PocWorldSite[site]
     local real dx = 0.0
     local real dy = 0.0
+    if WC3PocWorldBoundCompany[i] != null then
+        set actor = null
+        set contact = null
+        return WC3Poc_FindPortMatching(p, WC3PocWorldBoundCompany[i], 0)
+    endif
+    if WC3PocWorldBoundVessel[i] != null then
+        set actor = null
+        set contact = null
+        return WC3Poc_ExactVesselPort(p, WC3PocWorldBoundVessel[i])
+    endif
     if site <= 0 then
         set actor = null
         set contact = null
@@ -109,7 +141,7 @@ function WC3Poc_LocalPort takes player p returns integer
     // Work at the stated site with the exact actor. Do not fall through
     // to a distant companion or switch ports while a job quote is open.
     if port > 0 and contact != null and GetWidgetLife(contact) > 0.405 and GetUnitTypeId(contact) != 0 and actor != null and WC3Poc_FindPortMatching(p, actor, port) == port then
-        if WC3Poc_UsesBerth(actor) and WC3PocWorldRole[site] != WC3PocWorldCouncil and WC3Poc_PortDistance(actor, port, true) <= 32400.0 then
+        if WC3Poc_UsesBerth(actor) and WC3PocWorldRole[site] < WC3PocWorldCouncil and WC3Poc_PortDistance(actor, port, true) <= 32400.0 then
             set actor = null
             set contact = null
             return port

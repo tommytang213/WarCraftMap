@@ -56,7 +56,7 @@ class PanelTests(unittest.TestCase):
                  WC3Poc_AccessoryClick=lambda *args:pages.append(("accessory click",*args)), WC3Poc_AccessoryShow=lambda *args:pages.append(("inventory",*args)), WC3Poc_ChartMenuShow=lambda *args:pages.append(("chart",*args)),
                  WC3Poc_LocalPort=lambda p: 3, WC3Poc_NextAction=lambda *args: pages.append(("next", *args)))
         s.update(WC3PocWorldContextPage=defaultdict(lambda:None),
-                 WC3PocWorldRouteHook=None, WC3PocWorldDispatchPlayer=None, WC3PocWorldDispatchButton=None, WC3PocWorldBoundSite={}, WC3PocWorldBoundActor={}, TriggerExecute=lambda *_:None)
+                 WC3PocWorldRouteHook=None, WC3PocWorldDispatchPlayer=None, WC3PocWorldDispatchButton=None, WC3PocWorldBoundSite={}, WC3PocWorldBoundActor={}, WC3PocWorldBoundVessel={}, WC3PocWorldBoundCompany={}, TriggerExecute=lambda *_:None)
         run_functions(s, [(SRC, "WC3Poc_Panel" + name) for name in ("Mode", "Open", "Route", "Click")])
         s["WC3Poc_PanelOpen"]()
         self.assertEqual(shows, [(0, "p0", True)])
@@ -465,6 +465,9 @@ class PanelTests(unittest.TestCase):
                WC3Poc_WatchPreview=lambda *a:calls.append(("preview",*a)),
                WC3Poc_WatchStart=lambda *a:calls.append(("start",*a)),
                WC3Poc_WatchAbandon=lambda *a:calls.append(("withdraw",*a)))
+        g["WC3PocWorldBoundCompany"]=defaultdict(lambda:None)
+        g["WC3Poc_CompanyBoundSlot"]=lambda *_:0
+        g["WC3Poc_LocalMuster"]=lambda *_:True
         run_functions(g,[(SRC,"WC3Poc_CompanyMenuAction"),(SRC,"WC3Poc_CompanyMenuClick")])
         act=g["WC3Poc_CompanyMenuAction"]
         click=g["WC3Poc_CompanyMenuClick"]

@@ -8,6 +8,69 @@ SRC = Path(__file__).resolve().parents[1] / "src/world_services.j"
 
 
 class JournalWorldSeparation(unittest.TestCase):
+    def test_selected_vessel_binds_exact_hull_without_borrowing_another_berth(self):
+        calls = []
+        selected = {0: "schooner"}
+        distances = {"schooner":[90000.,80000.],"old junk":[32400.,90000.],"reserve":[1.,80000.]}
+        def legacy_dock(p, u, port):
+            self.assertEqual((p,u,port),(0,"old junk",1))
+            calls.append(("legacy",u,port))
+            return True
+        env = dict(WC3PocCivicSelectionCount={0:1}, WC3PocCivicWoodActor=selected,
+            WC3PocShip=defaultdict(lambda:None,{2:"schooner",3:"reserve"}), WC3PocShipSelected={},
+            WC3PocWorldBoundVessel=defaultdict(lambda:None), WC3PocWorldBoundCompany=defaultdict(lambda:None), WC3PocWorldBoundSite=defaultdict(int),
+            WC3PocWorldBoundActor=defaultdict(lambda:None), WC3PocWorldPort=defaultdict(int),
+            WC3PocWorldSite=defaultdict(lambda:None), WC3PocWorldRole=defaultdict(int),
+            WC3PocWorldCouncil=4, WC3PocPortCount=2, GetPlayerId=int, GetOwningPlayer=lambda _:0,
+            WC3Poc_PortVisitorValid=lambda u:u in distances, WC3Poc_UsesBerth=lambda u:u in distances,
+            WC3Poc_PortDistance=lambda u,n,_sea:distances[u][n-1],
+            WC3Poc_OriginalShipAtBerth=lambda _p,u,port:u=="old junk" and port==1,
+            WC3Poc_OriginalShipDock=legacy_dock, WC3Poc_DockShow=lambda *args:calls.append(args),
+            WC3Poc_FindPort=lambda *_:1, WC3Poc_FindPortMatching=lambda *_:1,
+            GetWidgetLife=lambda _:10., GetUnitTypeId=lambda _:1, GetUnitX=lambda _:0., GetUnitY=lambda _:0.)
+        run_functions(env,[(SRC.with_name("ports.j"),"WC3Poc_"+f) for f in ("ExactVesselPort","LocalPort")]
+             +[(SRC,"WC3Poc_World"+f) for f in ("HelmSlot","HelmOpen")])
+        opening=env["WC3Poc_WorldHelmOpen"]
+        current=env["WC3Poc_LocalPort"]
+        self.assertTrue(opening(0,0,"schooner"))
+        self.assertEqual(calls,[(0,0,2,0)])
+        self.assertEqual(current(0),0) # Reserve at berth cannot lend its location.
+        self.assertFalse(opening(0,0,"reserve"))
+        env["WC3PocCivicSelectionCount"][0]=2
+        self.assertFalse(opening(0,0,"schooner"))
+        env["WC3PocCivicSelectionCount"][0]=1
+        selected[0]="old junk"
+        self.assertTrue(opening(0,0,"old junk"))
+        self.assertEqual(calls[-2:],[("legacy","old junk",1),(0,0,7,0)])
+        self.assertEqual(current(0),1)
+        distances["old junk"][0]=32401.
+        self.assertEqual(current(0),0)
+
+    def test_company_orders_open_only_exact_live_single_selection(self):
+        calls=[]
+        selection={0:"archers"}
+        life={"archers":True, "lancers":True}
+        g=dict(WC3PocCompanyUnit=defaultdict(lambda:None,{3:"archers",4:"lancers"}),
+               WC3PocCivicSelectionCount={0:1}, WC3PocCivicWoodActor=selection,
+               WC3PocWorldBoundSite={0:11}, WC3PocWorldBoundActor={0:"visitor"},
+               WC3PocWorldBoundVessel={0:"ship"}, WC3PocWorldBoundCompany={0:None},
+               GetOwningPlayer=lambda _:0, WC3Poc_PortVisitorValid=lambda u:life.get(u,False),
+               WC3Poc_UsesBerth=lambda _:False,
+               WC3Poc_CompanyMenuShow=lambda *args:calls.append(args))
+        run_functions(g,[(SRC,"WC3Poc_WorldCompany"+f) for f in ("Slot","Open")])
+        actor=g["WC3Poc_WorldCompanyOpen"]
+        self.assertFalse(actor(0,0,"lancers"))
+        self.assertTrue(actor(0,0,"archers"))
+        self.assertEqual(calls,[(0,0,3,0)])
+        self.assertEqual(g["WC3PocWorldBoundCompany"][0],"archers")
+        self.assertIsNone(g["WC3PocWorldBoundVessel"][0])
+        life["archers"]=False
+        self.assertFalse(actor(0,0,"archers"))
+        g["WC3PocCivicSelectionCount"][0]=2
+        selection[0]="lancers"
+        self.assertFalse(actor(0,0,"lancers"))
+        self.assertEqual(len(calls),1)
+
     def test_physical_location_owns_relocated_actions(self):
         state = {"owner_near": True, "role": 2, "port": 1, "rank_port": 1}
         calls = []
@@ -17,7 +80,7 @@ class JournalWorldSeparation(unittest.TestCase):
         env = dict(
             WC3PocWorldContextSite={0: 1}, WC3PocWorldContextActor={0: "hero"},
             WC3PocWorldPort=ports, WC3PocWorldRole=roles, WC3PocWorldWharf=2,
-            WC3PocWorldYard=3, WC3PocWorldCouncil=4, WC3PocCargoUsed={0: 0},
+            WC3PocWorldYard=3, WC3PocWorldCouncil=4, WC3PocWorldSchool=5, WC3PocWorldMuster=6, WC3PocCargoUsed={0: 0},
             WC3PocCarrier={0: None}, WC3PocPreferredCarrier={0: None},
             WC3PocCivicSchool=defaultdict(int), WC3PocBranchStudyCount=1,
             WC3PocBranchStudyPort={1: 3},
@@ -47,5 +110,12 @@ class JournalWorldSeparation(unittest.TestCase):
         self.assertTrue(act(0, 0, 14))
         ports[1] = state["port"] = 3
         self.assertFalse(act(0, 0, 14))
+        self.assertFalse(act(0, 0, 12))  # Council no longer hosts research.
+        roles[1] = 5
         self.assertTrue(act(0, 0, 12))
-        self.assertEqual([call[0] for call in calls], ["relic", "starter", "commendation", "school"])
+        self.assertFalse(act(0, 0, 10))
+        roles[1] = 6
+        self.assertTrue(act(0, 0, 10))
+        self.assertTrue(act(0, 0, 11))
+        self.assertEqual(calls[-1],("companies",0,0,0,1))
+        self.assertEqual([call[0] for call in calls], ["relic", "starter", "commendation", "school", "crew", "companies"])

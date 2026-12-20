@@ -61,3 +61,25 @@ At operating steward-run rice works, **Harbor council → Local works → Granar
 construction** previews building a new 2-round granary project. This is
 separate from the public granary policy and uses the same 50-gold and 2
 lawful stored hardwood costs as the original project handler.
+
+### Release scenario: first visit to Guangzhou, no journal opened
+
+Use a fresh player and the original starting captain. The optional journal
+must not be needed or opened anywhere in this scenario:
+
+1. Select the captain; open the hero's own bag and equipment. Inspect and
+   use an actual item, then close the view and return to direct unit control.
+2. Walk to the local contact, open an offered task, choose a response and
+   verify the resulting objective belongs to that captain.
+3. Take the intended ship to its berth; use the wharf for one valid cargo
+   interaction and return to direct ship control without changing the hull.
+4. At the appropriate contact, finish the task with the original traveler.
+   Verify one outcome, no duplicate reward, and no changes to an unrelated
+   captain or ship. Check all on-screen copy reads naturally in Traditional
+   Chinese.
+
+Offline fixtures cover parts of this sequence only. Run one connected
+scenario over the exact integrated handlers before handoff; do not call it
+a native-client playthrough. The separate physical satchel fixture and
+unverified native inventory adapter do not count as steps completed by
+the player in an actual candidate.

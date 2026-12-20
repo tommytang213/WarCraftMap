@@ -11,6 +11,8 @@ from warcraft_campaign import FILE_EXISTS, FILE_SINGLE_UNIT, _encrypt, _hash
 PATH = re.compile(r"war3mapImported\\HarborTrials\\(?:[a-z0-9_-]{1,40}\\){0,3}[a-z0-9_-]{1,40}\.(mdx|blp)\Z")
 EMPTY, DELETED = 0xffffffff, 0xfffffffe
 LIST, IMP = "(listfile)", "war3map.imp"
+FIXTURE_W3T = "war3map.w3t"
+REVIEWED_FIXTURE_W3T = "5b848131d78e11d0a7ef1e860bf77f0f95becd9b3bfb8151811d80d237964a12"
 HDR = struct.Struct("<4sIIHHIIII")
 
 
@@ -64,7 +66,9 @@ def import_table(raw, names):
         b"\x0d" + n.encode("ascii") + b"\0" for n in names)
 
 
-def append_imports(archive, assets):
+def append_imports(archive, assets, *, fixture_w3t=None):
+    if fixture_w3t is not None and (type(fixture_w3t) is not bytes or digest(fixture_w3t) != REVIEWED_FIXTURE_W3T):
+        raise ValueError("only the reviewed satchel fixture object member may be added")
     if not isinstance(assets, dict) or not 0 < len(assets) <= 256:
         raise ValueError("invalid asset count")
     for name, content in assets.items():
@@ -94,13 +98,18 @@ def append_imports(archive, assets):
     imp_idx, imp = metadata(archive, IMP)
     raw = raw or b""
     known = {key(n.decode("utf-8")) for n in raw.splitlines()}
+    if fixture_w3t is not None and (key(FIXTURE_W3T) in known or pair(FIXTURE_W3T) in active):
+        raise ValueError("fixture object member would shadow an inherited one")
+    extra = (FIXTURE_W3T,) if fixture_w3t is not None else ()
     if known.intersection(map(key, names)):
         raise ValueError("case/slash collision in original listfile")
     if raw and not raw.endswith((b"\r", b"\n")):
         raw += b"\r\n"
-    raw += b"".join(n.encode("ascii")+b"\r\n" for n in (LIST, IMP, *names) if key(n) not in known)
+    raw += b"".join(n.encode("ascii")+b"\r\n" for n in (LIST, IMP, *names, *extra) if key(n) not in known)
     entries = [(LIST,raw,list_idx),(IMP,import_table(imp,names),imp_idx)]
     entries += [(n, assets[n], None) for n in names]
+    if fixture_w3t is not None:
+        entries.append((FIXTURE_W3T, fixture_w3t, None))
     # Do not resize: original hash-0 positions for unnamed members are unknown.
     used = sum(r[4] not in (EMPTY, DELETED) for r in hashes)
     if used+sum(i is None for _,_,i in entries) >= hn:

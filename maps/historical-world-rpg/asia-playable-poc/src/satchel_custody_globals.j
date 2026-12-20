@@ -1,0 +1,15 @@
+    hashtable WC3PocSatchelItems = null
+    unit array WC3PocSatchelHero
+    item array WC3PocSatchelCell
+    boolean array WC3PocSatchelCellBusy
+    integer array WC3PocSatchelIssued
+    boolean array WC3PocSatchelIssuing
+    boolean WC3PocSatchelUiReady = false
+    framehandle WC3PocSatchelUiIssue = null
+    framehandle WC3PocSatchelUiRecover = null
+    framehandle WC3PocSatchelUiHint = null
+    framehandle array WC3PocSatchelUiCell
+    framehandle array WC3PocSatchelUiIcon
+    item array WC3PocSatchelUiShown
+    item array WC3PocSatchelUiQuick
+    integer array WC3PocSatchelUiQuickSlot

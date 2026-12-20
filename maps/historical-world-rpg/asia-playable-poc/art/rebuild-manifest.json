@@ -2,28 +2,20 @@
   "schema": 1,
   "files": [
     {
-      "file": "linshouyi.blp",
-      "sha256": "174735508be74a2a1fbf8974d8827cd5dcbe7e33e9f5d0be3f2fcf5e203b8b7d"
-    },
-    {
-      "file": "linshouyi.mdx",
-      "sha256": "36aaa48bc388c5a4e1cae25723b48ed8f06314151a002d38d6f7394b9f147c0f"
-    },
-    {
-      "file": "zhengsuyun.blp",
-      "sha256": "964264c322fd36320c6397e426c3a0e7e1fa5b47a7f83bcfe9bccc47d8aa8246"
-    },
-    {
-      "file": "zhengsuyun.mdx",
-      "sha256": "815d37569b8c1c6c66f7f582e68d70f02542f7deb6cfe0efd5450ecdd0bf8d6c"
-    },
-    {
       "file": "chinenmatsu.blp",
       "sha256": "1d26a0eba7716b83694066a214b8166a1b80355c7965ac701cf0c9b8dabf5b44"
     },
     {
       "file": "chinenmatsu.mdx",
       "sha256": "b4f747c6a07e54b7a810b7aa67ac85390fa674c907a71d1ff0291e16ad88a405"
+    },
+    {
+      "file": "civic_palette.blp",
+      "sha256": "d09364da166e471af68df1b0630e2e5c0d0c858a495e098512b5ba3f3f4097be"
+    },
+    {
+      "file": "customs_market.mdx",
+      "sha256": "b4e50b82bb9767a76f462351e3e218b3e6952476c0f896260d4f8d26d64a48d5"
     },
     {
       "file": "felisasantos.blp",
@@ -34,22 +26,6 @@
       "sha256": "9c731524746a93c1a82ed6fa27f4295ec3d7d0cb8fa9f7503906f46a19b57b7b"
     },
     {
-      "file": "manilaprovisionjunk.blp",
-      "sha256": "8f2b80147e2e0e9fac9c9abd352cd704434d54ec46769280675e047686933bb6"
-    },
-    {
-      "file": "manilaprovisionjunk.mdx",
-      "sha256": "7841122cae055d41d6931d5ff4a884582a6cb02c7d648af65a1208e2265e8891"
-    },
-    {
-      "file": "ryukyusignalcutter.blp",
-      "sha256": "8f2b80147e2e0e9fac9c9abd352cd704434d54ec46769280675e047686933bb6"
-    },
-    {
-      "file": "ryukyusignalcutter.mdx",
-      "sha256": "c4f81efb6c08256bcc9f2a695a269b87f635c878d30369d641be8853c0d52abb"
-    },
-    {
       "file": "hangzhouguardship.blp",
       "sha256": "8f2b80147e2e0e9fac9c9abd352cd704434d54ec46769280675e047686933bb6"
     },
@@ -58,20 +34,52 @@
       "sha256": "ade871eb9adac2f86fd5ee87bac2106fa843c6d53e7bf20b8bab8d810afe39dd"
     },
     {
-      "file": "pearlrivershieldcompany.blp",
-      "sha256": "2f82441244f037cbbfd3acfcd0a997791e88e8e8b8fcdfaad4996ff181304568"
+      "file": "harbor_council.mdx",
+      "sha256": "ebe23cfe17082bbe73284f48be94c002d11bf50ee471bd4a12e72a2ca13f1a4a"
     },
     {
-      "file": "pearlrivershieldcompany.mdx",
-      "sha256": "a69b69dba733652e8e033fdb2e8fc231f9fa3020e0e5e9ecaa126d39af290536"
+      "file": "harbor_muster.mdx",
+      "sha256": "c02682c69427f93a50381d2de689719d819c259bda5aa52309cfd29c24d9420a"
     },
     {
-      "file": "ryukyuwatcharchers.blp",
-      "sha256": "53898c56368f7257a18ce56ee6d22af4b8d187a2920010049da64770f586f32a"
+      "file": "harbor_school.mdx",
+      "sha256": "d9d057477394cf8144be974c3e6e4cbe1f70194b069adabb820b160455068d1f"
     },
     {
-      "file": "ryukyuwatcharchers.mdx",
-      "sha256": "8628c687358e14de6f5693c1adcd7c4fb4d5d210dc743120f9f94830623248a2"
+      "file": "inventory_coat1.blp",
+      "sha256": "9e176176aaa812b68430d2727073919835a02016a6dc41af5df4b088d81b98fb"
+    },
+    {
+      "file": "inventory_coat2.blp",
+      "sha256": "4b40bea05e8d8af5a90ace99035009aab0f02aff845ed4fa3e79be8960c23d09"
+    },
+    {
+      "file": "inventory_figure.blp",
+      "sha256": "b29ddcc8942ff1ab403de09fc5ed849e10e9c3b85fc33d385c97c2080543d18f"
+    },
+    {
+      "file": "inventory_frame.blp",
+      "sha256": "ab08fa1321759a234a9cbd8d50314d4bf05a03eb715baf5574343f399d19ad5b"
+    },
+    {
+      "file": "inventory_kit1.blp",
+      "sha256": "551ca7245d232d9fa7b5ec0e9351df0d673ae6a26a39ef21086aad264bf291b5"
+    },
+    {
+      "file": "inventory_kit2.blp",
+      "sha256": "3babbd0c6dae172ab9a7ae8d22ab04e2fdd821dbb3f4e230830361d8df259705"
+    },
+    {
+      "file": "inventory_slot.blp",
+      "sha256": "a786f83752350f14a6d2ebc6fe3ddde96d1f394deeb7ed8df9f4cb4a220110ce"
+    },
+    {
+      "file": "linshouyi.blp",
+      "sha256": "174735508be74a2a1fbf8974d8827cd5dcbe7e33e9f5d0be3f2fcf5e203b8b7d"
+    },
+    {
+      "file": "linshouyi.mdx",
+      "sha256": "36aaa48bc388c5a4e1cae25723b48ed8f06314151a002d38d6f7394b9f147c0f"
     },
     {
       "file": "maniladispatchcavalry.blp",
@@ -82,6 +90,30 @@
       "sha256": "a35111df5a525e11538adef325fbeeb4e222a5cadb68eb5ad0deb7e2cb6941b0"
     },
     {
+      "file": "manilafrontierlancers.blp",
+      "sha256": "caa6bab5e16fb438e2f8a26e39499cb098d9f8249b6607178086c1f76545c363"
+    },
+    {
+      "file": "manilafrontierlancers.mdx",
+      "sha256": "edb0a0616929a434b8d4a62a643773b95b6bfd86fe7208b34b66cbcf01225554"
+    },
+    {
+      "file": "manilaprovisionjunk.blp",
+      "sha256": "8f2b80147e2e0e9fac9c9abd352cd704434d54ec46769280675e047686933bb6"
+    },
+    {
+      "file": "manilaprovisionjunk.mdx",
+      "sha256": "7841122cae055d41d6931d5ff4a884582a6cb02c7d648af65a1208e2265e8891"
+    },
+    {
+      "file": "night_register_signal_station.mdx",
+      "sha256": "3e913618a0b61a8c6bdee34649e8d55c3bc0283fe8edccf86df2dc58fa565bda"
+    },
+    {
+      "file": "pearl_river_granary.mdx",
+      "sha256": "5d6c21e431ffecab76d504144575cfe710a3ad4b1aecbdcae98ab6785e12482c"
+    },
+    {
       "file": "pearlriverfieldengineers.blp",
       "sha256": "5262158c29e6817c01fae208326ae404d80ddd396db93e04bbc7f6025b3cf94b"
     },
@@ -90,20 +122,12 @@
       "sha256": "9943ad9a60d8b5f8ebf58aed276fc46073f35d529df01df5d49ea9893d2366b2"
     },
     {
-      "file": "ryukyurelayscouts.blp",
-      "sha256": "3071a1b4a4821f3ba2ebebf573dda90e410eebd6ab5eb91834707d9e78094aae"
+      "file": "pearlrivershieldcompany.blp",
+      "sha256": "2f82441244f037cbbfd3acfcd0a997791e88e8e8b8fcdfaad4996ff181304568"
     },
     {
-      "file": "ryukyurelayscouts.mdx",
-      "sha256": "d7c3e998a747210a0b827e3cf45388a72d4f6656306c2f63ad21c76f3a3d7abc"
-    },
-    {
-      "file": "manilafrontierlancers.blp",
-      "sha256": "caa6bab5e16fb438e2f8a26e39499cb098d9f8249b6607178086c1f76545c363"
-    },
-    {
-      "file": "manilafrontierlancers.mdx",
-      "sha256": "edb0a0616929a434b8d4a62a643773b95b6bfd86fe7208b34b66cbcf01225554"
+      "file": "pearlrivershieldcompany.mdx",
+      "sha256": "a69b69dba733652e8e033fdb2e8fc231f9fa3020e0e5e9ecaa126d39af290536"
     },
     {
       "file": "quest-npc-01.blp",
@@ -194,156 +218,140 @@
       "sha256": "3941cdb31987cc50e47e5590b4529058afa55b9483cff6d6fb4d2c316eacea0e"
     },
     {
-      "file": "pearl_river_granary.mdx",
-      "sha256": "5d6c21e431ffecab76d504144575cfe710a3ad4b1aecbdcae98ab6785e12482c"
-    },
-    {
-      "file": "night_register_signal_station.mdx",
-      "sha256": "3e913618a0b61a8c6bdee34649e8d55c3bc0283fe8edccf86df2dc58fa565bda"
-    },
-    {
-      "file": "civic_palette.blp",
-      "sha256": "d09364da166e471af68df1b0630e2e5c0d0c858a495e098512b5ba3f3f4097be"
-    },
-    {
-      "file": "customs_market.mdx",
-      "sha256": "b4e50b82bb9767a76f462351e3e218b3e6952476c0f896260d4f8d26d64a48d5"
-    },
-    {
-      "file": "shipyard.mdx",
-      "sha256": "9eac0123e17873731f7505e66e53735300aac442bbdf4a6527b41505be49b9ad"
-    },
-    {
-      "file": "harbor_council.mdx",
-      "sha256": "ebe23cfe17082bbe73284f48be94c002d11bf50ee471bd4a12e72a2ca13f1a4a"
-    },
-    {
-      "file": "relic25.blp",
-      "sha256": "c1ec77964f0d1f111ef5df41cd3d3dc8ee74ec8e56aed97706366d5a72837348"
-    },
-    {
-      "file": "relic24.blp",
-      "sha256": "f35d7bbd2b9963deffea8792921d0817246c12232755a01d5c85bd10aaf76976"
-    },
-    {
-      "file": "relic23.blp",
-      "sha256": "cd6ed8c6c4937b07a82827bd55c69089585e5a5765827800539e952818c108f1"
-    },
-    {
-      "file": "relic22.blp",
-      "sha256": "0af2d26252bf1c68763c65838959ec1b215b09125e2c5e9b722eef7bcb9f821e"
-    },
-    {
-      "file": "relic21.blp",
-      "sha256": "cb94aac03785ae1f587aaa280bcbd61c7cd9686f90c410293e782ab106030c7b"
-    },
-    {
-      "file": "relic20.blp",
-      "sha256": "2443f650dd741f139533390913b8620b4f0669f28e0e4f8a1a2d2a352d7f5350"
-    },
-    {
-      "file": "relic19.blp",
-      "sha256": "2836324a059dc0cdf9997b76c6ae171977801e8a1baa4ee1ba58114297a330d9"
-    },
-    {
-      "file": "relic18.blp",
-      "sha256": "78c3421a77f401d8bef1f8717ea34fcee0ab4ed2fc7aa990b59d73cb3338db12"
-    },
-    {
-      "file": "relic17.blp",
-      "sha256": "945b577340648785ee5506e37001e76441183a67137afce263d784268f43bd6b"
-    },
-    {
-      "file": "relic16.blp",
-      "sha256": "4daea50f67722c583c3cbfc7427faf952b280066072bb21bb3ef54d45c5ffcf0"
-    },
-    {
-      "file": "relic15.blp",
-      "sha256": "92da2dc11aad5da602a17f79bdd8a37525ecfc1fa84c791a40b2c0b4b34be5ec"
-    },
-    {
-      "file": "relic14.blp",
-      "sha256": "59eac21dac73337ffc362ac4115e1feb0184ddf548f1ba6fcdf9781bcec93907"
-    },
-    {
-      "file": "relic13.blp",
-      "sha256": "84e196f209dcc3688dbf4936c784be5bd5d994e44b3c0470a1ff6b022c6f4fa4"
-    },
-    {
-      "file": "relic12.blp",
-      "sha256": "484f4d506ac21af81b4ad900d9fae8f788bdb8d51a161933f17abf8da1c770ed"
-    },
-    {
-      "file": "relic11.blp",
-      "sha256": "f8f191c3d8513a23b97769921abf57c3dff89f841485d5121af9894bd0dbf7ee"
-    },
-    {
-      "file": "relic10.blp",
-      "sha256": "c5d65bc236f72fed8cde5be50843f032185552c5128075f3965f75bf5dfc721b"
-    },
-    {
-      "file": "relic09.blp",
-      "sha256": "0d33e3dc91dd61f7783ac770295eeafee11d8cbb211cc1e29d8ac5f13c11b12d"
-    },
-    {
-      "file": "relic08.blp",
-      "sha256": "0e65eb1a89455eeaa23e982f6283ffad07243d7252e2dc1884533dbc9b3a536a"
-    },
-    {
-      "file": "relic07.blp",
-      "sha256": "63787854150b3ab5e3ba3b5a16353d3f54d02dc98f9a3deec85c73f3478dc889"
-    },
-    {
-      "file": "relic06.blp",
-      "sha256": "e5886adbeddfe0026dee34a7096d3228de6a275b829f3c591d0d10e51123e17c"
-    },
-    {
-      "file": "relic05.blp",
-      "sha256": "c5343054ac20eab82b9f41b4afada6e727099707b2a4baa41d6b6902752df0b3"
-    },
-    {
-      "file": "relic04.blp",
-      "sha256": "3c9c4a28b66f8f4a367465d12f06dfc8c2235b840d95240fd4d119e3ee7ab158"
-    },
-    {
-      "file": "relic03.blp",
-      "sha256": "a9b69341b89f53a8ba11b36eec343d00a756a80effe51be426074d5977a703dd"
+      "file": "relic01.blp",
+      "sha256": "0072cd66501da2779fb4f383676eeec45f91ac93f79c3b02b0193a1c470de201"
     },
     {
       "file": "relic02.blp",
       "sha256": "a455ae7a46f32000936bb345a8a7ff9dd63c1797591b98aebff8ca1f598ce50f"
     },
     {
-      "file": "relic01.blp",
-      "sha256": "0072cd66501da2779fb4f383676eeec45f91ac93f79c3b02b0193a1c470de201"
+      "file": "relic03.blp",
+      "sha256": "a9b69341b89f53a8ba11b36eec343d00a756a80effe51be426074d5977a703dd"
     },
     {
-      "file": "inventory_kit2.blp",
-      "sha256": "3babbd0c6dae172ab9a7ae8d22ab04e2fdd821dbb3f4e230830361d8df259705"
+      "file": "relic04.blp",
+      "sha256": "3c9c4a28b66f8f4a367465d12f06dfc8c2235b840d95240fd4d119e3ee7ab158"
     },
     {
-      "file": "inventory_coat2.blp",
-      "sha256": "4b40bea05e8d8af5a90ace99035009aab0f02aff845ed4fa3e79be8960c23d09"
+      "file": "relic05.blp",
+      "sha256": "c5343054ac20eab82b9f41b4afada6e727099707b2a4baa41d6b6902752df0b3"
     },
     {
-      "file": "inventory_kit1.blp",
-      "sha256": "551ca7245d232d9fa7b5ec0e9351df0d673ae6a26a39ef21086aad264bf291b5"
+      "file": "relic06.blp",
+      "sha256": "e5886adbeddfe0026dee34a7096d3228de6a275b829f3c591d0d10e51123e17c"
     },
     {
-      "file": "inventory_coat1.blp",
-      "sha256": "9e176176aaa812b68430d2727073919835a02016a6dc41af5df4b088d81b98fb"
+      "file": "relic07.blp",
+      "sha256": "63787854150b3ab5e3ba3b5a16353d3f54d02dc98f9a3deec85c73f3478dc889"
     },
     {
-      "file": "inventory_figure.blp",
-      "sha256": "b29ddcc8942ff1ab403de09fc5ed849e10e9c3b85fc33d385c97c2080543d18f"
+      "file": "relic08.blp",
+      "sha256": "0e65eb1a89455eeaa23e982f6283ffad07243d7252e2dc1884533dbc9b3a536a"
     },
     {
-      "file": "inventory_slot.blp",
-      "sha256": "a786f83752350f14a6d2ebc6fe3ddde96d1f394deeb7ed8df9f4cb4a220110ce"
+      "file": "relic09.blp",
+      "sha256": "0d33e3dc91dd61f7783ac770295eeafee11d8cbb211cc1e29d8ac5f13c11b12d"
     },
     {
-      "file": "inventory_frame.blp",
-      "sha256": "ab08fa1321759a234a9cbd8d50314d4bf05a03eb715baf5574343f399d19ad5b"
+      "file": "relic10.blp",
+      "sha256": "c5d65bc236f72fed8cde5be50843f032185552c5128075f3965f75bf5dfc721b"
+    },
+    {
+      "file": "relic11.blp",
+      "sha256": "f8f191c3d8513a23b97769921abf57c3dff89f841485d5121af9894bd0dbf7ee"
+    },
+    {
+      "file": "relic12.blp",
+      "sha256": "484f4d506ac21af81b4ad900d9fae8f788bdb8d51a161933f17abf8da1c770ed"
+    },
+    {
+      "file": "relic13.blp",
+      "sha256": "84e196f209dcc3688dbf4936c784be5bd5d994e44b3c0470a1ff6b022c6f4fa4"
+    },
+    {
+      "file": "relic14.blp",
+      "sha256": "59eac21dac73337ffc362ac4115e1feb0184ddf548f1ba6fcdf9781bcec93907"
+    },
+    {
+      "file": "relic15.blp",
+      "sha256": "92da2dc11aad5da602a17f79bdd8a37525ecfc1fa84c791a40b2c0b4b34be5ec"
+    },
+    {
+      "file": "relic16.blp",
+      "sha256": "4daea50f67722c583c3cbfc7427faf952b280066072bb21bb3ef54d45c5ffcf0"
+    },
+    {
+      "file": "relic17.blp",
+      "sha256": "945b577340648785ee5506e37001e76441183a67137afce263d784268f43bd6b"
+    },
+    {
+      "file": "relic18.blp",
+      "sha256": "78c3421a77f401d8bef1f8717ea34fcee0ab4ed2fc7aa990b59d73cb3338db12"
+    },
+    {
+      "file": "relic19.blp",
+      "sha256": "2836324a059dc0cdf9997b76c6ae171977801e8a1baa4ee1ba58114297a330d9"
+    },
+    {
+      "file": "relic20.blp",
+      "sha256": "2443f650dd741f139533390913b8620b4f0669f28e0e4f8a1a2d2a352d7f5350"
+    },
+    {
+      "file": "relic21.blp",
+      "sha256": "cb94aac03785ae1f587aaa280bcbd61c7cd9686f90c410293e782ab106030c7b"
+    },
+    {
+      "file": "relic22.blp",
+      "sha256": "0af2d26252bf1c68763c65838959ec1b215b09125e2c5e9b722eef7bcb9f821e"
+    },
+    {
+      "file": "relic23.blp",
+      "sha256": "cd6ed8c6c4937b07a82827bd55c69089585e5a5765827800539e952818c108f1"
+    },
+    {
+      "file": "relic24.blp",
+      "sha256": "f35d7bbd2b9963deffea8792921d0817246c12232755a01d5c85bd10aaf76976"
+    },
+    {
+      "file": "relic25.blp",
+      "sha256": "c1ec77964f0d1f111ef5df41cd3d3dc8ee74ec8e56aed97706366d5a72837348"
+    },
+    {
+      "file": "ryukyurelayscouts.blp",
+      "sha256": "3071a1b4a4821f3ba2ebebf573dda90e410eebd6ab5eb91834707d9e78094aae"
+    },
+    {
+      "file": "ryukyurelayscouts.mdx",
+      "sha256": "d7c3e998a747210a0b827e3cf45388a72d4f6656306c2f63ad21c76f3a3d7abc"
+    },
+    {
+      "file": "ryukyusignalcutter.blp",
+      "sha256": "8f2b80147e2e0e9fac9c9abd352cd704434d54ec46769280675e047686933bb6"
+    },
+    {
+      "file": "ryukyusignalcutter.mdx",
+      "sha256": "c4f81efb6c08256bcc9f2a695a269b87f635c878d30369d641be8853c0d52abb"
+    },
+    {
+      "file": "ryukyuwatcharchers.blp",
+      "sha256": "53898c56368f7257a18ce56ee6d22af4b8d187a2920010049da64770f586f32a"
+    },
+    {
+      "file": "ryukyuwatcharchers.mdx",
+      "sha256": "8628c687358e14de6f5693c1adcd7c4fb4d5d210dc743120f9f94830623248a2"
+    },
+    {
+      "file": "shipyard.mdx",
+      "sha256": "9eac0123e17873731f7505e66e53735300aac442bbdf4a6527b41505be49b9ad"
+    },
+    {
+      "file": "zhengsuyun.blp",
+      "sha256": "964264c322fd36320c6397e426c3a0e7e1fa5b47a7f83bcfe9bccc47d8aa8246"
+    },
+    {
+      "file": "zhengsuyun.mdx",
+      "sha256": "815d37569b8c1c6c66f7f582e68d70f02542f7deb6cfe0efd5450ecdd0bf8d6c"
     }
   ],
   "bindings": {
@@ -382,7 +390,9 @@
     "site": {
       "2": "war3mapImported\\HarborTrials\\customs_market.mdx",
       "3": "war3mapImported\\HarborTrials\\shipyard.mdx",
-      "4": "war3mapImported\\HarborTrials\\harbor_council.mdx"
+      "4": "war3mapImported\\HarborTrials\\harbor_council.mdx",
+      "5": "war3mapImported\\HarborTrials\\harbor_school.mdx",
+      "6": "war3mapImported\\HarborTrials\\harbor_muster.mdx"
     }
   }
 }

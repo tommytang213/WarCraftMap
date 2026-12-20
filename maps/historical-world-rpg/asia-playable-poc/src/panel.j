@@ -1826,6 +1826,27 @@ function WC3Poc_CompanyMusterLabel takes integer offer returns string
     return WC3PocCompanyOfferName[offer] + " (" + I2S(WC3PocCompanyOfferGold[offer]) + "/" + I2S(WC3PocCompanyOfferLumber[offer]) + ")"
 endfunction
 
+function WC3Poc_CompanyBoundSlot takes player p, integer i returns integer
+    local integer n = 1
+    local unit u = WC3PocWorldBoundCompany[i]
+    if u != null and WC3Poc_CrewAlive(u, p) and WC3Poc_PortVisitorValid(u) then
+        loop
+            exitwhen n > 4
+            if WC3PocCompanyUnit[i * 8 + n] == u then
+                set u = null
+                return n
+            endif
+            set n = n + 1
+        endloop
+    endif
+    set u = null
+    return 0
+endfunction
+
+function WC3Poc_LocalMuster takes integer i returns boolean
+    return not WC3PocWorldLive or WC3PocWorldRole[WC3PocWorldBoundSite[i]] == WC3PocWorldMuster
+endfunction
+
 function WC3Poc_CompanyMenuShow takes player p, integer i, integer slot, integer view returns nothing
     local integer n = 0
     local integer key = i * 8 + slot
@@ -1967,7 +1988,9 @@ function WC3Poc_CompanyMenuShow takes player p, integer i, integer slot, integer
             endif
             set n = n + 1
         endloop
-        call WC3Poc_CompanyMenuAdd(i, 5, "Recruit at a muster harbor")
+        if WC3Poc_LocalMuster(i) then
+            call WC3Poc_CompanyMenuAdd(i, 5, "Recruit at a muster harbor")
+        endif
         call WC3Poc_CompanyMenuAdd(i, 6, "Supply the campaign from the market")
         call WC3Poc_CompanyMenuAdd(i, 7, "Supply the campaign from your warehouse")
         if WC3PocFieldSupplyTarget[i] > 0 then
@@ -1981,7 +2004,11 @@ function WC3Poc_CompanyMenuShow takes player p, integer i, integer slot, integer
         endif
     endif
     if slot > 0 or view > 0 then
-        call WC3Poc_CompanyMenuAdd(i, 21, "Back to land companies")
+        if WC3PocWorldBoundCompany[i] == null then
+            call WC3Poc_CompanyMenuAdd(i, 21, "Back to land companies")
+        elseif view > 0 then
+            call WC3Poc_CompanyMenuAdd(i, 21, "Back to this company")
+        endif
     endif
     call WC3Poc_CompanyMenuAdd(i, 22, "Back to the logbook")
     call DialogDisplay(p, WC3PocCompanyMenu[i], true)
@@ -1999,6 +2026,15 @@ function WC3Poc_CompanyMenuAction takes player p, integer i, integer action retu
     local integer unitPort = WC3PocCompanyMenuUnitPort[i]
     local integer faction = WC3PocAllegiance[i]
     local boolean sameUnitPort = exact != null and unitPort > 0 and WC3Poc_FindPort(p, exact) == unitPort
+    local integer bound = 0
+    if action != 22 and WC3PocWorldBoundCompany[i] != null then
+        set bound = WC3Poc_CompanyBoundSlot(p, i)
+        if bound == 0 or (slot != bound and not (slot == 0 and (view == 3 or view == 4) and WC3PocWatchCaptain[i] == WC3PocWorldBoundCompany[i])) then
+            set exact = null
+            set offered = null
+            return
+        endif
+    endif
     if action == 22 then
         set WC3PocCompanyMenuFrontUnit[i] = null
         call DialogDisplay(p, WC3PocHarborPanel[i], true)
@@ -2006,7 +2042,7 @@ function WC3Poc_CompanyMenuAction takes player p, integer i, integer action retu
         set offered = null
         return
     elseif action == 21 then
-        set slot = 0
+        set slot = bound
         set view = 0
     elseif view == 3 or view == 4 then
         if action == 13 and WC3PocWatchPort[i] > 0 and offered != null and offered == WC3PocWatchThreat[i] then
@@ -2014,19 +2050,20 @@ function WC3Poc_CompanyMenuAction takes player p, integer i, integer action retu
                 set view = 4
             else
                 call WC3Poc_WatchAbandon(p, i)
+                set slot = bound
                 set view = 0
             endif
         else
             set view = 3
         endif
     elseif view == 1 then
-        if samePlace and port > 0 and action > 0 and action <= WC3PocCompanyOfferLast then
+        if samePlace and port > 0 and action > 0 and action <= WC3PocCompanyOfferLast and WC3Poc_LocalMuster(i) then
             call WC3Poc_CompanyHire(p, action)
         endif
     elseif slot == 0 and view == 0 then
         if action > 0 and action <= 4 and offered == WC3PocCompanyUnit[i * 8 + action] and WC3Poc_CrewAlive(offered, p) then
             set slot = action
-        elseif action == 5 then
+        elseif action == 5 and WC3Poc_LocalMuster(i) then
             set view = 1
         elseif action == 6 and samePlace and port > 0 then
             call WC3Poc_CompanyConvoy(p, i)
@@ -2112,7 +2149,7 @@ function WC3Poc_CompanyMenuAction takes player p, integer i, integer action retu
             call WC3Poc_CompanyFit(p, key, action - 8)
         endif
     else
-        set slot = 0
+        set slot = bound
         set view = 0
     endif
     call WC3Poc_CompanyMenuShow(p, i, slot, view)
@@ -4497,6 +4534,8 @@ function WC3Poc_PanelOpen takes nothing returns nothing
     if i >= 0 and i < 12 and WC3PocHarborPanel[i] != null then
         set WC3PocWorldBoundSite[i] = 0
         set WC3PocWorldBoundActor[i] = null
+        set WC3PocWorldBoundVessel[i] = null
+        set WC3PocWorldBoundCompany[i] = null
         call DialogDisplay(p, WC3PocHarborPanel[i], true)
     endif
     set p = null
