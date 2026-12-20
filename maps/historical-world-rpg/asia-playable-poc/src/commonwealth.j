@@ -19,7 +19,7 @@ function WC3Poc_CommonwealthFederate takes player p, integer i, integer port ret
     local integer capital = WC3PocFreePort[i]
     if port == 0 or not WC3Poc_CommonwealthGoverns(i, capital) or WC3PocCommonwealthMember[i] != 0 or port == capital or WC3PocSteward[port] != i + 1 then
         call WC3Poc_Say(p, "Federation needs a current commonwealth and your presence as steward at a second charter. Only one member port can join.")
-    elseif owner == 0 or port == WC3PocFactionSeat[owner] or WC3PocCoastalWar[owner] != 0 or WC3PocPirateBanUntil[i * 32 + port] > WC3PocCouncilRounds then
+    elseif owner == 0 or port == WC3PocFactionSeat[owner] or WC3PocCoastalWar[owner] != 0 or not WC3Poc_PoliticalTradeOpen(p, port) or WC3PocPoliticalPressure[port] >= 5 then
         call WC3Poc_Say(p, "Only an open peripheral harbor under a faction at peace can enter the federation.")
     elseif WC3PocCivicLevel[port] < 2 or WC3PocPortRespect[i * 32 + port] < 14 then
         call WC3Poc_Say(p, "A member port needs tier 2 works and 14 local trust.")
@@ -75,11 +75,11 @@ function WC3Poc_CommonwealthFound takes player p, integer i, integer port, integ
     endif
     if form <= 0 or form > WC3PocPolityFormCount then
         call WC3Poc_Say(p, "Choose a listed government form.")
-    elseif not WC3Poc_CommonwealthCapital(i, port) then
-        call WC3Poc_Say(p, "Found a commonwealth only as the neutral steward present at your own free port.")
+    elseif not WC3Poc_CommonwealthCapital(i, port) or not WC3Poc_PoliticalTradeOpen(p, port) or WC3PocPoliticalPressure[port] >= 5 then
+        call WC3Poc_Say(p, "Found a commonwealth only as the neutral steward at your own open, unblocked free port.")
     elseif WC3PocCommonwealth[i] then
         call WC3Poc_Say(p, "This free port already has a commonwealth government.")
-    elseif outlaw and (haven == 0 or not WC3Poc_PoliticalTradeOpen(p, haven) or not WC3Poc_PoliticalTradeOpen(p, port) or WC3PocPirateInfamy[i] < 6 or WC3PocPiratePrizeCases[i] < 2 or WC3PocPiratePrizeProceeds[i] < 45) then
+    elseif outlaw and (haven == 0 or not WC3Poc_PoliticalTradeOpen(p, haven) or WC3PocPirateInfamy[i] < 6 or WC3PocPiratePrizeCases[i] < 2 or WC3PocPiratePrizeProceeds[i] < 45) then
         call WC3Poc_Say(p, "A pirate charter needs an open haven berth, an open capital, 6 infamy, 2 recorded prizes and 45 gold in realized prize proceeds.")
     elseif WC3PocCivicLevel[port] < 3 or WC3PocPortRespect[i * 32 + port] < trust then
         call WC3Poc_Say(p, "Founding requires tier 3 works and local trust of " + I2S(trust) + ".")
@@ -134,7 +134,7 @@ function WC3Poc_CommonwealthRelief takes player p, integer i, integer port retur
     local integer added = 0
     local integer form = WC3PocCommonwealthForm[i]
     local integer charge = WC3PocPolityFormRiceCost[form]
-    if not WC3Poc_CommonwealthGoverns(i, port) or WC3PocPirateBanUntil[i * 32 + port] > WC3PocCouncilRounds then
+    if not WC3Poc_CommonwealthGoverns(i, port) or not WC3Poc_PoliticalTradeOpen(p, port) then
         call WC3Poc_Say(p, "Proclaim rice relief in a port governed by your commonwealth and open to you.")
         return
     endif

@@ -48,6 +48,36 @@ class CommonwealthTests(unittest.TestCase):
         self.assertEqual(self.charges, [(0, 185, 40)])
         self.assertEqual(self.cash[0], 0)
 
+    def test_original_trade_closures_gate_founding_federation_and_rice_release(self):
+        closed = {4}
+        self.s["WC3Poc_PoliticalTradeOpen"] = lambda p, port: port not in closed
+        self.found(0, 0, 4)
+        self.assertFalse(self.s["WC3PocCommonwealth"][0])
+        self.assertEqual(self.charges, [])
+        closed.clear()
+        self.s["WC3PocPoliticalPressure"][4] = 5
+        self.found(0, 0, 4)
+        self.assertEqual(self.charges, [])
+        self.s["WC3PocPoliticalPressure"][4] = 0
+        self.found(0, 0, 4)
+        self.cash[0] = 12
+        self.s["WC3PocPoliticalOwner"][3] = 2
+        self.s["WC3PocSteward"][3] = 1
+        self.s["WC3PocCivicLevel"][3] = 2
+        self.s["WC3PocPortRespect"][3] = 14
+        closed.update({3, 4})
+        self.s["WC3Poc_CommonwealthFederate"](0, 0, 3)
+        self.relief(0, 0, 4)
+        self.assertEqual(self.charges, [(0, 185, 40)])
+        self.assertEqual(self.s["WC3PocPoliticalOwner"][3], 2)
+        self.assertEqual((self.cash[0], self.s["WC3PocMarketOffer"][65],
+                          self.s["WC3PocCommonwealthReliefRound"][0]), (12, 2, 0))
+        closed.clear()
+        self.s["WC3Poc_CommonwealthFederate"](0, 0, 3)
+        self.relief(0, 0, 4)
+        self.assertEqual(self.s["WC3PocCommonwealthMember"][0], 3)
+        self.assertEqual((self.cash[0], self.s["WC3PocMarketOffer"][65]), (6, 4))
+
     def test_levy_conserves_income_and_stops_at_capacity(self):
         self.assertEqual(self.levy(4, 9), 9)
         self.found(0, 0, 4)

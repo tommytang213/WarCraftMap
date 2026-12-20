@@ -1343,3 +1343,8 @@ rounds at the actual post. A supplied defender arriving mid-hold resets
 the hold phase rather than letting the attackers capture immediately
 after the defender leaves. Even when scripted resistance reaches zero,
 the first unopposed hold cannot be credited while defenders are present.
+
+Founding, federating and releasing public rice must honor the same open-port
+authority as trade, including original-map war restrictions. Founding and
+federating also reject a blocked harbor at 5 pressure. Verify denied actions
+leave ownership, treasury, rice stocks, charges and cooldown unchanged.
