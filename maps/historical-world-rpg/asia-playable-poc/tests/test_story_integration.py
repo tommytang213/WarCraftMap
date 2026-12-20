@@ -26,7 +26,7 @@ class StoryIntegrationTests(unittest.TestCase):
         self.positions = {"p0a": 3, "p0b": 3, "p1a": 3}
         self.owners = {"p0a": 0, "p0b": 0, "p1a": 1}
         self.s.update(
-            WC3Poc_SponsorAudience=lambda *_:False,
+            WC3Poc_SponsorAudience=lambda *_:False, WC3Poc_SponsorPetition=lambda *_:False,
             WC3Poc_StoryCost=self.cost, WC3Poc_FindPortMatching=self.find,
             GetUnitName=lambda u:u, Player=int, IMaxBJ=max, GetUnitTypeId=lambda u:int(u in self.positions),
             WC3PocCouncilRounds=20, GetWidgetLife=lambda u:10.0 if u in self.positions else 0.0, GetOwningPlayer=self.owners.get,

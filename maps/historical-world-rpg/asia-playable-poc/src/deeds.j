@@ -107,13 +107,16 @@ function WC3Poc_RankRead takes nothing returns nothing
     else
         call WC3Poc_Say(p, "Country works warrant requires rank 4 and a current alliance with your original sponsor.")
     endif
+    if sponsor == 10 then
+        set hall = 11
+    elseif sponsor == 11 then
+        set hall = 9
+    endif
+    if WC3Poc_SponsorPetition(i, sponsor) then
+        call WC3Poc_Say(p, "Rank 1 commission board: " + WC3PocPortName[hall] + ".")
+    endif
     if WC3Poc_SponsorAudience(i, sponsor) then
-        if sponsor == 10 then
-            set hall = 11
-        elseif sponsor == 11 then
-            set hall = 9
-        endif
-        call WC3Poc_Say(p, "Rank 5 commission available at the harbor board in " + WC3PocPortName[hall] + ".")
+        call WC3Poc_Say(p, "Rank 5 commission board: " + WC3PocPortName[hall] + ".")
     endif
     set p = null
 endfunction

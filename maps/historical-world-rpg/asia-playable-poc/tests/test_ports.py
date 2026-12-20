@@ -19,15 +19,24 @@ class PortCatalogTests(unittest.TestCase):
         result = compile_ports(self.data, self.src, self.milestones)
         self.assertNotIn(PORT_MARKER, result)
         self.assertIn(b"set WC3PocPortCount = 11", result)
-        self.assertIn(b"set WC3PocStoryCount = 170", result)
+        self.assertIn(b"set WC3PocStoryCount = 173", result)
         for row in self.data["stories"]:
             for side, route in enumerate(row["routes"]):
                 b = row["id"] * 2 + side
                 for k, val in (("Destination", route["destination"]), ("Respect", route["reputation"])):
                     self.assertEqual(result.count(f"set WC3PocStory{k}[{b}] = {val}\n".encode()), 1)
-        self.assertEqual(result.count(b"set WC3PocStoryOutcome["), 340)
+        self.assertEqual(result.count(b"set WC3PocStoryOutcome["), 346)
         self.assertIn(b"set WC3PocStoryGateValue[169] = 20\n", result)
         self.assertIn(b"set WC3PocStoryGateValue[170] = 29\n", result)
+
+    def test_country_petitions_compile_only_for_original_sponsors(self):
+        result = compile_ports(self.data, self.src, self.milestones)
+        for story, sponsor, harbor in ((171, 7, 1), (172, 10, 11), (173, 11, 9)):
+            for field, value in (("GateKind", 17), ("GateValue", sponsor), ("Port", harbor)):
+                self.assertIn(f"set WC3PocStory{field}[{story}] = {value}\n".encode(), result)
+        self.data["stories"][170]["gate"]["value"] = 8
+        with self.assertRaisesRegex(ValueError, "original sponsor slot"):
+            compile_ports(self.data, self.src, self.milestones)
 
     def test_dong_nai_market_branches_have_distinct_local_followups(self):
         result = compile_ports(self.data, self.src, self.milestones)
@@ -72,7 +81,7 @@ class PortCatalogTests(unittest.TestCase):
         choices = defaultdict(int)
         s = dict(WC3PocStoryGateKind={165:12,166:12}, WC3PocStoryGateValue={165:140,166:141},
                  WC3PocStoryResult=choices, WC3Poc_StoryGateOpen=lambda _:False,
-                 WC3Poc_SponsorAudience=lambda *_:False, Player=int,
+                 WC3Poc_SponsorPetition=lambda *_:False, WC3Poc_SponsorAudience=lambda *_:False, Player=int,
                  GetOwningPlayer=lambda _:0, GetWidgetLife=lambda _:50.)
         run_functions(s, [(HERE / "src/ports.j", "WC3Poc_StoryPlayerGateOpen")])
         gate = s["WC3Poc_StoryPlayerGateOpen"]
@@ -340,7 +349,7 @@ class PortCatalogTests(unittest.TestCase):
         choices = defaultdict(int)
         s = dict(WC3PocStoryGateKind={68:12,69:12,70:2},
                  WC3PocStoryGateValue={68:132,69:133,70:0},
-                 WC3PocStoryResult=choices, WC3Poc_StoryGateOpen=lambda n: n == 70, WC3Poc_SponsorAudience=lambda *_:False)
+                 WC3PocStoryResult=choices, WC3Poc_StoryGateOpen=lambda n: n == 70, WC3Poc_SponsorPetition=lambda *_:False, WC3Poc_SponsorAudience=lambda *_:False)
         s.update(Player=int, GetOwningPlayer=lambda _:0, GetWidgetLife=lambda _:50.)
         run_functions(s, [(HERE / "src/ports.j", "WC3Poc_StoryPlayerGateOpen")])
         gate = s["WC3Poc_StoryPlayerGateOpen"]
@@ -381,7 +390,7 @@ class PortCatalogTests(unittest.TestCase):
         from collections import defaultdict
         from jass_subset import run_functions
         s = dict(WC3PocStoryGateKind={70:13},WC3PocStoryGateValue={70:0},
-                 WC3PocLegacyWoodDelivered=defaultdict(bool),GetPlayerId=int, WC3Poc_StoryGateOpen=lambda _:False, WC3Poc_SponsorAudience=lambda *_:False)
+                 WC3PocLegacyWoodDelivered=defaultdict(bool),GetPlayerId=int, WC3Poc_StoryGateOpen=lambda _:False, WC3Poc_SponsorPetition=lambda *_:False, WC3Poc_SponsorAudience=lambda *_:False)
         s.update(Player=int, GetOwningPlayer=lambda _:0, GetWidgetLife=lambda _:50.)
         run_functions(s, [(HERE / "src/legacy_wood.j","WC3Poc_ObserveLegacyWood"),
                           (HERE / "src/ports.j","WC3Poc_StoryPlayerGateOpen")])
@@ -408,7 +417,7 @@ class PortCatalogTests(unittest.TestCase):
         s = dict(WC3PocStoryGateKind={75:4,76:12,77:12},
                  WC3PocStoryGateValue={75:idx,76:150,77:151}, WC3PocStoryPort={75:8},
                  WC3PocPoliticalOwner=defaultdict(int), WC3PocHistoryOutcome=defaultdict(int),
-                 WC3PocStoryResult=defaultdict(int), WC3Poc_SponsorAudience=lambda *_:False, IMinBJ=min, IMaxBJ=max, Player=int,
+                 WC3PocStoryResult=defaultdict(int), WC3Poc_SponsorPetition=lambda *_:False, WC3Poc_SponsorAudience=lambda *_:False, IMinBJ=min, IMaxBJ=max, Player=int,
                  GetUnitTypeId=lambda _:0, GetWidgetLife=lambda _:0.0, GetOwningPlayer=lambda _:0)
         run_functions(s, [(HERE / "src/accord_keys.j", "WC3Poc_Accord"+n) for n in ("Pair","Key")])
         s.update(Player=int, GetOwningPlayer=lambda _:0, GetWidgetLife=lambda _:50.)
@@ -458,6 +467,7 @@ class PortCatalogTests(unittest.TestCase):
             })
         run_functions(state, [(HERE / "src/country_identity.j", "WC3Poc_OriginalSponsor"),
                               (HERE / "src/country_identity.j", "WC3Poc_SponsorAudience"),
+                              (HERE / "src/country_identity.j", "WC3Poc_SponsorPetition"),
                               (HERE / "src/ports.j", "WC3Poc_StoryPlayerGateOpen")])
         open_gate = state["WC3Poc_StoryPlayerGateOpen"]
         receipts = state["WC3PocStoryResult"]

@@ -24,3 +24,18 @@ function WC3Poc_SponsorAudience takes integer i, integer sponsor returns boolean
     set patron = null
     return eligible
 endfunction
+
+function WC3Poc_SponsorPetition takes integer i, integer sponsor returns boolean
+    local player p = null
+    local player patron = null
+    local boolean eligible = false
+    if sponsor < 0 or WC3Poc_OriginalSponsor(i) != sponsor or WC3PocOriginalRank[i] < 1 then
+        return false
+    endif
+    set p = Player(i)
+    set patron = Player(sponsor)
+    set eligible = IsPlayerAlly(p, patron) and IsPlayerAlly(patron, p)
+    set p = null
+    set patron = null
+    return eligible
+endfunction

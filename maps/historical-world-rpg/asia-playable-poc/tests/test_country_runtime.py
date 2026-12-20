@@ -143,7 +143,8 @@ class CountryWritTests(unittest.TestCase):
                       WC3PocStoryGateValue={81:7,82:10,83:11},
                       WC3Poc_StoryGateOpen=lambda _:False)
         self.s.update(Player=int,GetOwningPlayer=lambda _:0,GetWidgetLife=lambda _:50.)
-        run_functions(self.s, [(SRC.with_name("country_identity.j"),"WC3Poc_SponsorAudience"),(ports,"WC3Poc_StoryPlayerGateOpen")])
+        run_functions(self.s, [(SRC.with_name("country_identity.j"),"WC3Poc_SponsorAudience"),
+                              (SRC.with_name("country_identity.j"),"WC3Poc_SponsorPetition"),(ports,"WC3Poc_StoryPlayerGateOpen")])
         gate = self.s["WC3Poc_StoryPlayerGateOpen"]
         for i,sponsor,story in ((0,7,81),(2,10,82),(4,11,83)):
             self.ranks[i] = 4
@@ -156,3 +157,26 @@ class CountryWritTests(unittest.TestCase):
             self.allies.remove((sponsor,i))
             self.assertFalse(gate(story,i))
         self.assertFalse(gate(83,12))
+
+
+    def test_earned_rank_one_petition_needs_the_current_bilateral_sponsor(self):
+        self.s.update(WC3PocStoryGateKind={171:17,172:17,173:17},
+                      WC3PocStoryGateValue={171:7,172:10,173:11},
+                      WC3Poc_StoryGateOpen=lambda _:False,
+                      GetOwningPlayer=lambda _:0,GetWidgetLife=lambda _:50.)
+        identity = SRC.with_name("country_identity.j")
+        run_functions(self.s, [(identity,"WC3Poc_SponsorAudience"),(identity,"WC3Poc_SponsorPetition"),
+                               (SRC.with_name("ports.j"),"WC3Poc_StoryPlayerGateOpen")])
+        gate = self.s["WC3Poc_StoryPlayerGateOpen"]
+        for i,sponsor,story in ((0,7,171),(2,10,172),(4,11,173)):
+            self.allies.update({(i,sponsor),(sponsor,i)})
+            self.assertFalse(gate(story,i))  # Alliance alone is not a promotion.
+            self.ranks[i] = 1
+            self.assertTrue(gate(story,i))
+            self.assertFalse(gate(171+(story-170)%3,i))
+            self.assertFalse(gate(story,i+1))
+            self.ranks[i] = 5
+            self.assertTrue(gate(story,i))
+            self.allies.remove((sponsor,i))
+            self.assertFalse(gate(story,i))
+        self.assertFalse(gate(173,12))

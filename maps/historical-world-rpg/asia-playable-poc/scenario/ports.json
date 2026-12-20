@@ -6732,6 +6732,126 @@
           }
         }
       ]
+    },
+    {
+      "id": 171,
+      "port": 1,
+      "gate": {
+        "kind": "countryPetition",
+        "value": 7
+      },
+      "title": "The Dyer's Empty Shelf",
+      "brief": "Your sponsor asks why the cloth shed stands empty. The dyer can release a few bolts now, or put that silver into a Quanzhou order.",
+      "routes": [
+        {
+          "destination": 1,
+          "costGold": 7,
+          "costLumber": 2,
+          "rewardGold": 22,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Release the inspected silk locally",
+          "outcome": "Silk returns to the shelf without giving the dyer a monopoly.",
+          "impact": {
+            "kind": "offer",
+            "good": 3
+          }
+        },
+        {
+          "destination": 2,
+          "costGold": 12,
+          "costLumber": 0,
+          "rewardGold": 29,
+          "rewardLumber": 0,
+          "reputation": 2,
+          "label": "Pay for independent silk in Quanzhou",
+          "outcome": "The Quanzhou shop posts its own silk order. Guangzhou is not bound to buy the next lot.",
+          "impact": {
+            "kind": "demand",
+            "good": 3
+          }
+        }
+      ]
+    },
+    {
+      "id": 172,
+      "port": 11,
+      "gate": {
+        "kind": "countryPetition",
+        "value": 10
+      },
+      "title": "A Lamp for the Lower Landing",
+      "brief": "Your sponsor offers to help small ferry crews. Use the timber for a landing signal, or bid for planks that fit a new Ryukyu landing.",
+      "routes": [
+        {
+          "destination": 11,
+          "costGold": 7,
+          "costLumber": 2,
+          "rewardGold": 22,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Light the watched landing",
+          "outcome": "The watch can see the lower landing, and ferries no longer try the unmarked bank first.",
+          "impact": {
+            "kind": "defense",
+            "good": 0
+          }
+        },
+        {
+          "destination": 6,
+          "costGold": 12,
+          "costLumber": 0,
+          "rewardGold": 29,
+          "rewardLumber": 0,
+          "reputation": 2,
+          "label": "Post a plank order in Ryukyu",
+          "outcome": "Ryukyu carpenters bid under their own measures. The planks will serve the second landing.",
+          "impact": {
+            "kind": "demand",
+            "good": 6
+          }
+        }
+      ]
+    },
+    {
+      "id": 173,
+      "port": 9,
+      "gate": {
+        "kind": "countryPetition",
+        "value": 11
+      },
+      "title": "A Crate Nobody Will Open",
+      "brief": "Your sponsor will pay for a licensed inspection of a crate. The shopkeepers want their stock back; the potters offer a separate batch at Tainan.",
+      "routes": [
+        {
+          "destination": 9,
+          "costGold": 7,
+          "costLumber": 2,
+          "rewardGold": 22,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Return sound ceramics to Haojing's shops",
+          "outcome": "The sound pieces go back on sale. The damaged pieces remain in the claims book.",
+          "impact": {
+            "kind": "offer",
+            "good": 2
+          }
+        },
+        {
+          "destination": 5,
+          "costGold": 12,
+          "costLumber": 0,
+          "rewardGold": 29,
+          "rewardLumber": 0,
+          "reputation": 2,
+          "label": "Buy a trial batch at Tainan",
+          "outcome": "Tainan opens a small porcelain order without taking over Haojing's disputed consignment.",
+          "impact": {
+            "kind": "demand",
+            "good": 2
+          }
+        }
+      ]
     }
   ]
 }

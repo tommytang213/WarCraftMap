@@ -66,15 +66,14 @@ Country rewards must be derived from this earned rank and the current
 original sponsor relationship, rather than dispense a second copy of
 the legacy rank package.
 
-First actual country privilege: a standard original tier 2 promotion grants
-eligibility for one refit writ, redeemable only while the original sponsor
+Original tier 2 grants eligibility for one refit writ, redeemable only while the original sponsor
 relationship is allied in both directions. The three original sponsors back
 different existing fittings: hull, rigging, or drill. The writ discounts one
 qualified refit by 15 gold. It is not a second payout, does not change lumber,
 and cannot bypass normal yard, ship, mission, or drill-experience checks. A failed
 payment preserves it; later promotions do not refill it. Native verification
 must exercise defection and save/reload before and after redemption. This is
-the first country reward, not the complete rank-reward catalog.
+separate from the original promotion reward.
 
 The first new event within the early original calendar is the 1592 Imjin War
 news, grounded in the Jinju National Museum account. The Nagasaki market
@@ -260,3 +259,11 @@ the Tainan Slipwright's Gauge for that captain. Claim at an open Tainan
 harbor after settling the specific follow-up, not merely after claiming the
 original reward. It affects only the separate accessory slot: +5 STR at
 hero level 4, no original item duplication or bag change.
+
+Original rank 1 opens a modest commission at the current original
+sponsor's harbor (Guangzhou, Nagasaki, or Haojing). Rank alone changes
+no resources. Each captain must take an ordinary local board order,
+pay the usual cost, and bring the exact unit to the chosen harbor.
+Completing it once changes local silk, landings, or ceramics. The
+bilateral alliance and live trade access gate new orders; a completed
+or higher rank does not mint a second starter commission.
