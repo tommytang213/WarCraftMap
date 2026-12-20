@@ -263,6 +263,8 @@ class PanelTests(unittest.TestCase):
         calls = []
         g = dict(WC3PocDockSlot={0:2}, WC3PocCarrier={0:"cargo"},
                  WC3Poc_DockVoyageAction=lambda *_:3,
+                 WC3Poc_DockSurveyAction=lambda *_:6, WC3Poc_ShipSpecial=lambda *_:True,
+                 WC3PocSurveyCourse={0:0}, WC3PocShipVariant={2:0},
                  WC3PocDockView={0:0}, WC3PocDockYard={0:3}, WC3PocDockRepairDamage={0:40},
                  WC3Poc_LocalPort=lambda _:3, WC3Poc_DockYardOffer=lambda *_:True,
                  WC3Poc_ShipCommission=lambda *a:calls.append(("commission",*a)),
@@ -307,6 +309,9 @@ class PanelTests(unittest.TestCase):
         calls = []
         g = dict(WC3PocDockMenu={0:"dock"}, WC3PocDockButton=defaultdict(lambda:None),
                  WC3PocEscortAssignment={0:0}, WC3PocPatrolPort={0:0}, WC3PocPatrolRaider={0:None},
+                 WC3PocSurveyCourse={0:0}, WC3PocSurveyDone={}, WC3PocSurveyHull={},
+                 WC3Poc_SurveyNext=lambda _:0, WC3PocDockSurveyCourse={}, WC3PocDockSurveyNext={}, WC3PocDockSurveyHull={},
+                 WC3PocShipVariant={2:0},
                  WC3PocDockVoyageId={}, WC3PocDockVoyageTarget={}, WC3PocDockConvoyCandidate={},
                  WC3PocImportCount=0, WC3PocImportSource={}, WC3PocImportShip={},
                  WC3PocImportThreatTried={}, WC3PocImportEscortCaptain={}, WC3PocImportTarget={},
@@ -427,3 +432,30 @@ class PanelTests(unittest.TestCase):
         g["WC3PocCompanyMenuOffer"][2]="second"
         act(0,0,2)
         self.assertEqual(calls,[("share",0,1,2),("show",0,0,1,0)])
+
+    def test_survey_abandon_requires_current_exact_hull_and_course(self):
+        calls=[]
+        next_port=[5]
+        g=dict(WC3PocSurveyCourse={0:1},WC3Poc_SurveyNext=lambda _:next_port[0],
+               WC3PocDockSlot={0:2},WC3PocSurveyKey={0:2},WC3PocSurveyHull={0:"old"},
+               WC3PocDockSurveyCourse={0:1},WC3PocDockSurveyNext={0:5},WC3PocDockSurveyHull={0:"old"},
+               WC3Poc_SurveyCancel=lambda *a:calls.append(("cancel",*a)),
+               WC3Poc_SurveyCheck=lambda *a:calls.append(("check",*a)),
+               WC3Poc_SurveyHullValid=lambda *_:True,WC3Poc_PoliticalTradeOpen=lambda *_:True,
+               WC3Poc_RoutePing=lambda *a:calls.append(("pin",*a)),
+               WC3PocDockShip={0:"old"},WC3PocShip={2:"old"},WC3Poc_ShipSelect=lambda *_:True,
+               WC3Poc_SurveyStart=lambda *a:calls.append(("start",*a)))
+        run_functions(g,[(SRC,"WC3Poc_DockSurveyAction")])
+        act=g["WC3Poc_DockSurveyAction"]
+        self.assertEqual(act(0,0,3,6),7)
+        self.assertEqual(calls,[])
+        next_port[0]=6
+        self.assertEqual(act(0,0,5,7),6)
+        self.assertEqual(calls,[])
+        next_port[0]=5
+        act(0,0,5,7)
+        self.assertEqual(calls,[("cancel",0)])
+        calls.clear()
+        g["WC3PocSurveyHull"][0]="new"
+        act(0,0,2,6)
+        self.assertEqual(calls,[])

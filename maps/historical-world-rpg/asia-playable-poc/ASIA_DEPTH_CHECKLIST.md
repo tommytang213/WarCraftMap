@@ -313,3 +313,12 @@ campaign reserve from the active front instead of forcing a port round trip.
 Each specialty has a separate cooldown at its appropriate scope. These
 orders are available through the company panel and make the profiles differ
 in what they can do, not just their speed, damage, or siege modifier.
+
+**Specialist fleet duties and surveys:** The Manila Provision Junk can move
+2 real unreserved rice lots into a genuine public shortage without payment
+or trust gain. The Hangzhou Guardship can hold station at its captain's open
+charter and spend stored hardwood to shorten the existing piracy-risk clock
+without entering a combat sortie. Both require the exact idle ship, use a
+shared port service cooldown, and cannot duplicate market cargo or awards.
+The Signal Cutter's two licensed out-and-back survey routes now support
+booking, marking, arrival and explicit abandonment through clicks.

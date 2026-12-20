@@ -24,3 +24,4 @@
     boolean array WC3PocPatrolPublicWatch
     boolean array WC3PocPatrolRaid
     boolean array WC3PocPirateRaidSpent
+    integer array WC3PocFleetServiceAfter

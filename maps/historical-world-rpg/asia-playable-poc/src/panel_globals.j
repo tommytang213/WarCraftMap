@@ -53,3 +53,6 @@
     integer array WC3PocCompanyMenuRice
     integer array WC3PocCompanyMenuAttack
     integer array WC3PocCompanyMenuDefense
+    integer array WC3PocDockSurveyCourse
+    integer array WC3PocDockSurveyNext
+    unit array WC3PocDockSurveyHull

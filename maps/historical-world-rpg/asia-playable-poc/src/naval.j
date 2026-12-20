@@ -766,6 +766,45 @@ function WC3Poc_ShipTransfer takes player p, integer i returns boolean
     return legal
 endfunction
 
+function WC3Poc_ShipSpecial takes player p, integer i, integer key, integer expected returns boolean
+    local unit hull = WC3PocShip[key]
+    local integer variant = WC3PocShipVariant[key]
+    local integer row = 0
+    local integer rice = expected * 16 + 1
+    local boolean used = false
+    if key <= i * 8 or key > i * 8 + 6 or expected <= 0 or expected > WC3PocPortCount or hull == null or GetOwningPlayer(hull) != p or GetUnitTypeId(hull) == 0 or GetWidgetLife(hull) <= 0.405 or IsUnitHidden(hull) or IsUnitLoaded(hull) or IsUnitIllusion(hull) or WC3Poc_FindPortMatching(p, hull, expected) != expected or WC3Poc_ShipAssigned(i, key, hull) or not WC3Poc_PoliticalTradeOpen(p, expected) or WC3PocPoliticalPressure[expected] >= 5 or WC3PocFleetServiceAfter[expected] > WC3PocCouncilRounds then
+        call WC3Poc_Say(p, "Specialist service needs the same idle ship at an open, unblocked berth with a ready port service.")
+    elseif variant == 4 then
+        if WC3PocCarrier[i] != hull or WC3PocDispatchActive[i] != 0 or WC3PocCargo[i * 16 + 1] < 2 or WC3PocCargoUsed[i] < 2 or WC3Poc_HasIllicitPrefix(i, 1, 2) or WC3PocMarketOffer[rice] > 1 or WC3PocMarketOffer[rice] + 2 > WC3PocOfferCap[rice] then
+            call WC3Poc_Say(p, "Emergency provisioning needs 2 lawful rice lots aboard this junk, no freight bond, and a market with 1 rice lot or less.")
+        else
+            call WC3Poc_LotUse(p, i, 1, 2, 0, 0)
+            set WC3PocCargo[i * 16 + 1] = WC3PocCargo[i * 16 + 1] - 2
+            set WC3PocCargoUsed[i] = WC3PocCargoUsed[i] - 2
+            if WC3PocCargoUsed[i] == 0 then
+                set WC3PocCarrier[i] = null
+            endif
+            set WC3PocMarketOffer[rice] = WC3PocMarketOffer[rice] + 2
+            call WC3Poc_Say(p, "Provision junk delivered 2 rice lots to the public market. No sale, bounty or trust was awarded.")
+            set used = true
+        endif
+    elseif variant == 6 then
+        set row = WC3Poc_WarehouseRow(i, expected)
+        if WC3PocSteward[expected] != i + 1 or not WC3Poc_WarehouseAccess(p, i, expected) or WC3Poc_WarehouseKindCount(row, 6) < 1 or WC3PocPiracyRiskUntil[expected] <= WC3PocCouncilRounds then
+            call WC3Poc_Say(p, "Guardship station duty needs your own charter, active shipping risk and 1 local stored hardwood.")
+        elseif WC3Poc_PiracySuppress(p, expected) then
+            call WC3Poc_WarehouseSpend(row, 6, 1)
+            call WC3Poc_Say(p, "The guardship took station and cut shipping risk by up to 3 rounds. No patrol bounty or prize was awarded.")
+            set used = true
+        endif
+    endif
+    if used then
+        set WC3PocFleetServiceAfter[expected] = WC3PocCouncilRounds + 3
+    endif
+    set hull = null
+    return used
+endfunction
+
 function WC3Poc_ShipSelect takes player p, integer i, integer n returns boolean
     local integer key = i * 8 + n
     local unit u = WC3PocShip[key]
