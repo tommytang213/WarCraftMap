@@ -1536,6 +1536,156 @@ function WC3Poc_DiplomacyAdd takes integer i, integer action, string label retur
     set WC3PocDiplomacyButton[i * 16 + action] = DialogAddButton(WC3PocDiplomacyMenu[i], label, 0)
 endfunction
 
+function WC3Poc_PolityMenuShow takes player p, integer i, integer view, integer port returns nothing
+    local integer n = 1
+    local integer form = WC3PocCommonwealthForm[i]
+    local integer capital = WC3PocFreePort[i]
+    local integer member = WC3PocCommonwealthMember[i]
+    local integer owner = WC3PocPoliticalOwner[port]
+    set WC3PocDiplomacyCapital[i] = capital
+    set WC3PocDiplomacyMember[i] = member
+    set WC3PocDiplomacyForm[i] = form
+    set WC3PocDiplomacyTreasury[i] = WC3PocCommonwealthTreasury[i]
+    if view == 10 then
+        return
+    elseif view == 5 or view == 6 or view == 7 then
+        if view == 5 then
+            call DialogSetMessage(WC3PocDiplomacyMenu[i], "Found government (185 gold / 40 lumber)")
+        elseif view == 6 then
+            call DialogSetMessage(WC3PocDiplomacyMenu[i], "Found pirate government (185 gold / 40 lumber)")
+        else
+            call DialogSetMessage(WC3PocDiplomacyMenu[i], "Amend government (70 gold / 12 lumber)")
+        endif
+        loop
+            exitwhen n > WC3PocPolityFormCount or n >= 12
+            if n != form then
+                call WC3Poc_DiplomacyAdd(i, n, WC3PocPolityFormName[n])
+                call WC3Poc_Say(p, WC3PocPolityFormName[n] + " | Levy / treasury cap / relief lots / recognition rounds: " + I2S(WC3PocPolityFormLevy[n]) + "/" + I2S(WC3PocPolityFormCap[n]) + "/" + I2S(WC3PocPolityFormRice[n]) + "/" + I2S(WC3PocPolityFormRecognitionRounds[n]))
+            endif
+            set n = n + 1
+        endloop
+        call WC3Poc_DiplomacyAdd(i, 12, "Back to government")
+    elseif view == 8 or view == 9 then
+        if view == 8 then
+            call DialogSetMessage(WC3PocDiplomacyMenu[i], "Return the capital and close the government?")
+            call WC3Poc_Say(p, "The capital returns to its former controller. Public treasury and recognition will be cleared; the compact fee is not refunded.")
+        else
+            call DialogSetMessage(WC3PocDiplomacyMenu[i], "Release the current member harbor?")
+            call WC3Poc_Say(p, "The member returns to its former authority. Standing orders end; the capital and public treasury remain.")
+        endif
+        call WC3Poc_DiplomacyAdd(i, 1, "Confirm port return")
+        call WC3Poc_DiplomacyAdd(i, 12, "Back to government")
+    else
+        call DialogSetMessage(WC3PocDiplomacyMenu[i], "Free ports and commonwealth government")
+        if port > 0 and WC3PocSteward[port] == i + 1 then
+            if capital == 0 then
+                call WC3Poc_DiplomacyAdd(i, 1, "Sign a free-port compact (160 gold / 30 lumber)")
+            elseif port == capital then
+                call WC3Poc_DiplomacyAdd(i, 2, "Return the capital to its former controller")
+                if form == 0 then
+                    call WC3Poc_DiplomacyAdd(i, 5, "Choose a commonwealth charter")
+                    if WC3PocHavenPort[i] > 0 then
+                        call WC3Poc_DiplomacyAdd(i, 6, "Choose an outlaw charter")
+                    endif
+                else
+                    call WC3Poc_DiplomacyAdd(i, 7, "Amend the commonwealth charter")
+                endif
+            elseif port == member then
+                call WC3Poc_DiplomacyAdd(i, 9, "Release the member harbor")
+            elseif form > 0 and member == 0 then
+                call WC3Poc_DiplomacyAdd(i, 8, "Federate this harbor (140 gold / 24 lumber)")
+            endif
+        endif
+        if port > 0 and (port == capital or port == member) then
+            call WC3Poc_DiplomacyAdd(i, 3, "Enable the market reserve policy")
+            call WC3Poc_DiplomacyAdd(i, 4, "Restore ordinary market production")
+        endif
+        if form > 0 then
+            if owner > 0 and port == WC3PocFactionSeat[owner] then
+                call WC3Poc_DiplomacyAdd(i, 10, "Seek recognition (28 gold / 4 lumber)")
+            endif
+            call WC3Poc_DiplomacyAdd(i, 11, "Rice relief and standing orders")
+        endif
+        call WC3Poc_DiplomacyAdd(i, 12, "Read commonwealth status")
+    endif
+endfunction
+
+function WC3Poc_PolityRiceShow takes player p, integer i, integer port returns nothing
+    local integer form = WC3PocCommonwealthForm[i]
+    call DialogSetMessage(WC3PocDiplomacyMenu[i], "Commonwealth rice relief")
+    if WC3Poc_CommonwealthGoverns(i, port) then
+        call WC3Poc_DiplomacyAdd(i, 1, "Release public rice (maximum treasury gold): " + I2S(WC3PocPolityFormRice[form] * WC3PocPolityFormRiceCost[form]))
+        if WC3PocCommonwealthMember[i] > 0 then
+            call WC3Poc_DiplomacyAdd(i, 2, "Transfer rice to this port (1 public gold per lot)")
+            if port == WC3PocFreePort[i] then
+                call WC3Poc_DiplomacyAdd(i, 3, "Enable standing capital-to-member rice deliveries")
+            endif
+        endif
+    endif
+    if WC3PocCommonwealthAutoRice[i] then
+        call WC3Poc_DiplomacyAdd(i, 4, "Cancel standing rice deliveries")
+    endif
+    call WC3Poc_DiplomacyAdd(i, 12, "Back to government")
+endfunction
+
+function WC3Poc_PolityMenuAction takes player p, integer i, integer view, integer port, integer action returns integer
+    if action == 12 and view != 4 then
+        return 4
+    elseif WC3PocFreePort[i] != WC3PocDiplomacyCapital[i] or WC3PocCommonwealthMember[i] != WC3PocDiplomacyMember[i] or WC3PocCommonwealthForm[i] != WC3PocDiplomacyForm[i] then
+        call WC3Poc_Say(p, "The political situation changed. Review the current terms.")
+        return 4
+    elseif view == 4 then
+        if action == 1 or action == 3 or action == 4 then
+            call WC3Poc_FreePortAction(p, i, port, action)
+        elseif action == 2 then
+            return 8
+        elseif action >= 5 and action <= 7 then
+            return action
+        elseif action == 8 then
+            call WC3Poc_CommonwealthFederate(p, i, port)
+        elseif action == 9 then
+            return 9
+        elseif action == 10 then
+            call WC3Poc_RecognitionSign(p, i, port)
+        elseif action == 11 then
+            return 10
+        elseif action == 12 then
+            call WC3Poc_CommonwealthStatus(p, i, port)
+        endif
+        return 4
+    elseif view == 5 or view == 6 then
+        if action >= 1 and action <= WC3PocPolityFormCount then
+            call WC3Poc_CommonwealthFound(p, i, port, action, view == 6)
+        endif
+        return 4
+    elseif view == 7 then
+        if action >= 1 and action <= WC3PocPolityFormCount then
+            call WC3Poc_CommonwealthAmend(p, i, port, action)
+        endif
+        return 4
+    elseif view == 8 then
+        if action == 1 and WC3PocCommonwealthTreasury[i] <= WC3PocDiplomacyTreasury[i] then
+            call WC3Poc_FreePortAction(p, i, port, 2)
+        endif
+        return 4
+    elseif view == 9 then
+        if action == 1 then
+            call WC3Poc_CommonwealthSecede(p, i, port)
+        endif
+        return 4
+    elseif view == 10 then
+        if action == 1 then
+            call WC3Poc_CommonwealthRelief(p, i, port)
+        elseif action == 2 then
+            call WC3Poc_CommonwealthRiceTransfer(p, i, port)
+        elseif action == 3 or action == 4 then
+            call WC3Poc_CommonwealthRiceOrders(p, i, port, action == 3)
+        endif
+        return 10
+    endif
+    return 4
+endfunction
+
 function WC3Poc_DiplomacyShow takes player p, integer i, integer view returns nothing
     local integer n = 0
     local integer port = WC3Poc_LocalPort(p)
@@ -1557,7 +1707,12 @@ function WC3Poc_DiplomacyShow takes player p, integer i, integer view returns no
     set WC3PocDiplomacyFaction[i] = f
     set WC3PocDiplomacyRival[i] = rival
     set WC3PocDiplomacyAlly[i] = partner
-    if view == 1 then
+    if view >= 4 then
+        call WC3Poc_PolityMenuShow(p, i, view, port)
+        if view == 10 then
+            call WC3Poc_PolityRiceShow(p, i, port)
+        endif
+    elseif view == 1 then
         call DialogSetMessage(WC3PocDiplomacyMenu[i], "Captain origins and commissions")
         if WC3PocBackground[i] == 0 and WC3PocCouncilRounds < 3 then
             call WC3Poc_DiplomacyAdd(i, 1, "Merchant: 50 gold and 5 lumber")
@@ -1615,6 +1770,7 @@ function WC3Poc_DiplomacyShow takes player p, integer i, integer view returns no
         call WC3Poc_DiplomacyAdd(i, 2, "Treaties and defensive alliances")
         call WC3Poc_DiplomacyAdd(i, 3, "War council and peace terms")
         call WC3Poc_DiplomacyAdd(i, 4, "Read the diplomatic report")
+        call WC3Poc_DiplomacyAdd(i, 5, "Free ports and commonwealth government")
     endif
     if view > 0 then
         call WC3Poc_DiplomacyAdd(i, 13, "Back to diplomacy")
@@ -1638,11 +1794,15 @@ function WC3Poc_DiplomacyAction takes player p, integer i, integer action return
             set view = action
         elseif action == 4 then
             call WC3Poc_PoliticsBoard(p, port)
+        elseif action == 5 then
+            set view = 4
         endif
     elseif view == 1 and action >= 1 and action <= 3 then
         call WC3Poc_ChooseOrigin(p, action)
     elseif port == WC3PocDiplomacyPort[i] and WC3PocPoliticalOwner[port] == WC3PocDiplomacyOwner[i] and f == WC3PocDiplomacyFaction[i] and WC3PocCoastalWar[f] == WC3PocDiplomacyRival[i] and WC3Poc_AllyOf(f) == WC3PocDiplomacyAlly[i] then
-        if view == 1 then
+        if view >= 4 then
+            set view = WC3Poc_PolityMenuAction(p, i, view, port, action)
+        elseif view == 1 then
             if action == 4 then
                 call WC3Poc_JoinCommission(p, i, port)
             elseif action == 5 then

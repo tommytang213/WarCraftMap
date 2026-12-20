@@ -583,6 +583,7 @@ class PanelTests(unittest.TestCase):
     def test_diplomacy_rejects_changed_counterparty_and_preserves_clause(self):
         calls=[]
         g=dict(WC3PocDiplomacyView={0:2},WC3Poc_LocalPort=lambda _:3,WC3PocAllegiance={0:1},
+               WC3Poc_PolityMenuAction=lambda *_:4,
                WC3PocHarborPanel={0:"home"},DialogDisplay=lambda *_:None,
                WC3PocDiplomacyPort={0:3},WC3PocPoliticalOwner={3:4},WC3PocDiplomacyOwner={0:2},
                WC3PocDiplomacyFaction={0:1},WC3PocCoastalWar={1:0},WC3PocDiplomacyRival={0:0},
@@ -611,3 +612,34 @@ class PanelTests(unittest.TestCase):
         g["WC3PocDiplomacyRival"][0]=4
         act(0,0,2)
         self.assertEqual(calls,[("peace",0,0,3,1),("show",0,0,3)])
+
+    def test_polity_previews_founding_and_rechecks_return_and_form(self):
+        calls=[]
+        g=dict(WC3PocFreePort={0:2},WC3PocCommonwealthMember={0:3},WC3PocCommonwealthForm={0:1},
+               WC3PocDiplomacyCapital={0:2},WC3PocDiplomacyMember={0:3},WC3PocDiplomacyForm={0:1},
+               WC3PocCommonwealthTreasury={0:11},WC3PocDiplomacyTreasury={0:10},
+               WC3PocPolityFormCount=3,WC3Poc_Say=lambda *_:None,
+               WC3Poc_FreePortAction=lambda *a:calls.append(("port",*a)),
+               WC3Poc_CommonwealthFederate=lambda *_:None,WC3Poc_RecognitionSign=lambda *_:None,
+               WC3Poc_CommonwealthStatus=lambda *_:None,WC3Poc_CommonwealthFound=lambda *a:calls.append(("found",*a)),
+               WC3Poc_CommonwealthAmend=lambda *a:calls.append(("amend",*a)),
+               WC3Poc_CommonwealthSecede=lambda *a:calls.append(("release",*a)),
+               WC3Poc_CommonwealthRelief=lambda *_:None,WC3Poc_CommonwealthRiceTransfer=lambda *_:None,
+               WC3Poc_CommonwealthRiceOrders=lambda *a:calls.append(("rice",*a)))
+        run_functions(g,[(SRC,"WC3Poc_PolityMenuAction")])
+        act=g["WC3Poc_PolityMenuAction"]
+        self.assertEqual(act(0,0,4,2,2),8)
+        self.assertEqual(act(0,0,8,2,1),4)
+        self.assertEqual(calls,[])
+        g["WC3PocCommonwealthTreasury"][0]=10
+        act(0,0,8,2,1)
+        self.assertEqual(calls.pop(),("port",0,0,2,2))
+        g["WC3PocCommonwealthMember"][0]=5
+        self.assertEqual(act(0,0,9,3,1),4)
+        self.assertEqual(calls,[])
+        g["WC3PocCommonwealthMember"][0]=3
+        self.assertEqual(act(0,0,4,2,7),7)
+        act(0,0,7,2,2)
+        self.assertEqual(calls.pop(),("amend",0,0,2,2))
+        self.assertEqual(act(0,0,10,0,4),10)
+        self.assertEqual(calls.pop(),("rice",0,0,0,False))

@@ -83,3 +83,7 @@
     integer array WC3PocDiplomacyFaction
     integer array WC3PocDiplomacyRival
     integer array WC3PocDiplomacyAlly
+    integer array WC3PocDiplomacyCapital
+    integer array WC3PocDiplomacyMember
+    integer array WC3PocDiplomacyForm
+    integer array WC3PocDiplomacyTreasury
