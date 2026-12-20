@@ -1390,3 +1390,9 @@ requires that same carrier and cargo to arrive before expiry.
 A present engineering appointee cannot cancel post-capture production loss.
 Before the reconstruction deadline, baseline works lose 1 lot and produce no
 ordinary revenue; the specialty resumes when normal production returns.
+
+`-route story` uses the exact original traveler and marks the destination
+berth for a ship. If that traveler dies or changes hands (including a
+captured hull), the pin refuses rather than directing the player to a
+route they cannot settle. Checking the pin never abandons the story or
+changes its receipt. Exact Reforged display remains to be exercised.

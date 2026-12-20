@@ -15,7 +15,8 @@ class RouteTests(unittest.TestCase):
         self.loaded = set()
         self.owners = {"guard": 0, "other guard": 1}
         self.s = {
-            "WC3PocCurrentBranch": defaultdict(int), "WC3PocDispatchActive": defaultdict(int),
+            "WC3PocCurrentBranch": defaultdict(int), "WC3PocCurrentStory": defaultdict(int),
+            "WC3PocStoryTraveler": defaultdict(lambda: None), "WC3PocStoryDestination": {3: 9}, "WC3PocDispatchActive": defaultdict(int),
             "WC3PocEscortAssignment": defaultdict(int), "WC3PocImportEscortCaptain": defaultdict(int),
             "WC3PocImportShip": {2:"convoy"}, "WC3Poc_ImportLive": lambda u:u=="convoy",
             "WC3Poc_ImportEscortValid": lambda n:n==2,
@@ -56,7 +57,29 @@ class RouteTests(unittest.TestCase):
                       WC3Poc_MarketClosedMessage=lambda p,n:"Port closed.",
                       WC3Poc_PoliticalTradeOpen=lambda p,n:n not in self.closed)
         run_functions(self.s, [(SRC, "WC3Poc_" + n) for n in
-                               ("RoutePing","RouteFreightDelivery","RoutesChat")])
+                               ("RoutePing","RouteFreightDelivery","RouteStory","RoutesChat")])
+
+    def test_story_pin_uses_exact_owned_traveler_and_never_closes_the_story(self):
+        self.cmd = "-route story"
+        s = self.s
+        query = s["WC3Poc_RoutesChat"]
+        query()
+        self.assertIn("No committed story", self.messages[-1][1])
+        self.owners["escort"] = 0
+        s["WC3PocCurrentStory"][0] = 2
+        s["WC3PocCurrentBranch"][0] = 3
+        s["WC3PocStoryTraveler"][0] = "escort"
+        query()
+        self.assertEqual(self.pings, [(0, -4304.0, -10096.0, 5.0)])
+        self.owners["escort"] = 1
+        query()
+        self.assertIn("-port abandon", self.messages[-1][1])
+        self.owners["escort"] = 0
+        s["GetWidgetLife"] = lambda _: 0.0
+        query()
+        self.assertEqual(len(self.pings), 1)
+        self.assertEqual((s["WC3PocCurrentStory"][0], s["WC3PocCurrentBranch"][0],
+                          s["WC3PocStoryTraveler"][0]), (2, 3, "escort"))
 
     def test_front_marks_post_not_port_or_berth(self):
         self.s["WC3Poc_RoutesChat"]()

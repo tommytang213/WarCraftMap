@@ -54,6 +54,20 @@ function WC3Poc_RouteFreightDelivery takes player p, integer i returns nothing
     set carrier = null
 endfunction
 
+// A route must not point at a foreign unit after a prize or ownership transfer.
+function WC3Poc_RouteStory takes player p, integer i returns nothing
+    local integer choice = WC3PocCurrentBranch[i]
+    local unit traveler = WC3PocStoryTraveler[i]
+    if WC3PocCurrentStory[i] == 0 or choice == 0 then
+        call WC3Poc_Say(p, "No committed story.")
+    elseif traveler == null or GetUnitTypeId(traveler) == 0 or GetWidgetLife(traveler) <= 0.405 or GetOwningPlayer(traveler) != p then
+        call WC3Poc_Say(p, "The committed traveler is lost. Use -port abandon to close the story.")
+    else
+        call WC3Poc_RoutePing(p, WC3PocStoryDestination[choice], "Story", traveler)
+    endif
+    set traveler = null
+endfunction
+
 function WC3Poc_RoutesChat takes nothing returns nothing
     local player p = GetTriggerPlayer()
     local integer i = GetPlayerId(p)
@@ -84,7 +98,7 @@ function WC3Poc_RoutesChat takes nothing returns nothing
         call PingMinimapForPlayer(p, WC3PocPortBerthX[1], WC3PocPortBerthY[1], 5.0)
         call WC3Poc_Say(p, "Guangzhou's ship berth is marked. Arrive aboard and type -port.")
     elseif cmd == "-route story" then
-        call WC3Poc_RoutePing(p, WC3PocStoryDestination[choice], "Story", WC3PocStoryTraveler[i])
+        call WC3Poc_RouteStory(p, i)
     elseif cmd == "-route freight" then
         call WC3Poc_RouteFreightDelivery(p, i)
     elseif cmd == "-route return" then
