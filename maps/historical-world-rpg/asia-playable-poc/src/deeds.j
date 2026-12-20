@@ -55,8 +55,7 @@ function WC3Poc_TreasuryDeed takes nothing returns nothing
     set p = null
 endfunction
 
-function WC3Poc_DeedChat takes nothing returns nothing
-    local player p = GetTriggerPlayer()
+function WC3Poc_DeedRead takes player p returns nothing
     local integer base = GetPlayerId(p) * 4
     local integer n = 1
     loop
@@ -68,7 +67,10 @@ function WC3Poc_DeedChat takes nothing returns nothing
         endif
         set n = n + 1
     endloop
-    set p = null
+endfunction
+
+function WC3Poc_DeedChat takes nothing returns nothing
+    call WC3Poc_DeedRead(GetTriggerPlayer())
 endfunction
 
 // The same catalog drives the port board and the sponsor status readout.
@@ -215,8 +217,7 @@ function WC3Poc_CountryCommendationChat takes nothing returns nothing
     endif
 endfunction
 
-function WC3Poc_RankRead takes nothing returns nothing
-    local player p = GetTriggerPlayer()
+function WC3Poc_CountryRankRead takes player p returns nothing
     local integer i = GetPlayerId(p)
     local integer writ = WC3Poc_SponsorWritKind(p)
     local integer freight = WC3Poc_SponsorDispatchKind(p)
@@ -271,7 +272,10 @@ function WC3Poc_RankRead takes nothing returns nothing
         call WC3Poc_RankCommissionRead(p, i, sponsor, 17, "Rank 1 commission")
         call WC3Poc_RankCommissionRead(p, i, sponsor, 14, "Rank 5 commission")
     endif
-    set p = null
+endfunction
+
+function WC3Poc_RankRead takes nothing returns nothing
+    call WC3Poc_CountryRankRead(GetTriggerPlayer())
 endfunction
 
 function WC3Poc_DeedsInit takes nothing returns nothing

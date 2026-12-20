@@ -23,7 +23,7 @@ class DeedTests(unittest.TestCase):
             WC3Poc_Say=lambda p, msg: self.messages.append((p, msg)), I2S=str,
         )
         run_functions(self.s, [(SRC, "WC3Poc_" + name) for name in
-                               ("DeedTitle", "DeedRecord", "DragonDeed", "PalaceDeed", "TreasuryDeed", "DeedChat")])
+                               ("DeedTitle", "DeedRecord", "DragonDeed", "PalaceDeed", "TreasuryDeed", "DeedRead", "DeedChat")])
 
     def test_palaces_credit_only_ruler_and_ally_once(self):
         event = self.s["WC3Poc_PalaceDeed"]

@@ -30,7 +30,8 @@ class RecordsMenuTests(unittest.TestCase):
                  DialogAddButton=add, DialogClear=lambda *_:None, DialogDisplay=lambda *_:None,
                  I2S=str)
         for name in ("HistoryPage","RouteStartingHarbor","NextAction","StoryMenuBoard",
-                     "FreightMenuShow","ChartMenuShow","RoutePing","OriginalCameraReset","OldClueShow","LedgerShow"):
+                     "FreightMenuShow","ChartMenuShow","RoutePing","OriginalCameraReset","OldClueShow","LedgerShow","GazetteRead",
+                     "DoctrineRead","LegacyTraditionView","CountryRankRead","DeedRead","RouteInland"):
             g["WC3Poc_"+name] = lambda *args,name=name:calls.append((name,*args))
         run_functions(g,[(ROOT/"ports.j","WC3Poc_PortRecordedStory")]
                       +[(ROOT/"panel.j","WC3Poc_Records"+name) for name in ("Add","Show","Action","Click")])
@@ -64,3 +65,22 @@ class RecordsMenuTests(unittest.TestCase):
         show(0,0,3,1)
         click(0,0,b[1])
         self.assertEqual(calls[-1],("RoutePing",0,1,"Charted harbor",None))
+
+        # The actual click path exposes the original records and both live objectives;
+        # a foreign or consumed click cannot invoke any player's action.
+        for action, expected in (
+            (1, ("GazetteRead", 0)), (2, ("DoctrineRead", 0)),
+            (3, ("LegacyTraditionView", 0)), (4, ("CountryRankRead", 0)),
+            (5, ("DeedRead", 0)), (6, ("RouteInland", 0, False)),
+            (7, ("RouteInland", 0, True)),
+        ):
+            show(0,0,0,1)
+            click(0,0,b[13])
+            pressed = b[action]
+            count = len(calls)
+            click(1,1,pressed)
+            self.assertEqual(len(calls),count)
+            click(0,0,pressed)
+            self.assertEqual(calls[-1],expected)
+            click(0,0,pressed)
+            self.assertEqual(len(calls),count+1)

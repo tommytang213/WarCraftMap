@@ -79,18 +79,12 @@ function WC3Poc_LegacyTraditionView takes player p returns nothing
     endloop
 endfunction
 
-function WC3Poc_DoctrineChat takes nothing returns nothing
-    local player p = GetTriggerPlayer()
+function WC3Poc_DoctrineRead takes player p returns nothing
     local integer i = GetPlayerId(p)
     local integer land = WC3PocLandDrills[i]
     local integer sea = WC3PocSeaDrills[i]
     local integer f = 1
-    if GetEventPlayerChatString() == "-doctrine legacy" then
-        call WC3Poc_LegacyTraditionView(p)
-        set p = null
-        return
-    endif
-    call WC3Poc_Say(p, "Use -doctrine legacy to compare the original combat tracks. They are distinct from these service records.")
+    call WC3Poc_Say(p, "Original map traditions are listed separately in the harbor menu.")
     call WC3Poc_Say(p, "Land service: " + I2S(land) + ". Supplied Guards gain " + R2SW(WC3Poc_EffectiveService(land) * WC3PocGuardArmorPerService, 1, 1) + " armor; Bowmen gain " + I2S(R2I(WC3Poc_EffectiveService(land) * WC3PocBowDamagePerService)) + " base damage for Bowmen. Lancers use half the Guard armor bonus.")
     call WC3Poc_Say(p, "Sea service: " + I2S(sea) + ". All your Escorts gain " + I2S(R2I(WC3Poc_EffectiveService(sea) * WC3PocEscortDamagePerService)) + " damage, separate from individual veterancy.")
     call WC3Poc_Say(p, "Paid land watches and qualifying patrol victories train your command. Faction land service improves future inland forces; naval service improves new flotillas and guards.")
@@ -99,7 +93,14 @@ function WC3Poc_DoctrineChat takes nothing returns nothing
         call WC3Poc_Say(p, WC3PocFactionName[f] + " | land service: " + I2S(WC3PocFactionLandService[f]) + " | naval service: " + I2S(WC3PocFactionSeaService[f]))
         set f = f + 1
     endloop
-    set p = null
+endfunction
+
+function WC3Poc_DoctrineChat takes nothing returns nothing
+    if GetEventPlayerChatString() == "-doctrine legacy" then
+        call WC3Poc_LegacyTraditionView(GetTriggerPlayer())
+    else
+        call WC3Poc_DoctrineRead(GetTriggerPlayer())
+    endif
 endfunction
 
 function WC3Poc_DoctrineInit takes nothing returns nothing

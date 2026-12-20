@@ -21,3 +21,13 @@ irreversible actions; a stale menu, wrong unit or another player's selection
 must not spend or award anything. Test actual callbacks, confirm/cancel and
 negative cases, not only text or the presence of buttons. Native Reforged
 use and save/reload remain unrun unless separately authorized and observed.
+
+### Strategic records
+
+From **What can I do here? → Bulletins, traditions and war maps**, read the
+local gazette, command service, the original combat technology levels,
+country rank and privileges, and original milestones. Two distinct buttons
+mark the currently live offensive and defensive inland objectives. Clicking
+does not move a unit, place an order, grant rank, or alter any research.
+Country privilege status is readable here; the one-time sponsor reward
+redemption still needs a separate confirmed click path.

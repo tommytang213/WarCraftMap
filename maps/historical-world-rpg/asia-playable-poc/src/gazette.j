@@ -38,14 +38,13 @@ function WC3Poc_GazetteMinute takes nothing returns nothing
             set WC3PocGazetteUntil[n] = WC3PocCouncilRounds + WC3PocGazetteDuration[n]
             set WC3PocGazetteAskNow[k] = WC3PocGazetteAskNow[k] + WC3PocGazetteAsk[n]
             set WC3PocGazetteBidNow[k] = WC3PocGazetteBidNow[k] + WC3PocGazetteBid[n]
-            call WC3Poc_WorldAnnounce("Gazette: " + WC3PocGazetteTitle[n] + ". Type -gazette at the harbor for details.")
+            call WC3Poc_WorldAnnounce("Gazette: " + WC3PocGazetteTitle[n] + ". Open the local gazette in the harbor menu for details.")
         endif
         set n = n + 1
     endloop
 endfunction
 
-function WC3Poc_GazetteChat takes nothing returns nothing
-    local player p = GetTriggerPlayer()
+function WC3Poc_GazetteRead takes player p returns nothing
     local integer port = WC3Poc_LocalPort(p)
     local integer n = 1
     local boolean seen = false
@@ -60,7 +59,10 @@ function WC3Poc_GazetteChat takes nothing returns nothing
     if not seen then
         call WC3Poc_Say(p, "No active local bulletin. Visit a harbor named in the gazette to see its current bulletin.")
     endif
-    set p = null
+endfunction
+
+function WC3Poc_GazetteChat takes nothing returns nothing
+    call WC3Poc_GazetteRead(GetTriggerPlayer())
 endfunction
 
 function WC3Poc_GazetteInit takes nothing returns nothing

@@ -78,6 +78,24 @@ function WC3Poc_RouteStartingHarbor takes player p, boolean sea returns nothing
     endif
 endfunction
 
+function WC3Poc_RouteInland takes player p, boolean defense returns nothing
+    local integer f = WC3PocAllegiance[GetPlayerId(p)]
+    local integer port = 0
+    if defense then
+        set port = WC3Poc_DefensiveObjective(f)
+    else
+        set port = WC3Poc_WarObjective(f)
+    endif
+    if port > 0 then
+        call PingMinimapForPlayer(p, WC3PocFrontPostX[port], WC3PocFrontPostY[port], 5.0)
+        call WC3Poc_Say(p, "Marked the inland post at " + WC3PocPortName[port] + ".")
+    elseif defense then
+        call WC3Poc_Say(p, "No active defensive objective for your faction commission.")
+    else
+        call WC3Poc_Say(p, "No current objective for your faction commission.")
+    endif
+endfunction
+
 function WC3Poc_RoutesChat takes nothing returns nothing
     local player p = GetTriggerPlayer()
     local integer i = GetPlayerId(p)
@@ -129,22 +147,8 @@ function WC3Poc_RoutesChat takes nothing returns nothing
         else
             call WC3Poc_Say(p, "No current objective for your faction commission.")
         endif
-    elseif cmd == "-route front" then
-        set port = WC3Poc_WarObjective(WC3PocAllegiance[i])
-        if port != 0 then
-            call PingMinimapForPlayer(p, WC3PocFrontPostX[port], WC3PocFrontPostY[port], 5.0)
-            call WC3Poc_Say(p, "Marked the inland post at " + WC3PocPortName[port] + ".")
-        else
-            call WC3Poc_Say(p, "No current objective for your faction commission.")
-        endif
-    elseif cmd == "-route defense" then
-        set port = WC3Poc_DefensiveObjective(WC3PocAllegiance[i])
-        if port != 0 then
-            call PingMinimapForPlayer(p, WC3PocFrontPostX[port], WC3PocFrontPostY[port], 5.0)
-            call WC3Poc_Say(p, "Marked the inland post at " + WC3PocPortName[port] + ".")
-        else
-            call WC3Poc_Say(p, "No active defensive objective for your faction commission.")
-        endif
+    elseif cmd == "-route front" or cmd == "-route defense" then
+        call WC3Poc_RouteInland(p, cmd == "-route defense")
     elseif cmd == "-route captive" then
         if WC3Poc_CaptiveAboard(p, i) then
             call WC3Poc_RoutePing(p, WC3PocCaptiveBroker[i], "Prisoner exchange", WC3PocCaptiveEscort[i])

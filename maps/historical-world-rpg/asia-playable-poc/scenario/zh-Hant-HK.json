@@ -1071,7 +1071,6 @@
   ". Replaced pieces remain in your collection.": "。換下的部件保留在收藏中。",
   ". Support is optional.": "。捐助屬自願。",
   ". Support tier ": "。捐助等級 ",
-  ". Type -gazette at the harbor for details.": "。到港後輸入 -gazette 看詳情。",
   ". You can command multiple companions.": "。你可以指揮多名同伴。",
   ". You can now commission tier ": "。現可興辦 ",
   "/8 trust).": "/8 點信任）。",
@@ -1763,7 +1762,6 @@
   "Legacy cavalry": "原版騎兵傳統",
   "Legacy ranged": "原版射手傳統",
   ": not initialized": "：尚未啟動",
-  "Use -doctrine legacy to compare the original combat tracks. They are distinct from these service records.": "輸入 -doctrine legacy 可查閱原版戰鬥傳統，與本頁的服役紀錄分開。",
   "Defeated the sea dragon": "擊敗蛟龍",
   "Held six palaces with your alliance": "與盟友掌控六座皇宮",
   "Reached 5,000 gold in the original treasury": "原版財庫累積 5,000 金",
@@ -3472,5 +3470,15 @@
   " is ready. Claim it from Starter contracts.": "已完成。請在「起步合約」領取報酬。",
   "The watch is clear. Open Starter contracts to receive payment.": "守備任務已完成。請在「起步合約」領取報酬。",
   "Route complete. Open Starter contracts to receive payment.": "路線已完成。請在「起步合約」領取報酬。",
-  "Open the Harbor menu. In What can I do here?, mark the land approach or sea berth, then open Local stories when you arrive.": "請開啟「港務選單」。在「這裡可以做甚麼？」標記登岸點或泊位，抵達後開啟「本地故事」。"
+  "Open the Harbor menu. In What can I do here?, mark the land approach or sea berth, then open Local stories when you arrive.": "請開啟「港務選單」。在「這裡可以做甚麼？」標記登岸點或泊位，抵達後開啟「本地故事」。",
+  "Bulletins, traditions and war maps": "快報、傳統與戰線地圖",
+  "Read this harbor's gazette": "閱讀本港快報",
+  "Command and faction service": "統帥與勢力服役紀錄",
+  "Original map traditions": "原版軍事傳統",
+  "Original country rank and privileges": "原版國家官階與特權",
+  "Original campaign milestones": "原版戰役里程碑",
+  "Mark the offensive inland post": "標記進攻目標據點",
+  "Mark the defensive inland post": "標記防守目標據點",
+  ". Open the local gazette in the harbor menu for details.": "。到港後從港務選單閱讀本港快報。",
+  "Original map traditions are listed separately in the harbor menu.": "可在港務選單另行查閱原版軍事傳統。"
 }

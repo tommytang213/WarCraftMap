@@ -3548,6 +3548,16 @@ function WC3Poc_RecordsShow takes player p, integer i, integer view, integer pag
         call WC3Poc_RecordsAdd(i, 10, "Restore the original camera view")
         call WC3Poc_RecordsAdd(i, 11, "Original discoveries you have encountered")
         call WC3Poc_RecordsAdd(i, 12, "Starter contracts")
+        call WC3Poc_RecordsAdd(i, 13, "Bulletins, traditions and war maps")
+    elseif view == 4 then
+        call DialogSetMessage(WC3PocRecordsMenu[i], "Bulletins, traditions and war maps")
+        call WC3Poc_RecordsAdd(i, 1, "Read this harbor's gazette")
+        call WC3Poc_RecordsAdd(i, 2, "Command and faction service")
+        call WC3Poc_RecordsAdd(i, 3, "Original map traditions")
+        call WC3Poc_RecordsAdd(i, 4, "Original country rank and privileges")
+        call WC3Poc_RecordsAdd(i, 5, "Original campaign milestones")
+        call WC3Poc_RecordsAdd(i, 6, "Mark the offensive inland post")
+        call WC3Poc_RecordsAdd(i, 7, "Mark the defensive inland post")
     elseif view == 1 then
         set n = 1
         loop
@@ -3646,6 +3656,22 @@ function WC3Poc_RecordsAction takes player p, integer i, integer action returns 
             call WC3Poc_OldClueShow(p, i, 0)
         elseif action == 12 then
             call WC3Poc_LedgerShow(p, i, 0, 0)
+        elseif action == 13 then
+            call WC3Poc_RecordsShow(p, i, 4, 1)
+        endif
+    elseif view == 4 then
+        if action == 1 then
+            call WC3Poc_GazetteRead(p)
+        elseif action == 2 then
+            call WC3Poc_DoctrineRead(p)
+        elseif action == 3 then
+            call WC3Poc_LegacyTraditionView(p)
+        elseif action == 4 then
+            call WC3Poc_CountryRankRead(p)
+        elseif action == 5 then
+            call WC3Poc_DeedRead(p)
+        elseif action == 6 or action == 7 then
+            call WC3Poc_RouteInland(p, action == 7)
         endif
     elseif action == 7 and page > 1 then
         call WC3Poc_RecordsShow(p, i, view, page - 1)
