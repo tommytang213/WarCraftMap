@@ -118,35 +118,6 @@ class PanelTests(unittest.TestCase):
         s["WC3PocCarrier"][0] = "valid"
         self.assertEqual(view(0), 3)
 
-    def test_market_selection_rechecks_carrier_access_and_price(self):
-        visitor, port, cost, traffic = ["ship"], [2], [5], [True]
-        actual=[]
-        g=dict(WC3PocMarketMenuPort={0:2}, WC3PocMarketMenuVisitor={0:"ship"},
-               WC3PocCargoUsed={0:1}, WC3PocCarrier={0:"ship"}, WC3PocPortVisitor={0:"ship"},
-               WC3PocMarketMenuPrice={0:5,6:3}, ModuloInteger=lambda x,y:x%y, GetPlayerId=int,
-               WC3Poc_MarketPeekPort=lambda _:port[0], WC3Poc_PoliticalTradeOpen=lambda *_:traffic[0],
-               WC3Poc_BuyPrice=lambda *_:cost[0], WC3Poc_Bid=lambda *_:3, WC3Poc_Say=lambda *_:None,
-               WC3Poc_Trade=lambda *args:actual.append(args))
-        run_functions(g, [(SRC,"WC3Poc_MarketMenuCommit")])
-        commit=g["WC3Poc_MarketMenuCommit"]
-        self.assertFalse(commit(1,0,0))
-        port[0]=1
-        self.assertFalse(commit(0,0,0))
-        port[0]=2
-        g["WC3PocPortVisitor"][0]="different"
-        self.assertFalse(commit(0,0,0))
-        g["WC3PocPortVisitor"][0]=visitor[0]
-        traffic[0]=False
-        self.assertFalse(commit(0,0,0))
-        traffic[0]=True
-        cost[0]=6
-        self.assertFalse(commit(0,0,0))
-        self.assertEqual(actual,[])
-        cost[0]=5
-        self.assertTrue(commit(0,0,0))
-        self.assertTrue(commit(0,0,6))
-        self.assertEqual(actual,[(0,2,1,True),(0,2,1,False)])
-
     def test_story_click_keeps_scope_and_requires_explicit_abandon_confirmation(self):
         shown, branch, current, active = {0:20}, {0:41}, {0:20}, {0:41}
         calls=[]

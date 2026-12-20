@@ -26,7 +26,7 @@ class MerchantRuntimeTests(unittest.TestCase):
             WC3PocMarketGoods=6, WC3PocCouncilRounds=0, WC3Poc_PoliticalTradeOpen=lambda p, port: self.open,
         )
         units = ((SRC / "merchant.j", name) for name in ("LotBase", "LotUse", "LotUseRange", "LotAdd", "LotMarkIllicit", "HasIllicitPrefix"))
-        market = ((SRC / "market.j", name) for name in ("MarketPressureAtStock", "MarketPressure", "BuyPriceAtStock", "BuyPrice", "MarketLotEstimate", "Bid", "Trade", "FencePrice", "FenceSale"))
+        market = ((SRC / "market.j", name) for name in ("MarketPressureAtLevels", "MarketPressureAtStock", "MarketPressure", "BuyPriceAtLevels", "BuyPriceAtStock", "BuyPrice", "MarketLotEstimate", "BidAtDemand", "Bid", "Trade", "FencePrice", "FenceSale"))
         self.s["WC3PocMerchantRoutes"] = {}
         self.s["LoadInteger"] = lambda db, owner, route: db.get((owner, route), 0)
         self.s["SaveInteger"] = lambda db, owner, route, n: db.update({(owner, route):n})

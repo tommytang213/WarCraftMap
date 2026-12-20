@@ -454,7 +454,7 @@ class CommonwealthTests(unittest.TestCase):
             s.setdefault("WC3Poc"+field, defaultdict(int)).update(data)
         s.update(WC3PocMarketGoods=6, WC3Poc_AccordTariff=lambda *_:0)
         run_functions(s, [(SRC.parent/"market.j", "WC3Poc_"+n) for n in
-                          ("MarketPressureAtStock","BuyPriceAtStock","MarketLotEstimate")])
+                          ("MarketPressureAtLevels", "MarketPressureAtStock","BuyPriceAtLevels", "BuyPriceAtStock","MarketLotEstimate")])
         quote = lambda:s["WC3Poc_MarketLotEstimate"](0,8,4,3)
         self.found(0,0,4)
         sign, amend = s["WC3Poc_RecognitionSign"],s["WC3Poc_CommonwealthAmend"]

@@ -1287,10 +1287,8 @@
   "Fleet and companies": "船隊及陸軍",
   "Ports and charters": "港口及特許",
   "Companions and gear": "同伴及裝備",
-  "The harbor, carrier or trade access changed. No trade made.": "港口、運貨單位或貿易權限已變更，未有成交。",
-  "The price changed. Check the new offer before buying or selling.": "價格已變更，請先查看新報價再買賣。",
-  " | Buy 1 lot": " | 買入 1 批",
-  " | Sell 1 lot": " | 賣出 1 批",
+  " | Select a good to buy": " | 選擇要買入的貨物",
+  " | Select a good to sell": " | 選擇要賣出的貨物",
   " gold": " 金",
   "Buy: ": "買入：",
   "Sell: ": "賣出：",
@@ -3384,5 +3382,11 @@
   "Store several lots": "批量存入貨物",
   "Withdraw several lots": "批量提取貨物",
   "Warehouse lots moved: ": "已移動倉庫貨物批數：",
-  "Warehouse lots, carrier or capacity changed. Nothing moved.": "倉庫貨批、載具或容量有變，未移動任何貨物。"
+  "Warehouse lots, carrier or capacity changed. Nothing moved.": "倉庫貨批、載具或容量有變，未移動任何貨物。",
+  "Choose quantity to buy: ": "選擇購買批數：",
+  "Choose quantity to sell: ": "選擇出售批數：",
+  " lots | Exact total: ": " 批 | 確切總額：",
+  "No valid lots at this quote.": "目前無法按此報價交易。",
+  "Back to the market": "返回市場",
+  "Market price, carrier or eligible lots changed. Nothing traded.": "市場價格、載具或合資格貨批有變，未成交。"
 }

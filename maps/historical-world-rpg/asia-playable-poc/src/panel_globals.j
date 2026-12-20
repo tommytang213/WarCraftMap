@@ -6,7 +6,6 @@
     button array WC3PocMarketMenuButton
     button array WC3PocMarketMenuBack
     integer array WC3PocMarketMenuPort
-    integer array WC3PocMarketMenuPrice
     unit array WC3PocMarketMenuVisitor
     dialog array WC3PocStoryMenu
     button array WC3PocStoryMenuButton
@@ -164,3 +163,8 @@
     integer array WC3PocWarehouseBulkLimit
     integer array WC3PocWarehouseBulkBasis
     integer array WC3PocWarehouseBulkOrigin
+    integer array WC3PocMarketBulkChoice
+    integer array WC3PocMarketBulkLimit
+    integer array WC3PocMarketBulkPrice
+    integer array WC3PocMarketBulkBasis
+    integer array WC3PocMarketBulkOrigin

@@ -58,35 +58,6 @@ function WC3Poc_PanelMode takes integer i, dialog clicked, button choice returns
     return -1
 endfunction
 
-// The button is a single-lot offer, not permission to accept a new price,
-// different harbor, or different carrier after the dialog was rendered.
-function WC3Poc_MarketMenuCommit takes player p, integer i, integer choice returns boolean
-    local integer port = WC3PocMarketMenuPort[i]
-    local integer good = 1 + ModuloInteger(choice, 6)
-    local integer k = port * 16 + good
-    local boolean buy = choice < 6
-    local integer price = 0
-    local unit previous = WC3PocMarketMenuVisitor[i]
-    if choice < 0 or choice > 11 or port <= 0 or previous == null or GetPlayerId(p) != i or (WC3PocCargoUsed[i] > 0 and WC3PocCarrier[i] != previous) or WC3Poc_MarketPeekPort(p) != port or WC3PocPortVisitor[i] != previous or not WC3Poc_PoliticalTradeOpen(p, port) then
-        call WC3Poc_Say(p, "The harbor, carrier or trade access changed. No trade made.")
-        set previous = null
-        return false
-    endif
-    if buy then
-        set price = WC3Poc_BuyPrice(i, port, k)
-    else
-        set price = WC3Poc_Bid(i, port, k)
-    endif
-    if price != WC3PocMarketMenuPrice[i * 16 + choice] then
-        call WC3Poc_Say(p, "The price changed. Check the new offer before buying or selling.")
-        set previous = null
-        return false
-    endif
-    call WC3Poc_Trade(p, port, good, buy)
-    set previous = null
-    return true
-endfunction
-
 function WC3Poc_MarketMenuShow takes player p, integer i, boolean buying returns nothing
     local dialog page = WC3PocMarketMenu[i]
     local integer port = WC3Poc_MarketPeekPort(p)
@@ -96,21 +67,21 @@ function WC3Poc_MarketMenuShow takes player p, integer i, boolean buying returns
     local integer buy = 0
     local integer sell = 0
     local unit visitor = WC3PocPortVisitor[i]
+    set WC3PocMarketBulkChoice[i] = -1
     set WC3PocMarketMenuPort[i] = port
     set WC3PocMarketMenuVisitor[i] = visitor
     call DialogClear(page)
-    // Clear the old snapshot as well as its handles before issuing new buttons.
+    // Clear old handles before issuing new goods buttons.
     loop
         exitwhen g > 12
         set WC3PocMarketMenuButton[offset + g - 1] = null
-        set WC3PocMarketMenuPrice[offset + g - 1] = 0
         set g = g + 1
     endloop
     if port > 0 and visitor != null and WC3Poc_PoliticalTradeOpen(p, port) then
         if buying then
-            call DialogSetMessage(page, WC3PocPortName[port] + " | Buy 1 lot")
+            call DialogSetMessage(page, WC3PocPortName[port] + " | Select a good to buy")
         else
-            call DialogSetMessage(page, WC3PocPortName[port] + " | Sell 1 lot")
+            call DialogSetMessage(page, WC3PocPortName[port] + " | Select a good to sell")
         endif
         set g = 1
         loop
@@ -118,12 +89,10 @@ function WC3Poc_MarketMenuShow takes player p, integer i, boolean buying returns
             set post = port * 16 + g
             if buying and WC3PocMarketOffer[post] > 0 then
                 set buy = WC3Poc_BuyPrice(i, port, post)
-                set WC3PocMarketMenuPrice[offset + g - 1] = buy
                 set WC3PocMarketMenuButton[offset + g - 1] = DialogAddButton(page, "Buy: " + WC3PocGoodName[g] + " | " + I2S(buy) + " gold", 0)
             endif
             if not buying and WC3PocCargo[i * 16 + g] > 0 and WC3PocMarketDemand[post] > 0 then
                 set sell = WC3Poc_Bid(i, port, post)
-                set WC3PocMarketMenuPrice[offset + g + 5] = sell
                 set WC3PocMarketMenuButton[offset + g + 5] = DialogAddButton(page, "Sell: " + WC3PocGoodName[g] + " | " + I2S(sell) + " gold", 0)
             endif
             set g = g + 1
@@ -137,22 +106,158 @@ function WC3Poc_MarketMenuShow takes player p, integer i, boolean buying returns
     set page = null
 endfunction
 
+// Trace the same stock/demand transitions as consecutive Trade calls. Each
+// quote binds the marginal price and the ordered sellable lots, not an average.
+function WC3Poc_MarketBulkQuote takes player p, integer i, integer choice, integer wanted, boolean snapshot returns integer
+    local integer port = WC3PocMarketMenuPort[i]
+    local unit carrier = WC3PocMarketMenuVisitor[i]
+    local integer good = 1 + ModuloInteger(choice, 6)
+    local integer k = port * 16 + good
+    local integer dispatch = WC3PocDispatchActive[i]
+    local integer reserved = 0
+    local integer count = 0
+    local integer n = 0
+    local integer slot = 0
+    local integer base = WC3Poc_LotBase(i, good)
+    local integer price = 0
+    local integer sum = 0
+    local boolean buy = choice < 6
+    if choice < 0 or choice > 11 or port <= 0 or carrier == null or GetPlayerId(p) != i or wanted < 1 or wanted > 8 or (WC3PocCargoUsed[i] > 0 and WC3PocCarrier[i] != carrier) or WC3Poc_MarketPeekPort(p) != port or WC3PocPortVisitor[i] != carrier or not WC3Poc_PoliticalTradeOpen(p, port) then
+        set carrier = null
+        return -1
+    endif
+    if buy then
+        set count = IMinBJ(WC3PocMarketOffer[k], WC3Poc_HoldCapacity(i, carrier) - WC3PocCargoUsed[i])
+    else
+        if dispatch != 0 and WC3PocDispatchGood[dispatch] == good then
+            set reserved = WC3PocDispatchLots[dispatch]
+        endif
+        set count = IMinBJ(WC3PocMarketDemand[k], WC3PocCargo[i * 16 + good] - reserved)
+    endif
+    set carrier = null
+    if count < wanted then
+        return -1
+    endif
+    loop
+        exitwhen n >= wanted
+        set slot = i * 8 + n
+        if buy then
+            set price = WC3Poc_BuyPriceAtStock(i, port, k, WC3PocMarketOffer[k] - n)
+        else
+            if WC3PocLotIllicit[base + reserved + n] then
+                return -1
+            endif
+            set price = WC3Poc_BidAtDemand(i, port, k, WC3PocMarketDemand[k] - n)
+            if snapshot then
+                set WC3PocMarketBulkBasis[slot] = WC3PocLotBasis[base + reserved + n]
+                set WC3PocMarketBulkOrigin[slot] = WC3PocLotOrigin[base + reserved + n]
+            elseif WC3PocMarketBulkBasis[slot] != WC3PocLotBasis[base + reserved + n] or WC3PocMarketBulkOrigin[slot] != WC3PocLotOrigin[base + reserved + n] then
+                return -1
+            endif
+        endif
+        if snapshot then
+            set WC3PocMarketBulkPrice[slot] = price
+        elseif WC3PocMarketBulkPrice[slot] != price then
+            return -1
+        endif
+        set sum = sum + price
+        set n = n + 1
+    endloop
+    return sum
+endfunction
+
+function WC3Poc_MarketBulkCommit takes player p, integer i, integer wanted returns boolean
+    local integer choice = WC3PocMarketBulkChoice[i]
+    local integer port = WC3PocMarketMenuPort[i]
+    local integer good = 1 + ModuloInteger(choice, 6)
+    local integer total = 0
+    local integer n = 0
+    if wanted < 1 or wanted > WC3PocMarketBulkLimit[i] then
+        return false
+    endif
+    set total = WC3Poc_MarketBulkQuote(p, i, choice, wanted, false)
+    if total < 0 then
+        call WC3Poc_Say(p, "Market price, carrier or eligible lots changed. Nothing traded.")
+        return false
+    elseif choice < 6 and GetPlayerState(p, PLAYER_STATE_RESOURCE_GOLD) < total then
+        call WC3Poc_Say(p, "Not enough gold. Nothing changed.")
+        return false
+    endif
+    // Warcraft dispatches this synchronized action as one callback; no timer
+    // or other order runs between the validated lots.
+    loop
+        exitwhen n >= wanted
+        call WC3Poc_Trade(p, port, good, choice < 6)
+        set n = n + 1
+    endloop
+    return true
+endfunction
+
+function WC3Poc_MarketBulkShow takes player p, integer i, integer choice returns nothing
+    local integer n = 0
+    local integer total = 0
+    local integer good = 1 + ModuloInteger(choice, 6)
+    local dialog page = WC3PocMarketMenu[i]
+    set WC3PocMarketBulkChoice[i] = choice
+    set WC3PocMarketBulkLimit[i] = 0
+    call DialogClear(page)
+    loop
+        exitwhen n >= 12
+        set WC3PocMarketMenuButton[i * 16 + n] = null
+        set n = n + 1
+    endloop
+    if choice < 6 then
+        call DialogSetMessage(page, "Choose quantity to buy: " + WC3PocGoodName[good])
+    else
+        call DialogSetMessage(page, "Choose quantity to sell: " + WC3PocGoodName[good])
+    endif
+    set n = 1
+    loop
+        exitwhen n > 8
+        set total = WC3Poc_MarketBulkQuote(p, i, choice, n, true)
+        exitwhen total < 0
+        set WC3PocMarketMenuButton[i * 16 + n - 1] = DialogAddButton(page, I2S(n) + " lots | Exact total: " + I2S(total) + " gold", 0)
+        set WC3PocMarketBulkLimit[i] = n
+        set n = n + 1
+    endloop
+    if WC3PocMarketBulkLimit[i] == 0 then
+        call DialogSetMessage(page, "No valid lots at this quote.")
+    endif
+    set WC3PocMarketMenuBack[i] = DialogAddButton(page, "Back to the market", 27)
+    call DialogDisplay(p, page, true)
+    set page = null
+endfunction
+
 function WC3Poc_MarketMenuClick takes player p, integer i, button clicked returns nothing
     local integer n = 0
+    local integer k = 0
+    local integer choice = WC3PocMarketBulkChoice[i]
     if clicked == null then
         return
     endif
     if clicked == WC3PocMarketMenuBack[i] then
         call DialogDisplay(p, WC3PocMarketMenu[i], false)
-        call DialogDisplay(p, WC3PocHarborPanel[i], true)
+        if choice >= 0 then
+            call WC3Poc_MarketMenuShow(p, i, choice < 6)
+        else
+            call DialogDisplay(p, WC3PocHarborPanel[i], true)
+        endif
         return
     endif
     loop
         exitwhen n >= 12
         if clicked == WC3PocMarketMenuButton[i * 16 + n] then
-            set WC3PocMarketMenuButton[i * 16 + n] = null
-            call WC3Poc_MarketMenuCommit(p, i, n)
-            call WC3Poc_MarketMenuShow(p, i, n < 6)
+            loop
+                exitwhen k >= 12
+                set WC3PocMarketMenuButton[i * 16 + k] = null
+                set k = k + 1
+            endloop
+            if choice >= 0 then
+                call WC3Poc_MarketBulkCommit(p, i, n + 1)
+                call WC3Poc_MarketMenuShow(p, i, choice < 6)
+            else
+                call WC3Poc_MarketBulkShow(p, i, n)
+            endif
             return
         endif
         set n = n + 1

@@ -89,9 +89,8 @@ endfunction
 
 // Each single-lot movement changes at most one price step. This common
 // component moves both quotes without inverting their spread.
-function WC3Poc_MarketPressureAtStock takes integer port, integer k, integer stock returns integer
+function WC3Poc_MarketPressureAtLevels takes integer port, integer k, integer stock, integer wanted returns integer
     local integer cap = WC3PocOfferCap[k]
-    local integer wanted = WC3PocMarketDemand[k]
     local integer need = WC3PocDemandCap[k]
     local integer step = 0
     if cap >= 4 and stock <= cap / 4 then
@@ -108,12 +107,16 @@ function WC3Poc_MarketPressureAtStock takes integer port, integer k, integer sto
     return step
 endfunction
 
+function WC3Poc_MarketPressureAtStock takes integer port, integer k, integer stock returns integer
+    return WC3Poc_MarketPressureAtLevels(port, k, stock, WC3PocMarketDemand[k])
+endfunction
+
 function WC3Poc_MarketPressure takes integer port, integer k returns integer
     return WC3Poc_MarketPressureAtStock(port, k, WC3PocMarketOffer[k])
 endfunction
 
-function WC3Poc_BuyPriceAtStock takes integer i, integer port, integer k, integer stock returns integer
-    local integer base = WC3PocOfferPrice[k] + WC3PocGazetteAskNow[k] + WC3Poc_MarketPressureAtStock(port, k, stock) - IMaxBJ(WC3Poc_AccordTariff(i, port), WC3Poc_RecognitionTariff(i, port))
+function WC3Poc_BuyPriceAtLevels takes integer i, integer port, integer k, integer stock, integer wanted returns integer
+    local integer base = WC3PocOfferPrice[k] + WC3PocGazetteAskNow[k] + WC3Poc_MarketPressureAtLevels(port, k, stock, wanted) - IMaxBJ(WC3Poc_AccordTariff(i, port), WC3Poc_RecognitionTariff(i, port))
     local integer rep = WC3PocPortRespect[i * 32 + port]
     if WC3PocPiracyRiskUntil[port] > WC3PocCouncilRounds then
         set base = base + 1
@@ -124,6 +127,10 @@ function WC3Poc_BuyPriceAtStock takes integer i, integer port, integer k, intege
         return IMaxBJ(3, base + 2)
     endif
     return IMaxBJ(3, base)
+endfunction
+
+function WC3Poc_BuyPriceAtStock takes integer i, integer port, integer k, integer stock returns integer
+    return WC3Poc_BuyPriceAtLevels(i, port, k, stock, WC3PocMarketDemand[k])
 endfunction
 
 function WC3Poc_BuyPrice takes integer i, integer port, integer k returns integer
@@ -148,8 +155,8 @@ function WC3Poc_MarketLotEstimate takes integer i, integer port, integer good, i
     return total
 endfunction
 
-function WC3Poc_Bid takes integer i, integer port, integer k returns integer
-    local integer base = WC3PocBidPrice[k] + WC3PocGazetteBidNow[k] + WC3Poc_MarketPressure(port, k)
+function WC3Poc_BidAtDemand takes integer i, integer port, integer k, integer wanted returns integer
+    local integer base = WC3PocBidPrice[k] + WC3PocGazetteBidNow[k] + WC3Poc_MarketPressureAtLevels(port, k, WC3PocMarketOffer[k], wanted)
     if WC3PocPiracyRiskUntil[port] > WC3PocCouncilRounds then
         set base = base - 1
     endif
@@ -157,7 +164,11 @@ function WC3Poc_Bid takes integer i, integer port, integer k returns integer
         set base = base + 1
     endif
     // A 2-gold spread survives the immediate 1-step change after a purchase.
-    return IMaxBJ(1, IMinBJ(base, WC3Poc_BuyPrice(i, port, k) - 2))
+    return IMaxBJ(1, IMinBJ(base, WC3Poc_BuyPriceAtLevels(i, port, k, WC3PocMarketOffer[k], wanted) - 2))
+endfunction
+
+function WC3Poc_Bid takes integer i, integer port, integer k returns integer
+    return WC3Poc_BidAtDemand(i, port, k, WC3PocMarketDemand[k])
 endfunction
 
 function WC3Poc_Trade takes player p, integer port, integer good, boolean buy returns nothing

@@ -47,8 +47,8 @@ class ScenarioPriceStressTests(unittest.TestCase):
                      WC3Poc_AccordTariff=lambda *_:tariff[0],
                      WC3Poc_RecognitionTariff=lambda *_:tariff[1])
         run_functions(state, [(HERE / "src/market.j", "WC3Poc_"+n) for n in
-                              ("MarketPressureAtStock", "MarketPressure",
-                               "BuyPriceAtStock", "BuyPrice", "Bid")])
+                              ("MarketPressureAtLevels", "MarketPressureAtStock", "MarketPressure",
+                               "BuyPriceAtLevels", "BuyPriceAtStock", "BuyPrice", "BidAtDemand", "Bid")])
         buy, bid = state["WC3Poc_BuyPrice"], state["WC3Poc_Bid"]
         for harbor in ports:
             port = harbor["port"]
