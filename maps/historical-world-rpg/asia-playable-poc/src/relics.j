@@ -54,7 +54,7 @@ function WC3Poc_RelicClaim takes player p, integer i, integer n returns nothing
         call WC3Poc_Say(p, WC3PocRelicSource[n] + " Claim at " + WC3PocPortName[port] + " when trade is open.")
     else
         set WC3PocRelicOwned[i * 32 + n] = true
-        call WC3Poc_Say(p, "Recovered " + WC3PocRelicName[n] + ". Use -relic equip " + I2S(n) + " N to equip companion N.")
+        call WC3Poc_Say(p, "Recovered " + WC3PocRelicName[n] + ". Choose a wearer from your accessory collection.")
     endif
 endfunction
 

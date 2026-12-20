@@ -2212,11 +2212,232 @@ function WC3Poc_CrewMenuClick takes player p, integer i, button clicked returns 
     endloop
 endfunction
 
+function WC3Poc_AccessoryAdd takes integer i, integer action, string label returns nothing
+    set WC3PocAccessoryButton[i * 24 + action] = DialogAddButton(WC3PocAccessoryMenu[i], label, 0)
+endfunction
+
+function WC3Poc_AccessoryShow takes player p, integer i, integer page, integer n, integer crew, integer pending returns nothing
+    local integer maxPage = (WC3PocRelicCount + 5) / 6
+    local integer action = 0
+    local integer slot = i * 32 + n
+    local integer old = WC3PocRelicWearer[slot]
+    local integer row = 0
+    local integer port = WC3PocRelicPort[n]
+    local unit u = WC3PocCrewUnit[i * 8 + crew]
+    local unit prior = WC3PocCrewUnit[i * 8 + old]
+    local string label = ""
+    call DialogClear(WC3PocAccessoryMenu[i])
+    loop
+        exitwhen action >= 24
+        set WC3PocAccessoryButton[i * 24 + action] = null
+        set action = action + 1
+    endloop
+    set WC3PocAccessoryPage[i] = page
+    set WC3PocAccessoryId[i] = n
+    set WC3PocAccessoryCrew[i] = crew
+    set WC3PocAccessoryPending[i] = pending
+    set WC3PocAccessoryWearer[i] = old
+    set WC3PocAccessoryOwned[i] = WC3PocRelicOwned[slot]
+    set WC3PocAccessoryRefined[i] = WC3PocRelicRefined[slot]
+    set WC3PocAccessoryReplaced[i] = WC3PocRelicAtCrew[i * 8 + crew]
+    set WC3PocAccessoryUser[i] = u
+    set WC3PocAccessoryPrior[i] = prior
+    set WC3PocAccessoryWitness[i] = null
+    if page == 0 then
+        call DialogSetMessage(WC3PocAccessoryMenu[i], "Inventory and equipment")
+        call WC3Poc_AccessoryAdd(i, 18, "Inspect my bags, cargo and warehouse")
+        call WC3Poc_AccessoryAdd(i, 19, "Open the accessory collection")
+    elseif n == 0 then
+        call DialogSetMessage(WC3PocAccessoryMenu[i], "Accessory collection " + I2S(page) + "/" + I2S(maxPage))
+        set action = 1
+        loop
+            set row = (page - 1) * 6 + action
+            exitwhen action > 6 or row > WC3PocRelicCount
+            set label = WC3PocRelicName[row]
+            if WC3PocRelicOwned[i * 32 + row] then
+                set label = label + " (in your collection)"
+            endif
+            call WC3Poc_AccessoryAdd(i, action, label)
+            set action = action + 1
+        endloop
+        if page > 1 then
+            call WC3Poc_AccessoryAdd(i, 7, "Previous accessory page")
+        endif
+        if page < maxPage then
+            call WC3Poc_AccessoryAdd(i, 8, "Next accessory page")
+        endif
+    else
+        set label = WC3PocRelicName[n] + " | " + WC3PocRelicGrade[n] + " | +" + I2S(WC3PocRelicValue[n] + WC3PocRelicRefined[slot]) + " " + WC3Poc_RelicStatLabel(n)
+        if pending > 0 then
+            if pending == 1 then
+                set port = WC3Poc_FindPort(p, u)
+                set label = WC3PocCrewName[crew] + ": " + WC3PocRelicName[n] + " | " + WC3PocPortName[port]
+                if old > 0 then
+                    set label = label + " | Currently worn by " + WC3PocCrewName[old]
+                endif
+                if WC3PocAccessoryReplaced[i] > 0 then
+                    set label = label + " | Returns to collection: " + WC3PocRelicName[WC3PocAccessoryReplaced[i]]
+                endif
+                set WC3PocAccessoryWitness[i] = u
+            elseif pending == 2 then
+                set port = WC3Poc_FindPort(p, prior)
+                set label = "Store accessory: " + WC3PocRelicName[n]
+                set WC3PocAccessoryWitness[i] = prior
+            else
+                set label = "Refine for 65 gold and 10 lumber: " + WC3PocRelicName[n]
+                if WC3Poc_FindPortMatching(p, null, port) == port then
+                    set WC3PocAccessoryWitness[i] = WC3PocPortVisitor[i]
+                endif
+            endif
+            call WC3Poc_AccessoryAdd(i, 20, "Confirm accessory action")
+            call WC3Poc_AccessoryAdd(i, 21, "Cancel accessory action")
+        elseif not WC3PocRelicOwned[slot] then
+            call WC3Poc_AccessoryAdd(i, 9, "Read how to earn this accessory")
+            if WC3Poc_RelicAvailable(i, n) and WC3Poc_FindPortMatching(p, null, port) == port and WC3Poc_PoliticalTradeOpen(p, port) then
+                set WC3PocAccessoryWitness[i] = WC3PocPortVisitor[i]
+                call WC3Poc_AccessoryAdd(i, 10, "Claim this accessory")
+            endif
+        elseif crew > 0 then
+            call WC3Poc_AccessoryAdd(i, 9, "Compare with this companion's accessory")
+            if crew != old then
+                call WC3Poc_AccessoryAdd(i, 10, "Review equip or transfer")
+            endif
+            call WC3Poc_AccessoryAdd(i, 17, "Choose another companion")
+        else
+            set action = 1
+            loop
+                exitwhen action > WC3PocCrewCount
+                if WC3Poc_CrewAlive(WC3PocCrewUnit[i * 8 + action], p) then
+                    call WC3Poc_AccessoryAdd(i, 10 + action, WC3PocCrewName[action])
+                endif
+                set action = action + 1
+            endloop
+            if old > 0 then
+                call WC3Poc_AccessoryAdd(i, 15, "Review storing the accessory")
+            endif
+            if WC3PocRelicRefined[slot] == 0 then
+                call WC3Poc_AccessoryAdd(i, 16, "Review workshop refinement")
+            endif
+            call WC3Poc_AccessoryAdd(i, 17, "Back to the collection")
+        endif
+        call DialogSetMessage(WC3PocAccessoryMenu[i], label)
+    endif
+    set WC3PocAccessoryPort[i] = port
+    call WC3Poc_AccessoryAdd(i, 0, "Back to the logbook")
+    call DialogDisplay(p, WC3PocAccessoryMenu[i], true)
+    set u = null
+    set prior = null
+endfunction
+
+function WC3Poc_AccessoryAction takes player p, integer i, integer action returns nothing
+    local integer page = WC3PocAccessoryPage[i]
+    local integer n = WC3PocAccessoryId[i]
+    local integer c = WC3PocAccessoryCrew[i]
+    local integer pending = WC3PocAccessoryPending[i]
+    local integer slot = i * 32 + n
+    local integer old = WC3PocRelicWearer[slot]
+    local integer port = WC3PocAccessoryPort[i]
+    local unit u = WC3PocCrewUnit[i * 8 + c]
+    local unit prior = WC3PocCrewUnit[i * 8 + old]
+    if action == 0 then
+        call DialogDisplay(p, WC3PocHarborPanel[i], true)
+    elseif page == 0 then
+        if action == 18 then
+            call WC3Poc_PanelInventory(p, i)
+        elseif action == 19 then
+            call WC3Poc_AccessoryShow(p, i, 1, 0, 0, 0)
+        endif
+    elseif n == 0 then
+        if action >= 1 and action <= 6 and (page - 1) * 6 + action <= WC3PocRelicCount then
+            call WC3Poc_AccessoryShow(p, i, page, (page - 1) * 6 + action, 0, 0)
+        elseif action == 7 and page > 1 then
+            call WC3Poc_AccessoryShow(p, i, page - 1, 0, 0, 0)
+        elseif action == 8 and page * 6 < WC3PocRelicCount then
+            call WC3Poc_AccessoryShow(p, i, page + 1, 0, 0, 0)
+        endif
+    elseif n <= WC3PocRelicCount then
+        if action == 21 then
+            call WC3Poc_AccessoryShow(p, i, page, n, c, 0)
+        elseif action == 17 then
+            if c > 0 then
+                call WC3Poc_AccessoryShow(p, i, page, n, 0, 0)
+            else
+                call WC3Poc_AccessoryShow(p, i, page, 0, 0, 0)
+            endif
+        elseif action == 9 and pending == 0 then
+            if c > 0 and u == WC3PocAccessoryUser[i] then
+                call WC3Poc_RelicCompare(p, i, n, c)
+            else
+                call WC3Poc_Say(p, WC3PocRelicSource[n] + " Claim at " + WC3PocPortName[WC3PocRelicPort[n]] + " when trade is open.")
+            endif
+        elseif WC3PocAccessoryOwned[i] == WC3PocRelicOwned[slot] and old == WC3PocAccessoryWearer[i] and prior == WC3PocAccessoryPrior[i] and WC3PocAccessoryRefined[i] == WC3PocRelicRefined[slot] and u == WC3PocAccessoryUser[i] and WC3PocRelicAtCrew[i * 8 + c] == WC3PocAccessoryReplaced[i] then
+            if not WC3PocRelicOwned[slot] then
+                if action == 10 and WC3PocAccessoryWitness[i] != null and WC3Poc_FindPortMatching(p, null, port) == port and WC3PocPortVisitor[i] == WC3PocAccessoryWitness[i] then
+                    call WC3Poc_RelicClaim(p, i, n)
+                    call WC3Poc_AccessoryShow(p, i, page, n, 0, 0)
+                endif
+            elseif pending == 0 then
+                if action > 10 and action <= 10 + WC3PocCrewCount and c == 0 and WC3Poc_CrewAlive(WC3PocCrewUnit[i * 8 + action - 10], p) then
+                    call WC3Poc_AccessoryShow(p, i, page, n, action - 10, 0)
+                elseif action == 10 and c > 0 and WC3Poc_CrewAlive(u, p) then
+                    call WC3Poc_AccessoryShow(p, i, page, n, c, 1)
+                elseif action == 15 and old > 0 and WC3Poc_CrewAlive(prior, p) then
+                    call WC3Poc_AccessoryShow(p, i, page, n, 0, 2)
+                elseif action == 16 then
+                    call WC3Poc_AccessoryShow(p, i, page, n, 0, 3)
+                endif
+            elseif action == 20 then
+                if port > 0 and WC3PocAccessoryWitness[i] != null then
+                    if pending == 1 and WC3Poc_CrewAlive(u, p) and WC3Poc_FindPort(p, u) == port then
+                        call WC3Poc_RelicEquip(p, i, n, c)
+                    elseif pending == 2 and WC3Poc_CrewAlive(prior, p) and WC3Poc_FindPort(p, prior) == port then
+                        call WC3Poc_RelicUnequip(p, i, n)
+                    elseif pending == 3 and WC3Poc_FindPortMatching(p, null, port) == port and WC3PocPortVisitor[i] == WC3PocAccessoryWitness[i] then
+                        call WC3Poc_RelicRefine(p, i, n)
+                    endif
+                endif
+                call WC3Poc_AccessoryShow(p, i, page, n, c, 0)
+            endif
+        else
+            call WC3Poc_Say(p, "Accessory or wearer changed. No action taken.")
+        endif
+    endif
+    set u = null
+    set prior = null
+endfunction
+
+function WC3Poc_AccessoryClick takes player p, integer i, button clicked returns nothing
+    local integer action = 0
+    local integer k = 0
+    if clicked == null then
+        return
+    endif
+    loop
+        exitwhen action >= 24
+        if clicked == WC3PocAccessoryButton[i * 24 + action] then
+            loop
+                exitwhen k >= 24
+                set WC3PocAccessoryButton[i * 24 + k] = null
+                set k = k + 1
+            endloop
+            call DialogDisplay(p, WC3PocAccessoryMenu[i], false)
+            call WC3Poc_AccessoryAction(p, i, action)
+            return
+        endif
+        set action = action + 1
+    endloop
+endfunction
+
 function WC3Poc_PanelClick takes nothing returns nothing
     local player p = GetTriggerPlayer()
     local integer i = GetPlayerId(p)
     local integer mode = 0
     if i < 0 or i >= 12 then
+        set p = null
+        return
+    endif
+    if GetClickedDialog() != null and GetClickedDialog() == WC3PocAccessoryMenu[i] then
+        call WC3Poc_AccessoryClick(p, i, GetClickedButton())
         set p = null
         return
     endif
@@ -2299,7 +2520,7 @@ function WC3Poc_PanelClick takes nothing returns nothing
         elseif mode == 12 then
             call DialogDisplay(p, WC3PocHarborPanel[i], true)
         elseif mode == 14 then
-            call WC3Poc_PanelInventory(p, i)
+            call WC3Poc_AccessoryShow(p, i, 0, 0, 0, 0)
         elseif mode == 15 then
             call WC3Poc_ChartMenuShow(p, i, false)
         elseif mode == 16 or mode == 17 then
@@ -2389,6 +2610,8 @@ function WC3Poc_PanelInit takes nothing returns nothing
             set WC3PocHarborPanelOption[key + 13] = DialogAddButton(details, "Back to the map", 27)
             call TriggerRegisterDialogEvent(click, details)
             call TriggerRegisterDialogEvent(click, picker)
+            set WC3PocAccessoryMenu[i] = DialogCreate()
+            call TriggerRegisterDialogEvent(click, WC3PocAccessoryMenu[i])
             set WC3PocCrewMenu[i] = DialogCreate()
             call TriggerRegisterDialogEvent(click, WC3PocCrewMenu[i])
             set WC3PocChartMenu[i] = DialogCreate()

@@ -110,3 +110,17 @@
     integer array WC3PocCrewMenuGold
     integer array WC3PocCrewMenuLumber
     unit array WC3PocCrewMenuWitness
+    dialog array WC3PocAccessoryMenu
+    button array WC3PocAccessoryButton
+    integer array WC3PocAccessoryPage
+    integer array WC3PocAccessoryId
+    integer array WC3PocAccessoryCrew
+    integer array WC3PocAccessoryPending
+    integer array WC3PocAccessoryPort
+    integer array WC3PocAccessoryWearer
+    integer array WC3PocAccessoryRefined
+    integer array WC3PocAccessoryReplaced
+    boolean array WC3PocAccessoryOwned
+    unit array WC3PocAccessoryUser
+    unit array WC3PocAccessoryPrior
+    unit array WC3PocAccessoryWitness

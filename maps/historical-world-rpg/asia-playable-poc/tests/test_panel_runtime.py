@@ -20,7 +20,7 @@ class PanelTests(unittest.TestCase):
                  WC3PocResearchMenu={0:"r0",1:"r1"},
                  WC3PocCouncilMenu={0:"g0",1:"g1"},
                  WC3PocDiplomacyMenu={0:"v0",1:"v1"},
-                 WC3PocCrewMenu={0:"u0",1:"u1"}, WC3PocChartMenu={0:"e0",1:"e1"}, WC3Poc_ChartMenuClick=lambda *args:pages.append(("chart click",*args)),
+                 WC3PocAccessoryMenu={0:"a0",1:"a1"}, WC3PocCrewMenu={0:"u0",1:"u1"}, WC3PocChartMenu={0:"e0",1:"e1"}, WC3Poc_ChartMenuClick=lambda *args:pages.append(("chart click",*args)),
                  WC3Poc_CrewMenuClick=lambda *args:pages.append(("crew click",*args)), WC3Poc_CrewMenuShow=lambda *args:pages.append(("crew open",*args)),
                  WC3Poc_DiplomacyClick=lambda *args:pages.append(("diplomacy click",*args)),
                  WC3Poc_DiplomacyShow=lambda *args:pages.append(("diplomacy",*args)),
@@ -51,7 +51,7 @@ class PanelTests(unittest.TestCase):
                  WC3Poc_PortJournal=lambda *args:pages.append(("journal",*args)),
                  WC3Poc_PortBoard=lambda *args: pages.append(("stories", *args)),
                  WC3Poc_DispatchBoard=lambda *args: pages.append(("freight", *args)),
-                 WC3Poc_PanelInventory=lambda *args:pages.append(("inventory",*args)), WC3Poc_ChartMenuShow=lambda *args:pages.append(("chart",*args)),
+                 WC3Poc_AccessoryClick=lambda *args:pages.append(("accessory click",*args)), WC3Poc_AccessoryShow=lambda *args:pages.append(("inventory",*args)), WC3Poc_ChartMenuShow=lambda *args:pages.append(("chart",*args)),
                  WC3Poc_LocalPort=lambda p: 3, WC3Poc_NextAction=lambda *args: pages.append(("next", *args)))
         run_functions(s, [(SRC, "WC3Poc_Panel" + name) for name in ("Mode", "Open", "Click")])
         s["WC3Poc_PanelOpen"]()
@@ -96,7 +96,7 @@ class PanelTests(unittest.TestCase):
         for tab in ("inventory","chart"):
             active.update(dialog="p0",button=tab)
             s["WC3Poc_PanelClick"]()
-            self.assertEqual(pages[-1],(tab,0,0,False) if tab == "chart" else (tab,0,0))
+            self.assertEqual(pages[-1],(tab,0,0,False) if tab == "chart" else (tab,0,0,0,0,0,0))
         last=len(pages)
         active.update(dialog="p0",button="journal")
         s["WC3Poc_PanelClick"]()
