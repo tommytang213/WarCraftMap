@@ -40,7 +40,7 @@ class StoryIntegrationTests(unittest.TestCase):
         self.s["WC3PocStoryTitle"][self.n] = self.row["title"]
         for port in catalog["ports"]:
             self.s["WC3PocPortName"][port["id"]] = port["name"]
-        self.s["WC3PocGoodName"].update({1:"Rice",4:"Sailcloth",6:"Hardwood"})
+        self.s["WC3PocGoodName"].update({1:"Rice",2:"Porcelain",3:"Silk",4:"Sailcloth",5:"Cloves",6:"Hardwood"})
         for i, route in enumerate(self.row["routes"]):
             b = self.n*2+i
             mapping = dict(Destination="destination", CostGold="costGold", CostLumber="costLumber",
@@ -212,6 +212,62 @@ class StoryIntegrationTests(unittest.TestCase):
         s["WC3PocLocalReserve"][1]=3
         self.assertTrue(open_gate(109,0))
         self.assertEqual(self.costs,[])
+
+    def test_rank_one_commission_uses_actual_branch_and_does_not_pay_twice(self):
+        from port_catalog import compile_ports
+        import re
+
+        catalog = json.loads((HERE / "scenario/ports.json").read_text())
+        events = json.loads((HERE / "scenario/chronicle.json").read_text())
+        ports = compile_ports(catalog, (SRC / "ports.j").read_bytes(), [e["id"] for e in events]).decode("ascii")
+        identity = SRC / "country_identity.j"
+        for n, p, sponsor in ((171, 0, 7), (172, 2, 10), (173, 4, 11)):
+            for side in (0, 1):
+                with self.subTest(story=n, side=side):
+                    self.setUp()
+                    g = self.s
+                    for name, idx, literal in re.findall(r"set (WC3PocStory\w+)\[(\d+)\] = (.+)", ports):
+                        g.setdefault(name, defaultdict(int))[int(idx)] = json.loads(literal)
+                    ties = {(p,sponsor),(sponsor,p)}
+                    g.update(IsPlayerAlly=lambda a,b:(a,b) in ties, WC3PocOriginalRank=defaultdict(int),
+                             WC3PocStoryCount=len(catalog["stories"]), ModuloInteger=lambda a,b:a%b,
+                             WC3PocStorySeed=0)
+                    run_functions(g, [(identity,x) for x in ("WC3Poc_OriginalSponsor","WC3Poc_SponsorPetition")])
+                    run_functions(g, [(SRC / "ports.j", "WC3Poc_" + suffix) for suffix in
+                                      ("StoryIsOffered","StoryStory")])
+                    row = catalog["stories"][n-1]
+                    route = row["routes"][side]
+                    self.owners.update({"captain":p, "decoy":p})
+                    self.positions.update({"captain":row["port"], "decoy":row["port"]})
+                    g["WC3Poc_StoryStory"](p,p,n)
+                    self.assertEqual(g["WC3PocCurrentStory"][p],0)
+                    g["WC3PocOriginalRank"][p] = 1
+                    g["WC3Poc_StoryStory"](p,p,n)
+                    self.assertEqual(g["WC3PocCurrentStory"][p],n)
+                    ties.remove((sponsor,p))
+                    g["WC3Poc_StoryPick"](p,p,side)
+                    self.assertEqual(self.costs,[])
+                    ties.add((sponsor,p))
+                    g["WC3PocStoryPreferredTraveler"][p] = "captain"
+                    g["WC3Poc_StoryPick"](p,p,side)
+                    charge = (p,route["costGold"],route["costLumber"])
+                    self.assertEqual(self.costs,[charge])
+                    self.assertEqual(g["WC3PocStoryTraveler"][p],"captain")
+                    ties.remove((sponsor,p))  # Already committed; no retroactive invalidation.
+                    self.positions["captain"] = 0
+                    self.positions["decoy"] = route["destination"]
+                    g["WC3Poc_StoryClose"](p,p,True)
+                    self.assertEqual(self.costs,[charge])
+                    self.positions["captain"] = route["destination"]
+                    g["WC3Poc_StoryClose"](p,p,True)
+                    self.assertEqual(g["WC3PocStoryResult"][p*256+n],2*n+side)
+                    self.assertEqual(g["WC3PocStoryWorldBranch"][n],2*n+side)
+                    ties.add((sponsor,p))
+                    g["WC3PocOriginalRank"][p] = 5
+                    self.positions["captain"] = row["port"]
+                    g["WC3Poc_StoryStory"](p,p,n)
+                    g["WC3Poc_StoryClose"](p,p,True)
+                    self.assertEqual(self.costs,[charge,(p,-route["rewardGold"],-route["rewardLumber"])])
 
     def test_compiled_cargo_choices_change_dated_markets_only_in_their_own_branch(self):
         from port_catalog import compile_history, compile_ports
