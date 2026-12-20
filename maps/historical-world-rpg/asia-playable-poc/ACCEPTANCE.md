@@ -1429,3 +1429,10 @@ The existing source stock debit, actual berth arrival, shortage/capacity,
 blockade, raid and exact-escort checks apply. A connected static water
 corridor does not establish that either route completes within the live
 voyage window; exercise both round trips in Reforged.
+
+Port-yard refits and repairs, haven maintenance, and local ship recovery
+use the same exact-hull assignment check. An Escort attached to an active
+merchant convoy or patrol cannot use these services to change its stats,
+repair or jump position. Another unassigned hull is not blocked merely
+because its captain has a mission active. Refusal spends no treasury,
+stock, cooldown, fitting or recovery allowance.

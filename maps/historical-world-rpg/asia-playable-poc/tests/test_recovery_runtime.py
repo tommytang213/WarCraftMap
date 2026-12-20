@@ -62,7 +62,7 @@ class RecoveryProtectionTests(unittest.TestCase):
 class ShipRecoveryTests(unittest.TestCase):
     def test_recovery_requires_recent_safe_berth_and_same_unassigned_ship(self):
         keys = ("Ship LastBerthShip LastBerthPort LastBerthAt PortBerthX PortBerthY UnstuckAgain "
-                "StoryTraveler ExploreScout Carrier DispatchCarrier CaptiveEscort PatrolShip")
+                "StoryTraveler ExploreScout Carrier DispatchCarrier CaptiveEscort PatrolPort PatrolShip EscortAssignment ImportEscortHull")
         s = {f"WC3Poc{k}": defaultdict(int) for k in keys.split()}
         s["WC3PocShip"][1] = "ship"
         s["WC3PocPortBerthX"][1] = 1000.0
@@ -77,8 +77,9 @@ class ShipRecoveryTests(unittest.TestCase):
                  LoadInteger=lambda h, k, s: h.get(k, 0),
                  SetUnitPosition=lambda u,x,y: where.update(x=1300.0 if where["blocked_destination"] else x, y=y),
                  SetUnitX=lambda u,x: where.update(x=x), SetUnitY=lambda u,y: where.update(y=y))
-        run_functions(s, [(SRC, "WC3Poc_" + n) for n in
-                         ("RecoveryShipLive", "RecoveryRememberBerth", "RecoveryShip")])
+        run_functions(s, [(SRC.with_name("ship_assignment.j"), "WC3Poc_ShipAssigned")] +
+                      [(SRC, "WC3Poc_" + n) for n in
+                       ("RecoveryShipLive", "RecoveryRememberBerth", "RecoveryShip")])
         remember, unstuck = s["WC3Poc_RecoveryRememberBerth"], s["WC3Poc_RecoveryShip"]
         remember(0, 1)
         self.assertEqual(s["WC3PocLastBerthPort"][1], 1)
@@ -86,6 +87,12 @@ class ShipRecoveryTests(unittest.TestCase):
         s["WC3PocCarrier"][0] = "ship"
         self.assertFalse(unstuck(0, 0, 1))
         s["WC3PocCarrier"][0] = None
+        s["WC3PocEscortAssignment"][0] = 3
+        s["WC3PocImportEscortHull"][3] = "ship"
+        self.assertFalse(unstuck(0, 0, 1))
+        self.assertEqual(where["x"],1080.0)
+        self.assertEqual(s["WC3PocUnstuckAgain"][0],0)
+        s["WC3PocImportEscortHull"][3] = "other ship"  # Do not block unrelated hulls.
         s["WC3PocShip"][1] = "replacement"
         self.assertFalse(unstuck(0, 0, 1))
         s["WC3PocShip"][1] = "ship"

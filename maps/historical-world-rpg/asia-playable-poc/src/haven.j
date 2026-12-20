@@ -36,7 +36,7 @@ function WC3Poc_HavenRepair takes player p, integer i, integer port returns noth
     local real maxhp = 0.0
     if not WC3Poc_HavenMemberAt(p, i, port) then
         call WC3Poc_Say(p, "A patch requires an active berth in this haven.")
-    elseif WC3PocPatrolPort[i] != 0 then
+    elseif WC3Poc_ShipAssigned(i, key, escort) then
         call WC3Poc_Say(p, "Finish the active sortie before repairing a ship at a haven.")
     elseif WC3PocCouncilRounds < WC3PocHavenRepairAfter[i] then
         call WC3Poc_Say(p, "The haven's repair berth is still on cooldown.")

@@ -10,7 +10,7 @@ SRC = Path(__file__).resolve().parents[1] / "src"
 class MerchantJunkTests(unittest.TestCase):
     def setUp(self):
         keys = ("Ship ShipClass PortRespect ResearchStage PortBerthX PortBerthY ShipXP ShipFreight "
-                "ShipLaunchDamage ShipLaunchSpeed ShipBraced ShipRigged ShipDrilled ShipSelected SeaDrills PatrolPort PatrolShip OriginalRank SponsorWritSpent")
+                "ShipLaunchDamage ShipLaunchSpeed ShipBraced ShipRigged ShipDrilled ShipSelected SeaDrills PatrolPort PatrolShip EscortAssignment ImportEscortHull OriginalRank SponsorWritSpent")
         self.s = {f"WC3Poc{k}": defaultdict(int) for k in keys.split()}
         self.s["WC3PocPortRespect"][2] = 6
         self.gold, self.lumber, self.near, self.disallow = 500, 60, 2, False
@@ -36,7 +36,7 @@ class MerchantJunkTests(unittest.TestCase):
             I2R=float, R2I=int, I2S=str, IMinBJ=min, RMinBJ=min, WC3PocEscortDamagePerService=1.25,
         )
         names = ("ShipName", "Shipyard", "ShipCommission", "Refit", "InstallRig", "RegisterShip", "VeteranBonus", "ConvoySpeedBonus", "VeteranUpdate", "VeteranFreight")
-        run_functions(self.s, [(SRC / "service_curve.j", "WC3Poc_EffectiveService")])
+        run_functions(self.s, [(SRC / "service_curve.j", "WC3Poc_EffectiveService"), (SRC / "ship_assignment.j", "WC3Poc_ShipAssigned")])
         run_functions(self.s, [(SRC / "naval.j", "WC3Poc_" + n) for n in names] +
                       [(SRC / "market.j", "WC3Poc_HoldCapacity")] +
                       [(SRC / "country_identity.j", "WC3Poc_OriginalSponsor")] +

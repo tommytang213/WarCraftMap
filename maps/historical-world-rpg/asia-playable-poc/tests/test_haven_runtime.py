@@ -32,7 +32,7 @@ class HavenTests(unittest.TestCase):
             WC3Poc_FindPortMatching=lambda p, u, port: self.escort_port,
             SetWidgetLife=lambda u, hp: setattr(self, "hp", hp), I2R=float, RMinBJ=min,
         )
-        run_functions(self.s, [(SRC, f"WC3Poc_Haven{name}") for name in
+        run_functions(self.s, [(SRC.with_name("ship_assignment.j"), "WC3Poc_ShipAssigned")] + [(SRC, f"WC3Poc_Haven{name}") for name in
                               ("Site", "MemberAt", "Join", "Leave", "Repair")] +
                       [(SRC.with_name("naval.j"), f"WC3Poc_{name}") for name in ("HavenRig", "InstallRig")] +
                       [(SRC.with_name("market.j"), "WC3Poc_FencePrice"), (SRC.with_name("prize.j"), "WC3Poc_HavenReport")])
@@ -73,9 +73,15 @@ class HavenTests(unittest.TestCase):
         repair(0, 0, 3)
         self.escort_port = 3
         self.s["WC3PocPatrolPort"][0] = 3
+        self.s["WC3PocPatrolShip"][0] = 2
         repair(0, 0, 3)
         self.assertEqual(self.costs, [50])
         self.s["WC3PocPatrolPort"][0] = 0
+        self.s["WC3PocEscortAssignment"][0] = 1
+        self.s["WC3PocImportEscortHull"][1] = "escort"
+        repair(0, 0, 3)
+        self.assertEqual((self.hp,self.costs,self.s["WC3PocMarketOffer"][54]),(100.0,[50],2))
+        self.s["WC3PocImportEscortHull"][1] = "another escort"
         repair(0, 0, 3)
         self.assertEqual(self.hp, 300.0)
         self.assertEqual(self.s["WC3PocMarketOffer"][54], 1)
@@ -123,6 +129,29 @@ class HavenTests(unittest.TestCase):
         self.assertEqual((self.costs, self.rig_updates, s["WC3PocMarketOffer"][54]), ([85], [2], 2))
         self.assertTrue(s["WC3PocShipRigged"][2])
         self.assertFalse(s["WC3PocShipRigged"][3])
+
+    def test_ordinary_yard_does_not_charge_or_repair_a_convoy_escort(self):
+        s = self.s
+        s.update(GetPlayerId=int, WC3Poc_FindPort=lambda *_:3, WC3Poc_Shipyard=lambda *_:True,
+                 WC3PocShipBraced=defaultdict(bool), WC3PocShipDrilled=defaultdict(bool),
+                 WC3PocShipXP=defaultdict(int), WC3Poc_SponsorRefitCost=self.pay,
+                 BlzSetUnitMaxHP=lambda *_:None, BlzSetUnitArmor=lambda *_:None,
+                 BlzGetUnitArmor=lambda *_:0., BlzSetUnitAttackCooldown=lambda *_:None,
+                 BlzGetUnitAttackCooldown=lambda *_:1., RMaxBJ=max, R2I=int)
+        run_functions(s, [(SRC.with_name("naval.j"), "WC3Poc_Refit")])
+        s["WC3PocEscortAssignment"][0] = 1
+        s["WC3PocImportEscortHull"][1] = "escort"
+        for kind in range(1,5):
+            s["WC3Poc_Refit"](0,kind)
+        self.assertEqual(self.costs,[])
+        self.assertEqual(self.hp,100.0)
+        self.assertFalse(s["WC3PocShipBraced"][2])
+        self.assertFalse(s["WC3PocShipRigged"][2])
+        self.assertFalse(s["WC3PocShipDrilled"][2])
+        s["WC3PocImportEscortHull"][1] = "another escort"
+        s["WC3Poc_Refit"](0,4)
+        self.assertEqual(self.hp,500.0)
+        self.assertEqual(self.costs,[28])
 
     def test_member_report_matches_fence_quote_without_reserving_or_charging(self):
         s = self.s

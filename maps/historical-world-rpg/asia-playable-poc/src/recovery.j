@@ -63,7 +63,7 @@ function WC3Poc_RecoveryShip takes player p, integer i, integer n returns boolea
         set u = null
         return false
     endif
-    if WC3PocUnstuckAgain[i] > WC3PocRecoveryClock or GetUnitCurrentOrder(u) != 0 or LoadInteger(WC3PocRecentCombat, GetHandleId(u), 0) > WC3PocRecoveryClock or u == WC3PocStoryTraveler[i] or u == WC3PocExploreScout[i] or u == WC3PocCarrier[i] or u == WC3PocDispatchCarrier[i] or u == WC3PocCaptiveEscort[i] or WC3PocPatrolShip[i] == key then
+    if WC3PocUnstuckAgain[i] > WC3PocRecoveryClock or GetUnitCurrentOrder(u) != 0 or LoadInteger(WC3PocRecentCombat, GetHandleId(u), 0) > WC3PocRecoveryClock or u == WC3PocStoryTraveler[i] or u == WC3PocExploreScout[i] or u == WC3PocCarrier[i] or u == WC3PocDispatchCarrier[i] or u == WC3PocCaptiveEscort[i] or WC3Poc_ShipAssigned(i, key, u) then
         set u = null
         return false
     endif

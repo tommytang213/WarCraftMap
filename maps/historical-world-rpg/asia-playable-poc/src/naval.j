@@ -193,12 +193,11 @@ function WC3Poc_HavenRig takes player p, integer i returns nothing
     local integer key = WC3PocShipSelected[i]
     local unit escort = WC3PocShip[key]
     local integer timber = port * 16 + 6
-    local integer route = WC3PocEscortAssignment[i]
     if not WC3Poc_HavenMemberAt(p, i, port) then
         call WC3Poc_Say(p, "Rigging requires an active berth in this haven.")
     elseif key <= i * 8 or key > i * 8 + 6 or WC3PocShipClass[key] != 2 or escort == null or GetUnitTypeId(escort) == 0 or GetOwningPlayer(escort) != p or GetWidgetLife(escort) <= 0.405 or IsUnitHidden(escort) or IsUnitLoaded(escort) or WC3Poc_FindPortMatching(p, escort, port) != port then
         call WC3Poc_Say(p, "Bring your selected, living Escort to the haven berth.")
-    elseif (WC3PocPatrolPort[i] != 0 and WC3PocPatrolShip[i] == key) or (route > 0 and WC3PocImportEscortHull[route] == escort) then
+    elseif WC3Poc_ShipAssigned(i, key, escort) then
         call WC3Poc_Say(p, "Finish this Escort's current mission before fitting new rigging.")
     elseif WC3PocShipRigged[key] then
         call WC3Poc_Say(p, "This Escort already has upgraded rigging. Nothing charged.")
@@ -228,7 +227,7 @@ function WC3Poc_Refit takes player p, integer kind returns nothing
         call WC3Poc_Say(p, "Bring your selected ship to a yard that supports this class.")
     elseif not WC3Poc_PoliticalTradeOpen(p, port) then
         call WC3Poc_Say(p, "This harbor has closed its shipyard to you. Nothing charged.")
-    elseif WC3PocPatrolPort[i] != 0 and WC3PocPatrolShip[i] == key then
+    elseif WC3Poc_ShipAssigned(i, key, u) then
         call WC3Poc_Say(p, "The assigned Escort cannot refit or repair until its sortie ends.")
     elseif kind == 1 and not WC3PocShipBraced[key] then
         if WC3Poc_SponsorRefitCost(p, 1, 95, 18) then
