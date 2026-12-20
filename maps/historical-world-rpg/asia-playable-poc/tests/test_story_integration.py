@@ -479,6 +479,20 @@ class StoryIntegrationTests(unittest.TestCase):
                 self.assertFalse(gate(69 - side, 0))
                 self.assertFalse(gate(68 + side, 1))
                 play(68 + side, side)
+                # Hangzhou's other early Imjin quest also diverges, without
+                # folding either captain into the earlier Nagasaki path.
+                for sequel in (207, 208):
+                    self.assertFalse(gate(sequel, 0))
+                play(67, side)
+                self.assertFalse(gate(208 - side, 0))
+                self.assertFalse(gate(207 + side, 1))
+                if side == 0:
+                    ledger, field = g["WC3PocPoliticalDefense"], 2
+                else:
+                    ledger, field = g["WC3PocOfferCap"], 4 * 16 + 1
+                before = ledger[field]
+                play(207 + side, 0)
+                self.assertEqual(ledger[field], before + 1)
                 self.assertFalse(gate(112, 0))
                 advance(g["WC3PocHistoryStartDate"][johor], 100000)
                 play(112, side)

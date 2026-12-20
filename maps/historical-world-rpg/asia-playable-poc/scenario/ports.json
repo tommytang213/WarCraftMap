@@ -8238,6 +8238,92 @@
           }
         }
       ]
+    },
+    {
+      "id": 207,
+      "port": 2,
+      "gate": {
+        "kind": "priorStory",
+        "value": {
+          "story": 67,
+          "side": 0
+        }
+      },
+      "title": "The Paid Receipt",
+      "brief": "Quanzhou has the named payer's signature. The port clerk wants to know who will check the bags before the relief order leaves.",
+      "routes": [
+        {
+          "destination": 2,
+          "costGold": 9,
+          "costLumber": 0,
+          "rewardGold": 34,
+          "rewardLumber": 0,
+          "reputation": 4,
+          "label": "Keep a public inspection post by the rice landing",
+          "outcome": "The port watch checks the order against the paid receipt. Returning crews can use the same safe landing.",
+          "impact": {
+            "kind": "defense",
+            "good": 0
+          }
+        },
+        {
+          "destination": 3,
+          "costGold": 12,
+          "costLumber": 0,
+          "rewardGold": 42,
+          "rewardLumber": 1,
+          "reputation": 3,
+          "label": "Ask Wenzhou for sailcloth on a separate paid bill",
+          "outcome": "Wenzhou takes a separate order for sailcloth covers. The rice buyers keep their original claim.",
+          "impact": {
+            "kind": "demand",
+            "good": 4
+          }
+        }
+      ]
+    },
+    {
+      "id": 208,
+      "port": 4,
+      "gate": {
+        "kind": "priorStory",
+        "value": {
+          "story": 67,
+          "side": 1
+        }
+      },
+      "title": "After the Rain",
+      "brief": "The new weighing shelter kept the sacks dry. Its keeper has one empty rack that can serve either families or visiting repair crews.",
+      "routes": [
+        {
+          "destination": 4,
+          "costGold": 8,
+          "costLumber": 1,
+          "rewardGold": 30,
+          "rewardLumber": 0,
+          "reputation": 4,
+          "label": "Open the empty rack for small public rice orders",
+          "outcome": "The keeper sets aside bags for small purchases, adding rice to the local market.",
+          "impact": {
+            "kind": "offer",
+            "good": 1
+          }
+        },
+        {
+          "destination": 3,
+          "costGold": 10,
+          "costLumber": 1,
+          "rewardGold": 39,
+          "rewardLumber": 1,
+          "reputation": 3,
+          "label": "Send surplus shelter timber to Wenzhou's repair crews",
+          "outcome": "The repair crews release sound offcuts for local sale. Nothing comes out of the rice reserve.",
+          "impact": {
+            "kind": "offer",
+            "good": 6
+          }
+        }
+      ]
     }
   ]
 }
