@@ -6978,6 +6978,132 @@
           }
         }
       ]
+    },
+    {
+      "id": 177,
+      "port": 5,
+      "gate": {
+        "kind": "milestone",
+        "value": "poc_tayouan_english_orders"
+      },
+      "title": "A Sample under Two Seals",
+      "brief": "New English buyers request silk samples. A clerk wants to hold every bale under one signature. Two local sellers refuse to tie their goods to each other's debts.",
+      "routes": [
+        {
+          "destination": 5,
+          "costGold": 19,
+          "costLumber": 0,
+          "rewardGold": 48,
+          "rewardLumber": 0,
+          "reputation": 4,
+          "label": "Pay for a separate witnessed rack at Tayouan",
+          "outcome": "Local weavers regain their marked bundles. The display pieces no longer hold back ordinary silk sales.",
+          "impact": {
+            "kind": "offer",
+            "good": 3
+          }
+        },
+        {
+          "destination": 9,
+          "costGold": 25,
+          "costLumber": 2,
+          "rewardGold": 63,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Find an independent sample buyer in Haojing",
+          "outcome": "A Haojing broker opens a ceramic sample order with its own receipts and no claim on the deposited silk.",
+          "impact": {
+            "kind": "demand",
+            "good": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": 178,
+      "port": 5,
+      "gate": {
+        "kind": "priorStory",
+        "value": {
+          "story": 177,
+          "side": 0
+        }
+      },
+      "title": "The Rack after the Inspection",
+      "brief": "After the samples leave, boat crews ask the weavers to keep a corner of the rack for ordinary sail repairs.",
+      "routes": [
+        {
+          "destination": 5,
+          "costGold": 14,
+          "costLumber": 0,
+          "rewardGold": 36,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Leave the rack open for sailcloth offcuts",
+          "outcome": "Crews can buy useful cuts without paying for a full new roll.",
+          "impact": {
+            "kind": "offer",
+            "good": 4
+          }
+        },
+        {
+          "destination": 6,
+          "costGold": 20,
+          "costLumber": 0,
+          "rewardGold": 48,
+          "rewardLumber": 0,
+          "reputation": 4,
+          "label": "Send the rack pattern to a Ryukyu carpenter",
+          "outcome": "The carpenter orders hardwood by the piece; Tayouan keeps the original rack.",
+          "impact": {
+            "kind": "demand",
+            "good": 6
+          }
+        }
+      ]
+    },
+    {
+      "id": 179,
+      "port": 9,
+      "gate": {
+        "kind": "priorStory",
+        "value": {
+          "story": 177,
+          "side": 1
+        }
+      },
+      "title": "The Second Receipt at Haojing",
+      "brief": "The broker keeps the unclaimed breakage in a separate book. Porters ask for a way to sell damaged crates without turning their wages into a guarantee.",
+      "routes": [
+        {
+          "destination": 9,
+          "costGold": 15,
+          "costLumber": 0,
+          "rewardGold": 39,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Release the sound bowls crate by crate",
+          "outcome": "The sound bowls reach local buyers; the broken ones stay on the broker's account.",
+          "impact": {
+            "kind": "offer",
+            "good": 2
+          }
+        },
+        {
+          "destination": 8,
+          "costGold": 22,
+          "costLumber": 0,
+          "rewardGold": 54,
+          "rewardLumber": 0,
+          "reputation": 4,
+          "label": "Fund separate packing cloth from Manila",
+          "outcome": "A Manila shop takes a cloth order without inheriting the old breakage claim.",
+          "impact": {
+            "kind": "demand",
+            "good": 4
+          }
+        }
+      ]
     }
   ]
 }

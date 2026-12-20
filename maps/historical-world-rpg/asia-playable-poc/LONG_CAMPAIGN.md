@@ -351,3 +351,17 @@ over Haojing or Manila.
 
 The widest spacing now falls between 1666-12-19 and 1673-12-30:
 5.62 hours on the original unpaused clock, not measured playtime.
+
+The [British Library East India Company factory records](https://searcharchives.bl.uk/catalog/040-000175257)
+attest to 1670 Taiwan correspondence. The [Taiwan History Museum's
+historic account](https://taiwanoverseas.nmth.gov.tw/archives/74f6b318-2b82-41ef-ae7e-bd0009a36a8f)
+records English access to warehouses under Zheng Jing. The July board day
+and all individual terms in the sample dispute are fictional, not the date
+or terms of a treaty. A witnessed 1661 Tayouan silk tally lowers the local
+price in this voyage. The captain can secure a separate local silk rack
+or commission a new Haojing ceramics order. Each settlement opens a
+separate follow-up for that captain. No native sovereignty transfers and
+no historical trade privileges are granted to the player.
+
+With this 36th dated opening, the widest date span is 1635-01-01 to
+1641-01-14, about 4.83 hours on the original unpaused campaign clock.

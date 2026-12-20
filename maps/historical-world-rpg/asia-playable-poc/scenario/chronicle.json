@@ -523,6 +523,31 @@
     "source": "https://sejarah-nusantara.anri.go.id/corpusdiplomaticum_contracts_search/?areaName=Makassar&q="
   },
   {
+    "id": "poc_tayouan_english_orders",
+    "year": 1670,
+    "campaignDate": "1670-07-01",
+    "round": 73,
+    "port": 5,
+    "good": 3,
+    "condition": "works",
+    "duration": 7,
+    "title": "New English buyers ask for samples at Tayouan",
+    "open": "In this voyage, local sheds separate new silk samples from ordinary consignments.",
+    "closed": "In this voyage, silk sellers hold back stock while the new brokers decide whose seal to accept.",
+    "normalAsk": 0,
+    "normalBid": 0,
+    "divertedAsk": 2,
+    "divertedBid": -1,
+    "source": "https://searcharchives.bl.uk/catalog/040-000175257",
+    "legacy": {
+      "story": 146,
+      "side": 0,
+      "ask": -1,
+      "bid": 1,
+      "text": "Alternate outcome: two witnessed signatures from the earlier register let small silk sellers clear their own lots."
+    }
+  },
+  {
     "id": "poc_feudatory_crisis",
     "year": 1673,
     "campaignDate": "1673-12-30",
