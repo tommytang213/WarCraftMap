@@ -7860,6 +7860,258 @@
           }
         }
       ]
+    },
+    {
+      "id": 198,
+      "port": 7,
+      "gate": {
+        "kind": "milestone",
+        "value": "poc_dongnai_awning_renewal"
+      },
+      "title": "A Second Bench at the Landing",
+      "brief": "The mending table has space for a second workbench. Fund public panels in Hue or buy sailcloth separately for Pasalun crews.",
+      "routes": [
+        {
+          "destination": 7,
+          "costGold": 16,
+          "rewardGold": 42,
+          "costLumber": 0,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Fund offcut panels at the new Hue bench",
+          "outcome": "The new bench sells panels in sizes small crews can afford and keeps separate receipts.",
+          "impact": {
+            "kind": "offer",
+            "good": 4
+          }
+        },
+        {
+          "destination": 10,
+          "costGold": 23,
+          "rewardGold": 53,
+          "costLumber": 0,
+          "rewardLumber": 0,
+          "reputation": 4,
+          "label": "Order spare sailcloth for the Pasalun quay",
+          "outcome": "The Pasalun quay buys to stock its own benches and does not charge the original passengers.",
+          "impact": {
+            "kind": "demand",
+            "good": 4
+          }
+        }
+      ]
+    },
+    {
+      "id": 199,
+      "port": 7,
+      "gate": {
+        "kind": "priorStory",
+        "value": {
+          "story": 198,
+          "side": 0
+        }
+      },
+      "title": "The Benchkeeper's Dry Planks",
+      "brief": "The spare panels are selling. The benchkeeper can add a raised shelf or order weatherproof pottery jars from Quanzhou.",
+      "routes": [
+        {
+          "destination": 7,
+          "costGold": 13,
+          "rewardGold": 38,
+          "costLumber": 0,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Raise the workbench and sell the unused boards",
+          "outcome": "The repair panels stay above the floor, and unwanted boards go for sale in their own right.",
+          "impact": {
+            "kind": "offer",
+            "good": 6
+          }
+        },
+        {
+          "destination": 2,
+          "costGold": 23,
+          "rewardGold": 55,
+          "costLumber": 0,
+          "rewardLumber": 0,
+          "reputation": 4,
+          "label": "Ask Quanzhou potters for lidded jars",
+          "outcome": "The jars are paid for as their own shipment, not charged to the sailors buying panels.",
+          "impact": {
+            "kind": "demand",
+            "good": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": 200,
+      "port": 10,
+      "gate": {
+        "kind": "priorStory",
+        "value": {
+          "story": 198,
+          "side": 1
+        }
+      },
+      "title": "Two Bundles under One Roof",
+      "brief": "The Pasalun quay has the cloth. Sell a reserve locally or place a second order in Manila when demand exceeds it.",
+      "routes": [
+        {
+          "destination": 10,
+          "costGold": 16,
+          "rewardGold": 42,
+          "costLumber": 0,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Put marked cloth bundles into public sale",
+          "outcome": "Stamped bundles can be sold even when the original factor is absent.",
+          "impact": {
+            "kind": "offer",
+            "good": 4
+          }
+        },
+        {
+          "destination": 8,
+          "costGold": 24,
+          "rewardGold": 55,
+          "costLumber": 0,
+          "rewardLumber": 0,
+          "reputation": 4,
+          "label": "Commission new Manila cloth for the shortage",
+          "outcome": "Manila sells a new lot on separate terms and does not lay claim to the Pasalun depot.",
+          "impact": {
+            "kind": "demand",
+            "good": 4
+          }
+        }
+      ]
+    },
+    {
+      "id": 201,
+      "port": 2,
+      "gate": {
+        "kind": "milestone",
+        "value": "poc_quanzhou_crate_audit"
+      },
+      "title": "The Boxes without a Buyer",
+      "brief": "A buyer rejected the porcelain, but the boxes themselves are sound. Record a local sale or pay to ship genuinely spare crates to Haojing.",
+      "routes": [
+        {
+          "destination": 2,
+          "costGold": 17,
+          "rewardGold": 42,
+          "costLumber": 0,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Post a separate list of sound empty boxes",
+          "outcome": "Small sellers can buy crates without accepting responsibility for the goods they once held.",
+          "impact": {
+            "kind": "offer",
+            "good": 6
+          }
+        },
+        {
+          "destination": 9,
+          "costGold": 23,
+          "rewardGold": 55,
+          "costLumber": 0,
+          "rewardLumber": 0,
+          "reputation": 4,
+          "label": "Offer independently cleared boxes to Haojing",
+          "outcome": "Haojing places a new timber order and checks the crate receipts, not the old goods.",
+          "impact": {
+            "kind": "demand",
+            "good": 6
+          }
+        }
+      ]
+    },
+    {
+      "id": 202,
+      "port": 2,
+      "gate": {
+        "kind": "priorStory",
+        "value": {
+          "story": 201,
+          "side": 0
+        }
+      },
+      "title": "Clear Timber, Clear Price",
+      "brief": "The timber price is public. Keep replacement boxes openly available, or order new cloth liners from Wenzhou.",
+      "routes": [
+        {
+          "destination": 2,
+          "costGold": 14,
+          "rewardGold": 39,
+          "costLumber": 0,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Hold two sizes of boxes for walk-up buyers",
+          "outcome": "The stall offers new boxes immediately, with no claim on the older shipment.",
+          "impact": {
+            "kind": "offer",
+            "good": 6
+          }
+        },
+        {
+          "destination": 3,
+          "costGold": 21,
+          "rewardGold": 50,
+          "costLumber": 0,
+          "rewardLumber": 0,
+          "reputation": 4,
+          "label": "Buy new liners from the Wenzhou weavers",
+          "outcome": "The purchase opens a new cloth order in Wenzhou and names the buyer on its own bill.",
+          "impact": {
+            "kind": "demand",
+            "good": 4
+          }
+        }
+      ]
+    },
+    {
+      "id": 203,
+      "port": 9,
+      "gate": {
+        "kind": "priorStory",
+        "value": {
+          "story": 201,
+          "side": 1
+        }
+      },
+      "title": "The Boxmaker at the Short Pier",
+      "brief": "The last empty boxes are in Haojing. The boxmaker can finish replacements here or source ceramic weights from Guangzhou.",
+      "routes": [
+        {
+          "destination": 9,
+          "costGold": 15,
+          "rewardGold": 41,
+          "costLumber": 0,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Finish replacement boxes and sell offcuts",
+          "outcome": "The offcuts and boxes are entered separately, so buyers can take what they actually need.",
+          "impact": {
+            "kind": "offer",
+            "good": 6
+          }
+        },
+        {
+          "destination": 1,
+          "costGold": 23,
+          "rewardGold": 54,
+          "costLumber": 0,
+          "rewardLumber": 0,
+          "reputation": 4,
+          "label": "Place a Guangzhou order for new ceramic weights",
+          "outcome": "The new weights answer a new order and leave all the rejected porcelain claims closed.",
+          "impact": {
+            "kind": "demand",
+            "good": 2
+          }
+        }
+      ]
     }
   ]
 }

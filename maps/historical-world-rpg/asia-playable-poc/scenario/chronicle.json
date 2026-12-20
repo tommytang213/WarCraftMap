@@ -673,6 +673,31 @@
     }
   },
   {
+    "id": "poc_dongnai_awning_renewal",
+    "year": 1682,
+    "campaignDate": "1682-03-01",
+    "round": 76,
+    "port": 7,
+    "good": 4,
+    "condition": "works",
+    "duration": 7,
+    "title": "Hue reopens the southbound mending table",
+    "open": "In this fictional port dispute, separate repair vouchers keep sailcloth arriving for both the old moorings and the new crews.",
+    "closed": "In this fictional port dispute, one wet storage shed delays orders. Buyers pay more for the few dry bundles.",
+    "normalAsk": 0,
+    "normalBid": 1,
+    "divertedAsk": 2,
+    "divertedBid": -1,
+    "source": "https://dongnai.gov.vn/vi/news/chuong-trinh-ke-hoach-phat-trien-ktxh/320-nam-hinh-thanh-va-phat-trien-vung-dat-bien-hoa-dong-nai-net-son-toa-sang-muon-doi-6496.html",
+    "legacy": {
+      "story": 144,
+      "side": 0,
+      "ask": -1,
+      "bid": 0,
+      "text": "Alternate outcome: the dry counter under the watch can separate smaller repair panels from disputed orders."
+    }
+  },
+  {
     "id": "poc_kangxi_coastal_reopening",
     "year": 1684,
     "campaignDate": "1684-12-30",
@@ -953,6 +978,31 @@
       "ask": -1,
       "bid": 0,
       "text": "Alternate outcome: the dry public rack keeps older receipts legible; small porcelain sellers can prove their own deliveries."
+    }
+  },
+  {
+    "id": "poc_quanzhou_crate_audit",
+    "year": 1717,
+    "campaignDate": "1717-11-01",
+    "round": 97,
+    "port": 2,
+    "good": 6,
+    "condition": "works",
+    "duration": 7,
+    "title": "Quanzhou checks the lading crates",
+    "open": "In this fictional follow-up to the new Nagasaki rules, independent box receipts let small timber sellers carry on trading.",
+    "closed": "In this fictional follow-up, matching blanks against the old ledger delays the purchase of new planks.",
+    "normalAsk": 0,
+    "normalBid": 1,
+    "divertedAsk": 2,
+    "divertedBid": -1,
+    "source": "https://www.edohakuarchives.jp/detail-343084.html",
+    "legacy": {
+      "story": 194,
+      "side": 0,
+      "ask": -1,
+      "bid": 0,
+      "text": "Alternate outcome: spare crates already carry their own receipt. Timber traders do not need to guarantee the older porcelain orders."
     }
   },
   {

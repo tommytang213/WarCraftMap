@@ -330,6 +330,10 @@ class StoryIntegrationTests(unittest.TestCase):
              (1711,12,1), (1715,7,1), 192),
             ("poc_shotoku_port_orders", "poc_kyohou_book_orders", 193, 0, 11, 4,
              (1715,7,1), (1720,8,1), 195),
+            ("poc_dongnai_arrivals", "poc_dongnai_awning_renewal", 144, 0, 7, 4,
+             (1679,8,1), (1682,3,1), 198),
+            ("poc_shotoku_port_orders", "poc_quanzhou_crate_audit", 194, 0, 2, 6,
+             (1715,7,1), (1717,11,1), 201),
         )
         for prior_id, later_id, story, qualifying, city, good, first_date, next_date, followup in cases:
             prior, later = ids.index(prior_id) + 1, ids.index(later_id) + 1
@@ -353,15 +357,16 @@ class StoryIntegrationTests(unittest.TestCase):
                         g["WC3PocStoryResult"][109] = 2 * 109  # Earlier guard-desk branch, captain 0 only.
                         self.assertTrue(g["WC3Poc_StoryPlayerGateOpen"](story, 0))
                         self.assertFalse(g["WC3Poc_StoryPlayerGateOpen"](story, 1))
-                    if story in (190, 193):
-                        parent = story - 1
+                    if story in (144, 190, 193, 194):
+                        parent, selected = {144: (143, 0), 190: (189, 0),
+                                            193: (192, 0), 194: (192, 1)}[story]
                         gate = g["WC3Poc_StoryPlayerGateOpen"]
                         self.assertFalse(gate(story, 0))
                         self.positions["p0a"] = g["WC3PocStoryPort"][parent]
                         g["WC3PocCurrentStory"][0] = parent
                         self.assertTrue(gate(parent, 0))
-                        g["WC3Poc_StoryPick"](0, 0, 0)
-                        self.positions["p0a"] = g["WC3PocStoryDestination"][2 * parent]
+                        g["WC3Poc_StoryPick"](0, 0, selected)
+                        self.positions["p0a"] = g["WC3PocStoryDestination"][2 * parent + selected]
                         g["WC3Poc_StoryClose"](0, 0, True)
                         self.assertTrue(gate(story, 0))
                         self.assertFalse(gate(story, 1))
@@ -394,11 +399,12 @@ class StoryIntegrationTests(unittest.TestCase):
                                          g["WC3PocHistory"+field+quote][later])
                     if followup is not None:
                         self.assertTrue(g["WC3Poc_StoryPlayerGateOpen"](followup, 0))
-                    if followup in (174, 177, 180, 183, 189, 192, 195):
+                    if followup in (174, 177, 180, 183, 189, 192, 195, 198, 201):
                         # Different captains finish different routes at the same
                         # milestone. Each earns only their own personal sequel.
                         sequels = {174: (175, 176), 177: (178, 179), 180: (181, 182), 183: (184, 185), 189: (190, 191),
-                                   192: (193, 194), 195: (196, 197)}[followup]
+                                   192: (193, 194), 195: (196, 197),
+                                   198: (199, 200), 201: (202, 203)}[followup]
                         gate = g["WC3Poc_StoryPlayerGateOpen"]
                         for sequel in sequels:
                             for captain in (0, 1):

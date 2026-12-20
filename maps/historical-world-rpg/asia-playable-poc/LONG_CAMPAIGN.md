@@ -423,6 +423,18 @@ The exact local dates, merchants, and market effects are fictional. This
 chain adds 6 Traditional Chinese quests and 12 routes through Nagasaki,
 Quanzhou, Ryukyu, and Manila, with distinct personal sequels and bounded
 world effects. It grants no synthetic access or trade permit. Untouched
-milestone indices, one-time receipts, and the continuing calendar preserve
-earlier progress. Future chapters are still a priority: the 1715–1720 gap
-is about 4.1 clock hours, not proven native playtime.
+existing quest IDs, one-time receipts, and the continuing calendar preserve
+earlier progress. Without an intervening opening, the 1715–1720 gap would
+be about 4.1 clock hours, not proven native playtime.
+
+Two fictional follow-through chapters fill those late gaps: the 1682 Hue
+mending table follows the historically anchored 1679 southern arrivals, and
+the 1717 Quanzhou crate audit follows the 1715 trade edict. A prior captain's
+completed dry counter or independent crate receipt affects the exact local
+market. Routes go through Hue, Pasalun, Manila, Quanzhou, Wenzhou and Haojing
+without adding new geography. Council rounds are minimum readiness gates,
+not a calendar substitute: the 1679 and 1682 openings share the same
+minimum, but a separate map date must be reached and the compiler rejects
+out-of-order dates. Existing dates and minimum round thresholds are unchanged.
+The longest remaining dated gap in the packaged catalog is 1661-08-01 to
+1666-12-19, about 4.31 hours on the unchanged calendar.

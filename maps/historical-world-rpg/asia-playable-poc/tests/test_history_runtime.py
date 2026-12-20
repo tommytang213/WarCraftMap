@@ -43,6 +43,7 @@ class HistoryTests(unittest.TestCase):
             "poc_feudatory_crisis": dict(StartDate=16731230, LegacyBranch=220),
             "poc_fujian_surrender_news": dict(StartDate=16761201, LegacyBranch=220),
             "poc_dongnai_arrivals": dict(StartDate=16790801, LegacyBranch=246),
+            "poc_dongnai_awning_renewal": dict(StartDate=16820301, Round=76, LegacyBranch=288),
             "poc_kangxi_coastal_reopening": dict(StartDate=16841230, LegacyBranch=230),
             "siamese_revolution": dict(LegacyBranch=172, StartDate=16880601),
             "poc_kaempfer_notes": dict(StartDate=16901101),
@@ -54,6 +55,7 @@ class HistoryTests(unittest.TestCase):
             "poc_joseon_embassy_news": dict(StartDate=17111201, LegacyBranch=340),
             "poc_johor_correspondence": dict(StartDate=17130701, LegacyBranch=229),
             "poc_shotoku_port_orders": dict(StartDate=17150701, LegacyBranch=380),
+            "poc_quanzhou_crate_audit": dict(StartDate=17171101, Round=97, LegacyBranch=388),
             "poc_kyohou_book_orders": dict(StartDate=17200801, LegacyBranch=386),
         }
         for event, witnesses in expected.items():
@@ -67,6 +69,11 @@ class HistoryTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             altered = [dict(row, campaignDate="1656-07-31") if row["id"] == "poc_qing_maritime_restrictions" else row for row in data]
             compile_history(altered, SRC.read_bytes(), history, 11, 6, stories)
+        with self.assertRaisesRegex(ValueError, "must be ordered"):
+            swapped = data.copy()
+            i = slots["poc_dongnai_awning_renewal"] - 1
+            swapped[i-1], swapped[i] = swapped[i], swapped[i-1]
+            compile_history(swapped, SRC.read_bytes(), history, 11, 6, stories)
         data[1]["year"] += 1
         with self.assertRaises(ValueError):
             compile_history(data, SRC.read_bytes(), history, 11, 6, stories)
