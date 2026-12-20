@@ -80,3 +80,10 @@ field service, retained kit, actual armor, and actual base attack damage. The pa
 schemas, including earlier v29 freight lengths, but never invents absent
 fields. This new recorder and comparator are tested as code, not as actual
 native save/load evidence.
+
+Receipt version 34 adds the survey's course, leg, exact owned cutter slot
+(or stale-hull marker), and both completed-circuit flags per captain.
+It also reports the one-time added granary storage at every port.
+The comparison tool detects incorrect ship variants and capacity
+without a recorded granary. Parser fixtures and deterministic rebuilds
+are not evidence that a Reforged save reloaded these states.

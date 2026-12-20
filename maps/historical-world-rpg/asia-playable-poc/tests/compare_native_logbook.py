@@ -36,6 +36,7 @@ VERSION_ROWS = {
     27: {(42, 0)},
     28: CAMPAIGN_LOGISTICS_ROWS,
     30: {(44, 0), (45, 0)},
+    34: {(48, 0), (49, 0)},
 }
 
 
@@ -209,10 +210,19 @@ def last_snapshot(text):
             _, work, kit, _, _ = map(int, parts)
             if kit and not work:
                 raise ValueError(f"outfit has no qualifying field service: {label}")
+        if label[0] == 48:
+            if label != (48, 0) or not re.fullmatch(r"[0-2],[0-2],(?:-1|[0-6]),[01],[01]", data):
+                raise ValueError("invalid survey receipt")
+            course, stage, slot, first, second = map(int, parts)
+            if ((course == 0 and (stage != 0 or slot != 0))
+                    or (course > 0 and (stage == 0 or slot == 0 or (first, second)[course - 1]))):
+                raise ValueError("inconsistent survey receipt")
+        if label[0] == 49 and (label != (49, 0) or not re.fullmatch(r"[0-3]{11}", data)):
+            raise ValueError("invalid granary storage receipt")
         active[label] = data
         if label == (99, 0):
             version = parts[0]
-            if version not in {str(n) for n in range(15, 34)}:
+            if version not in {str(n) for n in range(15, 35)}:
                 raise ValueError("incomplete native audit output")
             if (42, 0) in active and len(active[42, 0].split(",")[0]) != (25 if int(version) >= 33 else 21 if int(version) >= 29 else 15):
                 raise ValueError("accessory slots do not match receipt version")
@@ -226,6 +236,13 @@ def last_snapshot(text):
             if (not mandatory.issubset(active) or unexpected.intersection(active)
                     or data != f"{version},{len(active)-1}"):
                 raise ValueError("incomplete native audit output")
+            if int(version) >= 34:
+                _, _, survey_slot, _, _ = map(int, active[(48, 0)].split(","))
+                if survey_slot > 0 and not active.get((46, survey_slot), "").startswith("5,"):
+                    raise ValueError("survey cutter disagrees with registered ship")
+                for port, storage in enumerate(active[(49, 0)], 1):
+                    if storage != "0" and int(active[(29, port)].split(",")[0]) == 0:
+                        raise ValueError("extra storage without a granary")
             if int(version) >= 26:
                 check_faith_snapshot(active)
             if int(version) >= 27:

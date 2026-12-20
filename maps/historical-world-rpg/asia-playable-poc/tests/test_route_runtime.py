@@ -207,3 +207,32 @@ class RouteTests(unittest.TestCase):
         query()
         self.assertEqual(len(self.pings),1)
         self.assertEqual((s["WC3PocDispatchActive"][0],s["WC3PocCargo"][2],s["WC3PocDispatchDeadline"][0]),(2,3,15))
+
+    def test_survey_pin_tracks_original_cutter_and_open_berth_without_progress(self):
+        s = self.s
+        self.cmd = "-route survey"
+        self.owners["cutter"] = 0
+        s.update(WC3PocSurveyCourse={0: 1}, WC3PocSurveyOutbound={0: False},
+                 WC3PocSurveyHull={0: "cutter"}, WC3PocSurveyKey={0: 1},
+                 WC3PocShip={1: "cutter"}, WC3PocShipClass={1: 2}, WC3PocShipVariant={1: 5},
+                 WC3Poc_UsesBerth=lambda u: u == "cutter", IsUnitHidden=lambda u: False,
+                 WC3Poc_ShipAssigned=lambda *_: False)
+        s["WC3PocPortName"].update({5: "Tayouan", 6: "Ryukyu"})
+        s["WC3PocPortBerthX"].update({5: 123., 6: 456.})
+        s["WC3PocPortBerthY"].update({5: 789., 6: -321.})
+        run_functions(s, [(SRC.with_name("survey.j"), "WC3Poc_" + n) for n in
+                          ("SurveyStop", "SurveyNext", "SurveyHullValid")])
+        query = s["WC3Poc_RoutesChat"]
+        query()
+        self.assertEqual(self.pings, [(0, 123., 789., 5.)])
+        self.assertFalse(s["WC3PocSurveyOutbound"][0])
+        s["WC3PocSurveyOutbound"][0] = True
+        self.closed.add(6)
+        query()
+        self.closed.clear()
+        self.owners["cutter"] = 1
+        query()
+        self.owners["cutter"] = 0
+        query()
+        self.assertEqual(self.pings, [(0, 123., 789., 5.), (0, 456., -321., 5.)])
+        self.assertEqual(s["WC3PocSurveyCourse"][0], 1)

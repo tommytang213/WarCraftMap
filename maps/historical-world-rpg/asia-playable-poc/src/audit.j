@@ -25,6 +25,34 @@ function WC3Poc_AuditShipSlot takes integer i, unit u returns integer
     return -1
 endfunction
 
+// Keep pending survey identity separate from completed service and from
+// temporary berth access. A lost or replaced hull is explicitly stale.
+function WC3Poc_AuditSurvey takes player p, integer i returns nothing
+    local integer course = WC3PocSurveyCourse[i]
+    local integer slot = 0
+    local integer stage = 0
+    local integer key = WC3PocSurveyKey[i]
+    if course > 0 then
+        set stage = 1 + WC3Poc_BoolAsInt(WC3PocSurveyOutbound[i])
+        set slot = WC3Poc_AuditShipSlot(i, WC3PocSurveyHull[i])
+        if slot <= 0 or key != i * 8 + slot or WC3PocShipVariant[key] != 5 then
+            set slot = -1
+        endif
+    endif
+    call WC3Poc_AuditRow(p, 48, 0, I2S(course) + "," + I2S(stage) + "," + I2S(slot) + "," + I2S(WC3Poc_BoolAsInt(WC3PocSurveyDone[i * 4 + 1])) + "," + I2S(WC3Poc_BoolAsInt(WC3PocSurveyDone[i * 4 + 2])))
+endfunction
+
+function WC3Poc_AuditGranaryStorage takes player p returns nothing
+    local integer port = 1
+    local string slots = ""
+    loop
+        exitwhen port > WC3PocPortCount
+        set slots = slots + I2S(WC3PocGranaryStorage[port])
+        set port = port + 1
+    endloop
+    call WC3Poc_AuditRow(p, 49, 0, slots)
+endfunction
+
 function WC3Poc_AuditActor takes integer i, unit u returns integer
     local integer slot = WC3Poc_AuditShipSlot(i, u)
     local integer c = 1
@@ -436,6 +464,8 @@ function WC3Poc_Audit takes player p returns nothing
     call WC3Poc_AuditCampaignLogistics(p)
     call WC3Poc_AuditInstitutions(p, i)
     call WC3Poc_AuditRow(p, 45, 0, I2S(WC3Poc_BoolAsInt(WC3PocCommonwealthAutoRice[i])) + "," + I2S(WC3Poc_BoolAsInt(WC3PocCommonwealthAutoRepair[i])) + "," + I2S(WC3Poc_BoolAsInt(WC3PocPatrolPublicWatch[i])))
-    call WC3Poc_AuditRow(p, 99, 0, "33," + I2S(WC3PocAuditRows))
+    call WC3Poc_AuditSurvey(p, i)
+    call WC3Poc_AuditGranaryStorage(p)
+    call WC3Poc_AuditRow(p, 99, 0, "34," + I2S(WC3PocAuditRows))
     set u = null
 endfunction

@@ -439,6 +439,19 @@ class NativeReceiptTests(unittest.TestCase):
         expanded = ",".join(bits + "0000" for bits in accessories.split(","))
         v33 = v32.replace(accessories, expanded).replace("32,93", "33,93")
         self.assertEqual(compare(v33, v33), [])
+        v34 = v33.replace("46:1:0,0", "46:1:5,0").replace(
+            "[#40] 99:0:33,93", "[#40] 48:0:1,2,1,0,1\n[#40] 49:0:00000000000\n[#40] 99:0:34,95")
+        stale = v34.replace("48:0:1,2,1,0,1", "48:0:1,2,-1,0,1")
+        self.assertEqual([row[0] for row in compare(v34, stale)], [(48, 0)])
+        for wrong in (
+            v34.replace("48:0:1,2,1,0,1", "48:0:1,2,1,1,1"),
+            v34.replace("48:0:1,2,1,0,1", "48:0:1,2,2,0,1"),
+            v34.replace("49:0:00000000000", "49:0:00000000004"),
+            v34.replace("49:0:00000000000", "49:0:02000000000"),
+        ):
+            with self.assertRaises(ValueError):
+                last_snapshot(wrong)
+
         for wrong in (v33.replace("33,93", "32,93"), v32.replace("32,93", "33,93")):
             with self.assertRaisesRegex(ValueError, "accessory slots"):
                 last_snapshot(wrong)
