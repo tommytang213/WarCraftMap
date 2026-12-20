@@ -43,7 +43,7 @@ def add_original_controls(script: bytes) -> bytes:
         script = share_player_action(script, *args)
     for world in WORLD_ACTIONS:
         script = share_world_action(script, *world)
-    return script
+    return add_private_discoveries(script)
 
 WORLD_ACTIONS = (
     (b"JIATIE", b"WC3Poc_OriginalInvitation",
@@ -105,4 +105,71 @@ def share_world_action(script: bytes, family: bytes, shared: bytes,
         snippets[0] = (start, end, lifecycle + replacement)
     for start, end, replacement in reversed(snippets):
         script = script[:start] + replacement + script[end:]
+    return script
+
+# The expected answers are recovered from the owner's private map at build
+# time and never stored in the public source. The original clue is untouched.
+DISCOVERIES = (
+    (2, "8a2bd39e853be89cbf474a2c2b610e6b244fba924511b6d78004d7898a39ec18",
+     "e41b3f82a52d851826a56f8b90d3029b848043143bdcef109c460b41aeff7468"),
+    (3, "f1c2712ef5dac16d9716882e237f6dd8bb2164cd3c79910fc4865eed67375c32",
+     "ce0e16c04b022cbdcf664f81d40b5b5952b16301147df84d81d6169b2f88cd74"),
+)
+
+
+def private_discovery(script: bytes, zone: int, prompt_sha: str, answer_sha: str) -> tuple[bytes, bytes]:
+    region = str(zone).encode("ascii")
+    trigger = b"gg_trg_MAP" + region + b"1"
+    prompt = b"Trig_MAP" + region + b"Actions"
+    answer = b"Trig_MAP" + region + b"1Actions"
+    shared = b"WC3Poc_OriginalDiscovery" + region
+
+    def exact(name, expected):
+        header = b"function " + name + b" takes nothing returns nothing\n"
+        matches = list(re.finditer(rb"(?ms)^" + re.escape(header)
+                                   + rb"(.*?)^endfunction\n", script))
+        if len(matches) != 1 or hashlib.sha256(matches[0][1]).hexdigest() != expected:
+            raise ValueError("original discovery witness changed")
+        return header, matches[0]
+
+    opener, start = exact(prompt, prompt_sha)
+    _, finish = exact(answer, answer_sha)
+    tokens = re.findall(rb'(?m)^call TriggerRegisterPlayerChatEvent\(' + trigger
+                        + rb',Player\(\d+\),"([^"\\\r\n]+)",true\)$', script)
+    enabled = b"call EnableTrigger(" + trigger + b")\n"
+    destroy = b"call DestroyTrigger(GetTriggeringTrigger())\n"
+    if (len(tokens) != 16 or len(set(tokens)) != 1 or start[1].count(enabled) != 1
+            or finish[1].count(destroy) != 1 or start.start() >= finish.start()):
+        raise ValueError("original discovery routing changed")
+
+    opener_body = (b"local unit visitor = GetTriggerUnit()\n"
+                   b"local integer i = GetPlayerId(GetOwningPlayer(visitor))\n"
+                   b"if " + trigger + b" != null then\n"
+                   + start[1].replace(enabled,
+                                      b"if i >= 0 and i < 12 then\n"
+                                      b"set WC3PocOriginalClueWitness[i * 8 + " + region + b"] = visitor\n"
+                                      b"endif\n" + enabled)
+                   + b"endif\nset visitor = null\n")
+    action_body = (b"if " + trigger + b" == null or not IsTriggerEnabled(" + trigger + b") then\n"
+                   b"return\nendif\n"
+                   + finish[1].replace(destroy,
+                                       b"call DestroyTrigger(" + trigger + b")\n"
+                                       b"set " + trigger + b" = null\n"))
+    # Existing chat and the new click both call the same one-shot reward.
+    new_finish = (b"function " + shared + b" takes nothing returns nothing\n"
+                  + action_body + b"endfunction\n\n"
+                  + b"function " + answer + b" takes nothing returns nothing\n"
+                  + b"call " + shared + b"()\nendfunction\n")
+    script = (script[:start.start()] + opener + opener_body + b"endfunction\n"
+              + script[start.end():finish.start()] + new_finish + script[finish.end():])
+    return script, tokens[0]
+
+
+def add_private_discoveries(script: bytes) -> bytes:
+    for zone, prompt_sha, answer_sha in DISCOVERIES:
+        script, token = private_discovery(script, zone, prompt_sha, answer_sha)
+        marker = b'"@@ORIGINAL_DISCOVERY_' + str(zone).encode("ascii") + b'@@"'
+        if script.count(marker) != 1:
+            raise ValueError("original discovery answer marker drifted")
+        script = script.replace(marker, b'"' + token + b'"')
     return script

@@ -69,3 +69,29 @@ class OriginalControlTests(unittest.TestCase):
         click(0,0)
         click(0,0)
         self.assertEqual(calls,[(0,)])
+
+    def test_discovery_choice_rechecks_witness_before_original_one_shot_reward(self):
+        from collections import defaultdict
+        from jass_subset import run_functions
+        state={"active":True}
+        answers=[]
+        def settle():
+            answers.append("revealed")
+            state["active"]=False
+        g=dict(WC3PocOldClueCurrent={0:2},WC3PocOldClueSpeaker={0:"original"},
+               WC3PocOriginalClueWitness=defaultdict(lambda:None,{2:"original"}),
+               WC3PocHarborPanel={0:"ledger"}, DialogDisplay=lambda *_:None,
+               WC3Poc_OldClueShow=lambda *_:None, WC3Poc_OldClueArmed=lambda _:state["active"],
+               WC3Poc_CrewAlive=lambda u,p:u=="original" and p==0,
+               WC3Poc_Say=lambda *_:None, ModuloInteger=lambda a,b:a%b,
+               WC3Poc_OriginalDiscovery2=settle, WC3Poc_OriginalDiscovery3=settle)
+        run_functions(g,[(ROOT/"src/panel.j","WC3Poc_OldClueAction")])
+        click=g["WC3Poc_OldClueAction"]
+        click(0,0,3)  # Incorrect, even while original clue is armed.
+        g["WC3PocOriginalClueWitness"][2]="replaced"
+        click(0,0,2)
+        self.assertEqual(answers,[])
+        g["WC3PocOriginalClueWitness"][2]="original"
+        click(0,0,2)
+        click(0,0,2)
+        self.assertEqual(answers,["revealed"])

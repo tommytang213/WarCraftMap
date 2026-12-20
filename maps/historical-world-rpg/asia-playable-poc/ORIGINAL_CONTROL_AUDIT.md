@@ -9,11 +9,11 @@ behavior, not ingame rendering or a native playthrough.
 | Camera reset and original player-to-player diplomacy opener | 2 | Compact hub exposes both as clicks, calling the original one-step action using an explicit player. Original diplomacy retains its own dialog and mechanics. |
 | Physical item/hero gated invitation and sovereign accession | 2 | Both confirmable from original government controls. Invitation delegates the original owned-inventory conversions. Accession previews the exact living original hero and seal, then calls the shared original action; nested trigger destruction targets the original trigger, once. |
 | Original book, clue and quest answers | 6 | Open. Original initiation enables each answer and some callbacks destroy that exact original trigger. Corresponding choices must preserve the local prerequisites, avoid exposing unstarted puzzles, and use the original reward path. |
-| Hidden map/knowledge discoveries revealed by prompted answers | 2 | Open. Original interactions enable each discovery; preserve the same one-shot action and avoid exposing answers before the clue. |
+| Hidden map/knowledge discoveries revealed by prompted answers | 2 | The original encounter records its living player-owned witness, then offers a selectable reply under Routes and next steps. Correct reply uses the same original discovery and disables repeat payouts; wrong replies change nothing. |
 
 The private JASS contains 12 exact-match chat handler registrations across
 177 registration sites (including the per-player repeats). No handler reads
-the actual chat string after selection. The remaining 8 handlers cannot be
+the actual chat string after selection. The remaining 6 handlers cannot be
 counted as click-only just because they already have an original trigger.
 Some normal play actions have native buttons or world interactions and do
 not appear in this chat-only audit. Verify those separately wherever needed.

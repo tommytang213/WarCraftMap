@@ -3160,6 +3160,131 @@ function WC3Poc_AccessoryClick takes player p, integer i, button clicked returns
     endloop
 endfunction
 
+function WC3Poc_OldClueArmed takes integer clue returns boolean
+    local trigger t = null
+    local boolean ready = false
+    if clue == 2 then
+        set t = gg_trg_MAP21
+    elseif clue == 3 then
+        set t = gg_trg_MAP31
+    endif
+    set ready = t != null and IsTriggerEnabled(t)
+    set t = null
+    return ready
+endfunction
+
+function WC3Poc_OldClueAnswer takes integer clue, integer answer returns string
+    if clue == 2 then
+        if answer == 0 then
+            return "@@ORIGINAL_DISCOVERY_2@@"
+        elseif answer == 1 then
+            return "The Nine Chapters"
+        endif
+        return "The Book of Changes"
+    endif
+    if answer == 0 then
+        return "@@ORIGINAL_DISCOVERY_3@@"
+    elseif answer == 1 then
+        return "Maritime Empire"
+    endif
+    return "Ming Merchant"
+endfunction
+
+function WC3Poc_OldClueControl takes integer i, integer action, string label returns nothing
+    set WC3PocOldClueButton[i * 8 + action] = DialogAddButton(WC3PocOldClueMenu[i], label, 0)
+endfunction
+
+function WC3Poc_OldClueShow takes player p, integer i, integer clue returns nothing
+    local integer n = 0
+    local integer offset = ModuloInteger(i + clue, 3)
+    local unit u = WC3PocOriginalClueWitness[i * 8 + clue]
+    call DialogClear(WC3PocOldClueMenu[i])
+    loop
+        exitwhen n >= 8
+        set WC3PocOldClueButton[i * 8 + n] = null
+        set n = n + 1
+    endloop
+    set WC3PocOldClueCurrent[i] = 0
+    set WC3PocOldClueSpeaker[i] = null
+    if (clue == 2 or clue == 3) and WC3Poc_OldClueArmed(clue) and WC3Poc_CrewAlive(u, p) then
+        set WC3PocOldClueCurrent[i] = clue
+        set WC3PocOldClueSpeaker[i] = u
+        if clue == 2 then
+            call DialogSetMessage(WC3PocOldClueMenu[i], "Which book did the scholar translate?")
+        else
+            call DialogSetMessage(WC3PocOldClueMenu[i], "Which title fits the original word puzzle?")
+        endif
+        set n = 1
+        loop
+            exitwhen n > 3
+            call WC3Poc_OldClueControl(i, n, WC3Poc_OldClueAnswer(clue, ModuloInteger(n - 1 + offset, 3)))
+            set n = n + 1
+        endloop
+        call WC3Poc_OldClueControl(i, 6, "Leave this answer for later")
+    else
+        call DialogSetMessage(WC3PocOldClueMenu[i], "Original discoveries you have encountered")
+        if WC3Poc_OldClueArmed(2) and WC3Poc_CrewAlive(WC3PocOriginalClueWitness[i * 8 + 2], p) then
+            call WC3Poc_OldClueControl(i, 4, "The scholar's translation")
+        endif
+        if WC3Poc_OldClueArmed(3) and WC3Poc_CrewAlive(WC3PocOriginalClueWitness[i * 8 + 3], p) then
+            call WC3Poc_OldClueControl(i, 5, "The final word puzzle")
+        endif
+    endif
+    call WC3Poc_OldClueControl(i, 0, "Back to the logbook")
+    call DialogDisplay(p, WC3PocOldClueMenu[i], true)
+    set u = null
+endfunction
+
+function WC3Poc_OldClueAction takes player p, integer i, integer action returns nothing
+    local integer clue = WC3PocOldClueCurrent[i]
+    local unit u = WC3PocOldClueSpeaker[i]
+    if action == 0 then
+        call DialogDisplay(p, WC3PocHarborPanel[i], true)
+    elseif action == 6 then
+        call WC3Poc_OldClueShow(p, i, 0)
+    elseif clue == 0 and (action == 4 or action == 5) then
+        call WC3Poc_OldClueShow(p, i, action - 2)
+    elseif (clue == 2 or clue == 3) and action >= 1 and action <= 3 then
+        if not WC3Poc_OldClueArmed(clue) or u != WC3PocOriginalClueWitness[i * 8 + clue] or not WC3Poc_CrewAlive(u, p) then
+            call WC3Poc_Say(p, "This original clue is no longer available to that traveler.")
+        elseif ModuloInteger(action - 1 + ModuloInteger(i + clue, 3), 3) != 0 then
+            call WC3Poc_Say(p, "That reply does not fit. Read the original clue again.")
+        else
+            set WC3PocOriginalClueWitness[i * 8 + clue] = null
+            if clue == 2 then
+                call WC3Poc_OriginalDiscovery2()
+            else
+                call WC3Poc_OriginalDiscovery3()
+            endif
+            call WC3Poc_Say(p, "The discovery is revealed at its original location.")
+        endif
+        call WC3Poc_OldClueShow(p, i, 0)
+    endif
+    set u = null
+endfunction
+
+function WC3Poc_OldClueClick takes player p, integer i, button clicked returns nothing
+    local integer action = 0
+    local integer k = 0
+    if clicked == null then
+        return
+    endif
+    loop
+        exitwhen action >= 8
+        if clicked == WC3PocOldClueButton[i * 8 + action] then
+            loop
+                exitwhen k >= 8
+                set WC3PocOldClueButton[i * 8 + k] = null
+                set k = k + 1
+            endloop
+            call DialogDisplay(p, WC3PocOldClueMenu[i], false)
+            call WC3Poc_OldClueAction(p, i, action)
+            return
+        endif
+        set action = action + 1
+    endloop
+endfunction
+
 function WC3Poc_RecordsAdd takes integer i, integer action, string label returns nothing
     set WC3PocRecordsButton[i * 16 + action] = DialogAddButton(WC3PocRecordsMenu[i], label, 0)
 endfunction
@@ -3189,6 +3314,7 @@ function WC3Poc_RecordsShow takes player p, integer i, integer view, integer pag
         call WC3Poc_RecordsAdd(i, 6, "Freight offers")
         call WC3Poc_RecordsAdd(i, 9, "Charts and clues")
         call WC3Poc_RecordsAdd(i, 10, "Restore the original camera view")
+        call WC3Poc_RecordsAdd(i, 11, "Original discoveries you have encountered")
     elseif view == 1 then
         set n = 1
         loop
@@ -3283,6 +3409,8 @@ function WC3Poc_RecordsAction takes player p, integer i, integer action returns 
             call WC3Poc_ChartMenuShow(p, i, false)
         elseif action == 10 then
             call WC3Poc_OriginalCameraReset(p)
+        elseif action == 11 then
+            call WC3Poc_OldClueShow(p, i, 0)
         endif
     elseif action == 7 and page > 1 then
         call WC3Poc_RecordsShow(p, i, view, page - 1)
@@ -3324,6 +3452,11 @@ function WC3Poc_PanelClick takes nothing returns nothing
     local integer i = GetPlayerId(p)
     local integer mode = 0
     if i < 0 or i >= 12 then
+        set p = null
+        return
+    endif
+    if GetClickedDialog() != null and GetClickedDialog() == WC3PocOldClueMenu[i] then
+        call WC3Poc_OldClueClick(p, i, GetClickedButton())
         set p = null
         return
     endif
@@ -3558,6 +3691,8 @@ function WC3Poc_PanelInit takes nothing returns nothing
             call TriggerRegisterDialogEvent(click, commerce)
             call TriggerRegisterDialogEvent(click, roster)
             call TriggerRegisterDialogEvent(click, government)
+            set WC3PocOldClueMenu[i] = DialogCreate()
+            call TriggerRegisterDialogEvent(click, WC3PocOldClueMenu[i])
             set WC3PocRecordsMenu[i] = DialogCreate()
             call TriggerRegisterDialogEvent(click, WC3PocRecordsMenu[i])
             set WC3PocGrowthMenu[i] = DialogCreate()

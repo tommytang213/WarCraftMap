@@ -19,19 +19,33 @@ native gameplay, and the player is not required to run a QA checklist.
 
 ## Start here
 
-| Want to… | In-game commands |
-| --- | --- |
-| Read current quests and choose a branch | `-port`, `-port N`, `-port a` / `-port b` |
-| Browse progress in a clickable menu | `-harbor menu` |
-| Trade or book a voyage | `-market`, `-dispatch`, `-route freight` |
-| Check a blocked freight return | `-route return` (a pin, not a refund) |
-| Commission units, explore and recruit | `-ship`, `-company`, `-chart`, `-crew` |
-| Learn why prices or political access changed | `-gazette`, `-chronicle`, `-pact` |
-| Board, release, keep a hull, or detain a captain | `-prize` |
+Click **港務選單** (Harbor menu), the visible button in the game. Use **What can I
+do here?** to mark Guangzhou's land approach or sea berth if you're starting
+out. Then move a unit there and open **Local stories**. All new menu text is
+Traditional Chinese.
 
-All new display text is Traditional Chinese. Commands keep their documented
-tokens. Normal Warcraft Save Game is the intended way to persist a session;
-chat help and the logbook never save, pause, or change world state.
+| To do this | Open from the harbor menu |
+| --- | --- |
+| Start local quests, book freight, or search for treasure | Voyages and exploration |
+| Buy or sell, store goods, read price notes, or manage your bag | Trade and storage |
+| Commission ships, send companies, or outfit companions | Fleet, companies and companions |
+| Fund research, negotiate treaties, or manage a port | Government and research |
+| Read old decisions and dated events | History, accounts and journal |
+
+Normal Warcraft **Save Game** is the intended way to persist a session.
+The menu doesn't save or pause the world. This guide describes the current
+development revision; it does not retrofit the older private download. See
+[click-to-play acceptance](CLICK_TO_PLAY.md) and [the original control audit](ORIGINAL_CONTROL_AUDIT.md)
+for inherited paths that are not yet covered.
+
+<details>
+<summary>Optional chat shortcuts for existing players</summary>
+
+`-harbor menu` opens the same visible menu. Older aliases such as `-port`,
+`-market`, `-dispatch`, `-ship`, `-company`, `-chart`, `-crew` and `-prize`
+remain available. They are not the intended controls for normal play.
+
+</details>
 
 ## Development checkpoint: Harbor Ledger
 

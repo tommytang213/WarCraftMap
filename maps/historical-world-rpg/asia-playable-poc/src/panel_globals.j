@@ -178,3 +178,8 @@
     dialog array WC3PocHarborGroup
     unit array WC3PocOriginalAccessionHero
     item array WC3PocOriginalAccessionSeal
+    unit array WC3PocOriginalClueWitness
+    dialog array WC3PocOldClueMenu
+    button array WC3PocOldClueButton
+    integer array WC3PocOldClueCurrent
+    unit array WC3PocOldClueSpeaker
