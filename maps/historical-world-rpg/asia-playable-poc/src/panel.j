@@ -2766,11 +2766,172 @@ function WC3Poc_AccessoryClick takes player p, integer i, button clicked returns
     endloop
 endfunction
 
+function WC3Poc_RecordsAdd takes integer i, integer action, string label returns nothing
+    set WC3PocRecordsButton[i * 16 + action] = DialogAddButton(WC3PocRecordsMenu[i], label, 0)
+endfunction
+
+function WC3Poc_RecordsShow takes player p, integer i, integer view, integer page returns nothing
+    local integer n = 0
+    local integer count = 0
+    local integer cell = 0
+    local integer skip = (page - 1) * 6
+    local string label = ""
+    call DialogClear(WC3PocRecordsMenu[i])
+    loop
+        exitwhen n >= 16
+        set WC3PocRecordsButton[i * 16 + n] = null
+        set WC3PocRecordsEntry[i * 16 + n] = 0
+        set n = n + 1
+    endloop
+    set WC3PocRecordsView[i] = view
+    set WC3PocRecordsPage[i] = page
+    if view == 0 then
+        call DialogSetMessage(WC3PocRecordsMenu[i], "Routes and next steps")
+        call WC3Poc_RecordsAdd(i, 1, "Mark Guangzhou's land approach")
+        call WC3Poc_RecordsAdd(i, 2, "Mark Guangzhou's sea berth")
+        call WC3Poc_RecordsAdd(i, 3, "Charted destinations")
+        call WC3Poc_RecordsAdd(i, 4, "Read local and active opportunities")
+        call WC3Poc_RecordsAdd(i, 5, "Local stories")
+        call WC3Poc_RecordsAdd(i, 6, "Freight offers")
+        call WC3Poc_RecordsAdd(i, 9, "Charts and clues")
+    elseif view == 1 then
+        set n = 1
+        loop
+            exitwhen n > WC3PocHistoryCount
+            if WC3PocHistoryOutcome[n] != 0 then
+                set count = count + 1
+            endif
+            set n = n + 1
+        endloop
+        if count == 0 then
+            call DialogSetMessage(WC3PocRecordsMenu[i], "No dated milestones have resolved yet.")
+        else
+            call DialogSetMessage(WC3PocRecordsMenu[i], "Chronicle page " + I2S(page) + "/" + I2S((count + 3) / 4))
+            call WC3Poc_RecordsAdd(i, 9, "Read the selected chronicle page")
+        endif
+        set WC3PocRecordsChroniclePage[i] = page
+        if page > 1 then
+            call WC3Poc_RecordsAdd(i, 7, "Newer entries")
+        endif
+        if count > page * 4 then
+            call WC3Poc_RecordsAdd(i, 8, "Older entries")
+        endif
+    else
+        set n = 1
+        if view == 2 then
+            set WC3PocRecordsStoryPage[i] = page
+        endif
+        loop
+            exitwhen (view == 2 and n > WC3PocStoryCount) or (view == 3 and n > WC3PocPortCount)
+            set label = ""
+            if view == 2 and WC3PocStoryResult[i * 256 + n] != 0 then
+                set label = WC3PocStoryTitle[n]
+                if WC3PocStoryResult[i * 256 + n] == -1 then
+                    set label = label + " [abandoned]"
+                else
+                    set label = label + " [settled]"
+                endif
+            elseif view == 3 and WC3PocExploreCharted[i * 32 + n] then
+                set label = WC3PocPortName[n]
+            endif
+            if label != "" then
+                set count = count + 1
+                if count > skip and count <= skip + 6 then
+                    set cell = count - skip
+                    set WC3PocRecordsEntry[i * 16 + cell] = n
+                    call WC3Poc_RecordsAdd(i, cell, label)
+                endif
+            endif
+            set n = n + 1
+        endloop
+        if view == 2 then
+            if count == 0 then
+                set label = "No closed local stories yet."
+            else
+                set label = "Story results " + I2S(page) + "/" + I2S((count + 5) / 6)
+            endif
+        elseif count == 0 then
+            set label = "No destinations charted yet."
+        else
+            set label = "Charted destinations"
+        endif
+        call DialogSetMessage(WC3PocRecordsMenu[i], label)
+        if page > 1 then
+            call WC3Poc_RecordsAdd(i, 7, "Previous record page")
+        endif
+        if count > skip + 6 then
+            call WC3Poc_RecordsAdd(i, 8, "Next record page")
+        endif
+    endif
+    call WC3Poc_RecordsAdd(i, 0, "Back to the logbook")
+    call DialogDisplay(p, WC3PocRecordsMenu[i], true)
+endfunction
+
+function WC3Poc_RecordsAction takes player p, integer i, integer action returns nothing
+    local integer view = WC3PocRecordsView[i]
+    local integer page = WC3PocRecordsPage[i]
+    local integer n = WC3PocRecordsEntry[i * 16 + action]
+    if action == 0 then
+        call DialogDisplay(p, WC3PocHarborPanel[i], true)
+    elseif view == 0 then
+        if action == 1 or action == 2 then
+            call WC3Poc_RouteStartingHarbor(p, action == 2)
+        elseif action == 3 then
+            call WC3Poc_RecordsShow(p, i, 3, 1)
+        elseif action == 4 then
+            call WC3Poc_NextAction(p, WC3Poc_LocalPort(p))
+        elseif action == 5 then
+            call WC3Poc_StoryMenuBoard(p, i, 1)
+        elseif action == 6 then
+            call WC3Poc_FreightMenuShow(p, i, 1, 0, false)
+        elseif action == 9 then
+            call WC3Poc_ChartMenuShow(p, i, false)
+        endif
+    elseif action == 7 and page > 1 then
+        call WC3Poc_RecordsShow(p, i, view, page - 1)
+    elseif action == 8 then
+        call WC3Poc_RecordsShow(p, i, view, page + 1)
+    elseif view == 1 and action == 9 then
+        call WC3Poc_HistoryPage(p, page)
+    elseif view == 2 and n > 0 and n <= WC3PocStoryCount and WC3PocStoryResult[i * 256 + n] != 0 then
+        call WC3Poc_PortRecordedStory(p, i, n)
+    elseif view == 3 and n > 0 and n <= WC3PocPortCount and WC3PocExploreCharted[i * 32 + n] then
+        call WC3Poc_RoutePing(p, n, "Charted harbor", null)
+    endif
+endfunction
+
+function WC3Poc_RecordsClick takes player p, integer i, button clicked returns nothing
+    local integer action = 0
+    local integer k = 0
+    if clicked == null then
+        return
+    endif
+    loop
+        exitwhen action >= 16
+        if clicked == WC3PocRecordsButton[i * 16 + action] then
+            loop
+                exitwhen k >= 16
+                set WC3PocRecordsButton[i * 16 + k] = null
+                set k = k + 1
+            endloop
+            call DialogDisplay(p, WC3PocRecordsMenu[i], false)
+            call WC3Poc_RecordsAction(p, i, action)
+            return
+        endif
+        set action = action + 1
+    endloop
+endfunction
+
 function WC3Poc_PanelClick takes nothing returns nothing
     local player p = GetTriggerPlayer()
     local integer i = GetPlayerId(p)
     local integer mode = 0
     if i < 0 or i >= 12 then
+        set p = null
+        return
+    endif
+    if GetClickedDialog() != null and GetClickedDialog() == WC3PocRecordsMenu[i] then
+        call WC3Poc_RecordsClick(p, i, GetClickedButton())
         set p = null
         return
     endif
@@ -2852,7 +3013,7 @@ function WC3Poc_PanelClick takes nothing returns nothing
         elseif mode < 4 then
             call WC3Poc_Logbook(p, mode)
         elseif mode == 4 then
-            call WC3Poc_NextAction(p, WC3Poc_LocalPort(p))
+            call WC3Poc_RecordsShow(p, i, 0, 1)
         elseif mode == 6 then
             call WC3Poc_StoryMenuBoard(p, i, 1)
         elseif mode == 7 then
@@ -2862,9 +3023,9 @@ function WC3Poc_PanelClick takes nothing returns nothing
         elseif mode == 9 then
             call WC3Poc_FinanceStatement(p)
         elseif mode == 10 then
-            call WC3Poc_HistoryPage(p, 1)
+            call WC3Poc_RecordsShow(p, i, 1, IMaxBJ(1, WC3PocRecordsChroniclePage[i]))
         elseif mode == 11 then
-            call WC3Poc_PortJournal(p, i, 1)
+            call WC3Poc_RecordsShow(p, i, 2, IMaxBJ(1, WC3PocRecordsStoryPage[i]))
         elseif mode == 12 then
             call DialogDisplay(p, WC3PocHarborPanel[i], true)
         elseif mode == 14 then
@@ -2958,6 +3119,8 @@ function WC3Poc_PanelInit takes nothing returns nothing
             set WC3PocHarborPanelOption[key + 13] = DialogAddButton(details, "Back to the map", 27)
             call TriggerRegisterDialogEvent(click, details)
             call TriggerRegisterDialogEvent(click, picker)
+            set WC3PocRecordsMenu[i] = DialogCreate()
+            call TriggerRegisterDialogEvent(click, WC3PocRecordsMenu[i])
             set WC3PocGrowthMenu[i] = DialogCreate()
             call TriggerRegisterDialogEvent(click, WC3PocGrowthMenu[i])
             set WC3PocPrizeMenu[i] = DialogCreate()

@@ -423,6 +423,20 @@ function WC3Poc_PortJournal takes player p, integer i, integer page returns noth
     endif
 endfunction
 
+function WC3Poc_PortRecordedStory takes player p, integer i, integer n returns nothing
+    local integer b = 0
+    if n > 0 and n <= WC3PocStoryCount then
+        set b = WC3PocStoryResult[i * 256 + n]
+        if b > 0 then
+            call WC3Poc_Say(p, WC3PocStoryTitle[n] + ": " + WC3PocStoryOutcome[b])
+        elseif b == -1 then
+            call WC3Poc_Say(p, WC3PocStoryTitle[n] + " was abandoned.")
+        else
+            call WC3Poc_Say(p, "This story has no recorded result.")
+        endif
+    endif
+endfunction
+
 function WC3Poc_PortChat takes nothing returns nothing
     local player p = GetTriggerPlayer()
     local integer i = GetPlayerId(p)
@@ -473,14 +487,7 @@ function WC3Poc_PortChat takes nothing returns nothing
     elseif SubString(cmd, 0, 10) == "-port log " then
         set n = S2I(SubString(cmd, 10, StringLength(cmd)))
         if n > 0 and n <= WC3PocStoryCount and cmd == "-port log " + I2S(n) then
-            set b = WC3PocStoryResult[i * 256 + n]
-            if b > 0 then
-                call WC3Poc_Say(p, WC3PocStoryTitle[n] + ": " + WC3PocStoryOutcome[b])
-            elseif b == -1 then
-                call WC3Poc_Say(p, WC3PocStoryTitle[n] + " was abandoned.")
-            else
-                call WC3Poc_Say(p, "This story has no recorded result.")
-            endif
+            call WC3Poc_PortRecordedStory(p, i, n)
         endif
     elseif SubString(cmd, 0, 6) == "-port " then
         set n = S2I(SubString(cmd, 6, StringLength(cmd)))

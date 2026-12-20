@@ -65,7 +65,7 @@ class LogbookTests(unittest.TestCase):
         messages = "\n".join(m for _, m in lines)
         self.assertIn("1 open local stories.", messages)
         self.assertIn("This market is closed", messages)
-        self.assertIn("-chart visit 3", messages)
+        self.assertIn("Record it from Charts and clues.", messages)
         self.assertNotIn("Not visited", messages)
         self.assertEqual(s["WC3PocStoryResult"][4], 9)
         lines.clear()
@@ -83,5 +83,5 @@ class LogbookTests(unittest.TestCase):
         s["WC3PocExploreCharted"][4] = True
         lines.clear()
         s["WC3Poc_NextAction"](0, 3)
-        self.assertTrue(any("Stories at a charted harbor: Not visited. Mark -route 4." in m for _, m in lines))
+        self.assertTrue(any("Stories at a charted harbor: Not visited. Pin it from Charted destinations." in m for _, m in lines))
         self.assertEqual(s["WC3PocStoryResult"][3], 0)

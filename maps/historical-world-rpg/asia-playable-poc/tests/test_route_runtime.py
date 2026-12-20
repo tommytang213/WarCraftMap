@@ -62,7 +62,7 @@ class RouteTests(unittest.TestCase):
         self.s["WC3Poc_SurveyHullValid"] = lambda *_: False
         run_functions(self.s, [(SRC.with_name("politics.j"), "WC3Poc_DefensiveObjective")])
         run_functions(self.s, [(SRC, "WC3Poc_" + n) for n in
-                               ("RoutePing","RouteFreightDelivery","RouteStory","RoutesChat")])
+                               ("RoutePing","RouteFreightDelivery","RouteStory","RouteStartingHarbor","RoutesChat")])
 
     def test_story_pin_uses_exact_owned_traveler_and_never_closes_the_story(self):
         self.cmd = "-route story"

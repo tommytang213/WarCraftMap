@@ -196,7 +196,7 @@ class HistoryTests(unittest.TestCase):
         self.assertEqual([m.split(" | ")[1] for m in messages if "event" in m],
                          ["event 5: alternate","event 4: open","event 3: closed","event 2: open"])
         self.assertFalse(any("Active buy/sell" in m for m in messages))
-        self.assertIn("Read older entries: -chronicle 2",messages)
+        self.assertIn("Older entries are available from Dated chronicle.",messages)
         messages.clear()
         page(0,2)
         self.assertEqual([m.split(" | ")[1] for m in messages if "event" in m],["event 1: open"])

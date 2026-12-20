@@ -68,6 +68,16 @@ function WC3Poc_RouteStory takes player p, integer i returns nothing
     set traveler = null
 endfunction
 
+function WC3Poc_RouteStartingHarbor takes player p, boolean sea returns nothing
+    if sea then
+        call PingMinimapForPlayer(p, WC3PocPortBerthX[1], WC3PocPortBerthY[1], 5.0)
+        call WC3Poc_Say(p, "Guangzhou's ship berth is marked. Open Local stories once you arrive.")
+    else
+        call WC3Poc_RoutePing(p, 1, "Starting harbor", null)
+        call WC3Poc_Say(p, "Take a land unit to the marked approach, then open Local stories.")
+    endif
+endfunction
+
 function WC3Poc_RoutesChat takes nothing returns nothing
     local player p = GetTriggerPlayer()
     local integer i = GetPlayerId(p)
@@ -92,11 +102,9 @@ function WC3Poc_RoutesChat takes nothing returns nothing
             call WC3Poc_Say(p, "Clue: " + WC3PocExploreTitle[clue] + ". The pin marks the port, not the hidden cache.")
         endif
     elseif cmd == "-route start" then
-        call WC3Poc_RoutePing(p, 1, "Starting harbor", null)
-        call WC3Poc_Say(p, "Arrive by land and type -port. For a ship berth use -route start sea.")
+        call WC3Poc_RouteStartingHarbor(p, false)
     elseif cmd == "-route start sea" then
-        call PingMinimapForPlayer(p, WC3PocPortBerthX[1], WC3PocPortBerthY[1], 5.0)
-        call WC3Poc_Say(p, "Guangzhou's ship berth is marked. Arrive aboard and type -port.")
+        call WC3Poc_RouteStartingHarbor(p, true)
     elseif cmd == "-route story" then
         call WC3Poc_RouteStory(p, i)
     elseif cmd == "-route freight" then
@@ -229,7 +237,7 @@ function WC3Poc_NextChartedStories takes player p, integer i, integer here retur
                 set n = n + 1
             endloop
             if available then
-                call WC3Poc_Say(p, "Stories at a charted harbor: " + WC3PocPortName[port] + ". Mark -route " + I2S(port) + ".")
+                call WC3Poc_Say(p, "Stories at a charted harbor: " + WC3PocPortName[port] + ". Pin it from Charted destinations.")
                 set shown = shown + 1
             endif
         endif
@@ -250,24 +258,24 @@ function WC3Poc_NextAction takes player p, integer port returns nothing
     local integer count = 0
     local integer n = 1
     if convoy > 0 then
-        call WC3Poc_Say(p, "Escort in progress toward " + WC3PocPortName[WC3PocImportTarget[convoy]] + ". Use -route convoy to mark the ship itself.")
+        call WC3Poc_Say(p, "Escort in progress toward " + WC3PocPortName[WC3PocImportTarget[convoy]] + ". Open Ship registry, then Naval orders to mark it.")
     endif
     if freight > 0 then
-        call WC3Poc_Say(p, "Freight in progress: " + WC3PocDispatchTitle[freight] + " | rounds left: " + I2S(IMaxBJ(0, WC3PocDispatchDeadline[i] - WC3PocCouncilRounds)) + ". Mark -route freight; finish with -dispatch deliver.")
+        call WC3Poc_Say(p, "Freight in progress: " + WC3PocDispatchTitle[freight] + " | rounds left: " + I2S(IMaxBJ(0, WC3PocDispatchDeadline[i] - WC3PocCouncilRounds)) + ". Open Freight offers to mark or deliver it.")
     endif
     if story > 0 and branch > 0 then
-        call WC3Poc_Say(p, "Story in progress: " + WC3PocStoryTitle[story] + " -> " + WC3PocPortName[WC3PocStoryDestination[branch]] + ". Mark -route story; finish with -port finish.")
+        call WC3Poc_Say(p, "Story in progress: " + WC3PocStoryTitle[story] + " -> " + WC3PocPortName[WC3PocStoryDestination[branch]] + ". Open Local stories to track or finish it.")
     elseif story > 0 and WC3PocStoryPort[story] == port and WC3Poc_StoryPlayerGateOpen(story, i) then
-        call WC3Poc_Say(p, "Open story: " + WC3PocStoryTitle[story] + ". Review it, then choose -port a or -port b.")
+        call WC3Poc_Say(p, "Open story: " + WC3PocStoryTitle[story] + ". Open Local stories to review the two paths.")
     endif
     if clue > 0 then
-        call WC3Poc_Say(p, "Clue in progress: " + WC3PocExploreTitle[clue] + ". Mark the next coast with -route clue.")
+        call WC3Poc_Say(p, "Clue in progress: " + WC3PocExploreTitle[clue] + ". Open Charts and clues to mark the next approach.")
     endif
     if convoy > 0 or freight > 0 or (story > 0 and branch > 0) or clue > 0 then
         return
     endif
     if port == 0 then
-        call WC3Poc_Say(p, "New to these waters? Use -route start for a land approach or -route start sea for a berth, then visit and type -port.")
+        call WC3Poc_Say(p, "New to these waters? Mark Guangzhou by land or sea, then open Local stories when you arrive.")
         return
     endif
     call WC3Poc_Say(p, "At " + WC3PocPortName[port] + ":")
@@ -279,15 +287,15 @@ function WC3Poc_NextAction takes player p, integer port returns nothing
         set n = n + 1
     endloop
     if count > 0 then
-        call WC3Poc_Say(p, I2S(count) + " open local stories. Use -port to see the board.")
+        call WC3Poc_Say(p, I2S(count) + " open local stories. Browse them from the Local stories button.")
     else
         call WC3Poc_NextChartedStories(p, i, port)
     endif
     if not WC3PocExploreCharted[i * 32 + port] then
-        call WC3Poc_Say(p, "Record this harbor: -chart visit " + I2S(port) + ".")
+        call WC3Poc_Say(p, "This harbor is not charted. Record it from Charts and clues.")
     endif
     if WC3Poc_PoliticalTradeOpen(p, port) then
-        call WC3Poc_Say(p, "Browse -market for prices, -dispatch for freight, or -convoy for live escort routes.")
+        call WC3Poc_Say(p, "Open the market, Freight offers, or Ship registry and Naval orders for live escort routes.")
     else
         call WC3Poc_Say(p, "This market is closed to you. Local stories and charting remain available.")
     endif

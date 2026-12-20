@@ -116,7 +116,7 @@ function WC3Poc_HistoryPage takes player p, integer page returns nothing
     else
         call WC3Poc_Say(p, "Chronicle page " + I2S(page) + "/" + I2S((seen + 3) / 4) + ".")
         if seen > start + 4 then
-            call WC3Poc_Say(p, "Read older entries: -chronicle " + I2S(page + 1))
+            call WC3Poc_Say(p, "Older entries are available from Dated chronicle.")
         endif
     endif
 endfunction

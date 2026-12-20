@@ -20,7 +20,7 @@ class PanelTests(unittest.TestCase):
                  WC3PocResearchMenu={0:"r0",1:"r1"},
                  WC3PocCouncilMenu={0:"g0",1:"g1"},
                  WC3PocDiplomacyMenu={0:"v0",1:"v1"},
-                 WC3PocGrowthMenu={0:"y0",1:"y1"}, WC3Poc_GrowthClick=lambda *args:pages.append(("growth click",*args)), WC3PocPrizeMenu={0:"z0",1:"z1"}, WC3Poc_PrizeMenuClick=lambda *args:pages.append(("prize click",*args)), WC3PocAccessoryMenu={0:"a0",1:"a1"}, WC3PocCrewMenu={0:"u0",1:"u1"}, WC3PocChartMenu={0:"e0",1:"e1"}, WC3Poc_ChartMenuClick=lambda *args:pages.append(("chart click",*args)),
+                 WC3PocRecordsMenu={0:"x0",1:"x1"}, WC3Poc_RecordsClick=lambda *args:pages.append(("records click",*args)), WC3Poc_RecordsShow=lambda *args:pages.append(("records",*args)), WC3PocRecordsChroniclePage={0:0}, WC3PocRecordsStoryPage={0:0}, IMaxBJ=max, WC3PocGrowthMenu={0:"y0",1:"y1"}, WC3Poc_GrowthClick=lambda *args:pages.append(("growth click",*args)), WC3PocPrizeMenu={0:"z0",1:"z1"}, WC3Poc_PrizeMenuClick=lambda *args:pages.append(("prize click",*args)), WC3PocAccessoryMenu={0:"a0",1:"a1"}, WC3PocCrewMenu={0:"u0",1:"u1"}, WC3PocChartMenu={0:"e0",1:"e1"}, WC3Poc_ChartMenuClick=lambda *args:pages.append(("chart click",*args)),
                  WC3Poc_CrewMenuClick=lambda *args:pages.append(("crew click",*args)), WC3Poc_CrewMenuShow=lambda *args:pages.append(("crew open",*args)),
                  WC3Poc_DiplomacyClick=lambda *args:pages.append(("diplomacy click",*args)),
                  WC3Poc_DiplomacyShow=lambda *args:pages.append(("diplomacy",*args)),
@@ -69,7 +69,7 @@ class PanelTests(unittest.TestCase):
         self.assertEqual(shows.count((0, "p0", False)), 2)
         active.update(dialog="p0", player=0, button="next")
         s["WC3Poc_PanelClick"]()
-        self.assertEqual(pages[-1], ("next", 0, 3))
+        self.assertEqual(pages[-1], ("records", 0, 0, 0, 1))
 
         for tab in ("stories", "freight"):
             active.update(button=tab)
@@ -84,7 +84,7 @@ class PanelTests(unittest.TestCase):
             active.update(dialog=dialog,button=button)
             s["WC3Poc_PanelClick"]()
             self.assertEqual((len(shows),len(pages)),last)
-        for button, expected in (("finance",("finance",0)),("history",("history",0,1)),("journal",("journal",0,0,1))):
+        for button, expected in (("finance",("finance",0)),("history",("records",0,0,1,1)),("journal",("records",0,0,2,1))):
             active.update(dialog="d0",button=button)
             s["WC3Poc_PanelClick"]()
             self.assertEqual(pages[-1],expected)

@@ -153,3 +153,10 @@
     integer array WC3PocGrowthGold
     integer array WC3PocGrowthBerth
     boolean array WC3PocGrowthShip
+    dialog array WC3PocRecordsMenu
+    button array WC3PocRecordsButton
+    integer array WC3PocRecordsEntry
+    integer array WC3PocRecordsView
+    integer array WC3PocRecordsPage
+    integer array WC3PocRecordsChroniclePage
+    integer array WC3PocRecordsStoryPage
