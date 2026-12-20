@@ -43,3 +43,10 @@ start. The active encounter displays its timer. Withdrawal requires a
 confirmation bound to that exact threat, never refunds an attempt and never
 pays a bounty. Assigned merchant convoys already have a live marker in Naval
 orders and convoy escorts.
+
+The diplomacy menu distinguishes original residence sovereignty from the
+current trade authority. Origins, commissions, accord signing or renewal,
+alliance changes, war, peace, marque and fortification require a second click
+after displaying the chosen terms. A changed port, counterpart, rival,
+alliance or war episode invalidates the confirmation; the underlying
+eligibility and funds are checked again before committing.

@@ -76,6 +76,11 @@
     item array WC3PocCouncilMenuWood
     dialog array WC3PocDiplomacyMenu
     button array WC3PocDiplomacyButton
+    string array WC3PocDiplomacyLabel
+    integer array WC3PocDiplomacyPendingView
+    integer array WC3PocDiplomacyPendingAction
+    string array WC3PocDiplomacyPendingLabel
+    integer array WC3PocDiplomacyEpisode
     integer array WC3PocDiplomacyView
     integer array WC3PocDiplomacyPort
     integer array WC3PocDiplomacyOwner

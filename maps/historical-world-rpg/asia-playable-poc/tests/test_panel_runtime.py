@@ -630,6 +630,14 @@ class PanelTests(unittest.TestCase):
                WC3Poc_LetterIssue=lambda *_:None, WC3Poc_FortifyPort=lambda *_:None,
                WC3Poc_WarBrief=lambda *_:None,WC3Poc_LetterStatus=lambda *_:None,
                WC3Poc_Say=lambda *_:None,WC3Poc_DiplomacyShow=lambda *a:calls.append(("show",*a)))
+        def show(p,i,view):
+            g["WC3PocDiplomacyView"][i]=view
+            calls.append(("show",p,i,view))
+        g.update(WC3Poc_DiplomacyShow=show, WC3PocWarEpisode={1:5},
+                 WC3PocDiplomacyEpisode={0:5}, WC3PocDiplomacyPendingView={},
+                 WC3PocDiplomacyPendingAction={}, WC3PocDiplomacyPendingLabel={},
+                 WC3PocDiplomacyLabel=defaultdict(str),
+                 WC3Poc_SovereigntyRead=lambda *a:calls.append(("authority",*a)))
         g["WC3Poc_OpenOriginalDiplomacy"] = lambda p:calls.append(("original diplomacy",p))
         g["WC3Poc_OriginalInvitation"] = lambda p:calls.append(("invitation",p))
         g["WC3Poc_OriginalAccessionClick"] = lambda *a:calls.append(("accession",*a))
@@ -638,8 +646,19 @@ class PanelTests(unittest.TestCase):
         act(0,0,4)
         self.assertEqual(calls.pop(),("show",0,0,2))
         g["WC3PocPoliticalOwner"][3]=2
+        act(0,0,4)  # Preview only.
+        self.assertEqual(calls,[("show",0,0,53)])
+        act(0,0,2)  # Cancel does not renew the non-aggression accord.
+        self.assertEqual(calls[-1],("show",0,0,2))
         act(0,0,4)
-        self.assertEqual(calls,[("accord",0,0,3,2,True),("show",0,0,2)])
+        g["WC3PocPoliticalOwner"][3]=5
+        act(0,0,1)
+        self.assertFalse(any(row[0]=="accord" for row in calls))
+        g["WC3PocPoliticalOwner"][3]=2
+        act(0,0,4)
+        act(0,0,1)
+        self.assertEqual(calls[-2:],[("accord",0,0,3,2,True),("show",0,0,2)])
+
         calls.clear()
         g["WC3PocDiplomacyView"][0]=3
         g["WC3PocCoastalWar"][1]=4
@@ -647,7 +666,16 @@ class PanelTests(unittest.TestCase):
         self.assertEqual(calls.pop(),("show",0,0,3))
         g["WC3PocDiplomacyRival"][0]=4
         act(0,0,2)
-        self.assertEqual(calls,[("peace",0,0,3,1),("show",0,0,3)])
+        g["WC3PocWarEpisode"][1]=6  # Same rival, different war.
+        act(0,0,1)
+        self.assertFalse(any(row[0]=="peace" for row in calls))
+        g["WC3PocDiplomacyEpisode"][0]=6
+        act(0,0,2)
+        act(0,0,1)
+        self.assertEqual(calls[-2:],[("peace",0,0,3,1),("show",0,0,3)])
+        g["WC3PocDiplomacyView"][0]=0
+        act(0,0,8)
+        self.assertEqual(calls[-2:],[("authority",0,3),("show",0,0,0)])
 
     def test_polity_previews_founding_and_rechecks_return_and_form(self):
         calls=[]

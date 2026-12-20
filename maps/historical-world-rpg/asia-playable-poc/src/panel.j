@@ -2315,6 +2315,7 @@ function WC3Poc_CouncilMenuClick takes player p, integer i, button clicked retur
 endfunction
 
 function WC3Poc_DiplomacyAdd takes integer i, integer action, string label returns nothing
+    set WC3PocDiplomacyLabel[i * 16 + action] = label
     set WC3PocDiplomacyButton[i * 16 + action] = DialogAddButton(WC3PocDiplomacyMenu[i], label, 0)
 endfunction
 
@@ -2527,12 +2528,22 @@ function WC3Poc_DiplomacyShow takes player p, integer i, integer view returns no
         set n = n + 1
     endloop
     set WC3PocDiplomacyView[i] = view
-    set WC3PocDiplomacyPort[i] = port
-    set WC3PocDiplomacyOwner[i] = other
-    set WC3PocDiplomacyFaction[i] = f
-    set WC3PocDiplomacyRival[i] = rival
-    set WC3PocDiplomacyAlly[i] = partner
-    if view == 50 then
+    if view != 53 then
+        set WC3PocDiplomacyPendingView[i] = 0
+        set WC3PocDiplomacyPendingAction[i] = 0
+        set WC3PocDiplomacyPendingLabel[i] = ""
+        set WC3PocDiplomacyPort[i] = port
+        set WC3PocDiplomacyOwner[i] = other
+        set WC3PocDiplomacyFaction[i] = f
+        set WC3PocDiplomacyRival[i] = rival
+        set WC3PocDiplomacyAlly[i] = partner
+        set WC3PocDiplomacyEpisode[i] = WC3PocWarEpisode[f]
+    endif
+    if view == 53 then
+        call DialogSetMessage(WC3PocDiplomacyMenu[i], WC3PocDiplomacyPendingLabel[i])
+        call WC3Poc_DiplomacyAdd(i, 1, "Confirm political decision")
+        call WC3Poc_DiplomacyAdd(i, 2, "Cancel without changing terms")
+    elseif view == 50 then
         call DialogSetMessage(WC3PocDiplomacyMenu[i], "Original invitations and accession")
         call WC3Poc_DiplomacyAdd(i, 1, "Review signing my original invitations")
         set legacy = WC3Poc_OriginalAccessionCandidate(p)
@@ -2619,8 +2630,9 @@ function WC3Poc_DiplomacyShow takes player p, integer i, integer view returns no
         call WC3Poc_DiplomacyAdd(i, 5, "Free ports and commonwealth government")
         call WC3Poc_DiplomacyAdd(i, 6, "Open original player diplomacy")
         call WC3Poc_DiplomacyAdd(i, 7, "Original invitations and accession")
+        call WC3Poc_DiplomacyAdd(i, 8, "Read local sovereignty and trade control")
     endif
-    if view > 0 then
+    if view > 0 and view != 53 then
         call WC3Poc_DiplomacyAdd(i, 13, "Back to diplomacy")
     endif
     call WC3Poc_DiplomacyAdd(i, 14, "Back to the logbook")
@@ -2633,10 +2645,30 @@ function WC3Poc_DiplomacyAction takes player p, integer i, integer action return
     local integer port = WC3Poc_LocalPort(p)
     local integer f = WC3PocAllegiance[i]
     local integer clause = 0
+    local boolean committing = false
+    local boolean current = port == WC3PocDiplomacyPort[i] and WC3PocPoliticalOwner[port] == WC3PocDiplomacyOwner[i] and f == WC3PocDiplomacyFaction[i] and WC3PocCoastalWar[f] == WC3PocDiplomacyRival[i] and WC3Poc_AllyOf(f) == WC3PocDiplomacyAlly[i] and WC3PocWarEpisode[f] == WC3PocDiplomacyEpisode[i]
     if action == 14 then
+        set WC3PocDiplomacyPendingAction[i] = 0
         call DialogDisplay(p, WC3PocHarborPanel[i], true)
         return
-    elseif action == 13 then
+    endif
+    if view == 53 then
+        set view = WC3PocDiplomacyPendingView[i]
+        set committing = action == 1 and WC3PocDiplomacyPendingAction[i] > 0
+        set action = WC3PocDiplomacyPendingAction[i]
+        set WC3PocDiplomacyPendingAction[i] = 0
+        if not committing then
+            call WC3Poc_DiplomacyShow(p, i, view)
+            return
+        endif
+    elseif current and action >= 1 and ((view == 1 and action <= 5) or (view == 2 and action <= 7) or (view == 3 and action <= 6)) then
+        set WC3PocDiplomacyPendingView[i] = view
+        set WC3PocDiplomacyPendingAction[i] = action
+        set WC3PocDiplomacyPendingLabel[i] = WC3PocDiplomacyLabel[i * 16 + action]
+        call WC3Poc_DiplomacyShow(p, i, 53)
+        return
+    endif
+    if action == 13 then
         set view = 0
     elseif view == 50 and action == 1 then
         set view = 51
@@ -2662,10 +2694,12 @@ function WC3Poc_DiplomacyAction takes player p, integer i, integer action return
             return
         elseif action == 5 then
             set view = 4
+        elseif action == 8 then
+            call WC3Poc_SovereigntyRead(p, port)
         endif
-    elseif view == 1 and action >= 1 and action <= 3 then
+    elseif committing and current and view == 1 and action >= 1 and action <= 3 then
         call WC3Poc_ChooseOrigin(p, action)
-    elseif port == WC3PocDiplomacyPort[i] and WC3PocPoliticalOwner[port] == WC3PocDiplomacyOwner[i] and f == WC3PocDiplomacyFaction[i] and WC3PocCoastalWar[f] == WC3PocDiplomacyRival[i] and WC3Poc_AllyOf(f) == WC3PocDiplomacyAlly[i] then
+    elseif current then
         if view >= 4 then
             set view = WC3Poc_PolityMenuAction(p, i, view, port, action)
         elseif view == 1 then
