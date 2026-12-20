@@ -75,3 +75,11 @@
     integer array WC3PocCouncilMenuTurnover
     unit array WC3PocCouncilMenuWoodActor
     item array WC3PocCouncilMenuWood
+    dialog array WC3PocDiplomacyMenu
+    button array WC3PocDiplomacyButton
+    integer array WC3PocDiplomacyView
+    integer array WC3PocDiplomacyPort
+    integer array WC3PocDiplomacyOwner
+    integer array WC3PocDiplomacyFaction
+    integer array WC3PocDiplomacyRival
+    integer array WC3PocDiplomacyAlly

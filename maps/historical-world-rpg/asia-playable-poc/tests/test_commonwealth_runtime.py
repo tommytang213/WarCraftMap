@@ -268,7 +268,7 @@ class CommonwealthTests(unittest.TestCase):
         def wrong_route(*_):
             self.fail("the granary command or neutral timer took an unrelated politics route")
         for handler in ("PoliticsBoard AccordSign AccordTerm PetitionWar AllianceSign AllianceRenew AllianceWithdraw "
-                        "ChooseOrigin FreePortAction JoinCommission PeaceTerms LetterIssue LetterStatus "
+                        "ChooseOrigin FreePortAction JoinCommission ResignCommission FortifyPort PeaceTerms LetterIssue LetterStatus "
                         "FactionPeace CampaignSupply MarchKey FlotillaBonus FrontRound GarrisonStrength "
                         "AlliedRelief WorldAnnounce FactionWar").split():
             s["WC3Poc_" + handler] = wrong_route

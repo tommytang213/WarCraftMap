@@ -47,7 +47,7 @@ endfunction
 
 function WC3Poc_PanelMode takes integer i, dialog clicked, button choice returns integer
     local integer mode = 0
-    local integer last = 22
+    local integer last = 23
     if i < 0 or i >= 12 or clicked == null or choice == null then
         return -1
     endif
@@ -1532,11 +1532,184 @@ function WC3Poc_CouncilMenuClick takes player p, integer i, button clicked retur
     endif
 endfunction
 
+function WC3Poc_DiplomacyAdd takes integer i, integer action, string label returns nothing
+    set WC3PocDiplomacyButton[i * 16 + action] = DialogAddButton(WC3PocDiplomacyMenu[i], label, 0)
+endfunction
+
+function WC3Poc_DiplomacyShow takes player p, integer i, integer view returns nothing
+    local integer n = 0
+    local integer port = WC3Poc_LocalPort(p)
+    local integer f = WC3PocAllegiance[i]
+    local integer other = WC3PocPoliticalOwner[port]
+    local integer rival = WC3PocCoastalWar[f]
+    local integer partner = WC3Poc_AllyOf(f)
+    local integer trade = WC3Poc_AccordLeft(f, other, 1)
+    local integer peace = WC3Poc_AccordLeft(f, other, 2)
+    call DialogClear(WC3PocDiplomacyMenu[i])
+    loop
+        exitwhen n >= 16
+        set WC3PocDiplomacyButton[i * 16 + n] = null
+        set n = n + 1
+    endloop
+    set WC3PocDiplomacyView[i] = view
+    set WC3PocDiplomacyPort[i] = port
+    set WC3PocDiplomacyOwner[i] = other
+    set WC3PocDiplomacyFaction[i] = f
+    set WC3PocDiplomacyRival[i] = rival
+    set WC3PocDiplomacyAlly[i] = partner
+    if view == 1 then
+        call DialogSetMessage(WC3PocDiplomacyMenu[i], "Captain origins and commissions")
+        if WC3PocBackground[i] == 0 and WC3PocCouncilRounds < 3 then
+            call WC3Poc_DiplomacyAdd(i, 1, "Merchant: 50 gold and 5 lumber")
+            call WC3Poc_DiplomacyAdd(i, 2, "Pilot: 18 gold, 15 lumber and 2 Ryukyu trust")
+            call WC3Poc_DiplomacyAdd(i, 3, "Factor: 25 gold, 10 lumber and 3 Guangzhou trust")
+        endif
+        if port > 0 and other > 0 and port == WC3PocFactionSeat[other] and other != f and f == 0 then
+            call WC3Poc_DiplomacyAdd(i, 4, "Accept the local faction commission (35 gold)")
+        elseif port > 0 and f > 0 and port == WC3PocFactionSeat[f] and rival == 0 then
+            call WC3Poc_DiplomacyAdd(i, 5, "Resign the current commission")
+        endif
+    elseif view == 2 then
+        call DialogSetMessage(WC3PocDiplomacyMenu[i], "Trade, non-aggression and defensive alliances")
+        call WC3Poc_AccordStatus(p, f)
+        call WC3Poc_AllianceStatus(p, f)
+        if f > 0 and other > 0 and other != f and port == WC3PocFactionSeat[other] then
+            if trade == 0 then
+                call WC3Poc_DiplomacyAdd(i, 1, "Sign trade accord (70 gold / 10 lumber)")
+            elseif trade <= 3 then
+                call WC3Poc_DiplomacyAdd(i, 3, "Renew trade accord (70 gold / 10 lumber)")
+            endif
+            if peace == 0 then
+                call WC3Poc_DiplomacyAdd(i, 2, "Sign non-aggression (85 gold / 12 lumber)")
+            elseif peace <= 3 then
+                call WC3Poc_DiplomacyAdd(i, 4, "Renew non-aggression (85 gold / 12 lumber)")
+            endif
+            if partner == 0 then
+                call WC3Poc_DiplomacyAdd(i, 5, "Sign defensive alliance (105 gold / 15 lumber)")
+            endif
+        endif
+        if f > 0 and partner > 0 and port == WC3PocFactionSeat[f] then
+            call WC3Poc_DiplomacyAdd(i, 6, "Renew defensive alliance (65 gold / 10 lumber)")
+            call WC3Poc_DiplomacyAdd(i, 7, "Withdraw from the defensive alliance")
+        endif
+    elseif view == 3 then
+        call DialogSetMessage(WC3PocDiplomacyMenu[i], "War council and peace terms")
+        if f > 0 and port == WC3PocFactionSeat[f] then
+            if rival == 0 then
+                call WC3Poc_DiplomacyAdd(i, 1, "Petition for a war front (55 gold / 10 lumber)")
+            else
+                call WC3Poc_DiplomacyAdd(i, 2, "Offer truce (95 gold / 10 lumber)")
+                call WC3Poc_DiplomacyAdd(i, 3, "Offer armistice (145 gold / 18 lumber)")
+                call WC3Poc_DiplomacyAdd(i, 4, "Offer tribute peace (55 gold / 6 lumber plus tribute)")
+                call WC3Poc_DiplomacyAdd(i, 5, "Buy a letter of marque (35 gold)")
+            endif
+        endif
+        if port > 0 and WC3PocSteward[port] == i + 1 then
+            call WC3Poc_DiplomacyAdd(i, 6, "Fortify local defenses (40 gold / 16 lumber)")
+        endif
+        call WC3Poc_DiplomacyAdd(i, 7, "Read war objectives")
+        call WC3Poc_DiplomacyAdd(i, 8, "Read letter of marque status")
+    else
+        call DialogSetMessage(WC3PocDiplomacyMenu[i], "Diplomacy and commissions")
+        call WC3Poc_DiplomacyAdd(i, 1, "Origins and faction commissions")
+        call WC3Poc_DiplomacyAdd(i, 2, "Treaties and defensive alliances")
+        call WC3Poc_DiplomacyAdd(i, 3, "War council and peace terms")
+        call WC3Poc_DiplomacyAdd(i, 4, "Read the diplomatic report")
+    endif
+    if view > 0 then
+        call WC3Poc_DiplomacyAdd(i, 13, "Back to diplomacy")
+    endif
+    call WC3Poc_DiplomacyAdd(i, 14, "Back to the logbook")
+    call DialogDisplay(p, WC3PocDiplomacyMenu[i], true)
+endfunction
+
+function WC3Poc_DiplomacyAction takes player p, integer i, integer action returns nothing
+    local integer view = WC3PocDiplomacyView[i]
+    local integer port = WC3Poc_LocalPort(p)
+    local integer f = WC3PocAllegiance[i]
+    local integer clause = 0
+    if action == 14 then
+        call DialogDisplay(p, WC3PocHarborPanel[i], true)
+        return
+    elseif action == 13 then
+        set view = 0
+    elseif view == 0 then
+        if action >= 1 and action <= 3 then
+            set view = action
+        elseif action == 4 then
+            call WC3Poc_PoliticsBoard(p, port)
+        endif
+    elseif view == 1 and action >= 1 and action <= 3 then
+        call WC3Poc_ChooseOrigin(p, action)
+    elseif port == WC3PocDiplomacyPort[i] and WC3PocPoliticalOwner[port] == WC3PocDiplomacyOwner[i] and f == WC3PocDiplomacyFaction[i] and WC3PocCoastalWar[f] == WC3PocDiplomacyRival[i] and WC3Poc_AllyOf(f) == WC3PocDiplomacyAlly[i] then
+        if view == 1 then
+            if action == 4 then
+                call WC3Poc_JoinCommission(p, i, port)
+            elseif action == 5 then
+                call WC3Poc_ResignCommission(p, i, port)
+            endif
+        elseif view == 2 then
+            if action >= 1 and action <= 4 then
+                set clause = 1 + ModuloInteger(action - 1, 2)
+                if WC3Poc_AccordTerm(p, i, port, clause, action >= 3) then
+                    call WC3Poc_Say(p, "Your accord has been recorded.")
+                else
+                    call WC3Poc_Say(p, "Treaty requirements no longer met. Nothing charged.")
+                endif
+            elseif action == 5 then
+                call WC3Poc_AllianceSign(p, i, port)
+            elseif action == 6 then
+                call WC3Poc_AllianceRenew(p, i, port)
+            elseif action == 7 then
+                call WC3Poc_AllianceWithdraw(p, i, port)
+            endif
+        elseif view == 3 then
+            if action == 1 then
+                call WC3Poc_PetitionWar(p, i, port)
+            elseif action >= 2 and action <= 4 then
+                call WC3Poc_PeaceTerms(p, i, port, action - 1)
+            elseif action == 5 then
+                call WC3Poc_LetterIssue(p, i, port)
+            elseif action == 6 then
+                call WC3Poc_FortifyPort(p, i, port)
+            elseif action == 7 then
+                call WC3Poc_WarBrief(p, f)
+            elseif action == 8 then
+                call WC3Poc_LetterStatus(p, i)
+            endif
+        endif
+    else
+        call WC3Poc_Say(p, "The political situation changed. Review the current terms.")
+    endif
+    call WC3Poc_DiplomacyShow(p, i, view)
+endfunction
+
+function WC3Poc_DiplomacyClick takes player p, integer i, button clicked returns nothing
+    local integer n = 0
+    if clicked != null then
+        loop
+            exitwhen n >= 16
+            if clicked == WC3PocDiplomacyButton[i * 16 + n] then
+                set WC3PocDiplomacyButton[i * 16 + n] = null
+                call DialogDisplay(p, WC3PocDiplomacyMenu[i], false)
+                call WC3Poc_DiplomacyAction(p, i, n)
+                return
+            endif
+            set n = n + 1
+        endloop
+    endif
+endfunction
+
 function WC3Poc_PanelClick takes nothing returns nothing
     local player p = GetTriggerPlayer()
     local integer i = GetPlayerId(p)
     local integer mode = 0
     if i < 0 or i >= 12 then
+        set p = null
+        return
+    endif
+    if GetClickedDialog() != null and GetClickedDialog() == WC3PocDiplomacyMenu[i] then
+        call WC3Poc_DiplomacyClick(p, i, GetClickedButton())
         set p = null
         return
     endif
@@ -1617,6 +1790,8 @@ function WC3Poc_PanelClick takes nothing returns nothing
             call WC3Poc_ResearchMenuShow(p, i, 0)
         elseif mode == 22 then
             call WC3Poc_CouncilMenuShow(p, i, 0, 0)
+        elseif mode == 23 then
+            call WC3Poc_DiplomacyShow(p, i, 0)
         endif
     endif
     set p = null
@@ -1651,6 +1826,7 @@ function WC3Poc_PanelInit takes nothing returns nothing
     local dialog companies = null
     local dialog research = null
     local dialog council = null
+    local dialog diplomacy = null
     local integer i = 0
     local integer key = 0
     loop
@@ -1677,6 +1853,7 @@ function WC3Poc_PanelInit takes nothing returns nothing
             set WC3PocHarborPanelOption[key + 20] = DialogAddButton(picker, "Land companies", 77)
             set WC3PocHarborPanelOption[key + 21] = DialogAddButton(picker, "Research and institutions", 82)
             set WC3PocHarborPanelOption[key + 22] = DialogAddButton(picker, "Harbor council and bank", 75)
+            set WC3PocHarborPanelOption[key + 23] = DialogAddButton(picker, "Diplomacy and commissions", 86)
             set WC3PocHarborPanelOption[key + 5] = DialogAddButton(picker, "Back to the map", 27)
             set details = DialogCreate()
             set WC3PocLogbookDetails[i] = details
@@ -1712,6 +1889,9 @@ function WC3Poc_PanelInit takes nothing returns nothing
             set council = DialogCreate()
             set WC3PocCouncilMenu[i] = council
             call TriggerRegisterDialogEvent(click, council)
+            set diplomacy = DialogCreate()
+            set WC3PocDiplomacyMenu[i] = diplomacy
+            call TriggerRegisterDialogEvent(click, diplomacy)
             call TriggerRegisterPlayerChatEvent(chat, Player(i), "-harbor menu", true)
         endif
         set i = i + 1
@@ -1738,6 +1918,7 @@ function WC3Poc_PanelInit takes nothing returns nothing
     set companies = null
     set research = null
     set council = null
+    set diplomacy = null
     set click = null
     set chat = null
 endfunction

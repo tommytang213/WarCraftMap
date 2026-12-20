@@ -623,6 +623,28 @@ function WC3Poc_JoinCommission takes player p, integer i, integer port returns n
     endif
 endfunction
 
+function WC3Poc_ResignCommission takes player p, integer i, integer port returns nothing
+    local integer f = WC3PocAllegiance[i]
+    if f == 0 or port != WC3PocFactionSeat[f] or WC3PocCoastalWar[f] != 0 then
+        call WC3Poc_Say(p, "Resign at your faction seat when it is at peace.")
+    else
+        set WC3PocAllegiance[i] = 0
+        set WC3PocPrivateer[i] = 0
+        call WC3Poc_Say(p, "Returned to neutral status.")
+    endif
+endfunction
+
+function WC3Poc_FortifyPort takes player p, integer i, integer port returns nothing
+    if port == 0 or not WC3Poc_PoliticalTradeOpen(p, port) or WC3PocSteward[port] != i + 1 or WC3PocPoliticalDefense[port] >= 6 then
+        call WC3Poc_Say(p, "A local steward can raise existing defenses up to 6.")
+    elseif WC3Poc_StoryCost(p, 40, 16) then
+        set WC3PocPoliticalDefense[port] = WC3PocPoliticalDefense[port] + 1
+        call WC3Poc_Say(p, "Port defenses raised to " + I2S(WC3PocPoliticalDefense[port]) + ".")
+    else
+        call WC3Poc_Say(p, "Fortification costs 40 gold and 16 lumber.")
+    endif
+endfunction
+
 function WC3Poc_PoliticsChat takes nothing returns nothing
     local player p = GetTriggerPlayer()
     local integer i = GetPlayerId(p)
@@ -713,13 +735,7 @@ function WC3Poc_PoliticsChat takes nothing returns nothing
     elseif cmd == "-pact join" then
         call WC3Poc_JoinCommission(p, i, port)
     elseif cmd == "-pact resign" then
-        if f == 0 or port != WC3PocFactionSeat[f] or WC3PocCoastalWar[f] != 0 then
-            call WC3Poc_Say(p, "Resign at your faction seat when it is at peace.")
-        else
-            set WC3PocAllegiance[i] = 0
-            set WC3PocPrivateer[i] = 0
-            call WC3Poc_Say(p, "Returned to neutral status.")
-        endif
+        call WC3Poc_ResignCommission(p, i, port)
     elseif cmd == "-pact truce" then
         call WC3Poc_PeaceTerms(p, i, port, 1)
     elseif cmd == "-pact armistice" then
@@ -731,14 +747,7 @@ function WC3Poc_PoliticsChat takes nothing returns nothing
     elseif cmd == "-pact letters" then
         call WC3Poc_LetterStatus(p, i)
     elseif cmd == "-pact fortify" then
-        if port == 0 or not WC3Poc_PoliticalTradeOpen(p, port) or WC3PocSteward[port] != i + 1 or WC3PocPoliticalDefense[port] >= 6 then
-            call WC3Poc_Say(p, "A local steward can raise existing defenses up to 6.")
-        elseif WC3Poc_StoryCost(p, 40, 16) then
-            set WC3PocPoliticalDefense[port] = WC3PocPoliticalDefense[port] + 1
-            call WC3Poc_Say(p, "Port defenses raised to " + I2S(WC3PocPoliticalDefense[port]) + ".")
-        else
-            call WC3Poc_Say(p, "Fortification costs 40 gold and 16 lumber.")
-        endif
+        call WC3Poc_FortifyPort(p, i, port)
     endif
     set p = null
 endfunction

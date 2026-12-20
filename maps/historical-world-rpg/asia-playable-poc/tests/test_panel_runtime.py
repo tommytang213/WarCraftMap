@@ -19,6 +19,9 @@ class PanelTests(unittest.TestCase):
                  WC3PocCompanyMenu={0:"c0",1:"c1"},
                  WC3PocResearchMenu={0:"r0",1:"r1"},
                  WC3PocCouncilMenu={0:"g0",1:"g1"},
+                 WC3PocDiplomacyMenu={0:"v0",1:"v1"},
+                 WC3Poc_DiplomacyClick=lambda *args:pages.append(("diplomacy click",*args)),
+                 WC3Poc_DiplomacyShow=lambda *args:pages.append(("diplomacy",*args)),
                  WC3Poc_CouncilMenuClick=lambda *args:pages.append(("council click",*args)),
                  WC3Poc_CouncilMenuShow=lambda *args:pages.append(("council",*args)),
                  WC3Poc_ResearchMenuClick=lambda *args:pages.append(("research click",*args)),
@@ -576,3 +579,35 @@ class PanelTests(unittest.TestCase):
         g["WC3PocCouncilMenuTurnover"][0]=1
         act(0,0,1)
         self.assertEqual(calls,[("appoint",0,2,1),("show",0,0,4,123)])
+
+    def test_diplomacy_rejects_changed_counterparty_and_preserves_clause(self):
+        calls=[]
+        g=dict(WC3PocDiplomacyView={0:2},WC3Poc_LocalPort=lambda _:3,WC3PocAllegiance={0:1},
+               WC3PocHarborPanel={0:"home"},DialogDisplay=lambda *_:None,
+               WC3PocDiplomacyPort={0:3},WC3PocPoliticalOwner={3:4},WC3PocDiplomacyOwner={0:2},
+               WC3PocDiplomacyFaction={0:1},WC3PocCoastalWar={1:0},WC3PocDiplomacyRival={0:0},
+               WC3Poc_AllyOf=lambda _:0,WC3PocDiplomacyAlly={0:0},ModuloInteger=lambda a,b:a%b,
+               WC3Poc_PoliticsBoard=lambda *_:None,WC3Poc_ChooseOrigin=lambda *_:None,
+               WC3Poc_JoinCommission=lambda *_:None,WC3Poc_ResignCommission=lambda *_:None,
+               WC3Poc_AccordTerm=lambda *a:calls.append(("accord",*a)) or True,
+               WC3Poc_AllianceSign=lambda *_:None,WC3Poc_AllianceRenew=lambda *_:None,
+               WC3Poc_AllianceWithdraw=lambda *_:None,WC3Poc_PetitionWar=lambda *_:None,
+               WC3Poc_PeaceTerms=lambda *a:calls.append(("peace",*a)),
+               WC3Poc_LetterIssue=lambda *_:None, WC3Poc_FortifyPort=lambda *_:None,
+               WC3Poc_WarBrief=lambda *_:None,WC3Poc_LetterStatus=lambda *_:None,
+               WC3Poc_Say=lambda *_:None,WC3Poc_DiplomacyShow=lambda *a:calls.append(("show",*a)))
+        run_functions(g,[(SRC,"WC3Poc_DiplomacyAction")])
+        act=g["WC3Poc_DiplomacyAction"]
+        act(0,0,4)
+        self.assertEqual(calls.pop(),("show",0,0,2))
+        g["WC3PocPoliticalOwner"][3]=2
+        act(0,0,4)
+        self.assertEqual(calls,[("accord",0,0,3,2,True),("show",0,0,2)])
+        calls.clear()
+        g["WC3PocDiplomacyView"][0]=3
+        g["WC3PocCoastalWar"][1]=4
+        act(0,0,2)
+        self.assertEqual(calls.pop(),("show",0,0,3))
+        g["WC3PocDiplomacyRival"][0]=4
+        act(0,0,2)
+        self.assertEqual(calls,[("peace",0,0,3,1),("show",0,0,3)])
