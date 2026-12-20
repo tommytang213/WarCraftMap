@@ -186,6 +186,32 @@ function WC3Poc_WatchSecond takes nothing returns nothing
     endloop
 endfunction
 
+function WC3Poc_WatchPreview takes player p, integer i, integer n returns nothing
+    local unit company = null
+    local integer port = 0
+    local integer key = i * 8 + n
+    if n >= 1 and n <= 4 then
+        set company = WC3PocCompanyUnit[key]
+    endif
+    if WC3Poc_CrewAlive(company, p) then
+        set port = WC3Poc_FindPort(p, company)
+    endif
+    if port <= 0 or not WC3Poc_PoliticalTradeOpen(p, port) or WC3Poc_WatchTime(port) <= 0 then
+        call WC3Poc_Say(p, "Bring an owned company to an open muster port to preview its land watch.")
+    else
+        call WC3Poc_Say(p, WC3Poc_WatchTitle(port) + " | watch timer " + I2S(WC3Poc_WatchTime(port)) + " seconds | bounty " + I2S(WC3Poc_WatchGold(port)) + " gold | trust " + I2S(WC3Poc_WatchTrust(port)) + ".")
+        if WC3PocWatchPaid[i * 32 + port] then
+            call WC3Poc_Say(p, "You have already received this watch's bounty.")
+        else
+            call WC3Poc_Say(p, "Attempts remaining here: " + I2S(IMaxBJ(0, 3 - WC3PocWatchAttempts[i * 32 + port])) + ". No attempt started.")
+        endif
+        if WC3PocCompanyRations[key] == 0 then
+            call WC3Poc_Say(p, "Your company needs rations before it can accept.")
+        endif
+    endif
+    set company = null
+endfunction
+
 function WC3Poc_WatchChat takes nothing returns nothing
     local player p = GetTriggerPlayer()
     local integer i = GetPlayerId(p)
@@ -194,13 +220,23 @@ function WC3Poc_WatchChat takes nothing returns nothing
     if cmd == "-watch" then
         if WC3PocWatchPort[i] == 0 then
             call WC3Poc_Say(p, "-watch N assigns living supplied company N to the land watch at a muster port. See -company for numbers.")
+            call WC3Poc_Say(p, "-watch preview N shows your company's local terms without starting an attempt.")
         else
             call WC3Poc_Say(p, "Land watch in " + WC3PocPortName[WC3PocWatchPort[i]] + ": " + I2S(WC3PocWatchSeconds[i]) + " seconds remain.")
+            call WC3Poc_Say(p, "Use -watch abandon to stop it without a bounty or refund of the attempt.")
+        endif
+    elseif cmd == "-watch abandon" then
+        if WC3PocWatchPort[i] > 0 then
+            call WC3Poc_WatchEnd(i)
+            call WC3Poc_Say(p, "Land watch abandoned. The attempt stays used and no bounty is paid.")
         endif
     else
         loop
             exitwhen n > 4
-            if cmd == "-watch " + I2S(n) then
+            if cmd == "-watch preview " + I2S(n) then
+                call WC3Poc_WatchPreview(p, i, n)
+                exitwhen true
+            elseif cmd == "-watch " + I2S(n) then
                 call WC3Poc_WatchStart(p, i, n)
                 exitwhen true
             endif

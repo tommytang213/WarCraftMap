@@ -39,3 +39,30 @@ class WatchRuntimeTests(unittest.TestCase):
         for port in (0, 3, 4, 5, 7, 9, 10, 11):
             self.assertEqual(namespace["WC3Poc_WatchTime"](port), 0)
             self.assertEqual(namespace["WC3Poc_WatchGold"](port), 0)
+
+    def test_preview_and_abandon_do_not_pay_or_restore_the_slot(self):
+        notes, removed = [], []
+        cmd = ["-watch preview 1"]
+        ns = dict(GetTriggerPlayer=lambda: 0, GetPlayerId=int, GetEventPlayerChatString=lambda: cmd[0],
+                  IMaxBJ=max, I2S=str, WC3Poc_Say=lambda p,m: notes.append((p,m)),
+                  WC3Poc_WatchStart=lambda *_: self.fail("must not start"),
+                  WC3Poc_CrewAlive=lambda u,p: u == "owned" and p == 0,
+                  WC3Poc_FindPort=lambda *_: 2, WC3Poc_PoliticalTradeOpen=lambda *_: True,
+                  WC3PocCompanyUnit={1: "owned"}, WC3PocCompanyRations={1: 0},
+                  WC3PocWatchAttempts={2: 1}, WC3PocWatchPaid={2: False},
+                  WC3PocWatchPort={0: 2}, WC3PocWatchSeconds={0: 45},
+                  WC3PocWatchCaptain={0: "owned"}, WC3PocWatchThreat={0: "exact threat"},
+                  GetWidgetLife=lambda _: 45.0, RemoveUnit=removed.append)
+        run_functions(ns, [(SRC, "WC3Poc_Watch" + name) for name in
+            ("Title", "Time", "Gold", "Trust", "End", "Preview", "Chat")])
+        ns["WC3Poc_WatchChat"]()
+        self.assertIn((0, "Attempts remaining here: 2. No attempt started."), notes)
+        self.assertIn((0, "Your company needs rations before it can accept."), notes)
+        self.assertEqual(ns["WC3PocWatchSeconds"][0], 45)
+        cmd[0] = "-watch abandon"
+        ns["WC3Poc_WatchChat"]()
+        ns["WC3Poc_WatchChat"]()
+        self.assertEqual(removed, ["exact threat"])
+        self.assertEqual(ns["WC3PocWatchPort"][0], 0)
+        self.assertEqual(ns["WC3PocWatchAttempts"], {2: 1})
+        self.assertEqual(ns["WC3PocWatchPaid"], {2: False})

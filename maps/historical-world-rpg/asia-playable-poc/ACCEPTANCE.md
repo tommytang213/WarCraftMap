@@ -1309,3 +1309,10 @@ private warehouse to an open, unblocked harbor's public market shelf.
 The donation consumes the actual lot or changes nothing when the shelf
 is full. It cannot take bonded freight, add free military reserve
 points, or award profit, money or trust.
+
+A captain can preview the timer, bounty and remaining attempts of a
+local muster-board encounter with `-watch preview N` without spawning an
+opponent. They can also abandon their own active watch, removing only
+its scripted threat. Abandonment does not refund the attempt or pay
+the bounty. Other captains' watches and the separate steward shipping
+watch remain unchanged.

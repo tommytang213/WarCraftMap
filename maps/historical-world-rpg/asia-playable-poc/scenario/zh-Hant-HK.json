@@ -2378,5 +2378,16 @@
   "Your local warehouse has no rice to donate.": "你在本地的貨倉沒有可捐出的米。",
   "The public rice shelf is full. Nothing moved.": "公用米架已滿，沒有轉移貨物。",
   "Donated 1 private rice lot to the public shelf. No sale, profit or trust was awarded.": "已把私人貨倉的 1 批米捐入公用米架，不算買賣，也不會增加利潤或信任。",
-  "-warehouse donate moves 1 private rice lot to the public shelf if there is room.": "公用米架有空位時，輸入 -warehouse donate 可捐出私人貨倉的 1 批米。"
+  "-warehouse donate moves 1 private rice lot to the public shelf if there is room.": "公用米架有空位時，輸入 -warehouse donate 可捐出私人貨倉的 1 批米。",
+  "Bring an owned company to an open muster port to preview its land watch.": "請派自己的部隊到一個開放的集結港，預覽當地陸上巡守。",
+  " | watch timer ": " | 巡守限時 ",
+  " seconds | bounty ": " 秒 | 賞金 ",
+  " gold | trust ": " 金幣 | 信任 ",
+  "You have already received this watch's bounty.": "你已領過這次巡守的賞金。",
+  "Attempts remaining here: ": "此港尚可嘗試：",
+  ". No attempt started.": " 次。尚未開始嘗試。",
+  "Your company needs rations before it can accept.": "你的部隊須先有口糧才可接任。",
+  "-watch preview N shows your company's local terms without starting an attempt.": "輸入 -watch preview N 查看第 N 支部隊當地的巡守條件，不會開始嘗試。",
+  "Use -watch abandon to stop it without a bounty or refund of the attempt.": "輸入 -watch abandon 可中止巡守，不發賞金，也不退回嘗試次數。",
+  "Land watch abandoned. The attempt stays used and no bounty is paid.": "已放棄陸上巡守。嘗試次數仍已用掉，不發賞金。"
 }
