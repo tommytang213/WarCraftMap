@@ -17,6 +17,7 @@ function WC3Poc_CompanyHire takes player p, integer role returns nothing
     local integer raw = 'hfoo'
     local integer initialRations = 5
     local unit u = null
+    local unit previous = null
     if port == 0 or not WC3Poc_PoliticalTradeOpen(p, port) or WC3PocPortRespect[i * 32 + port] < 2 then
         call WC3Poc_Say(p, "Recruit from a friendly or neutral harbor with 2 local trust.")
         return
@@ -63,17 +64,18 @@ function WC3Poc_CompanyHire takes player p, integer role returns nothing
         call WC3Poc_Say(p, "Muster needs " + I2S(gold) + " gold and " + I2S(lumber) + " lumber.")
         return
     endif
-    set u = WC3PocCompanyUnit[key]
-    if u != null and GetUnitTypeId(u) != 0 and GetWidgetLife(u) > 0.405 then
-        call SetUnitMoveSpeed(u, WC3PocCompanySpeed[key])
-        set WC3PocCompanyRations[key] = 0
-        call WC3Poc_DoctrineLandApply(i, key)
-    endif
     set u = CreateUnit(p, raw, WC3PocCrewLandX[n], WC3PocCrewLandY[n], 270.0)
     if u == null then
         call WC3Poc_StoryCost(p, -gold, -lumber)
         call WC3Poc_Say(p, "Company did not muster. Payment refunded.")
     else
+        // Do not change the old unit or its rations unless its replacement actually exists.
+        set previous = WC3PocCompanyUnit[key]
+        if previous != null and GetUnitTypeId(previous) != 0 and GetWidgetLife(previous) > 0.405 then
+            call SetUnitMoveSpeed(previous, WC3PocCompanySpeed[key])
+            set WC3PocCompanyRations[key] = 0
+            call WC3Poc_DoctrineLandApply(i, key)
+        endif
         set WC3PocCompanyUnit[key] = u
         set WC3PocCompanyRole[key] = role
         set WC3PocCompanySpeed[key] = GetUnitMoveSpeed(u)
@@ -88,6 +90,7 @@ function WC3Poc_CompanyHire takes player p, integer role returns nothing
             call WC3Poc_Say(p, "Mustered " + GetUnitName(u) + " with 5 rations. The company consumes 1 ration each minute.")
         endif
     endif
+    set previous = null
     set u = null
 endfunction
 

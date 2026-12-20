@@ -1444,3 +1444,10 @@ units resets both unfinished travel legs. Distance gathered before the jump
 cannot qualify a stationary captain as having reached a beacon or returned.
 The original start position remains the anchor; a clean round trip can still
 be completed. This is simulated travel coverage, not a native timing claim.
+
+Muster is transactional even when a free roster slot still points to a living
+transferred company. An engine spawn failure refunds the gold and lumber and
+preserves the previous company's movement, doctrine state, and tracked
+rations. Only a real replacement clears the former slot and installs the
+new unit's base stats and initial rations. A direct JASS fixture covers failure
+then retry; native ownership transfer is not exercised.

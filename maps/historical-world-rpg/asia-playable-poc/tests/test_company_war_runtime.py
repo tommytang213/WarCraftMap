@@ -372,3 +372,46 @@ class CompanyWarRuntimeTests(unittest.TestCase):
         self.assertTrue(share(0, 1, 2))
         self.assertFalse(share(0, 1, 2))
         self.assertEqual((stock[1], stock[2]), (7, 10))
+
+
+class CompanyHireTransactionTests(unittest.TestCase):
+    def test_failed_muster_preserves_transferred_unit_and_refunds_then_retry_replaces(self):
+        g = {f"WC3Poc{k}": defaultdict(int) for k in (
+            "PortRespect CrewPort CrewLandX CrewLandY CompanyRole CompanySpeed CompanyLaunchArmor "
+            "CompanyLaunchDamage CompanyRations ResearchStage"
+        ).split()}
+        g["WC3PocCompanyUnit"] = defaultdict(lambda: None, {1: "transferred"})
+        g["WC3PocCompanySpeed"][1] = 230
+        g["WC3PocCompanyRations"][1] = 4
+        g["WC3PocPortRespect"][1] = 2
+        g["WC3PocCrewPort"][1] = 1
+        wallet, spawned, writes = [60, 20], [None], []
+
+        def pay(_, gold, lumber):
+            if wallet[0] < gold or wallet[1] < lumber:
+                return False
+            wallet[0] -= gold
+            wallet[1] -= lumber
+            return True
+
+        def apply(_, key):
+            writes.append(("stats", g["WC3PocCompanyUnit"][key], g["WC3PocCompanyRations"][key]))
+
+        g.update(GetPlayerId=int, WC3Poc_LocalPort=lambda _: 1, WC3PocCrewCount=1,
+                 WC3Poc_PoliticalTradeOpen=lambda *_: True, WC3Poc_CrewAlive=lambda *_: False,
+                 I2S=str, GetUnitName=str, WC3Poc_Say=lambda *_: None,
+                 PATHING_TYPE_WALKABILITY=1, IsTerrainPathable=lambda *_: False,
+                 WC3Poc_StoryCost=pay, GetUnitTypeId=lambda u: 1, GetWidgetLife=lambda _: 100,
+                 SetUnitMoveSpeed=lambda u, v: writes.append(("speed", u, v)),
+                 WC3Poc_DoctrineLandApply=apply, CreateUnit=lambda *_: spawned[0],
+                 GetUnitMoveSpeed=lambda _: 270, BlzGetUnitArmor=lambda _: 2,
+                 BlzGetUnitBaseDamage=lambda *_: 20, BlzSetUnitName=lambda *_: None)
+        run_functions(g, [(SRC, "WC3Poc_CompanyHire"), (SRC, "WC3Poc_CompanyName")])
+        g["WC3Poc_CompanyHire"](0, 1)
+        self.assertEqual((wallet, writes), ([60, 20], []))
+        self.assertEqual((g["WC3PocCompanyUnit"][1], g["WC3PocCompanyRations"][1]), ("transferred", 4))
+        spawned[0] = "guard"
+        g["WC3Poc_CompanyHire"](0, 1)
+        self.assertEqual(wallet, [15, 11])
+        self.assertEqual((g["WC3PocCompanyUnit"][1], g["WC3PocCompanyRations"][1]), ("guard", 5))
+        self.assertEqual(writes, [("speed", "transferred", 230), ("stats", "transferred", 0), ("stats", "guard", 5)])
