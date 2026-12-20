@@ -267,6 +267,18 @@ function WC3Poc_CivicPublicRepairRound takes nothing returns nothing
     endloop
 endfunction
 
+// The completed granary is port infrastructure, not the builder's property.
+// Add space once without filling it or paying any production revenue.
+function WC3Poc_CivicGranaryOpen takes integer port returns nothing
+    local integer rice = port * 16 + 1
+    local integer bonus = 0
+    if WC3PocGranaryReady[port] > 0 and WC3PocGranaryReady[port] <= WC3PocCouncilRounds and WC3PocGranaryStorage[port] == 0 and WC3PocPoliticalPressure[port] < 5 and WC3PocPortRepairUntil[port] <= WC3PocCouncilRounds then
+        set bonus = IMinBJ(3, IMaxBJ(1, WC3PocOfferCap[rice] / 5))
+        set WC3PocGranaryStorage[port] = bonus
+        set WC3PocOfferCap[rice] = WC3PocOfferCap[rice] + bonus
+    endif
+endfunction
+
 function WC3Poc_CivicMinute takes nothing returns nothing
     local integer port = 1
     local integer g = 0
@@ -280,6 +292,9 @@ function WC3Poc_CivicMinute takes nothing returns nothing
         exitwhen port > WC3PocPortCount
         if WC3PocCivicLevel[port] > 0 then
             set g = WC3PocCivicGood[port]
+            if g == 1 then
+                call WC3Poc_CivicGranaryOpen(port)
+            endif
             set key = port * 16 + g
             set cap = WC3PocOfferCap[key]
             set stock = WC3PocMarketOffer[key]
@@ -324,7 +339,7 @@ function WC3Poc_CivicGranary takes player p, integer i, integer port returns not
     else
         call WC3Poc_WarehouseSpend(row, 6, 2)
         set WC3PocGranaryReady[port] = WC3PocCouncilRounds + 2
-        call WC3Poc_Say(p, "Granary funded. In 2 rounds it can store 1 extra reserve unit. It does not create rice.")
+        call WC3Poc_Say(p, "Granary funded. In 2 rounds it can store 1 extra reserve unit. Once stable, it also adds space to the public rice market, not free rice.")
     endif
 endfunction
 
@@ -386,6 +401,9 @@ function WC3Poc_CivicBoard takes player p, integer port returns nothing
             call WC3Poc_Say(p, "Granary construction rounds left: " + I2S(WC3PocGranaryReady[port] - WC3PocCouncilRounds) + ".")
         else
             call WC3Poc_Say(p, "Granary in service: room for 1 extra reserve unit, filled by ordinary rice purchases.")
+            if WC3PocGranaryStorage[port] > 0 then
+                call WC3Poc_Say(p, "Granary extra rice storage: " + I2S(WC3PocGranaryStorage[port]) + " lots.")
+            endif
         endif
     endif
     if WC3PocOccupationOwner[port] > 0 and WC3PocOccupationChoice[port] == 0 and WC3PocPortRepairUntil[port] > WC3PocCouncilRounds then

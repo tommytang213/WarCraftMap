@@ -14,7 +14,7 @@ class OfficeTests(unittest.TestCase):
         fields = (
             "OfficeCaptain OfficeCompanion OfficeAtPort OfficeTurnover OfficeSince Steward "
             "Governance CrewUnit CrewTrust OfficeSpecialty MarketOffer OfferCap "
-            "CivicLevel CivicGood FreeReserve CivicCredits PoliticalOwner PoliticalPressure PortRepairUntil CivicSavings"
+            "CivicLevel CivicGood FreeReserve CivicCredits PoliticalOwner PoliticalPressure PortRepairUntil CivicSavings GranaryReady GranaryStorage"
         )
         self.s = {f"WC3Poc{k}": defaultdict(int) for k in fields.split()}
         for field, vals in {
@@ -35,7 +35,7 @@ class OfficeTests(unittest.TestCase):
                       WC3Poc_PoliticalTradeOpen=lambda p, port: self.open,
                       WC3Poc_FindPortMatching=lambda p, u, port: self.location[u] if p == 0 else 0,
                       WC3Poc_StoryCost=self.pay, WC3Poc_CommonwealthLevy=lambda p, credits: credits)
-        units = {"sovereignty": ("OfficeVacate",), "civic": ("CivicMinute", "CivicCanRebuild", "CivicRebuild"),
+        units = {"sovereignty": ("OfficeVacate",), "civic": ("CivicMinute", "CivicGranaryOpen", "CivicCanRebuild", "CivicRebuild"),
                  "offices": ("OfficeEffective", "OfficeAppoint", "OfficeOnDuty", "OfficeStock", "OfficeRevenue", "OfficeReserve")}
         self.s["WC3Poc_CivicPublicRepairRound"] = lambda: None
         run_functions(self.s, [(HERE / ("src/" + file + ".j"), "WC3Poc_" + n)

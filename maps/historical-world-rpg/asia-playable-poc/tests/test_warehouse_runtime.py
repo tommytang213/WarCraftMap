@@ -87,7 +87,7 @@ class WarehouseRuntimeTests(unittest.TestCase):
         s=self.s
         paid=[]
         s.update(WC3PocCivicGood={1:1,2:2}, WC3PocCivicLevel={1:1,2:1}, WC3PocSteward={1:1,2:1},
-                 WC3PocGranaryReady=defaultdict(int), WC3PocPoliticalDefense={1:4}, WC3PocCouncilRounds=4,
+                 WC3PocGranaryReady=defaultdict(int), WC3PocGranaryStorage=defaultdict(int), WC3PocPoliticalDefense={1:4}, WC3PocCouncilRounds=4,
                  WC3PocPoliticalPressure=defaultdict(int), WC3PocPortRepairUntil=defaultdict(int),
                  WC3Poc_StoryCost=lambda p,g,l:paid.append((p,g,l)) or True)
         s["WC3PocResearchStage"][0]=1
@@ -95,7 +95,8 @@ class WarehouseRuntimeTests(unittest.TestCase):
         s["WC3PocWarehouseGood"].update({8:6,9:1,10:6,11:4,16:6,17:6})
         s["WC3PocWarehouseBasis"].update({8:15,9:4,10:16,11:9})
         s["WC3PocWarehouseOrigin"].update({8:2,9:5,10:2,11:7})
-        run_functions(s, [(SRC / "civic.j","WC3Poc_CivicGranary"),(SRC / "garrison.j","WC3Poc_ReserveCap")])
+        run_functions(s, [(SRC / "civic.j","WC3Poc_CivicGranary"),
+                          (SRC / "civic.j","WC3Poc_CivicGranaryOpen"), (SRC / "garrison.j","WC3Poc_ReserveCap")])
         build=s["WC3Poc_CivicGranary"]
         cap=s["WC3Poc_ReserveCap"]
         build(0,0,2)
@@ -111,9 +112,28 @@ class WarehouseRuntimeTests(unittest.TestCase):
         self.assertEqual(s["WC3PocWarehouseCount"][2],2)
         self.assertEqual([(s["WC3PocWarehouseGood"][x],s["WC3PocWarehouseBasis"][x],s["WC3PocWarehouseOrigin"][x]) for x in (8,9)],[(1,4,5),(4,9,7)])
         self.assertEqual(cap(1),3)
+        open_granary = s["WC3Poc_CivicGranaryOpen"]
+        s["WC3PocOfferCap"][17] = 10
+        s["WC3PocMarketOffer"][17] = 7
+        open_granary(1)
+        self.assertEqual(s["WC3PocOfferCap"][17], 10)
         s["WC3PocCouncilRounds"]=6
-        s["WC3PocSteward"][1]=2
+        s["WC3PocSteward"][1]=2  # Infrastructure remains with the port.
+        s["WC3PocPortRepairUntil"][1]=8
         self.assertEqual(cap(1),4)
+        open_granary(1)
+        self.assertEqual(s["WC3PocOfferCap"][17], 10)
+        s["WC3PocCouncilRounds"]=8
+        s["WC3PocPoliticalPressure"][1]=5
+        open_granary(1)
+        self.assertEqual(s["WC3PocOfferCap"][17], 10)
+        s["WC3PocPoliticalPressure"][1]=0
+        open_granary(1)
+        open_granary(1)
+        self.assertEqual(s["WC3PocGranaryStorage"][1], 2)
+        self.assertEqual(s["WC3PocOfferCap"][17], 12)
+        self.assertEqual(s["WC3PocMarketOffer"][17], 7)
+        self.assertEqual(paid,[(0,50,0)])
 
     def test_public_rice_donation_uses_private_stock_and_no_bond_or_reward(self):
         s = self.s

@@ -15,6 +15,7 @@
     unit array WC3PocCivicWoodActor
     integer array WC3PocCivicSelectionCount
     integer array WC3PocGranaryReady
+    integer array WC3PocGranaryStorage
     integer WC3PocBranchStudyCount = 0
     boolean array WC3PocBranchStudyDone
     string array WC3PocBranchStudyName

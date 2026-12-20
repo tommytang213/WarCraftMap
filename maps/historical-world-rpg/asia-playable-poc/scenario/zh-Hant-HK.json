@@ -1929,7 +1929,6 @@
   "The granary needs a steward, Warehouse Accounts, an operational rice works and an open harbor.": "建糧倉須由港口管事主持，完成倉儲帳冊研究，並有運作中的米糧工場及開放港口。",
   "This port already has a granary project.": "此港已有糧倉工程。",
   "Granary construction costs 50 gold and 2 lawful hardwood lots in your local warehouse.": "建糧倉需付 50 金，並耗用你在本港貨倉內的 2 批合法硬木。",
-  "Granary funded. In 2 rounds it can store 1 extra reserve unit. It does not create rice.": "糧倉工程已付款。2 輪後可多存 1 份儲備，但不會憑空生出米糧。",
   "Rice works can add a granary: -civic granary (50 gold and 2 hardwood lots in your local warehouse).": "米糧工場可加建糧倉：-civic granary（50 金及本港貨倉內的 2 批硬木）。",
   "Granary construction rounds left: ": "糧倉工程尚餘輪數：",
   "Granary in service: room for 1 extra reserve unit, filled by ordinary rice purchases.": "糧倉已啟用：可多存 1 份儲備，仍須照常購米補足。",
@@ -2956,5 +2955,8 @@
   " lots of ": " 批 ",
   "In an accord's final 3 rounds use -pact renewtrade or -pact renewnonaggression at that foreign seat. Same fee; remaining rounds are kept.": "協議最後 3 輪可到原外方首府輸入 -pact renewtrade 或 -pact renewnonaggression；費用不變，餘下輪數會保留。",
   "Accord renewed. Its existing rounds and the full new term both count.": "協議已續期，原有餘下輪數與新一整期一併計算。",
-  "Renew in the final 3 rounds at the same foreign seat. Both seats must be open, both factions at peace, and the usual fee and trust still apply.": "請於最後 3 輪前往原外方首府續期。雙方首府須開放通商，兩個勢力須處於和平，並符合原有費用與信任要求。"
+  "Renew in the final 3 rounds at the same foreign seat. Both seats must be open, both factions at peace, and the usual fee and trust still apply.": "請於最後 3 輪前往原外方首府續期。雙方首府須開放通商，兩個勢力須處於和平，並符合原有費用與信任要求。",
+  "Granary funded. In 2 rounds it can store 1 extra reserve unit. Once stable, it also adds space to the public rice market, not free rice.": "糧倉工程已付款。2 輪後可多存 1 份儲備；港口恢復穩定後，公用米市亦會增加容量，但不會獲贈米糧。",
+  "Granary extra rice storage: ": "糧倉新增的米糧存放容量：",
+  " lots.": " 批。"
 }
