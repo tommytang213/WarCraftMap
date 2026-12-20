@@ -170,6 +170,52 @@ function WC3Poc_ImportClose takes integer n, boolean arrived returns nothing
     set u = null
 endfunction
 
+// A board reason is also a dispatch condition. Reading it never reserves cargo.
+function WC3Poc_ImportDelay takes integer n returns integer
+    local integer src = WC3PocImportSource[n]
+    local integer dst = WC3PocImportTarget[n]
+    local integer g = WC3PocImportGood[n]
+    local integer landing = dst * 16 + g
+    if not WC3Poc_ImportOpen(src, dst, WC3PocPoliticalOwner[src], WC3PocPoliticalOwner[dst]) then
+        return 2
+    endif
+    // High risk delays new departures, not a ship that has already reserved stock.
+    if WC3PocPiracyRiskUntil[src] - WC3PocCouncilRounds >= 6 or WC3PocPiracyRiskUntil[dst] - WC3PocCouncilRounds >= 6 then
+        return 3
+    endif
+    if WC3PocMarketOffer[src * 16 + g] < 3 then
+        return 4
+    endif
+    if WC3PocMarketOffer[landing] >= WC3PocOfferCap[landing] then
+        return 5
+    endif
+    if IsTerrainPathable(WC3PocPortBerthX[src], WC3PocPortBerthY[src], PATHING_TYPE_FLOATABILITY) then
+        return 6
+    endif
+    if WC3PocCouncilRounds < WC3PocImportLastDispatch[n] + WC3PocImportInterval[n] then
+        return 1
+    endif
+    return 0
+endfunction
+
+function WC3Poc_ImportDelayLabel takes integer n returns string
+    local integer reason = WC3Poc_ImportDelay(n)
+    if reason == 1 then
+        return " [next departure window: " + I2S(WC3PocImportLastDispatch[n] + WC3PocImportInterval[n] - WC3PocCouncilRounds) + " rounds away]"
+    elseif reason == 2 then
+        return " [route closed by war or blockade]"
+    elseif reason == 3 then
+        return " [waiting for shipping risk to subside]"
+    elseif reason == 4 then
+        return " [departure market lacks surplus]"
+    elseif reason == 5 then
+        return " [destination market is full]"
+    elseif reason == 6 then
+        return " [departure berth unavailable]"
+    endif
+    return " [awaiting departure]"
+endfunction
+
 function WC3Poc_ImportSail takes integer n returns boolean
     local integer src = WC3PocImportSource[n]
     local integer dst = WC3PocImportTarget[n]
@@ -177,16 +223,8 @@ function WC3Poc_ImportSail takes integer n returns boolean
     local integer other = WC3PocPoliticalOwner[dst]
     local integer g = WC3PocImportGood[n]
     local integer stock = src * 16 + g
-    local integer landing = dst * 16 + g
     local unit u = null
-    if WC3PocImportShip[n] != null or WC3PocCouncilRounds < WC3PocImportLastDispatch[n] + WC3PocImportInterval[n] or WC3PocMarketOffer[stock] < 3 or WC3PocMarketOffer[landing] >= WC3PocOfferCap[landing] or not WC3Poc_ImportOpen(src, dst, f, other) then
-        return false
-    endif
-    // High risk delays new departures, not a ship that has already reserved stock.
-    if WC3PocPiracyRiskUntil[src] - WC3PocCouncilRounds >= 6 or WC3PocPiracyRiskUntil[dst] - WC3PocCouncilRounds >= 6 then
-        return false
-    endif
-    if IsTerrainPathable(WC3PocPortBerthX[src], WC3PocPortBerthY[src], PATHING_TYPE_FLOATABILITY) then
+    if WC3PocImportShip[n] != null or WC3Poc_ImportDelay(n) != 0 then
         return false
     endif
     set u = CreateUnit(Player(PLAYER_NEUTRAL_PASSIVE), 'hbot', WC3PocPortBerthX[src], WC3PocPortBerthY[src], 270.0)
@@ -303,7 +341,7 @@ function WC3Poc_ImportChat takes nothing returns nothing
             elseif WC3Poc_ImportLive(WC3PocImportShip[n]) then
                 set status = " [sailing]"
             else
-                set status = " [not sailing]"
+                set status = WC3Poc_ImportDelayLabel(n)
             endif
             call WC3Poc_Say(p, I2S(n) + ". " + WC3PocPortName[WC3PocImportSource[n]] + " -> " + WC3PocPortName[WC3PocImportTarget[n]] + status)
             set n = n + 1

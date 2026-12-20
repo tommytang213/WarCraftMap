@@ -42,7 +42,7 @@ class ImportTrafficTests(unittest.TestCase):
             WC3PocCouncilRounds=7, Player=int, PLAYER_NEUTRAL_PASSIVE=15, PLAYER_NEUTRAL_AGGRESSIVE=12, IMaxBJ=max, PATHING_TYPE_FLOATABILITY=0,
             GetUnitTypeId=lambda u: 1 if self.present or u in ("escort", "raider") else 0, GetOwningPlayer=lambda u: 0 if u == "escort" else 12 if u == "raider" else 15,
             GetWidgetLife=lambda u: self.raider_life if u == "raider" else 100.0, IsUnitHidden=lambda _: False, IsUnitLoaded=lambda _: False,
-            IsTerrainPathable=lambda *_: False, CreateUnit=self.create, RemoveUnit=self.remove,
+            IsTerrainPathable=lambda *_: False, I2S=str, CreateUnit=self.create, RemoveUnit=self.remove,
             IssuePointOrder=lambda *_: self.order, SetUnitAcquireRange=lambda *_: None,
             BlzSetUnitName=lambda *_: None, GetUnitX=lambda u: self.escort_x if u == "escort" else self.x,
             GetUnitY=lambda _: 0, GetUnitCurrentOrder=lambda _: 0,
@@ -55,7 +55,7 @@ class ImportTrafficTests(unittest.TestCase):
             WC3Poc_PoliticalTradeOpen=lambda *_: True,
         )
         run_functions(self.s, [(SRC, "WC3Poc_" + n) for n in
-                               ("ImportOpen", "ImportLive", "ImportClose", "ImportSail", "ImportStep", "ImportEscortEnd", "ImportEscortNear", "ImportEscortValid", "ImportEscortJoin", "ImportEscortStep", "ImportEscortSettle", "ImportThreatClear", "ImportThreatStart", "ImportThreatBeaten")])
+                               ("ImportOpen", "ImportLive", "ImportClose", "ImportDelay", "ImportDelayLabel", "ImportSail", "ImportStep", "ImportEscortEnd", "ImportEscortNear", "ImportEscortValid", "ImportEscortJoin", "ImportEscortStep", "ImportEscortSettle", "ImportThreatClear", "ImportThreatStart", "ImportThreatBeaten")])
         self.step = self.s["WC3Poc_ImportStep"]
         self.sail = self.s["WC3Poc_ImportSail"]
 
@@ -72,6 +72,33 @@ class ImportTrafficTests(unittest.TestCase):
             return
         self.present = False
         self.removes += 1
+
+    def test_public_delay_reasons_match_real_launch_checks_without_reserving_stock(self):
+        cases = [
+            ("WC3PocCouncilRounds", None, 5, "2 rounds away"),
+            ("WC3PocPoliticalPressure", 9, 5, "war or blockade"),
+            ("WC3PocPiracyRiskUntil", 1, 13, "shipping risk"),
+            ("WC3PocMarketOffer", 17, 2, "lacks surplus"),
+            ("WC3PocMarketOffer", 145, 2, "market is full"),
+            ("IsTerrainPathable", None, lambda *_: True, "berth unavailable"),
+        ]
+        for field, index, value, message in cases:
+            with self.subTest(field=field,index=index):
+                self.setUp()
+                s = self.s
+                if index is None:
+                    s[field] = value
+                else:
+                    s[field][index] = value
+                stock = dict(s["WC3PocMarketOffer"])
+                self.assertIn(message, s["WC3Poc_ImportDelayLabel"](1))
+                self.assertEqual(stock, s["WC3PocMarketOffer"])
+                self.assertFalse(self.sail(1))
+                self.assertEqual(stock, s["WC3PocMarketOffer"])
+                self.assertFalse(self.present)
+        self.setUp()
+        self.assertIn("awaiting departure", self.s["WC3Poc_ImportDelayLabel"](1))
+        self.assertTrue(self.sail(1))
 
     def test_only_exact_arriving_ship_adds_the_reserved_lot_and_never_twice(self):
         s = self.s
