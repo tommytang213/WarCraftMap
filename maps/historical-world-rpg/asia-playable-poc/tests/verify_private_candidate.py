@@ -134,12 +134,55 @@ def calendar_pacing(jass):
             "longestDatedGapUnpausedHours": round((days(b)-days(a))*8/3600,2)}
 
 
+def verify_original_goal_bindings(jass):
+    """Check the startup seam and the exact original goal references in the packed script."""
+    functions = dict(re.findall(rb"(?ms)^function (\w+)[^\r\n]*\r?\n(.*?)^endfunction\b", jass))
+    root, init, deeds = (b"main", b"WC3Poc_Init", b"WC3Poc_DeedsInit")
+    for name, chain in (
+        (root, (b"InitCustomTriggers", b"RunInitializationTriggers", init)),
+        (init, (deeds,)),
+    ):
+        calls = re.findall(rb"(?m)^\s*call\s+(\w+)\(", functions.get(name, b""))
+        require([call for call in calls if call in chain] == list(chain),
+                "original goal initialization order changed")
+
+    goals = (
+        (b"SHENGLITIAOJIAN1", b"DragonDeed"),
+        (b"SHENGLITOAOJIAN2", b"PalaceDeed"),
+        (b"SHENGLITOAOJIAN3", b"TreasuryDeed"),
+    )
+    for goal, action in goals:
+        handle, old = b"gg_trg_" + goal, b"Trig_" + goal + b"Actions"
+        original_init = b"InitTrig_" + goal
+        users = {name for name, body in functions.items() if re.search(rb"\b" + handle + rb"\b", body)}
+        require(users == {original_init, deeds}, "unexpected original goal trigger caller")
+        original_calls = re.findall(rb"(?m)^\s*call\s+(\w+)\(\s*" + handle + rb"\b", functions[original_init])
+        require(original_calls.count(b"TriggerAddCondition") == 1 and
+                any(call.startswith(b"TriggerRegister") for call in original_calls),
+                "original goal event or condition missing")
+        refs = {name for name, body in functions.items() if re.search(rb"\b" + old + rb"\b", body)}
+        require(refs == {original_init}, "original terminal action directly referenced")
+        calls = re.findall(rb"(?m)^\s*call\s+(\w+\(\s*" + handle + rb"\b[^\r\n]*)", functions[deeds])
+        expected = [b"TriggerClearActions(" + handle + b")",
+                    b"TriggerAddAction(" + handle + b", function WC3Poc_" + action + b")"]
+        require([call.strip() for call in calls] == expected, "incorrect or duplicate original goal rebind")
+    finale = b"gg_trg_SHENGLITIAOJIAN9"
+    users = {name for name, body in functions.items() if re.search(rb"\b" + finale + rb"\b", body)}
+    require(users == {b"Trig_SHENGLITIAOJIAN1Actions", b"Trig_SHENGLITOAOJIAN3Actions",
+                      b"InitTrig_SHENGLITIAOJIAN9", deeds}, "unexpected original finale trigger caller")
+    finale_calls = re.findall(rb"(?m)^\s*call\s+(\w+\(\s*" + finale + rb"\b[^\r\n]*)", functions[deeds])
+    require([call.strip() for call in finale_calls] == [b"DisableTrigger(" + finale + b")"],
+            "original finale not kept disabled")
+    return len(goals)
+
+
 def verify(candidate, expected_sha, ports, recruits=(), fronts=(), marches=(), factions=(), imports=()):
     actual_sha = hashlib.sha256(candidate.read_bytes()).hexdigest()
     require(actual_sha == expected_sha, "candidate SHA-256 mismatch")
     mpq = MpqReader(candidate)
     jass, w3e, wpm = (mpq.read(name) for name in
                       ("war3map.j", "war3map.w3e", "war3map.wpm"))
+    goals = verify_original_goal_bindings(jass)
     pw, ph, ox, oy, tw, tiles = terrain(w3e, wpm)
     require(len(re.findall(rb"(?m)^\s*call WC3Poc_Init\(\)\s*$", jass)) == 1,
             "JASS initializer call missing or duplicated")
@@ -240,7 +283,7 @@ def verify(candidate, expected_sha, ports, recruits=(), fronts=(), marches=(), f
     require(reachable == len(naval_points),
             f"only {reachable} of {len(naval_points)} moorings share a 3-cell water route")
     return {"candidateSha256": actual_sha, "portPointsChecked": len(points), "recruitSpawnsChecked": len(recruits), "landFrontsChecked": len(fronts), "overlandMarchesChecked": len(marches),
-            "navalMooringsChecked": len(naval_points), "connectedMoorings": reachable, "convoyStaticCorridors": corridors, "archiveJassTerrainPathing": "pass", "calendarPacing": calendar_pacing(jass), "nativeReforged": "not_run"}
+            "navalMooringsChecked": len(naval_points), "connectedMoorings": reachable, "convoyStaticCorridors": corridors, "archiveJassTerrainPathing": "pass", "originalNonTerminalGoalsChecked": goals, "calendarPacing": calendar_pacing(jass), "nativeReforged": "not_run"}
 
 
 if __name__ == "__main__":
