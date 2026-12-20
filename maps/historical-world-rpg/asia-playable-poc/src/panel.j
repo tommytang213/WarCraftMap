@@ -47,7 +47,7 @@ endfunction
 
 function WC3Poc_PanelMode takes integer i, dialog clicked, button choice returns integer
     local integer mode = 0
-    local integer last = 18
+    local integer last = 19
     if i < 0 or i >= 12 or clicked == null or choice == null then
         return -1
     endif
@@ -598,11 +598,110 @@ function WC3Poc_WarehouseMenuClick takes player p, integer i, button clicked ret
     endif
 endfunction
 
+function WC3Poc_DockAdd takes integer i, integer slot, string label returns nothing
+    set WC3PocDockButton[i * 16 + slot] = DialogAddButton(WC3PocDockMenu[i], label, 0)
+endfunction
+
+function WC3Poc_DockShow takes player p, integer i, integer selected returns nothing
+    local integer n = 0
+    local unit u = null
+    call DialogClear(WC3PocDockMenu[i])
+    loop
+        exitwhen n >= 16
+        set WC3PocDockButton[i * 16 + n] = null
+        set WC3PocDockOffer[i * 16 + n] = null
+        set n = n + 1
+    endloop
+    set WC3PocDockSlot[i] = selected
+    set WC3PocDockShip[i] = WC3PocShip[i * 8 + selected]
+    set WC3PocDockCargo[i] = WC3PocCarrier[i]
+    set WC3PocDockPort[i] = 0
+    if WC3PocDockCargo[i] != null then
+        set WC3PocDockPort[i] = WC3Poc_FindPort(p, WC3PocDockCargo[i])
+    endif
+    if selected > 0 and WC3PocDockShip[i] != null then
+        set u = WC3PocDockShip[i]
+        call DialogSetMessage(WC3PocDockMenu[i], GetUnitName(u) + " | Hold capacity: " + I2S(WC3Poc_HoldCapacity(i, u)))
+        if WC3PocCargoUsed[i] == 0 then
+            call WC3Poc_DockAdd(i, 7, "Assign future cargo to this ship")
+        elseif WC3PocCarrier[i] != u then
+            call WC3Poc_DockAdd(i, 8, "Transfer all cargo to this ship")
+        endif
+        call WC3Poc_DockAdd(i, 10, "Back to the ship registry")
+    else
+        call DialogSetMessage(WC3PocDockMenu[i], "Ship registry and cargo assignment")
+        set n = 1
+        loop
+            exitwhen n > 6
+            set u = WC3PocShip[i * 8 + n]
+            if u != null and GetOwningPlayer(u) == p and GetUnitTypeId(u) != 0 and GetWidgetLife(u) > 0.405 then
+                set WC3PocDockOffer[i * 16 + n] = u
+                call WC3Poc_DockAdd(i, n, GetUnitName(u))
+            endif
+            set n = n + 1
+        endloop
+    endif
+    if WC3PocPreferredCarrier[i] != null then
+        call WC3Poc_DockAdd(i, 9, "Restore automatic carrier choice")
+    endif
+    call WC3Poc_DockAdd(i, 14, "Back to the logbook")
+    call DialogDisplay(p, WC3PocDockMenu[i], true)
+    set u = null
+endfunction
+
+function WC3Poc_DockAction takes player p, integer i, integer action returns nothing
+    local integer selected = WC3PocDockSlot[i]
+    local integer key = i * 8 + selected
+    local unit cargo = WC3PocCarrier[i]
+    if action == 14 then
+        call DialogDisplay(p, WC3PocHarborPanel[i], true)
+        set cargo = null
+        return
+    elseif action >= 1 and action <= 6 and selected == 0 and WC3PocDockOffer[i * 16 + action] != null and WC3PocDockOffer[i * 16 + action] == WC3PocShip[i * 8 + action] then
+        if WC3Poc_ShipSelect(p, i, action) then
+            set selected = action
+        endif
+    elseif action == 9 then
+        call WC3Poc_ShipCargoOrder(p, i, 3)
+    elseif (action == 7 or action == 8) and selected > 0 and selected <= 6 and WC3PocDockShip[i] != null and WC3PocDockShip[i] == WC3PocShip[key] and WC3PocDockCargo[i] == cargo then
+        if action == 7 or (cargo != null and WC3PocDockPort[i] > 0 and WC3Poc_FindPort(p, cargo) == WC3PocDockPort[i]) then
+            if WC3Poc_ShipSelect(p, i, selected) then
+                call WC3Poc_ShipCargoOrder(p, i, action - 6)
+            endif
+        endif
+    elseif action == 10 then
+        set selected = 0
+    endif
+    call WC3Poc_DockShow(p, i, selected)
+    set cargo = null
+endfunction
+
+function WC3Poc_DockClick takes player p, integer i, button clicked returns nothing
+    local integer n = 0
+    if clicked != null then
+        loop
+            exitwhen n >= 16
+            if clicked == WC3PocDockButton[i * 16 + n] then
+                set WC3PocDockButton[i * 16 + n] = null
+                call DialogDisplay(p, WC3PocDockMenu[i], false)
+                call WC3Poc_DockAction(p, i, n)
+                return
+            endif
+            set n = n + 1
+        endloop
+    endif
+endfunction
+
 function WC3Poc_PanelClick takes nothing returns nothing
     local player p = GetTriggerPlayer()
     local integer i = GetPlayerId(p)
     local integer mode = 0
     if i < 0 or i >= 12 then
+        set p = null
+        return
+    endif
+    if GetClickedDialog() != null and GetClickedDialog() == WC3PocDockMenu[i] then
+        call WC3Poc_DockClick(p, i, GetClickedButton())
         set p = null
         return
     endif
@@ -655,6 +754,8 @@ function WC3Poc_PanelClick takes nothing returns nothing
             call WC3Poc_MarketMenuShow(p, i, mode == 16)
         elseif mode == 18 then
             call WC3Poc_WarehouseMenuShow(p, i, 0)
+        elseif mode == 19 then
+            call WC3Poc_DockShow(p, i, 0)
         endif
     endif
     set p = null
@@ -685,6 +786,7 @@ function WC3Poc_PanelInit takes nothing returns nothing
     local dialog stories = null
     local dialog freight = null
     local dialog warehouse = null
+    local dialog dock = null
     local integer i = 0
     local integer key = 0
     loop
@@ -707,6 +809,7 @@ function WC3Poc_PanelInit takes nothing returns nothing
             set WC3PocHarborPanelOption[key + 17] = DialogAddButton(picker, "Sell to market", 83)
             set WC3PocHarborPanelOption[key + 15] = DialogAddButton(picker, "Chart this harbor", 65)
             set WC3PocHarborPanelOption[key + 18] = DialogAddButton(picker, "Private warehouse", 87)
+            set WC3PocHarborPanelOption[key + 19] = DialogAddButton(picker, "Ships and cargo assignment", 68)
             set WC3PocHarborPanelOption[key + 5] = DialogAddButton(picker, "Back to the map", 27)
             set details = DialogCreate()
             set WC3PocLogbookDetails[i] = details
@@ -730,6 +833,9 @@ function WC3Poc_PanelInit takes nothing returns nothing
             set warehouse = DialogCreate()
             set WC3PocWarehouseMenu[i] = warehouse
             call TriggerRegisterDialogEvent(click, warehouse)
+            set dock = DialogCreate()
+            set WC3PocDockMenu[i] = dock
+            call TriggerRegisterDialogEvent(click, dock)
             call TriggerRegisterPlayerChatEvent(chat, Player(i), "-harbor menu", true)
         endif
         set i = i + 1
@@ -752,6 +858,7 @@ function WC3Poc_PanelInit takes nothing returns nothing
     set stories = null
     set freight = null
     set warehouse = null
+    set dock = null
     set click = null
     set chat = null
 endfunction

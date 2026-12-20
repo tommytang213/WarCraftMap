@@ -15,6 +15,9 @@ class PanelTests(unittest.TestCase):
                  WC3PocMarketMenu={0:"m0",1:"m1"}, WC3PocStoryMenu={0:"s0",1:"s1"},
                  WC3PocFreightMenu={0:"f0",1:"f1"},
                  WC3PocWarehouseMenu={0:"w0",1:"w1"},
+                 WC3PocDockMenu={0:"h0",1:"h1"},
+                 WC3Poc_DockClick=lambda *args:pages.append(("dock click",*args)),
+                 WC3Poc_DockShow=lambda *args:pages.append(("dock",*args)),
                  WC3Poc_WarehouseMenuClick=lambda *args:pages.append(("warehouse click",*args)),
                  WC3Poc_WarehouseMenuShow=lambda *args:pages.append(("warehouse",*args)),
                  WC3Poc_FreightMenuClick=lambda *args:pages.append(("freight click",*args)),
@@ -252,3 +255,26 @@ class PanelTests(unittest.TestCase):
         port[0] = 2
         action(0,0,12)
         self.assertEqual(calls,[("donate",0,2),("show",0,0,0)])
+
+    def test_dock_rechecks_exact_ship_and_cargo_before_transfer(self):
+        calls = []
+        g = dict(WC3PocDockSlot={0:2}, WC3PocCarrier={0:"cargo"},
+                 WC3PocDockCargo={0:"cargo"}, WC3PocDockPort={0:3},
+                 WC3PocDockShip={0:"quoted"}, WC3PocShip={2:"replacement"},
+                 WC3PocDockOffer={2:"quoted"}, WC3PocHarborPanel={0:"home"},
+                 DialogDisplay=lambda *a:calls.append(("display",*a)),
+                 WC3Poc_FindPort=lambda *_:3,
+                 WC3Poc_ShipSelect=lambda *a:calls.append(("select",*a)) or True,
+                 WC3Poc_ShipCargoOrder=lambda *a:calls.append(("order",*a)),
+                 WC3Poc_DockShow=lambda *a:calls.append(("show",*a)))
+        run_functions(g, [(SRC,"WC3Poc_DockAction")])
+        action = g["WC3Poc_DockAction"]
+        action(0,0,8)
+        self.assertEqual(calls.pop(),("show",0,0,2))
+        g["WC3PocShip"][2] = "quoted"
+        g["WC3PocDockPort"][0] = 4
+        action(0,0,8)
+        self.assertEqual(calls.pop(),("show",0,0,2))
+        g["WC3PocDockPort"][0] = 3
+        action(0,0,8)
+        self.assertEqual(calls, [("select",0,0,2),("order",0,0,2),("show",0,0,2)])

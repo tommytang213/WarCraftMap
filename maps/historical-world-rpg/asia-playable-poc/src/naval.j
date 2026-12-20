@@ -766,6 +766,43 @@ function WC3Poc_ShipTransfer takes player p, integer i returns boolean
     return legal
 endfunction
 
+function WC3Poc_ShipSelect takes player p, integer i, integer n returns boolean
+    local integer key = i * 8 + n
+    local unit u = WC3PocShip[key]
+    if n > 0 and n <= 6 and u != null and GetUnitTypeId(u) != 0 and GetWidgetLife(u) > 0.405 and GetOwningPlayer(u) == p then
+        set WC3PocShipSelected[i] = key
+        call WC3Poc_Say(p, "Selected " + GetUnitName(u) + " for dock work.")
+        set u = null
+        return true
+    endif
+    call WC3Poc_Say(p, "No living ship under your control at that registry number.")
+    set u = null
+    return false
+endfunction
+
+function WC3Poc_ShipCargoOrder takes player p, integer i, integer order returns nothing
+    local integer key = WC3PocShipSelected[i]
+    local unit u = WC3PocShip[key]
+    if order == 1 then
+        if WC3PocCargoUsed[i] == 0 and key > i * 8 and key <= i * 8 + 6 and u != null and GetOwningPlayer(u) == p and GetUnitTypeId(u) != 0 and GetWidgetLife(u) > 0.405 then
+            set WC3PocPreferredCarrier[i] = u
+            call WC3Poc_Say(p, "Future cargo reserved for " + GetUnitName(u) + ". Binding does not move existing cargo.")
+        else
+            call WC3Poc_Say(p, "Select your own living ship and empty the current cargo before changing carriers.")
+        endif
+    elseif order == 2 then
+        if WC3Poc_ShipTransfer(p, i) then
+            call WC3Poc_Say(p, "Cargo moved onto your selected ship. Lot quantities and purchase records are unchanged.")
+        else
+            call WC3Poc_Say(p, "Transfer needs both living ships at the same open harbor, a large enough hold, lawful cargo, and no active freight or patrol.")
+        endif
+    elseif order == 3 then
+        set WC3PocPreferredCarrier[i] = null
+        call WC3Poc_Say(p, "Automatic carrier selection restored for future cargo only.")
+    endif
+    set u = null
+endfunction
+
 function WC3Poc_ShipChat takes nothing returns nothing
     local player p = GetTriggerPlayer()
     local integer i = GetPlayerId(p)
@@ -838,23 +875,11 @@ function WC3Poc_ShipChat takes nothing returns nothing
     elseif cmd == "-ship guardship" then
         call WC3Poc_ShipCommission(p, 6)
     elseif cmd == "-ship bind" then
-        set key = WC3PocShipSelected[i]
-        set u = WC3PocShip[key]
-        if WC3PocCargoUsed[i] == 0 and key > 0 and u != null and GetOwningPlayer(u) == p and GetUnitTypeId(u) != 0 and GetWidgetLife(u) > 0.405 then
-            set WC3PocPreferredCarrier[i] = u
-            call WC3Poc_Say(p, "Future cargo reserved for " + GetUnitName(u) + ". Binding does not move existing cargo.")
-        else
-            call WC3Poc_Say(p, "Select your own living ship and empty the current cargo before changing carriers.")
-        endif
+        call WC3Poc_ShipCargoOrder(p, i, 1)
     elseif cmd == "-ship transfer" then
-        if WC3Poc_ShipTransfer(p, i) then
-            call WC3Poc_Say(p, "Cargo moved onto your selected ship. Lot quantities and purchase records are unchanged.")
-        else
-            call WC3Poc_Say(p, "Transfer needs both living ships at the same open harbor, a large enough hold, lawful cargo, and no active freight or patrol.")
-        endif
+        call WC3Poc_ShipCargoOrder(p, i, 2)
     elseif cmd == "-ship unbind" then
-        set WC3PocPreferredCarrier[i] = null
-        call WC3Poc_Say(p, "Automatic carrier selection restored for future cargo only.")
+        call WC3Poc_ShipCargoOrder(p, i, 3)
     elseif cmd == "-ship hull" then
         call WC3Poc_Refit(p, 1)
     elseif cmd == "-ship rig" then
@@ -876,14 +901,7 @@ function WC3Poc_ShipChat takes nothing returns nothing
     elseif SubString(cmd, 0, 10) == "-ship use " then
         set s = S2I(SubString(cmd, 10, StringLength(cmd)))
         if s > 0 and s <= 6 and cmd == "-ship use " + I2S(s) then
-            set key = i * 8 + s
-            set u = WC3PocShip[key]
-            if u != null and GetWidgetLife(u) > 0.405 and GetOwningPlayer(u) == p then
-                set WC3PocShipSelected[i] = key
-                call WC3Poc_Say(p, "Selected " + GetUnitName(u) + " for dock work.")
-            else
-                call WC3Poc_Say(p, "No living ship under your control at that registry number.")
-            endif
+            call WC3Poc_ShipSelect(p, i, s)
         endif
     endif
     set u = null

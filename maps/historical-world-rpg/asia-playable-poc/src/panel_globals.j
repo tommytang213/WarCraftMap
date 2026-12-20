@@ -28,3 +28,10 @@
     integer array WC3PocWarehouseMenuAt
     integer array WC3PocWarehouseMenuMode
     unit array WC3PocWarehouseMenuShip
+    dialog array WC3PocDockMenu
+    button array WC3PocDockButton
+    unit array WC3PocDockShip
+    unit array WC3PocDockCargo
+    integer array WC3PocDockPort
+    integer array WC3PocDockSlot
+    unit array WC3PocDockOffer
