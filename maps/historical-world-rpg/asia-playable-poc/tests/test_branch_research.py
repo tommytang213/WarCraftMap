@@ -15,6 +15,7 @@ SRC = ROOT / "src/institutions.j"
 class BranchResearchTests(unittest.TestCase):
     def setUp(self):
         self.d = json.loads((ROOT / "scenario/branch-research.json").read_text())
+        self.licensed = json.loads((ROOT / "scenario/dispatches.json").read_text())["licensed"]
         self.companies = {r["id"]: r for r in json.loads(
             (ROOT / "scenario/company-roster.json").read_text())["companies"]}
 
@@ -25,16 +26,17 @@ class BranchResearchTests(unittest.TestCase):
                 bad = deepcopy(self.d)
                 bad["institutions"][2][field] = value
                 with self.assertRaises(ValueError):
-                    compile_institutions(bad, SRC.read_bytes(), self.companies)
+                    compile_institutions(bad, SRC.read_bytes(), self.companies, self.licensed)
 
     def test_study_checks_prerequisite_then_charges_exact_early_price_once_and_only_enables_that_player(self):
-        script = compile_institutions(self.d, SRC.read_bytes(), self.companies).decode()
-        g = {"WC3PocBranchStudyCount":3, "WC3PocBranchStudyDone":defaultdict(bool),
+        script = compile_institutions(self.d, SRC.read_bytes(), self.companies, self.licensed).decode()
+        g = {"WC3PocBranchStudyCount":5, "WC3PocBranchStudyDone":defaultdict(bool),
              "WC3PocResearchStage":defaultdict(int,{0:3,1:3}),
-             "WC3PocPortRespect":defaultdict(int,{6:6,8:8,38:6,40:8})}
+             "WC3PocPortRespect":defaultdict(int,{4:6,6:6,8:8,38:6,40:8})}
         for key,n,val in re.findall(r"set (\w+)\[(\d+)\] = (.*)", script):
             g.setdefault(key,defaultdict(int))[int(n)] = json.loads(val)
-        wallet, receipts, open_ports = [400,50], [], {1,6,8}
+        g["WC3PocBranchStudyTrade"] = defaultdict(int, g["WC3PocBranchStudyTrade"])
+        wallet, receipts, open_ports = [400,50], [], {1,4,6,8}
 
         def pay(p,gold,lumber):
             if wallet[0]<gold or wallet[1]<lumber:
@@ -68,3 +70,18 @@ class BranchResearchTests(unittest.TestCase):
         self.assertFalse(ready(0,4))
         self.assertFalse(ready(1,6))
         self.assertEqual(g["WC3Poc_BranchStudyPrice"](3,1624),125)
+        study(0,4,4)
+        self.assertEqual(receipts[-1],(0,64,7))
+        self.assertTrue(g["WC3PocBranchStudyDone"][4])
+        self.assertFalse(g["WC3PocBranchStudyDone"][36])
+        self.assertEqual(g["WC3PocBranchStudyTrade"][4],23)
+        self.assertEqual(wallet,[30,15])
+
+    def test_license_catalog_rejects_wrong_origin_wrong_study_and_orphan(self):
+        for field, value in (("origin", 2), ("study", 5)):
+            bad = deepcopy(self.licensed)
+            bad[0][field] = value
+            with self.assertRaises(ValueError):
+                compile_institutions(self.d, SRC.read_bytes(), self.companies, bad)
+        with self.assertRaises(ValueError):
+            compile_institutions(self.d, SRC.read_bytes(), self.companies, self.licensed[1:])

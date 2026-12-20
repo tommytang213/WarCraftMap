@@ -316,17 +316,30 @@ def compile_politics(document, template, port_count):
 def compile_dispatches(document, template, markets):
     ports = markets["ports"]
     goods = markets["goods"]
-    if set(document) != {"dispatches"} or not isinstance(document["dispatches"], list):
+    if set(document) - {"dispatches", "licensed"} or not isinstance(document.get("dispatches"), list):
         raise ValueError("unexpected dispatch catalog")
-    entries = document["dispatches"]
-    if len(entries) != 2 * len(ports) or not 1 <= len(entries) <= 63:
+    base = document["dispatches"]
+    licensed = document.get("licensed", [])
+    if not isinstance(licensed, list) or len(base) != 2 * len(ports) or not 1 <= len(base) + len(licensed) <= 63:
         raise ValueError("each market requires two rotating dispatches")
+    entries = base + licensed
     rows = [f"    set WC3PocDispatchCount = {len(entries)}"]
-    names = set()
+    names, licensed_ports = set(), set()
     for i, entry in enumerate(entries, 1):
-        if set(entry) != {"id", "origin", "destination", "good", "lots", "gold", "title", "brief"} or _number(entry["id"], i, i) != i:
+        premium = i > len(base)
+        fields = {"id", "origin", "destination", "good", "lots", "gold", "title", "brief"}
+        if premium:
+            fields.add("study")
+        if not isinstance(entry, dict) or set(entry) != fields or _number(entry["id"], i, i) != i:
             raise ValueError("dispatch IDs must be contiguous")
-        origin = _number(entry["origin"], (i + 1) // 2, (i + 1) // 2)
+        if premium:
+            origin = _number(entry["origin"], 1, len(ports))
+            if origin in licensed_ports:
+                raise ValueError("duplicate licensed dispatch harbor")
+            licensed_ports.add(origin)
+            rows.append(f'    set WC3PocDispatchStudy[{i}] = {_number(entry["study"], 1, 24)}')
+        else:
+            origin = _number(entry["origin"], (i + 1) // 2, (i + 1) // 2)
         destination = _number(entry["destination"], 1, len(ports))
         g = _number(entry["good"], 1, len(goods))
         lots = _number(entry["lots"], 1, 5)

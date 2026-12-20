@@ -6,7 +6,11 @@ function WC3Poc_DispatchRenewable takes integer i, integer n returns boolean
     local integer key = i * 64 + n
     local integer port = WC3PocDispatchFrom[n]
     local integer stock = WC3PocDispatchTo[n] * 16 + WC3PocDispatchGood[n]
-    return WC3PocDispatchFulfilled[key] and WC3PocResearchStage[i] >= 1 and WC3PocPortRespect[i * 32 + port] >= 8 and WC3PocDispatchRenewAfter[key] <= WC3PocCouncilRounds and WC3PocMarketOffer[stock] + WC3PocDispatchLots[n] <= WC3PocOfferCap[stock]
+    local integer lots = WC3PocDispatchLots[n]
+    if WC3PocDispatchStudy[n] > 0 and WC3PocOfferCap[stock] < lots then
+        set lots = WC3PocOfferCap[stock]
+    endif
+    return lots > 0 and WC3PocDispatchFulfilled[key] and WC3PocResearchStage[i] >= 1 and WC3PocPortRespect[i * 32 + port] >= 8 and WC3PocDispatchRenewAfter[key] <= WC3PocCouncilRounds and WC3PocMarketOffer[stock] + lots <= WC3PocOfferCap[stock]
 endfunction
 
 function WC3Poc_DispatchClose takes player p, integer i, boolean deliver returns nothing
@@ -108,6 +112,8 @@ function WC3Poc_DispatchBook takes player p, integer i, integer n, boolean recur
     set u = WC3PocCarrier[i]
     if port != origin or not WC3Poc_DispatchOffer(n) or (not recurring and WC3PocDispatchClosed[i * 64 + n]) then
         call WC3Poc_Say(p, "That offer is not open here. Check -dispatch.")
+    elseif WC3PocDispatchStudy[n] > 0 and not WC3PocBranchStudyDone[i * 32 + WC3PocDispatchStudy[n]] then
+        call WC3Poc_Say(p, "Fund the listed freight institution before posting this bond.")
     elseif not WC3Poc_PoliticalTradeOpen(p, port) then
         call WC3Poc_Say(p, "The local board cannot engage an enemy commission.")
     elseif not WC3Poc_PoliticalTradeOpen(p, WC3PocDispatchTo[n]) then
@@ -181,7 +187,10 @@ function WC3Poc_DispatchBoard takes player p, integer i returns nothing
     set n = 1
     loop
         exitwhen n > WC3PocDispatchCount
-        if WC3PocDispatchFrom[n] == port and WC3Poc_DispatchOffer(n) and not WC3PocDispatchClosed[i * 64 + n] then
+        if WC3PocDispatchFrom[n] == port and WC3Poc_DispatchOffer(n) and WC3PocDispatchStudy[n] > 0 and not WC3PocBranchStudyDone[i * 32 + WC3PocDispatchStudy[n]] then
+            set shown = shown + 1
+            call WC3Poc_Say(p, WC3PocDispatchTitle[n] + " | requires: " + WC3PocBranchStudyName[WC3PocDispatchStudy[n]])
+        elseif WC3PocDispatchFrom[n] == port and WC3Poc_DispatchOffer(n) and not WC3PocDispatchClosed[i * 64 + n] then
             set shown = shown + 1
             set good = WC3PocDispatchGood[n]
             set status = ""

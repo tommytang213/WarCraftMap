@@ -344,7 +344,7 @@ def build(source: Path, output: Path, src: Path = HERE / "src") -> dict:
                                   {row["port"] for row in crew_data["recruits"]})
     institution_data = json.loads((src.parent / "scenario" / "branch-research.json").read_text(encoding="utf-8"))
     institutions = compile_institutions(institution_data, (src / "institutions.j").read_bytes(),
-                                        {c["id"]: c for c in company_data["companies"]})
+                                        {c["id"]: c for c in company_data["companies"]}, dispatch_data.get("licensed", []))
     imports_data = json.loads((src.parent / "scenario" / "imports.json").read_text(encoding="utf-8"))
     imports = compile_imports(imports_data, (src / "imports.j").read_bytes(), market_data)
     gameplay = compile_catalog(src.parent / "scenario" / "contracts.json", (src / "gameplay.j").read_bytes())

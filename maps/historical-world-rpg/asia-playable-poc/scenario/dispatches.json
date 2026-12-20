@@ -220,5 +220,29 @@
       "title": "Sealed Sailcloth for Quanzhou",
       "brief": "Lin Zhi can store three rolls in the loft before his shipment goes out."
     }
+  ],
+  "licensed": [
+    {
+      "id": 23,
+      "origin": 4,
+      "destination": 6,
+      "good": 3,
+      "lots": 5,
+      "gold": 92,
+      "title": "Inspected Silk for the Signal Guild",
+      "brief": "Ryukyu flagmakers will pay for a single inspected consignment of matched silk.",
+      "study": 4
+    },
+    {
+      "id": 24,
+      "origin": 8,
+      "destination": 5,
+      "good": 6,
+      "lots": 5,
+      "gold": 96,
+      "title": "Warehouse Framing for Tainan",
+      "brief": "Tainan builders need an inspected lot of matched beams to raise the receiving shed.",
+      "study": 5
+    }
   ]
 }

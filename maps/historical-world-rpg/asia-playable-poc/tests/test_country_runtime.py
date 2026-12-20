@@ -58,7 +58,7 @@ class CountryWritTests(unittest.TestCase):
     def test_freight_privilege_is_earned_and_committed_at_booking(self):
         from collections import defaultdict
         dispatch = SRC.with_name("dispatch.j")
-        for field in ("DispatchFrom DispatchTo DispatchActive DispatchCarrier DispatchClosed DispatchGood "
+        for field in ("DispatchFrom DispatchTo DispatchActive DispatchStudy DispatchCarrier DispatchClosed DispatchGood "
                       "DispatchLots Carrier Cargo DispatchDeadline DispatchRenewing DispatchRenewAfter PortName").split():
             self.s["WC3Poc"+field] = defaultdict(int)
         unavailable = set()

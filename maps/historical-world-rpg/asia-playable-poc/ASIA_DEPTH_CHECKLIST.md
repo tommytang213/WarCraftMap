@@ -51,3 +51,12 @@ slot and a navigable launch berth. Both retain veteran progression and refit
 rules for their parent classes. An ordinary ship commissioned into a reused
 slot does not inherit a specialist hold. These tradeoffs complement, not
 replace, the 3 baseline hulls.
+
+**First commercial-institution slice:** The Hangzhou Silk Inspection Guild
+and Manila Cargo Survey Office each open a distinct 5-lot licensed route for
+that captain. Buying cargo still costs market prices; the order uses the same
+bond, exact owned ship, lawful lots, embargo checks and one-time trust as
+ordinary freight. Renewals still require established trust and a cooldown and
+only post once the recipient's public stock for the good is empty. The
+warehouse cap governs how much of the delivery reaches the public market.
+The 22 ordinary rotating offers remain independent of either institute.

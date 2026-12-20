@@ -28,3 +28,4 @@
     integer array WC3PocBranchStudyLumber
     integer array WC3PocBranchStudyEarlyPremium
     integer array WC3PocBranchStudyCompany
+    integer array WC3PocBranchStudyTrade

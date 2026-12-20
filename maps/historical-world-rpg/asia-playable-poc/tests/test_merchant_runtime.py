@@ -13,7 +13,7 @@ class MerchantRuntimeTests(unittest.TestCase):
         fields = (
             "LotBasis LotOrigin LotIllicit PirateInfamy PiratePrizeProceeds Cargo CargoUsed MerchantProfit MerchantScore MerchantRoutes "
             "PortRespect GazetteAskNow GazetteBidNow OfferPrice BidPrice MarketOffer MarketDemand "
-            "Carrier PortVisitor DispatchActive DispatchGood DispatchLots DispatchRenewing DispatchRenewAfter DispatchFulfilled ResearchStage GoodName PiracyRiskUntil OfferCap DemandCap PoliticalPressure"
+            "Carrier PortVisitor DispatchActive DispatchStudy DispatchGood DispatchLots DispatchRenewing DispatchRenewAfter DispatchFulfilled ResearchStage GoodName PiracyRiskUntil OfferCap DemandCap PoliticalPressure"
         )
         self.s = {f"WC3Poc{name}": defaultdict(int) for name in fields.split()}
         self.cash = 100
@@ -239,13 +239,14 @@ class MerchantRuntimeTests(unittest.TestCase):
             seed=Path(tmp)/"seed.j"
             seed.write_bytes(init("SeedMarket","PORT_MARKET_CATALOG",compile_markets,market,11) +
                              init("SeedFreight","DISPATCH_CATALOG",compile_dispatches,dispatch,market))
-            for contract in dispatch["dispatches"]:
+            for contract in dispatch["dispatches"] + dispatch["licensed"]:
                 with self.subTest(contract=contract["id"]):
                     self.setUp()
                     s=self.s
                     for field in ("DispatchFrom","DispatchTo","DispatchPay","DispatchTitle","DispatchBrief",
                                   "DispatchCarrier","DispatchDeadline","DispatchClosed","PortName"):
                         s["WC3Poc"+field]=defaultdict(int)
+                    s["WC3PocBranchStudyDone"] = defaultdict(bool)
                     self.cash=300
                     s.update(WC3PocDispatchCount=0,WC3PocCouncilRounds=0 if contract["id"]%2==1 else 3,
                              WC3Poc_VeteranFreight=lambda *_:None,WC3Poc_DispatchWindow=lambda *_:12,
@@ -281,6 +282,14 @@ class MerchantRuntimeTests(unittest.TestCase):
                     start(0,0,contract["id"])
                     self.assertEqual(self.cash,300-purchase)
                     closed.clear()
+                    if contract.get("study"):
+                        start(0,0,contract["id"])
+                        self.assertEqual(self.cash,300-purchase)
+                        self.assertEqual(s["WC3PocDispatchActive"][0],0)
+                        s["WC3PocBranchStudyDone"][32+contract["study"]] = True
+                        start(0,0,contract["id"])
+                        self.assertEqual(self.cash,300-purchase)
+                        s["WC3PocBranchStudyDone"][contract["study"]] = True
                     start(0,0,contract["id"])
                     self.assertEqual(self.cash,290-purchase)
                     self.assertEqual(s["WC3PocDispatchActive"][0],contract["id"])
@@ -305,6 +314,16 @@ class MerchantRuntimeTests(unittest.TestCase):
                     self.assertEqual(s["WC3PocPortRespect"][dest],2)
                     self.assertEqual(s["WC3PocMerchantScore"][0],0)
                     self.assertTrue(s["WC3PocDispatchClosed"][contract["id"]])
+                    if contract.get("study"):
+                        renewable=s["WC3Poc_DispatchRenewable"]
+                        s["WC3PocResearchStage"][0]=2
+                        s["WC3PocPortRespect"][origin]=8
+                        s["WC3PocCouncilRounds"]+=6
+                        self.assertFalse(renewable(0,contract["id"]))
+                        s["WC3PocMarketOffer"][landing]=0
+                        self.assertTrue(renewable(0,contract["id"]))
+                        s["WC3PocMarketOffer"][landing]=1
+                        self.assertFalse(renewable(0,contract["id"]))
 
     def test_freight_full_order_estimate_matches_each_successive_market_purchase(self):
         self.prices(1, ask=8, bid=5)

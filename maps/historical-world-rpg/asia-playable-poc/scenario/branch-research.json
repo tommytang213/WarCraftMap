@@ -3,6 +3,8 @@
   "institutions": [
     {"id": 1, "name": "Garrison Muster Rolls", "port": 1, "study": 1, "requires": 0, "year": 1591, "gold": 70, "lumber": 9, "trust": 4, "earlyPremium": 12, "company": 4},
     {"id": 2, "name": "Coastal Signal Schools", "port": 6, "study": 2, "requires": 0, "year": 1600, "gold": 93, "lumber": 12, "trust": 5, "earlyPremium": 15, "company": 5},
-    {"id": 3, "name": "Dispatch Riding Academy", "port": 8, "study": 3, "requires": 2, "year": 1624, "gold": 125, "lumber": 16, "trust": 7, "earlyPremium": 22, "company": 6}
+    {"id": 3, "name": "Dispatch Riding Academy", "port": 8, "study": 3, "requires": 2, "year": 1624, "gold": 125, "lumber": 16, "trust": 7, "earlyPremium": 22, "company": 6},
+    {"id": 4, "name": "Silk Inspection Guild", "port": 4, "study": 2, "requires": 0, "year": 1602, "gold": 64, "lumber": 7, "trust": 6, "earlyPremium": 9, "trade": 23},
+    {"id": 5, "name": "Cargo Survey Office", "port": 8, "study": 2, "requires": 0, "year": 1611, "gold": 72, "lumber": 8, "trust": 6, "earlyPremium": 10, "trade": 24}
   ]
 }

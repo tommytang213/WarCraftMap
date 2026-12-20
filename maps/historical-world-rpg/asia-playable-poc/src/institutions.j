@@ -27,7 +27,11 @@ function WC3Poc_StudyBranch takes player p, integer port, integer n returns noth
         set gold = WC3Poc_BranchStudyPrice(n, year)
         if WC3Poc_StoryCost(p, gold, WC3PocBranchStudyLumber[n]) then
             set WC3PocBranchStudyDone[i * 32 + n] = true
-            call WC3Poc_Say(p, "Specialist institution funded: " + WC3PocBranchStudyName[n] + ". See -company roster for the unlocked company.")
+            if WC3PocBranchStudyTrade[n] > 0 then
+                call WC3Poc_Say(p, "Specialist institution funded: " + WC3PocBranchStudyName[n] + ". See -dispatch for licensed freight.")
+            else
+                call WC3Poc_Say(p, "Specialist institution funded: " + WC3PocBranchStudyName[n] + ". See -company roster for the unlocked company.")
+            endif
         else
             call WC3Poc_Say(p, "Institution tuition: " + I2S(gold) + " gold / " + I2S(WC3PocBranchStudyLumber[n]) + " lumber.")
         endif
