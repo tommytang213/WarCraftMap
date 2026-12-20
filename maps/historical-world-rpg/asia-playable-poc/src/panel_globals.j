@@ -59,6 +59,7 @@
     integer array WC3PocCompanyMenuFrontEpoch
     unit array WC3PocCompanyMenuFrontUnit
     integer array WC3PocCompanyMenuDefense
+    integer array WC3PocDockSurveySerial
     integer array WC3PocDockSurveyCourse
     integer array WC3PocDockSurveyNext
     unit array WC3PocDockSurveyHull
@@ -73,6 +74,9 @@
     integer array WC3PocCouncilMenuPort
     integer array WC3PocCouncilMenuView
     integer array WC3PocCouncilMenuAmount
+    integer array WC3PocCouncilGranaryPort
+    integer array WC3PocCouncilGranaryOwner
+    integer array WC3PocCouncilGranaryRepair
     integer array WC3PocCouncilMenuLevel
     integer array WC3PocCouncilMenuGold
     integer array WC3PocCouncilMenuPublicGold

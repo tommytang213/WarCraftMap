@@ -986,6 +986,7 @@ function WC3Poc_DockShow takes player p, integer i, integer selected, integer vi
         call WC3Poc_DockAdd(i, 1, "Confirm shipyard order")
         call WC3Poc_DockAdd(i, 2, "Cancel without paying the yard")
     elseif view == 6 or view == 7 then
+        set WC3PocDockSurveySerial[i] = WC3PocSurveySerial[i]
         set WC3PocDockSurveyCourse[i] = WC3PocSurveyCourse[i]
         set WC3PocDockSurveyNext[i] = WC3Poc_SurveyNext(i)
         set WC3PocDockSurveyHull[i] = WC3PocSurveyHull[i]
@@ -1207,7 +1208,7 @@ function WC3Poc_DockSurveyAction takes player p, integer i, integer action, inte
     local integer slot = WC3PocDockSlot[i]
     local integer key = WC3PocSurveyKey[i]
     local unit u = WC3PocSurveyHull[i]
-    if course > 0 and course == WC3PocDockSurveyCourse[i] and next == WC3PocDockSurveyNext[i] and u != null and u == WC3PocDockSurveyHull[i] then
+    if course > 0 and course == WC3PocDockSurveyCourse[i] and WC3PocSurveySerial[i] == WC3PocDockSurveySerial[i] and next == WC3PocDockSurveyNext[i] and u != null and u == WC3PocDockSurveyHull[i] then
         if view == 7 then
             if action == 5 then
                 call WC3Poc_SurveyCancel(i)
@@ -1220,7 +1221,7 @@ function WC3Poc_DockSurveyAction takes player p, integer i, integer action, inte
         elseif action == 1 and next > 0 and WC3Poc_SurveyHullValid(p, i, key, u) and WC3Poc_PoliticalTradeOpen(p, next) then
             call WC3Poc_RoutePing(p, next, "Coastal survey", u)
         endif
-    elseif view == 6 and course == 0 and WC3PocDockSurveyCourse[i] == 0 and (action == 1 or action == 2 or action == 4) and slot > 0 and slot <= 6 and WC3PocDockShip[i] != null and WC3PocDockShip[i] == WC3PocShip[i * 8 + slot] then
+    elseif view == 6 and course == 0 and WC3PocDockSurveyCourse[i] == 0 and WC3PocSurveySerial[i] == WC3PocDockSurveySerial[i] and (action == 1 or action == 2 or action == 4) and slot > 0 and slot <= 6 and WC3PocDockShip[i] != null and WC3PocDockShip[i] == WC3PocShip[i * 8 + slot] then
         if WC3Poc_ShipSelect(p, i, slot) then
             if action == 4 then
                 call WC3Poc_SurveyStart(p, i, 3)
@@ -2173,6 +2174,9 @@ function WC3Poc_CouncilMenuShow takes player p, integer i, integer view, integer
     set WC3PocCouncilMenuPublicGold[i] = 0
     set WC3PocCouncilMenuOfficeCrew[i] = WC3PocOfficeCompanion[port]
     set WC3PocCouncilMenuTurnover[i] = WC3PocOfficeTurnover[port]
+    if view != 6 then
+        set WC3PocCouncilGranaryPort[i] = 0
+    endif
     if port > 0 then
         if view == 4 then
             call DialogSetMessage(WC3PocCouncilMenu[i], WC3PocPortName[port] + " | Port office")
@@ -2199,6 +2203,11 @@ function WC3Poc_CouncilMenuShow takes player p, integer i, integer view, integer
             call WC3Poc_Say(p, "This removes the exact original timber from the selected bag and spends 35 gold and 6 lumber. Do not spend timber reserved for a quest.")
             call WC3Poc_CouncilMenuAdd(i, 1, "Confirm original timber reconstruction")
             call WC3Poc_CouncilMenuAdd(i, 2, "Keep the original timber")
+        elseif view == 6 then
+            call DialogSetMessage(WC3PocCouncilMenu[i], "Build a granary for 50 gold and 2 stored lawful hardwood lots?")
+            call WC3Poc_Say(p, "Construction takes 2 council rounds and adds rice storage space, not free rice.")
+            call WC3Poc_CouncilMenuAdd(i, 1, "Confirm granary construction")
+            call WC3Poc_CouncilMenuAdd(i, 2, "Keep your gold and timber")
         elseif view == 1 or view == 2 then
             if view == 1 then
                 set limit = IMinBJ(10000 - WC3PocCivicSavings[i * 32 + port], GetPlayerState(p, PLAYER_STATE_RESOURCE_GOLD))
@@ -2247,6 +2256,9 @@ function WC3Poc_CouncilMenuShow takes player p, integer i, integer view, integer
                 call WC3Poc_CouncilMenuAdd(i, 7, "Enable the public granary policy")
                 call WC3Poc_CouncilMenuAdd(i, 8, "Disable the public granary policy")
                 call WC3Poc_CouncilMenuAdd(i, 9, "Enable standing public reconstruction")
+                if WC3PocCivicGood[port] == 1 and level >= 1 and WC3PocResearchStage[i] >= 1 and WC3PocGranaryReady[port] == 0 and WC3PocPoliticalPressure[port] < 5 and WC3PocPortRepairUntil[port] <= WC3PocCouncilRounds then
+                    call WC3Poc_CouncilMenuAdd(i, 12, "Preview granary construction")
+                endif
             endif
             if WC3PocCommonwealthAutoRepair[i] then
                 call WC3Poc_CouncilMenuAdd(i, 10, "Cancel standing public reconstruction")
@@ -2312,6 +2324,16 @@ function WC3Poc_CouncilMenuAction takes player p, integer i, integer action retu
             call WC3Poc_CivicRebuildWoodExact(p, port, WC3PocCouncilMenuWoodActor[i], WC3PocCouncilMenuWood[i])
         endif
         set view = 3
+    elseif view == 6 then
+        if action == 1 and WC3PocCouncilGranaryPort[i] == port then
+            if WC3PocCouncilGranaryOwner[i] == WC3PocPoliticalOwner[port] and WC3PocCouncilGranaryRepair[i] == WC3PocPortRepairUntil[port] then
+                call WC3Poc_CivicGranary(p, i, port)
+            else
+                call WC3Poc_Say(p, "The granary site changed. Review the construction terms again.")
+            endif
+        endif
+        set WC3PocCouncilGranaryPort[i] = 0
+        set view = 3
     elseif view == 1 or view == 2 then
         if view == 1 then
             set limit = IMinBJ(10000 - WC3PocCivicSavings[i * 32 + port], GetPlayerState(p, PLAYER_STATE_RESOURCE_GOLD))
@@ -2335,7 +2357,12 @@ function WC3Poc_CouncilMenuAction takes player p, integer i, integer action retu
             set amount = 0
         endif
     elseif view == 3 then
-        if action == 1 and level == WC3PocCivicLevel[port] and WC3Poc_PoliticalTradeOpen(p, port) and WC3Poc_SponsorWorksPrice(p, WC3PocCivicGood[port], 60 + 35 * level) <= WC3PocCouncilMenuGold[i] then
+        if action == 12 then
+            set WC3PocCouncilGranaryPort[i] = port
+            set WC3PocCouncilGranaryOwner[i] = WC3PocPoliticalOwner[port]
+            set WC3PocCouncilGranaryRepair[i] = WC3PocPortRepairUntil[port]
+            set view = 6
+        elseif action == 1 and level == WC3PocCivicLevel[port] and WC3Poc_PoliticalTradeOpen(p, port) and WC3Poc_SponsorWorksPrice(p, WC3PocCivicGood[port], 60 + 35 * level) <= WC3PocCouncilMenuGold[i] then
             call WC3Poc_CivicImprove(p, port)
         elseif action == 2 then
             call WC3Poc_CivicRebuild(p, port)

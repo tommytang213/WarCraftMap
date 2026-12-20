@@ -10,7 +10,7 @@ SRC = Path(__file__).resolve().parents[1] / "src"
 class SurveyRuntimeTests(unittest.TestCase):
     def test_paid_exact_cutter_must_complete_both_legs_before_one_service(self):
         state = {f"WC3Poc{name}": defaultdict(int) for name in (
-            "SurveyCourse SurveyKey SurveyHull SurveyOutbound SurveySecond SurveyDone Ship ShipSelected "
+            "SurveySerial SurveyCourse SurveyKey SurveyHull SurveyOutbound SurveySecond SurveyDone Ship ShipSelected "
             "ShipClass ShipVariant ShipFreight BranchStudyDone ExploreCharted"
         ).split()}
         for name, values in {

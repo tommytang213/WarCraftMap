@@ -56,3 +56,8 @@ order before purchase. Confirmation requires the same yard and, for a
 refit, the same registered hull. Damage worse than the quoted repair prevents
 an unexpected charge. Final funding, ship class, research and assignment
 checks run through the original shipyard functions.
+
+At operating steward-run rice works, **Harbor council → Local works → Granary
+construction** previews building a new 2-round granary project. This is
+separate from the public granary policy and uses the same 50-gold and 2
+lawful stored hardwood costs as the original project handler.

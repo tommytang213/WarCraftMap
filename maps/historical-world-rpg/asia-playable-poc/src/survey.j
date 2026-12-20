@@ -61,6 +61,7 @@ function WC3Poc_SurveyStart takes player p, integer i, integer course returns bo
     elseif not WC3Poc_StoryCost(p, gold, wood) then
         call WC3Poc_Say(p, "Cannot pay the listed survey outfit cost.")
     else
+        set WC3PocSurveySerial[i] = WC3PocSurveySerial[i] + 1
         set WC3PocSurveyCourse[i] = course
         set WC3PocSurveyKey[i] = key
         set WC3PocSurveyHull[i] = u

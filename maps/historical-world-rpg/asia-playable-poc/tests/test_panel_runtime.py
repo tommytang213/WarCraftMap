@@ -348,7 +348,7 @@ class PanelTests(unittest.TestCase):
         g = dict(WC3PocDockMenu={0:"dock"}, WC3PocDockButton=defaultdict(lambda:None),
                  WC3PocEscortAssignment={0:0}, WC3PocPatrolPort={0:0}, WC3PocPatrolRaider={0:None},
                  WC3PocSurveyCourse={0:0}, WC3PocSurveyDone={}, WC3PocSurveyHull={},
-                 WC3Poc_SurveyNext=lambda _:0, WC3PocDockSurveyCourse={}, WC3PocDockSurveyNext={}, WC3PocDockSurveyHull={},
+                 WC3Poc_SurveyNext=lambda _:0, WC3PocDockSurveySerial={}, WC3PocSurveySerial={0:0}, WC3PocDockSurveyCourse={}, WC3PocDockSurveyNext={}, WC3PocDockSurveyHull={},
                  WC3PocShipVariant={2:0},
                  WC3PocDockVoyageId={}, WC3PocDockVoyageTarget={}, WC3PocDockConvoyCandidate={},
                  WC3PocImportCount=0, WC3PocImportSource={}, WC3PocImportShip={},
@@ -531,7 +531,7 @@ class PanelTests(unittest.TestCase):
         next_port=[5]
         g=dict(WC3PocSurveyCourse={0:1},WC3Poc_SurveyNext=lambda _:next_port[0],
                WC3PocDockSlot={0:2},WC3PocSurveyKey={0:2},WC3PocSurveyHull={0:"old"},
-               WC3PocDockSurveyCourse={0:1},WC3PocDockSurveyNext={0:5},WC3PocDockSurveyHull={0:"old"},
+               WC3PocDockSurveyCourse={0:1},WC3PocDockSurveySerial={0:1},WC3PocSurveySerial={0:1},WC3PocDockSurveyNext={0:5},WC3PocDockSurveyHull={0:"old"},
                WC3Poc_SurveyCancel=lambda *a:calls.append(("cancel",*a)),
                WC3Poc_SurveyCheck=lambda *a:calls.append(("check",*a)),
                WC3Poc_SurveyHullValid=lambda *_:True,WC3Poc_PoliticalTradeOpen=lambda *_:True,
@@ -546,6 +546,10 @@ class PanelTests(unittest.TestCase):
         self.assertEqual(act(0,0,5,7),6)
         self.assertEqual(calls,[])
         next_port[0]=5
+        g["WC3PocSurveySerial"][0]=2
+        act(0,0,5,7) # Restarted on the same ship, at the same stage.
+        self.assertEqual(calls,[])
+        g["WC3PocDockSurveySerial"][0]=2
         act(0,0,5,7)
         self.assertEqual(calls,[("cancel",0)])
         calls.clear()
@@ -608,6 +612,9 @@ class PanelTests(unittest.TestCase):
                WC3Poc_CivicSelectedTimber=lambda *_:None,
                WC3PocCouncilMenuAmount={0:0},WC3PocCouncilMenuPort={0:2},
                WC3PocCouncilMenuLevel={0:1},WC3PocCivicSavings={2:7000,3:0},
+               WC3PocCouncilGranaryPort={},WC3PocCouncilGranaryOwner={},WC3PocCouncilGranaryRepair={},
+               WC3PocPoliticalOwner={2:1},WC3PocPortRepairUntil={2:0},
+               WC3Poc_CivicGranary=lambda *a:calls.append(("granary",*a)),
                GetPlayerState=lambda *_:gold[0],PLAYER_STATE_RESOURCE_GOLD=1,
                IMinBJ=min,WC3PocHarborPanel={0:"home"},DialogDisplay=lambda *_:None,
                WC3PocCivicLevel={2:1},WC3PocCivicGood={2:1},WC3PocCouncilMenuGold={0:60},
@@ -650,6 +657,25 @@ class PanelTests(unittest.TestCase):
         g["WC3PocPolityFormRepairGold"][1]=8
         act(0,0,4)
         self.assertEqual(calls,[("public",0,2),("show",0,0,3,123)])
+        calls.clear()
+        act(0,0,12)
+        self.assertEqual(calls.pop(),("show",0,0,6,123))
+        g["WC3PocCouncilMenuView"][0]=6
+        act(0,0,2)
+        self.assertEqual(calls.pop(),("show",0,0,3,123))
+        g["WC3PocCouncilMenuView"][0]=3
+        act(0,0,12)
+        g["WC3PocCouncilMenuView"][0]=6
+        g["WC3PocPoliticalOwner"][2]=3
+        act(0,0,1)
+        self.assertNotIn(("granary",0,0,2),calls)
+        g["WC3PocCouncilMenuView"][0]=3
+        act(0,0,12)
+        g["WC3PocCouncilMenuView"][0]=6
+        act(0,0,1)
+        self.assertEqual(calls[-2:],[("granary",0,0,2),("show",0,0,3,123)])
+        act(0,0,1)
+        self.assertEqual(calls.count(("granary",0,0,2)),1)
         calls.clear()
         g["WC3PocCouncilMenuView"][0]=4
         g["WC3Poc_OfficeAppoint"]=lambda *a:calls.append(("appoint",*a)) or True
