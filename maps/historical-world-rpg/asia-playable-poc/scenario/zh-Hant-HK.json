@@ -2479,5 +2479,10 @@
   "This delivery deadline has passed. Use -dispatch to check the order.": "這張貨單已過交收限期。輸入 -dispatch 查看貨單。",
   "There is no valid delivery route without the original live carrier and lawful bonded lots.": "原本的承運單位必須仍然健在，並載有合法的按金貨物，才可標記交收航線。",
   "Use -route return to check whether you can return to the booking harbor.": "輸入 -route return 查看能否回到接單港口。",
-  "Start with -route start by land or -route start sea aboard ship. Use -route return to check a blocked freight return.": "陸路起步請用 -route start，乘船請用 -route start sea。貨運受阻時，可用 -route return 查看回程。"
+  "Start with -route start by land or -route start sea aboard ship. Use -route return to check a blocked freight return.": "陸路起步請用 -route start，乘船請用 -route start sea。貨運受阻時，可用 -route return 查看回程。",
+  "At 2 treasury per round, the current treasury funds only ": "每回合耗用國庫 2 點，現有國庫只夠再打 ",
+  " more rounds.": " 回合。",
+  "Supplied companies at the inland post: ": "內陸據點有補給的守軍：",
+  ". They block the occupation count while they hold it.": " 支。守軍仍在時，佔領不計進度。",
+  "The column holds the post. Capture still needs pressure 9 and another supplied, unopposed council round.": "攻方已控制據點。接管仍需壓力達 9，並再守 1 回合，期間補給不能中斷，亦不能有守軍阻撓。"
 }

@@ -415,6 +415,9 @@ function WC3Poc_WarBrief takes player p, integer faction returns nothing
     local integer port = WC3Poc_WarObjective(faction)
     local integer attacker = faction
     local string role = "assault"
+    local integer defenders = 0
+    local integer stage = 0
+    local integer left = 0
     if port == 0 then
         return
     endif
@@ -423,13 +426,24 @@ function WC3Poc_WarBrief takes player p, integer faction returns nothing
         set role = "relief"
     endif
     call WC3Poc_Say(p, "War objective: " + WC3PocPortName[port] + " | pressure " + I2S(WC3PocPoliticalPressure[port]) + "/9 | attacker treasury " + I2S(WC3PocFactionWarChest[attacker]) + " | campaign rounds left " + I2S(IMaxBJ(0, 6 - WC3PocFactionExhaustion[attacker])) + ".")
+    set stage = WC3PocFrontStage[attacker]
+    set left = IMaxBJ(0, 6 - WC3PocFactionExhaustion[attacker])
+    if WC3PocFactionWarChest[attacker] / 2 < left then
+        call WC3Poc_Say(p, "At 2 treasury per round, the current treasury funds only " + I2S(WC3PocFactionWarChest[attacker] / 2) + " more rounds.")
+    endif
     call WC3Poc_Say(p, "Use -route war to mark the harbor, -route front for the inland post, or -company " + role + " N with a supplied local company.")
     if WC3Poc_FlotillaBonus(attacker, port) == 1 then
         call WC3Poc_Say(p, "The supply flotilla reached the roadstead: +1 pressure on supplied council rounds.")
     elseif WC3PocFactionFlotilla[attacker] != null then
         call WC3Poc_Say(p, "The supply flotilla is underway. It adds no pressure until it reaches the roadstead.")
     endif
-    call WC3Poc_Say(p, WC3Poc_FrontStatus(WC3PocFrontStage[attacker], WC3PocMarchCount[WC3Poc_MarchKey(attacker, port)] > 0))
+    call WC3Poc_Say(p, WC3Poc_FrontStatus(stage, WC3PocMarchCount[WC3Poc_MarchKey(attacker, port)] > 0))
+    set defenders = WC3Poc_FrontGarrison(port, WC3PocPoliticalOwner[port])
+    if defenders > 0 and stage > 0 and stage < 4 then
+        call WC3Poc_Say(p, "Supplied companies at the inland post: " + I2S(defenders) + ". They block the occupation count while they hold it.")
+    elseif stage == 3 then
+        call WC3Poc_Say(p, "The column holds the post. Capture still needs pressure 9 and another supplied, unopposed council round.")
+    endif
     if attacker == faction then
         call WC3Poc_Say(p, "Rice reserve: " + I2S(WC3PocFactionSupplyReserve[faction]) + "/3. If empty, each round draws 1 rice lot from the faction seat. Deliver unreserved rice there with -company convoy.")
     endif

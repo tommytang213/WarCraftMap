@@ -326,3 +326,28 @@ class PoliticsRuntimeTests(unittest.TestCase):
         self.assertEqual([s["WC3PocMarketOffer"][k] for k in (17,33)],[10,8])
         self.assertEqual(dict(s["WC3PocFactionWarChest"]),before)
         self.assertEqual(sum("returned to market" in note for note in notes),2)
+
+    def test_war_brief_reports_actual_funding_and_live_inland_defenders(self):
+        s, _, _ = self.setup_war(funds=12)
+        s["WC3Poc_PoliticalMinute"]()
+        output, seen = [], []
+        s.update(WC3Poc_Say=lambda p,line:output.append((p,line)),
+                 WC3Poc_FrontStatus=lambda stage,overland:f"stage {stage}",
+                 WC3PocFactionFlotilla=defaultdict(lambda:None),
+                 WC3Poc_FrontGarrison=lambda port,owner:(seen.append((port,owner)) or 1))
+        run_functions(s,[(SRC,"WC3Poc_WarBrief")])
+        brief=s["WC3Poc_WarBrief"]
+        s["WC3PocFrontStage"][1]=3
+        s["WC3PocFactionWarChest"][1]=5
+        brief(1,2)
+        self.assertEqual(seen,[(3,2)])
+        self.assertTrue(any("funds only 2 more rounds" in line for _,line in output))
+        self.assertTrue(any("-company relief N" in line for _,line in output))
+        self.assertTrue(any("block the occupation count" in line for _,line in output))
+        self.assertFalse(any("column holds the post" in line for _,line in output))
+        output.clear()
+        s["WC3Poc_FrontGarrison"]=lambda *_:0
+        brief(0,1)
+        self.assertTrue(any("another supplied, unopposed council round" in line for _,line in output))
+        self.assertTrue(any("-company assault N" in line for _,line in output))
+        self.assertEqual(s["WC3PocFactionWarChest"][1],5)
