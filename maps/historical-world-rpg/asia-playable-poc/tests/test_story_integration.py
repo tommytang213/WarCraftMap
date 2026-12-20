@@ -292,6 +292,8 @@ class StoryIntegrationTests(unittest.TestCase):
              (1613,11,1), (1616,11,1), None),
             ("poc_munster_manila", "poc_manila_clove_arbitration", 130, 0, 8, 5,
              (1648,10,1), (1652,7,1), 169),
+            ("poc_tayouan_accounts_1661", "poc_tayouan_english_orders", 146, 0, 5, 3,
+             (1661,8,1), (1670,7,1), 177),
             ("poc_kaempfer_notes", "poc_nagasaki_tally", 137, 0, 11, 4,
              (1690,11,1), (1694,7,1), 170),
         )
@@ -347,6 +349,25 @@ class StoryIntegrationTests(unittest.TestCase):
                                          g["WC3PocHistory"+field+quote][later])
                     if followup is not None:
                         self.assertTrue(g["WC3Poc_StoryPlayerGateOpen"](followup, 0))
+                    if followup in (174, 177):
+                        # Different captains finish different routes at the same
+                        # milestone. Each earns only their own personal sequel.
+                        sequels = {174: (175, 176), 177: (178, 179)}[followup]
+                        gate = g["WC3Poc_StoryPlayerGateOpen"]
+                        for sequel in sequels:
+                            for captain in (0, 1):
+                                self.assertFalse(gate(sequel, captain))
+                        for captain, selected in ((0, side), (1, 1 - side)):
+                            actor = f"p{captain}a"
+                            branch = 2 * followup + selected
+                            self.positions[actor] = g["WC3PocStoryPort"][followup]
+                            g["WC3PocCurrentStory"][captain] = followup
+                            g["WC3Poc_StoryPick"](captain, captain, selected)
+                            self.positions[actor] = g["WC3PocStoryDestination"][branch]
+                            g["WC3Poc_StoryClose"](captain, captain, True)
+                            self.assertTrue(gate(sequels[selected], captain))
+                            self.assertFalse(gate(sequels[1 - selected], captain))
+                        self.assertEqual(g["WC3PocStoryWorldBranch"][followup], 2 * followup + side)
                     g["WC3PocCouncilRounds"] += 7
                     tick()
                     self.assertEqual((g["WC3PocGazetteAskNow"][key], g["WC3PocGazetteBidNow"][key]), before)
