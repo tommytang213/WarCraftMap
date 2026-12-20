@@ -36,6 +36,10 @@ original script extracts, map objects, or private archives.
 
 This is an integration plan, not a completion receipt. The current build's
 verified source preservation and automated checks do not close the rows above.
+The native witnesses remain evidence to collect for any later in-engine
+verification; they are not a gate for the planned private handoff. Keep
+code-level integration, independent review, and exact artifact verification
+mandatory for that handoff.
 
 Developer witness: `-doctrine legacy` reads the original track XP and actual
 Warcraft upgrade levels directly, without awarding XP or writing upgrades.

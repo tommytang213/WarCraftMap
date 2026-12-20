@@ -9,6 +9,13 @@ not the original map, a derived archive, or either game's save files.
 and simulated gameplay checks. The latest candidate has not been played or
 saved and reloaded in Reforged. This is not a player handoff.
 
+For the planned private handoff, finish the agreed scope, get an independent
+source review of the exact candidate revision, resolve verified serious
+issues, and rerun the complete offline checks on that revision. The private
+handoff does not require a native Reforged playthrough or native save/reload;
+record both as not run. A deterministic build and script tests do not prove
+native gameplay, and the player is not required to run a QA checklist.
+
 ## Start here
 
 | Want to… | In-game commands |
