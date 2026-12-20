@@ -85,6 +85,71 @@ class CivicCatalogTests(unittest.TestCase):
         self.assertIn("already funded", messages[-1])
         self.assertEqual(native,{0:2,1:0})
 
+    def test_research_survives_native_war_and_customs_capture_without_double_debit(self):
+        from collections import defaultdict
+        from jass_subset import run_functions
+
+        payments, notices = [], []
+        enemies = {(0, 7), (7, 0)}
+        g = dict(
+            GetTriggerPlayer=lambda: 0, GetEventPlayerChatString=lambda: "-civic study",
+            GetPlayerId=int, SubString=lambda s, a, b: s[a:b],
+            I2S=str, StringLength=len, S2I=int, IMinBJ=min,
+            WC3Poc_LocalPort=lambda p: 6,
+            WC3Poc_OriginalSovereign=lambda port: 7,
+            WC3PocOriginalDeclaredWar=defaultdict(bool),
+            IsPlayerEnemy=lambda p, q: (p, q) in enemies,
+            WC3PocPoliticalOwner={6: 1}, WC3PocAllegiance={0: 1}, WC3PocCoastalWar={1: 2},
+            WC3PocPirateBanUntil=defaultdict(int), WC3PocCouncilRounds=20,
+            WC3PocResearchStage={0: 1}, WC3PocCivicSchool={6: 2},
+            WC3PocTechGold={2: 85}, WC3PocTechLumber={2: 12},
+            WC3PocTechTrust={2: 3}, WC3PocTechRequires={2: 1},
+            WC3PocTechTitle={2: "Pilotage"}, WC3PocPortRespect={6: 6},
+            udg_KeJiLeiXing={0: 99}, GetPlayerTechCount=lambda p, tech, exact: 2,
+            WC3Poc_FaithRelief=lambda p, port, gold: gold,
+            WC3Poc_Say=lambda p, msg: notices.append(msg),
+            WC3Poc_StoryCost=lambda p, gold, wood: payments.append((p, gold, wood)) is None,
+        )
+        def unrelated_command(*args):
+            self.fail(f"Unrelated civic command ran: {args!r}")
+
+        for name in (
+            "BranchStudyInspect", "CivicPublicRepairOrder", "CivicBoard",
+            "CivicClaim", "CivicGranary", "CivicRebuild", "CivicRebuildWood",
+            "CivicRebuildPublic", "CivicRebuildStore", "OccupationPolicy",
+            "CivicImprove", "BranchStudyBoard", "StudyBranch", "OfficeVacate",
+            "OfficeAppoint", "OfficeBoard", "CivicBank",
+        ):
+            g["WC3Poc_" + name] = unrelated_command
+
+        run_functions(g, [
+            (HERE / "src" / source, "WC3Poc_" + name)
+            for source, names in (
+                ("trade_access.j", ("OriginalTradeRestricted", "TradeRestriction", "PoliticalTradeOpen")),
+                ("civic.j", ("CivicChat", "PilotageCredit", "CivicStudy", "CivicStudyPrice")),
+            )
+            for name in names
+        ])
+        chat = g["WC3Poc_CivicChat"]
+        g["WC3PocOriginalDeclaredWar"][7] = True
+        chat()
+        self.assertIn("services are suspended", notices[-1])
+        self.assertEqual(payments, [])
+        self.assertEqual(g["WC3PocResearchStage"][0], 1)
+        g["WC3PocOriginalDeclaredWar"][7] = False
+        chat()
+        self.assertEqual(payments, [(0, 73, 12)])
+        self.assertEqual(g["WC3PocResearchStage"][0], 2)
+
+        g["WC3PocPoliticalOwner"][6] = 2  # Enemy customs capture, original city title unchanged.
+        chat()
+        self.assertIn("services are suspended", notices[-1])
+        self.assertEqual(g["WC3PocResearchStage"][0], 2)
+        g["WC3PocCoastalWar"][1] = 0     # Truce restores access, not a second charge.
+        chat()
+        self.assertEqual(payments, [(0, 73, 12)])
+        self.assertEqual(g["WC3PocResearchStage"][0], 2)
+
     def test_finance_statement_distinguishes_original_debt_and_local_public_money(self):
         from collections import defaultdict
         from jass_subset import run_functions
