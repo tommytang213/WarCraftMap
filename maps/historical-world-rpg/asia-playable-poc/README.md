@@ -154,10 +154,20 @@ abandoned order or lost carrier closes the offer without paying out.
 
 Requires Python 3 and the original map supplied privately. Its SHA-256 must be
 `9b0ef14cf0f10ce23790d7fefb5dffe8c704ba76efaf792dcaf2c42121370904`.
+Start from the exact reviewed source commit. A sparse checkout must include
+these repository-relative directories, not just the POC folder:
+
+- `maps/historical-world-rpg/asia-playable-poc`
+- `maps/historical-world-rpg/_shared` (the archive reader)
+- `maps/historical-world-rpg/age-of-sail-world` (regional evidence used by the tests)
+
+Run the commands from the POC directory. Keep both maps outside the checkout.
+The tracked `build-manifest.json` records the expected artifact for a
+published source revision. Check that hash before handing off a rebuild.
 
 ```sh
 python3 -m unittest discover -s tests -v
-python3 build.py /path/to/private-base.w3x ./_private/AgeOfSailAsia-HarborTrials.w3x
+python3 build.py /path/to/private-base.w3x /path/to/private-output/AgeOfSailAsia-HarborTrials.w3x
 ```
 
 Use the exact hash from the build receipt for the separate source and pathing
