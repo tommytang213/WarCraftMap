@@ -174,3 +174,5 @@
     integer array WC3PocExchangeMenuDeputy
     integer array WC3PocExchangeMenuSteward
     integer array WC3PocExchangeMenuWorks
+    dialog array WC3PocHarborOptionDialog
+    dialog array WC3PocHarborGroup

@@ -38,19 +38,13 @@ endfunction
 
 function WC3Poc_PanelMode takes integer i, dialog clicked, button choice returns integer
     local integer mode = 0
-    local integer last = 23
+    local integer key = i * 32
     if i < 0 or i >= 12 or clicked == null or choice == null then
         return -1
     endif
-    if clicked == WC3PocLogbookDetails[i] then
-        set mode = 9
-        set last = 13
-    elseif clicked != WC3PocHarborPanel[i] then
-        return -1
-    endif
     loop
-        exitwhen mode > last
-        if (mode <= 8 or mode >= 14 or clicked == WC3PocLogbookDetails[i]) and choice == WC3PocHarborPanelOption[i * 24 + mode] then
+        exitwhen mode >= 32
+        if clicked == WC3PocHarborOptionDialog[key + mode] and choice == WC3PocHarborPanelOption[key + mode] then
             return mode
         endif
         set mode = mode + 1
@@ -3362,6 +3356,10 @@ function WC3Poc_PanelClick takes nothing returns nothing
             call WC3Poc_CouncilMenuShow(p, i, 0, 0)
         elseif mode == 23 then
             call WC3Poc_DiplomacyShow(p, i, 0)
+        elseif mode >= 24 and mode <= 27 then
+            call DialogDisplay(p, WC3PocHarborGroup[i * 4 + mode - 24], true)
+        elseif mode >= 28 then
+            call DialogDisplay(p, WC3PocHarborPanel[i], true)
         endif
     endif
     set p = null
@@ -3382,12 +3380,21 @@ function WC3Poc_HarborButtonClick takes nothing returns nothing
     endif
 endfunction
 
+function WC3Poc_HarborOption takes integer key, integer mode, dialog source, string label, integer hotkey returns nothing
+    set WC3PocHarborOptionDialog[key + mode] = source
+    set WC3PocHarborPanelOption[key + mode] = DialogAddButton(source, label, hotkey)
+endfunction
+
 function WC3Poc_PanelInit takes nothing returns nothing
     local trigger click = CreateTrigger()
     local trigger chat = CreateTrigger()
     local trigger buttonClick = null
     local dialog picker = null
     local dialog details = null
+    local dialog voyages = null
+    local dialog commerce = null
+    local dialog roster = null
+    local dialog government = null
     local dialog market = null
     local dialog stories = null
     local dialog freight = null
@@ -3402,39 +3409,68 @@ function WC3Poc_PanelInit takes nothing returns nothing
     loop
         exitwhen i >= 12
         if GetPlayerController(Player(i)) == MAP_CONTROL_USER and GetPlayerSlotState(Player(i)) == PLAYER_SLOT_STATE_PLAYING then
-            set key = i * 24
+            set key = i * 32
             set picker = DialogCreate()
-            set WC3PocHarborPanel[i] = picker
-            call DialogSetMessage(picker, "Harbor Trials | Captain's logbook")
-            set WC3PocHarborPanelOption[key] = DialogAddButton(picker, "Harbor overview", 79)
-            set WC3PocHarborPanelOption[key + 1] = DialogAddButton(picker, "Fleet and companies", 70)
-            set WC3PocHarborPanelOption[key + 2] = DialogAddButton(picker, "Ports and charters", 80)
-            set WC3PocHarborPanelOption[key + 3] = DialogAddButton(picker, "Companions and gear", 67)
-            set WC3PocHarborPanelOption[key + 4] = DialogAddButton(picker, "What can I do here?", 78)
-            set WC3PocHarborPanelOption[key + 6] = DialogAddButton(picker, "Local stories", 81)
-            set WC3PocHarborPanelOption[key + 7] = DialogAddButton(picker, "Freight offers", 84)
-            set WC3PocHarborPanelOption[key + 8] = DialogAddButton(picker, "History, accounts and journal", 72)
-            set WC3PocHarborPanelOption[key + 14] = DialogAddButton(picker, "My inventory and cargo", 73)
-            set WC3PocHarborPanelOption[key + 16] = DialogAddButton(picker, "Buy from market", 66)
-            set WC3PocHarborPanelOption[key + 17] = DialogAddButton(picker, "Sell to market", 83)
-            set WC3PocHarborPanelOption[key + 15] = DialogAddButton(picker, "Charts and clues", 65)
-            set WC3PocHarborPanelOption[key + 18] = DialogAddButton(picker, "Private warehouse", 87)
-            set WC3PocHarborPanelOption[key + 19] = DialogAddButton(picker, "Ships and cargo assignment", 68)
-            set WC3PocHarborPanelOption[key + 20] = DialogAddButton(picker, "Land companies", 77)
-            set WC3PocHarborPanelOption[key + 21] = DialogAddButton(picker, "Research, institutions and faith", 82)
-            set WC3PocHarborPanelOption[key + 22] = DialogAddButton(picker, "Harbor council and bank", 75)
-            set WC3PocHarborPanelOption[key + 23] = DialogAddButton(picker, "Diplomacy and commissions", 86)
-            set WC3PocHarborPanelOption[key + 5] = DialogAddButton(picker, "Back to the map", 27)
             set details = DialogCreate()
+            set voyages = DialogCreate()
+            set commerce = DialogCreate()
+            set roster = DialogCreate()
+            set government = DialogCreate()
+            set WC3PocHarborPanel[i] = picker
             set WC3PocLogbookDetails[i] = details
+            set WC3PocHarborGroup[i * 4] = voyages
+            set WC3PocHarborGroup[i * 4 + 1] = commerce
+            set WC3PocHarborGroup[i * 4 + 2] = roster
+            set WC3PocHarborGroup[i * 4 + 3] = government
+            call DialogSetMessage(picker, "Harbor Trials | Captain's logbook")
             call DialogSetMessage(details, "Harbor Trials | Personal records")
-            set WC3PocHarborPanelOption[key + 9] = DialogAddButton(details, "Bank and treasury statement", 66)
-            set WC3PocHarborPanelOption[key + 10] = DialogAddButton(details, "Dated chronicle", 72)
-            set WC3PocHarborPanelOption[key + 11] = DialogAddButton(details, "My completed stories", 74)
-            set WC3PocHarborPanelOption[key + 12] = DialogAddButton(details, "Back to the logbook", 76)
-            set WC3PocHarborPanelOption[key + 13] = DialogAddButton(details, "Back to the map", 27)
+            call DialogSetMessage(voyages, "Voyages and exploration")
+            call DialogSetMessage(commerce, "Trade and storage")
+            call DialogSetMessage(roster, "Fleet, companies and companions")
+            call DialogSetMessage(government, "Government and research")
+            call WC3Poc_HarborOption(key, 0, picker, "Harbor overview", 79)
+            call WC3Poc_HarborOption(key, 4, picker, "What can I do here?", 78)
+            call WC3Poc_HarborOption(key, 24, picker, "Voyages and exploration", 86)
+            call WC3Poc_HarborOption(key, 25, picker, "Trade and storage", 84)
+            call WC3Poc_HarborOption(key, 26, picker, "Fleet, companies and companions", 70)
+            call WC3Poc_HarborOption(key, 27, picker, "Government and research", 71)
+            call WC3Poc_HarborOption(key, 8, picker, "History, accounts and journal", 72)
+            call WC3Poc_HarborOption(key, 5, picker, "Back to the map", 27)
+
+            call WC3Poc_HarborOption(key, 6, voyages, "Local stories", 81)
+            call WC3Poc_HarborOption(key, 7, voyages, "Freight offers", 84)
+            call WC3Poc_HarborOption(key, 15, voyages, "Charts and clues", 65)
+            call WC3Poc_HarborOption(key, 28, voyages, "Back to the logbook", 27)
+
+            call WC3Poc_HarborOption(key, 16, commerce, "Buy from market", 66)
+            call WC3Poc_HarborOption(key, 17, commerce, "Sell to market", 83)
+            call WC3Poc_HarborOption(key, 18, commerce, "Private warehouse", 87)
+            call WC3Poc_HarborOption(key, 14, commerce, "My inventory and cargo", 73)
+            call WC3Poc_HarborOption(key, 29, commerce, "Back to the logbook", 27)
+
+            call WC3Poc_HarborOption(key, 19, roster, "Ships and cargo assignment", 68)
+            call WC3Poc_HarborOption(key, 20, roster, "Land companies", 77)
+            call WC3Poc_HarborOption(key, 3, roster, "Companions and gear", 67)
+            call WC3Poc_HarborOption(key, 1, roster, "Fleet and companies", 70)
+            call WC3Poc_HarborOption(key, 30, roster, "Back to the logbook", 27)
+
+            call WC3Poc_HarborOption(key, 21, government, "Research, institutions and faith", 82)
+            call WC3Poc_HarborOption(key, 22, government, "Harbor council and bank", 75)
+            call WC3Poc_HarborOption(key, 23, government, "Diplomacy and commissions", 86)
+            call WC3Poc_HarborOption(key, 2, government, "Ports and charters", 80)
+            call WC3Poc_HarborOption(key, 31, government, "Back to the logbook", 27)
+
+            call WC3Poc_HarborOption(key, 9, details, "Bank and treasury statement", 66)
+            call WC3Poc_HarborOption(key, 10, details, "Dated chronicle", 72)
+            call WC3Poc_HarborOption(key, 11, details, "My completed stories", 74)
+            call WC3Poc_HarborOption(key, 12, details, "Back to the logbook", 76)
+            call WC3Poc_HarborOption(key, 13, details, "Back to the map", 27)
             call TriggerRegisterDialogEvent(click, details)
             call TriggerRegisterDialogEvent(click, picker)
+            call TriggerRegisterDialogEvent(click, voyages)
+            call TriggerRegisterDialogEvent(click, commerce)
+            call TriggerRegisterDialogEvent(click, roster)
+            call TriggerRegisterDialogEvent(click, government)
             set WC3PocRecordsMenu[i] = DialogCreate()
             call TriggerRegisterDialogEvent(click, WC3PocRecordsMenu[i])
             set WC3PocGrowthMenu[i] = DialogCreate()
@@ -3492,6 +3528,10 @@ function WC3Poc_PanelInit takes nothing returns nothing
     set buttonClick = null
     set picker = null
     set details = null
+    set voyages = null
+    set commerce = null
+    set roster = null
+    set government = null
     set market = null
     set stories = null
     set freight = null

@@ -10,7 +10,7 @@ SRC = Path(__file__).resolve().parents[1] / "src/panel.j"
 class PanelTests(unittest.TestCase):
     def test_opens_exact_player_panel_and_dispatches_owned_choices_only(self):
         clicks, shows, pages = [], [], []
-        active = {"player": 0, "dialog": "p0", "button": "fleet"}
+        active = {"player": 0, "dialog": "r-group0", "button": "fleet"}
         s = dict(WC3PocHarborPanel=defaultdict(lambda: None, {0: "p0", 1: "p1"}),
                  WC3PocMarketMenu={0:"m0",1:"m1"}, WC3PocStoryMenu={0:"s0",1:"s1"},
                  WC3PocFreightMenu={0:"f0",1:"f1"},
@@ -41,7 +41,9 @@ class PanelTests(unittest.TestCase):
                  WC3Poc_MarketMenuClick=lambda *args:pages.append(("market click",*args)),
                  WC3Poc_MarketMenuShow=lambda *args:pages.append(("market open",*args)),
                  WC3PocLogbookDetails=defaultdict(lambda:None,{0:"d0",1:"d1"}),
-                 WC3PocHarborPanelOption=defaultdict(lambda: None, {1: "fleet", 4: "next", 5: "close", 6: "stories", 7: "freight", 8: "details", 9: "finance", 10: "history", 11: "journal", 12: "back", 14: "inventory", 15: "chart", 26: "their ports"}),
+                 WC3PocHarborGroup={0:"v-group0",1:"c-group0",2:"r-group0",3:"g-group0"},
+                 WC3PocHarborOptionDialog=defaultdict(lambda:None,{1:"r-group0",4:"p0",5:"p0",6:"v-group0",7:"v-group0",8:"p0",9:"d0",10:"d0",11:"d0",12:"d0",14:"c-group0",15:"v-group0",24:"p0",27:"p0",28:"v-group0",34:"p1"}),
+                 WC3PocHarborPanelOption=defaultdict(lambda: None, {1: "fleet", 4: "next", 5: "close", 6: "stories", 7: "freight", 8: "details", 9: "finance", 10: "history", 11: "journal", 12: "back", 14: "inventory", 15: "chart", 24: "voyages", 27:"government", 28:"group back", 34: "their ports"}),
                  GetPlayerId=lambda p: p, GetTriggerPlayer=lambda: active["player"],
                  GetClickedDialog=lambda: active["dialog"], GetClickedButton=lambda: active["button"],
                  DialogDisplay=lambda *args: shows.append(args),
@@ -58,7 +60,7 @@ class PanelTests(unittest.TestCase):
         self.assertEqual(shows, [(0, "p0", True)])
         s["WC3Poc_PanelClick"]()
         self.assertEqual(pages, [(0, 1)])
-        self.assertEqual(shows[-1], (0, "p0", False))
+        self.assertEqual(shows[-1], (0, "r-group0", False))
         for case in ({"player": 0, "dialog": "p1", "button": "their ports"},
                      {"player": 0, "dialog": "p0", "button": "their ports"},
                      {"player": 0, "dialog": "p0", "button": "close"},
@@ -66,16 +68,26 @@ class PanelTests(unittest.TestCase):
             active.update(case)
             s["WC3Poc_PanelClick"]()
         self.assertEqual(pages, [(0, 1)])
-        self.assertEqual(shows.count((0, "p0", False)), 2)
+        self.assertEqual(shows.count((0, "p0", False)), 1)
         active.update(dialog="p0", player=0, button="next")
         s["WC3Poc_PanelClick"]()
         self.assertEqual(pages[-1], ("records", 0, 0, 0, 1))
 
+        active.update(dialog="p0",button="voyages")
+        s["WC3Poc_PanelClick"]()
+        self.assertEqual(shows[-2:],[(0,"p0",False),(0,"v-group0",True)])
+        last = len(shows),len(pages)
+        active.update(dialog="r-group0",button="stories")
+        s["WC3Poc_PanelClick"]()
+        self.assertEqual((len(shows),len(pages)), last)
         for tab in ("stories", "freight"):
-            active.update(button=tab)
+            active.update(dialog="v-group0",button=tab)
             s["WC3Poc_PanelClick"]()
             self.assertEqual(pages[-1], (tab, 0, 0, 1, 0, False) if tab == "freight" else (tab, 0, 0))
 
+        active.update(dialog="v-group0",button="group back")
+        s["WC3Poc_PanelClick"]()
+        self.assertEqual(shows[-2:],[(0,"v-group0",False),(0,"p0",True)])
         active.update(dialog="p0", button="details")
         s["WC3Poc_PanelClick"]()
         self.assertEqual(shows[-2:],[(0,"p0",False),(0,"d0",True)])
@@ -94,7 +106,7 @@ class PanelTests(unittest.TestCase):
         self.assertEqual(shows[-2:],[(0,"d0",False),(0,"p0",True)])
 
         for tab in ("inventory","chart"):
-            active.update(dialog="p0",button=tab)
+            active.update(dialog="c-group0" if tab == "inventory" else "v-group0",button=tab)
             s["WC3Poc_PanelClick"]()
             self.assertEqual(pages[-1],(tab,0,0,False) if tab == "chart" else (tab,0,0,0,0,0,0))
         last=len(pages)
