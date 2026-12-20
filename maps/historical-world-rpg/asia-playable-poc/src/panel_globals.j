@@ -124,3 +124,19 @@
     unit array WC3PocAccessoryUser
     unit array WC3PocAccessoryPrior
     unit array WC3PocAccessoryWitness
+    dialog array WC3PocPrizeMenu
+    button array WC3PocPrizeMenuButton
+    integer array WC3PocPrizeMenuPending
+    integer array WC3PocPrizeMenuPort
+    integer array WC3PocPrizeMenuHaven
+    integer array WC3PocPrizeMenuBroker
+    integer array WC3PocPrizeMenuPayer
+    integer array WC3PocPrizeMenuSource
+    integer array WC3PocPrizeMenuUntil
+    integer array WC3PocPrizeMenuAuthority
+    integer array WC3PocPrizeMenuShipKey
+    integer array WC3PocPrizeMenuPrice
+    unit array WC3PocPrizeMenuEscort
+    unit array WC3PocPrizeMenuShip
+    unit array WC3PocPrizeMenuCarrier
+    unit array WC3PocPrizeMenuVisitor

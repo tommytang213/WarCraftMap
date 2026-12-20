@@ -20,7 +20,7 @@ class PanelTests(unittest.TestCase):
                  WC3PocResearchMenu={0:"r0",1:"r1"},
                  WC3PocCouncilMenu={0:"g0",1:"g1"},
                  WC3PocDiplomacyMenu={0:"v0",1:"v1"},
-                 WC3PocAccessoryMenu={0:"a0",1:"a1"}, WC3PocCrewMenu={0:"u0",1:"u1"}, WC3PocChartMenu={0:"e0",1:"e1"}, WC3Poc_ChartMenuClick=lambda *args:pages.append(("chart click",*args)),
+                 WC3PocPrizeMenu={0:"z0",1:"z1"}, WC3Poc_PrizeMenuClick=lambda *args:pages.append(("prize click",*args)), WC3PocAccessoryMenu={0:"a0",1:"a1"}, WC3PocCrewMenu={0:"u0",1:"u1"}, WC3PocChartMenu={0:"e0",1:"e1"}, WC3Poc_ChartMenuClick=lambda *args:pages.append(("chart click",*args)),
                  WC3Poc_CrewMenuClick=lambda *args:pages.append(("crew click",*args)), WC3Poc_CrewMenuShow=lambda *args:pages.append(("crew open",*args)),
                  WC3Poc_DiplomacyClick=lambda *args:pages.append(("diplomacy click",*args)),
                  WC3Poc_DiplomacyShow=lambda *args:pages.append(("diplomacy",*args)),
@@ -273,7 +273,7 @@ class PanelTests(unittest.TestCase):
     def test_dock_rechecks_exact_ship_and_cargo_before_transfer(self):
         calls = []
         g = dict(WC3PocDockSlot={0:2}, WC3PocCarrier={0:"cargo"},
-                 WC3Poc_DockVoyageAction=lambda *_:3,
+                 WC3Poc_DockVoyageAction=lambda *_:3, WC3Poc_PrizeMenuShow=lambda *a:calls.append(("prize",*a)),
                  WC3Poc_DockSurveyAction=lambda *_:6, WC3Poc_ShipSpecial=lambda *_:True,
                  WC3PocSurveyCourse={0:0}, WC3PocShipVariant={2:0},
                  WC3PocDockView={0:0}, WC3PocDockYard={0:3}, WC3PocDockRepairDamage={0:40},
@@ -342,7 +342,7 @@ class PanelTests(unittest.TestCase):
         run_functions(g, [(SRC,"WC3Poc_DockShow")])
         show=g["WC3Poc_DockShow"]
         show(0,0,2,0)
-        self.assertEqual(calls,[7,12,13,10,14])
+        self.assertEqual(calls,[7,12,13,10,15,14])
         calls.clear()
         show(0,0,0,1)
         self.assertEqual(calls,[1,3,4,10,14])

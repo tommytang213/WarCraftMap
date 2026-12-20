@@ -800,6 +800,9 @@ function WC3Poc_DockShow takes player p, integer i, integer selected, integer vi
             set n = n + 1
         endloop
     endif
+    if view == 0 then
+        call WC3Poc_DockAdd(i, 15, "Prize negotiations and havens")
+    endif
     if WC3PocPreferredCarrier[i] != null then
         call WC3Poc_DockAdd(i, 9, "Restore automatic carrier choice")
     endif
@@ -896,6 +899,177 @@ function WC3Poc_DockSurveyAction takes player p, integer i, integer action, inte
     return 6
 endfunction
 
+function WC3Poc_PrizeMenuAdd takes integer i, integer action, string label returns nothing
+    set WC3PocPrizeMenuButton[i * 16 + action] = DialogAddButton(WC3PocPrizeMenu[i], label, 0)
+endfunction
+
+function WC3Poc_PrizeMenuLabel takes integer action returns string
+    if action == 2 then
+        return "Accept standard ransom (45 gold)"
+    elseif action == 3 then
+        return "Demand higher ransom (75 gold and 5 broker trust)"
+    elseif action == 4 then
+        return "Release on parole without payment"
+    elseif action == 5 then
+        return "Join local haven (50 gold)"
+    elseif action == 6 then
+        return "Patch selected Escort (19 gold, 1 hardwood)"
+    elseif action == 7 then
+        return "Rig selected Escort (85 gold, 2 hardwood)"
+    elseif action == 8 then
+        return "Surrender haven berth without refund"
+    endif
+    return "Sell 1 illicit Sailcloth lot"
+endfunction
+
+function WC3Poc_PrizeMenuShow takes player p, integer i, integer pending returns nothing
+    local integer k = 0
+    local integer port = WC3Poc_LocalPort(p)
+    local integer broker = WC3PocCaptiveBroker[i]
+    local integer haven = WC3PocHavenPort[i]
+    local integer key = WC3PocShipSelected[i]
+    local integer fence = WC3Poc_MarketPeekPort(p)
+    local string label = "Prize negotiations and havens"
+    call DialogClear(WC3PocPrizeMenu[i])
+    loop
+        exitwhen k >= 16
+        set WC3PocPrizeMenuButton[i * 16 + k] = null
+        set k = k + 1
+    endloop
+    set WC3PocPrizeMenuPending[i] = pending
+    set WC3PocPrizeMenuHaven[i] = haven
+    set WC3PocPrizeMenuBroker[i] = broker
+    set WC3PocPrizeMenuPayer[i] = WC3PocCaptivePayer[i]
+    set WC3PocPrizeMenuSource[i] = WC3PocCaptiveSource[i]
+    set WC3PocPrizeMenuUntil[i] = WC3PocCaptiveUntil[i]
+    set WC3PocPrizeMenuAuthority[i] = WC3PocCaptiveAuthority[i]
+    set WC3PocPrizeMenuEscort[i] = WC3PocCaptiveEscort[i]
+    set WC3PocPrizeMenuShipKey[i] = key
+    set WC3PocPrizeMenuShip[i] = WC3PocShip[key]
+    set WC3PocPrizeMenuCarrier[i] = WC3PocCarrier[i]
+    set WC3PocPrizeMenuPrice[i] = 0
+    set WC3PocPrizeMenuVisitor[i] = null
+    if pending == 9 then
+        set port = fence
+        if WC3Poc_HavenSite(port) then
+            set WC3PocPrizeMenuPrice[i] = WC3Poc_FencePrice(p, i, port)
+        endif
+    elseif pending == 5 and port > 0 and WC3Poc_FindPortMatching(p, null, port) == port then
+        set WC3PocPrizeMenuVisitor[i] = WC3PocPortVisitor[i]
+    endif
+    set WC3PocPrizeMenuPort[i] = port
+    if pending > 0 then
+        set label = WC3Poc_PrizeMenuLabel(pending)
+        if pending == 9 then
+            set label = label + " | Quoted gold: " + I2S(WC3PocPrizeMenuPrice[i])
+        endif
+        call WC3Poc_PrizeMenuAdd(i, 11, "Confirm the displayed terms")
+        call WC3Poc_PrizeMenuAdd(i, 12, "Keep the current arrangement")
+    else
+        if broker > 0 and WC3Poc_CaptiveAboard(p, i) then
+            set label = label + " | Broker: " + WC3PocPortName[broker] + " | Rounds left: " + I2S(WC3PocCaptiveUntil[i] - WC3PocCouncilRounds)
+            call WC3Poc_PrizeMenuAdd(i, 1, "Mark the broker for the assigned Escort")
+            call WC3Poc_PrizeMenuAdd(i, 2, WC3Poc_PrizeMenuLabel(2))
+            call WC3Poc_PrizeMenuAdd(i, 3, WC3Poc_PrizeMenuLabel(3))
+            call WC3Poc_PrizeMenuAdd(i, 4, WC3Poc_PrizeMenuLabel(4))
+        endif
+        if haven > 0 then
+            call WC3Poc_PrizeMenuAdd(i, 8, WC3Poc_PrizeMenuLabel(8))
+            if WC3Poc_HavenMemberAt(p, i, haven) then
+                if port == haven then
+                    call WC3Poc_PrizeMenuAdd(i, 13, "Read my haven market report")
+                endif
+                if key > i * 8 and key <= i * 8 + 6 and WC3PocShipClass[key] == 2 and WC3PocShip[key] != null and WC3Poc_FindPortMatching(p, WC3PocShip[key], haven) == haven then
+                    call WC3Poc_PrizeMenuAdd(i, 6, WC3Poc_PrizeMenuLabel(6))
+                    call WC3Poc_PrizeMenuAdd(i, 7, WC3Poc_PrizeMenuLabel(7))
+                endif
+            endif
+        elseif WC3Poc_HavenSite(port) then
+            call WC3Poc_PrizeMenuAdd(i, 5, WC3Poc_PrizeMenuLabel(5))
+        endif
+        if WC3Poc_HavenSite(fence) and WC3PocCarrier[i] != null then
+            call WC3Poc_PrizeMenuAdd(i, 9, WC3Poc_PrizeMenuLabel(9))
+        endif
+        call WC3Poc_PrizeMenuAdd(i, 10, "Read my prize record and haven rules")
+    endif
+    call DialogSetMessage(WC3PocPrizeMenu[i], label)
+    call WC3Poc_PrizeMenuAdd(i, 0, "Back to the ship registry")
+    call DialogDisplay(p, WC3PocPrizeMenu[i], true)
+endfunction
+
+function WC3Poc_PrizeMenuSameCaptive takes player p, integer i returns boolean
+    return WC3PocPrizeMenuBroker[i] > 0 and WC3PocPrizeMenuBroker[i] == WC3PocCaptiveBroker[i] and WC3PocPrizeMenuEscort[i] == WC3PocCaptiveEscort[i] and WC3PocPrizeMenuUntil[i] == WC3PocCaptiveUntil[i] and WC3PocPrizeMenuSource[i] == WC3PocCaptiveSource[i] and WC3PocPrizeMenuPayer[i] == WC3PocCaptivePayer[i] and WC3PocPrizeMenuAuthority[i] == WC3PocCaptiveAuthority[i] and WC3Poc_CaptiveAboard(p, i)
+endfunction
+
+function WC3Poc_PrizeMenuAction takes player p, integer i, integer action returns nothing
+    local integer pending = WC3PocPrizeMenuPending[i]
+    local integer port = WC3PocPrizeMenuPort[i]
+    local integer key = WC3PocPrizeMenuShipKey[i]
+    local integer haven = WC3PocPrizeMenuHaven[i]
+    local boolean sameHaven = haven > 0 and haven == WC3PocHavenPort[i]
+    if action == 0 then
+        call WC3Poc_DockShow(p, i, 0, 0)
+    elseif action == 12 then
+        call WC3Poc_PrizeMenuShow(p, i, 0)
+    elseif action == 1 and WC3Poc_PrizeMenuSameCaptive(p, i) then
+        call WC3Poc_RoutePing(p, WC3PocPrizeMenuBroker[i], "Exchange broker", WC3PocCaptiveEscort[i])
+    elseif action == 10 and pending == 0 then
+        call WC3Poc_Say(p, "Recorded pirate prizes: " + I2S(WC3PocPiratePrizeCases[i]) + " | realized prize gold: " + I2S(WC3PocPiratePrizeProceeds[i]))
+        call WC3Poc_Say(p, "Infamy: " + I2S(WC3PocPirateInfamy[i]) + ". Wenzhou and Hue admit independent captains with 6 infamy; their fences require 3.")
+    elseif action == 13 and sameHaven and WC3Poc_LocalPort(p) == haven then
+        call WC3Poc_HavenReport(p, i, haven)
+    elseif action >= 2 and action <= 9 and pending == 0 then
+        if (action > 4 or WC3Poc_PrizeMenuSameCaptive(p, i)) and (action < 6 or action > 8 or sameHaven) then
+            call WC3Poc_PrizeMenuShow(p, i, action)
+        endif
+    elseif action == 11 then
+        if pending >= 2 and pending <= 4 and WC3Poc_PrizeMenuSameCaptive(p, i) then
+            if pending == 4 then
+                call WC3Poc_CaptiveResolve(p, i, 0)
+            else
+                call WC3Poc_CaptiveResolve(p, i, pending - 1)
+            endif
+        elseif pending == 5 and haven == 0 and WC3PocHavenPort[i] == 0 and WC3Poc_HavenSite(port) and WC3Poc_LocalPort(p) == port and WC3PocPrizeMenuVisitor[i] != null and WC3Poc_FindPortMatching(p, null, port) == port and WC3PocPortVisitor[i] == WC3PocPrizeMenuVisitor[i] then
+            call WC3Poc_HavenJoin(p, i, port)
+        elseif (pending == 6 or pending == 7) and sameHaven and key == WC3PocShipSelected[i] and WC3PocPrizeMenuShip[i] != null and WC3PocPrizeMenuShip[i] == WC3PocShip[key] then
+            if pending == 6 then
+                call WC3Poc_HavenRepair(p, i, haven)
+            else
+                call WC3Poc_HavenRig(p, i)
+            endif
+        elseif pending == 8 and sameHaven then
+            call WC3Poc_HavenLeave(p, i)
+        elseif pending == 9 and WC3Poc_HavenSite(port) and WC3PocPrizeMenuCarrier[i] != null and WC3PocPrizeMenuCarrier[i] == WC3PocCarrier[i] and WC3Poc_MarketPeekPort(p) == port and WC3Poc_FencePrice(p, i, port) == WC3PocPrizeMenuPrice[i] then
+            call WC3Poc_FenceSale(p, i, port)
+        else
+            call WC3Poc_Say(p, "The prisoner, harbor, ship or quote changed. Nothing committed.")
+        endif
+        call WC3Poc_PrizeMenuShow(p, i, 0)
+    endif
+endfunction
+
+function WC3Poc_PrizeMenuClick takes player p, integer i, button clicked returns nothing
+    local integer action = 0
+    local integer k = 0
+    if clicked == null then
+        return
+    endif
+    loop
+        exitwhen action >= 16
+        if clicked == WC3PocPrizeMenuButton[i * 16 + action] then
+            loop
+                exitwhen k >= 16
+                set WC3PocPrizeMenuButton[i * 16 + k] = null
+                set k = k + 1
+            endloop
+            call DialogDisplay(p, WC3PocPrizeMenu[i], false)
+            call WC3Poc_PrizeMenuAction(p, i, action)
+            return
+        endif
+        set action = action + 1
+    endloop
+endfunction
+
 function WC3Poc_DockAction takes player p, integer i, integer action returns nothing
     local integer selected = WC3PocDockSlot[i]
     local integer key = i * 8 + selected
@@ -906,6 +1080,11 @@ function WC3Poc_DockAction takes player p, integer i, integer action returns not
     local boolean same = refit != null and refit == WC3PocShip[key]
     if action == 14 then
         call DialogDisplay(p, WC3PocHarborPanel[i], true)
+        set cargo = null
+        set refit = null
+        return
+    elseif action == 15 and view == 0 then
+        call WC3Poc_PrizeMenuShow(p, i, 0)
         set cargo = null
         set refit = null
         return
@@ -2436,6 +2615,11 @@ function WC3Poc_PanelClick takes nothing returns nothing
         set p = null
         return
     endif
+    if GetClickedDialog() != null and GetClickedDialog() == WC3PocPrizeMenu[i] then
+        call WC3Poc_PrizeMenuClick(p, i, GetClickedButton())
+        set p = null
+        return
+    endif
     if GetClickedDialog() != null and GetClickedDialog() == WC3PocAccessoryMenu[i] then
         call WC3Poc_AccessoryClick(p, i, GetClickedButton())
         set p = null
@@ -2610,6 +2794,8 @@ function WC3Poc_PanelInit takes nothing returns nothing
             set WC3PocHarborPanelOption[key + 13] = DialogAddButton(details, "Back to the map", 27)
             call TriggerRegisterDialogEvent(click, details)
             call TriggerRegisterDialogEvent(click, picker)
+            set WC3PocPrizeMenu[i] = DialogCreate()
+            call TriggerRegisterDialogEvent(click, WC3PocPrizeMenu[i])
             set WC3PocAccessoryMenu[i] = DialogCreate()
             call TriggerRegisterDialogEvent(click, WC3PocAccessoryMenu[i])
             set WC3PocCrewMenu[i] = DialogCreate()
