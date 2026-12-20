@@ -1,6 +1,53 @@
+function WC3Poc_PanelInventory takes player p, integer i returns nothing
+    local unit selected = WC3PocCivicWoodActor[i]
+    local integer c = 1
+    local integer port = WC3Poc_LocalPort(p)
+    local integer row = WC3Poc_WarehouseRow(i, port)
+    local integer kind = 1
+    local integer count = 0
+    local boolean companion = false
+    if WC3PocCivicSelectionCount[i] == 1 and WC3Poc_CrewAlive(selected, p) and not IsUnitHidden(selected) and not IsUnitIllusion(selected) and not IsUnitLoaded(selected) then
+        loop
+            exitwhen c > WC3PocCrewCount or companion
+            if WC3PocCrewUnit[i * 8 + c] == selected then
+                call WC3Poc_RelicSlots(p, c)
+                set companion = true
+            endif
+            set c = c + 1
+        endloop
+        if not companion then
+            call WC3Poc_RelicSelectedBag(p)
+        endif
+    else
+        call WC3Poc_Say(p, "Select one living unit to see its bag and equipped gear.")
+    endif
+    call WC3Poc_Manifest(p)
+    if WC3Poc_WarehouseAccess(p, i, port) then
+        call WC3Poc_Say(p, WC3PocPortName[port] + " | Private warehouse: " + I2S(WC3PocWarehouseCount[row]) + "/8.")
+        loop
+            exitwhen kind > WC3PocMarketGoods
+            set count = WC3Poc_WarehouseKindCount(row, kind)
+            if count > 0 then
+                call WC3Poc_Say(p, WC3PocGoodName[kind] + " x" + I2S(count))
+            endif
+            set kind = kind + 1
+        endloop
+    endif
+    set selected = null
+endfunction
+
+function WC3Poc_PanelChartHere takes player p, integer i returns nothing
+    local integer port = WC3Poc_LocalPort(p)
+    if port > 0 and WC3Poc_FindPortMatching(p, null, port) == port then
+        call WC3Poc_ExploreRecord(p, i, port)
+    else
+        call WC3Poc_Say(p, "Bring a scout to a harbor approach before charting it.")
+    endif
+endfunction
+
 function WC3Poc_PanelMode takes integer i, dialog clicked, button choice returns integer
     local integer mode = 0
-    local integer last = 8
+    local integer last = 15
     if i < 0 or i >= 12 or clicked == null or choice == null then
         return -1
     endif
@@ -12,7 +59,7 @@ function WC3Poc_PanelMode takes integer i, dialog clicked, button choice returns
     endif
     loop
         exitwhen mode > last
-        if choice == WC3PocHarborPanelOption[i * 16 + mode] then
+        if (mode <= 8 or mode >= 14 or clicked == WC3PocLogbookDetails[i]) and choice == WC3PocHarborPanelOption[i * 16 + mode] then
             return mode
         endif
         set mode = mode + 1
@@ -44,6 +91,10 @@ function WC3Poc_PanelClick takes nothing returns nothing
             call WC3Poc_PortJournal(p, i, 1)
         elseif mode == 12 then
             call DialogDisplay(p, WC3PocHarborPanel[i], true)
+        elseif mode == 14 then
+            call WC3Poc_PanelInventory(p, i)
+        elseif mode == 15 then
+            call WC3Poc_PanelChartHere(p, i)
         endif
     endif
     set p = null
@@ -52,15 +103,22 @@ endfunction
 function WC3Poc_PanelOpen takes nothing returns nothing
     local player p = GetTriggerPlayer()
     local integer i = GetPlayerId(p)
-    if WC3PocHarborPanel[i] != null then
+    if i >= 0 and i < 12 and WC3PocHarborPanel[i] != null then
         call DialogDisplay(p, WC3PocHarborPanel[i], true)
     endif
     set p = null
 endfunction
 
+function WC3Poc_HarborButtonClick takes nothing returns nothing
+    if WC3PocHarborButton != null and BlzGetTriggerFrame() == WC3PocHarborButton then
+        call WC3Poc_PanelOpen()
+    endif
+endfunction
+
 function WC3Poc_PanelInit takes nothing returns nothing
     local trigger click = CreateTrigger()
     local trigger chat = CreateTrigger()
+    local trigger buttonClick = null
     local dialog picker = null
     local dialog details = null
     local integer i = 0
@@ -80,6 +138,8 @@ function WC3Poc_PanelInit takes nothing returns nothing
             set WC3PocHarborPanelOption[key + 6] = DialogAddButton(picker, "Local stories", 81)
             set WC3PocHarborPanelOption[key + 7] = DialogAddButton(picker, "Freight offers", 84)
             set WC3PocHarborPanelOption[key + 8] = DialogAddButton(picker, "History, accounts and journal", 72)
+            set WC3PocHarborPanelOption[key + 14] = DialogAddButton(picker, "My inventory and cargo", 73)
+            set WC3PocHarborPanelOption[key + 15] = DialogAddButton(picker, "Chart this harbor", 77)
             set WC3PocHarborPanelOption[key + 5] = DialogAddButton(picker, "Back to the map", 27)
             set details = DialogCreate()
             set WC3PocLogbookDetails[i] = details
@@ -97,6 +157,16 @@ function WC3Poc_PanelInit takes nothing returns nothing
     endloop
     call TriggerAddAction(click, function WC3Poc_PanelClick)
     call TriggerAddAction(chat, function WC3Poc_PanelOpen)
+    set WC3PocHarborButton = BlzCreateFrame("ScriptDialogButton", BlzGetOriginFrame(ORIGIN_FRAME_GAME_UI, 0), 0, 0)
+    if WC3PocHarborButton != null then
+        call BlzFrameSetAbsPoint(WC3PocHarborButton, FRAMEPOINT_TOPRIGHT, 0.789, 0.542)
+        call BlzFrameSetSize(WC3PocHarborButton, 0.105, 0.035)
+        call BlzFrameSetText(WC3PocHarborButton, "Harbor menu")
+        set buttonClick = CreateTrigger()
+        call BlzTriggerRegisterFrameEvent(buttonClick, WC3PocHarborButton, FRAMEEVENT_CONTROL_CLICK)
+        call TriggerAddAction(buttonClick, function WC3Poc_HarborButtonClick)
+    endif
+    set buttonClick = null
     set picker = null
     set details = null
     set click = null

@@ -6,7 +6,7 @@ from pathlib import Path
 TOKEN = re.compile(r'"([^"\\\r\n]*)"')
 COMMAND = re.compile(r"(?:^|\s)(?:if|elseif|exitwhen)\s")
 COMMAND_FRAGMENTS = frozenset({"assault", "relief"})  # Appended to -company in help text.
-NATIVE = re.compile(r"\b(?:TriggerRegisterPlayerChatEvent|Issue\w*Order|ExecuteFunc|Preload|DialogSetMessageInternal)\s*\(")
+NATIVE = re.compile(r"\b(?:TriggerRegisterPlayerChatEvent|Issue\w*Order|ExecuteFunc|Preload|BlzCreateFrame|DialogSetMessageInternal)\s*\(")
 
 
 def read_catalog(path: Path):

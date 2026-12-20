@@ -1,0 +1,23 @@
+# Harbor Trials: click-to-play acceptance
+
+The private 2519f85 download remains available. The next Asia build must allow
+all normal play through visible native game controls. Chat aliases may remain
+as shortcuts. A readout that only prints a command does not count. An existing
+original-map control counts only if it reaches the intended original action
+without requiring a typed command.
+
+| Surface | Required player journey | Status of the first UI slice |
+| --- | --- | --- |
+| Entry and progress | Open from normal play; navigate, return, close, and see possible activities | Native frame launcher and existing selectable readouts; rendering not run in Reforged |
+| Inventory, gear, and warehouses | Browse selected unit's physical bag and separate equipment; compare, claim, refine, equip, unequip and transfer; inspect carrier, purchase basis, and local warehouse; store, retrieve, buy, sell | One ownership-checked inventory readout now joins the existing sources; management actions not yet wired |
+| Exploration, quests, and history | Select traveler, inspect and choose branches, track or cancel; chart, choose clue, claim and plan survey voyages; check journal and dated decisions | Chart this harbor now uses the real scout gate; the rest require action controls |
+| Commerce and shipyards | Buy/sell each good and quantity safely, choose carrier, book/fulfill/return freight, commission yards, refit/repair hulls, escort or abandon | Existing readouts; not a complete click flow |
+| Roster, administration, and diplomacy | Choose origin, take commissions, hire and supply an army/fleet, assign/withdraw operations, negotiate, govern, fund civic/faith/research actions, board/ransom/release | Existing readouts and inherited controls; audit and action routing remain |
+| Original-map play | Keep native commands optional when a built-in control exists; only add adapters where chat is still required for normal play | Inventory and authority must be rechecked on each real click; never copy custody or mutate synchronized state through an unvalidated local UI event |
+
+Lists and service screens should select current object handles and recompute
+eligibility/cost at the moment of action. Confirm meaningful expenditures and
+irreversible actions; a stale menu, wrong unit or another player's selection
+must not spend or award anything. Test actual callbacks, confirm/cancel and
+negative cases, not only text or the presence of buttons. Native Reforged
+use and save/reload remain unrun unless separately authorized and observed.
