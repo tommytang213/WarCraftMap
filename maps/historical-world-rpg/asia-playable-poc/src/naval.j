@@ -278,6 +278,14 @@ function WC3Poc_ConvoyService takes player p, integer key, unit escort returns n
     endif
 endfunction
 
+function WC3Poc_InstallBracing takes integer key returns nothing
+    local unit u = WC3PocShip[key]
+    set WC3PocShipBraced[key] = true
+    call BlzSetUnitMaxHP(u, BlzGetUnitMaxHP(u) + 150)
+    call BlzSetUnitArmor(u, BlzGetUnitArmor(u) + 1.5)
+    set u = null
+endfunction
+
 function WC3Poc_InstallRig takes integer key returns nothing
     set WC3PocShipRigged[key] = true
     call WC3Poc_VeteranUpdate(key)
@@ -326,9 +334,7 @@ function WC3Poc_Refit takes player p, integer kind returns nothing
         call WC3Poc_Say(p, "The assigned Escort cannot refit or repair until its sortie ends.")
     elseif kind == 1 and not WC3PocShipBraced[key] then
         if WC3Poc_SponsorRefitCost(p, 1, 95, 18) then
-            set WC3PocShipBraced[key] = true
-            call BlzSetUnitMaxHP(u, BlzGetUnitMaxHP(u) + 150)
-            call BlzSetUnitArmor(u, BlzGetUnitArmor(u) + 1.5)
+            call WC3Poc_InstallBracing(key)
             call WC3Poc_Say(p, "Hull braced: +150 max health and +1.5 armor. Repairs are separate.")
         else
             call WC3Poc_Say(p, "Hull bracing requires 95 gold and 18 lumber before an eligible country discount.")

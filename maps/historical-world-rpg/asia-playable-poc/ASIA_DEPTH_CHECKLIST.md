@@ -283,3 +283,12 @@ captain's current Guilds commission, an open and unblocked Guangzhou,
 a live rival objective, and room for both lots. Both choices share the
 same one-use receipt. No gold, player cargo, naval service or quest
 reward is issued. The actual campaign consumes the reserve normally.
+
+**Ryukyu rewards a fleet decision:** After the rank-5 commission, take one
+free standard fitting at its actual delivery berth: faster rigging or
+hull bracing for +150 maximum health and +1.5 armor without a free repair.
+Both use the ordinary paid fitting's implementation and the same one-use
+commendation, so the choice neither adds a permanent unique stat bonus
+nor spends a separate sponsor writ. A blocked port, lapsed alliance,
+assigned ship, or already-installed fitting does not consume the award.
+The original rank and commission rewards are unchanged.

@@ -2721,7 +2721,6 @@
   "Complete your rank 5 commission, then return to its delivery harbor while allied with your original country.": "完成第 5 階國家委託後，維持與原屬國的同盟，返回交付港口。",
   "The country will release 2 rice lots when the public market has room.": "公共市場有足夠空位時，原屬國會發放 2 批米糧。",
   "Country commendation: 2 rice lots supplied to the public market, not your hold.": "國家嘉獎：向公共市場供應 2 批米糧，不會放進你的貨艙。",
-  "Select your living, unassigned Escort at the berth before claiming its standard rig.": "領取標準帆裝前，請在泊位選取仍可航行、沒有執行任務的護航艦。",
   "Country commendation: standard rig fitted to your selected Escort at no charge.": "國家嘉獎：免費為選定的護航艦安裝標準帆裝。",
   "Country commendation: a one-time guarantee returns your full bond when an embargo forces an eligible order back.": "國家嘉獎：如禁運令合資格的貨運委託被迫折返，可憑一次性擔保取回全數按金。",
   "Your country commendation is ready at ": "你的國家嘉獎可在",
@@ -2908,5 +2907,11 @@
   "The campaign commendation needs your Guangzhou sponsor and an active Pearl and Canal Guilds offensive with Guangzhou open.": "須仍獲廣州原版宗主支持，並由珠江運河同盟發動有效攻勢；廣州亦須開放通商。",
   "The active campaign reserve needs room for both rice lots. Your commendation is still available.": "前線儲備須有空間同時接收兩批米糧。你的嘉獎仍可領取。",
   "Country commendation: 2 rice lots went to the active campaign reserve. Nothing was added to your hold or the market.": "國家嘉獎：兩批米糧已送入本次攻勢的前線儲備，船艙和市集存貨均不變。",
-  "Choose local public rice or, during a qualifying offensive, use -country commendation campaign. You may claim only one.": "可選擇米糧撥入本地公糧，或在符合條件的攻勢中輸入 -country commendation campaign 送往前線；只可領取一次。"
+  "Choose local public rice or, during a qualifying offensive, use -country commendation campaign. You may claim only one.": "可選擇米糧撥入本地公糧，或在符合條件的攻勢中輸入 -country commendation campaign 送往前線；只可領取一次。",
+  "Select a living, unassigned Escort-class ship at the berth before claiming its refit.": "領取改裝前，請選取停泊在此、仍可航行且未被派往任務的護航級船隻。",
+  "This defensive commendation is reserved for the Ryukyu sponsor.": "此防禦嘉獎只由琉球宗主頒發。",
+  "This ship already has that fitting. Your commendation is still available.": "此船已完成這項改裝。你的嘉獎仍可領取。",
+  "Country commendation: your selected Escort receives hull bracing at no charge. Repairs are separate.": "國家嘉獎：已免費加固所選護航船的船身。修理須另行安排。",
+  "Choose faster rigging, or use -country commendation brace for +150 max health and +1.5 armor. Only one refit is free.": "可選擇提升航速的帆裝，或輸入 -country commendation brace 加固船身（生命值上限 +150、護甲 +1.5）。只可免費改裝一次。",
+  "Your unused full-bond guarantee returns when you restore your original alliance.": "與原本的宗主恢復同盟後，便可使用尚未領取的全額按金擔保。"
 }

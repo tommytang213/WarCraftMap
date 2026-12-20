@@ -114,7 +114,7 @@ function WC3Poc_CountryCommendationPort takes integer i, integer sponsor returns
     return 0
 endfunction
 
-function WC3Poc_CountryCommendation takes player p, boolean campaign returns boolean
+function WC3Poc_CountryCommendation takes player p, integer choice returns boolean
     local integer i = GetPlayerId(p)
     local integer sponsor = WC3Poc_OriginalSponsor(i)
     local integer port = WC3Poc_CountryCommendationPort(i, sponsor)
@@ -125,7 +125,7 @@ function WC3Poc_CountryCommendation takes player p, boolean campaign returns boo
         call WC3Poc_Say(p, "Your country commendation is already recorded.")
     elseif port == 0 or WC3Poc_LocalPort(p) != port or not WC3Poc_PoliticalTradeOpen(p, port) then
         call WC3Poc_Say(p, "Complete your rank 5 commission, then return to its delivery harbor while allied with your original country.")
-    elseif campaign then
+    elseif choice == 1 then
         // Keep original patronage and the expansion commission separate:
         // only the Pearl and Canal Guilds campaign can receive this gift.
         if sponsor != 7 or WC3PocAllegiance[i] != 1 or WC3PocFactionSeat[1] != 1 or not WC3Poc_CompanySupplySeat(1, 1) or not WC3Poc_PoliticalTradeOpen(p, 1) or WC3PocPoliticalPressure[1] >= 5 then
@@ -139,6 +139,8 @@ function WC3Poc_CountryCommendation takes player p, boolean campaign returns boo
             set ship = null
             return true
         endif
+    elseif choice == 2 and sponsor != 10 then
+        call WC3Poc_Say(p, "This defensive commendation is reserved for the Ryukyu sponsor.")
     elseif sponsor == 7 then
         if WC3PocMarketOffer[rice] + 2 > WC3PocOfferCap[rice] then
             call WC3Poc_Say(p, "The country will release 2 rice lots when the public market has room.")
@@ -150,12 +152,19 @@ function WC3Poc_CountryCommendation takes player p, boolean campaign returns boo
             return true
         endif
     elseif sponsor == 10 then
-        if key <= i * 8 or key > i * 8 + 6 or WC3PocShipClass[key] != 2 or WC3PocShipRigged[key] or ship == null or GetOwningPlayer(ship) != p or GetUnitTypeId(ship) == 0 or GetWidgetLife(ship) <= 0.405 or IsUnitHidden(ship) or IsUnitLoaded(ship) or WC3Poc_FindPortMatching(p, ship, port) != port or WC3Poc_ShipAssigned(i, key, ship) then
-            call WC3Poc_Say(p, "Select your living, unassigned Escort at the berth before claiming its standard rig.")
+        if key <= i * 8 or key > i * 8 + 6 or WC3PocShipClass[key] != 2 or ship == null or GetOwningPlayer(ship) != p or GetUnitTypeId(ship) == 0 or GetWidgetLife(ship) <= 0.405 or IsUnitHidden(ship) or IsUnitLoaded(ship) or WC3Poc_FindPortMatching(p, ship, port) != port or WC3Poc_ShipAssigned(i, key, ship) then
+            call WC3Poc_Say(p, "Select a living, unassigned Escort-class ship at the berth before claiming its refit.")
+        elseif (choice == 2 and WC3PocShipBraced[key]) or (choice == 0 and WC3PocShipRigged[key]) then
+            call WC3Poc_Say(p, "This ship already has that fitting. Your commendation is still available.")
         else
-            call WC3Poc_InstallRig(key)
+            if choice == 2 then
+                call WC3Poc_InstallBracing(key)
+                call WC3Poc_Say(p, "Country commendation: your selected Escort receives hull bracing at no charge. Repairs are separate.")
+            else
+                call WC3Poc_InstallRig(key)
+                call WC3Poc_Say(p, "Country commendation: standard rig fitted to your selected Escort at no charge.")
+            endif
             set WC3PocCountryCommendation[i] = true
-            call WC3Poc_Say(p, "Country commendation: standard rig fitted to your selected Escort at no charge.")
             set ship = null
             return true
         endif
@@ -171,7 +180,14 @@ function WC3Poc_CountryCommendation takes player p, boolean campaign returns boo
 endfunction
 
 function WC3Poc_CountryCommendationChat takes nothing returns nothing
-    call WC3Poc_CountryCommendation(GetTriggerPlayer(), GetEventPlayerChatString() == "-country commendation campaign")
+    local string cmd = GetEventPlayerChatString()
+    if cmd == "-country commendation campaign" then
+        call WC3Poc_CountryCommendation(GetTriggerPlayer(), 1)
+    elseif cmd == "-country commendation brace" then
+        call WC3Poc_CountryCommendation(GetTriggerPlayer(), 2)
+    elseif cmd == "-country commendation" then
+        call WC3Poc_CountryCommendation(GetTriggerPlayer(), 0)
+    endif
 endfunction
 
 function WC3Poc_RankRead takes nothing returns nothing
@@ -214,9 +230,15 @@ function WC3Poc_RankRead takes nothing returns nothing
         call WC3Poc_Say(p, "Your country commendation is ready at " + WC3PocPortName[port] + ". Use -country commendation.")
         if sponsor == 7 then
             call WC3Poc_Say(p, "Choose local public rice or, during a qualifying offensive, use -country commendation campaign. You may claim only one.")
+        elseif sponsor == 10 then
+            call WC3Poc_Say(p, "Choose faster rigging, or use -country commendation brace for +150 max health and +1.5 armor. Only one refit is free.")
         endif
     elseif WC3PocCountryBondReady[i] then
-        call WC3Poc_Say(p, "Your one-time full-bond guarantee is available.")
+        if WC3Poc_SponsorAudience(i, 11) then
+            call WC3Poc_Say(p, "Your one-time full-bond guarantee is available.")
+        else
+            call WC3Poc_Say(p, "Your unused full-bond guarantee returns when you restore your original alliance.")
+        endif
     endif
     if sponsor >= 0 then
         call WC3Poc_RankCommissionRead(p, i, sponsor, 17, "Rank 1 commission")
@@ -246,6 +268,7 @@ function WC3Poc_DeedsInit takes nothing returns nothing
             call TriggerRegisterPlayerChatEvent(rank, Player(i), "-country rank", true)
             call TriggerRegisterPlayerChatEvent(commendation, Player(i), "-country commendation", true)
             call TriggerRegisterPlayerChatEvent(commendation, Player(i), "-country commendation campaign", true)
+            call TriggerRegisterPlayerChatEvent(commendation, Player(i), "-country commendation brace", true)
         endif
         set i = i + 1
     endloop
