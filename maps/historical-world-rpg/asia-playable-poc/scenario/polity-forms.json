@@ -1,5 +1,5 @@
 [
-  {"id":1,"name":"Harbor Council","levy":2,"cap":18,"rice":2,"riceCost":3,"recognitionRounds":12,"tradeRevenue":0},
-  {"id":2,"name":"Merchant League","levy":1,"cap":14,"rice":2,"riceCost":2,"recognitionRounds":18,"tradeRevenue":1},
-  {"id":3,"name":"Public Granary Compact","levy":3,"cap":24,"rice":3,"riceCost":3,"recognitionRounds":12,"tradeRevenue":0}
+  {"id":1,"name":"Harbor Council","levy":2,"cap":18,"rice":2,"riceCost":3,"recognitionRounds":12,"tradeRevenue":0,"repairGold":6},
+  {"id":2,"name":"Merchant League","levy":1,"cap":14,"rice":2,"riceCost":2,"recognitionRounds":18,"tradeRevenue":1,"repairGold":8},
+  {"id":3,"name":"Public Granary Compact","levy":3,"cap":24,"rice":3,"riceCost":3,"recognitionRounds":12,"tradeRevenue":0,"repairGold":8}
 ]

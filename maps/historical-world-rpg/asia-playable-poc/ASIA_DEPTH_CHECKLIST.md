@@ -254,3 +254,10 @@ purchases, sales, embargoes, and other charter forms never credit it.
 The existing treasury cap applies, and only existing lawful public works
 or relief can spend the proceeds. The test buys and sells actual lots
 while checking public and private balances separately.
+
+**Harbor Council rebuilds port works for less:** The Council pays 6 public
+gold instead of 8 for early reconstruction, with the same real hardwood
+requirement. Both the local order and delegated member repairs use the
+charter's current quote. Delegated repairs still preserve 5 gold and 1
+hardwood lot. This favors recovery after a campaign, while the Merchant
+League specializes in foreign receipts and the Granary Compact in relief.

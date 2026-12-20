@@ -18,7 +18,7 @@ class CommonwealthTests(unittest.TestCase):
             "PolityFormName": {1: "Harbor Council",2:"Merchant League",3:"Public Granary Compact"},
             "PolityFormLevy": {1:2,2:1,3:3}, "PolityFormCap": {1:18,2:14,3:24},
             "PolityFormRice": {1:2,2:2,3:3}, "PolityFormRiceCost": {1:3,2:2,3:3},
-            "PolityFormRecognitionRounds": {1:12,2:18,3:12},
+            "PolityFormRecognitionRounds": {1:12,2:18,3:12}, "PolityFormRepairGold": {1:6,2:8,3:8},
             "FactionSeat": {2: 8}, "RecognitionUntil": {}, "CoastalWar": {}, "PoliticalPressure": {}, "FreeReserve": {},
             "PortName": {3: "Wenzhou", 4: "Hangzhou", 8: "Manila"}, "PirateBanUntil": {}, "CivicLevel": {4: 3}, "PortRespect": {4: 16},
             "OfferCap": {65: 5}, "MarketOffer": {65: 2},
@@ -179,7 +179,7 @@ class CommonwealthTests(unittest.TestCase):
     def test_form_catalog_and_shared_charter_economic_choices(self):
         doc=json.loads((SRC.parents[1]/"scenario/polity-forms.json").read_text())
         self.assertIn(b"WC3PocPolityFormCap[3] = 24",compile_polity_forms(doc,SRC.read_bytes()))
-        for invalid in (dict(cap=8), dict(recognitionRounds=25), dict(recognitionRounds=True), dict(tradeRevenue=2)):
+        for invalid in (dict(cap=8), dict(recognitionRounds=25), dict(recognitionRounds=True), dict(tradeRevenue=2), dict(repairGold=5)):
             with self.assertRaises(ValueError):
                 compile_polity_forms([*doc[:2],dict(doc[-1],**invalid)],SRC.read_bytes())
         self.assertIn(b"WC3PocPolityFormRecognitionRounds[2] = 18",compile_polity_forms(doc,SRC.read_bytes()))
@@ -366,7 +366,7 @@ class CommonwealthTests(unittest.TestCase):
 
     def test_standing_reconstruction_reserves_and_authority(self):
         s = self.s
-        self.found(0, 0, 4)
+        s["WC3Poc_CommonwealthFound"](0,0,4,2,False)
         s["WC3PocSteward"][3] = 1
         s["WC3PocCommonwealthMember"][0] = 3
         s["WC3PocFreeFormerFaction"][3] = 2
@@ -410,7 +410,7 @@ class CommonwealthTests(unittest.TestCase):
 
     def test_public_repair_spends_shared_funds_and_real_local_timber_once(self):
         s = self.s
-        self.found(0,0,4)
+        s["WC3Poc_CommonwealthFound"](0,0,4,2,False)
         s["WC3PocSteward"][3] = 1
         s["WC3PocCommonwealthMember"][0] = 3
         s["WC3PocFreeFormerFaction"][3] = 2
@@ -479,3 +479,38 @@ class CommonwealthTests(unittest.TestCase):
         s["WC3PocCouncilRounds"] = 40
         self.assertEqual(quote(),base)
         self.assertEqual(self.charges,[(0,185,40),(0,28,4),(0,70,12),(0,28,4),(0,70,12)])
+
+    def test_council_repair_price_applies_to_manual_and_delegated_repair(self):
+        s = self.s
+        self.found(0,0,4)
+        s["WC3PocSteward"][3] = 1
+        s["WC3PocCommonwealthMember"][0] = 3
+        s["WC3PocFreeFormerFaction"][3] = 2
+        s["WC3PocCivicLevel"][3] = 2
+        s["WC3PocMarketOffer"][54] = 3
+        s["WC3PocPortRepairUntil"] = {3:13,4:14}
+        s["WC3PocPortCount"] = 11
+        s["GetPlayerId"] = int
+        s["WC3PocMarketOffer"][70] = 2
+        run_functions(s, [(SRC.with_name("civic.j"), "WC3Poc_" + fn) for fn in
+                          ("CivicCanRebuild","CivicPublicRepairCommit","CivicRebuildPublic",
+                           "CivicPublicRepairOrder","CivicPublicRepairRound")])
+        repair = s["WC3Poc_CivicRebuildPublic"]
+        self.cash[0] = 5
+        self.assertFalse(repair(0,4))
+        self.cash[0] = 6
+        self.assertTrue(repair(0,4))
+        self.assertEqual((self.cash[0],s["WC3PocMarketOffer"][70]),(0,1))
+        s["WC3Poc_CivicPublicRepairOrder"](0,0,4,True)
+        tick = s["WC3Poc_CivicPublicRepairRound"]
+        self.cash[0] = 10
+        tick()
+        self.assertEqual((self.cash[0],s["WC3PocMarketOffer"][54]),(10,3))
+        self.cash[0] = 11
+        s["WC3PocCommonwealthForm"][0] = 3
+        tick()
+        self.assertEqual((self.cash[0],s["WC3PocMarketOffer"][54]),(11,3))
+        s["WC3PocCommonwealthForm"][0] = 1
+        tick()
+        self.assertEqual((self.cash[0],s["WC3PocMarketOffer"][54]),(5,2))
+        self.assertEqual(s["WC3PocPortRepairUntil"],{3:10,4:10})

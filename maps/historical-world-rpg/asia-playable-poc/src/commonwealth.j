@@ -351,7 +351,7 @@ function WC3Poc_CommonwealthStatus takes player p, integer i, integer port retur
         set form = 1
         loop
             exitwhen form > WC3PocPolityFormCount
-            call WC3Poc_Say(p, I2S(form) + ". " + WC3PocPolityFormName[form] + " | levy " + I2S(WC3PocPolityFormLevy[form]) + " | treasury cap " + I2S(WC3PocPolityFormCap[form]) + " | rice limit and unit cost " + I2S(WC3PocPolityFormRice[form]) + "/" + I2S(WC3PocPolityFormRiceCost[form]) + " | recognition term: " + I2S(WC3PocPolityFormRecognitionRounds[form]))
+            call WC3Poc_Say(p, I2S(form) + ". " + WC3PocPolityFormName[form] + " | levy " + I2S(WC3PocPolityFormLevy[form]) + " | treasury cap " + I2S(WC3PocPolityFormCap[form]) + " | rice limit and unit cost " + I2S(WC3PocPolityFormRice[form]) + "/" + I2S(WC3PocPolityFormRiceCost[form]) + " | recognition term: " + I2S(WC3PocPolityFormRecognitionRounds[form]) + " | public repair gold: " + I2S(WC3PocPolityFormRepairGold[form]))
             set form = form + 1
         endloop
     endif

@@ -209,9 +209,9 @@ function WC3Poc_CivicRebuildStore takes player p, integer port returns nothing
 endfunction
 
 // Admission is checked by the manual or standing public order.
-function WC3Poc_CivicPublicRepairCommit takes integer i, integer port returns nothing
+function WC3Poc_CivicPublicRepairCommit takes integer i, integer port, integer charge returns nothing
     local integer wood = port * 16 + 6
-    set WC3PocCommonwealthTreasury[i] = WC3PocCommonwealthTreasury[i] - 8
+    set WC3PocCommonwealthTreasury[i] = WC3PocCommonwealthTreasury[i] - charge
     set WC3PocMarketOffer[wood] = WC3PocMarketOffer[wood] - 1
     set WC3PocPortRepairUntil[port] = WC3PocCouncilRounds
 endfunction
@@ -219,13 +219,14 @@ endfunction
 function WC3Poc_CivicRebuildPublic takes player p, integer port returns boolean
     local integer i = GetPlayerId(p)
     local integer wood = port * 16 + 6
+    local integer charge = WC3PocPolityFormRepairGold[WC3PocCommonwealthForm[i]]
     if not WC3Poc_CivicCanRebuild(p, port) or not WC3Poc_CommonwealthGoverns(i, port) then
         call WC3Poc_Say(p, "Public reconstruction needs disrupted works at an open port governed by your commonwealth.")
-    elseif WC3PocCommonwealthTreasury[i] < 8 or WC3PocMarketOffer[wood] <= 0 then
-        call WC3Poc_Say(p, "Public reconstruction needs 8 treasury gold and 1 hardwood lot on sale here. Nothing taken.")
+    elseif charge <= 0 or WC3PocCommonwealthTreasury[i] < charge or WC3PocMarketOffer[wood] <= 0 then
+        call WC3Poc_Say(p, "Public reconstruction needs " + I2S(charge) + " treasury gold and 1 hardwood lot on sale here. Nothing taken.")
     else
-        call WC3Poc_CivicPublicRepairCommit(i, port)
-        call WC3Poc_Say(p, "Public reconstruction paid: 8 treasury gold and 1 local hardwood lot. Production resumes on the next work cycle.")
+        call WC3Poc_CivicPublicRepairCommit(i, port, charge)
+        call WC3Poc_Say(p, "Public reconstruction paid: " + I2S(charge) + " treasury gold and 1 local hardwood lot. Production resumes on the next work cycle.")
         return true
     endif
     return false
@@ -248,16 +249,18 @@ function WC3Poc_CivicPublicRepairRound takes nothing returns nothing
     local integer i = 0
     local integer capital = 0
     local integer member = 0
+    local integer charge = 0
     loop
         exitwhen i >= 12
         if WC3PocCommonwealthAutoRepair[i] then
             set capital = WC3PocFreePort[i]
             set member = WC3PocCommonwealthMember[i]
+            set charge = WC3PocPolityFormRepairGold[WC3PocCommonwealthForm[i]]
             if not WC3Poc_CommonwealthGoverns(i, capital) or not WC3Poc_CommonwealthGoverns(i, member) then
                 set WC3PocCommonwealthAutoRepair[i] = false
-            elseif WC3Poc_CommonwealthPortsOpen(Player(i), i, capital, member) and WC3Poc_CivicCanRebuild(Player(i), member) and WC3PocPortRepairUntil[member] >= WC3PocCouncilRounds + 2 and WC3PocCommonwealthTreasury[i] >= 13 and WC3PocMarketOffer[member * 16 + 6] >= 2 then
-                call WC3Poc_CivicPublicRepairCommit(i, member)
-                call WC3Poc_Say(Player(i), "The council rebuilt the member port with 8 public gold and 1 local hardwood lot: " + WC3PocPortName[member] + ".")
+            elseif WC3Poc_CommonwealthPortsOpen(Player(i), i, capital, member) and WC3Poc_CivicCanRebuild(Player(i), member) and WC3PocPortRepairUntil[member] >= WC3PocCouncilRounds + 2 and charge > 0 and WC3PocCommonwealthTreasury[i] >= charge + 5 and WC3PocMarketOffer[member * 16 + 6] >= 2 then
+                call WC3Poc_CivicPublicRepairCommit(i, member, charge)
+                call WC3Poc_Say(Player(i), "The council rebuilt the member port with " + I2S(charge) + " public gold and 1 local hardwood lot: " + WC3PocPortName[member] + ".")
             endif
         endif
         set i = i + 1
@@ -397,7 +400,7 @@ function WC3Poc_CivicBoard takes player p, integer port returns nothing
         call WC3Poc_Say(p, "-civic rebuild wood spends 1 original timber item from the selected unit plus 35 gold and 6 lumber. Do not use it for timber reserved for an original quest.")
         call WC3Poc_Say(p, "-civic rebuild store uses 1 private warehouse hardwood lot with the same gold and lumber cost.")
         if WC3Poc_CommonwealthGoverns(i, port) then
-            call WC3Poc_Say(p, "-civic rebuild public uses 8 public gold and 1 lot from the local hardwood market.")
+            call WC3Poc_Say(p, "-civic rebuild public uses " + I2S(WC3PocPolityFormRepairGold[WC3PocCommonwealthForm[i]]) + " public gold and 1 lot from the local hardwood market.")
         endif
     endif
     if port == WC3PocFreePort[i] and WC3Poc_CommonwealthGoverns(i, port) and WC3PocCommonwealthMember[i] > 0 then
