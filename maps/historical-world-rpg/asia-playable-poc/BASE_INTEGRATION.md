@@ -309,3 +309,18 @@ spawning, or changing attributes. Reequipping an owned piece after reopening
 does not buy it again or remove unrelated hero bonuses. The existing
 same-handle fallen-companion recovery is kept as a separate service, not a
 new recruitment or purchase.
+
+New paid faction commissions, truces, armistices and tribute must be arranged
+at a seat that is open to the captain under both original and expansion
+diplomacy. Refusal does not debit a fee or change allegiance, war, or tribute.
+Autonomous peace remains separate. Already accepted country story orders may
+finish with their committed traveler and terms, even if access changes after
+acceptance; the closure still prevents new orders.
+
+A commonwealth cannot draw its levy from a closed harbor. New production
+credits remain in its bounded local works ledger, inaccessible to a barred
+steward until access returns. An original sovereign transfer does not pay the
+new owner from the expansion ledger. After reconstruction, a charter holder
+who still has open access may collect the local works dividend. This is not a
+transfer of original city taxes, charter rights, already funded public reserves,
+or any private bank balance.

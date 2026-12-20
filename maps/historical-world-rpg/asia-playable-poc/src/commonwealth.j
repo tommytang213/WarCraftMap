@@ -120,7 +120,8 @@ function WC3Poc_CommonwealthLevy takes integer port, integer credits returns int
     local integer i = WC3PocSteward[port] - 1
     local integer levy = 0
     local integer form = 0
-    if i < 0 or i >= 12 or credits <= 0 or not WC3Poc_CommonwealthGoverns(i, port) then
+    // A closed port retains newly produced credits locally; it does not fund the shared treasury.
+    if i < 0 or i >= 12 or credits <= 0 or not WC3Poc_CommonwealthGoverns(i, port) or not WC3Poc_PoliticalTradeOpen(Player(i), port) then
         return credits
     endif
     set form = WC3PocCommonwealthForm[i]

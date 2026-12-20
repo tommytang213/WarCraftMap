@@ -10,7 +10,7 @@ SRC = Path(__file__).resolve().parents[1] / "src" / "politics.j"
 class PoliticsRuntimeTests(unittest.TestCase):
     def setup_war(self, defense=0, funds=12):
         fields = (
-            "Allegiance PoliticalOwner CoastalWar FactionSeat FactionPower PoliticalDefense MarchCount "
+            "Allegiance PoliticalOwner CoastalWar FactionSeat FactionPower PoliticalDefense MarchCount FreePort FactionTitle "
             "FactionWarChest FactionCampaignGoal FactionExhaustion FrontStage FrontLandingX FrontLandingY FrontPostX FrontPostY CoastalBulletin "
             "PortName FactionName CoastalTruce PoliticalPressure PortRepairUntil Privateer FactionRival MarketOffer OfferCap FactionSupplyReserve FactionTributeTo FactionTributeUntil PortRespect PirateBanUntil"
         )
@@ -45,19 +45,20 @@ class PoliticsRuntimeTests(unittest.TestCase):
             "FactionWarChest": {1: funds},
             "PoliticalDefense": {3: 3},
             "FrontLandingX": {3:64.,4:128.}, "FrontPostX": {3:384.,4:512.},
+            "FactionTitle": {1: "Envoy"},
             "PortName": {1: "East Seat", 2: "West Seat", 3: "Peripheral Port"},
             "FactionName": {1: "East", 2: "West"},
             "FactionRival": {1: 2},
             "MarketOffer": {17: 8},
         }.items():
             s[f"WC3Poc{name}"].update(values)
-        names = ("TradeRestriction", "PoliticalTradeOpen", "ChooseWarGoal", "FactionWar",
+        names = ("TradeRestriction", "PoliticalTradeOpen", "MarketClosedMessage", "JoinCommission", "ChooseWarGoal", "FactionWar",
                  "FactionPeace", "DemobilizeRice", "PetitionWar", "CampaignSupply", "TreatyPaymentRound", "PeaceTerms", "PoliticalMinute", "WarObjective")
         s["WC3Poc_OfficeVacate"] = lambda *_: None
         s["WC3Poc_OriginalTradeRestricted"] = lambda *_: False
         s["WC3PocWarSequence"] = 0
         s["WC3PocWarEpisode"] = defaultdict(int)
-        run_functions(s, [(SRC.parent / "trade_access.j" if name in ("TradeRestriction","PoliticalTradeOpen") else SRC, f"WC3Poc_{name}") for name in names])
+        run_functions(s, [(SRC.parent / "trade_access.j" if name in ("TradeRestriction","PoliticalTradeOpen","MarketClosedMessage") else SRC, f"WC3Poc_{name}") for name in names])
         return s, notes, garrison
 
     def test_autonomous_war_capture_truce_and_trade(self):
@@ -193,6 +194,42 @@ class PoliticsRuntimeTests(unittest.TestCase):
         s["WC3Poc_FlotillaClear"](1)
         s["WC3Poc_FlotillaClear"](1)
         self.assertEqual(removed, ["campaign-owned"])
+
+    def test_closed_seat_denies_new_commission_and_all_paid_peace_terms(self):
+        s, _, _ = self.setup_war()
+        payments = []
+        s["WC3Poc_StoryCost"] = lambda p, g, l: payments.append((p, g, l)) or True
+        s["WC3PocAllegiance"][0] = 0
+        s["WC3PocPortRespect"][1] = 8
+        legacy_closed = {1}
+        s["WC3Poc_OriginalTradeRestricted"] = lambda p, port: port in legacy_closed
+        join, peace = s["WC3Poc_JoinCommission"], s["WC3Poc_PeaceTerms"]
+        join(0, 0, 1)
+        legacy_closed.clear()
+        s["WC3PocPirateBanUntil"][1] = 4
+        join(0, 0, 1)
+        self.assertEqual((s["WC3PocAllegiance"][0], payments), (0, []))
+        s["WC3PocPirateBanUntil"][1] = 3
+        join(0, 0, 1)
+        join(0, 0, 1)
+        self.assertEqual((s["WC3PocAllegiance"][0], payments), (1, [(0,35,0)]))
+        s["WC3PocCoastalWar"].update({1:2, 2:1})
+        s["WC3PocFactionCampaignGoal"][2] = 1
+        s["WC3PocFactionExhaustion"][2] = 2
+        legacy_closed.add(1)
+        for term in (1,2,3):
+            peace(0, 0, 1, term)
+        self.assertEqual(payments, [(0,35,0)])
+        self.assertEqual(s["WC3PocCoastalWar"][1], 2)
+        self.assertEqual(s["WC3PocFactionTributeTo"][1], 0)
+        legacy_closed.clear()
+        s["WC3PocPirateBanUntil"][1] = 4
+        peace(0, 0, 1, 1)
+        self.assertEqual(s["WC3PocCoastalWar"][1], 2)
+        s["WC3PocCouncilRounds"] = 4
+        peace(0, 0, 1, 1)
+        self.assertEqual(s["WC3PocCoastalWar"][1], 0)
+        self.assertEqual(payments, [(0,35,0),(0,95,10)])
 
     def test_peace_options_have_distinct_costs_terms_and_no_duplicate_debit(self):
         for term, expected_cost, duration in ((1, (95, 10), 8), (2, (145, 18), 16), (3, (55, 6), 8)):

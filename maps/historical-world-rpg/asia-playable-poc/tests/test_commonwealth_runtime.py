@@ -24,7 +24,7 @@ class CommonwealthTests(unittest.TestCase):
         }.items()}
         self.charges = []
         self.s.update(WC3PocFactionCount=4, WC3PocPolityFormCount=3, WC3PocCouncilRounds=10, WC3Poc_Say=lambda *_: None,
-                      I2S=str, IMaxBJ=max, IMinBJ=min, WC3Poc_PoliticalTradeOpen=lambda *_: True,
+                      I2S=str, Player=int, IMaxBJ=max, IMinBJ=min, WC3Poc_PoliticalTradeOpen=lambda *_: True,
                       WC3Poc_StoryCost=lambda *args: self.charges.append(args) or True)
         self.s["WC3Poc_OfficeVacate"] = lambda *_: None
         run_functions(self.s, [(SRC, f"WC3Poc_Commonwealth{name}") for name in
@@ -77,6 +77,14 @@ class CommonwealthTests(unittest.TestCase):
         self.relief(0, 0, 4)
         self.assertEqual(self.s["WC3PocCommonwealthMember"][0], 3)
         self.assertEqual((self.cash[0], self.s["WC3PocMarketOffer"][65]), (6, 4))
+
+    def test_closed_port_does_not_transfer_new_credits_to_shared_treasury(self):
+        self.found(0, 0, 4)
+        self.cash[0] = 4
+        self.s["WC3Poc_PoliticalTradeOpen"] = lambda p, port: (p, port) != (0,4)
+        self.assertEqual((self.levy(4, 9), self.cash[0]), (9,4))
+        self.s["WC3Poc_PoliticalTradeOpen"] = lambda p, port: True
+        self.assertEqual((self.levy(4, 9), self.cash[0]), (7,6))
 
     def test_levy_conserves_income_and_stops_at_capacity(self):
         self.assertEqual(self.levy(4, 9), 9)

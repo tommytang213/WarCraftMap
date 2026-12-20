@@ -278,6 +278,10 @@ function WC3Poc_PeaceTerms takes player p, integer i, integer port, integer term
         call WC3Poc_Say(p, "Negotiate from your own faction seat during war with 8 local trust.")
         return
     endif
+    if not WC3Poc_PoliticalTradeOpen(p, port) then
+        call WC3Poc_Say(p, WC3Poc_MarketClosedMessage(p, port))
+        return
+    endif
     if term == 2 then
         set g = 145
         set l = 18
@@ -597,13 +601,28 @@ function WC3Poc_LetterStatus takes player p, integer i returns nothing
     endif
 endfunction
 
+function WC3Poc_JoinCommission takes player p, integer i, integer port returns nothing
+    local integer office = WC3PocPoliticalOwner[port]
+    if WC3PocFreePort[i] != 0 then
+        call WC3Poc_Say(p, "Return your free port before accepting a faction commission.")
+    elseif WC3PocAllegiance[i] != 0 or port == 0 or office == 0 or port != WC3PocFactionSeat[office] or WC3PocPortRespect[i * 32 + port] < 5 then
+        call WC3Poc_Say(p, "Join only at a faction seat, with 5 local trust and no current commission.")
+    elseif not WC3Poc_PoliticalTradeOpen(p, port) then
+        call WC3Poc_Say(p, WC3Poc_MarketClosedMessage(p, port))
+    elseif WC3Poc_StoryCost(p, 35, 0) then
+        set WC3PocAllegiance[i] = office
+        call WC3Poc_Say(p, "Appointed " + WC3PocFactionTitle[office] + ". Enemy ports may now deny trade.")
+    else
+        call WC3Poc_Say(p, "A commission costs 35 gold.")
+    endif
+endfunction
+
 function WC3Poc_PoliticsChat takes nothing returns nothing
     local player p = GetTriggerPlayer()
     local integer i = GetPlayerId(p)
     local string cmd = GetEventPlayerChatString()
     local integer port = WC3Poc_LocalPort(p)
     local integer f = WC3PocAllegiance[i]
-    local integer office = WC3PocPoliticalOwner[port]
     local integer form = 0
     if cmd == "-pact" then
         call WC3Poc_PoliticsBoard(p, port)
@@ -672,16 +691,7 @@ function WC3Poc_PoliticsChat takes nothing returns nothing
     elseif cmd == "-pact open" then
         call WC3Poc_FreePortAction(p, i, port, 4)
     elseif cmd == "-pact join" then
-        if WC3PocFreePort[i] != 0 then
-            call WC3Poc_Say(p, "Return your free port before accepting a faction commission.")
-        elseif f != 0 or port == 0 or port != WC3PocFactionSeat[office] or WC3PocPortRespect[i * 32 + port] < 5 then
-            call WC3Poc_Say(p, "Join only at a faction seat, with 5 local trust and no current commission.")
-        elseif WC3Poc_StoryCost(p, 35, 0) then
-            set WC3PocAllegiance[i] = office
-            call WC3Poc_Say(p, "Appointed " + WC3PocFactionTitle[office] + ". Enemy ports may now deny trade.")
-        else
-            call WC3Poc_Say(p, "A commission costs 35 gold.")
-        endif
+        call WC3Poc_JoinCommission(p, i, port)
     elseif cmd == "-pact resign" then
         if f == 0 or port != WC3PocFactionSeat[f] or WC3PocCoastalWar[f] != 0 then
             call WC3Poc_Say(p, "Resign at your faction seat when it is at peace.")
