@@ -8404,6 +8404,258 @@
           }
         }
       ]
+    },
+    {
+      "id": 211,
+      "port": 11,
+      "gate": {
+        "kind": "milestone",
+        "value": "poc_jinju_civil_letters"
+      },
+      "title": "Receipts for the Families",
+      "brief": "Letters from Jinju reach the quay. A dock clerk has enough rice for a local queue or a signed promise from a supplier across the sea.",
+      "routes": [
+        {
+          "destination": 11,
+          "costGold": 10,
+          "rewardGold": 36,
+          "costLumber": 0,
+          "rewardLumber": 0,
+          "reputation": 4,
+          "label": "Open a separate rice queue in Nagasaki",
+          "outcome": "The clerk releases small rice lots without taking them out of the board for crews.",
+          "impact": {
+            "kind": "offer",
+            "good": 1
+          }
+        },
+        {
+          "destination": 2,
+          "costGold": 16,
+          "rewardGold": 48,
+          "costLumber": 0,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Take a separate signed rice account to Quanzhou",
+          "outcome": "A supplier opens extra rice sales under a signed account rather than charging crew wages.",
+          "impact": {
+            "kind": "offer",
+            "good": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": 212,
+      "port": 11,
+      "gate": {
+        "kind": "priorStory",
+        "value": {
+          "story": 211,
+          "side": 0
+        }
+      },
+      "title": "Names at the Lantern",
+      "brief": "The public queue worked, but the tired clerk cannot match every household to its receipt before dark.",
+      "routes": [
+        {
+          "destination": 11,
+          "costGold": 9,
+          "rewardGold": 35,
+          "costLumber": 0,
+          "rewardLumber": 0,
+          "reputation": 4,
+          "label": "Share a staffed table with the night watch",
+          "outcome": "The night watch guards the quiet waiting area without controlling the names on the list.",
+          "impact": {
+            "kind": "defense",
+            "good": 0
+          }
+        },
+        {
+          "destination": 6,
+          "costGold": 15,
+          "rewardGold": 44,
+          "costLumber": 0,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Pay Ryukyu sailmakers for a covered waiting point",
+          "outcome": "Ryukyu sailmakers take a separate order for canvas and keep the rice account untouched.",
+          "impact": {
+            "kind": "demand",
+            "good": 4
+          }
+        }
+      ]
+    },
+    {
+      "id": 213,
+      "port": 2,
+      "gate": {
+        "kind": "priorStory",
+        "value": {
+          "story": 211,
+          "side": 1
+        }
+      },
+      "title": "The Copy of the Rice Account",
+      "brief": "Quanzhou has kept the signed account, but an inland clerk needs a copy before approving the next purchase.",
+      "routes": [
+        {
+          "destination": 2,
+          "costGold": 10,
+          "rewardGold": 36,
+          "costLumber": 0,
+          "rewardLumber": 0,
+          "reputation": 4,
+          "label": "Keep duplicate receipts by the public scales",
+          "outcome": "New buyers can compare their bills against the duplicate and buy small rice lots directly.",
+          "impact": {
+            "kind": "offer",
+            "good": 1
+          }
+        },
+        {
+          "destination": 3,
+          "costGold": 14,
+          "rewardGold": 45,
+          "costLumber": 0,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Hand a sealed copy to the Wenzhou buyers",
+          "outcome": "Wenzhou registers a separate order without making the next crew inherit the old balance.",
+          "impact": {
+            "kind": "demand",
+            "good": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": 214,
+      "port": 2,
+      "gate": {
+        "kind": "milestone",
+        "value": "poc_early_peace_receipts"
+      },
+      "title": "A Letter Is Not a Peace",
+      "brief": "Word of negotiations reaches Quanzhou. One broker wants to call all relief debts due now; the clerk wants to protect small buyers.",
+      "routes": [
+        {
+          "destination": 2,
+          "costGold": 13,
+          "rewardGold": 40,
+          "costLumber": 0,
+          "rewardLumber": 0,
+          "reputation": 4,
+          "label": "Publish an independent rice price at the scales",
+          "outcome": "The market opens new small lots while the parties negotiate the older bills separately.",
+          "impact": {
+            "kind": "offer",
+            "good": 1
+          }
+        },
+        {
+          "destination": 4,
+          "costGold": 17,
+          "rewardGold": 49,
+          "costLumber": 0,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Book a separate Hangzhou covercloth order",
+          "outcome": "The new order protects cargo from rain without endorsing the disputed relief debts.",
+          "impact": {
+            "kind": "demand",
+            "good": 4
+          }
+        }
+      ]
+    },
+    {
+      "id": 215,
+      "port": 2,
+      "gate": {
+        "kind": "priorStory",
+        "value": {
+          "story": 214,
+          "side": 0
+        }
+      },
+      "title": "Rice Outside the Ledger",
+      "brief": "The public rice price worked. The clerk has uncovered an unclaimed allotment whose original buyer left no forwarding address.",
+      "routes": [
+        {
+          "destination": 2,
+          "costGold": 10,
+          "rewardGold": 37,
+          "costLumber": 0,
+          "rewardLumber": 0,
+          "reputation": 4,
+          "label": "Release new sacks and keep the old claim on file",
+          "outcome": "The new sacks are sold under their own receipts; the old buyer may still claim the original order.",
+          "impact": {
+            "kind": "offer",
+            "good": 1
+          }
+        },
+        {
+          "destination": 3,
+          "costGold": 14,
+          "rewardGold": 45,
+          "costLumber": 0,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Pay for Wenzhou shelves and retain the reserve",
+          "outcome": "The local reserve stays intact as Wenzhou records a fresh lumber order.",
+          "impact": {
+            "kind": "demand",
+            "good": 6
+          }
+        }
+      ]
+    },
+    {
+      "id": 216,
+      "port": 4,
+      "gate": {
+        "kind": "priorStory",
+        "value": {
+          "story": 214,
+          "side": 1
+        }
+      },
+      "title": "Two Stamps on the Covercloth",
+      "brief": "The cloth arrives with both the weaver and a broker on the bill. The sailors want to know who will replace a torn cover.",
+      "routes": [
+        {
+          "destination": 4,
+          "costGold": 12,
+          "rewardGold": 40,
+          "costLumber": 0,
+          "rewardLumber": 0,
+          "reputation": 4,
+          "label": "Make the weaver responsible for local replacement",
+          "outcome": "The weaver makes extra cloth available and names the limits of the guarantee.",
+          "impact": {
+            "kind": "offer",
+            "good": 4
+          }
+        },
+        {
+          "destination": 2,
+          "costGold": 16,
+          "rewardGold": 48,
+          "costLumber": 0,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Send a replacement order back to Quanzhou",
+          "outcome": "Quanzhou takes a new cloth order without reviving the disputed wartime bill.",
+          "impact": {
+            "kind": "demand",
+            "good": 4
+          }
+        }
+      ]
     }
   ]
 }

@@ -452,3 +452,18 @@ how long a player spends between openings.
 
 The packaged verifier now reports the longest dated gap as 1592-05-23 to
 1597-09-01, or 4.22 unpaused clock hours.
+
+### Early-war civilian letters and separate peace accounts
+
+The [Jinju National Museum wartime collection](https://jinju.museum.go.kr/eng/html/sub02/020101.html)
+documents the Imjin War and preserves a refugee's diary. Its
+[exhibition on the negotiations](https://jinju.museum.go.kr/convert/preview/1573180757213/index.html)
+covers the peace talks beginning in 1593. The 1593 and 1595 news dates,
+harbor accounts and all civilian characters are fiction for this campaign,
+not historical shipment claims. Dated openings are 1593-09-01 at Nagasaki and
+1595-12-01 at Quanzhou. Each opens a 2-way story and distinct follow-ups for
+the receiving harbor. If a captain actually completes the first arc's signed
+Quanzhou account before the second event, its one-time early choice changes
+the later port's rice ask modifier to -2. Merely accepting it does not qualify.
+This adds choices between earlier calendar milestones, not a claim of measured
+gameplay hours.

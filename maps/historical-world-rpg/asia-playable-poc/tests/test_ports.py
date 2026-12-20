@@ -22,16 +22,32 @@ class PortCatalogTests(unittest.TestCase):
         result = compile_ports(self.data, self.src, self.milestones)
         self.assertNotIn(PORT_MARKER, result)
         self.assertIn(b"set WC3PocPortCount = 11", result)
-        self.assertIn(b"set WC3PocStoryCount = 210", result)
+        self.assertIn(b"set WC3PocStoryCount = 216", result)
         for row in self.data["stories"]:
             for side, route in enumerate(row["routes"]):
                 b = row["id"] * 2 + side
                 for k, val in (("Destination", route["destination"]), ("Respect", route["reputation"])):
                     self.assertEqual(result.count(f"set WC3PocStory{k}[{b}] = {val}\n".encode()), 1)
-        self.assertEqual(result.count(b"set WC3PocStoryOutcome["), 420)
+        self.assertEqual(result.count(b"set WC3PocStoryOutcome["), 432)
         self.assertIn(self.milestone_binding(169, "poc_manila_clove_arbitration"), result)
         self.assertIn(self.milestone_binding(170, "poc_nagasaki_tally"), result)
         self.assertIn(self.milestone_binding(174, "poc_ambon_news_haojing"), result)
+
+    def test_jinju_and_peace_talks_gate_split_and_distinct_port_effects(self):
+        result = compile_ports(self.data, self.src, self.milestones)
+        self.assertIn(self.milestone_binding(211, "poc_jinju_civil_letters"), result)
+        self.assertIn(self.milestone_binding(214, "poc_early_peace_receipts"), result)
+        for story, key, origin in ((212,422,11), (213,423,2), (215,428,2), (216,429,4)):
+            self.assertIn(f"set WC3PocStoryGateValue[{story}] = {key}\n".encode(), result)
+            self.assertIn(f"set WC3PocStoryPort[{story}] = {origin}\n".encode(), result)
+        for initial in (211,214):
+            choices = self.data["stories"][initial-1]["routes"]
+            self.assertNotEqual(choices[0]["destination"], choices[1]["destination"])
+            self.assertNotEqual(choices[0]["rewardGold"]-choices[0]["costGold"],
+                                choices[1]["rewardGold"]-choices[1]["costGold"])
+        self.data["stories"][212]["gate"]["value"]["side"] = 0
+        with self.assertRaisesRegex(ValueError,"prior branch destination"):
+            compile_ports(self.data,self.src,self.milestones)
 
     def test_tayouan_english_trade_opens_distinct_personal_followups(self):
         result = compile_ports(self.data, self.src, self.milestones)

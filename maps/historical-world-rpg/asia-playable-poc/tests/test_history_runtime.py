@@ -22,6 +22,8 @@ class HistoryTests(unittest.TestCase):
         # The facts and exact prior choices are fixed. An insertion earlier in
         # the timeline must not require silently renumbering those witnesses.
         expected = {
+            "poc_jinju_civil_letters": dict(StartDate=15930901, Port=11, Good=1),
+            "poc_early_peace_receipts": dict(StartDate=15951201, Port=2, Good=1, LegacyBranch=423, LegacyAsk=-2),
             "poc_jeongyu_relief_orders": dict(StartDate=15970901, LegacyBranch=134),
             "poc_ambon_news_haojing": dict(StartDate=16050701, LegacyBranch=151),
             "poc_hirado_vermilion_pass": dict(StartDate=16131101, LegacyBranch=139),
