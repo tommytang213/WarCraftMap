@@ -1370,3 +1370,10 @@ Audit schema 27 adds an explicit stored, refined and equipped state for all
 accessories assigned and that the full slot state matches the earlier
 collection summary. Verify before and after a same-harbor transfer and native
 save/reload. Synthetic fixtures do not establish the native result.
+
+At the exact carrier's current harbor, `-market margin N` previews the next
+lawful unreserved lot's live bid, original acquisition cost and resulting
+margin, including losses. Unknown cost is labeled. Refusal on closed ports,
+zero demand, reserved-only holds or a contraband next lot spends nothing.
+Verify a normal sale immediately after the preview and compare its actual
+net proceeds; the preview neither sells nor locks the price.

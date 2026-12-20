@@ -354,6 +354,46 @@ function WC3Poc_MarketNotes takes player p, integer good returns nothing
     endif
 endfunction
 
+// Preview only the exact next sale; the offset matches the bonded prefix in Trade.
+function WC3Poc_MarketMargin takes player p, integer good returns nothing
+    local integer i = GetPlayerId(p)
+    local integer port = 0
+    local integer key = 0
+    local integer reserved = 0
+    local integer slot = 0
+    local integer bid = 0
+    local integer basis = 0
+    local integer dispatch = WC3PocDispatchActive[i]
+    local unit carrier = WC3PocCarrier[i]
+    if good < 1 or good > WC3PocMarketGoods then
+        set carrier = null
+        return
+    endif
+    if carrier == null or GetOwningPlayer(carrier) != p or GetUnitTypeId(carrier) == 0 or GetWidgetLife(carrier) <= 0.405 then
+        call WC3Poc_Say(p, "No living carrier with cargo to inspect.")
+        set carrier = null
+        return
+    endif
+    set port = WC3Poc_FindPort(p, carrier)
+    if dispatch != 0 and WC3PocDispatchGood[dispatch] == good then
+        set reserved = WC3PocDispatchLots[dispatch]
+    endif
+    set key = port * 16 + good
+    set slot = WC3Poc_LotBase(i, good) + reserved
+    if port == 0 or not WC3Poc_PoliticalTradeOpen(p, port) or WC3PocMarketDemand[key] <= 0 or not WC3Poc_LawfulCargoAt(i, good, reserved) then
+        call WC3Poc_Say(p, "No eligible next sale here. Bring a lawful, unreserved lot on its carrier to an open market with demand.")
+    else
+        set bid = WC3Poc_Bid(i, port, key)
+        set basis = WC3PocLotBasis[slot]
+        if basis > 0 and WC3PocLotOrigin[slot] > 0 then
+            call WC3Poc_Say(p, "Next sale preview | bid: " + I2S(bid) + " | original cost: " + I2S(basis) + " | net gold: " + I2S(bid - basis) + ". No lot sold.")
+        else
+            call WC3Poc_Say(p, "Next sale preview | bid: " + I2S(bid) + " | no recorded purchase cost. No lot sold.")
+        endif
+    endif
+    set carrier = null
+endfunction
+
 function WC3Poc_MarketChat takes nothing returns nothing
     local player p = GetTriggerPlayer()
     local integer i = GetPlayerId(p)
@@ -367,6 +407,7 @@ function WC3Poc_MarketChat takes nothing returns nothing
     local string trend = ""
     if cmd == "-market manifest" then
         call WC3Poc_Manifest(p)
+        call WC3Poc_Say(p, "Use -market margin N to preview the next unreserved lot's sale at this port.")
     elseif cmd == "-market select" then
         call WC3Poc_MarketSelectHull(p)
     elseif cmd == "-market cargo" then
@@ -422,6 +463,11 @@ function WC3Poc_MarketChat takes nothing returns nothing
         call WC3Poc_FenceSale(p, i, WC3Poc_MarketPort(p))
     elseif cmd == "-market standing" then
         call WC3Poc_Say(p, "Merchant standing: " + I2S(WC3PocMerchantScore[i]) + " | Realized chosen sales: " + I2S(WC3PocMerchantProfit[i]) + " gold net on purchased lots. Repeating the same good between the same two ports earns less standing.")
+    elseif SubString(cmd, 0, 15) == "-market margin " then
+        set g = S2I(SubString(cmd, 15, StringLength(cmd)))
+        if g > 0 and cmd == "-market margin " + I2S(g) then
+            call WC3Poc_MarketMargin(p, g)
+        endif
     elseif SubString(cmd, 0, 14) == "-market notes " then
         set g = S2I(SubString(cmd, 14, StringLength(cmd)))
         if g > 0 and cmd == "-market notes " + I2S(g) then
