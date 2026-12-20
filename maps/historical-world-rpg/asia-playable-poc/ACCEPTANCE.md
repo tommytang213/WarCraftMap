@@ -1364,3 +1364,9 @@ point the captain toward up to 3 already charted harbors with current offers.
 It never reveals an uncharted destination or another player's options, opens
 a story, takes payment, or grants chart credit. Verify the panel and the
 suggested route pin in Reforged.
+
+Audit schema 27 adds an explicit stored, refined and equipped state for all
+15 accessories, including empty slots. It checks that no companion has two
+accessories assigned and that the full slot state matches the earlier
+collection summary. Verify before and after a same-harbor transfer and native
+save/reload. Synthetic fixtures do not establish the native result.

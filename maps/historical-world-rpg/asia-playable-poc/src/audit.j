@@ -173,6 +173,23 @@ function WC3Poc_AuditMastery takes player p, integer i returns nothing
     set u = null
 endfunction
 
+function WC3Poc_AuditAccessories takes player p, integer i returns nothing
+    local integer n = 1
+    local integer key = 0
+    local string owned = ""
+    local string refined = ""
+    local string wear = ""
+    loop
+        exitwhen n > WC3PocRelicCount
+        set key = i * 16 + n
+        set owned = owned + I2S(WC3Poc_BoolAsInt(WC3PocRelicOwned[key]))
+        set refined = refined + I2S(WC3PocRelicRefined[key])
+        set wear = wear + I2S(WC3PocRelicWearer[key])
+        set n = n + 1
+    endloop
+    call WC3Poc_AuditRow(p, 42, 0, owned + "," + refined + "," + wear)
+endfunction
+
 function WC3Poc_AuditLandWatch takes player p, integer i returns nothing
     local integer port = WC3PocWatchPort[i]
     local integer n = 1
@@ -389,6 +406,7 @@ function WC3Poc_Audit takes player p returns nothing
     call WC3Poc_AuditAlliances(p)
     call WC3Poc_AuditMastery(p, i)
     call WC3Poc_AuditLandWatch(p, i)
-    call WC3Poc_AuditRow(p, 99, 0, "26," + I2S(WC3PocAuditRows))
+    call WC3Poc_AuditAccessories(p, i)
+    call WC3Poc_AuditRow(p, 99, 0, "27," + I2S(WC3PocAuditRows))
     set u = null
 endfunction

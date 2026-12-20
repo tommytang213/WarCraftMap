@@ -292,3 +292,35 @@ class NativeReceiptTests(unittest.TestCase):
         ):
             with self.assertRaises(ValueError):
                 last_snapshot(damaged)
+
+    def test_accessory_slot_witness_distinguishes_stored_last_slot_and_equipped_bonuses(self):
+        pocket = "001000010000001"
+        refined = "000000000000001"
+        worn = "000000000000002"
+        row = f"[#40] 42:0:{pocket},{refined},{worn}"
+        old = self.current_snapshot().replace("20:0:3=1,8=0,0", "20:0:3=0,8=0,15=1,0")
+        old = old.replace("[#40] 99:0:26,82", f"{row}\n[#40] 99:0:27,83")
+        moved = old.replace(worn, "000000000000004")
+        self.assertEqual([key for key, _, _ in compare(old, moved)], [(42,0)])
+        for invalid in (old.replace(row+"\n", "").replace("27,83","27,82"),
+                        old.replace(worn, "002000000000002"),
+                        old.replace("15=1,0","15=0,0"),
+                        old.replace(pocket,pocket[:-1])):
+            with self.assertRaises(ValueError):
+                compare(invalid, invalid)
+
+    def test_runtime_accessory_receipt_uses_exact_owner_slots(self):
+        from collections import defaultdict
+        from pathlib import Path
+        from jass_subset import run_functions
+
+        source = Path(__file__).resolve().parents[1] / "src/audit.j"
+        rows = {}
+        s = dict(WC3PocRelicOwned=defaultdict(int,{15:True,31:True}),
+                 WC3PocRelicRefined=defaultdict(int,{15:1,31:0}),
+                 WC3PocRelicWearer=defaultdict(int,{15:2,31:3}),
+                 WC3PocRelicCount=15, I2S=str,
+                 WC3Poc_AuditRow=lambda p,k,n,data: rows.update({(p,k,n):data}))
+        run_functions(s, [(source,"WC3Poc_BoolAsInt"),(source,"WC3Poc_AuditAccessories")])
+        s["WC3Poc_AuditAccessories"](1,1)
+        self.assertEqual(rows, {(1,42,0): "0"*14+"1,"+"0"*15+","+"0"*14+"3"})

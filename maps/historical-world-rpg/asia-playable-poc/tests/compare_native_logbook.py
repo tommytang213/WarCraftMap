@@ -32,6 +32,7 @@ VERSION_ROWS = {
     24: ALLIANCE_ROWS,
     25: MASTERY_ROWS,
     26: LAND_WATCH_ROWS,
+    27: {(42, 0)},
 }
 
 
@@ -177,10 +178,18 @@ def last_snapshot(text):
                 raise ValueError(f"invalid land watch state: {label}")
         if label[0] == 41 and (label != (41, 0) or not re.fullmatch(r"[0-3]{2}000[0-3]0[0-3]000", data)):
             raise ValueError(f"invalid land watch attempts: {label}")
+        if label[0] == 42:
+            if label != (42, 0) or not re.fullmatch(r"[01]{15},[01]{15},[0-4]{15}", data):
+                raise ValueError("missing or invalid accessory slot state")
+            owned, refined, wear = parts
+            in_use = [c for c in wear if c != "0"]
+            if (len(set(in_use)) != len(in_use)
+                    or any(o == "0" and (r != "0" or w != "0") for o,r,w in zip(owned,refined,wear))):
+                raise ValueError("inconsistent accessory slot state")
         active[label] = data
         if label == (99, 0):
             version = parts[0]
-            if version not in {str(n) for n in range(15, 27)}:
+            if version not in {str(n) for n in range(15, 28)}:
                 raise ValueError("incomplete native audit output")
             mandatory = MANDATORY.copy()
             unexpected = set()
@@ -194,6 +203,12 @@ def last_snapshot(text):
                 raise ValueError("incomplete native audit output")
             if int(version) >= 26:
                 check_faith_snapshot(active)
+            if int(version) >= 27:
+                owned, refined, wear = active[(42, 0)].split(",")
+                listed = ",".join(f"{n}={r}" for n, (o,r) in enumerate(zip(owned,refined),1) if o == "1")
+                expected = f"{listed},0" if listed else "0"
+                if active[(20, 0)] != expected:
+                    raise ValueError("accessory collection disagrees with slot state")
             result = active.copy()
             active = {}
     if active or result is None:
