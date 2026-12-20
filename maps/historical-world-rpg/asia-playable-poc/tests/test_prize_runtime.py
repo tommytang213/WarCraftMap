@@ -159,6 +159,12 @@ class PrizeRuntimeTests(unittest.TestCase):
         issue(0, 0, 5)
         self.assertFalse(self.costs)
         g["WC3PocPoliticalOwner"][5] = 1
+        g["WC3Poc_PoliticalTradeOpen"] = lambda p, port: False
+        issue(0, 0, 5)
+        self.assertFalse(self.costs)
+        self.assertEqual(g["WC3PocPrivateer"][0], 0)
+        self.assertEqual(g["WC3PocLetterSerial"][0], 1)
+        g["WC3Poc_PoliticalTradeOpen"] = lambda p, port: True
         issue(0, 0, 5)
         self.assertEqual(self.costs, [(0, 35, 0)])
         self.assertEqual(g["WC3PocLetterSerial"][0], 2)

@@ -809,6 +809,10 @@ fixtures are never native evidence.
 
 ### Wartime letters of marque
 
+Issuing a new letter requires the captain’s own faction seat to be open
+under both legacy and Harbor Trials authority. Refusal must leave the fee,
+one-per-war entitlement, and letter serial unchanged.
+
 At your own faction seat during mutual war, `-pact letter` purchases one
 letter per war. It binds the issuer, the named enemy and the expiration
 round; `-pact letters` reads this without changing the war. At expiry or

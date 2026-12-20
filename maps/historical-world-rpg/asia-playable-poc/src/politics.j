@@ -535,8 +535,8 @@ endfunction
 function WC3Poc_LetterIssue takes player p, integer i, integer port returns nothing
     local integer f = WC3PocAllegiance[i]
     local integer rival = WC3PocCoastalWar[f]
-    if f == 0 or rival == 0 or WC3PocCoastalWar[rival] != f or port == 0 or port != WC3PocFactionSeat[f] or WC3PocPoliticalOwner[port] != f or WC3PocPrivateer[i] != 0 then
-        call WC3Poc_Say(p, "A letter is available only once per war at your faction seat.")
+    if f == 0 or rival == 0 or WC3PocCoastalWar[rival] != f or port == 0 or port != WC3PocFactionSeat[f] or WC3PocPoliticalOwner[port] != f or WC3PocPrivateer[i] != 0 or not WC3Poc_PoliticalTradeOpen(p, port) then
+        call WC3Poc_Say(p, "A letter is available only once per war at your own open faction seat.")
     elseif WC3Poc_StoryCost(p, 35, 0) then
         set WC3PocPrivateer[i] = 1
         set WC3PocLetterIssuer[i] = f
