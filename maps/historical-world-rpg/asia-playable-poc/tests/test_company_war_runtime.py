@@ -72,7 +72,7 @@ class CompanyWarRuntimeTests(unittest.TestCase):
                  WC3Poc_LotUseRange=lambda *args: spent.append(args), WC3Poc_Say=lambda *_: None,
                  WC3Poc_WarObjective=lambda _: 3)
         run_functions(s, [(SRC.with_name("merchant.j"), "WC3Poc_"+n) for n in ("LotBase","LawfulCargoAt")])
-        run_functions(s, [(SRC, "WC3Poc_CompanyConvoy")])
+        run_functions(s, [(SRC, "WC3Poc_CompanySupplySeat"), (SRC, "WC3Poc_CompanyConvoy")])
         deliver = s["WC3Poc_CompanyConvoy"]
         deliver(0, 0)
         self.assertFalse(spent)
@@ -91,6 +91,51 @@ class CompanyWarRuntimeTests(unittest.TestCase):
         self.assertEqual(s["WC3PocCargo"][1], 1)
         self.assertEqual(s["WC3PocFactionSupplyReserve"][1], 1)
         self.assertEqual(s["WC3PocCarrier"][0], "packet")
+
+    def test_local_warehouse_donation_stocks_real_campaign_and_preserves_bonded_lots(self):
+        data = {
+            "Allegiance": {0: 1, 1: 1}, "FactionSeat": {1: 1}, "PoliticalOwner": {1: 1},
+            "CoastalWar": {1: 2, 2: 1}, "FactionCampaignGoal": {1: 3}, "FactionSupplyReserve": {1: 0},
+            "WarehouseCount": {1: 2, 17: 1}, "WarehouseGood": {8: 1, 9: 2, 136: 1},
+            "WarehouseBasis": {8: 19, 9: 26, 136: 20}, "WarehouseOrigin": {8: 2, 9: 5, 136: 3},
+            "MerchantScore": {0: 6}, "ResearchStage": {}, "PortRespect": {},
+            "Cargo": {1: 2}, "DispatchActive": {0: 4}, "MarketOffer": {17: 8},
+        }
+        s = {f"WC3Poc{k}": defaultdict(int, v) for k,v in data.items()}
+        position, opened = [0], [True]
+        s.update(WC3PocPortCount=11, WC3Poc_PoliticalTradeOpen=lambda *_:opened[0],
+                 WC3Poc_FindPortMatching=lambda *_:position[0],
+                 WC3Poc_WarObjective=lambda _:3, WC3Poc_Say=lambda *_:None)
+        run_functions(s, [(SRC, "WC3Poc_"+n) for n in ("CompanySupplySeat", "CompanyConvoyStore")] +
+                      [(SRC.with_name("warehouse.j"), "WC3Poc_Warehouse"+n) for n in
+                       ("Remove", "KindCount", "Spend", "Row", "Access")] +
+                      [(SRC.with_name("politics.j"), "WC3Poc_CampaignSupply")])
+        donate, spend = s["WC3Poc_CompanyConvoyStore"], s["WC3Poc_CampaignSupply"]
+        def counts():
+            return s["WC3PocWarehouseCount"][1], s["WC3PocWarehouseCount"][17], s["WC3PocFactionSupplyReserve"][1]
+        donate(0, 0)
+        position[0] = 1
+        opened[0] = False
+        donate(0, 0)
+        opened[0] = True
+        donate(1, 1)
+        s["WC3PocPoliticalOwner"][1] = 2
+        donate(0, 0)
+        s["WC3PocPoliticalOwner"][1] = 1
+        s["WC3PocFactionSupplyReserve"][1] = 3
+        donate(0, 0)
+        self.assertEqual(counts(), (2, 1, 3))
+        s["WC3PocFactionSupplyReserve"][1] = 0
+        donate(0, 0)
+        donate(0, 0)
+        self.assertEqual(counts(), (1, 1, 1))
+        self.assertEqual((s["WC3PocWarehouseGood"][8], s["WC3PocWarehouseBasis"][8],
+                          s["WC3PocWarehouseOrigin"][8]), (2, 26, 5))
+        self.assertEqual((s["WC3PocCargo"][1], s["WC3PocDispatchActive"][0]), (2, 4))
+        self.assertTrue(spend(1))
+        self.assertEqual((s["WC3PocFactionSupplyReserve"][1], s["WC3PocMarketOffer"][17]), (0, 8))
+        self.assertTrue(spend(1))
+        self.assertEqual(s["WC3PocMarketOffer"][17], 7)
 
     def test_reinforce_requires_original_supplied_company_still_at_inland_post(self):
         fields = (

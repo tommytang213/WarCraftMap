@@ -325,6 +325,10 @@ function WC3Poc_CompanyFrontSupport takes player p, integer key returns boolean
     return true
 endfunction
 
+function WC3Poc_CompanySupplySeat takes integer faction, integer seat returns boolean
+    return faction > 0 and seat > 0 and WC3PocPoliticalOwner[seat] == faction and WC3PocCoastalWar[faction] != 0 and WC3PocFactionCampaignGoal[faction] > 0 and WC3Poc_WarObjective(faction) == WC3PocFactionCampaignGoal[faction]
+endfunction
+
 function WC3Poc_CompanyConvoy takes player p, integer i returns nothing
     local integer faction = WC3PocAllegiance[i]
     local integer seat = WC3PocFactionSeat[faction]
@@ -335,7 +339,7 @@ function WC3Poc_CompanyConvoy takes player p, integer i returns nothing
     if dispatch != 0 and WC3PocDispatchGood[dispatch] == 1 then
         set reserved = WC3PocDispatchLots[dispatch]
     endif
-    if faction == 0 or seat == 0 or WC3PocPoliticalOwner[seat] != faction or WC3PocCoastalWar[faction] == 0 or WC3Poc_WarObjective(faction) != WC3PocFactionCampaignGoal[faction] or WC3PocFactionCampaignGoal[faction] == 0 then
+    if not WC3Poc_CompanySupplySeat(faction, seat) then
         call WC3Poc_Say(p, "Your commission has no active offensive campaign to supply.")
     elseif not WC3Poc_PoliticalTradeOpen(p, seat) then
         call WC3Poc_Say(p, WC3Poc_MarketClosedMessage(p, seat))
@@ -356,6 +360,26 @@ function WC3Poc_CompanyConvoy takes player p, integer i returns nothing
         call WC3Poc_Say(p, "Donated 1 lot of rice to the campaign reserve. No trade or freight rewards apply.")
     endif
     set carrier = null
+endfunction
+
+// Use local pre-positioned warehouse stock, never a bonded lot or public rice.
+function WC3Poc_CompanyConvoyStore takes player p, integer i returns nothing
+    local integer faction = WC3PocAllegiance[i]
+    local integer seat = WC3PocFactionSeat[faction]
+    local integer row = WC3Poc_WarehouseRow(i, seat)
+    if not WC3Poc_CompanySupplySeat(faction, seat) then
+        call WC3Poc_Say(p, "Your commission has no active offensive campaign to supply.")
+    elseif not WC3Poc_WarehouseAccess(p, i, seat) or WC3Poc_FindPortMatching(p, null, seat) != seat then
+        call WC3Poc_Say(p, "Visit your open faction seat to use rice in your private warehouse.")
+    elseif WC3PocFactionSupplyReserve[faction] >= 3 then
+        call WC3Poc_Say(p, "The campaign reserve is full.")
+    elseif WC3Poc_WarehouseKindCount(row, 1) < 1 then
+        call WC3Poc_Say(p, "No rice lot in your local private warehouse.")
+    else
+        call WC3Poc_WarehouseSpend(row, 1, 1)
+        set WC3PocFactionSupplyReserve[faction] = WC3PocFactionSupplyReserve[faction] + 1
+        call WC3Poc_Say(p, "Donated 1 stored rice lot to the campaign reserve. No trade or freight rewards apply.")
+    endif
 endfunction
 
 // Physical transfer only; neither unit can spend the same ration twice.
@@ -417,6 +441,7 @@ function WC3Poc_CompanyChat takes nothing returns nothing
         call WC3Poc_Say(p, "-company cargo N uses 1 unreserved rice lot from your carrier at the same open harbor.")
         call WC3Poc_Say(p, "-company share A B hands up to 3 rations from nearby company A to company B.")
         call WC3Poc_Say(p, "-company store N uses 1 rice lot from your private warehouse at this harbor.")
+        call WC3Poc_Say(p, "-company convoy store donates 1 stored rice lot at your faction seat during an offensive campaign.")
         call WC3Poc_Say(p, "Stewards can use -company harbor N to reduce live shipping risk at the next review.")
         if WC3PocHarborWatchPort[i] > 0 then
             call WC3Poc_Say(p, "Harbor watch assigned at " + WC3PocPortName[WC3PocHarborWatchPort[i]] + ".")
@@ -430,6 +455,8 @@ function WC3Poc_CompanyChat takes nothing returns nothing
         call WC3Poc_CompanyHire(p, 3)
     elseif cmd == "-company convoy" then
         call WC3Poc_CompanyConvoy(p, i)
+    elseif cmd == "-company convoy store" then
+        call WC3Poc_CompanyConvoyStore(p, i)
     elseif StringLength(cmd) == 18 and SubString(cmd, 0, 15) == "-company share " and SubString(cmd, 16, 17) == " " then
         set n = S2I(SubString(cmd, 15, 16))
         set target = S2I(SubString(cmd, 17, 18))
