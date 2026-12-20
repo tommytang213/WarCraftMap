@@ -9,6 +9,8 @@ function WC3Poc_CrewRecruit takes player p, integer n, integer key returns nothi
         call WC3Poc_Say(p, "Already recruited. A fallen companion cannot be bought twice.")
     elseif WC3Poc_FindPortMatching(p, null, port) == 0 or WC3PocPortRespect[GetPlayerId(p)*32+port] < WC3PocCrewRespect[n] then
         call WC3Poc_Say(p, "Recruit at " + WC3PocPortName[port] + " with " + I2S(WC3PocCrewRespect[n]) + " standing.")
+    elseif not WC3Poc_PoliticalTradeOpen(p, port) then
+        call WC3Poc_Say(p, WC3Poc_MarketClosedMessage(p, port))
     elseif not WC3Poc_StoryCost(p, WC3PocCrewGold[n], WC3PocCrewLumber[n]) then
         call WC3Poc_Say(p, "Insufficient supplies for recruitment.")
     else
@@ -92,6 +94,8 @@ function WC3Poc_CrewEquip takes player p, integer n, integer key, integer setId,
     local integer owned = WC3Poc_GearKey(key, setId, coat)
     if not WC3Poc_CrewAlive(u, p) or WC3Poc_FindPortMatching(p, u, port) == 0 then
         call WC3Poc_Say(p, "Bring your living companion to their recruitment port to change gear.")
+    elseif not WC3Poc_PoliticalTradeOpen(p, port) then
+        call WC3Poc_Say(p, WC3Poc_MarketClosedMessage(p, port))
     elseif (coat and oldCoat == setId) or (not coat and oldKit == setId) then
         call WC3Poc_Say(p, "That slot does not need changing.")
     elseif setId != 0 and not WC3PocCrewGearOwned[owned] and (GetHeroLevel(u) < WC3PocCrewMinLevel or WC3PocPortRespect[GetPlayerId(p)*32+port] < WC3PocCrewRespect[n]) then

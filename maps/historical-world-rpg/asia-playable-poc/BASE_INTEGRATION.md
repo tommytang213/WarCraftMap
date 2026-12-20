@@ -301,3 +301,11 @@ cannot borrow either captain's command bonus or change the registry with the
 owner event. Unregistered original ships are outside this handler. The
 offline fixture verifies calculated base damage and unchanged hull service;
 native delivery of Warcraft ownership events is not exercised.
+
+Expansion tavern recruitment and the companion wardrobe use the same port
+access decision as accessories and shipyards. An original bilateral war,
+expansion customs war, or local piracy ban can block them before spending,
+spawning, or changing attributes. Reequipping an owned piece after reopening
+does not buy it again or remove unrelated hero bonuses. The existing
+same-handle fallen-companion recovery is kept as a separate service, not a
+new recruitment or purchase.
