@@ -2876,10 +2876,8 @@
   "Equip a supplied veteran once at your open charter. Requires Coastal Pilotage and actual service by that company: relief, assault, inland support or harbor watch.": "在你管治的開放港口，可為有足夠口糧的老兵隊伍配發一次裝備。須完成沿岸領航，該隊亦須曾參與有效的戰時救援、突擊、內陸支援或港口守備。",
   "Your company's inland support earned veteran outfit eligibility.": "你的隊伍在內陸戰事中支援有功，現已符合老兵裝備的戰功要求。",
   "Company outfit issued. It works only while this company has rations.": "已配發隊伍裝備。該隊有口糧時才生效。",
-  "A permanent company outfit costs 65 gold and 12 lumber.": "永久隊伍裝備需要 65 金及 12 木。",
   "Outfit: protection. More armor, less base damage while supplied.": "護衛裝備：補給充足時，護甲較高，基礎傷害較低。",
   "Outfit: skirmishing. More base damage, less armor while supplied.": "游擊裝備：補給充足時，基礎傷害較高，護甲較低。",
-  "Field service earned. This company can qualify for a permanent outfit.": "本隊已有實戰記錄，可申請永久裝備。",
   "-company protect N: +2 armor, -3 base damage. -company skirmish N: +5 base damage, -1 armor. One outfit per veteran.": "-company protect N：護甲 +2、基傷 −3。-company skirmish N：基傷 +5、護甲 −1。每隊老兵只可配發一款裝備。",
   "Northern notices reach the Tayouan timber market": "雞籠消息傳到大員木材市場",
   "In this voyage, the quay has room to keep family repair boards separate from disputed northern cargo.": "本航次的碼頭有地方存放修屋木板，毋須與有爭議的北方貨物混放。",
@@ -2902,5 +2900,9 @@
   "Keep an independent rice account at Tayouan": "在大員另立獨立米糧賬",
   "Tayouan sellers book a new shipment directly and keep the disputed fee off the manifest.": "大員米商直接訂購下一船，船貨清單不列爭議費用。",
   "The Broker's Missing Receipt": "經紀遺失的收據",
-  "A new rice order has arrived, but the broker says the next load must cover a missing fee. The crew has kept its copy.": "新一批米糧已到，經紀卻說下一船須補繳一項欠費。船員仍保留收據副本。"
+  "A new rice order has arrived, but the broker says the next load must cover a missing fee. The crew has kept its copy.": "新一批米糧已到，經紀卻說下一船須補繳一項欠費。船員仍保留收據副本。",
+  "Field service earned. Outfit quote: ": "已取得戰功。裝備報價：",
+  "Original tier 2 training for this troop role reduces the price by 10 gold; the field-service rules still apply.": "如原版相應兵種已達訓練第 2 級，可減 10 金幣，仍須符合戰功等條件。",
+  "A permanent company outfit costs ": "永久隊伍裝備需付 ",
+  " gold and 12 lumber.": " 金幣及 12 木材。"
 }

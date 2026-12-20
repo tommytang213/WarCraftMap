@@ -119,3 +119,13 @@ class BuildTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class LegacyTraditionWitnessTests(unittest.TestCase):
+    def test_exact_four_source_bindings_and_no_duplicate_overwrite(self):
+        source = b"".join(b"set udg_KeJiLeiXing[" + str(i).encode() + b"]='" + raw + b"'\n"
+                          for i, raw in enumerate((b"R00F",b"R00E",b"R00C",b"R00D")))
+        build.verify_original_tradition_witness(source)
+        for invalid in (source.replace(b"R00D",b"R00E"),source.splitlines()[0],source+source):
+            with self.assertRaises(ValueError):
+                build.verify_original_tradition_witness(invalid)

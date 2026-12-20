@@ -302,6 +302,14 @@ def replace_members(archive: MpqReader, replacements: dict[str, bytes]) -> bytes
     return bytes(out)
 
 
+def verify_original_tradition_witness(base_script: bytes) -> None:
+    expected = (b"R00F", b"R00E", b"R00C", b"R00D")
+    for index, tech in enumerate(expected):
+        pattern = rb"(?m)^\s*set udg_KeJiLeiXing\[" + str(index).encode() + rb"\]\s*=\s*'([a-zA-Z0-9]{4})'\s*$"
+        if re.findall(pattern, base_script) != [tech]:
+            raise ValueError("original combat tradition technology witness changed")
+
+
 def build(source: Path, output: Path, src: Path = HERE / "src") -> dict:
     if source.resolve() == output.resolve() or output.exists():
         raise ValueError("choose a new output; the base map is never modified")
@@ -364,8 +372,7 @@ def build(source: Path, output: Path, src: Path = HERE / "src") -> dict:
     base_script = before.read("war3map.j")
     verify_original_sovereign_witness(base_script)
     verify_original_bank_witness(base_script)
-    if base_script.count(b"set udg_KeJiLeiXing[0]='R00F'") != 1:
-        raise ValueError("original naval technology witness changed")
+    verify_original_tradition_witness(base_script)
     legacy_observer = (src / "legacy_wood.j").read_bytes()
     combined = record_original_diplomacy(record_original_promotions(inject_jass(base_script, declarations, gameplay)))
     combined = replace_once(combined, b"\nendglobals\n",

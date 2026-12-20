@@ -324,3 +324,14 @@ new owner from the expansion ledger. After reconstruction, a charter holder
 who still has open access may collect the local works dividend. This is not a
 transfer of original city taxes, charter rights, already funded public reserves,
 or any private bank balance.
+
+Original infantry, ranged, and cavalry traditions now give a 10-gold
+outfit credit at native technology tier 2 for the matching exact company
+role, in the 6 verified original captain slots. Harbor Guard checks
+infantry, Bowmen check ranged, and Lancers check cavalry. The build pins
+all 4 original naval/land raw-code bindings. The quote is 55 or 65 gold
+with the same 12 lumber; the owned open charter, actual field service,
+rations and Coastal Pilotage gates remain. It does not raise original
+technology, grant experience, change unit stats a second time, or fund
+a replacement unit automatically. The quote and actual charge are
+checked on the same shared path.

@@ -476,25 +476,51 @@ function WC3Poc_CompanyRoster takes player p returns nothing
     endloop
 endfunction
 
+// A purchasing credit, not a transfer of experience or a second stat buff.
+function WC3Poc_CompanyOutfitPrice takes player p, integer role returns integer
+    local integer i = GetPlayerId(p)
+    local integer track = 0
+    local integer tech = 0
+    if i < 0 or i > 5 then
+        return 65
+    endif
+    if role == 1 then
+        set track = 1
+    elseif role == 2 then
+        set track = 3
+    elseif role == 3 then
+        set track = 2
+    else
+        return 65
+    endif
+    set tech = udg_KeJiLeiXing[track]
+    if tech != 0 and GetPlayerTechCount(p, tech, true) >= 2 then
+        return 55
+    endif
+    return 65
+endfunction
+
 function WC3Poc_CompanyFit takes player p, integer key, integer kit returns boolean
     local integer i = GetPlayerId(p)
     local integer port = 0
+    local integer price = 65
     local unit u = WC3PocCompanyUnit[key]
     if key <= i * 8 or key > i * 8 + 4 or (kit != 1 and kit != 2) or not WC3Poc_CrewAlive(u, p) then
         set u = null
         return false
     endif
     set port = WC3Poc_FindPort(p, u)
+    set price = WC3Poc_CompanyOutfitPrice(p, WC3PocCompanyRole[key])
     if port == 0 or WC3PocSteward[port] != i + 1 or WC3PocPoliticalPressure[port] >= 5 or not WC3Poc_PoliticalTradeOpen(p, port) or WC3PocResearchStage[i] < 2 or not WC3PocCompanyFieldWork[key] or WC3PocCompanyRations[key] < 3 or WC3PocCompanyKit[key] != 0 then
         call WC3Poc_Say(p, "Equip a supplied veteran once at your open charter. Requires Coastal Pilotage and actual service by that company: relief, assault, inland support or harbor watch.")
-    elseif WC3Poc_StoryCost(p, 65, 12) then
+    elseif WC3Poc_StoryCost(p, price, 12) then
         set WC3PocCompanyKit[key] = kit
         call WC3Poc_DoctrineLandApply(i, key)
         call WC3Poc_Say(p, "Company outfit issued. It works only while this company has rations.")
         set u = null
         return true
     else
-        call WC3Poc_Say(p, "A permanent company outfit costs 65 gold and 12 lumber.")
+        call WC3Poc_Say(p, "A permanent company outfit costs " + I2S(price) + " gold and 12 lumber.")
     endif
     set u = null
     return false
@@ -519,7 +545,8 @@ function WC3Poc_CompanyChat takes nothing returns nothing
                 elseif WC3PocCompanyKit[key] == 2 then
                     call WC3Poc_Say(p, "Outfit: skirmishing. More base damage, less armor while supplied.")
                 elseif WC3PocCompanyFieldWork[key] then
-                    call WC3Poc_Say(p, "Field service earned. This company can qualify for a permanent outfit.")
+                    call WC3Poc_Say(p, "Field service earned. Outfit quote: " + I2S(WC3Poc_CompanyOutfitPrice(p, WC3PocCompanyRole[key])) + " gold and 12 lumber.")
+                    call WC3Poc_Say(p, "Original tier 2 training for this troop role reduces the price by 10 gold; the field-service rules still apply.")
                 endif
             endif
             set n = n + 1

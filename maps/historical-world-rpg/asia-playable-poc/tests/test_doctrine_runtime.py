@@ -22,7 +22,7 @@ class DoctrineRuntimeTests(unittest.TestCase):
         self.owner = {"Guard": 0, "Bow": 0, "Other": 1, "One": 0, "Two": 0, "Packet": 0, "Foreign": 1}
         self.armor, self.damage, self.speed = {}, {}, {}
         self.s.update(
-            GetPlayerId=int, GetTriggerUnit=lambda: None, GetUnitTypeId=lambda u:int(u in self.owner), GetOwningPlayer=self.owner.get, GetWidgetLife=lambda _: 100.0,
+            GetPlayerId=int, I2S=str, udg_KeJiLeiXing=defaultdict(int), GetPlayerTechCount=lambda *_:0, GetTriggerUnit=lambda: None, GetUnitTypeId=lambda u:int(u in self.owner), GetOwningPlayer=self.owner.get, GetWidgetLife=lambda _: 100.0,
             I2R=float, R2I=int, IMinBJ=min, IMaxBJ=max, RMinBJ=min,
             WC3PocGuardArmorPerService=0.5, WC3PocBowDamagePerService=1.25,
             WC3PocEscortDamagePerService=1.25,
@@ -158,7 +158,9 @@ class DoctrineRuntimeTests(unittest.TestCase):
                  WC3Poc_FindPort=lambda *_: 1, WC3Poc_PoliticalTradeOpen=lambda *_: access[0],
                  WC3Poc_CrewAlive=lambda u,p:self.owner.get(u)==p, WC3Poc_Say=lambda *_:None,
                  WC3Poc_StoryCost=lambda *args: charges.append(args) or True)
-        run_functions(s,[(SRC/"company.j","WC3Poc_CompanyFit")])
+        s["udg_KeJiLeiXing"].update({1:201,3:203})
+        s["GetPlayerTechCount"] = lambda p, raw, exact: 2 if (p,raw,exact)==(0,203,True) else 0
+        run_functions(s,[(SRC/"company.j","WC3Poc_"+name) for name in ("CompanyFit","CompanyOutfitPrice")])
         equip, apply = s["WC3Poc_CompanyFit"],s["WC3Poc_DoctrineLandApply"]
         self.assertFalse(equip(0,2,2))  # Other company has not served.
         self.assertFalse(equip(0,9,1))  # Foreign company.
@@ -172,7 +174,7 @@ class DoctrineRuntimeTests(unittest.TestCase):
         s["WC3PocCompanyFieldWork"][2] = True
         self.assertTrue(equip(0,2,2))
         self.assertEqual((self.armor["Bow"],self.damage["Bow"]),(0,27))
-        self.assertEqual(charges,[(0,65,12),(0,65,12)])
+        self.assertEqual(charges,[(0,65,12),(0,55,12)])
         for _ in range(2): apply(0,2)
         self.assertEqual(self.damage["Bow"],27)
         s["WC3PocCompanyRations"][2] = 0
@@ -200,3 +202,20 @@ class LegacyTraditionViewTests(unittest.TestCase):
         self.assertEqual(shown[1:], [(1, "Legacy naval: 125 / 2"), (1, "Legacy infantry: 20 / 0"),
                                     (1, "Legacy cavalry: not initialized"), (1, "Legacy ranged: 3 / 1")])
         self.assertEqual(xp, {5: 125, 6: 20, 7: 78, 8: 3})
+
+    def test_outfit_price_reads_matching_original_technology_without_changing_it(self):
+        from collections import defaultdict
+        from pathlib import Path
+        source = Path(__file__).resolve().parents[1] / "src/company.j"
+        reads = []
+        levels = defaultdict(int, {(0,200):5,(0,201):1,(0,202):3,(1,201):2,(7,201):5})
+        def read(p, raw, exact):
+            reads.append((p,raw,exact))
+            return levels[p,raw]
+        state = dict(GetPlayerId=int, I2S=str, udg_KeJiLeiXing={0:200,1:201,2:202,3:0},
+                     GetPlayerTechCount=read)
+        run_functions(state, [(source, "WC3Poc_CompanyOutfitPrice")])
+        price = state["WC3Poc_CompanyOutfitPrice"]
+        self.assertEqual([price(0,1),price(0,2),price(0,3),price(1,1),price(7,1),price(0,4)],
+                         [65,65,55,55,65,65])
+        self.assertEqual(reads, [(0,201,True),(0,202,True),(1,201,True)])
