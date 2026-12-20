@@ -96,6 +96,39 @@ class PortCatalogTests(unittest.TestCase):
                 reached.update({dst for port in reached for dst in graph[port]})
             self.assertEqual(reached, set(graph), f"opening routes out of harbor {start}")
 
+    def test_exact_actor_port_match_uses_intended_berth_and_never_substitutes(self):
+        from jass_subset import run_functions
+        positions = {"ship": 1400.0, "land": 400.0, "foreign": 1000.0}
+        owner = {"ship":0, "land":0, "foreign":1}
+        state = {"loaded": False, "hidden": False, "ill": False}
+        groups = []
+        visitors = {}
+        s = dict(GetPlayerId=int, GetOwningPlayer=owner.get, GetWidgetLife=lambda _: 20.,
+                 GetUnitX=positions.get, GetUnitY=lambda _:0., IsUnitLoaded=lambda _:state["loaded"],
+                 IsUnitHidden=lambda _:state["hidden"], IsUnitIllusion=lambda _:state["ill"],
+                 IsUnitType=lambda *_:False, UNIT_TYPE_STRUCTURE=1, UNIT_TYPE_FLYING=2,
+                 CreateGroup=lambda : groups.append([]), GroupAddUnit=lambda *_:None,
+                 GroupEnumUnitsOfPlayer=lambda *_:None, FirstOfGroup=lambda _:None, GroupRemoveUnit=lambda *_:None,
+                 DestroyGroup=lambda _:None, GetHandleId=lambda _:1, WC3Poc_UsesBerth=lambda u:u!="land",
+                 WC3PocPortVisitor=visitors, WC3PocPortCount=1, WC3PocPortX={1:0.}, WC3PocPortY={1:0.},
+                 WC3PocPortBerthX={1:1000.}, WC3PocPortBerthY={1:0.})
+        run_functions(s, [(HERE/"src/ports.j","WC3Poc_"+name)
+                          for name in ("PortVisitorValid","PortDistance","FindPortMatching")])
+        find=s["WC3Poc_FindPortMatching"]
+        self.assertEqual(find(0,"ship",1),1)
+        self.assertEqual(visitors[0],"ship")
+        self.assertEqual(find(0,"land",1),1)
+        self.assertEqual(find(0,"foreign",1),0)
+        for field in ("loaded","hidden","ill"):
+            state[field]=True
+            self.assertEqual(find(0,"ship",1),0)
+            state[field]=False
+        positions["ship"] = 1401.0
+        self.assertEqual(find(0,"ship",1),0)
+        self.assertEqual(find(0,"ship",2),0)
+        self.assertIsNone(visitors[0])
+        self.assertEqual(groups,[])
+
     def test_bad_data_rejected(self):
         def mutation(change):
             altered = copy.deepcopy(self.data)

@@ -4,18 +4,42 @@ function WC3Poc_UsesBerth takes unit u returns boolean
     return false
 endfunction
 
+function WC3Poc_PortVisitorValid takes unit u returns boolean
+    return u != null and GetWidgetLife(u) > 0.405 and not IsUnitHidden(u) and not IsUnitLoaded(u) and not IsUnitIllusion(u) and not IsUnitType(u, UNIT_TYPE_STRUCTURE) and not IsUnitType(u, UNIT_TYPE_FLYING)
+endfunction
+
+function WC3Poc_PortDistance takes unit u, integer port, boolean naval returns real
+    local real dx = 0.0
+    local real dy = 0.0
+    if naval then
+        set dx = GetUnitX(u) - WC3PocPortBerthX[port]
+        set dy = GetUnitY(u) - WC3PocPortBerthY[port]
+    else
+        set dx = GetUnitX(u) - WC3PocPortX[port]
+        set dy = GetUnitY(u) - WC3PocPortY[port]
+    endif
+    return dx * dx + dy * dy
+endfunction
+
 function WC3Poc_FindPortMatching takes player p, unit bound, integer target returns integer
-    local group g = CreateGroup()
+    local group g = null
     local unit u = null
     local integer i = GetPlayerId(p)
     local integer port = 0
     local integer n = 0
-    local real dx
-    local real dy
-    local real d
+    local real d = 0.0
     local boolean naval = false
     local real best = 400.0 * 400.0
     set WC3PocPortVisitor[i] = null
+    // Bound actor and explicit port need no group or search over ports.
+    if bound != null and target != 0 then
+        if target >= 1 and target <= WC3PocPortCount and GetOwningPlayer(bound) == p and WC3Poc_PortVisitorValid(bound) and WC3Poc_PortDistance(bound, target, WC3Poc_UsesBerth(bound)) <= best then
+            set WC3PocPortVisitor[i] = bound
+            return target
+        endif
+        return 0
+    endif
+    set g = CreateGroup()
     if bound == null then
         call GroupEnumUnitsOfPlayer(g, p, null)
     elseif GetOwningPlayer(bound) == p then
@@ -25,19 +49,12 @@ function WC3Poc_FindPortMatching takes player p, unit bound, integer target retu
         set u = FirstOfGroup(g)
         exitwhen u == null
         call GroupRemoveUnit(g, u)
-        if GetWidgetLife(u) > 0.405 and not IsUnitHidden(u) and not IsUnitLoaded(u) and not IsUnitIllusion(u) and not IsUnitType(u, UNIT_TYPE_STRUCTURE) and not IsUnitType(u, UNIT_TYPE_FLYING) then
+        if WC3Poc_PortVisitorValid(u) then
             set naval = WC3Poc_UsesBerth(u)
             set n = 1
             loop
                 exitwhen n > WC3PocPortCount
-                if naval then
-                    set dx = GetUnitX(u) - WC3PocPortBerthX[n]
-                    set dy = GetUnitY(u) - WC3PocPortBerthY[n]
-                else
-                    set dx = GetUnitX(u) - WC3PocPortX[n]
-                    set dy = GetUnitY(u) - WC3PocPortY[n]
-                endif
-                set d = dx * dx + dy * dy
+                set d = WC3Poc_PortDistance(u, n, naval)
                 if (target == 0 or n == target) and (d < best or (d == best and (port == 0 or n < port or (n == port and GetHandleId(u) < GetHandleId(WC3PocPortVisitor[i]))))) then
                     set port = n
                     set WC3PocPortVisitor[i] = u
