@@ -41,6 +41,7 @@ class CivicCatalogTests(unittest.TestCase):
         from jass_subset import run_functions
         treasury = [72]
         payments = []
+        messages = []
         native = {0:2,1:0}
         relief = [6]
         def pay(p,g,l):
@@ -52,13 +53,19 @@ class CivicCatalogTests(unittest.TestCase):
                  WC3PocTechTitle={1:"Warehouse",2:"Pilotage"}, WC3PocTechRequires={2:1},
                  WC3PocTechLumber={2:12},WC3PocTechTrust={2:3},WC3PocPortRespect={6:3},
                  WC3PocResearchStage={0:0}, WC3Poc_FaithRelief=lambda p,k,b:b-relief[0],
-                 WC3Poc_Say=lambda *_:None, WC3Poc_StoryCost=pay)
+                 WC3Poc_Say=lambda p,msg:messages.append(msg), WC3Poc_StoryCost=pay)
         run_functions(g, [(HERE/"src/civic.j", "WC3Poc_"+n)
-                          for n in ("PilotageCredit","CivicStudyPrice","CivicStudy")])
+                          for n in ("PilotageCredit","CivicStudyPrice","CivicStudyNotice","CivicStudy")])
         price, study=g["WC3Poc_CivicStudyPrice"],g["WC3Poc_CivicStudy"]
         self.assertEqual((price(0,2),price(1,2),price(0,3)),(73,79,124))
+        notice = g["WC3Poc_CivicStudyNotice"]
+        notice(0,2)
+        self.assertIn("original naval technology applies a tuition credit of 12", messages[-1])
         relief[0]=14
         self.assertEqual(price(0,2),71)  # Not 59; never stack relief.
+        notice(0,2)
+        self.assertIn("faith network applies a tuition credit of 14", messages[-1])
+        self.assertEqual(payments, [])
         relief[0]=6
         study(0,6)
         self.assertEqual(payments,[])
@@ -74,6 +81,8 @@ class CivicCatalogTests(unittest.TestCase):
         study(0,6)
         self.assertEqual(payments,[(0,73,12),(0,73,12)])
         self.assertEqual(g["WC3PocResearchStage"][0],2)
+        notice(0,2)
+        self.assertIn("already funded", messages[-1])
         self.assertEqual(native,{0:2,1:0})
 
     def test_finance_statement_distinguishes_original_debt_and_local_public_money(self):

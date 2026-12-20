@@ -46,6 +46,22 @@ function WC3Poc_CivicStudyPrice takes player p, integer tier returns integer
     return IMinBJ(WC3Poc_FaithRelief(GetPlayerId(p), 1, base), base - WC3Poc_PilotageCredit(p, tier))
 endfunction
 
+function WC3Poc_CivicStudyNotice takes player p, integer tier returns nothing
+    local integer i = GetPlayerId(p)
+    local integer base = WC3PocTechGold[tier]
+    local integer faith = base - WC3Poc_FaithRelief(i, 1, base)
+    local integer navalCredit = WC3Poc_PilotageCredit(p, tier)
+    if WC3PocResearchStage[i] >= tier then
+        call WC3Poc_Say(p, "This institution is already funded. Nothing else is due.")
+    elseif navalCredit > 0 and navalCredit >= faith then
+        call WC3Poc_Say(p, "Your original naval technology applies a tuition credit of " + I2S(navalCredit) + " gold. Discounts do not stack.")
+    elseif faith > 0 then
+        call WC3Poc_Say(p, "Your faith network applies a tuition credit of " + I2S(faith) + " gold. Discounts do not stack.")
+    elseif tier == 2 then
+        call WC3Poc_Say(p, "Original naval technology tier 2 qualifies for a 12-gold pilotage credit. Only the better research discount applies.")
+    endif
+endfunction
+
 function WC3Poc_CivicStudy takes player p, integer port returns nothing
     local integer i = GetPlayerId(p)
     local integer n = WC3PocCivicSchool[port]
@@ -295,10 +311,12 @@ function WC3Poc_CivicBoard takes player p, integer port returns nothing
         endif
     endif
     if school > 0 then
-        call WC3Poc_Say(p, "Institution: " + WC3PocTechTitle[school] + ". -civic study costs " + I2S(WC3Poc_CivicStudyPrice(p, school)) + " gold / " + I2S(WC3PocTechLumber[school]) + " lumber. Your researched tier: " + I2S(WC3PocResearchStage[i]) + ".")
-        if school == 2 and WC3PocResearchStage[i] < school then
-            call WC3Poc_Say(p, "Original naval technology tier 2 qualifies for a 12-gold pilotage credit. Only the better research discount applies.")
+        if WC3PocResearchStage[i] >= school then
+            call WC3Poc_Say(p, "Institution: " + WC3PocTechTitle[school] + ".")
+        else
+            call WC3Poc_Say(p, "Institution: " + WC3PocTechTitle[school] + ". -civic study costs " + I2S(WC3Poc_CivicStudyPrice(p, school)) + " gold / " + I2S(WC3PocTechLumber[school]) + " lumber. Your researched tier: " + I2S(WC3PocResearchStage[i]) + ".")
         endif
+        call WC3Poc_CivicStudyNotice(p, school)
     endif
     call WC3Poc_Say(p, "Local bank: " + I2S(WC3PocCivicSavings[i * 32 + port]) + " gold. -civic deposit <amount> / -civic withdraw <amount>.")
 endfunction
