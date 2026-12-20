@@ -121,10 +121,17 @@ function WC3Poc_CountryCommendation takes player p, integer choice returns boole
     local integer key = WC3PocShipSelected[i]
     local integer rice = port * 16 + 1
     local unit ship = WC3PocShip[key]
+    if choice == 3 and sponsor == 11 and port > 0 then
+        set port = 8
+    endif
     if WC3PocCountryCommendation[i] then
         call WC3Poc_Say(p, "Your country commendation is already recorded.")
     elseif port == 0 or WC3Poc_LocalPort(p) != port or not WC3Poc_PoliticalTradeOpen(p, port) then
-        call WC3Poc_Say(p, "Complete your rank 5 commission, then return to its delivery harbor while allied with your original country.")
+        if choice == 3 then
+            call WC3Poc_Say(p, "Complete the Manila rank 5 commission, then visit the open Manila yard while still allied with your sponsor.")
+        else
+            call WC3Poc_Say(p, "Complete your rank 5 commission, then return to its delivery harbor while allied with your original country.")
+        endif
     elseif choice == 1 then
         // Keep original patronage and the expansion commission separate:
         // only the Pearl and Canal Guilds campaign can receive this gift.
@@ -138,6 +145,22 @@ function WC3Poc_CountryCommendation takes player p, integer choice returns boole
             call WC3Poc_Say(p, "Country commendation: 2 rice lots went to the active campaign reserve. Nothing was added to your hold or the market.")
             set ship = null
             return true
+        endif
+    elseif choice == 3 then
+        if sponsor != 11 or not WC3PocBranchStudyDone[32 * i + 5] then
+            call WC3Poc_Say(p, "The Manila yard commendation needs Manila sponsorship and the Cargo Survey Office.")
+        elseif key <= i * 8 or key > i * 8 + 6 or WC3PocShipClass[key] != 3 or WC3PocShipVariant[key] != 4 or ship == null or GetOwningPlayer(ship) != p or GetUnitTypeId(ship) == 0 or GetWidgetLife(ship) <= 0.405 or IsUnitHidden(ship) or IsUnitLoaded(ship) or WC3Poc_FindPortMatching(p, ship, port) != port or WC3Poc_ShipAssigned(i, key, ship) or (WC3PocDispatchActive[i] != 0 and WC3PocDispatchCarrier[i] == ship) then
+            call WC3Poc_Say(p, "Bring your selected Manila Provision Junk to the berth without an active duty or bonded order.")
+        elseif WC3PocShipMerchantFit[key] != 0 then
+            call WC3Poc_Say(p, "This ship already has that fitting. Your commendation is still available.")
+        elseif WC3Poc_StoryCost(p, 97, 17) then
+            call WC3Poc_InstallDeepHold(key)
+            set WC3PocCountryCommendation[i] = true
+            call WC3Poc_Say(p, "Manila yard commendation: deep hold installed, 3 more lots at 24 less speed. No bond guarantee was issued.")
+            set ship = null
+            return true
+        else
+            call WC3Poc_Say(p, "The Manila yard commendation costs 97 gold and 17 lumber. Nothing was charged.")
         endif
     elseif choice == 2 and sponsor != 10 then
         call WC3Poc_Say(p, "This defensive commendation is reserved for the Ryukyu sponsor.")
@@ -185,6 +208,8 @@ function WC3Poc_CountryCommendationChat takes nothing returns nothing
         call WC3Poc_CountryCommendation(GetTriggerPlayer(), 1)
     elseif cmd == "-country commendation brace" then
         call WC3Poc_CountryCommendation(GetTriggerPlayer(), 2)
+    elseif cmd == "-country commendation yard" then
+        call WC3Poc_CountryCommendation(GetTriggerPlayer(), 3)
     elseif cmd == "-country commendation" then
         call WC3Poc_CountryCommendation(GetTriggerPlayer(), 0)
     endif
@@ -232,6 +257,8 @@ function WC3Poc_RankRead takes nothing returns nothing
             call WC3Poc_Say(p, "Choose local public rice or, during a qualifying offensive, use -country commendation campaign. You may claim only one.")
         elseif sponsor == 10 then
             call WC3Poc_Say(p, "Choose faster rigging, or use -country commendation brace for +150 max health and +1.5 armor. Only one refit is free.")
+        elseif sponsor == 11 then
+            call WC3Poc_Say(p, "Choose the full-bond guarantee, or use -country commendation yard at Manila for a discounted Provision Junk deep hold. You may claim only one.")
         endif
     elseif WC3PocCountryBondReady[i] then
         if WC3Poc_SponsorAudience(i, 11) then
@@ -269,6 +296,7 @@ function WC3Poc_DeedsInit takes nothing returns nothing
             call TriggerRegisterPlayerChatEvent(commendation, Player(i), "-country commendation", true)
             call TriggerRegisterPlayerChatEvent(commendation, Player(i), "-country commendation campaign", true)
             call TriggerRegisterPlayerChatEvent(commendation, Player(i), "-country commendation brace", true)
+            call TriggerRegisterPlayerChatEvent(commendation, Player(i), "-country commendation yard", true)
         endif
         set i = i + 1
     endloop

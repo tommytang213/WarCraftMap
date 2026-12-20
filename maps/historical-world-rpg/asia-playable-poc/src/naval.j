@@ -291,6 +291,11 @@ function WC3Poc_InstallRig takes integer key returns nothing
     call WC3Poc_VeteranUpdate(key)
 endfunction
 
+function WC3Poc_InstallDeepHold takes integer key returns nothing
+    set WC3PocShipMerchantFit[key] = 1
+    call WC3Poc_VeteranUpdate(key)
+endfunction
+
 function WC3Poc_HavenRig takes player p, integer i returns nothing
     local integer port = WC3PocHavenPort[i]
     local integer key = WC3PocShipSelected[i]
@@ -366,8 +371,7 @@ function WC3Poc_Refit takes player p, integer kind returns nothing
             if port != 8 or not WC3PocBranchStudyDone[32 * i + 5] then
                 call WC3Poc_Say(p, "Deep holds need the Cargo Survey Office and the Manila shipyard.")
             elseif WC3Poc_StoryCost(p, 105, 17) then
-                set WC3PocShipMerchantFit[key] = 1
-                call WC3Poc_VeteranUpdate(key)
+                call WC3Poc_InstallDeepHold(key)
                 call WC3Poc_Say(p, "Deep hold installed: 3 additional lots, 24 less speed.")
             else
                 call WC3Poc_Say(p, "A deep hold costs 105 gold and 17 lumber.")

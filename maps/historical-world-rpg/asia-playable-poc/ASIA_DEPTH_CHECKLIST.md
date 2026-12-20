@@ -116,7 +116,9 @@ delivery harbor, while that alliance remains bilateral. Guangzhou's
 sponsor supplies 2 rice lots to the public market where there is room;
 the Ryukyu branch can receive a standard rig on the exact present,
 unassigned Escort; the Manila branch earns a full-bond guarantee for one
-eligible embargo return. Ordinary requirements still apply; this does not
+eligible embargo return or a one-time discount on the real Manila deep-hold
+service. The service requires the specific owned Provision Junk at the
+open yard, with no bonded dispatch. Ordinary requirements still apply; this does not
 raise rank, pay for a missing ship, or stack a second refund.
 
 **Quest equipment:** 6 additional named accessories reward exact choices

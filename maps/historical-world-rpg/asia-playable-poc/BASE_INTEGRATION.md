@@ -248,6 +248,14 @@ branch, even if their commission later changes. The follow-ups neither
 award rank nor alter original sponsorship. Each changes a specific
 market or defense outcome rather than substituting a second payout.
 
+The Manila rank 5 commendation offers either a one-time full freight-bond
+guarantee or an 8-gold discount on one Manila Provision Junk deep hold
+(`-country commendation yard`). Both civilian commission branches qualify,
+but the yard service is provided only at the open Manila berth after the
+Cargo Survey Office is active. It still costs 97 gold and 17 lumber and
+applies the ordinary +3 lots / −24 speed merchant fitting. A failed claim,
+existing fitting, or active bonded order does not spend the commendation.
+
 A verified native sovereign change now releases the appointed companion
 from that harbor's administrative office once and brings back its resident
 administrator while repair begins. The steward's charter, the original and
