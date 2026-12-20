@@ -15,7 +15,7 @@ class DoctrineRuntimeTests(unittest.TestCase):
                    faction_attack=150, faction_defense=250, faction_guard_damage=1000, faction_flotilla_speed=2500)
         self.raw = raw
         self.s = {f"WC3Poc{k}": defaultdict(int) for k in (
-            "CompanyUnit CompanyRations CompanyRole CompanyLaunchArmor CompanyLaunchDamage "
+            "CompanyUnit CompanyRations CompanyRole CompanyKit CompanyFieldWork CompanyLaunchArmor CompanyLaunchDamage "
             "LandDrills SeaDrills Ship ShipXP ShipClass ShipFreight ShipLaunchSpeed "
             "ShipLaunchDamage ShipDrilled ShipRigged"
         ).split()}
@@ -23,7 +23,7 @@ class DoctrineRuntimeTests(unittest.TestCase):
         self.armor, self.damage, self.speed = {}, {}, {}
         self.s.update(
             GetPlayerId=int, GetTriggerUnit=lambda: None, GetUnitTypeId=lambda u:int(u in self.owner), GetOwningPlayer=self.owner.get, GetWidgetLife=lambda _: 100.0,
-            I2R=float, R2I=int, IMinBJ=min, RMinBJ=min,
+            I2R=float, R2I=int, IMinBJ=min, IMaxBJ=max, RMinBJ=min,
             WC3PocGuardArmorPerService=0.5, WC3PocBowDamagePerService=1.25,
             WC3PocEscortDamagePerService=1.25,
             BlzSetUnitArmor=lambda u, v: self.armor.update({u: v}),
@@ -143,6 +143,44 @@ class DoctrineRuntimeTests(unittest.TestCase):
         s["WC3Poc_DoctrineSeaAward"](0,2)
         self.assertAlmostEqual(self.speed["One"],280.8)
         self.assertAlmostEqual(self.speed["Two"],260.0)
+
+
+    def test_exact_company_kits_require_earned_service_and_rations_without_stacking(self):
+        s = self.s
+        self.s["WC3PocCompanyLaunchDamage"][1] = 16
+        self.s["WC3PocCompanyLaunchArmor"][2] = 1
+        self.s["WC3PocCompanyRations"].update({1:5,2:5})
+        self.s["WC3PocCompanyFieldWork"][1] = True
+        self.s["WC3PocLandDrills"][0] = 2
+        charges = []
+        access = [True]
+        s.update(WC3PocSteward={1:1}, WC3PocPoliticalPressure={1:0}, WC3PocResearchStage={0:2},
+                 WC3Poc_FindPort=lambda *_: 1, WC3Poc_PoliticalTradeOpen=lambda *_: access[0],
+                 WC3Poc_CrewAlive=lambda u,p:self.owner.get(u)==p, WC3Poc_Say=lambda *_:None,
+                 WC3Poc_StoryCost=lambda *args: charges.append(args) or True)
+        run_functions(s,[(SRC/"company.j","WC3Poc_CompanyFit")])
+        equip, apply = s["WC3Poc_CompanyFit"],s["WC3Poc_DoctrineLandApply"]
+        self.assertFalse(equip(0,2,2))  # Other company has not served.
+        self.assertFalse(equip(0,9,1))  # Foreign company.
+        access[0] = False
+        self.assertFalse(equip(0,1,1))
+        self.assertEqual(charges,[])
+        access[0] = True
+        self.assertTrue(equip(0,1,1))
+        self.assertFalse(equip(0,1,2))
+        self.assertEqual((self.armor["Guard"],self.damage["Guard"]),(5,13))
+        s["WC3PocCompanyFieldWork"][2] = True
+        self.assertTrue(equip(0,2,2))
+        self.assertEqual((self.armor["Bow"],self.damage["Bow"]),(0,27))
+        self.assertEqual(charges,[(0,65,12),(0,65,12)])
+        for _ in range(2): apply(0,2)
+        self.assertEqual(self.damage["Bow"],27)
+        s["WC3PocCompanyRations"][2] = 0
+        apply(0,2)
+        self.assertEqual((self.armor["Bow"],self.damage["Bow"]),(1,20))
+        s["WC3PocCompanyRations"][2] = 5
+        apply(0,2)
+        self.assertEqual((self.armor["Bow"],self.damage["Bow"]),(0,27))
 
 
 class LegacyTraditionViewTests(unittest.TestCase):

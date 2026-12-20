@@ -2863,5 +2863,12 @@
   "The bounty here is spent. A steward can run a civic watch when convoy risk is high and services are open.": "本地賞金已領。當商隊遇險風險偏高而港務開放時，管事可另派民防巡邏。",
   "Civic watch: defeat the raider locally to reduce convoy risk by 3 rounds. No gold, trust, prizes or service marks.": "民防巡邏：在本港擊退襲擊者，商隊遇險期會縮短 3 回合。沒有金錢、信任、戰利品或戰功。",
   "Civic watch succeeded. Convoy risk fell by 3 rounds.": "民防巡邏成功；商隊遇險期縮短 3 回合。",
-  "No civic watch credit: the local authority, shipping risk or exact escort changed.": "未計入民防巡邏成果：本地管治權、航運風險或指定護航船已有變動。"
+  "No civic watch credit: the local authority, shipping risk or exact escort changed.": "未計入民防巡邏成果：本地管治權、航運風險或指定護航船已有變動。",
+  "Equip a supplied veteran once at your open charter. Requires Coastal Pilotage and completed war relief, assault or harbor watch on that company.": "可在你管治的開放港口，為補給充足的老兵隊伍配發一次裝備。須完成沿岸領航，而該隊須完成過戰時救援、突擊或港口守備。",
+  "Company outfit issued. It works only while this company has rations.": "已配發隊伍裝備。該隊有口糧時才生效。",
+  "A permanent company outfit costs 65 gold and 12 lumber.": "永久隊伍裝備需要 65 金及 12 木。",
+  "Outfit: protection. More armor, less base damage while supplied.": "護衛裝備：補給充足時，護甲較高，基礎傷害較低。",
+  "Outfit: skirmishing. More base damage, less armor while supplied.": "游擊裝備：補給充足時，基礎傷害較高，護甲較低。",
+  "Field service earned. This company can qualify for a permanent outfit.": "本隊已有實戰記錄，可申請永久裝備。",
+  "-company protect N: +2 armor, -3 base damage. -company skirmish N: +5 base damage, -1 armor. One outfit per veteran.": "-company protect N：護甲 +2、基傷 −3。-company skirmish N：基傷 +5、護甲 −1。每隊老兵只可配發一款裝備。"
 }

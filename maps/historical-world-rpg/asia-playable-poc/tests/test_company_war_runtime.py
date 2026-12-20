@@ -11,7 +11,7 @@ SRC = Path(__file__).resolve().parents[1] / "src" / "company.j"
 class CompanyWarRuntimeTests(unittest.TestCase):
     def test_only_local_commissioned_companies_can_spend_rations_on_war_orders(self):
         fields = (
-            "Allegiance CoastalWar CompanyUnit CompanyRations FactionCampaignGoal "
+            "Allegiance CoastalWar CompanyUnit CompanyRations CompanyFieldWork FactionCampaignGoal "
             "PoliticalOwner PoliticalSortieRound PoliticalReliefRound PoliticalPressure FrontSupportRound"
         )
         s = {f"WC3Poc{field}": defaultdict(int) for field in fields.split()}
@@ -38,6 +38,8 @@ class CompanyWarRuntimeTests(unittest.TestCase):
         location["attacker"] = 3
         order(0, 1, True)
         self.assertEqual(pressure[3], 8)
+        self.assertTrue(s["WC3PocCompanyFieldWork"][1])
+        self.assertFalse(s["WC3PocCompanyFieldWork"][2])
         self.assertEqual(s["WC3PocPoliticalOwner"][3], 2)
         self.assertEqual(rations[1], 5)
         order(1, 9, False)
@@ -318,7 +320,7 @@ class CompanyWarRuntimeTests(unittest.TestCase):
     def test_peaceful_harbor_watch_binds_exact_company_and_restores_shipping(self):
         g = {f"WC3Poc{k}":defaultdict(int,v) for k,v in dict(
             HarborWatchCompany={},HarborWatchKey={},HarborWatchPort={},HarborWatchReview={},HarborWatchAfter={},
-            CompanyUnit={1:"guard",2:"other"},CompanyRations={1:4,2:7},Steward={2:1},
+            CompanyUnit={1:"guard",2:"other"},CompanyRations={1:4,2:7},CompanyFieldWork={},Steward={2:1},
             PoliticalPressure={2:0},PiracyRiskUntil={2:18}).items()}
         location = [2]
         access = [True]
@@ -397,13 +399,15 @@ class CompanyHireTransactionTests(unittest.TestCase):
     def test_failed_muster_preserves_transferred_unit_and_refunds_then_retry_replaces(self):
         g = {f"WC3Poc{k}": defaultdict(int) for k in (
             "PortRespect CrewPort CrewLandX CrewLandY CompanyRole CompanySpeed CompanyLaunchArmor "
-            "CompanyLaunchDamage CompanyRations ResearchStage CompanyVariant CompanyOfferPort OriginalRank CompanyOfferYear "
+            "CompanyLaunchDamage CompanyRations CompanyFieldWork CompanyKit ResearchStage CompanyVariant CompanyOfferPort OriginalRank CompanyOfferYear "
             "CompanyOfferRank CompanyOfferStudy CompanyOfferTrust CompanyOfferSponsor CompanyOfferRole CompanyOfferGold "
             "CompanyOfferLumber CompanyOfferRations CompanyOfferSpeed CompanyOfferArmor CompanyOfferDamage CompanyOfferName"
         ).split()}
         g["WC3PocCompanyUnit"] = defaultdict(lambda: None, {1: "transferred"})
         g["WC3PocCompanySpeed"][1] = 230
         g["WC3PocCompanyRations"][1] = 4
+        g["WC3PocCompanyFieldWork"][1] = True
+        g["WC3PocCompanyKit"][1] = 1
         g["WC3PocPortRespect"][1] = 2
         g["WC3PocCrewPort"][1] = 1
         wallet, spawned, writes = [60, 20], [None], []
@@ -436,6 +440,8 @@ class CompanyHireTransactionTests(unittest.TestCase):
         self.assertEqual((g["WC3PocCompanyUnit"][1], g["WC3PocCompanyRations"][1]), ("transferred", 4))
         spawned[0] = "guard"
         g["WC3Poc_CompanyHire"](0, 1)
+        self.assertFalse(g["WC3PocCompanyFieldWork"][1])
+        self.assertEqual(g["WC3PocCompanyKit"][1], 0)
         self.assertEqual(wallet, [15, 11])
         self.assertEqual((g["WC3PocCompanyUnit"][1], g["WC3PocCompanyRations"][1]), ("guard", 5))
         self.assertEqual(writes, [("speed", "transferred", 230), ("stats", "transferred", 0), ("stats", "guard", 5)])

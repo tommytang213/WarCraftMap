@@ -193,3 +193,13 @@ to 7 rounds, not just a cosmetic report. It never shortens a longer
 existing risk period, and losing an encounter without occupation does
 not trigger it. Authorized civic watches can bring departures forward
 after the loss of the former trade controller.
+
+**Individual company outfits:** An exact unit earns eligibility only after
+successful war relief, a harbor-road assault, or a shipping watch that
+actually lowers risk. At the captain's own open charter, Coastal Pilotage
+and 3 available rations let that veteran pay 65 gold and 12 lumber for
+one irreversible choice: protection adds 2 armor and sacrifices up to 3
+base damage; skirmish gear adds 5 base damage and loses 1 armor. Both are
+supply-dependent, rebuilt from the original launch stats without stacking,
+and lost when that registry slot receives a replacement. Regular
+national doctrine is unchanged for companies without an outfit.

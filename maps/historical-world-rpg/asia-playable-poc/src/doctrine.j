@@ -1,15 +1,34 @@
 function WC3Poc_DoctrineLandApply takes integer i, integer key returns nothing
     local unit u = WC3PocCompanyUnit[key]
     local real service = WC3Poc_EffectiveService(WC3PocLandDrills[i])
+    local integer kit = WC3PocCompanyKit[key]
+    local integer role = WC3PocCompanyRole[key]
+    local real armor = WC3PocCompanyLaunchArmor[key]
+    local integer damage = WC3PocCompanyLaunchDamage[key]
     if WC3PocCompanyRations[key] <= 0 then
         set service = 0.0
     endif
-    if WC3PocCompanyRole[key] == 1 then
-        call BlzSetUnitArmor(u, WC3PocCompanyLaunchArmor[key] + service * WC3PocGuardArmorPerService)
-    elseif WC3PocCompanyRole[key] == 3 then
-        call BlzSetUnitArmor(u, WC3PocCompanyLaunchArmor[key] + service * WC3PocGuardArmorPerService * 0.5)
+    if role == 1 then
+        set armor = armor + service * WC3PocGuardArmorPerService
+    elseif role == 3 then
+        set armor = armor + service * WC3PocGuardArmorPerService * 0.5
     else
-        call BlzSetUnitBaseDamage(u, WC3PocCompanyLaunchDamage[key] + R2I(service * WC3PocBowDamagePerService), 0)
+        set damage = damage + R2I(service * WC3PocBowDamagePerService)
+    endif
+    if WC3PocCompanyRations[key] > 0 then
+        if kit == 1 then
+            set armor = armor + 2.0
+            set damage = IMaxBJ(1, damage - 3)
+        elseif kit == 2 then
+            set armor = armor - 1.0
+            set damage = damage + 5
+        endif
+    endif
+    if role == 1 or role == 3 or kit > 0 then
+        call BlzSetUnitArmor(u, armor)
+    endif
+    if role == 2 or kit > 0 then
+        call BlzSetUnitBaseDamage(u, damage, 0)
     endif
     set u = null
 endfunction

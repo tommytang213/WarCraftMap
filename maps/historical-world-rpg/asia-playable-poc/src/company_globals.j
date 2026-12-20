@@ -1,4 +1,6 @@
     unit array WC3PocCompanyUnit
+    boolean array WC3PocCompanyFieldWork
+    integer array WC3PocCompanyKit
     integer array WC3PocCompanyRole
     integer array WC3PocCompanyRations
     real array WC3PocCompanySpeed

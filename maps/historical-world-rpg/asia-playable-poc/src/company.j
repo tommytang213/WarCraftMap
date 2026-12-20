@@ -97,6 +97,8 @@ function WC3Poc_CompanyHire takes player p, integer offer returns nothing
             call WC3Poc_DoctrineLandApply(i, key)
         endif
         set WC3PocCompanyUnit[key] = u
+        set WC3PocCompanyFieldWork[key] = false
+        set WC3PocCompanyKit[key] = 0
         set WC3PocCompanyRole[key] = role
         set WC3PocCompanyVariant[key] = variant
         if variant > 0 then
@@ -250,6 +252,7 @@ function WC3Poc_HarborWatchReview takes player p, integer i returns nothing
         set WC3PocHarborWatchReview[i] = 0
         set WC3PocHarborWatchCompany[i] = null
         if u != null and u == WC3PocCompanyUnit[key] and WC3Poc_CrewAlive(u, p) and WC3PocCompanyRations[key] > 0 and WC3PocSteward[port] == i + 1 and WC3PocPoliticalPressure[port] < 5 and WC3Poc_FindPortMatching(p, u, port) == port and WC3Poc_PiracySuppress(p, port) then
+            set WC3PocCompanyFieldWork[key] = true
             call WC3Poc_Say(p, "The harbor watch reduced shipping risk by up to 3 rounds. No bounty paid.")
         else
             call WC3Poc_Say(p, "The harbor watch ended without reducing risk. Assigned rations were already used.")
@@ -287,6 +290,8 @@ function WC3Poc_CompanyMinute takes nothing returns nothing
                     endif
                     set WC3PocCompanyUnit[key] = null
                     set WC3PocCompanyRations[key] = 0
+                    set WC3PocCompanyFieldWork[key] = false
+                    set WC3PocCompanyKit[key] = 0
                 elseif WC3PocCompanyRations[key] > 0 then
                     set WC3PocCompanyRations[key] = IMaxBJ(0, WC3PocCompanyRations[key] - WC3Poc_RationBurn(WC3PocCompanyRole[key]))
                     if WC3PocCompanyRations[key] == 0 then
@@ -324,6 +329,7 @@ function WC3Poc_CompanyWarOrder takes player p, integer key, boolean assault ret
             set WC3PocPoliticalSortieRound[port] = round
             set WC3PocPoliticalPressure[port] = IMinBJ(8, WC3PocPoliticalPressure[port] + 2)
             set WC3PocCompanyRations[key] = WC3PocCompanyRations[key] - 2
+            set WC3PocCompanyFieldWork[key] = true
             call WC3Poc_Say(p, "Company secured the harbor road for 2 rations. Only the next council review can change trade control.")
         endif
     elseif WC3PocFactionCampaignGoal[rival] != port or WC3PocPoliticalOwner[port] != faction then
@@ -334,6 +340,7 @@ function WC3Poc_CompanyWarOrder takes player p, integer key, boolean assault ret
         set WC3PocPoliticalReliefRound[port] = round
         set WC3PocPoliticalPressure[port] = IMaxBJ(0, WC3PocPoliticalPressure[port] - 3)
         set WC3PocCompanyRations[key] = WC3PocCompanyRations[key] - 2
+        set WC3PocCompanyFieldWork[key] = true
         call WC3Poc_Say(p, "Company delivered relief for 2 rations. Rival pressure fell, but the campaign continues.")
     endif
     set u = null
@@ -469,6 +476,30 @@ function WC3Poc_CompanyRoster takes player p returns nothing
     endloop
 endfunction
 
+function WC3Poc_CompanyFit takes player p, integer key, integer kit returns boolean
+    local integer i = GetPlayerId(p)
+    local integer port = 0
+    local unit u = WC3PocCompanyUnit[key]
+    if key <= i * 8 or key > i * 8 + 4 or (kit != 1 and kit != 2) or not WC3Poc_CrewAlive(u, p) then
+        set u = null
+        return false
+    endif
+    set port = WC3Poc_FindPort(p, u)
+    if port == 0 or WC3PocSteward[port] != i + 1 or WC3PocPoliticalPressure[port] >= 5 or not WC3Poc_PoliticalTradeOpen(p, port) or WC3PocResearchStage[i] < 2 or not WC3PocCompanyFieldWork[key] or WC3PocCompanyRations[key] < 3 or WC3PocCompanyKit[key] != 0 then
+        call WC3Poc_Say(p, "Equip a supplied veteran once at your open charter. Requires Coastal Pilotage and completed war relief, assault or harbor watch on that company.")
+    elseif WC3Poc_StoryCost(p, 65, 12) then
+        set WC3PocCompanyKit[key] = kit
+        call WC3Poc_DoctrineLandApply(i, key)
+        call WC3Poc_Say(p, "Company outfit issued. It works only while this company has rations.")
+        set u = null
+        return true
+    else
+        call WC3Poc_Say(p, "A permanent company outfit costs 65 gold and 12 lumber.")
+    endif
+    set u = null
+    return false
+endfunction
+
 function WC3Poc_CompanyChat takes nothing returns nothing
     local player p = GetTriggerPlayer()
     local integer i = GetPlayerId(p)
@@ -483,6 +514,13 @@ function WC3Poc_CompanyChat takes nothing returns nothing
             set key = i * 8 + n
             if WC3Poc_CrewAlive(WC3PocCompanyUnit[key], p) then
                 call WC3Poc_Say(p, I2S(n) + ". " + GetUnitName(WC3PocCompanyUnit[key]) + " | " + I2S(WC3PocCompanyRations[key]) + " rations.")
+                if WC3PocCompanyKit[key] == 1 then
+                    call WC3Poc_Say(p, "Outfit: protection. More armor, less base damage while supplied.")
+                elseif WC3PocCompanyKit[key] == 2 then
+                    call WC3Poc_Say(p, "Outfit: skirmishing. More base damage, less armor while supplied.")
+                elseif WC3PocCompanyFieldWork[key] then
+                    call WC3Poc_Say(p, "Field service earned. This company can qualify for a permanent outfit.")
+                endif
             endif
             set n = n + 1
         endloop
@@ -497,6 +535,7 @@ function WC3Poc_CompanyChat takes nothing returns nothing
         endif
         call WC3Poc_Say(p, "-company lancer: fast mounted company, 105 gold / 18 lumber, double ration use.")
         call WC3Poc_Say(p, "See -company roster for earned country companies.")
+        call WC3Poc_Say(p, "-company protect N: +2 armor, -3 base damage. -company skirmish N: +5 base damage, -1 armor. One outfit per veteran.")
     elseif cmd == "-company roster" then
         call WC3Poc_CompanyRoster(p)
     elseif SubString(cmd, 0, 14) == "-company hire " then
@@ -532,6 +571,12 @@ function WC3Poc_CompanyChat takes nothing returns nothing
                 exitwhen true
             elseif cmd == "-company harbor " + I2S(n) then
                 call WC3Poc_HarborWatchOrder(p, i, i * 8 + n)
+                exitwhen true
+            elseif cmd == "-company protect " + I2S(n) then
+                call WC3Poc_CompanyFit(p, i * 8 + n, 1)
+                exitwhen true
+            elseif cmd == "-company skirmish " + I2S(n) then
+                call WC3Poc_CompanyFit(p, i * 8 + n, 2)
                 exitwhen true
             elseif cmd == "-company assault " + I2S(n) then
                 call WC3Poc_CompanyWarOrder(p, i * 8 + n, true)
