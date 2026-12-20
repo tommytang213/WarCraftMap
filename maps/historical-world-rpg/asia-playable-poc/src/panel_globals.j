@@ -51,6 +51,9 @@
     integer array WC3PocCompanyMenuUnitPort
     integer array WC3PocCompanyMenuRice
     integer array WC3PocCompanyMenuAttack
+    integer array WC3PocCompanyMenuFrontFaction
+    integer array WC3PocCompanyMenuFrontEpoch
+    unit array WC3PocCompanyMenuFrontUnit
     integer array WC3PocCompanyMenuDefense
     integer array WC3PocDockSurveyCourse
     integer array WC3PocDockSurveyNext

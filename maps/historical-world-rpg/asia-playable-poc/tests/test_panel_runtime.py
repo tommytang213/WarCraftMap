@@ -412,6 +412,10 @@ class PanelTests(unittest.TestCase):
                WC3Poc_RouteHarborWatch=lambda *a:calls.append(("port-pin",*a)),
                WC3Poc_RouteCompany=lambda *a:calls.append(("company-pin",*a)),
                WC3PocWatchPort={0:0}, WC3PocWatchThreat={0:None}, WC3PocWatchCaptain={0:"original"},
+               WC3PocCompanyMenuFrontFaction={0:1},WC3PocCompanyMenuFrontEpoch={0:4},
+               WC3PocWarEpisode={1:4},WC3PocFrontAssault={1:"live front"},
+               WC3PocCompanyMenuFrontUnit={0:"live front"},
+               WC3Poc_FrontRationIssue=lambda *a:calls.append(("ration",*a)),
                WC3Poc_WatchPreview=lambda *a:calls.append(("preview",*a)),
                WC3Poc_WatchStart=lambda *a:calls.append(("start",*a)),
                WC3Poc_WatchAbandon=lambda *a:calls.append(("withdraw",*a)))
@@ -457,6 +461,16 @@ class PanelTests(unittest.TestCase):
         g["WC3PocCompanyMenuUnitPort"][0]=2
         act(0,0,13)
         self.assertEqual(calls,[("start",0,0,1),("show",0,0,1,5)])
+
+        calls.clear()
+        g["WC3PocCompanyMenuView"][0]=6
+        g["WC3PocWarEpisode"][1]=5
+        act(0,0,14)
+        self.assertEqual(calls,[("show",0,0,1,0)])
+        g["WC3PocCompanyMenuFrontUnit"][0]="live front"
+        g["WC3PocWarEpisode"][1]=4
+        act(0,0,14)
+        self.assertEqual(calls[-2:],[("ration",0,0,1,2),("show",0,0,1,0)])
 
         g["WC3PocCompanyMenuSlot"][0]=0
         g["WC3PocWatchPort"][0]=2

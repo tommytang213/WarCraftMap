@@ -543,6 +543,36 @@ endfunction
 
 // These jobs use the same rations, existing repair window, and faction
 // supply ledger as ordinary orders. They never create a parallel reserve.
+// A field issue deliberately loses one ration versus dispatch cavalry's
+// four-ration deposit. The last front reserve always remains for the army.
+function WC3Poc_FrontRationEligible takes player p, integer i, integer key, integer port returns boolean
+    local integer f = WC3PocAllegiance[i]
+    local integer rival = WC3PocCoastalWar[f]
+    local unit u = WC3PocCompanyUnit[key]
+    local boolean ready = false
+    if p == Player(i) and key > i * 8 and key <= i * 8 + 4 and WC3PocBranchStudyDone[i * 32 + 6] and port > 0 and f > 0 and rival > 0 and WC3PocFactionCampaignGoal[f] == port and WC3PocCoastalWar[rival] == f and WC3PocPoliticalOwner[port] == rival then
+        if (WC3PocFrontStage[f] == 2 or WC3PocFrontStage[f] == 3) and WC3PocFactionSupplyReserve[f] >= 2 and WC3PocFrontRationAfter[f] <= WC3PocCouncilRounds and WC3PocCompanyRations[key] >= 1 and WC3PocCompanyRations[key] <= 4 and WC3Poc_OperatingCompany(key, u, f, port) and not IsUnitIllusion(u) then
+            set ready = true
+        endif
+    endif
+    set u = null
+    return ready
+endfunction
+
+function WC3Poc_FrontRationIssue takes player p, integer i, integer key, integer port returns boolean
+    local integer f = WC3PocAllegiance[i]
+    if not WC3Poc_FrontRationEligible(p, i, key, port) then
+        call WC3Poc_Say(p, "Field issue needs the Works School, a nearby company with 1 to 4 rations, and 2 or more campaign reserves.")
+        return false
+    endif
+    set WC3PocFactionSupplyReserve[f] = WC3PocFactionSupplyReserve[f] - 1
+    set WC3PocCompanyRations[key] = WC3PocCompanyRations[key] + 3
+    set WC3PocFrontRationAfter[f] = WC3PocCouncilRounds + 2
+    call WC3Poc_DoctrineLandApply(i, key)
+    call WC3Poc_Say(p, "Issued 3 rations from 1 campaign reserve. The front retains its last reserve and can issue again in 2 rounds.")
+    return true
+endfunction
+
 function WC3Poc_CompanySpecial takes player p, integer i, integer key, integer expectedPort returns boolean
     local unit u = WC3PocCompanyUnit[key]
     local integer variant = WC3PocCompanyVariant[key]

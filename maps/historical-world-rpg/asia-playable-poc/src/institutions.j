@@ -65,6 +65,8 @@ function WC3Poc_BranchStudyEffects takes player p, integer n returns nothing
         call WC3Poc_Say(p, "Also required for the Ryukyu Signal Cutter and packet rigging. See -ship.")
     elseif n == 5 then
         call WC3Poc_Say(p, "Also required for the Manila surveyed deep hold. See -ship.")
+    elseif n == 6 then
+        call WC3Poc_Say(p, "Also enables ration issues from surplus campaign reserves at an active inland front.")
     elseif n == 7 then
         call WC3Poc_Say(p, "Also required for the Hangzhou Guardship. See -ship.")
     endif

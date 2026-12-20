@@ -467,3 +467,12 @@ Quanzhou account before the second event, its one-time early choice changes
 the later port's rice ask modifier to -2. Merely accepting it does not qualify.
 This adds choices between earlier calendar milestones, not a claim of measured
 gameplay hours.
+
+After funding Pearl River Works School, a captain can apply for a field ration
+issue from the company roster. Only a living supplied company at the current
+active inland post can accept it, and only with 1–4 rations left. This consumes
+1 real campaign reserve for 3 company rations, keeps the last reserve for the
+army, and has a 2-round shared faction cooldown. The existing dispatch cavalry
+deposit takes 4 rations, so cycling it with field issue loses supplies rather
+than creating them. Replacing the front or restarting the war invalidates a
+pending confirmation.

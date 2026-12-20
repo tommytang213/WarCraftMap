@@ -33,3 +33,4 @@
     integer array WC3PocEngineerWorksAfter
     integer array WC3PocScoutReportAfter
     integer array WC3PocCourierSupplyAfter
+    integer array WC3PocFrontRationAfter

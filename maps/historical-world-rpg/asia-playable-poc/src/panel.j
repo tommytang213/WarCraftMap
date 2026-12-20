@@ -1648,7 +1648,21 @@ function WC3Poc_CompanyMenuShow takes player p, integer i, integer slot, integer
     set WC3PocCompanyMenuUnit[i] = u
     set WC3PocCompanyMenuView[i] = view
     set WC3PocCompanyMenuUnitPort[i] = 0
-    if view == 3 or view == 4 then
+    if view != 6 then
+        set WC3PocCompanyMenuFrontUnit[i] = null
+    endif
+    if view == 6 and slot > 0 then
+        set n = WC3PocAllegiance[i]
+        set WC3PocCompanyMenuFrontFaction[i] = n
+        set WC3PocCompanyMenuFrontEpoch[i] = WC3PocWarEpisode[n]
+        set WC3PocCompanyMenuFrontUnit[i] = WC3PocFrontAssault[n]
+        set WC3PocCompanyMenuAttack[i] = WC3PocFactionCampaignGoal[n]
+        call DialogSetMessage(WC3PocCompanyMenu[i], "Issue 3 rations from 1 campaign reserve? The final reserve is protected.")
+        if WC3PocCompanyMenuFrontUnit[i] != null and WC3Poc_FrontRationEligible(p, i, key, WC3PocCompanyMenuAttack[i]) then
+            call WC3Poc_CompanyMenuAdd(i, 14, "Confirm field rations")
+        endif
+        call WC3Poc_CompanyMenuAdd(i, 15, "Keep the campaign reserve")
+    elseif view == 3 or view == 4 then
         set n = WC3PocWatchPort[i]
         if n > 0 then
             set WC3PocCompanyMenuOffer[i * 24 + 13] = WC3PocWatchThreat[i]
@@ -1721,6 +1735,9 @@ function WC3Poc_CompanyMenuShow takes player p, integer i, integer slot, integer
         call WC3Poc_CompanyMenuAdd(i, 8, "Assign this company to the harbor watch")
         call WC3Poc_CompanyMenuAdd(i, 12, "Mark this company on the minimap")
         call WC3Poc_CompanyMenuAdd(i, 13, "Preview a timed land encounter")
+        if WC3Poc_FrontRationEligible(p, i, key, WC3PocCompanyMenuAttack[i]) then
+            call WC3Poc_CompanyMenuAdd(i, 14, "Request surplus field rations")
+        endif
         if WC3PocCompanyVariant[key] == 7 then
             call WC3Poc_CompanyMenuAdd(i, 11, "Field works: 1 stored hardwood and 2 rations")
         elseif WC3PocCompanyVariant[key] == 8 and WC3PocCompanyMenuAttack[i] > 0 then
@@ -1771,8 +1788,10 @@ function WC3Poc_CompanyMenuAction takes player p, integer i, integer action retu
     local unit exact = WC3PocCompanyMenuUnit[i]
     local unit offered = WC3PocCompanyMenuOffer[i * 24 + action]
     local integer unitPort = WC3PocCompanyMenuUnitPort[i]
+    local integer faction = WC3PocAllegiance[i]
     local boolean sameUnitPort = exact != null and unitPort > 0 and WC3Poc_FindPort(p, exact) == unitPort
     if action == 22 then
+        set WC3PocCompanyMenuFrontUnit[i] = null
         call DialogDisplay(p, WC3PocHarborPanel[i], true)
         set exact = null
         set offered = null
@@ -1810,7 +1829,13 @@ function WC3Poc_CompanyMenuAction takes player p, integer i, integer action retu
             call WC3Poc_RouteHarborWatch(p, i)
         endif
     elseif slot > 0 and slot <= 4 and exact == WC3PocCompanyUnit[key] and WC3Poc_CrewAlive(exact, p) then
-        if view == 5 then
+        if view == 6 then
+            if action == 14 and faction == WC3PocCompanyMenuFrontFaction[i] and WC3PocWarEpisode[faction] == WC3PocCompanyMenuFrontEpoch[i] and WC3PocCompanyMenuFrontUnit[i] != null and WC3PocCompanyMenuFrontUnit[i] == WC3PocFrontAssault[faction] then
+                call WC3Poc_FrontRationIssue(p, i, key, WC3PocCompanyMenuAttack[i])
+            endif
+            set WC3PocCompanyMenuFrontUnit[i] = null
+            set view = 0
+        elseif view == 5 then
             if action == 13 and sameUnitPort then
                 call WC3Poc_WatchStart(p, i, slot)
                 if WC3PocWatchPort[i] > 0 and WC3PocWatchCaptain[i] == exact then
@@ -1849,6 +1874,8 @@ function WC3Poc_CompanyMenuAction takes player p, integer i, integer action retu
             call WC3Poc_RouteCompany(p, i, slot)
         elseif action == 13 then
             set view = 5
+        elseif action == 14 then
+            set view = 6
         elseif action == 11 then
             if WC3PocCompanyVariant[key] == 7 then
                 call WC3Poc_CompanySpecial(p, i, key, unitPort)
