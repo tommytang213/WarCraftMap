@@ -504,12 +504,12 @@ def compile_gazette(rows, template, port_count, goods_count):
 
 def compile_relics(rows, template, port_count, crew_count, story_count=0):
     marker = b"    // @RELIC_CATALOG@"
-    if not isinstance(rows, list) or not 1 <= len(rows) <= 15 or template.count(marker) != 1:
+    if not isinstance(rows, list) or not 1 <= len(rows) <= 21 or template.count(marker) != 1:
         raise ValueError("invalid relic count or catalog marker")
     gates = {"clue": (1, 3), "watch": (2, port_count), "voyage": (3, crew_count),
              "free": (4, port_count), "story": (5, story_count), "storyA": (6, story_count),
              "patrol": (7, port_count), "standing": (8, 30), "polity": (9, port_count),
-             "alliance": (10, port_count)}
+             "alliance": (10, port_count), "storyB": (11, story_count)}
     stats = {"STR": 1, "AGI": 2, "INT": 3}
     names = set()
     out = [f"    set WC3PocRelicCount = {len(rows)}"]

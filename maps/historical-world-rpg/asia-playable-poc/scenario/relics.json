@@ -163,5 +163,71 @@
     "gate": "storyA",
     "key": 165,
     "source": "Brace the Tainan slip in The Plank Over the Slip."
+  },
+  {
+    "name": "Manila Assurance Counterseal",
+    "grade": "Rare",
+    "port": 8,
+    "level": 5,
+    "stat": "INT",
+    "bonus": 5,
+    "gate": "storyB",
+    "key": 83,
+    "source": "Back the separate Manila order in A Charter with Room to Bargain."
+  },
+  {
+    "name": "Nagasaki Cloth Measure",
+    "grade": "Rare",
+    "port": 11,
+    "level": 4,
+    "stat": "AGI",
+    "bonus": 5,
+    "gate": "storyB",
+    "key": 139,
+    "source": "Bring the verified cloth order back to Nagasaki."
+  },
+  {
+    "name": "Hue Mender's Needle",
+    "grade": "Superior",
+    "port": 7,
+    "level": 4,
+    "stat": "AGI",
+    "bonus": 4,
+    "gate": "storyA",
+    "key": 143,
+    "source": "Reserve separate repair cloth for the small boats in Hue."
+  },
+  {
+    "name": "Quanzhou Civilian Weights",
+    "grade": "Masterwork",
+    "port": 2,
+    "level": 6,
+    "stat": "STR",
+    "bonus": 6,
+    "gate": "storyA",
+    "key": 184,
+    "source": "Open the civilian grain shelf in The Second Weight."
+  },
+  {
+    "name": "Independent Yard Chalk",
+    "grade": "Masterwork",
+    "port": 6,
+    "level": 6,
+    "stat": "AGI",
+    "bonus": 6,
+    "gate": "storyB",
+    "key": 187,
+    "source": "Send the independent Ryukyu yard order in A Copy for Each Seller."
+  },
+  {
+    "name": "Nagasaki Dry-Rack Ledger",
+    "grade": "Masterwork",
+    "port": 11,
+    "level": 6,
+    "stat": "INT",
+    "bonus": 6,
+    "gate": "storyA",
+    "key": 190,
+    "source": "Open a local rack in The Copyist's Dry Shelf."
   }
 ]

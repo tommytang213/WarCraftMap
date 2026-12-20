@@ -316,14 +316,29 @@ class NativeReceiptTests(unittest.TestCase):
 
         source = Path(__file__).resolve().parents[1] / "src/audit.j"
         rows = {}
-        s = dict(WC3PocRelicOwned=defaultdict(int,{15:True,31:True}),
-                 WC3PocRelicRefined=defaultdict(int,{15:1,31:0}),
-                 WC3PocRelicWearer=defaultdict(int,{15:2,31:3}),
-                 WC3PocRelicCount=15, I2S=str,
+        s = dict(WC3PocRelicOwned=defaultdict(int,{21:True,53:True}),
+                 WC3PocRelicRefined=defaultdict(int,{21:1,53:0}),
+                 WC3PocRelicWearer=defaultdict(int,{21:2,53:3}),
+                 WC3PocRelicCount=21, I2S=str,
                  WC3Poc_AuditRow=lambda p,k,n,data: rows.update({(p,k,n):data}))
         run_functions(s, [(source,"WC3Poc_BoolAsInt"),(source,"WC3Poc_AuditAccessories")])
         s["WC3Poc_AuditAccessories"](1,1)
-        self.assertEqual(rows, {(1,42,0): "0"*14+"1,"+"0"*15+","+"0"*14+"3"})
+        self.assertEqual(rows, {(1,42,0): "0"*20+"1,"+"0"*21+","+"0"*20+"3"})
+
+    def test_v29_receipt_checks_exact_appended_slots_and_preserves_v28(self):
+        owned = "0"*14+"1"
+        zeros = "0"*15
+        rows = "".join(f"[#40] 43:{f}:0,0,0,0,0\n" for f in range(1,6))
+        old = self.current_snapshot().replace("20:0:3=1,8=0,0","20:0:15=0,0")
+        old = old.replace("[#40] 99:0:26,82",f"[#40] 42:0:{owned},{zeros},{zeros}\n{rows}[#40] 99:0:28,88")
+        new = old.replace("28,88","29,88").replace(f"{owned},{zeros},{zeros}",f"{owned}000001,{zeros}000001,{zeros}000003")
+        new = new.replace("20:0:15=0,0","20:0:15=0,21=1,0")
+        self.assertEqual(compare(old,old),[])
+        self.assertEqual(compare(new,new),[])
+        for wrong in (new.replace("29,88","28,88"), new.replace("21=1","21=0"),
+                      old.replace("28,88","29,88")):
+            with self.assertRaises(ValueError):
+                last_snapshot(wrong)
 
     def test_campaign_logistics_detects_lost_rice_and_incomplete_war_state(self):
         owned, refined, worn = "001000010000000", "001000000000000", "000000000000000"

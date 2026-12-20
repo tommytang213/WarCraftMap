@@ -118,3 +118,11 @@ the Ryukyu branch can receive a standard rig on the exact present,
 unassigned Escort; the Manila branch earns a full-bond guarantee for one
 eligible embargo return. Ordinary requirements still apply; this does not
 raise rank, pay for a missing ship, or stack a second refund.
+
+**Quest equipment:** 6 additional named accessories reward exact choices
+in the Manila, Nagasaki, Hue, Quanzhou and Ryukyu lines, including 3
+level-6 masterworks. Different quest branches can earn different collectibles
+without injecting synthetic items into original inventory. Ownership,
+refinement and fitting remain personal; companion slots and the native bag
+remain separate. Receipt schema 29 covers all 21 accessory slots and still
+reads older 15-slot receipts according to their old schema.

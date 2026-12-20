@@ -181,7 +181,7 @@ function WC3Poc_AuditAccessories takes player p, integer i returns nothing
     local string wear = ""
     loop
         exitwhen n > WC3PocRelicCount
-        set key = i * 16 + n
+        set key = i * 32 + n
         set owned = owned + I2S(WC3Poc_BoolAsInt(WC3PocRelicOwned[key]))
         set refined = refined + I2S(WC3PocRelicRefined[key])
         set wear = wear + I2S(WC3PocRelicWearer[key])
@@ -369,7 +369,7 @@ function WC3Poc_Audit takes player p returns nothing
     set chunk = ""
     loop
         exitwhen n > WC3PocRelicCount
-        set key = i * 16 + n
+        set key = i * 32 + n
         if WC3PocRelicOwned[key] then
             set chunk = chunk + I2S(n) + "=" + I2S(WC3PocRelicRefined[key]) + ","
         endif
@@ -417,6 +417,6 @@ function WC3Poc_Audit takes player p returns nothing
     call WC3Poc_AuditLandWatch(p, i)
     call WC3Poc_AuditAccessories(p, i)
     call WC3Poc_AuditCampaignLogistics(p)
-    call WC3Poc_AuditRow(p, 99, 0, "28," + I2S(WC3PocAuditRows))
+    call WC3Poc_AuditRow(p, 99, 0, "29," + I2S(WC3PocAuditRows))
     set u = null
 endfunction

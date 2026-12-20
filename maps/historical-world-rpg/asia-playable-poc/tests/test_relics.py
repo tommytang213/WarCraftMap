@@ -14,11 +14,11 @@ SOURCE = HERE / "src/relics.j"
 class RelicTests(unittest.TestCase):
     def test_catalog_is_bounded_and_local_unlocks_match_the_port(self):
         rows = json.loads((HERE / "scenario/relics.json").read_text())
-        self.assertIn(b"WC3PocRelicCount = 15", compile_relics(rows, SOURCE.read_bytes(), 11, 4, 168))
+        self.assertIn(b"WC3PocRelicCount = 21", compile_relics(rows, SOURCE.read_bytes(), 11, 4, 191))
         with self.assertRaises(ValueError):
-            compile_relics([*rows[:5], dict(rows[5], key=1), *rows[6:]], SOURCE.read_bytes(), 11, 4, 168)
+            compile_relics([*rows[:5], dict(rows[5], key=1), *rows[6:]], SOURCE.read_bytes(), 11, 4, 191)
         with self.assertRaises(ValueError):
-            compile_relics(rows + rows[:2], SOURCE.read_bytes(), 11, 4, 168)
+            compile_relics(rows + rows[:2], SOURCE.read_bytes(), 11, 4, 191)
 
     def test_exact_transfer_conserves_single_bonus_and_rejects_wrong_port(self):
         fields = "RelicWearer RelicOwned RelicAtCrew CrewUnit RelicLevel CrewName RelicName RelicValue RelicStat RelicRefined RelicPort CivicLevel ResearchStage"
@@ -100,7 +100,7 @@ class RelicTests(unittest.TestCase):
         claim(0, 0, 14)
         claim(1, 1, 14)
         claim(1, 1, 14)
-        self.assertEqual(dict(s["WC3PocRelicOwned"]), {14: 0, 30: True})
+        self.assertEqual(dict(s["WC3PocRelicOwned"]), {14: 0, 46: True})
         s["WC3PocRelicGate"][15] = 6
         s["WC3PocRelicGateKey"][15] = 165
         s["WC3PocRelicPort"][15] = 1
@@ -111,7 +111,19 @@ class RelicTests(unittest.TestCase):
         claim(0, 0, 15)
         claim(1, 1, 15)
         claim(1, 1, 15)
-        self.assertEqual(dict(s["WC3PocRelicOwned"]), {14: 0, 15: 0, 30: True, 31: True})
+        self.assertEqual(dict(s["WC3PocRelicOwned"]), {14: 0, 15: 0, 46: True, 47: True})
+        s["WC3PocRelicGate"][21] = 11
+        s["WC3PocRelicGateKey"][21] = 187
+        s["WC3PocRelicPort"][21] = 1
+        s["WC3PocRelicName"][21] = "Private yard chalk"
+        s["WC3PocRelicSource"][21] = "Finish second branch"
+        s["WC3PocStoryResult"][187] = 374
+        s["WC3PocStoryResult"][256+187] = 375
+        claim(0,0,21)
+        claim(1,1,21)
+        claim(1,1,21)
+        self.assertFalse(s["WC3PocRelicOwned"][21])
+        self.assertTrue(s["WC3PocRelicOwned"][53])
 
     def test_companion_inventory_reads_native_bag_and_separate_slots_privately(self):
         s = {f"WC3Poc{name}": defaultdict(int) for name in (
@@ -180,7 +192,7 @@ class RelicTests(unittest.TestCase):
         compare(1,1,2,1)
         self.assertEqual(messages[-1][0],1)
         self.assertNotIn("Seal",messages[-1][1])
-        self.assertEqual(dict(s["WC3PocRelicWearer"]),{1:1,2:2,18:0})
+        self.assertEqual(dict(s["WC3PocRelicWearer"]),{1:1,2:2,34:0})
         self.assertEqual(dict(s["WC3PocRelicRefined"]),{1:1,2:1})
 
     def test_selected_original_bag_requires_single_visible_owned_unit(self):
