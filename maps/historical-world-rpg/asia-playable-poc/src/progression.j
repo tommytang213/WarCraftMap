@@ -134,3 +134,178 @@ function WC3Poc_ProgressInit takes nothing returns nothing
     call TriggerAddAction(t, function WC3Poc_ProgressCommand)
     set t = null
 endfunction
+
+// Career advancement is independent of native XP, attributes and ability levels.
+function WC3Poc_CareerName takes integer path returns string
+    if path == 1 then
+        return "Navigator"
+    elseif path == 2 then
+        return "Quartermaster"
+    endif
+    return "Envoy"
+endfunction
+
+function WC3Poc_CareerLive takes player p, integer i, integer n, unit u returns boolean
+    local integer key = i * 8 + n
+    return i >= 0 and i < 12 and p == Player(i) and n > 0 and n <= WC3PocCrewCount and u != null and u == WC3PocCrewUnit[key] and WC3PocCrewOath[key] and GetUnitTypeId(u) != 0 and WC3Poc_CrewAlive(u, p) and IsUnitType(u, UNIT_TYPE_HERO) and not IsUnitLoaded(u) and not IsUnitHidden(u) and not IsUnitIllusion(u) and GetHeroLevel(u) >= 90 and (WC3PocCareerPath[key] == 0 or WC3PocCareerHero[key] == u)
+endfunction
+
+function WC3Poc_CareerEnroll takes player p, integer i, integer n, unit u, integer path returns boolean
+    local integer key = i * 8 + n
+    local integer home = WC3PocCrewPort[n]
+    if path < 1 or path > 3 or WC3PocCareerPath[key] != 0 or not WC3Poc_CareerLive(p, i, n, u) or WC3Poc_FindPortMatching(p, u, home) != home or not WC3Poc_PoliticalTradeOpen(p, home) then
+        return false
+    endif
+    set WC3PocCareerHero[key] = u
+    set WC3PocCareerPath[key] = path
+    call WC3Poc_Say(p, "Career recorded. This companion's specialization is permanent.")
+    return true
+endfunction
+
+function WC3Poc_CareerDutyPort takes integer path, integer stage returns integer
+    if stage < 0 or stage >= 3 then
+        return 0
+    endif
+    if path == 1 then
+        if stage == 0 then
+            return 6
+        elseif stage == 1 then
+            return 5
+        endif
+        return 11
+    elseif path == 2 then
+        if stage == 0 then
+            return 1
+        elseif stage == 1 then
+            return 2
+        endif
+        return 8
+    elseif path == 3 then
+        if stage == 0 then
+            return 2
+        elseif stage == 1 then
+            return 6
+        endif
+        return 7
+    endif
+    return 0
+endfunction
+
+function WC3Poc_CareerDuty takes player p, integer i, integer n, unit u, integer port, integer stage returns boolean
+    local integer key = i * 8 + n
+    local integer path = WC3PocCareerPath[key]
+    local integer row = WC3Poc_WarehouseRow(i, port)
+    local integer rice = port * 16 + 1
+    local integer f = WC3PocPoliticalOwner[port]
+    if port <= 0 or stage != WC3PocCareerStage[key] or port != WC3Poc_CareerDutyPort(path, stage) or not WC3Poc_CareerLive(p, i, n, u) or WC3Poc_FindPortMatching(p, u, port) != port or not WC3Poc_PoliticalTradeOpen(p, port) then
+        return false
+    endif
+    if path == 1 then
+        if not WC3PocExploreCharted[i * 32 + port] then
+            return false
+        endif
+    elseif path == 2 then
+        if not WC3Poc_WarehouseAccess(p, i, port) or WC3Poc_WarehouseKindCount(row, 1) < 1 or WC3PocMarketOffer[rice] >= WC3PocOfferCap[rice] then
+            return false
+        endif
+        call WC3Poc_WarehouseSpend(row, 1, 1)
+        set WC3PocMarketOffer[rice] = WC3PocMarketOffer[rice] + 1
+    elseif path == 3 then
+        if f <= 0 or WC3PocFactionSeat[f] != port or WC3PocCoastalWar[f] != 0 or WC3PocPortRespect[i * 32 + port] < 5 or not WC3Poc_StoryCost(p, 8, 0) then
+            return false
+        endif
+        set WC3PocPortRespect[i * 32 + port] = WC3PocPortRespect[i * 32 + port] + 1
+    else
+        return false
+    endif
+    set WC3PocCareerStage[key] = stage + 1
+    if stage == 2 then
+        call WC3Poc_Say(p, "Career completed. The specialist service is now available from this companion's growth page.")
+    else
+        call WC3Poc_Say(p, "Career service recorded. The next harbor is now available.")
+    endif
+    return true
+endfunction
+
+// Receipt is a warehouse row position plus one, a company key, or a faction.
+function WC3Poc_CareerReceipt takes player p, integer i, integer n, unit u, integer port returns integer
+    local integer key = i * 8 + n
+    local integer path = WC3PocCareerPath[key]
+    local integer row = WC3Poc_WarehouseRow(i, port)
+    local integer slot = 0
+    local integer box = row * 8
+    local integer f = WC3PocPoliticalOwner[port]
+    local unit company = null
+    if port <= 0 or WC3PocCareerStage[key] != 3 or not WC3Poc_CareerLive(p, i, n, u) or WC3Poc_FindPortMatching(p, u, port) != port or not WC3Poc_PoliticalTradeOpen(p, port) then
+        return 0
+    endif
+    if path == 1 and (port == 2 or port == 5) and not WC3PocCareerCharterPaid[i * 32 + port] and WC3PocMarketDemand[port * 16 + 4] > 0 and WC3Poc_WarehouseAccess(p, i, port) then
+        loop
+            exitwhen slot >= WC3PocWarehouseCount[row]
+            if WC3PocWarehouseGood[box + slot] == 4 and WC3PocWarehouseOrigin[box + slot] == 6 and WC3PocWarehouseBasis[box + slot] > 0 then
+                return slot + 1
+            endif
+            set slot = slot + 1
+        endloop
+    elseif path == 2 and WC3PocCareerSupplyAfter[i] <= WC3PocCouncilRounds and WC3Poc_WarehouseAccess(p, i, port) and WC3Poc_WarehouseKindCount(row, 1) > 0 then
+        set slot = i * 8 + 1
+        loop
+            exitwhen slot > i * 8 + 4
+            set company = WC3PocCompanyUnit[slot]
+            if WC3PocCompanyRations[slot] >= 1 and WC3PocCompanyRations[slot] <= 6 and WC3Poc_CrewAlive(company, p) and WC3Poc_FindPortMatching(p, company, port) == port then
+                set company = null
+                return slot
+            endif
+            set slot = slot + 1
+        endloop
+    elseif path == 3 and f > 0 and WC3PocFactionSeat[f] == port and not WC3PocCareerRecognitionExtended[i * 16 + f] and WC3Poc_RecognitionLeft(i, f) > 0 then
+        return f
+    endif
+    set company = null
+    return 0
+endfunction
+
+function WC3Poc_CareerTerms takes integer i, integer path, integer port, integer receipt returns integer
+    if path == 1 then
+        return WC3PocWarehouseBasis[WC3Poc_WarehouseRow(i, port) * 8 + receipt - 1]
+    elseif path == 2 then
+        return WC3PocCompanyRations[receipt]
+    endif
+    return WC3PocRecognitionUntil[i * 16 + receipt]
+endfunction
+
+function WC3Poc_CareerReward takes player p, integer i, integer n, unit u, integer port, integer receipt, integer terms, unit company returns boolean
+    local integer path = WC3PocCareerPath[i * 8 + n]
+    local integer row = WC3Poc_WarehouseRow(i, port)
+    if receipt <= 0 or receipt != WC3Poc_CareerReceipt(p, i, n, u, port) or terms != WC3Poc_CareerTerms(i, path, port, receipt) then
+        return false
+    endif
+    if path == 1 then
+        if not WC3Poc_StoryCost(p, -38, 0) then
+            return false
+        endif
+        set WC3PocCareerCharterPaid[i * 32 + port] = true
+        set WC3PocMarketDemand[port * 16 + 4] = WC3PocMarketDemand[port * 16 + 4] - 1
+        call WC3Poc_WarehouseRemove(row, receipt - 1)
+        call WC3Poc_Say(p, "Pilot charter settled: 38 gold, one lawful Ryukyu sailcloth lot delivered.")
+    elseif path == 2 then
+        if company == null or WC3PocCompanyUnit[receipt] != company or not WC3Poc_StoryCost(p, 18, 0) then
+            return false
+        endif
+        set WC3PocCareerSupplyAfter[i] = WC3PocCouncilRounds + 2
+        call WC3Poc_WarehouseSpend(row, 1, 1)
+        set WC3PocCompanyRations[receipt] = terms + 4
+        call WC3Poc_DoctrineLandApply(i, receipt)
+        call WC3Poc_Say(p, "Depot order supplied 4 rations to the quoted company.")
+    elseif path == 3 then
+        if not WC3Poc_StoryCost(p, 24, 4) then
+            return false
+        endif
+        set WC3PocCareerRecognitionExtended[i * 16 + receipt] = true
+        set WC3PocRecognitionUntil[i * 16 + receipt] = terms + 4
+        call WC3Poc_Say(p, "Recognition extended by 4 council rounds for that faction.")
+    else
+        return false
+    endif
+    return true
+endfunction

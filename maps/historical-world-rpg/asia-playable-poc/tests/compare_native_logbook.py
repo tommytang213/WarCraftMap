@@ -184,7 +184,7 @@ def last_snapshot(text):
         if label[0] == 41 and (label != (41, 0) or not re.fullmatch(r"[0-3]{2}000[0-3]0[0-3]000", data)):
             raise ValueError(f"invalid land watch attempts: {label}")
         if label[0] == 42:
-            if label != (42, 0) or len(parts) != 3 or len({len(v) for v in parts}) != 1 or len(parts[0]) not in {15, 21, 25} or not re.fullmatch(r"[01]+,[01]+,[0-4]+", data):
+            if label != (42, 0) or len(parts) != 3 or len({len(v) for v in parts}) != 1 or len(parts[0]) not in {15, 21, 25} or not re.fullmatch(r"[01]+,[0-2]+,[0-4]+", data):
                 raise ValueError("missing or invalid accessory slot state")
             owned, refined, wear = parts
             in_use = [c for c in wear if c != "0"]

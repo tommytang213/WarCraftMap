@@ -105,6 +105,7 @@
     integer array WC3PocFaithMenuAffiliation
     integer array WC3PocFaithMenuTier
     integer array WC3PocFaithMenuFaction
+    integer array WC3PocFaithMenuSchoolOffice
     integer array WC3PocFaithMenuHost
     dialog array WC3PocChartMenu
     button array WC3PocChartMenuButton
@@ -214,3 +215,10 @@
     integer array WC3PocLedgerMenuActive
     integer array WC3PocLedgerView
     unit array WC3PocLedgerMenuHero
+    integer array WC3PocGrowthCareerPath
+    integer array WC3PocGrowthCareerStage
+    integer array WC3PocGrowthCareerPort
+    integer array WC3PocGrowthCareerOwner
+    integer array WC3PocGrowthCareerReceipt
+    integer array WC3PocGrowthCareerTerms
+    unit array WC3PocGrowthCareerTarget

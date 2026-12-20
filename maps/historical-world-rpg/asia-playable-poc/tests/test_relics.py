@@ -45,6 +45,7 @@ class RelicTests(unittest.TestCase):
         s["WC3PocRelicName"][1] = "Tide Table"
         s["WC3PocCrewName"].update({1:"A", 2:"B"})
         intellect = {"a": 10, "b": 8}
+        strength = {"a": 6, "b": 4}
         port = {"a": 1, "b": 4}
         costs = []
         s["WC3PocRelicPort"][1] = 1
@@ -58,10 +59,11 @@ class RelicTests(unittest.TestCase):
             GetHeroLevel=lambda u: 2, WC3Poc_Say=lambda p, msg: None,
             I2S=str, GetHeroInt=lambda u, bonus: intellect[u],
             SetHeroInt=lambda u, value, hide: intellect.update({u:value}),
-            SetHeroStr=lambda *a: None, GetHeroStr=lambda *a: 0,
+            SetHeroStr=lambda u, value, hide: strength.update({u:value}),
+            GetHeroStr=lambda u, bonus: strength[u],
             SetHeroAgi=lambda *a: None, GetHeroAgi=lambda *a: 0,
         )
-        run_functions(s, [(SOURCE, "WC3Poc_Relic"+name) for name in ("Effect", "Equip", "Refine", "Unequip")])
+        run_functions(s, [(SOURCE, "WC3Poc_Relic"+name) for name in ("Effect", "MasterStat", "MasterLabel", "SlotStat", "Apply", "Equip", "Refine", "Unequip")])
         equip = s["WC3Poc_RelicEquip"]
         equip(0, 0, 1, 1)
         equip(0, 0, 1, 2)
@@ -93,6 +95,23 @@ class RelicTests(unittest.TestCase):
         self.assertEqual(s["WC3PocRelicRefined"][1], 1)
         equip(0, 0, 1, 2)
         self.assertEqual(intellect, {"a": 10, "b": 12})
+        s["WC3PocResearchStage"][0] = 3
+        refine(0, 0, 1)  # No tier 3 workshop yet.
+        self.assertEqual(costs, [(0,65,10)])
+        s["WC3PocCivicLevel"][1] = 3
+        refine(0, 0, 1)
+        refine(0, 0, 1)
+        self.assertEqual(costs, [(0,65,10), (0,120,18)])
+        self.assertEqual(intellect, {"a": 10, "b": 12})
+        self.assertEqual(strength, {"a": 6, "b": 5})
+        self.assertEqual(s["WC3PocRelicWearer"][1], 2)
+        self.assertEqual(s["WC3PocRelicRefined"][1], 2)
+        equip(0, 0, 1, 1)
+        self.assertEqual((intellect, strength), ({"a": 14, "b": 8}, {"a": 7, "b": 4}))
+        store(0, 0, 1)
+        self.assertEqual((intellect, strength), ({"a": 10, "b": 8}, {"a": 6, "b": 4}))
+        equip(0, 0, 1, 2)
+        self.assertEqual((intellect, strength), ({"a": 10, "b": 12}, {"a": 6, "b": 5}))
 
 
     def test_higher_relic_indices_are_private_and_branch_unlock_is_exact(self):
@@ -151,6 +170,7 @@ class RelicTests(unittest.TestCase):
         s["WC3PocRelicValue"][1] = 3
         s["WC3PocRelicRefined"][1] = 1
         s["WC3PocRelicName"][1] = "Chart"
+        s["WC3PocRelicStat"][1] = 3
         calls = []
         bag = ["Quest letter", None, "Map"]
         s.update(WC3PocCrewCount=4, GetPlayerId=int, I2S=str, GetItemName=str,
@@ -159,7 +179,7 @@ class RelicTests(unittest.TestCase):
                  WC3Poc_GearStat=lambda coat,kit,n: 2 if n == coat else 0,
                  UnitInventorySize=lambda u: len(bag), UnitItemInSlot=lambda u,n:bag[n])
         run_functions(s, [(SOURCE, "WC3Poc_ReadNativeBag")] +
-                         [(SOURCE, "WC3Poc_Relic"+name) for name in ("StatLabel","Slots")])
+                         [(SOURCE, "WC3Poc_Relic"+name) for name in ("StatLabel","SlotStat","MasterStat","MasterLabel","Line","Slots")])
         report = s["WC3Poc_RelicSlots"]
         report(0,1)
         self.assertIn((0,"Bag slot 1: Quest letter"),calls)
@@ -189,17 +209,17 @@ class RelicTests(unittest.TestCase):
             CrewUnit={1:"pilot",2:"guard"}, CrewName={1:"Pilot",2:"Guard"},
             RelicAtCrew={1:1,2:2}, RelicOwned={1:True,2:True},
             RelicWearer={1:1,2:2}, RelicStat={1:1,2:3}, RelicValue={1:3,2:4},
-            RelicRefined={1:1,2:1}, RelicName={1:"Coat pin",2:"Archive seal"},
+            RelicRefined={1:2,2:2}, RelicName={1:"Coat pin",2:"Archive seal"},
             RelicLevel={2:6},
         ).items()}
         messages = []
         s.update(WC3Poc_CrewAlive=lambda u,p:u in ("pilot","guard") and p==0,
                  GetHeroLevel=lambda u:4,I2S=str,WC3Poc_Say=lambda p,m:messages.append((p,m)))
-        run_functions(s,[(SOURCE,"WC3Poc_Relic"+name) for name in ("SlotStat","Compare")])
+        run_functions(s,[(SOURCE,"WC3Poc_Relic"+name) for name in ("MasterStat","SlotStat","Compare")])
         compare = s["WC3Poc_RelicCompare"]
         compare(0,0,2,1)
         self.assertEqual(messages,[(0,"Archive seal | required level 6, companion level 4."),
-            (0,"Preview accessory slot only, change to STR / AGI / INT: -4 / 0 / 5."),
+            (0,"Preview accessory slot only, change to STR / AGI / INT: -3 / -1 / 5."),
             (0,"Its current wearer: Guard. Actual transfer requires both living companions at the same open port.")])
         compare(0,0,2,2)
         self.assertIn((0,"Preview accessory slot only, change to STR / AGI / INT: 0 / 0 / 0."),messages)
@@ -207,7 +227,7 @@ class RelicTests(unittest.TestCase):
         self.assertEqual(messages[-1][0],1)
         self.assertNotIn("Seal",messages[-1][1])
         self.assertEqual(dict(s["WC3PocRelicWearer"]),{1:1,2:2,34:0})
-        self.assertEqual(dict(s["WC3PocRelicRefined"]),{1:1,2:1})
+        self.assertEqual(dict(s["WC3PocRelicRefined"]),{1:2,2:2})
 
     def test_selected_original_bag_requires_single_visible_owned_unit(self):
         calls = []
@@ -274,12 +294,12 @@ class RelicTests(unittest.TestCase):
             GetEventPlayerChatString=lambda: command[0], StringLength=len,
             SubString=lambda value, start, stop: value[start:stop],
             WC3Poc_RelicAvailable=lambda player, relic: player == 1 and relic == 21,
-            WC3Poc_RelicStatLabel=lambda relic: "INT",
+            WC3PocRelicStat=defaultdict(lambda: 3),
             WC3Poc_Say=lambda player, message: messages.append((player, message)),
         )
         for name in ("SelectedBag", "Slots", "Claim", "Unequip", "Refine", "Compare", "Equip"):
             state["WC3Poc_Relic" + name] = lambda *args, op=name: actions.append((op, args))
-        run_functions(state, [(SOURCE, "WC3Poc_Relic" + n) for n in ("Page", "Chat")])
+        run_functions(state, [(SOURCE, "WC3Poc_Relic" + n) for n in ("StatLabel","SlotStat","MasterStat","MasterLabel","Line","Page", "Chat")])
         chat = state["WC3Poc_RelicChat"]
         chat()
         self.assertEqual([int(msg.split(".")[0]) for _, msg in messages if ". Accessory " in msg], list(range(1, 7)))

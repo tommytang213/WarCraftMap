@@ -570,7 +570,7 @@ class PanelTests(unittest.TestCase):
                WC3Poc_BranchStudyBlock=lambda *_:block[0],WC3Poc_BranchStudyPrice=lambda *_:gold[0],
                WC3PocResearchMenuGold={0:70},WC3PocResearchMenuLumber={0:10},
                WC3PocBranchStudyLumber={4:10},WC3Poc_PoliticalTradeOpen=lambda *_:True,
-               WC3Poc_CivicStudyPrice=lambda *_:gold[0],WC3PocTechLumber={2:10},
+               WC3Poc_CivicStudyLocalPrice=lambda *_:gold[0],WC3PocTechLumber={2:10},
                WC3Poc_CivicStudy=lambda *a:calls.append(("civic",*a)),
                WC3Poc_StudyBranch=lambda *a:calls.append(("branch",*a)),
                WC3Poc_ResearchMenuShow=lambda *a:calls.append(("show",*a)))
@@ -796,6 +796,8 @@ class PanelTests(unittest.TestCase):
                WC3Poc_FaithGrant=lambda *a:calls.append(("grant",*a)),
                WC3Poc_FaithCivic=lambda *_:None,WC3Poc_FaithHistoryRead=lambda *_:None,
                WC3Poc_FaithBoard=lambda *_:None)
+        g["WC3Poc_SchoolFundOpen"]=lambda *_:False
+        g["WC3Poc_SchoolFundOffer"]=lambda *_:False
         run_functions(g,[(SRC,"WC3Poc_FaithMenuAction")])
         act=g["WC3Poc_FaithMenuAction"]
         self.assertEqual(act(0,0,-10,3,3),-11)

@@ -432,9 +432,10 @@ class StoryIntegrationTests(unittest.TestCase):
         g = self.s
         for field in ("FaithCivicGrant", "FreePort", "Steward", "Commonwealth",
                       "CommonwealthTreasury", "Allegiance", "PoliticalPressure",
-                      "Faith", "CommonwealthMember"):
+                      "Faith", "CommonwealthMember", "SchoolFundDonor", "PortCount"):
             g["WC3Poc" + field] = defaultdict(int)
-        run_functions(g, [(SRC / "commonwealth.j", "WC3Poc_Commonwealth" + name)
+        g["WC3PocPortCount"] = 11
+        run_functions(g, [(SRC / "commonwealth.j", "WC3Poc_SchoolFundClear")] + [(SRC / "commonwealth.j", "WC3Poc_Commonwealth" + name)
                           for name in ("Capital", "Governs")] +
                          [(SRC / "faith.j", "WC3Poc_FaithCivic")])
         grant = g["WC3Poc_FaithCivic"]

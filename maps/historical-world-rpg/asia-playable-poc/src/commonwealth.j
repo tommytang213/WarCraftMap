@@ -1,3 +1,14 @@
+function WC3Poc_SchoolFundClear takes integer i returns nothing
+    local integer port = 1
+    loop
+        exitwhen port > WC3PocPortCount
+        if WC3PocSchoolFundDonor[port] == i + 1 then
+            set WC3PocSchoolFundDonor[port] = 0
+        endif
+        set port = port + 1
+    endloop
+endfunction
+
 function WC3Poc_PolityFormsInit takes nothing returns nothing
     // @POLITY_FORM_CATALOG@
 endfunction
@@ -61,6 +72,7 @@ function WC3Poc_CommonwealthClose takes integer i returns nothing
     local integer f = 1
     set WC3PocPirateCharter[i] = false
     set WC3PocFaithCivicGrant[i] = false
+    call WC3Poc_SchoolFundClear(i)
     set WC3PocCommonwealthAutoRice[i] = false
     set WC3PocCommonwealthAutoRepair[i] = false
     set WC3PocCommonwealth[i] = false

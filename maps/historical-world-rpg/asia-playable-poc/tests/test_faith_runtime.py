@@ -13,7 +13,7 @@ class FaithRuntimeTests(unittest.TestCase):
         fields = (
             "Faith FaithSupport FaithHost FaithShare FaithName FaithCap FaithReliefProfile FaithPatron "
             "FaithChangedAt FaithChanges FaithHistory CivicLevel PoliticalPressure PoliticalOwner "
-            "FactionSeat FactionName CoastalWar Allegiance PortRespect FaithCivicGrant FreePort FreeFormerFaction Steward Commonwealth CommonwealthTreasury CommonwealthMember"
+            "FactionSeat FactionName CoastalWar Allegiance PortRespect FaithCivicGrant SchoolFundDonor FreePort FreeFormerFaction Steward Commonwealth CommonwealthTreasury CommonwealthMember"
         )
         self.s = {f"WC3Poc{field}": defaultdict(int) for field in fields.split()}
         for field, vals in {
@@ -32,7 +32,7 @@ class FaithRuntimeTests(unittest.TestCase):
                       ModuloInteger=lambda a, b: a % b, WC3PocCouncilRounds=4,
                       WC3PocPortCount=2, WC3PocFactionCount=2, WC3Poc_StoryCost=self.pay,
                       WC3Poc_PoliticalTradeOpen=lambda p, port: self.access, WC3Poc_Say=lambda *_: None)
-        run_functions(self.s, [(SOURCE, "WC3Poc_" + n) for n in (
+        run_functions(self.s, [(SOURCE.with_name("commonwealth.j"), "WC3Poc_SchoolFundClear")] + [(SOURCE, "WC3Poc_" + n) for n in (
             "FaithInfluence", "FaithPercent", "FaithRelief", "FaithChange", "FaithSponsor", "FaithCivic", "FaithBoard", "FaithHistoryRead", "FaithPersonal", "FaithGrant", "FaithChat"
         )] + [(SOURCE.with_name("commonwealth.j"), "WC3Poc_Commonwealth" + n)
               for n in ("Capital", "Governs")])

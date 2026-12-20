@@ -10,3 +10,6 @@ integer array WC3PocFaithChangedAt
 integer array WC3PocFaithChanges
 integer array WC3PocFaithHistory
 boolean array WC3PocFaithCivicGrant
+integer array WC3PocSchoolFundDonor
+integer array WC3PocSchoolFundUntil
+integer array WC3PocSchoolFundOffice

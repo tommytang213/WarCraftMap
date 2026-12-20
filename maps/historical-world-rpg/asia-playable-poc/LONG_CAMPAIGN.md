@@ -483,3 +483,27 @@ with three existing charts and open berths required. Its exact registered
 Signal Cutter must report in order at all three stops. Returning earns two
 bounded navigation marks on that hull, no gold or trust. The private build
 checks the water corridor for each leg; no claim of engine navigation time.
+
+### Companion careers after mastery
+
+At native level 90, an oathbound named companion can enroll at their home port
+from the Growth menu. The choice is permanent for that companion. Their next
+posting is visible in the same menu. Complete 3 distinct services with that
+same living companion; level 100 does not stop this progression.
+
+- **Navigator:** certify charted harbor approaches at Ryukyu, Tayouan and
+  Nagasaki. Unlock two premium freight charters: once each at Quanzhou and
+  Tayouan, deliver 1 locally stored, lawful sailcloth lot purchased in Ryukyu
+  for 38 gold, where there is actual local demand.
+- **Quartermaster:** donate 1 stored lawful rice lot to a market with room at
+  Guangzhou, Quanzhou and Manila. Unlock depot orders: 18 gold and 1 stored
+  rice lot buy 4 rations for the quoted company at the same open port. The
+  company needs 1–6 rations; there is one order per captain per 2 rounds.
+- **Envoy:** file at the open original faction seats in Quanzhou, Ryukyu and
+  Hue. Each filing costs 8 gold, needs 5 local trust, and records 1 more.
+  Unlock a one-time extension per faction: where recognition already exists,
+  pay 24 gold and 4 lumber at that faction's open seat for 4 additional rounds.
+
+The exact companion, port authority, career stage, and specialist terms are
+rechecked at confirmation. No original level, bag, promotion, XP or revival
+settings change. Native save/reload and late-game balance are not yet verified.

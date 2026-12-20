@@ -1424,6 +1424,9 @@ function WC3Poc_GrowthShow takes player p, integer i, integer n, boolean ship, i
     local integer k = 0
     local integer current = 0
     local integer spent = WC3PocProgressStr[key] + WC3PocProgressAgi[key] + WC3PocProgressInt[key]
+    local integer path = 0
+    local integer stage = 0
+    local integer receipt = 0
     local string label = "Growth and local recovery"
     local unit u = WC3PocCrewUnit[key]
     call DialogClear(WC3PocGrowthMenu[i])
@@ -1438,6 +1441,9 @@ function WC3Poc_GrowthShow takes player p, integer i, integer n, boolean ship, i
     set WC3PocGrowthWitness[i] = null
     set WC3PocGrowthGold[i] = 0
     set WC3PocGrowthBerth[i] = 0
+    set WC3PocGrowthCareerPort[i] = 0
+    set WC3PocGrowthCareerReceipt[i] = 0
+    set WC3PocGrowthCareerTarget[i] = null
     if ship then
         set u = WC3PocShip[key]
         set WC3PocGrowthBerth[i] = WC3PocLastBerthPort[key]
@@ -1455,7 +1461,60 @@ function WC3Poc_GrowthShow takes player p, integer i, integer n, boolean ship, i
             endif
         elseif IsUnitType(u, UNIT_TYPE_HERO) then
             set WC3PocGrowthEarned[i] = WC3Poc_ProgressEarned(u)
-            if pending >= 1 and pending <= 3 then
+            if pending >= 9 and pending <= 13 and WC3Poc_CareerLive(p, i, n, u) then
+                set path = WC3PocCareerPath[key]
+                set stage = WC3PocCareerStage[key]
+                set WC3PocGrowthCareerPath[i] = path
+                set WC3PocGrowthCareerStage[i] = stage
+                if pending <= 11 and path == 0 then
+                    set WC3PocGrowthCareerPort[i] = port
+                    set label = "Choose this permanent career: " + WC3Poc_CareerName(pending - 8)
+                    if WC3Poc_FindPortMatching(p, u, port) == port and WC3Poc_PoliticalTradeOpen(p, port) then
+                        call WC3Poc_GrowthAdd(i, 7, "Confirm career enrollment")
+                    endif
+                elseif pending == 12 and path > 0 and stage < 3 then
+                    set port = WC3Poc_CareerDutyPort(path, stage)
+                    set WC3PocGrowthCareerPort[i] = port
+                    set label = WC3PocPortName[port] + " | Career service"
+                    if path == 1 then
+                        call WC3Poc_Say(p, "Bring this companion to the charted open harbor to certify its approach.")
+                    elseif path == 2 then
+                        call WC3Poc_Say(p, "Donate 1 stored lawful rice lot to the public market. The shelf must have space.")
+                    else
+                        call WC3Poc_Say(p, "File the local petition for 8 gold. It requires 5 local trust and records 1 more.")
+                    endif
+                    if WC3Poc_FindPortMatching(p, u, port) == port and WC3Poc_PoliticalTradeOpen(p, port) then
+                        call WC3Poc_GrowthAdd(i, 7, "Confirm this career service")
+                    endif
+                elseif pending == 13 and path > 0 and stage == 3 then
+                    set port = WC3Poc_FindPort(p, u)
+                    set WC3PocGrowthCareerPort[i] = port
+                    set receipt = WC3Poc_CareerReceipt(p, i, n, u, port)
+                    set WC3PocGrowthCareerReceipt[i] = receipt
+                    if path == 1 then
+                        set label = "Pilot charter: 38 gold for 1 Ryukyu sailcloth lot"
+                        call WC3Poc_Say(p, "Deliver from your local warehouse at Quanzhou or Tayouan, once per harbor. The market must be buying sailcloth.")
+                    elseif path == 2 then
+                        set label = "Depot order: 18 gold and 1 stored rice lot for 4 rations"
+                        if receipt > 0 then
+                            set WC3PocGrowthCareerTarget[i] = WC3PocCompanyUnit[receipt]
+                            set label = GetUnitName(WC3PocGrowthCareerTarget[i]) + " | " + label
+                        endif
+                        call WC3Poc_Say(p, "The first eligible local company needs 1 to 6 rations. Orders are limited to one per captain every 2 rounds.")
+                    else
+                        set label = "Recognition extension: 24 gold and 4 lumber for 4 rounds"
+                        call WC3Poc_Say(p, "Return to a foreign seat that currently recognizes your commonwealth. One extension per faction.")
+                    endif
+                    if receipt > 0 then
+                        set WC3PocGrowthCareerTerms[i] = WC3Poc_CareerTerms(i, path, port, receipt)
+                        call WC3Poc_GrowthAdd(i, 7, "Confirm the specialist service")
+                    else
+                        call WC3Poc_Say(p, "The specialist service is not available here under the current terms.")
+                    endif
+                endif
+                set WC3PocGrowthCareerOwner[i] = WC3PocPoliticalOwner[WC3PocGrowthCareerPort[i]]
+                call WC3Poc_GrowthAdd(i, 8, "Return without committing the career order")
+            elseif pending >= 1 and pending <= 3 then
                 set label = WC3PocCrewName[n] + " | Permanently allocate 1 point: " + WC3Poc_GrowthStat(pending)
                 call WC3Poc_GrowthAdd(i, 7, "Confirm the displayed recovery or allocation")
                 call WC3Poc_GrowthAdd(i, 8, "Cancel recovery or allocation")
@@ -1485,6 +1544,22 @@ function WC3Poc_GrowthShow takes player p, integer i, integer n, boolean ship, i
                     set k = k + 1
                 endloop
                 call WC3Poc_GrowthAdd(i, 5, "Try local recovery for this stuck companion")
+                if WC3Poc_CareerLive(p, i, n, u) then
+                    set path = WC3PocCareerPath[key]
+                    set stage = WC3PocCareerStage[key]
+                    if path == 0 then
+                        call WC3Poc_GrowthAdd(i, 9, "Review the Navigator career")
+                        call WC3Poc_GrowthAdd(i, 10, "Review the Quartermaster career")
+                        call WC3Poc_GrowthAdd(i, 11, "Review the Envoy career")
+                        call WC3Poc_Say(p, "Enroll at this companion's home port. Navigator opens premium freight, Quartermaster opens depot resupply, and Envoy extends recognition.")
+                    elseif stage < 3 then
+                        set label = label + " | " + WC3Poc_CareerName(path) + " " + I2S(stage) + "/3"
+                        call WC3Poc_GrowthAdd(i, 9, "Review career service at " + WC3PocPortName[WC3Poc_CareerDutyPort(path, stage)])
+                    else
+                        set label = label + " | " + WC3Poc_CareerName(path) + " 3/3"
+                        call WC3Poc_GrowthAdd(i, 10, "Review the unlocked specialist service")
+                    endif
+                endif
             elseif IsUnitType(u, UNIT_TYPE_DEAD) then
                 call WC3Poc_GrowthAdd(i, 4, "Review revival at the home port")
             endif
@@ -1501,6 +1576,9 @@ function WC3Poc_GrowthAction takes player p, integer i, integer action returns n
     local integer key = i * 8 + n
     local integer port = WC3PocCrewPort[n]
     local integer pending = WC3PocGrowthPending[i]
+    local integer path = WC3PocCareerPath[key]
+    local integer stage = WC3PocCareerStage[key]
+    local boolean committed = false
     local unit u = WC3PocGrowthUnit[i]
     if action == 0 then
         call DialogDisplay(p, WC3PocHarborPanel[i], true)
@@ -1517,8 +1595,29 @@ function WC3Poc_GrowthAction takes player p, integer i, integer action returns n
             call WC3Poc_GrowthShow(p, i, n, false, 0)
         elseif pending == 0 and action == 5 then
             call WC3Poc_RecoveryUnstuck(p, i, n)
+        elseif pending == 0 and action >= 9 and action <= 11 and WC3Poc_CareerLive(p, i, n, u) then
+            if path == 0 then
+                call WC3Poc_GrowthShow(p, i, n, false, action)
+            elseif action == 9 and stage < 3 then
+                call WC3Poc_GrowthShow(p, i, n, false, 12)
+            elseif action == 10 and stage == 3 then
+                call WC3Poc_GrowthShow(p, i, n, false, 13)
+            endif
         elseif action == 7 then
-            if pending >= 1 and pending <= 3 and WC3Poc_ProgressEarned(u) == WC3PocGrowthEarned[i] and WC3PocGrowthStr[i] == WC3PocProgressStr[key] and WC3PocGrowthAgi[i] == WC3PocProgressAgi[key] and WC3PocGrowthInt[i] == WC3PocProgressInt[key] then
+            if pending >= 9 and pending <= 13 then
+                if path == WC3PocGrowthCareerPath[i] and stage == WC3PocGrowthCareerStage[i] and WC3PocGrowthCareerOwner[i] == WC3PocPoliticalOwner[WC3PocGrowthCareerPort[i]] then
+                    if pending <= 11 and path == 0 and port == WC3PocGrowthCareerPort[i] then
+                        set committed = WC3Poc_CareerEnroll(p, i, n, u, pending - 8)
+                    elseif pending == 12 then
+                        set committed = WC3Poc_CareerDuty(p, i, n, u, WC3PocGrowthCareerPort[i], stage)
+                    elseif pending == 13 then
+                        set committed = WC3Poc_CareerReward(p, i, n, u, WC3PocGrowthCareerPort[i], WC3PocGrowthCareerReceipt[i], WC3PocGrowthCareerTerms[i], WC3PocGrowthCareerTarget[i])
+                    endif
+                endif
+                if not committed then
+                    call WC3Poc_Say(p, "The companion, location, or career terms no longer qualify. Nothing changed.")
+                endif
+            elseif pending >= 1 and pending <= 3 and WC3Poc_ProgressEarned(u) == WC3PocGrowthEarned[i] and WC3PocGrowthStr[i] == WC3PocProgressStr[key] and WC3PocGrowthAgi[i] == WC3PocProgressAgi[key] and WC3PocGrowthInt[i] == WC3PocProgressInt[key] then
                 call WC3Poc_ProgressSpend(p, u, key, pending)
             elseif pending == 4 and WC3PocGrowthGold[i] == WC3Poc_ProgressReviveGold(p, u) and WC3PocGrowthWitness[i] != null and WC3Poc_FindPortMatching(p, null, port) == port and WC3PocPortVisitor[i] == WC3PocGrowthWitness[i] then
                 call WC3Poc_ProgressRevive(p, u, n)
@@ -1978,7 +2077,12 @@ function WC3Poc_FaithMenuShow takes player p, integer i, integer selection, inte
     set WC3PocFaithMenuHost[i] = host
     set WC3PocFaithMenuTier[i] = WC3PocFaithSupport[i]
     set WC3PocFaithMenuFaction[i] = f
-    if selection == -11 then
+    if selection == -12 then
+        call DialogSetMessage(WC3PocResearchMenu[i], "Fund one local tuition scholarship for 9 public gold?")
+        call WC3Poc_Say(p, "Any affiliation may use it here for 12 rounds. Only the best discount applies.")
+        call WC3Poc_ResearchMenuAdd(i, 13, "Confirm the school scholarship")
+        call WC3Poc_ResearchMenuAdd(i, 15, "Cancel scholarship funding")
+    elseif selection == -11 then
         call DialogSetMessage(WC3PocResearchMenu[i], "Leave your current affiliation?")
         call WC3Poc_Say(p, "Previous support is not refunded or transferred.")
         call WC3Poc_ResearchMenuAdd(i, 3, "Confirm leaving your affiliation")
@@ -2016,6 +2120,9 @@ function WC3Poc_FaithMenuShow takes player p, integer i, integer selection, inte
                 call WC3Poc_ResearchMenuAdd(i, 9, "Fund both networks (9 public gold)")
             endif
         endif
+        if WC3Poc_SchoolFundOffer(i, port) then
+            call WC3Poc_ResearchMenuAdd(i, 13, "Preview Open School Fund")
+        endif
         call WC3Poc_ResearchMenuAdd(i, 11, "View affiliation history")
         call WC3Poc_ResearchMenuAdd(i, 12, "Read local communities and influence")
         call WC3Poc_ResearchMenuAdd(i, 21, "Back to research")
@@ -2027,6 +2134,13 @@ function WC3Poc_FaithMenuAction takes player p, integer i, integer selection, in
         return 0
     elseif port != WC3PocResearchMenuPort[i] or WC3PocFaith[i] != WC3PocFaithMenuAffiliation[i] or WC3PocFaithHost[port] != WC3PocFaithMenuHost[i] or WC3PocAllegiance[i] != WC3PocFaithMenuFaction[i] then
         return -10
+    elseif selection == -12 then
+        if action == 13 and WC3PocFaithMenuSchoolOffice[i] == WC3PocOfficeTurnover[port] then
+            call WC3Poc_SchoolFundOpen(p, i, port)
+        endif
+    elseif action == 13 and WC3Poc_SchoolFundOffer(i, port) then
+        set WC3PocFaithMenuSchoolOffice[i] = WC3PocOfficeTurnover[port]
+        return -12
     elseif selection == -11 then
         if action == 3 then
             call WC3Poc_FaithPersonal(p, i, port, 3)
@@ -2067,10 +2181,13 @@ function WC3Poc_ResearchMenuShow takes player p, integer i, integer selection re
         call WC3Poc_FaithMenuShow(p, i, selection, port)
     elseif selection == -1 and tier > 0 then
         call DialogSetMessage(WC3PocResearchMenu[i], WC3PocTechTitle[tier] + " | " + WC3PocPortName[port])
+        if WC3Poc_SchoolFundCredit(p, port) > 0 then
+            call WC3Poc_Say(p, "A local school scholarship is available. It does not stack with another tuition discount.")
+        endif
         call WC3Poc_CivicStudyNotice(p, tier)
         if WC3PocResearchStage[i] < tier and WC3Poc_PoliticalTradeOpen(p, port) then
             set WC3PocResearchMenuSelected[i] = -tier - 1
-            set WC3PocResearchMenuGold[i] = WC3Poc_CivicStudyPrice(p, tier)
+            set WC3PocResearchMenuGold[i] = WC3Poc_CivicStudyLocalPrice(p, tier, port)
             set WC3PocResearchMenuLumber[i] = WC3PocTechLumber[tier]
             call WC3Poc_ResearchMenuAdd(i, 20, "Fund civic study (gold / lumber): " + I2S(WC3PocResearchMenuGold[i]) + "/" + I2S(WC3PocResearchMenuLumber[i]))
         endif
@@ -2122,7 +2239,7 @@ function WC3Poc_ResearchMenuAction takes player p, integer i, integer action ret
     elseif action == 20 and port > 0 and port == WC3PocResearchMenuPort[i] then
         if selection > 0 and selection <= WC3PocBranchStudyCount and port == WC3PocBranchStudyPort[selection] and WC3Poc_BranchStudyBlock(p, i, selection, year) == 0 and WC3Poc_BranchStudyPrice(selection, year) <= WC3PocResearchMenuGold[i] and WC3PocBranchStudyLumber[selection] <= WC3PocResearchMenuLumber[i] then
             call WC3Poc_StudyBranch(p, port, selection)
-        elseif tier > 0 and selection == -tier - 1 and WC3Poc_PoliticalTradeOpen(p, port) and WC3Poc_CivicStudyPrice(p, tier) <= WC3PocResearchMenuGold[i] and WC3PocTechLumber[tier] <= WC3PocResearchMenuLumber[i] then
+        elseif tier > 0 and selection == -tier - 1 and WC3Poc_PoliticalTradeOpen(p, port) and WC3Poc_CivicStudyLocalPrice(p, tier, port) <= WC3PocResearchMenuGold[i] and WC3PocTechLumber[tier] <= WC3PocResearchMenuLumber[i] then
             call WC3Poc_CivicStudy(p, port)
         endif
         set selection = 0
@@ -3206,7 +3323,7 @@ function WC3Poc_AccessoryShow takes player p, integer i, integer page, integer n
             call WC3Poc_AccessoryAdd(i, 8, "Next accessory page")
         endif
     else
-        set label = WC3PocRelicName[n] + " | " + WC3PocRelicGrade[n] + " | +" + I2S(WC3PocRelicValue[n] + WC3PocRelicRefined[slot]) + " " + WC3Poc_RelicStatLabel(n)
+        set label = WC3PocRelicName[n] + " | " + WC3PocRelicGrade[n] + " | " + WC3Poc_RelicLine(i, n)
         if pending > 0 then
             if pending == 1 then
                 set port = WC3Poc_FindPort(p, u)
@@ -3223,7 +3340,11 @@ function WC3Poc_AccessoryShow takes player p, integer i, integer page, integer n
                 set label = "Store accessory: " + WC3PocRelicName[n]
                 set WC3PocAccessoryWitness[i] = prior
             else
-                set label = "Refine for 65 gold and 10 lumber: " + WC3PocRelicName[n]
+                if WC3PocRelicRefined[slot] == 1 then
+                    set label = "Masterwork: 120 gold, 18 lumber; research/workshop tier 3 | " + WC3Poc_RelicMasterLabel(n)
+                else
+                    set label = "Refine for 65 gold and 10 lumber: " + WC3PocRelicName[n]
+                endif
                 if WC3Poc_FindPortMatching(p, null, port) == port then
                     set WC3PocAccessoryWitness[i] = WC3PocPortVisitor[i]
                 endif
@@ -3256,6 +3377,8 @@ function WC3Poc_AccessoryShow takes player p, integer i, integer page, integer n
             endif
             if WC3PocRelicRefined[slot] == 0 then
                 call WC3Poc_AccessoryAdd(i, 16, "Review workshop refinement")
+            elseif WC3PocRelicRefined[slot] == 1 then
+                call WC3Poc_AccessoryAdd(i, 16, "Review the masterwork upgrade")
             endif
             call WC3Poc_AccessoryAdd(i, 17, "Back to the collection")
         endif

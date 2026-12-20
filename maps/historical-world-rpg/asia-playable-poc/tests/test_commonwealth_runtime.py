@@ -13,7 +13,7 @@ class CommonwealthTests(unittest.TestCase):
     def setUp(self):
         self.s = {f"WC3Poc{k}": defaultdict(int, d) for k, d in {
             "FreePort": {0: 4}, "FreeFormerFaction": {4: 1}, "PoliticalOwner": {},
-            "Steward": {4: 1}, "Allegiance": {}, "Commonwealth": {}, "CommonwealthTreasury": {}, "FaithCivicGrant": {},
+            "Steward": {4: 1}, "Allegiance": {}, "Commonwealth": {}, "CommonwealthTreasury": {}, "FaithCivicGrant": {}, "SchoolFundDonor": {},
             "CommonwealthAutoRice": {}, "CommonwealthAutoRepair": {}, "CommonwealthReliefRound": {}, "CommonwealthMember": {}, "CommonwealthForm": {}, "PirateCharter": {}, "HavenPort": {}, "PirateInfamy": {}, "PiratePrizeCases": {}, "PiratePrizeProceeds": {},
             "PolityFormName": {1: "Harbor Council",2:"Merchant League",3:"Public Granary Compact"},
             "PolityFormLevy": {1:2,2:1,3:3}, "PolityFormCap": {1:18,2:14,3:24},
@@ -28,8 +28,9 @@ class CommonwealthTests(unittest.TestCase):
                       I2S=str, Player=int, IMaxBJ=max, IMinBJ=min, WC3Poc_PoliticalTradeOpen=lambda *_: True,
                       WC3Poc_StoryCost=lambda *args: self.charges.append(args) or True)
         self.s["WC3Poc_OfficeVacate"] = lambda *_: None
+        self.s["WC3PocPortCount"]=11
         run_functions(self.s, [(SRC, f"WC3Poc_Commonwealth{name}") for name in
-                              ("Capital", "Governs", "Federate", "Secede", "Close", "Found", "Amend", "Levy", "Relief", "PortsOpen", "RiceMove", "RiceTransfer", "RiceOrders", "RiceRound")] + [(SRC, "WC3Poc_"+n) for n in ("RecognitionLeft", "RecognitionTariff", "RecognitionSign")])
+                              ("Capital", "Governs", "Federate", "Secede", "Close", "Found", "Amend", "Levy", "Relief", "PortsOpen", "RiceMove", "RiceTransfer", "RiceOrders", "RiceRound")] + [(SRC, "WC3Poc_SchoolFundClear")] + [(SRC, "WC3Poc_"+n) for n in ("RecognitionLeft", "RecognitionTariff", "RecognitionSign")])
         self.found = lambda p,i,port: self.s["WC3Poc_CommonwealthFound"](p,i,port,1,False)
         self.levy = self.s["WC3Poc_CommonwealthLevy"]
         self.relief = self.s["WC3Poc_CommonwealthRelief"]

@@ -53,9 +53,9 @@ class CivicCatalogTests(unittest.TestCase):
                  WC3PocTechTitle={1:"Warehouse",2:"Pilotage"}, WC3PocTechRequires={2:1},
                  WC3PocTechLumber={2:12},WC3PocTechTrust={2:3},WC3PocPortRespect={6:3},
                  WC3PocResearchStage={0:0}, WC3Poc_FaithRelief=lambda p,k,b:b-relief[0],
-                 WC3Poc_Say=lambda p,msg:messages.append(msg), WC3Poc_StoryCost=pay)
+                 WC3Poc_Say=lambda p,msg:messages.append(msg), WC3Poc_StoryCost=pay, IMaxBJ=max, WC3Poc_SchoolFundCredit=lambda *_:0)
         run_functions(g, [(HERE/"src/civic.j", "WC3Poc_"+n)
-                          for n in ("PilotageCredit","CivicStudyPrice","CivicStudyNotice","CivicStudy")])
+                          for n in ("PilotageCredit","CivicStudyPrice","CivicStudyNotice","CivicStudyLocalPrice","CivicStudy")])
         price, study=g["WC3Poc_CivicStudyPrice"],g["WC3Poc_CivicStudy"]
         self.assertEqual((price(0,2),price(1,2),price(0,3)),(73,79,124))
         notice = g["WC3Poc_CivicStudyNotice"]
@@ -106,7 +106,7 @@ class CivicCatalogTests(unittest.TestCase):
             WC3PocTechTrust={2: 3}, WC3PocTechRequires={2: 1},
             WC3PocTechTitle={2: "Pilotage"}, WC3PocPortRespect={6: 6},
             udg_KeJiLeiXing={0: 99}, GetPlayerTechCount=lambda p, tech, exact: 2,
-            WC3Poc_FaithRelief=lambda p, port, gold: gold,
+            WC3Poc_FaithRelief=lambda p, port, gold: gold, IMaxBJ=max, WC3Poc_SchoolFundCredit=lambda *_:0,
             WC3Poc_Say=lambda p, msg: notices.append(msg),
             WC3Poc_StoryCost=lambda p, gold, wood: payments.append((p, gold, wood)) is None,
         )
@@ -126,7 +126,7 @@ class CivicCatalogTests(unittest.TestCase):
             (HERE / "src" / source, "WC3Poc_" + name)
             for source, names in (
                 ("trade_access.j", ("OriginalTradeRestricted", "TradeRestriction", "PoliticalTradeOpen")),
-                ("civic.j", ("CivicChat", "PilotageCredit", "CivicStudy", "CivicStudyPrice")),
+                ("civic.j", ("CivicChat", "PilotageCredit", "CivicStudy", "CivicStudyPrice", "CivicStudyLocalPrice")),
             )
             for name in names
         ])

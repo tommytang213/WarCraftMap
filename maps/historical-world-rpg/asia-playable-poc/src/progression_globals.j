@@ -2,3 +2,9 @@
     integer array WC3PocProgressAgi
     integer array WC3PocProgressInt
     integer array WC3PocProgressMastery
+    unit array WC3PocCareerHero
+    integer array WC3PocCareerPath
+    integer array WC3PocCareerStage
+    boolean array WC3PocCareerCharterPaid
+    integer array WC3PocCareerSupplyAfter
+    boolean array WC3PocCareerRecognitionExtended

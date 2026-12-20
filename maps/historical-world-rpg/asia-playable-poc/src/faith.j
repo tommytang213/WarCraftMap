@@ -101,6 +101,9 @@ function WC3Poc_FaithCivic takes player p, integer i, integer port, boolean fund
         call WC3Poc_Say(p, "The civic grant ended. Previous funding is not refunded.")
     endif
     set WC3PocFaithCivicGrant[i] = fund
+    if not fund then
+        call WC3Poc_SchoolFundClear(i)
+    endif
     return true
 endfunction
 

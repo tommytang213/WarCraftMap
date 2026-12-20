@@ -302,7 +302,11 @@ class NativeReceiptTests(unittest.TestCase):
         old = old.replace("[#40] 99:0:26,82", f"{row}\n[#40] 99:0:27,83")
         moved = old.replace(worn, "000000000000004")
         self.assertEqual([key for key, _, _ in compare(old, moved)], [(42,0)])
-        for invalid in (old.replace(row+"\n", "").replace("27,83","27,82"),
+        mastered = old.replace(refined, "000000000000002").replace("15=1,0", "15=2,0")
+        self.assertEqual([key for key, _, _ in compare(old, mastered)], [(20,0), (42,0)])
+        for invalid in (mastered.replace("15=2,0","15=1,0"),
+                        old.replace(refined,"000000000000003").replace("15=1,0","15=3,0"),
+                        old.replace(row+"\n", "").replace("27,83","27,82"),
                         old.replace(worn, "002000000000002"),
                         old.replace("15=1,0","15=0,0"),
                         old.replace(pocket,pocket[:-1])):

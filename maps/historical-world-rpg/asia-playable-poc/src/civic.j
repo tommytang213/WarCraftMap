@@ -1,3 +1,36 @@
+// Local public bursaries are distinct from personal faith relief.
+function WC3Poc_SchoolFundSite takes integer i, integer port returns boolean
+    return port > 0 and WC3PocFaithCivicGrant[i] and WC3Poc_CommonwealthGoverns(i, port) and WC3Poc_PoliticalTradeOpen(Player(i), port) and WC3PocCivicSchool[port] > 0 and WC3PocOfficeCaptain[port] == i + 1 and WC3Poc_OfficeOnDuty(port) > 0 and WC3PocPoliticalPressure[port] < 5 and WC3PocPortRepairUntil[port] <= WC3PocCouncilRounds and WC3PocFaithShare[port * 4 + 1] > 0 and WC3PocFaithShare[port * 4 + 2] > 0
+endfunction
+
+function WC3Poc_SchoolFundAvailable takes integer port returns boolean
+    local integer donor = WC3PocSchoolFundDonor[port]
+    return donor > 0 and WC3PocSchoolFundUntil[port] > WC3PocCouncilRounds and WC3PocSchoolFundOffice[port] == WC3PocOfficeTurnover[port] and WC3Poc_SchoolFundSite(donor - 1, port)
+endfunction
+
+function WC3Poc_SchoolFundOffer takes integer i, integer port returns boolean
+    return WC3Poc_SchoolFundSite(i, port) and WC3PocCommonwealthTreasury[i] >= 9 and not WC3Poc_SchoolFundAvailable(port)
+endfunction
+
+function WC3Poc_SchoolFundOpen takes player p, integer i, integer port returns boolean
+    if GetPlayerId(p) != i or not WC3Poc_SchoolFundOffer(i, port) then
+        return false
+    endif
+    set WC3PocCommonwealthTreasury[i] = WC3PocCommonwealthTreasury[i] - 9
+    set WC3PocSchoolFundDonor[port] = i + 1
+    set WC3PocSchoolFundUntil[port] = WC3PocCouncilRounds + 12
+    set WC3PocSchoolFundOffice[port] = WC3PocOfficeTurnover[port]
+    call WC3Poc_Say(p, "Open School Fund paid from public treasury. One local tuition scholarship is available for 12 rounds.")
+    return true
+endfunction
+
+function WC3Poc_SchoolFundCredit takes player p, integer port returns integer
+    if WC3Poc_SchoolFundAvailable(port) and WC3Poc_PoliticalTradeOpen(p, port) then
+        return 9
+    endif
+    return 0
+endfunction
+
 function WC3Poc_CivicClaim takes player p, integer port returns nothing
     local integer i = GetPlayerId(p)
     if WC3PocSteward[port] != 0 then
@@ -48,6 +81,10 @@ function WC3Poc_CivicStudyPrice takes player p, integer tier returns integer
     return IMinBJ(WC3Poc_FaithRelief(GetPlayerId(p), 1, base), base - WC3Poc_PilotageCredit(p, tier))
 endfunction
 
+function WC3Poc_CivicStudyLocalPrice takes player p, integer tier, integer port returns integer
+    return IMinBJ(WC3Poc_CivicStudyPrice(p, tier), IMaxBJ(1, WC3PocTechGold[tier] - WC3Poc_SchoolFundCredit(p, port)))
+endfunction
+
 function WC3Poc_CivicStudyNotice takes player p, integer tier returns nothing
     local integer i = GetPlayerId(p)
     local integer base = WC3PocTechGold[tier]
@@ -67,7 +104,8 @@ endfunction
 function WC3Poc_CivicStudy takes player p, integer port returns nothing
     local integer i = GetPlayerId(p)
     local integer n = WC3PocCivicSchool[port]
-    local integer gold = WC3Poc_CivicStudyPrice(p, n)
+    local integer usual = WC3Poc_CivicStudyPrice(p, n)
+    local integer gold = WC3Poc_CivicStudyLocalPrice(p, n, port)
     if n == 0 then
         call WC3Poc_Say(p, "This council does not host a research institution.")
     elseif WC3PocResearchStage[i] >= n then
@@ -77,6 +115,10 @@ function WC3Poc_CivicStudy takes player p, integer port returns nothing
     elseif WC3PocPortRespect[i * 32 + port] < WC3PocTechTrust[n] then
         call WC3Poc_Say(p, "The school requires " + I2S(WC3PocTechTrust[n]) + " local trust.")
     elseif WC3Poc_StoryCost(p, gold, WC3PocTechLumber[n]) then
+        if gold < usual then
+            set WC3PocSchoolFundDonor[port] = 0
+            call WC3Poc_Say(p, "The local school scholarship covered part of your tuition.")
+        endif
         set WC3PocResearchStage[i] = n
         call WC3Poc_Say(p, "Funded " + WC3PocTechTitle[n] + ". You can now commission tier " + I2S(n) + " port works.")
     else
@@ -495,7 +537,7 @@ function WC3Poc_CivicBoard takes player p, integer port returns nothing
         if WC3PocResearchStage[i] >= school then
             call WC3Poc_Say(p, "Institution: " + WC3PocTechTitle[school] + ".")
         else
-            call WC3Poc_Say(p, "Institution: " + WC3PocTechTitle[school] + ". -civic study costs " + I2S(WC3Poc_CivicStudyPrice(p, school)) + " gold / " + I2S(WC3PocTechLumber[school]) + " lumber. Your researched tier: " + I2S(WC3PocResearchStage[i]) + ".")
+            call WC3Poc_Say(p, "Institution: " + WC3PocTechTitle[school] + ". -civic study costs " + I2S(WC3Poc_CivicStudyLocalPrice(p, school, port)) + " gold / " + I2S(WC3PocTechLumber[school]) + " lumber. Your researched tier: " + I2S(WC3PocResearchStage[i]) + ".")
         endif
         call WC3Poc_CivicStudyNotice(p, school)
     endif

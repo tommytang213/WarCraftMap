@@ -43,7 +43,8 @@ class AccessoryMenuRuntimeTests(unittest.TestCase):
                      DialogClear=lambda *_:None, DialogSetMessage=lambda *_:None, I2S=str,
                      WC3Poc_FindPort=lambda p,u:workshop["port"],
                      WC3Poc_FindPortMatching=match, WC3Poc_PoliticalTradeOpen=lambda *_:True,
-                     WC3Poc_RelicAvailable=lambda *_:True, WC3Poc_RelicStatLabel=lambda _:"STR",
+                     WC3Poc_RelicAvailable=lambda *_:True, WC3Poc_RelicLine=lambda *_:"+2 STR",
+                     WC3Poc_RelicMasterLabel=lambda _:"Balanced fittings (+1 AGI)",
                      WC3Poc_CrewAlive=lambda u,p:u is not None and p==0,
                      WC3Poc_PanelInventory=lambda *_:None, WC3Poc_Say=lambda *_:None)
         for action in ("Claim","Compare","Equip","Unequip","Refine"):
@@ -81,3 +82,17 @@ class AccessoryMenuRuntimeTests(unittest.TestCase):
         click(0,0,b[16])
         click(0,0,b[20])
         self.assertEqual(calls[-1],("Refine",0,0,1))
+        state["WC3PocRelicRefined"][1] = 1
+        show(0,0,1,1,0,0)
+        click(0,0,b[16])
+        stale = b[20]
+        state["WC3PocRelicRefined"][1] = 2
+        click(0,0,stale)
+        self.assertEqual(len(calls),3)  # Receipt advanced while the dialog was open.
+        show(0,0,1,1,0,0)
+        self.assertIsNone(b[16])  # No third tier or reroll.
+        state["WC3PocRelicRefined"][1] = 1
+        show(0,0,1,1,0,0)
+        click(0,0,b[16])
+        click(0,0,b[20])
+        self.assertEqual(len(calls),4)
