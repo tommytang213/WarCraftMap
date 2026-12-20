@@ -176,3 +176,5 @@
     integer array WC3PocExchangeMenuWorks
     dialog array WC3PocHarborOptionDialog
     dialog array WC3PocHarborGroup
+    unit array WC3PocOriginalAccessionHero
+    item array WC3PocOriginalAccessionSeal

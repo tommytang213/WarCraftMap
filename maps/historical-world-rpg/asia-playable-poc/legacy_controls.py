@@ -41,4 +41,68 @@ def share_player_action(script: bytes, original: bytes, shared: bytes, body_sha:
 def add_original_controls(script: bytes) -> bytes:
     for args in PLAYER_ACTIONS:
         script = share_player_action(script, *args)
+    for world in WORLD_ACTIONS:
+        script = share_world_action(script, *world)
+    return script
+
+WORLD_ACTIONS = (
+    (b"JIATIE", b"WC3Poc_OriginalInvitation",
+     "9604c8e5ed834a8d319e97629b8188698097f00464249e76216654688d708159", False),
+    (b"CHUANGUOYUXI2", b"WC3Poc_OriginalAccession",
+     "8aef5d55901545340a5d7eeda8bebc8cd9393bb1a016099bc7d183331f3e5f39", True),
+)
+
+
+def share_world_action(script: bytes, family: bytes, shared: bytes,
+                       family_sha: str, accession: bool) -> bytes:
+    """Share one original synchronous world action while preserving its trigger."""
+    pattern = re.compile(rb"(?ms)^function (Trig_" + re.escape(family)
+                         + rb"\w+) takes nothing returns nothing\n(.*?)^endfunction\n")
+    matches = list(pattern.finditer(script))
+    names = [m[1] for m in matches]
+    witnessed = b"".join(m[1] + b"\n" + m[2] for m in matches)
+    original = b"Trig_" + family + b"Actions"
+    trigger = b"gg_trg_" + family
+    if (not matches or len(set(names)) != len(names) or names[-1] != original
+            or len(re.findall(rb"(?m)^function " + re.escape(original) + rb" takes ", script)) != 1
+            or hashlib.sha256(witnessed).hexdigest() != family_sha
+            or b"function " + shared + b" takes " in script):
+        raise ValueError("original world action boundary changed: " + family.decode())
+    if re.search(rb"\b(?:TriggerSleepAction|PolledWait|GetTriggerUnit|GetEventPlayerChatString)\b", witnessed):
+        raise ValueError("original world action requires unsupported event context")
+    count = witnessed.count(b"DestroyTrigger(GetTriggeringTrigger())")
+    if count != (2 if accession else 0):
+        raise ValueError("original trigger lifecycle changed")
+    snippets = []
+    for match in matches:
+        name, body = match.groups()
+        if name == original:
+            body = body.replace(b"GetTriggerPlayer()", b"p")
+            action = (b"function " + shared + b" takes player p returns nothing\n"
+                      + body + b"endfunction\n\n"
+                      + b"function " + original + b" takes nothing returns nothing\n"
+                      + b"call " + shared + b"(GetTriggerPlayer())\nendfunction\n")
+        else:
+            if accession:
+                body = body.replace(b"GetTriggerPlayer()", b"GetOwningPlayer(GetEnumUnit())")
+                body = body.replace(b"DestroyTrigger(GetTriggeringTrigger())",
+                                    b"WC3Poc_EndOriginalAccession()")
+            if b"GetTriggerPlayer()" in body or b"GetTriggeringTrigger()" in body:
+                raise ValueError("unbound nested original event response")
+            action = b"function " + name + b" takes nothing returns nothing\n" + body + b"endfunction\n"
+        snippets.append((match.start(), match.end(), action))
+    if accession:
+        # Call from either original branch. Nulling the known trigger once
+        # makes the click preview reflect the same one-shot lifecycle.
+        lifecycle = (
+            b"function WC3Poc_EndOriginalAccession takes nothing returns nothing\n"
+            b"if " + trigger + b" != null then\n"
+            b"call DestroyTrigger(" + trigger + b")\n"
+            b"set " + trigger + b" = null\n"
+            b"endif\nendfunction\n\n"
+        )
+        start, end, replacement = snippets[0]
+        snippets[0] = (start, end, lifecycle + replacement)
+    for start, end, replacement in reversed(snippets):
+        script = script[:start] + replacement + script[end:]
     return script

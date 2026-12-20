@@ -591,6 +591,8 @@ class PanelTests(unittest.TestCase):
                WC3Poc_WarBrief=lambda *_:None,WC3Poc_LetterStatus=lambda *_:None,
                WC3Poc_Say=lambda *_:None,WC3Poc_DiplomacyShow=lambda *a:calls.append(("show",*a)))
         g["WC3Poc_OpenOriginalDiplomacy"] = lambda p:calls.append(("original diplomacy",p))
+        g["WC3Poc_OriginalInvitation"] = lambda p:calls.append(("invitation",p))
+        g["WC3Poc_OriginalAccessionClick"] = lambda *a:calls.append(("accession",*a))
         run_functions(g,[(SRC,"WC3Poc_DiplomacyAction")])
         act=g["WC3Poc_DiplomacyAction"]
         act(0,0,4)

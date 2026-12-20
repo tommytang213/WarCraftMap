@@ -2404,11 +2404,54 @@ function WC3Poc_PolityMenuAction takes player p, integer i, integer view, intege
     return 4
 endfunction
 
+function WC3Poc_OriginalAccessionCandidate takes player p returns unit
+    local group g = null
+    local unit u = null
+    local unit found = null
+    local integer raw = 0
+    if gg_trg_CHUANGUOYUXI2 == null or not IsTriggerEnabled(gg_trg_CHUANGUOYUXI2) then
+        return null
+    endif
+    set g = CreateGroup()
+    call GroupEnumUnitsOfPlayer(g, p, null)
+    loop
+        set u = FirstOfGroup(g)
+        exitwhen u == null
+        call GroupRemoveUnit(g, u)
+        set raw = GetUnitTypeId(u)
+        if (raw == 'H001' or raw == 'H00U') and GetOwningPlayer(u) == p and GetWidgetLife(u) > 0.405 and not IsUnitType(u, UNIT_TYPE_DEAD) and GetItemOfTypeFromUnitBJ(u, 'I07E') != null then
+            if found != null then
+                set found = null
+                exitwhen true
+            endif
+            set found = u
+        endif
+    endloop
+    call DestroyGroup(g)
+    set g = null
+    set u = found
+    set found = null
+    return u
+endfunction
+
+function WC3Poc_OriginalAccessionClick takes player p, integer i returns nothing
+    local unit u = WC3Poc_OriginalAccessionCandidate(p)
+    if u != null and u == WC3PocOriginalAccessionHero[i] and WC3PocOriginalAccessionSeal[i] != null and GetItemOfTypeFromUnitBJ(u, 'I07E') == WC3PocOriginalAccessionSeal[i] then
+        call WC3Poc_OriginalAccession(p)
+    else
+        call WC3Poc_Say(p, "The original seal or rightful hero changed. No accession.")
+    endif
+    set WC3PocOriginalAccessionHero[i] = null
+    set WC3PocOriginalAccessionSeal[i] = null
+    set u = null
+endfunction
+
 function WC3Poc_DiplomacyShow takes player p, integer i, integer view returns nothing
     local integer n = 0
     local integer port = WC3Poc_LocalPort(p)
     local integer f = WC3PocAllegiance[i]
     local integer other = WC3PocPoliticalOwner[port]
+    local unit legacy = null
     local integer rival = WC3PocCoastalWar[f]
     local integer partner = WC3Poc_AllyOf(f)
     local integer trade = WC3Poc_AccordLeft(f, other, 1)
@@ -2425,7 +2468,28 @@ function WC3Poc_DiplomacyShow takes player p, integer i, integer view returns no
     set WC3PocDiplomacyFaction[i] = f
     set WC3PocDiplomacyRival[i] = rival
     set WC3PocDiplomacyAlly[i] = partner
-    if view >= 4 then
+    if view == 50 then
+        call DialogSetMessage(WC3PocDiplomacyMenu[i], "Original invitations and accession")
+        call WC3Poc_DiplomacyAdd(i, 1, "Review signing my original invitations")
+        set legacy = WC3Poc_OriginalAccessionCandidate(p)
+        if legacy != null then
+            call WC3Poc_DiplomacyAdd(i, 2, "Review imperial accession")
+        endif
+    elseif view == 51 then
+        call DialogSetMessage(WC3PocDiplomacyMenu[i], "Apply the original signature action to all eligible invitations you carry?")
+        call WC3Poc_DiplomacyAdd(i, 1, "Confirm signing eligible invitations")
+        call WC3Poc_DiplomacyAdd(i, 2, "Do not sign")
+    elseif view == 52 then
+        set legacy = WC3Poc_OriginalAccessionCandidate(p)
+        set WC3PocOriginalAccessionHero[i] = legacy
+        set WC3PocOriginalAccessionSeal[i] = null
+        call DialogSetMessage(WC3PocDiplomacyMenu[i], "Imperial accession consumes the seal and changes original loyalties and abilities.")
+        if legacy != null then
+            set WC3PocOriginalAccessionSeal[i] = GetItemOfTypeFromUnitBJ(legacy, 'I07E')
+            call WC3Poc_DiplomacyAdd(i, 1, "Confirm accession with " + GetHeroProperName(legacy))
+        endif
+        call WC3Poc_DiplomacyAdd(i, 2, "Keep the seal and current loyalties")
+    elseif view >= 4 then
         call WC3Poc_PolityMenuShow(p, i, view, port)
         if view == 10 then
             call WC3Poc_PolityRiceShow(p, i, port)
@@ -2490,12 +2554,14 @@ function WC3Poc_DiplomacyShow takes player p, integer i, integer view returns no
         call WC3Poc_DiplomacyAdd(i, 4, "Read the diplomatic report")
         call WC3Poc_DiplomacyAdd(i, 5, "Free ports and commonwealth government")
         call WC3Poc_DiplomacyAdd(i, 6, "Open original player diplomacy")
+        call WC3Poc_DiplomacyAdd(i, 7, "Original invitations and accession")
     endif
     if view > 0 then
         call WC3Poc_DiplomacyAdd(i, 13, "Back to diplomacy")
     endif
     call WC3Poc_DiplomacyAdd(i, 14, "Back to the logbook")
     call DialogDisplay(p, WC3PocDiplomacyMenu[i], true)
+    set legacy = null
 endfunction
 
 function WC3Poc_DiplomacyAction takes player p, integer i, integer action returns nothing
@@ -2508,11 +2574,25 @@ function WC3Poc_DiplomacyAction takes player p, integer i, integer action return
         return
     elseif action == 13 then
         set view = 0
+    elseif view == 50 and action == 1 then
+        set view = 51
+    elseif view == 50 and action == 2 then
+        set view = 52
+    elseif view == 51 and action == 1 then
+        call WC3Poc_OriginalInvitation(p)
+        set view = 50
+    elseif view == 52 and action == 1 then
+        call WC3Poc_OriginalAccessionClick(p, i)
+        set view = 50
+    elseif (view == 51 or view == 52) and action == 2 then
+        set view = 50
     elseif view == 0 then
         if action >= 1 and action <= 3 then
             set view = action
         elseif action == 4 then
             call WC3Poc_PoliticsBoard(p, port)
+        elseif action == 7 then
+            set view = 50
         elseif action == 6 then
             call WC3Poc_OpenOriginalDiplomacy(p)
             return
