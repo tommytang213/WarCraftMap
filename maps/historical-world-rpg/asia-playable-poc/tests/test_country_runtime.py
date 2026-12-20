@@ -182,7 +182,8 @@ class CountryWritTests(unittest.TestCase):
         ports = SRC.with_name("ports.j")
         self.s.update(WC3PocStoryGateKind={81:14,82:14,83:14},
                       WC3PocStoryGateValue={81:7,82:10,83:11},
-                      WC3Poc_StoryGateOpen=lambda _:False)
+                      WC3Poc_StoryGateOpen=lambda _:False, WC3PocStoryPort={81:1,82:11,83:9},
+                      WC3Poc_PoliticalTradeOpen=lambda *_:True)
         self.s.update(Player=int,GetOwningPlayer=lambda _:0,GetWidgetLife=lambda _:50.)
         run_functions(self.s, [(SRC.with_name("country_identity.j"),"WC3Poc_SponsorAudience"),
                               (SRC.with_name("country_identity.j"),"WC3Poc_SponsorPetition"),(ports,"WC3Poc_StoryPlayerGateOpen")])
@@ -193,6 +194,10 @@ class CountryWritTests(unittest.TestCase):
             self.assertFalse(gate(story,i))
             self.ranks[i] = 5
             self.assertTrue(gate(story,i))
+            port = self.s["WC3PocStoryPort"][story]
+            self.s["WC3Poc_PoliticalTradeOpen"] = lambda _, where: where != port
+            self.assertFalse(gate(story,i))
+            self.s["WC3Poc_PoliticalTradeOpen"] = lambda *_:True
             self.assertFalse(gate(story,i+1))
             self.assertFalse(gate(81+(story-80)%3,i))
             self.allies.remove((sponsor,i))
@@ -203,7 +208,8 @@ class CountryWritTests(unittest.TestCase):
     def test_earned_rank_one_petition_needs_the_current_bilateral_sponsor(self):
         self.s.update(WC3PocStoryGateKind={171:17,172:17,173:17},
                       WC3PocStoryGateValue={171:7,172:10,173:11},
-                      WC3Poc_StoryGateOpen=lambda _:False,
+                      WC3Poc_StoryGateOpen=lambda _:False, WC3PocStoryPort={171:1,172:11,173:9},
+                      WC3Poc_PoliticalTradeOpen=lambda *_:True,
                       GetOwningPlayer=lambda _:0,GetWidgetLife=lambda _:50.)
         identity = SRC.with_name("country_identity.j")
         run_functions(self.s, [(identity,"WC3Poc_SponsorAudience"),(identity,"WC3Poc_SponsorPetition"),

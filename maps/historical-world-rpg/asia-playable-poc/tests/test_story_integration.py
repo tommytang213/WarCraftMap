@@ -27,6 +27,7 @@ class StoryIntegrationTests(unittest.TestCase):
         self.owners = {"p0a": 0, "p0b": 0, "p1a": 1}
         self.s.update(
             WC3Poc_SponsorAudience=lambda *_:False, WC3Poc_SponsorPetition=lambda *_:False,
+            WC3Poc_PoliticalTradeOpen=lambda *_:True,
             WC3Poc_StoryCost=self.cost, WC3Poc_FindPortMatching=self.find,
             GetUnitName=lambda u:u, Player=int, IMaxBJ=max, GetUnitTypeId=lambda u:int(u in self.positions),
             WC3PocCouncilRounds=20, GetWidgetLife=lambda u:10.0 if u in self.positions else 0.0, GetOwningPlayer=self.owners.get,
@@ -249,11 +250,18 @@ class StoryIntegrationTests(unittest.TestCase):
                     self.assertEqual(self.costs,[])
                     ties.add((sponsor,p))
                     g["WC3PocStoryPreferredTraveler"][p] = "captain"
+                    closed = {row["port"]}
+                    g["WC3Poc_PoliticalTradeOpen"] = lambda _, port: port not in closed
+                    g["WC3Poc_StoryPick"](p,p,side)
+                    self.assertFalse(g["WC3Poc_StoryPlayerGateOpen"](n,p))
+                    self.assertEqual(self.costs,[])
+                    closed.clear()
                     g["WC3Poc_StoryPick"](p,p,side)
                     charge = (p,route["costGold"],route["costLumber"])
                     self.assertEqual(self.costs,[charge])
                     self.assertEqual(g["WC3PocStoryTraveler"][p],"captain")
                     ties.remove((sponsor,p))  # Already committed; no retroactive invalidation.
+                    closed.add(row["port"])
                     self.positions["captain"] = 0
                     self.positions["decoy"] = route["destination"]
                     g["WC3Poc_StoryClose"](p,p,True)
@@ -264,6 +272,7 @@ class StoryIntegrationTests(unittest.TestCase):
                     self.assertEqual(g["WC3PocStoryWorldBranch"][n],2*n+side)
                     ties.add((sponsor,p))
                     g["WC3PocOriginalRank"][p] = 5
+                    closed.clear()
                     self.positions["captain"] = row["port"]
                     g["WC3Poc_StoryStory"](p,p,n)
                     g["WC3Poc_StoryClose"](p,p,True)
