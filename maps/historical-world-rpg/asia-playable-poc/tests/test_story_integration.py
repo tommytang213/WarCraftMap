@@ -235,7 +235,7 @@ class StoryIntegrationTests(unittest.TestCase):
                              WC3PocStorySeed=0)
                     run_functions(g, [(identity,x) for x in ("WC3Poc_OriginalSponsor","WC3Poc_SponsorPetition")])
                     run_functions(g, [(SRC / "ports.j", "WC3Poc_" + suffix) for suffix in
-                                      ("StoryIsOffered","StoryStory")])
+                                      ("StoryIsOffered","StoryStory", "StoryPreview")])
                     row = catalog["stories"][n-1]
                     route = row["routes"][side]
                     self.owners.update({"captain":p, "decoy":p})

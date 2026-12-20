@@ -12,7 +12,9 @@ class PanelTests(unittest.TestCase):
         clicks, shows, pages = [], [], []
         active = {"player": 0, "dialog": "p0", "button": "fleet"}
         s = dict(WC3PocHarborPanel=defaultdict(lambda: None, {0: "p0", 1: "p1"}),
-                 WC3PocMarketMenu={0:"m0",1:"m1"},
+                 WC3PocMarketMenu={0:"m0",1:"m1"}, WC3PocStoryMenu={0:"s0",1:"s1"},
+                 WC3Poc_StoryMenuClick=lambda *args:pages.append(("story click",*args)),
+                 WC3Poc_StoryMenuBoard=lambda p,i,page:pages.append(("stories",p,i)),
                  WC3Poc_MarketMenuClick=lambda *args:pages.append(("market click",*args)),
                  WC3Poc_MarketMenuShow=lambda *args:pages.append(("market open",*args)),
                  WC3PocLogbookDetails=defaultdict(lambda:None,{0:"d0",1:"d1"}),
@@ -121,3 +123,39 @@ class PanelTests(unittest.TestCase):
         self.assertTrue(commit(0,0,0))
         self.assertTrue(commit(0,0,6))
         self.assertEqual(actual,[(0,2,1,True),(0,2,1,False)])
+
+    def test_story_click_keeps_scope_and_requires_explicit_abandon_confirmation(self):
+        shown, branch, current, active = {0:20}, {0:41}, {0:20}, {0:41}
+        calls=[]
+        g=dict(WC3PocStoryMenuShown=shown,WC3PocStoryMenuBranch=branch,
+               WC3PocCurrentStory=current,WC3PocCurrentBranch=active,
+               WC3PocStoryMenuId={0:0},WC3PocStoryMenuAt={0:2},WC3PocStoryMenuPage={0:1},
+               WC3PocHarborPanel={0:"main"}, DialogDisplay=lambda *a:calls.append(("show",*a)),
+               WC3Poc_StoryMenuDetail=lambda *a:calls.append(("detail",*a)),
+               WC3Poc_StoryMenuBoard=lambda *a:calls.append(("board",*a)),
+               WC3Poc_LocalPort=lambda _:2, WC3Poc_StoryIsOffered=lambda *_:True,
+               WC3Poc_StoryPreview=lambda *_:True, WC3Poc_RouteStory=lambda *a:calls.append(("pin",*a)),
+               WC3Poc_StoryPick=lambda *a:calls.append(("pick",*a)),
+               WC3PocCivicSelectionCount={0:1}, WC3PocCivicWoodActor={0:"selected"},
+               WC3PocStoryPreferredTraveler={0:"old"},
+               WC3Poc_StoryTravelerChoose=lambda *a:calls.append(("traveler",*a)),
+               WC3Poc_StoryClose=lambda *a:calls.append(("settle",*a)))
+        run_functions(g, [(SRC,"WC3Poc_StoryMenuAction")])
+        action=g["WC3Poc_StoryMenuAction"]
+        action(0,0,13)
+        self.assertEqual(calls.pop(),("pin",0,0))
+        active[0]=40
+        action(0,0,14)
+        self.assertEqual(calls.pop(),("board",0,0,1))
+        active[0]=41
+        action(0,0,15)
+        self.assertEqual(calls.pop(),("detail",0,0,True))
+        action(0,0,16)
+        self.assertEqual(calls,[("settle",0,0,False),("detail",0,0,False)])
+        calls.clear()
+        shown[0]=current[0]=20
+        branch[0]=active[0]=0
+        action(0,0,11)
+        action(0,0,6)
+        self.assertEqual(calls,[("traveler",0,0,"selected"),("detail",0,0,False),
+                                ("pick",0,0,1),("detail",0,0,False)])

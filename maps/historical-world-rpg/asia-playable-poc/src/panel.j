@@ -168,11 +168,191 @@ function WC3Poc_MarketMenuClick takes player p, integer i, button clicked return
     endloop
 endfunction
 
+function WC3Poc_StoryMenuClear takes integer i returns nothing
+    local integer n = 1
+    call DialogClear(WC3PocStoryMenu[i])
+    loop
+        exitwhen n > 17
+        set WC3PocStoryMenuButton[i * 24 + n] = null
+        set WC3PocStoryMenuId[i * 24 + n] = 0
+        set n = n + 1
+    endloop
+endfunction
+
+function WC3Poc_StoryMenuOption takes integer i, integer n, string caption returns nothing
+    set WC3PocStoryMenuButton[i * 24 + n] = DialogAddButton(WC3PocStoryMenu[i], caption, 0)
+endfunction
+
+function WC3Poc_StoryMenuBoard takes player p, integer i, integer page returns nothing
+    local integer port = WC3Poc_LocalPort(p)
+    local integer n = 1
+    local integer count = 0
+    local integer cell = 0
+    local integer skip = (page - 1) * 5
+    local integer active = WC3PocCurrentStory[i]
+    call WC3Poc_StoryMenuClear(i)
+    set WC3PocStoryMenuAt[i] = port
+    set WC3PocStoryMenuPage[i] = page
+    set WC3PocStoryMenuShown[i] = 0
+    set WC3PocStoryMenuBranch[i] = 0
+    if WC3PocCurrentBranch[i] != 0 then
+        call DialogSetMessage(WC3PocStoryMenu[i], "Story in progress")
+        call WC3Poc_StoryMenuOption(i, 6, WC3PocStoryTitle[active])
+    elseif port > 0 then
+        loop
+            exitwhen n > WC3PocStoryCount
+            if WC3PocStoryPort[n] == port and WC3PocStoryResult[i * 256 + n] == 0 and WC3Poc_StoryIsOffered(n, i) then
+                set count = count + 1
+                if count > skip and count <= skip + 5 then
+                    set cell = count - skip
+                    set WC3PocStoryMenuId[i * 24 + cell] = n
+                    call WC3Poc_StoryMenuOption(i, cell, WC3PocStoryTitle[n])
+                endif
+            endif
+            set n = n + 1
+        endloop
+        if count == 0 then
+            call DialogSetMessage(WC3PocStoryMenu[i], "No offers at this harbor right now.")
+        else
+            call DialogSetMessage(WC3PocStoryMenu[i], WC3PocPortName[port] + " | Local stories")
+        endif
+        if count > skip + 5 then
+            call WC3Poc_StoryMenuOption(i, 7, "Next offers")
+        endif
+        if page > 1 then
+            call WC3Poc_StoryMenuOption(i, 8, "Previous offers")
+        endif
+    else
+        call DialogSetMessage(WC3PocStoryMenu[i], "Approach a harbor to see its local offers.")
+    endif
+    call WC3Poc_StoryMenuOption(i, 9, "Back to the logbook")
+    call DialogDisplay(p, WC3PocStoryMenu[i], true)
+endfunction
+
+function WC3Poc_StoryMenuQuote takes player p, integer b, string label returns nothing
+    call WC3Poc_Say(p, label + WC3PocStoryLabel[b] + " | " + WC3PocPortName[WC3PocStoryDestination[b]] + " | " + I2S(WC3PocStoryCostGold[b]) + " gold / " + I2S(WC3PocStoryCostLumber[b]) + " lumber." + WC3Poc_StoryImpactText(b))
+endfunction
+
+function WC3Poc_StoryMenuDetail takes player p, integer i, boolean confirmAbandon returns nothing
+    local integer n = WC3PocCurrentStory[i]
+    local integer b = WC3PocCurrentBranch[i]
+    if n <= 0 then
+        call WC3Poc_StoryMenuBoard(p, i, 1)
+        return
+    endif
+    call WC3Poc_StoryMenuClear(i)
+    set WC3PocStoryMenuShown[i] = n
+    set WC3PocStoryMenuBranch[i] = b
+    if confirmAbandon then
+        call DialogSetMessage(WC3PocStoryMenu[i], "Abandoning loses the gold and lumber spent, and 1 local trust.")
+        call WC3Poc_StoryMenuOption(i, 16, "Confirm abandonment")
+        call WC3Poc_StoryMenuOption(i, 17, "Keep the active story")
+    elseif b != 0 then
+        call DialogSetMessage(WC3PocStoryMenu[i], WC3PocStoryTitle[n] + " | " + WC3PocPortName[WC3PocStoryDestination[b]])
+        call WC3Poc_StoryMenuOption(i, 13, "Mark the story destination")
+        call WC3Poc_StoryMenuOption(i, 14, "Complete the story")
+        call WC3Poc_StoryMenuOption(i, 15, "Abandon the story")
+        call WC3Poc_StoryMenuOption(i, 9, "Back to the logbook")
+    else
+        call DialogSetMessage(WC3PocStoryMenu[i], WC3PocStoryTitle[n])
+        call WC3Poc_Say(p, WC3PocStoryBrief[n])
+        if WC3PocStoryGateKind[n] == 15 then
+            call WC3Poc_Say(p, "Required companion: " + WC3PocCrewName[WC3PocStoryGateValue[n]] + ".")
+        else
+            call WC3Poc_StoryMenuOption(i, 12, "Use the nearest traveler")
+            call WC3Poc_StoryMenuOption(i, 11, "Use the selected unit as traveler")
+        endif
+        call WC3Poc_StoryMenuQuote(p, 2 * n, "A: ")
+        call WC3Poc_StoryMenuQuote(p, 2 * n + 1, "B: ")
+        call WC3Poc_StoryMenuOption(i, 10, "A: " + I2S(WC3PocStoryCostGold[2 * n]) + " gold / " + I2S(WC3PocStoryCostLumber[2 * n]) + " lumber to accept")
+        call WC3Poc_StoryMenuOption(i, 6, "B: " + I2S(WC3PocStoryCostGold[2 * n + 1]) + " gold / " + I2S(WC3PocStoryCostLumber[2 * n + 1]) + " lumber to accept")
+        call WC3Poc_StoryMenuOption(i, 17, "Return to local offers")
+    endif
+    call DialogDisplay(p, WC3PocStoryMenu[i], true)
+endfunction
+
+function WC3Poc_StoryMenuAction takes player p, integer i, integer action returns nothing
+    local integer shown = WC3PocStoryMenuShown[i]
+    local integer branch = WC3PocStoryMenuBranch[i]
+    local integer n = 0
+    if action == 9 then
+        call DialogDisplay(p, WC3PocHarborPanel[i], true)
+        return
+    elseif shown == 0 then
+        if action >= 1 and action <= 5 then
+            set n = WC3PocStoryMenuId[i * 24 + action]
+            if n > 0 and WC3Poc_LocalPort(p) == WC3PocStoryMenuAt[i] and WC3Poc_StoryIsOffered(n, i) and WC3Poc_StoryPreview(p, i, n) then
+                call WC3Poc_StoryMenuDetail(p, i, false)
+                return
+            endif
+        elseif action == 6 then
+            call WC3Poc_StoryMenuDetail(p, i, false)
+            return
+        elseif action == 7 then
+            call WC3Poc_StoryMenuBoard(p, i, WC3PocStoryMenuPage[i] + 1)
+            return
+        elseif action == 8 and WC3PocStoryMenuPage[i] > 1 then
+            call WC3Poc_StoryMenuBoard(p, i, WC3PocStoryMenuPage[i] - 1)
+            return
+        endif
+    elseif shown == WC3PocCurrentStory[i] and branch == WC3PocCurrentBranch[i] then
+        if branch == 0 then
+            if action == 6 or action == 10 then
+                if action == 6 then
+                    set n = 1
+                endif
+                call WC3Poc_StoryPick(p, i, n)
+            elseif action == 11 and WC3PocCivicSelectionCount[i] == 1 then
+                call WC3Poc_StoryTravelerChoose(p, i, WC3PocCivicWoodActor[i])
+            elseif action == 12 then
+                set WC3PocStoryPreferredTraveler[i] = null
+            elseif action == 17 then
+                call WC3Poc_StoryMenuBoard(p, i, 1)
+                return
+            endif
+        elseif action == 13 then
+            call WC3Poc_RouteStory(p, i)
+            return
+        elseif action == 14 then
+            call WC3Poc_StoryClose(p, i, true)
+        elseif action == 15 then
+            call WC3Poc_StoryMenuDetail(p, i, true)
+            return
+        elseif action == 16 then
+            call WC3Poc_StoryClose(p, i, false)
+        endif
+        call WC3Poc_StoryMenuDetail(p, i, false)
+        return
+    endif
+    call WC3Poc_StoryMenuBoard(p, i, 1)
+endfunction
+
+function WC3Poc_StoryMenuClick takes player p, integer i, button clicked returns nothing
+    local integer n = 1
+    if clicked != null then
+        loop
+            exitwhen n > 17
+            if clicked == WC3PocStoryMenuButton[i * 24 + n] then
+                set WC3PocStoryMenuButton[i * 24 + n] = null
+                call DialogDisplay(p, WC3PocStoryMenu[i], false)
+                call WC3Poc_StoryMenuAction(p, i, n)
+                return
+            endif
+            set n = n + 1
+        endloop
+    endif
+endfunction
+
 function WC3Poc_PanelClick takes nothing returns nothing
     local player p = GetTriggerPlayer()
     local integer i = GetPlayerId(p)
     local integer mode = 0
     if i < 0 or i >= 12 then
+        set p = null
+        return
+    endif
+    if GetClickedDialog() != null and GetClickedDialog() == WC3PocStoryMenu[i] then
+        call WC3Poc_StoryMenuClick(p, i, GetClickedButton())
         set p = null
         return
     endif
@@ -189,7 +369,7 @@ function WC3Poc_PanelClick takes nothing returns nothing
         elseif mode == 4 then
             call WC3Poc_NextAction(p, WC3Poc_LocalPort(p))
         elseif mode == 6 then
-            call WC3Poc_PortBoard(p, i)
+            call WC3Poc_StoryMenuBoard(p, i, 1)
         elseif mode == 7 then
             call WC3Poc_DispatchBoard(p, i)
         elseif mode == 8 then
@@ -235,6 +415,7 @@ function WC3Poc_PanelInit takes nothing returns nothing
     local dialog picker = null
     local dialog details = null
     local dialog market = null
+    local dialog stories = null
     local integer i = 0
     local integer key = 0
     loop
@@ -270,6 +451,9 @@ function WC3Poc_PanelInit takes nothing returns nothing
             set market = DialogCreate()
             set WC3PocMarketMenu[i] = market
             call TriggerRegisterDialogEvent(click, market)
+            set stories = DialogCreate()
+            set WC3PocStoryMenu[i] = stories
+            call TriggerRegisterDialogEvent(click, stories)
             call TriggerRegisterPlayerChatEvent(chat, Player(i), "-harbor menu", true)
         endif
         set i = i + 1
@@ -289,6 +473,7 @@ function WC3Poc_PanelInit takes nothing returns nothing
     set picker = null
     set details = null
     set market = null
+    set stories = null
     set click = null
     set chat = null
 endfunction

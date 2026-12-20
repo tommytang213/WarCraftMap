@@ -233,9 +233,7 @@ function WC3Poc_StoryApplyImpact takes player p, integer n, integer b returns no
     call WC3Poc_Say(p, "The first resolution changed the harbor." + WC3Poc_StoryImpactText(b))
 endfunction
 
-function WC3Poc_StoryStory takes player p, integer i, integer n returns nothing
-    local integer a = n * 2
-    local integer z = a + 1
+function WC3Poc_StoryPreview takes player p, integer i, integer n returns boolean
     if n < 1 or n > WC3PocStoryCount then
         call WC3Poc_Say(p, "Unknown local story. Type -port for the local board.")
     elseif WC3Poc_FindPortMatching(p, null, WC3PocStoryPort[n]) == 0 then
@@ -248,6 +246,15 @@ function WC3Poc_StoryStory takes player p, integer i, integer n returns nothing
         call WC3Poc_Say(p, "Finish or abandon your active story before taking another.")
     else
         set WC3PocCurrentStory[i] = n
+        return true
+    endif
+    return false
+endfunction
+
+function WC3Poc_StoryStory takes player p, integer i, integer n returns nothing
+    local integer a = n * 2
+    local integer z = a + 1
+    if WC3Poc_StoryPreview(p, i, n) then
         call WC3Poc_Say(p, WC3PocStoryTitle[n] + ": " + WC3PocStoryBrief[n])
         if WC3PocStoryGateKind[n] == 15 then
             call WC3Poc_Say(p, "Required companion: " + WC3PocCrewName[WC3PocStoryGateValue[n]] + ".")
