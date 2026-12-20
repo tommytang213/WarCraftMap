@@ -12,7 +12,7 @@ class PoliticsRuntimeTests(unittest.TestCase):
         fields = (
             "Allegiance PoliticalOwner CoastalWar FactionSeat FactionPower PoliticalDefense MarchCount FreePort FactionTitle "
             "FactionWarChest FactionCampaignGoal FactionExhaustion FrontStage FrontLandingX FrontLandingY FrontPostX FrontPostY CoastalBulletin "
-            "PortName FactionName CoastalTruce PoliticalPressure PortRepairUntil OccupationOwner OccupationChoice Privateer FactionRival MarketOffer OfferCap FactionSupplyReserve FactionTributeTo FactionTributeUntil PortRespect PirateBanUntil"
+            "PortName FactionName CoastalTruce PoliticalPressure PiracyRiskUntil PortRepairUntil OccupationOwner OccupationChoice Privateer FactionRival MarketOffer OfferCap FactionSupplyReserve FactionTributeTo FactionTributeUntil PortRespect PirateBanUntil"
         )
         s = {f"WC3Poc{name}": defaultdict(int) for name in fields.split()}
         s.update(WC3PocPortCount=3, WC3PocFactionCount=2, WC3PocCouncilRounds=3,
@@ -80,6 +80,7 @@ class PoliticsRuntimeTests(unittest.TestCase):
             self.assertEqual(s["WC3PocPoliticalOwner"][3], 2)
         tick()
         self.assertEqual(s["WC3PocPoliticalOwner"][3], 1)
+        self.assertEqual(s["WC3PocPiracyRiskUntil"][3], s["WC3PocCouncilRounds"] + 7)
         self.assertEqual(s["WC3PocPoliticalOwner"][2], 2)
         self.assertEqual(s["WC3PocFactionWarChest"][1], 7)
         self.assertEqual(s["WC3PocCoastalWar"][1], 0)

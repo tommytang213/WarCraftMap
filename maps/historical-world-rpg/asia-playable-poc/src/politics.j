@@ -365,6 +365,9 @@ function WC3Poc_PoliticalMinute takes nothing returns nothing
                     set WC3PocOccupationChoice[port] = 0
                     set WC3PocPoliticalDefense[port] = 3
                     set WC3PocPortRepairUntil[port] = IMaxBJ(WC3PocPortRepairUntil[port], WC3PocCouncilRounds + 4)
+                    // A real change of control delays merchant departures
+                    // independently of the old faction's direct embargo.
+                    set WC3PocPiracyRiskUntil[port] = IMaxBJ(WC3PocPiracyRiskUntil[port], WC3PocCouncilRounds + 7)
                     set WC3PocLocalReserve[port] = 0
                     set WC3PocReserveLastWave[port] = WC3PocCouncilRounds
                     set WC3PocFactionLandService[f] = WC3PocFactionLandService[f] + 1

@@ -10,7 +10,7 @@ SRC = Path(__file__).resolve().parents[1] / "src/naval.j"
 class NavalAssignmentTests(unittest.TestCase):
     def setUp(self):
         fields = ("Ship ShipSelected ShipClass EscortAssignment PatrolPort PatrolCleared PatrolRaider PatrolAuthority "
-                  "PatrolIssuer PatrolJurisdiction PatrolLetter PatrolShip PatrolSeconds PatrolRaid PatrolCampaign "
+                  "PatrolIssuer PatrolJurisdiction PatrolLetter PatrolShip PatrolSeconds PatrolRaid PatrolCampaign PatrolPublicWatch Steward PoliticalPressure PiracyRiskUntil "
                   "Allegiance PoliticalOwner LetterSerial CoastalWar FactionCampaignGoal CampaignChallenger "
                   "PortRoadsteadX PortRoadsteadY FactionSeaService MarketOffer")
         self.s = {f"WC3Poc{x}": defaultdict(int) for x in fields.split()}
@@ -24,7 +24,8 @@ class NavalAssignmentTests(unittest.TestCase):
         g["WC3PocFactionCampaignGoal"][2] = 9
         g["WC3PocMarketOffer"][9 * 16 + 4] = 5
         g.update(GetPlayerId=int, Player=int, PLAYER_NEUTRAL_AGGRESSIVE=15,
-                 PATHING_TYPE_FLOATABILITY=1, WC3PocFactionGuardDamagePerService=1.0,
+                 PATHING_TYPE_FLOATABILITY=1, WC3PocFactionGuardDamagePerService=1.0, WC3PocCouncilRounds=10,
+                 WC3Poc_PoliticalTradeOpen=lambda *_: True,
                  I2R=float, R2I=int, GetWidgetLife=lambda _: 450,
                  WC3Poc_FindPort=lambda *_: 9, WC3Poc_FindPortMatching=lambda p,u,port: port,
                  WC3Poc_PatrolAuthorityNow=lambda *_: 1, WC3Poc_ScreenValid=lambda *_: True,
@@ -36,7 +37,7 @@ class NavalAssignmentTests(unittest.TestCase):
                  SetWidgetLife=lambda *_: None, BlzSetUnitBaseDamage=lambda *_: None,
                  IssueTargetOrder=lambda *_: self.order_accepted)
         run_functions(g, [(SRC, "WC3Poc_" + n) for n in
-                          ("Shipyard", "ShipPatrol", "ShipRaid", "ShipScreen")])
+                          ("Shipyard", "PublicWatchReady", "ShipPatrol", "ShipRaid", "ShipScreen")])
 
     def spawn(self, *_):
         self.spawned.append("target")
@@ -68,3 +69,22 @@ class NavalAssignmentTests(unittest.TestCase):
         self.order_accepted = True
         self.s["WC3Poc_ShipPatrol"](0)
         self.assertEqual(self.s["WC3PocPatrolRaider"][0], "target")
+
+
+    def test_spent_bounty_reopens_only_as_high_risk_steward_watch(self):
+        g = self.s
+        g["WC3PocPatrolCleared"][9] = True
+        g["WC3PocSteward"][9] = 1
+        watch = g["WC3Poc_ShipPatrol"]
+        for risk, pressure, steward in ((15, 0, 1), (16, 5, 1), (16, 0, 2)):
+            g["WC3PocPiracyRiskUntil"][9] = risk
+            g["WC3PocPoliticalPressure"][9] = pressure
+            g["WC3PocSteward"][9] = steward
+            watch(0)
+        self.assertEqual(self.spawned, [])
+        g["WC3PocSteward"][9] = 1
+        watch(0)
+        self.assertEqual(self.spawned, ["target"])
+        self.assertTrue(g["WC3PocPatrolPublicWatch"][0])
+        self.assertTrue(g["WC3PocPatrolCleared"][9])
+        self.assertIn("No gold", self.notices[-1])

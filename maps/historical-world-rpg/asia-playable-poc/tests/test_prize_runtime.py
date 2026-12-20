@@ -15,7 +15,7 @@ class PrizeRuntimeTests(unittest.TestCase):
             "PatrolRaider PrizeObservedTarget PrizeLastHit CargoUsed Carrier PrizePreviewAction "
             "PrizePreviewTarget PrizePreviewOwner PrizePreviewFaction PrizePreviewCommission "
             "PatrolCleared PatrolCampaign Cargo PortRespect PrizePreviewShip PrizePreviewCarrier PrizePreviewRegistry PrizePreviewBroker CaptiveEscort CaptiveSource CaptiveBroker CaptivePayer CaptiveUntil CaptiveAuthority FactionWarChest PortName "
-            "PrizePreviewPort PrizePreviewUsed PrizePreviewTargetHP PrizePreviewTargetMaxHP PatrolRaid MarketOffer PirateRaidSpent PirateInfamy PiratePrizeCases PiratePrizeProceeds PirateBanUntil PiracyRiskUntil"
+            "PrizePreviewPort PrizePreviewUsed PrizePreviewTargetHP PrizePreviewTargetMaxHP PatrolRaid MarketOffer PirateRaidSpent PirateInfamy PiratePrizeCases PiratePrizeProceeds PirateBanUntil PiracyRiskUntil PatrolPublicWatch Steward PoliticalPressure"
         )
         self.s = {f"WC3Poc{name}": defaultdict(int) for name in fields.split()}
         self.hitpoints = {"escort": 500.0, "raider": 150.0}
@@ -56,7 +56,7 @@ class PrizeRuntimeTests(unittest.TestCase):
         run_functions(self.s, [(SRC / "prize.j", name) for name in entries] +
                       [(SRC / "captives.j", f"WC3Poc_Captive{name}") for name in
                        ("Clear", "Aboard", "Tick", "Resolve", "Status")] +
-                      [(SRC / "naval.j", name) for name in ("WC3Poc_RaidEligible", "WC3Poc_PatrolAuthorityNow", "WC3Poc_ActivePatrolAuthority", "WC3Poc_ShipDeath")] +
+                      [(SRC / "naval.j", name) for name in ("WC3Poc_RaidEligible", "WC3Poc_PatrolAuthorityNow", "WC3Poc_ActivePatrolAuthority", "WC3Poc_PublicWatchReady", "WC3Poc_ShipDeath")] +
                       [
                        (SRC / "politics.j", "WC3Poc_LetterValid"), (SRC / "politics.j", "WC3Poc_LetterIssue"), (SRC / "politics.j", "WC3Poc_PiracyRecord"), (SRC / "politics.j", "WC3Poc_PiracySuppress")])
         self.s["WC3PocPatrolPort"][0] = 1
@@ -392,3 +392,35 @@ class PrizeRuntimeTests(unittest.TestCase):
         settle(0,0,1)
         settle(0,0,1)
         self.assertEqual(g["WC3PocPiratePrizeProceeds"][0],45)
+
+
+    def test_public_watch_settlement_has_no_prizes_or_duplicate_bounty(self):
+        g = self.s
+        g["WC3PocCoastalWar"][1] = 0
+        g["WC3PocPatrolAuthority"][0] = 1
+        g["WC3PocSteward"][1] = 1
+        g["WC3PocPiracyRiskUntil"][1] = 12
+        g["WC3PocPatrolPublicWatch"][0] = True
+        g["WC3PocPatrolCleared"][1] = True
+        self.assertTrue(g["WC3Poc_PublicWatchReady"](0,0,1))
+        for action in (1,2,3,4):
+            self.assertFalse(g["WC3Poc_PrizeReady"](0,0,action))
+        g["WC3Poc_ShipDeath"]()
+        g["WC3Poc_ShipDeath"]()
+        self.assertEqual(g["WC3PocPiracyRiskUntil"][1],9)
+        self.assertEqual(self.costs,[])
+        self.assertEqual(self.awards,[])
+        self.assertEqual(g["WC3PocPortRespect"][1],0)
+
+    def test_public_watch_loses_credit_if_customs_changes(self):
+        g = self.s
+        g["WC3PocCoastalWar"][1] = 0
+        g["WC3PocPatrolAuthority"][0] = 1
+        g["WC3PocSteward"][1] = 1
+        g["WC3PocPiracyRiskUntil"][1] = 12
+        g["WC3PocPatrolPublicWatch"][0] = True
+        g["WC3PocPoliticalOwner"][1] = 3
+        g["WC3Poc_ShipDeath"]()
+        self.assertEqual(g["WC3PocPiracyRiskUntil"][1],12)
+        self.assertEqual(self.costs,[])
+        self.assertEqual(self.awards,[])

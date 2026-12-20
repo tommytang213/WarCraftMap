@@ -21,5 +21,6 @@
     real array WC3PocShipLaunchSpeed
     integer array WC3PocPatrolCampaign
     integer array WC3PocCampaignChallenger
+    boolean array WC3PocPatrolPublicWatch
     boolean array WC3PocPatrolRaid
     boolean array WC3PocPirateRaidSpent

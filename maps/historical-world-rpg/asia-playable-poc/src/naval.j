@@ -399,6 +399,7 @@ function WC3Poc_EndPatrol takes integer i returns nothing
     endif
     set WC3PocPatrolCampaign[i] = 0
     set WC3PocPatrolRaid[i] = false
+    set WC3PocPatrolPublicWatch[i] = false
     set WC3PocPatrolRaider[i] = null
     set WC3PocPrizeLastHit[i] = null
     set WC3PocPrizeObservedTarget[i] = null
@@ -445,6 +446,11 @@ function WC3Poc_ActivePatrolAuthority takes player p, integer i, integer port re
     return mode
 endfunction
 
+// A former bounty patron can commission a civic watch only at real high risk.
+function WC3Poc_PublicWatchReady takes player p, integer i, integer port returns boolean
+    return port > 0 and WC3PocSteward[port] == i + 1 and WC3PocPoliticalPressure[port] < 5 and WC3PocPiracyRiskUntil[port] - WC3PocCouncilRounds >= 6 and WC3Poc_PoliticalTradeOpen(p, port)
+endfunction
+
 function WC3Poc_ShipPatrol takes player p returns nothing
     local integer i = GetPlayerId(p)
     local integer key = WC3PocShipSelected[i]
@@ -452,18 +458,22 @@ function WC3Poc_ShipPatrol takes player p returns nothing
     local unit raider = null
     local integer port = 0
     local integer mode = 0
+    local boolean paid = false
     if key != 0 and WC3PocShipClass[key] == 2 and ship != null and GetWidgetLife(ship) > 0.405 then
         set port = WC3Poc_FindPort(p, ship)
     endif
     set mode = WC3Poc_PatrolAuthorityNow(p, i, port)
+    set paid = WC3PocPatrolCleared[i * 32 + port]
     if WC3PocEscortAssignment[i] > 0 then
         call WC3Poc_Say(p, "A convoy escort is already active. Finish it or use -convoy leave before starting any local sortie.")
     elseif port == 0 or not WC3Poc_Shipyard(port, 2) then
         call WC3Poc_Say(p, "Bring your selected Harbor Escort to a supporting shipyard.")
     elseif mode == 0 then
         call WC3Poc_Say(p, "This patrol needs an open harbor or a valid letter against its wartime controller. Personal bans still apply.")
-    elseif WC3PocPatrolPort[i] != 0 or WC3PocPatrolCleared[i * 32 + port] then
-        call WC3Poc_Say(p, "One patrol per port, one sortie at a time.")
+    elseif WC3PocPatrolPort[i] != 0 then
+        call WC3Poc_Say(p, "One sortie at a time.")
+    elseif paid and (mode != 1 or not WC3Poc_PublicWatchReady(p, i, port)) then
+        call WC3Poc_Say(p, "The bounty here is spent. A steward can run a civic watch when convoy risk is high and services are open.")
     elseif not IsPlayerEnemy(Player(PLAYER_NEUTRAL_AGGRESSIVE), p) then
         call WC3Poc_Say(p, "The raider faction cannot engage under the current diplomacy.")
     elseif IsTerrainPathable(WC3PocPortRoadsteadX[port], WC3PocPortRoadsteadY[port], PATHING_TYPE_FLOATABILITY) then
@@ -476,6 +486,7 @@ function WC3Poc_ShipPatrol takes player p returns nothing
             call SetWidgetLife(raider, 480.0)
             call BlzSetUnitBaseDamage(raider, 16, 0)
             set WC3PocPatrolPort[i] = port
+            set WC3PocPatrolPublicWatch[i] = paid
             set WC3PocPatrolRaider[i] = raider
             set WC3PocPatrolAuthority[i] = mode
             set WC3PocPatrolIssuer[i] = WC3PocAllegiance[i]
@@ -483,7 +494,14 @@ function WC3Poc_ShipPatrol takes player p returns nothing
             set WC3PocPatrolLetter[i] = WC3PocLetterSerial[i]
             set WC3PocPatrolShip[i] = key
             set WC3PocPatrolSeconds[i] = 120
-            call WC3Poc_Say(p, "Raider sighted. Land the finishing blow with the commissioned escort within 120 seconds. +85 gold, +3 local trust and ship experience.")
+            if paid then
+                call BlzSetUnitMaxHP(raider, 520)
+                call SetWidgetLife(raider, 520.0)
+                call BlzSetUnitBaseDamage(raider, 20, 0)
+                call WC3Poc_Say(p, "Civic watch: defeat the raider locally to reduce convoy risk by 3 rounds. No gold, trust, prizes or service marks.")
+            else
+                call WC3Poc_Say(p, "Raider sighted. Land the finishing blow with the commissioned escort within 120 seconds. +85 gold, +3 local trust and ship experience.")
+            endif
         elseif raider != null then
             call RemoveUnit(raider)
         endif
@@ -623,6 +641,12 @@ function WC3Poc_ShipDeath takes nothing returns nothing
                         call WC3Poc_PiracyRecord(Player(i), i, port, 4)
                     endif
                     call WC3Poc_Say(Player(i), "The courier sank. No cargo, bounty or experience paid.")
+                elseif WC3PocPatrolPublicWatch[i] then
+                    if killer != null and killer == WC3PocShip[key] and GetOwningPlayer(killer) == Player(i) and WC3Poc_FindPortMatching(Player(i), killer, port) == port and WC3Poc_ActivePatrolAuthority(Player(i), i, port) == 1 and WC3Poc_PublicWatchReady(Player(i), i, port) and WC3Poc_PiracySuppress(Player(i), port) then
+                        call WC3Poc_Say(Player(i), "Civic watch succeeded. Convoy risk fell by 3 rounds.")
+                    else
+                        call WC3Poc_Say(Player(i), "No civic watch credit: the local authority, shipping risk or exact escort changed.")
+                    endif
                 elseif WC3PocPatrolCampaign[i] != 0 then
                     if killer != null and killer == WC3PocShip[key] and WC3Poc_ScreenResolve(Player(i), i, WC3PocPatrolCampaign[i], port, killer) then
                         call WC3Poc_DoctrineSeaAward(Player(i), key)

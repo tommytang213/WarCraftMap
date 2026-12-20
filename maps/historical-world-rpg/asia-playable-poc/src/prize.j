@@ -8,7 +8,9 @@ function WC3Poc_PrizeClear takes integer i returns nothing
 endfunction
 
 function WC3Poc_PrizeAuthority takes integer i, integer port returns integer
-    if WC3PocPatrolRaid[i] then
+    if WC3PocPatrolPublicWatch[i] then
+        return 0
+    elseif WC3PocPatrolRaid[i] then
         if WC3Poc_RaidEligible(i, port) then
             return 3
         endif

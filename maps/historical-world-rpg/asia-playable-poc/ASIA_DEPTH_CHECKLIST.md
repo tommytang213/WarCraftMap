@@ -177,3 +177,19 @@ The two routes send real staple or repair stock to ports with demand;
 all bond, exact-hull, purchase, deadline, renewal, cargo, and local storage
 limits are inherited. Neither office grants free goods or a trade permit
 during a closure, and ordinary early freight remains available.
+
+**Trade stabilization after the first bounty:** If high piracy risk is
+delaying departures, an open harbor's steward can repeat a local encounter
+as an unpaid civic watch. The exact assigned Escort must defeat the raider
+locally, still under the same customs authority while the high-risk
+condition remains. The win cuts 3 council rounds from actual shipping risk
+without repeating a bounty, progression, trust, seized cargo or a boarding
+prize. Below the delaying threshold it is no longer available. The fast
+cutter remains a convoy choice; the heavy guardship now has repeat station
+work when actual demand for protection returns.
+
+A successful customs conquest now raises real local shipping risk for up
+to 7 rounds, not just a cosmetic report. It never shortens a longer
+existing risk period, and losing an encounter without occupation does
+not trigger it. Authorized civic watches can bring departures forward
+after the loss of the former trade controller.

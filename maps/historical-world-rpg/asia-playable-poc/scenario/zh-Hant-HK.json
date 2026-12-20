@@ -426,7 +426,6 @@
   "Insufficient funds for repair.": "資金不足，無法修理。",
   "That fitting is already installed.": "已裝上同類配件。",
   "Bring your selected Harbor Escort to a supporting shipyard.": "請把選定的港灣護航艦駛到相應船廠。",
-  "One patrol per port, one sortie at a time.": "每個港口只可完成一次巡邏，每次只可有一場出航。",
   "The raider faction cannot engage under the current diplomacy.": "在目前的外交關係下，襲擊船不會交戰。",
   "The patrol roadstead is blocked. No sortie was started.": "巡邏錨地受阻，未有開始出航。",
   "Port Raider": "港口襲擊船",
@@ -2859,5 +2858,10 @@
   "Checked Sail Panels for Tainan": "運往大員的驗收帆布",
   "Leave Nagasaki with five lots of inspected cloth. The Tainan loft buys complete consignments, but keeps any excess out of retail sale.": "從長崎裝運 5 批已驗帆布。大員帆坊只收完整貨批，超出市集容量的餘貨會留在坊內，不再零售。",
   "Hue Witness Office": "順化貨單見證所",
-  "Nagasaki Sail Survey Desk": "長崎帆布驗收桌"
+  "Nagasaki Sail Survey Desk": "長崎帆布驗收桌",
+  "One sortie at a time.": "一次只可進行一項出擊。",
+  "The bounty here is spent. A steward can run a civic watch when convoy risk is high and services are open.": "本地賞金已領。當商隊遇險風險偏高而港務開放時，管事可另派民防巡邏。",
+  "Civic watch: defeat the raider locally to reduce convoy risk by 3 rounds. No gold, trust, prizes or service marks.": "民防巡邏：在本港擊退襲擊者，商隊遇險期會縮短 3 回合。沒有金錢、信任、戰利品或戰功。",
+  "Civic watch succeeded. Convoy risk fell by 3 rounds.": "民防巡邏成功；商隊遇險期縮短 3 回合。",
+  "No civic watch credit: the local authority, shipping risk or exact escort changed.": "未計入民防巡邏成果：本地管治權、航運風險或指定護航船已有變動。"
 }
