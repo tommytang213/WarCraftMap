@@ -1436,3 +1436,11 @@ merchant convoy or patrol cannot use these services to change its stats,
 repair or jump position. Another unassigned hull is not blocked merely
 because its captain has a mission active. Refusal spends no treasury,
 stock, cooldown, fitting or recovery allowance.
+
+The five optional `-hc` starter contracts now have direct JASS regression
+coverage for payment-once, target ownership, enemy filtering and lumber
+accounting. In the beacon round trip, a sampled discontinuity over 650 map
+units resets both unfinished travel legs. Distance gathered before the jump
+cannot qualify a stationary captain as having reached a beacon or returned.
+The original start position remains the anchor; a clean round trip can still
+be completed. This is simulated travel coverage, not a native timing claim.

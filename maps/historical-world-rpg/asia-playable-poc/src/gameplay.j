@@ -273,7 +273,11 @@ function WC3Poc_Tick takes nothing returns nothing
                 set dx = x - WC3PocLastX[i]
                 set dy = y - WC3PocLastY[i]
                 set step = SquareRoot(dx * dx + dy * dy)
-                if step <= 650.0 and not WC3PocReady[i] then
+                if step > 650.0 and n == 4 and not WC3PocReady[i] then
+                    // A discontinuity invalidates both legs. An earlier walk cannot validate a later jump.
+                    set WC3PocTurned[i] = false
+                    set WC3PocDistance[i] = 0.0
+                elseif step <= 650.0 and not WC3PocReady[i] then
                     set WC3PocDistance[i] = WC3PocDistance[i] + step
                     if n == 1 and WC3PocDistance[i] >= I2R(WC3PocTarget[1]) then
                         set WC3PocReady[i] = true
