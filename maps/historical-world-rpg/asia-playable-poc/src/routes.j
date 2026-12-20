@@ -139,6 +139,33 @@ function WC3Poc_RoutesInit takes nothing returns nothing
     set chat = null
 endfunction
 
+function WC3Poc_NextChartedStories takes player p, integer i, integer here returns nothing
+    local integer port = 1
+    local integer n = 1
+    local integer shown = 0
+    local boolean available = false
+    loop
+        exitwhen port > WC3PocPortCount or shown >= 3
+        if port != here and WC3PocExploreCharted[i * 32 + port] then
+            set available = false
+            set n = 1
+            loop
+                exitwhen n > WC3PocStoryCount or available
+                set available = WC3PocStoryPort[n] == port and WC3PocStoryResult[i * 256 + n] == 0 and WC3Poc_StoryIsOffered(n, i)
+                set n = n + 1
+            endloop
+            if available then
+                call WC3Poc_Say(p, "Stories at a charted harbor: " + WC3PocPortName[port] + ". Mark -route " + I2S(port) + ".")
+                set shown = shown + 1
+            endif
+        endif
+        set port = port + 1
+    endloop
+    if shown == 0 then
+        call WC3Poc_Say(p, "No open story found at your other charted harbors. Trade, explore, or visit a new harbor instead of waiting.")
+    endif
+endfunction
+
 function WC3Poc_NextAction takes player p, integer port returns nothing
     local integer i = GetPlayerId(p)
     local integer freight = WC3PocDispatchActive[i]
@@ -179,6 +206,8 @@ function WC3Poc_NextAction takes player p, integer port returns nothing
     endloop
     if count > 0 then
         call WC3Poc_Say(p, I2S(count) + " open local stories. Use -port to see the board.")
+    else
+        call WC3Poc_NextChartedStories(p, i, port)
     endif
     if not WC3PocExploreCharted[i * 32 + port] then
         call WC3Poc_Say(p, "Record this harbor: -chart visit " + I2S(port) + ".")

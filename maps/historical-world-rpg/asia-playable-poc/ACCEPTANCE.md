@@ -1358,3 +1358,9 @@ waiting for rotating notices or unlocking a history gate. Ryukyu now gives
 a direct return lead to Tainan, and Pasalun gives a lead into Hue. This is
 story-availability and directed-route coverage, not a terrain or elapsed
 gameplay claim. Verify both routes with normal travel in Reforged.
+
+When a local story board is empty, the read-only next-action panel can
+point the captain toward up to 3 already charted harbors with current offers.
+It never reveals an uncharted destination or another player's options, opens
+a story, takes payment, or grants chart credit. Verify the panel and the
+suggested route pin in Reforged.

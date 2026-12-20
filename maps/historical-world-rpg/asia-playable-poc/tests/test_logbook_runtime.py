@@ -56,11 +56,11 @@ class LogbookTests(unittest.TestCase):
         s["WC3PocDispatchTitle"][1] = "Rice delivery"
         s["WC3PocDispatchDeadline"][0] = 16
         lines = []
-        s.update(GetPlayerId=int, IMaxBJ=max, I2S=str, WC3PocCouncilRounds=13, WC3PocStoryCount=4,
+        s.update(GetPlayerId=int, IMaxBJ=max, I2S=str, WC3PocCouncilRounds=13, WC3PocStoryCount=4, WC3PocPortCount=4,
                  WC3Poc_StoryPlayerGateOpen=lambda n,i: True, WC3Poc_StoryIsOffered=lambda n,i: n != 2,
                  WC3Poc_Say=lambda p, msg: lines.append((p, msg)),
                  WC3Poc_PoliticalTradeOpen=lambda *_: False)
-        run_functions(s, [(SRC, "WC3Poc_NextAction")])
+        run_functions(s, [(SRC, "WC3Poc_NextChartedStories"), (SRC, "WC3Poc_NextAction")])
         s["WC3Poc_NextAction"](0, 3)
         messages = "\n".join(m for _, m in lines)
         self.assertIn("1 open local stories.", messages)
@@ -74,3 +74,14 @@ class LogbookTests(unittest.TestCase):
         self.assertEqual(len(lines), 1)
         self.assertIn("rounds left: 3", lines[0][1])
         self.assertEqual(s["WC3PocDispatchActive"][0], 1)
+        s["WC3PocDispatchActive"][0] = 0
+        s["WC3PocStoryResult"][1] = 2
+        lines.clear()
+        s["WC3Poc_NextAction"](0, 3)
+        self.assertIn("No open story found", " ".join(m for _, m in lines))
+        self.assertFalse(any("Not visited" in m for _, m in lines))
+        s["WC3PocExploreCharted"][4] = True
+        lines.clear()
+        s["WC3Poc_NextAction"](0, 3)
+        self.assertTrue(any("Stories at a charted harbor: Not visited. Mark -route 4." in m for _, m in lines))
+        self.assertEqual(s["WC3PocStoryResult"][3], 0)
