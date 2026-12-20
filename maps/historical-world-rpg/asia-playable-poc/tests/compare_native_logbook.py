@@ -35,6 +35,7 @@ VERSION_ROWS = {
     26: LAND_WATCH_ROWS,
     27: {(42, 0)},
     28: CAMPAIGN_LOGISTICS_ROWS,
+    30: {(44, 0), (45, 0)},
 }
 
 
@@ -116,7 +117,7 @@ def last_snapshot(text):
                            for n in (0, 2, 4))):
                 raise ValueError(f"invalid original milestone row: {label}")
         if label[0] == 32 and (label != (32, 0) or not re.fullmatch(
-                r"[01]{11},[01]{6},[01]{11},[01]{11},[01]{22}", data)):
+                r"[01]{11},[01]{6},[01]{11},[01]{11},(?:[01]{22}|[01]{24}|[01]{26})", data)):
             raise ValueError(f"invalid personal completion row: {label}")
         if label[0] == 33:
             if (label != (33, 0) or len(parts) != 3 or parts[1] not in {"0", "1"}
@@ -128,8 +129,8 @@ def last_snapshot(text):
                     or (clue > 0 and (actor == 0 or (waypoint == 1 and clue < 4)))):
                 raise ValueError(f"invalid active clue row: {label}")
         if label[0] == 34:
-            if (label not in STANDING_FREIGHT_ROWS or len(parts) != 24 or parts[0] not in {"0","1"}
-                    or not re.fullmatch(r"[01]{22}", parts[1]) or not all(n.isdigit() for n in parts[2:])
+            if (label not in STANDING_FREIGHT_ROWS or len(parts) not in {24,26,28} or parts[0] not in {"0","1"}
+                    or not re.fullmatch(r"[01]+", parts[1]) or len(parts[1]) != len(parts) - 2 or not all(n.isdigit() for n in parts[2:])
                     or any((f=="0") != (int(n)==0) for f,n in zip(parts[1],parts[2:]))):
                 raise ValueError(f"invalid standing freight row: {label}")
         if label[0] == 35 and (label not in ORIGINAL_BANK_ROWS or len(parts) != 2
@@ -196,10 +197,16 @@ def last_snapshot(text):
                     or not 0 <= treasury <= 20 or not 0 <= reserve <= 3 or not 0 <= used <= 6
                     or (rival == 0 and (goal > 0 or reserve > 0))):
                 raise ValueError(f"invalid campaign logistics state: {label}")
+        if label[0] == 44 and (label != (44, 0) or not re.fullmatch(r"[01]{10}", data)):
+            raise ValueError(f"invalid institution flags: {label}")
+        if label[0] == 45 and (label != (45, 0) or not re.fullmatch(r"[01],[01],[01]", data)):
+            raise ValueError(f"invalid standing orders: {label}")
+        if label[0] == 46 and (not 1 <= label[1] <= 6 or not re.fullmatch(r"[0456],[012]", data)):
+            raise ValueError(f"invalid fleet fitting row: {label}")
         active[label] = data
         if label == (99, 0):
             version = parts[0]
-            if version not in {str(n) for n in range(15, 30)}:
+            if version not in {str(n) for n in range(15, 31)}:
                 raise ValueError("incomplete native audit output")
             if (42, 0) in active and len(active[42, 0].split(",")[0]) != (21 if int(version) >= 29 else 15):
                 raise ValueError("accessory slots do not match receipt version")
@@ -226,6 +233,29 @@ def last_snapshot(text):
                     rival = int(active[(43, faction)].split(",")[0])
                     if rival and int(active[(43, rival)].split(",")[0]) != faction:
                         raise ValueError("campaign sides disagree")
+            if int(version) >= 21:
+                bonds = active[(32, 0)].split(",")[-1]
+                fulfilled = active[(34, 0)].split(",")[1]
+                supported_freight = ({26} if int(version) == 30 else
+                                     {22,24,26} if int(version) == 29 else {22})
+                if len(bonds) not in supported_freight or len(fulfilled) != len(bonds):
+                    raise ValueError("freight slots do not match receipt version")
+                if int(version) == 30 and any(f == "1" and c != "1" for c, f in zip(bonds, fulfilled)):
+                    raise ValueError("fulfilled freight must have closed its initial booking")
+            fleet = {n for k,n in active if k == 46}
+            if int(version) < 30 and fleet:
+                raise ValueError("fleet fitting rows require receipt version 30")
+            if int(version) == 30:
+                if not re.fullmatch(r"(?:[0-4],){44}0", active[(9, 0)]):
+                    raise ValueError("incomplete dated campaign witness")
+                if fleet != {n for k,n in active if k == 5}:
+                    raise ValueError("fleet fittings disagree with living hulls")
+                for n in fleet:
+                    variant, fit = map(int, active[(46,n)].split(","))
+                    hull_class = active[(5,n)].split(",")[0]
+                    if (hull_class not in {"1","2","3"} or (hull_class != "3" and fit)
+                            or (variant == 4 and hull_class != "3") or (variant in {5,6} and hull_class != "2")):
+                        raise ValueError(f"contradictory hull and fitting: {n}")
             result = active.copy()
             active = {}
     if active or result is None:

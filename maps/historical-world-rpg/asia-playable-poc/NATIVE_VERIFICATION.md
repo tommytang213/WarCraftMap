@@ -72,3 +72,10 @@ with reproduction and expected vs observed results for failures. Record
 blocking conditions plainly. Do not hand off for routine QA; deliver only
 after the relevant combined flows, ordinary pacing and genuine
 save/reload have been checked on the exact artifact.
+
+Receipt v30 checks all 26 dispatch slots, all 44 dated outcomes, exact
+specialist institutions, autonomous member orders, and variants/fittings
+of each live registered ship. The parser still accepts older receipt
+schemas, including earlier v29 freight lengths, but never invents absent
+fields. This new recorder and comparator are tested as code, not as actual
+native save/load evidence.

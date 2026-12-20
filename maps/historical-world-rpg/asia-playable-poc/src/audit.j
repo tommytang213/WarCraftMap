@@ -231,6 +231,17 @@ function WC3Poc_AuditCampaignLogistics takes player p returns nothing
     endloop
 endfunction
 
+function WC3Poc_AuditInstitutions takes player p, integer i returns nothing
+    local integer n = 1
+    local string funded = ""
+    loop
+        exitwhen n > WC3PocBranchStudyCount
+        set funded = funded + I2S(WC3Poc_BoolAsInt(WC3PocBranchStudyDone[i * 32 + n]))
+        set n = n + 1
+    endloop
+    call WC3Poc_AuditRow(p, 44, 0, funded)
+endfunction
+
 function WC3Poc_Audit takes player p returns nothing
     local integer i = GetPlayerId(p)
     local integer n = 1
@@ -253,6 +264,7 @@ function WC3Poc_Audit takes player p returns nothing
         set u = WC3PocShip[key]
         if u != null and GetOwningPlayer(u) == p and GetWidgetLife(u) > 0.405 then
             call WC3Poc_AuditRow(p, 5, n, I2S(WC3PocShipClass[key]) + "," + I2S(R2I(GetWidgetLife(u))) + "," + I2S(BlzGetUnitMaxHP(u)) + "," + I2S(WC3PocShipXP[key]) + "," + I2S(WC3PocShipFreight[key]) + "," + I2S(WC3Poc_BoolAsInt(WC3PocShipBraced[key])) + "," + I2S(WC3Poc_BoolAsInt(WC3PocShipRigged[key])) + "," + I2S(WC3Poc_BoolAsInt(WC3PocShipDrilled[key])))
+            call WC3Poc_AuditRow(p, 46, n, I2S(WC3PocShipVariant[key]) + "," + I2S(WC3PocShipMerchantFit[key]))
         endif
         set n = n + 1
     endloop
@@ -417,6 +429,8 @@ function WC3Poc_Audit takes player p returns nothing
     call WC3Poc_AuditLandWatch(p, i)
     call WC3Poc_AuditAccessories(p, i)
     call WC3Poc_AuditCampaignLogistics(p)
-    call WC3Poc_AuditRow(p, 99, 0, "29," + I2S(WC3PocAuditRows))
+    call WC3Poc_AuditInstitutions(p, i)
+    call WC3Poc_AuditRow(p, 45, 0, I2S(WC3Poc_BoolAsInt(WC3PocCommonwealthAutoRice[i])) + "," + I2S(WC3Poc_BoolAsInt(WC3PocCommonwealthAutoRepair[i])) + "," + I2S(WC3Poc_BoolAsInt(WC3PocPatrolPublicWatch[i])))
+    call WC3Poc_AuditRow(p, 99, 0, "30," + I2S(WC3PocAuditRows))
     set u = null
 endfunction

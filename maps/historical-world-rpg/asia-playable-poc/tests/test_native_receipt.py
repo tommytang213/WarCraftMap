@@ -373,3 +373,55 @@ class NativeReceiptTests(unittest.TestCase):
         run_functions(state, [(source,"WC3Poc_AuditCampaignLogistics")])
         state["WC3Poc_AuditCampaignLogistics"](3)
         self.assertEqual(seen,[(3,43,i,",".join(map(str,row))) for i,row in enumerate(pairs,1)])
+
+    def test_v30_documents_exact_late_freight_institutions_and_fittings(self):
+        freight = "0"*25+"1"
+        charts = ",".join("0"*n for n in (11,6,11,11))
+        rows = "".join(f"[#40] 43:{f}:0,0,0,0,0\n" for f in range(1,6))
+        accessories = ",".join(("001000010000000000000","001000000000000000000","0"*21))
+        def fixture(version, count):
+            bits = "0"*(count - 1) + "1"
+            old = self.current_snapshot().replace(f"{charts}," + "0"*22, f"{charts},{bits}")
+            old = old.replace("[#40] 34:0:0,"+"0"*22+",0"*22,
+                              "[#40] 34:0:0,"+bits+",0"*(count-1)+",19")
+            old = old.replace("9:0:0,1,0,0,0,0", "9:0:"+"0,"*44+"0")
+            return old.replace("[#40] 99:0:26,82",
+                               f"[#40] 42:0:{accessories}\n{rows}[#40] 99:0:{version},88")
+        for count in (22,24,26):
+            self.assertTrue(last_snapshot(fixture(29,count)))
+        base = fixture(29,26)
+        snapshot = base.replace("[#40] 99:0:29,88", "[#40] 44:0:0000000001\n[#40] 45:0:1,0,1\n[#40] 46:1:6,0\n[#40] 99:0:30,91")
+        self.assertEqual(last_snapshot(snapshot)[32,0].split(",")[-1],freight)
+        updated = snapshot.replace("0000000001\n[#40] 45","0000000000\n[#40] 45").replace("45:0:1,0,1","45:0:0,1,1")
+        self.assertEqual([k for k,_,_ in compare(snapshot,updated)],[(44,0),(45,0)])
+        for damaged in (
+                snapshot.replace("46:1:6,0","46:1:4,0"),
+                snapshot.replace("46:1:6,0","46:1:6,1"),
+                snapshot.replace("[#40] 46:1:6,0\n","").replace("30,91","30,90"),
+                snapshot.replace("44:0:0000000001","44:0:000000001"),
+                snapshot.replace(f"{charts},{freight}", f"{charts},"+"0"*26),
+                snapshot.replace("9:0:"+"0,"*44+"0", "9:0:"+"0,"*43+"0"),
+                snapshot.replace("30,91","29,91")):
+            with self.assertRaises(ValueError):
+                last_snapshot(damaged)
+
+    def test_runtime_receipt_reports_exact_institution_owner_and_late_slots(self):
+        from collections import defaultdict
+        from pathlib import Path
+        from jass_subset import run_functions
+        source = Path(__file__).resolve().parents[1] / "src/audit.j"
+        seen = {}
+        g = dict(WC3PocBranchStudyCount=10, WC3PocBranchStudyDone=defaultdict(bool,{10:True,41:True}),
+                 WC3PocDispatchCount=26, WC3PocDispatchFulfilled=defaultdict(bool,{26:True,89:True}),
+                 WC3PocDispatchRenewAfter=defaultdict(int,{26:12,89:18}),
+                 WC3PocDispatchRenewing=defaultdict(bool,{1:True}), I2S=str,
+                 WC3Poc_AuditRow=lambda p,k,n,data:seen.update({(p,k,n):data}))
+        run_functions(g,[(source,"WC3Poc_"+name) for name in
+                         ("BoolAsInt","AuditInstitutions","AuditStandingFreight")])
+        g["WC3Poc_AuditInstitutions"](1,1)
+        g["WC3Poc_AuditStandingFreight"](1,1)
+        self.assertEqual(seen[(1,44,0)],"0000000010")
+        values=seen[(1,34,0)].split(",")
+        self.assertEqual(len(values),28)
+        self.assertEqual(values[0:2],["1","0"*24+"10"])
+        self.assertEqual(values[-2:],["18","0"])
