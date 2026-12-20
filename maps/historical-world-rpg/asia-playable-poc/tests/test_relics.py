@@ -14,11 +14,11 @@ SOURCE = HERE / "src/relics.j"
 class RelicTests(unittest.TestCase):
     def test_catalog_is_bounded_and_local_unlocks_match_the_port(self):
         rows = json.loads((HERE / "scenario/relics.json").read_text())
-        self.assertIn(b"WC3PocRelicCount = 14", compile_relics(rows, SOURCE.read_bytes(), 11, 4, 49))
+        self.assertIn(b"WC3PocRelicCount = 15", compile_relics(rows, SOURCE.read_bytes(), 11, 4, 168))
         with self.assertRaises(ValueError):
-            compile_relics([*rows[:5], dict(rows[5], key=1), *rows[6:]], SOURCE.read_bytes(), 11, 4, 49)
+            compile_relics([*rows[:5], dict(rows[5], key=1), *rows[6:]], SOURCE.read_bytes(), 11, 4, 168)
         with self.assertRaises(ValueError):
-            compile_relics(rows + rows[:2], SOURCE.read_bytes(), 11, 4, 49)
+            compile_relics(rows + rows[:2], SOURCE.read_bytes(), 11, 4, 168)
 
     def test_exact_transfer_conserves_single_bonus_and_rejects_wrong_port(self):
         fields = "RelicWearer RelicOwned RelicAtCrew CrewUnit RelicLevel CrewName RelicName RelicValue RelicStat RelicRefined RelicPort CivicLevel ResearchStage"
@@ -101,6 +101,17 @@ class RelicTests(unittest.TestCase):
         claim(1, 1, 14)
         claim(1, 1, 14)
         self.assertEqual(dict(s["WC3PocRelicOwned"]), {14: 0, 30: True})
+        s["WC3PocRelicGate"][15] = 6
+        s["WC3PocRelicGateKey"][15] = 165
+        s["WC3PocRelicPort"][15] = 1
+        s["WC3PocRelicName"][15] = "Slipwright gauge"
+        s["WC3PocRelicSource"][15] = "Brace the slip"
+        s["WC3PocStoryResult"][165] = 331
+        s["WC3PocStoryResult"][256+165] = 330
+        claim(0, 0, 15)
+        claim(1, 1, 15)
+        claim(1, 1, 15)
+        self.assertEqual(dict(s["WC3PocRelicOwned"]), {14: 0, 15: 0, 30: True, 31: True})
 
     def test_companion_inventory_reads_native_bag_and_separate_slots_privately(self):
         s = {f"WC3Poc{name}": defaultdict(int) for name in (

@@ -152,5 +152,16 @@
     "gate": "story",
     "key": 49,
     "source": "Settle the inspection queue in A Stamp at the Outer Berth."
+  },
+  {
+    "name": "Tainan Slipwright's Gauge",
+    "grade": "Rare",
+    "port": 5,
+    "level": 4,
+    "stat": "STR",
+    "bonus": 5,
+    "gate": "storyA",
+    "key": 165,
+    "source": "Brace the Tainan slip in The Plank Over the Slip."
   }
 ]

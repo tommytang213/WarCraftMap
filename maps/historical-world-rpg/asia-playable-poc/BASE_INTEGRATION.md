@@ -254,3 +254,9 @@ do not vacate a second office. The former officer can be appointed again
 through normal rules if the steward still holds access. Native verification
 must exercise both an original sovereign transfer and an independent
 expansion customs takeover without conflating their authorities.
+
+The original timber chain's Tainan slip-bracing outcome also unlocks
+the Tainan Slipwright's Gauge for that captain. Claim at an open Tainan
+harbor after settling the specific follow-up, not merely after claiming the
+original reward. It affects only the separate accessory slot: +5 STR at
+hero level 4, no original item duplication or bag change.
