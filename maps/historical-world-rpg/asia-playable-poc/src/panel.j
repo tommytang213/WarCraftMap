@@ -1598,7 +1598,7 @@ function WC3Poc_GrowthShow takes player p, integer i, integer n, boolean ship, i
                     else
                         call WC3Poc_Say(p, "File the local petition for 8 gold. It requires 5 local trust and records 1 more.")
                     endif
-                    if WC3Poc_FindPortMatching(p, u, port) == port and WC3Poc_PoliticalTradeOpen(p, port) then
+                    if WC3Poc_CareerDutyAvailable(p, i, n, u, port, stage) then
                         call WC3Poc_GrowthAdd(i, 7, "Confirm this career service")
                     endif
                 elseif pending == 13 and path > 0 and stage == 3 then

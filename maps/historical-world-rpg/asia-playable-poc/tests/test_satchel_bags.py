@@ -138,3 +138,28 @@ class BagProgressionTests(unittest.TestCase):
         self.assertEqual([n for n in range(180) if self.slot(1,n)],
                          list(range(60,72)) + list(range(150,168)))
         self.assertEqual(self.paid,[(0,56,0),(0,103,0)])
+
+    def test_all_six_slot_bands_reach_180_without_shifting_other_bags(self):
+        ledger_value = 4000
+        self.wallet[0] = ledger_value
+        caps = [0] * 6
+        price = self.g["WC3Poc_BagPrice"]
+        expected_spend = 0
+        for bag in range(1, 7):
+            initial = 1 + (bag - 1) // 2
+            for before, after in [(0, initial), *((n, n+1) for n in range(initial, 5))]:
+                paid = price(bag, before)
+                self.assertGreater(paid, 0)
+                self.assertTrue(self.buy(0, 0, 1, "A", bag, before, paid))
+                expected_spend += paid
+                caps[bag - 1] = 6 * after
+                self.assertEqual([n for n in range(180) if self.slot(1,n)],
+                                 [30*b+k for b in range(6) for k in range(caps[b])])
+                self.assertFalse(self.buy(0, 0, 1, "A", bag, before, paid))
+            self.assertEqual(price(bag, 5), 0)
+        self.assertEqual(caps, [30] * 6)
+        self.assertEqual(expected_spend, 2054)
+        self.assertEqual(self.wallet[0], ledger_value - expected_spend)
+        self.assertEqual(len(self.paid), 24)
+        self.assertFalse(self.slot(1, 180))
+        self.assertNotIn("B", self.ledger)

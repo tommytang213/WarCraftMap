@@ -16,7 +16,7 @@ class GrowthMenuRuntimeTests(unittest.TestCase):
             g["WC3PocGrowth" + name] = defaultdict(lambda:None)
         for name in ("Str","Agi","Int","Mastery"):
             g["WC3PocProgress" + name] = defaultdict(int)
-        live = {"alive":True, "cost":50, "career":False}
+        live = {"alive":True, "cost":50, "career":False, "duty":True}
         calls, buttons = [], []
         def button(*args):
             buttons.append(args)
@@ -44,7 +44,7 @@ class GrowthMenuRuntimeTests(unittest.TestCase):
                  WC3Poc_RecoveryShip=lambda *a:calls.append(("berth",*a)) or True,
                  WC3PocCareerPath=defaultdict(int), WC3PocCareerStage=defaultdict(int), WC3PocPoliticalOwner=defaultdict(int),
                  WC3Poc_CareerLive=lambda *_:live["career"], WC3Poc_CareerName=lambda n:f"path {n}",
-                 WC3Poc_CareerDutyPort=lambda *_:2, WC3Poc_PoliticalTradeOpen=lambda *_:True,
+                 WC3Poc_CareerDutyPort=lambda *_:2, WC3Poc_CareerDutyAvailable=lambda *_:live["duty"], WC3Poc_PoliticalTradeOpen=lambda *_:True,
                  WC3Poc_FindPort=lambda *_:2, WC3Poc_CareerReceipt=lambda *_:1,
                  WC3Poc_CareerTerms=lambda *_:10, WC3PocCompanyUnit={1:"company"},
                  WC3Poc_CareerEnroll=lambda *a:calls.append(("enroll",*a)) or True,
@@ -93,7 +93,13 @@ class GrowthMenuRuntimeTests(unittest.TestCase):
         self.assertEqual(calls[-1],("enroll",0,0,1,"scout",3))
         self.assertEqual(sum(a[0]=="enroll" for a in calls),1)
         g["WC3PocCareerPath"][1]=2
+        live["duty"]=False
         show(0,0,1,False,0)
+        click(0,0,b[9])
+        self.assertIsNone(b[7])
+        self.assertFalse(any(a[0]=="duty" for a in calls))
+        live["duty"]=True
+        click(0,0,b[8])
         click(0,0,b[9])
         old=b[7]
         g["WC3PocCareerStage"][1]=1

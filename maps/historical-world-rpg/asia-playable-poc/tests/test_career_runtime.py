@@ -36,7 +36,7 @@ class CareerRuntimeTests(unittest.TestCase):
             self.payments.append((gold,wood))
             return True
         g.update(
-            Player=int, GetHeroLevel=lambda _:self.live["level"], GetUnitTypeId=lambda u:int(bool(u)),
+            Player=int, PLAYER_STATE_RESOURCE_GOLD=1, GetPlayerState=lambda _p,_r:self.wallet[0], GetHeroLevel=lambda _:self.live["level"], GetUnitTypeId=lambda u:int(bool(u)),
             WC3Poc_CrewAlive=lambda u,p:own(u)==p and (self.live["hero"] if u=="hero" else bool(u)),
             IsUnitType=lambda *_:True, UNIT_TYPE_HERO=1, IsUnitLoaded=lambda _:False,
             IsUnitHidden=lambda _:False, IsUnitIllusion=lambda _:False,
@@ -46,7 +46,7 @@ class CareerRuntimeTests(unittest.TestCase):
             WC3Poc_DoctrineLandApply=lambda *a:self.cared.append(a),
             WC3Poc_RecognitionLeft=lambda i,f:max(0,g["WC3PocRecognitionUntil"][i*16+f]-g["WC3PocCouncilRounds"]),
         )
-        funcs = ("CareerLive","CareerEnroll","CareerDutyPort","CareerDuty",
+        funcs = ("CareerLive","CareerEnroll","CareerDutyPort","CareerDutyAvailable","CareerDuty",
                  "CareerReceipt","CareerTerms","CareerReward")
         run_functions(g,[(SRC/"progression.j","WC3Poc_"+name) for name in funcs] +
                       [(SRC/"warehouse.j","WC3Poc_Warehouse"+name) for name in
@@ -149,3 +149,20 @@ class CareerRuntimeTests(unittest.TestCase):
         self.assertEqual(g["WC3PocRecognitionUntil"][2],17)
         self.assertFalse(self.reward(0,0,1,"hero",2,2,17,None))
         self.assertEqual(self.payments,[(8,0),(8,0),(8,0),(24,4)])
+
+
+    def test_depot_duty_preview_is_read_only_and_commit_rechecks_capacity(self):
+        g=self.g
+        self.assertTrue(self.enroll(0,0,1,"hero",2))
+        available=g["WC3Poc_CareerDutyAvailable"]
+        g["WC3PocOfferCap"][17]=1
+        self.assertFalse(available(0,0,1,"hero",1,0))
+        self.store(1,1,1)
+        self.assertTrue(available(0,0,1,"hero",1,0))
+        self.assertEqual((g["WC3PocWarehouseCount"][1],g["WC3PocCareerStage"][1]),(1,0))
+        g["WC3PocMarketOffer"][17]=1
+        self.assertFalse(self.duty(0,0,1,"hero",1,0))
+        self.assertEqual((g["WC3PocWarehouseCount"][1],g["WC3PocCareerStage"][1]),(1,0))
+        g["WC3PocMarketOffer"][17]=0
+        self.assertTrue(self.duty(0,0,1,"hero",1,0))
+        self.assertEqual((g["WC3PocWarehouseCount"][1],g["WC3PocCareerStage"][1]),(0,1))

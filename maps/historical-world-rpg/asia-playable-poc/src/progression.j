@@ -191,32 +191,39 @@ function WC3Poc_CareerDutyPort takes integer path, integer stage returns integer
     return 0
 endfunction
 
-function WC3Poc_CareerDuty takes player p, integer i, integer n, unit u, integer port, integer stage returns boolean
+function WC3Poc_CareerDutyAvailable takes player p, integer i, integer n, unit u, integer port, integer stage returns boolean
     local integer key = i * 8 + n
     local integer path = WC3PocCareerPath[key]
-    local integer row = WC3Poc_WarehouseRow(i, port)
     local integer rice = port * 16 + 1
     local integer f = WC3PocPoliticalOwner[port]
     if port <= 0 or stage != WC3PocCareerStage[key] or port != WC3Poc_CareerDutyPort(path, stage) or not WC3Poc_CareerLive(p, i, n, u) or WC3Poc_FindPortMatching(p, u, port) != port or not WC3Poc_PoliticalTradeOpen(p, port) then
         return false
     endif
     if path == 1 then
-        if not WC3PocExploreCharted[i * 32 + port] then
-            return false
-        endif
+        return WC3PocExploreCharted[i * 32 + port]
     elseif path == 2 then
-        if not WC3Poc_WarehouseAccess(p, i, port) or WC3Poc_WarehouseKindCount(row, 1) < 1 or WC3PocMarketOffer[rice] >= WC3PocOfferCap[rice] then
-            return false
-        endif
-        call WC3Poc_WarehouseSpend(row, 1, 1)
+        return WC3Poc_WarehouseAccess(p, i, port) and WC3Poc_WarehouseKindCount(WC3Poc_WarehouseRow(i, port), 1) > 0 and WC3PocMarketOffer[rice] < WC3PocOfferCap[rice]
+    elseif path == 3 then
+        return f > 0 and WC3PocFactionSeat[f] == port and WC3PocCoastalWar[f] == 0 and WC3PocPortRespect[i * 32 + port] >= 5 and GetPlayerState(p, PLAYER_STATE_RESOURCE_GOLD) >= 8
+    endif
+    return false
+endfunction
+
+function WC3Poc_CareerDuty takes player p, integer i, integer n, unit u, integer port, integer stage returns boolean
+    local integer key = i * 8 + n
+    local integer path = WC3PocCareerPath[key]
+    local integer rice = port * 16 + 1
+    if not WC3Poc_CareerDutyAvailable(p, i, n, u, port, stage) then
+        return false
+    endif
+    if path == 2 then
+        call WC3Poc_WarehouseSpend(WC3Poc_WarehouseRow(i, port), 1, 1)
         set WC3PocMarketOffer[rice] = WC3PocMarketOffer[rice] + 1
     elseif path == 3 then
-        if f <= 0 or WC3PocFactionSeat[f] != port or WC3PocCoastalWar[f] != 0 or WC3PocPortRespect[i * 32 + port] < 5 or not WC3Poc_StoryCost(p, 8, 0) then
+        if not WC3Poc_StoryCost(p, 8, 0) then
             return false
         endif
         set WC3PocPortRespect[i * 32 + port] = WC3PocPortRespect[i * 32 + port] + 1
-    else
-        return false
     endif
     set WC3PocCareerStage[key] = stage + 1
     if stage == 2 then
