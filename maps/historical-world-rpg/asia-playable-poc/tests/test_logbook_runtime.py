@@ -1,6 +1,8 @@
 from collections import defaultdict
 from pathlib import Path
 import unittest
+from tempfile import TemporaryDirectory
+from locale_tc import localize, read_catalog
 
 from jass_subset import run_functions
 
@@ -85,3 +87,37 @@ class LogbookTests(unittest.TestCase):
         s["WC3Poc_NextAction"](0, 3)
         self.assertTrue(any("Stories at a charted harbor: Not visited. Pin it from Charted destinations." in m for _, m in lines))
         self.assertEqual(s["WC3PocStoryResult"][3], 0)
+
+    def test_localized_next_steps_route_back_to_real_people_and_wharves(self):
+        lexicon=read_catalog(SRC.parent.parent/"scenario/zh-Hant-HK.json")
+        keys=(". Open Local stories to track or finish it.",
+              ". Open Freight offers to mark or deliver it.")
+        translated,_=localize(SRC.read_bytes(),{key:lexicon[key] for key in keys})
+        fields=("DispatchActive DispatchTitle DispatchDeadline CurrentStory CurrentBranch StoryTitle StoryDestination "
+                "StoryPort StoryResult ExploreActive ExploreTitle ExploreCharted PortName EscortAssignment ImportTarget")
+        g={f"WC3Poc{k}":defaultdict(int) for k in fields.split()}
+        lines=[]
+        g.update(GetPlayerId=int,IMaxBJ=max,I2S=str,WC3PocCouncilRounds=13,WC3PocStoryCount=4,WC3PocPortCount=4,
+                 WC3Poc_StoryPlayerGateOpen=lambda *_:False, WC3Poc_StoryIsOffered=lambda *_:False,
+                 WC3Poc_Say=lambda p,msg:lines.append((p,msg)),
+                 WC3Poc_PoliticalTradeOpen=lambda *_:False)
+        g["WC3PocStoryTitle"][2]="城門信印"
+        g["WC3PocPortName"].update({3:"廣州",4:"泉州"})
+        g["WC3PocStoryDestination"][4]=4
+        g["WC3PocCurrentStory"][0]=2
+        g["WC3PocCurrentBranch"][0]=4
+        g["WC3PocDispatchTitle"][1]="白米運單"
+        g["WC3PocDispatchDeadline"][0]=18
+        g["WC3PocDispatchActive"][0]=1
+        with TemporaryDirectory() as tmp:
+            script=Path(tmp)/"routes-tc.j"
+            script.write_bytes(translated)
+            run_functions(g,[(script,"WC3Poc_"+n) for n in ("NextChartedStories","NextAction")])
+        g["WC3Poc_NextAction"](0,3)
+        self.assertEqual(len(lines),2)
+        self.assertIn("白米運單",lines[0][1])
+        self.assertIn("原有貨船到碼頭",lines[0][1])
+        self.assertIn("城門信印 -> 泉州",lines[1][1])
+        self.assertIn("聯絡人交差",lines[1][1])
+        self.assertEqual((g["WC3PocDispatchActive"][0],g["WC3PocCurrentBranch"][0],dict(g["WC3PocStoryResult"])),
+                         (1,4,{}))
