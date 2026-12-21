@@ -1469,16 +1469,22 @@ then retry; native ownership transfer is not exercised.
 
 ### Paid coastal survey circuits
 
-Chart both harbors before buying an outfit at Ryukyu on the selected
-Signal Cutter. Course 1 uses the School and the verified Tayouan
-corridor (30 gold, 4 lumber); course 2 uses the Relay Office and the
-verified Manila corridor (50 gold, 6 lumber). Both start and finish
-at Ryukyu. `-route survey` shows the next actual water berth without
-moving the ship or granting knowledge. `-chart survey check` only
-accepts the original living owned cutter at that berth, with the port
-open and no competing naval duty at the check. Check at the outer
-berth and again after returning. The survey records one bounded ship
-navigation service, not a cash payout, freight receipt or trust bonus.
-Abandoning clears the pending record without refund or service. No
-abstract provision model, direct portal travel or native verification
+Select the commissioned Ryukyu Signal Cutter at the Ryukyu berth and
+open its coastal survey controls. Chart both harbors and fund the relevant
+institution before buying the outfit: course 1 uses the Coastal Signal
+Schools and Tayouan (30 gold, 4 lumber); course 2 uses the Relay Office
+and Manila (50 gold, 6 lumber). Both start and end at Ryukyu. Completing
+both opens the Nagasaki–Quanzhou circuit (75 gold, 10 lumber before
+discounts), subject to charts, open ports, and the required institution.
+
+Use the cutter's controls to mark the next berth and record arrival, then
+repeat at each stop, including the return to Ryukyu. No chat command is
+needed. Only the original living, owned, unassigned cutter at the exact
+open berth can record a stop. Each of the first 2 circuits records 1 bounded
+navigation service; the third records 2. No freight, cash, or trust reward
+is granted. Abandoning clears the order without refund or service. The
+Ryukyu shipyard can close a lost cutter's order. The offline regression
+covers the third circuit from the ship action handler, rejecting skipped,
+closed, or stale stops and ownership transfer without awarding twice.
+No abstract provision model, direct portal travel, or native verification
 is claimed.

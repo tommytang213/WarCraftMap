@@ -236,3 +236,75 @@ class RouteTests(unittest.TestCase):
         query()
         self.assertEqual(self.pings, [(0, 123., 789., 5.), (0, 456., -321., 5.)])
         self.assertEqual(s["WC3PocSurveyCourse"][0], 1)
+
+    def test_three_berth_circuit_from_cutter_controls_awards_once(self):
+        s = self.s
+        self.owners["cutter"] = 0
+        berth = [6]
+        paid, awarded = [], []
+        s.update(
+            WC3PocSurveyCourse={0: 0}, WC3PocSurveyOutbound={0: False},
+            WC3PocSurveySecond={0: False}, WC3PocSurveySerial={0: 0},
+            WC3PocSurveyHull={0: None}, WC3PocSurveyKey={0: 0},
+            WC3PocSurveyDone=defaultdict(bool, {1: True, 2: True}),
+            WC3PocShip={1: "cutter"}, WC3PocShipSelected={0: 1},
+            WC3PocShipClass={1: 2}, WC3PocShipVariant={1: 5},
+            WC3PocDockSlot={0: 1}, WC3PocDockShip={0: "cutter"},
+            WC3PocDockSurveyCourse={0: 0}, WC3PocDockSurveySerial={0: 0},
+            WC3PocDockSurveyNext={0: 0}, WC3PocDockSurveyHull={0: None},
+            WC3PocDockSurveyGold={0: 30},
+            WC3PocBranchStudyDone={10: True}, IsUnitHidden=lambda _: False,
+            WC3Poc_ExactVesselPort=lambda *_: berth[0],
+            WC3Poc_LocalPort=lambda *_: 0, WC3PocWorldRole={0: 0},
+            WC3PocWorldBoundSite={0: 0}, WC3PocWorldYard=3,
+            WC3Poc_ShipAssigned=lambda *_: False, WC3Poc_ShipSelect=lambda *_: True,
+            WC3Poc_CoastalHonor=lambda *_: False,
+            WC3Poc_StoryCost=lambda p, g, w: paid.append((p, g, w)) is None,
+            WC3Poc_ConvoyService=lambda *a: awarded.append(a),
+        )
+        for port in (2, 6, 11):
+            s["WC3PocExploreCharted"][port] = True
+            s["WC3PocPortName"][port] = str(port)
+        run_functions(s, [(SRC.with_name("survey.j"), "WC3Poc_Survey" + n) for n in
+                          ("Stop", "Next", "HullValid", "Gold", "Start", "Check", "Cancel")] +
+                      [(SRC.with_name("panel.j"), "WC3Poc_DockSurveyAction")])
+        act = s["WC3Poc_DockSurveyAction"]
+
+        def refresh():
+            for name in ("Course", "Serial", "Hull"):
+                s["WC3PocDockSurvey" + name][0] = s["WC3PocSurvey" + name][0]
+            s["WC3PocDockSurveyNext"][0] = s["WC3Poc_SurveyNext"](0)
+
+        act(0, 0, 4, 6)
+        act(0, 0, 4, 6)
+        self.assertEqual(paid, [(0, 75, 10)])
+        self.assertEqual(s["WC3Poc_SurveyNext"](0), 11)
+        refresh()
+        berth[0] = 2                       # No skipping Nagasaki.
+        act(0, 0, 2, 6)
+        self.assertEqual(s["WC3Poc_SurveyNext"](0), 11)
+        berth[0] = 11
+        act(0, 0, 2, 6)
+        self.assertEqual(s["WC3Poc_SurveyNext"](0), 2)
+        berth[0] = 2
+        act(0, 0, 2, 6)                    # Previous-berth click is stale.
+        self.assertEqual(s["WC3Poc_SurveyNext"](0), 2)
+        refresh()
+        self.closed.add(2)
+        act(0, 0, 2, 6)
+        self.assertEqual(s["WC3Poc_SurveyNext"](0), 2)
+        self.closed.remove(2)
+        act(0, 0, 2, 6)
+        self.assertEqual(s["WC3Poc_SurveyNext"](0), 6)
+        self.assertEqual(awarded, [])
+        refresh()
+        berth[0] = 6
+        self.owners["cutter"] = 1          # Ownership transfer cannot claim it.
+        act(0, 0, 2, 6)
+        self.assertEqual(awarded, [])
+        self.owners["cutter"] = 0
+        act(0, 0, 2, 6)
+        act(0, 0, 2, 6)
+        self.assertTrue(s["WC3PocSurveyDone"][3])
+        self.assertEqual(s["WC3Poc_SurveyNext"](0), 0)
+        self.assertEqual(awarded, [(0, 1, "cutter"), (0, 1, "cutter")])
