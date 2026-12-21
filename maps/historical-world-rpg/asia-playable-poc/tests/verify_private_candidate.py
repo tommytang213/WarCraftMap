@@ -17,6 +17,10 @@ from warcraft_campaign import MpqReader
 
 sys.path.insert(0, str(HERE))
 from original_captain import NATIVE_MEMBERS, verify_starter_actions
+from original_vessels import _unit_rows
+from authored_art import PREFIX
+from art.civic.make_outfitter import build_outfitter
+from skin_bindings import build_catalog
 
 
 def require(ok, reason):
@@ -325,6 +329,41 @@ def verify_packed_boot(jass):
     return {"startupPhases": len(stages), "guardedPeriodicCallbacks": len(periodic), "nativeBoot": "not_run"}
 
 
+def verify_packed_art(read_member, jass, manifest, *, paid=False):
+    """Resolve reviewed assets and exact skin wiring in the archive."""
+    assets = {}
+    for row in manifest["files"]:
+        name = PREFIX + row["file"]
+        data = read_member(name)
+        require(name not in assets and hashlib.sha256(data).hexdigest() == row["sha256"],
+                f"packed art does not match reviewed manifest: {row['file']}")
+        assets[name] = data
+    bindings = {family:{int(role):path for role,path in rows.items()}
+                for family,rows in manifest["bindings"].items()}
+    if paid:
+        name = PREFIX + "wharf_outfitter.mdx"
+        data = read_member(name)
+        require(name not in assets and data == build_outfitter(),
+                "packed outfitter differs from deterministic model")
+        assets[name] = data
+        bindings.setdefault("site", {})[7] = name
+    catalog = build_catalog(bindings, assets)
+    units = {raw:(parent, fields) for raw,parent,fields
+             in _unit_rows(read_member("war3map.w3u"), {b"umdl"})}
+    for group, role, parent, raw, path in catalog:
+        require(units.get(raw.encode()) == (parent.encode(), {b"umdl":path.encode()}),
+                f"packed skin object does not match reviewed binding: {raw}")
+        if group in (4, 5):
+            prefix = b"WC3PocWorldNpcSkin" if group == 4 else b"WC3PocWorldSkin"
+            expression = rb"(?m)^    set " + prefix + rb"\[%d\] = '([A-Za-z0-9]{4})'$" % role
+        else:
+            expression = (rb"(?m)^    if group == %d and role == %d and base == '%s' then\n"
+                          rb"        set chosen = '([A-Za-z0-9]{4})'$") % (group, role, parent.encode())
+        require(re.findall(expression, jass) == [raw.encode()],
+                f"packed JASS skin binding is missing, incorrect or duplicated: {raw}")
+    return {"authoredMembers":len(assets), "skinBindings":len(catalog), "nativeRendering":"not_run"}
+
+
 def verify(candidate, expected_sha, ports, recruits=(), fronts=(), marches=(), factions=(), imports=()):
     actual_sha = hashlib.sha256(candidate.read_bytes()).hexdigest()
     require(actual_sha == expected_sha, "candidate SHA-256 mismatch")
@@ -471,14 +510,18 @@ def verify(candidate, expected_sha, ports, recruits=(), fronts=(), marches=(), f
     verify_no_expansion_modal(jass)
     world_entry_points = None
     packed_boot = None
+    packed_art = None
     if b"function WC3Poc_BootStep " in jass:
         world_entry_points = verify_world_entry_points(jass)
         packed_boot = verify_packed_boot(jass)
+        if b"function WC3Poc_SkinSpawn " in jass and b"function WC3Poc_BagVendorShow " in jass:
+            manifest = json.loads((HERE / "art/paid-supplies-manifest.json").read_text(encoding="utf-8"))
+            packed_art = verify_packed_art(mpq.read, jass, manifest, paid=True)
     starter_cards = None
     if starts:
         starter_cards = verify_starter_actions(*(mpq.read(n) for n in NATIVE_MEMBERS), mpq.read("war3map.w3u"))
     return {"candidateSha256": actual_sha, "portPointsChecked": len(points), "recruitSpawnsChecked": len(recruits), "landFrontsChecked": len(fronts), "overlandMarchesChecked": len(marches),
-            "navalMooringsChecked": len(naval_points), "connectedMoorings": reachable, "startingWaterLanes": starts, "starterCommandCards": starter_cards, "worldEntryPoints": world_entry_points, "packedBoot": packed_boot, "openingFreightCorridors":open_freight, "convoyStaticCorridors": corridors, "surveyStaticCorridors": surveys, "archiveJassTerrainPathing": "pass", "originalNonTerminalGoalsChecked": goals, "calendarPacing": calendar_pacing(jass), "nativeReforged": "not_run"}
+            "navalMooringsChecked": len(naval_points), "connectedMoorings": reachable, "startingWaterLanes": starts, "starterCommandCards": starter_cards, "worldEntryPoints": world_entry_points, "packedBoot": packed_boot, "packedArt": packed_art, "openingFreightCorridors":open_freight, "convoyStaticCorridors": corridors, "surveyStaticCorridors": surveys, "archiveJassTerrainPathing": "pass", "originalNonTerminalGoalsChecked": goals, "calendarPacing": calendar_pacing(jass), "nativeReforged": "not_run"}
 
 
 if __name__ == "__main__":

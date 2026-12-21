@@ -70,3 +70,28 @@ class IntegratedWorldGearPackage(unittest.TestCase):
         self.assertIn(b"WC3Poc_SatchelRecover(p, hero)",bag)
         self.assertIn(b'"Recover an abandoned piece"',bag)
         self.assertIn(b"boolean WC3PocSatchelUiReady", remove_test_declarations(source("satchel_custody_globals.j")))
+
+    def test_packed_skin_resolves_exact_object_and_refuses_corrupt_art(self):
+        from authored_art import PREFIX
+        from skin_bindings import append_model_skins
+        from verify_private_candidate import verify_packed_art
+
+        texture = PREFIX + "test.blp"
+        model = PREFIX + "clerk.mdx"
+        mdx = (b"MDLXTEXS" + struct.pack("<II", 268, 0)
+               + texture.encode().ljust(260, b"\0") + bytes(4))
+        art = {texture:b"BLP1test", model:mdx}
+        manifest = {"files":[{"file":name.removeprefix(PREFIX), "sha256":sha256(data).hexdigest()}
+                             for name,data in art.items()], "bindings":{"npc":{"1":model}}}
+        empty = struct.pack("<III",2,0,0)
+        units = append_model_skins(empty, [(4,1,"nvil","ZHN1",model)])
+        contents = {**art, "war3map.w3u":units}
+        script = b"    set WC3PocWorldNpcSkin[1] = 'ZHN1'\n"
+        self.assertEqual(verify_packed_art(contents.__getitem__,script,manifest),
+                         {"authoredMembers":2,"skinBindings":1,"nativeRendering":"not_run"})
+        with self.assertRaisesRegex(ValueError, "missing, incorrect or duplicated"):
+            verify_packed_art(contents.__getitem__,script+script,manifest)
+        with self.assertRaisesRegex(ValueError, "does not match reviewed binding"):
+            verify_packed_art({**contents,"war3map.w3u":empty}.__getitem__,script,manifest)
+        with self.assertRaisesRegex(ValueError, "does not match reviewed manifest"):
+            verify_packed_art({**contents,texture:b"BLP1changed"}.__getitem__,script,manifest)
