@@ -142,22 +142,30 @@ class PackedOpeningLocaleTests(unittest.TestCase):
             "Bring your captain to the marked contact for local work.":"聯絡人",
             "Hull condition ":"船身狀況 ",
             "This ship has no freight on its manifest.":"沒有登記貨物",
+            "Guangzhou's ship berth is marked. Open Local stories once you arrive.":"靠泊後找聯絡人",
+            "Take a land unit to the marked approach, then open Local stories.":"登岸後找聯絡人",
+            ". Open Local stories to track or finish it.":"找聯絡人交差",
+            ". Open Freight offers to mark or deliver it.":"到碼頭交貨",
         }
         def handler(name, *labels):
             return (f"function WC3Poc_{name} takes nothing returns nothing\n" +
                     "".join(f'    call Show("{label}")\n' for label in labels) +
                     "endfunction\n").encode()
-        a,b,c,d = locale.values()
+        a,b,c,d,e,f,g,h = locale.values()
+        guides = handler("RouteStartingHarbor",e,f)+handler("NextAction",g,h)
         script = (handler("StarterSailingLead",a) + handler("StarterCaptainLead",b)
-                  + handler("StarterHullAction",c,d))
-        self.assertEqual(verify_opening_locale(script,locale),4)
+                  + handler("StarterHullAction",c,d) + guides)
+        self.assertEqual(verify_opening_locale(script,locale),8)
         wrong = (handler("StarterSailingLead",a,b) + handler("StarterCaptainLead",a)
-                 + handler("StarterHullAction",c,d))
+                 + handler("StarterHullAction",c,d) + guides)
         with self.assertRaisesRegex(ValueError, "StarterCaptainLead"):
             verify_opening_locale(wrong,locale)
         untranslated = handler("StarterHullAction",c,d,"Hull condition ")
         with self.assertRaisesRegex(ValueError, "StarterHullAction"):
             verify_opening_locale(script.replace(handler("StarterHullAction",c,d),untranslated),locale)
+        with self.assertRaisesRegex(ValueError, "NextAction"):
+            verify_opening_locale(script.replace(handler("NextAction",g,h),
+                handler("NextAction",g,"請開啟主選單交貨。")),locale)
 
     def test_starting_guidance_points_to_real_people_and_owned_ship_controls(self):
         import json

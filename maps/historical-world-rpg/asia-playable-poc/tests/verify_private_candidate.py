@@ -377,6 +377,11 @@ def verify_opening_locale(jass, locale):
         (b"StarterCaptainLead", "Bring your captain to the marked contact for local work."),
         (b"StarterHullAction", "Hull condition "),
         (b"StarterHullAction", "This ship has no freight on its manifest."),
+        (b"RouteStartingHarbor", "Guangzhou's ship berth is marked. Open Local stories once you arrive."),
+        (b"RouteStartingHarbor", "Take a land unit to the marked approach, then open Local stories."),
+        (b"NextAction", ". Open Local stories to track or finish it."),
+        (b"NextAction", ". Open Freight offers to mark or deliver it."),
+
     )
     for name, source in witnesses:
         match = re.search(rb"(?ms)^function WC3Poc_" + name + rb" takes[^\n]*\n(.*?)^endfunction\b", jass)
