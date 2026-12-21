@@ -74,7 +74,7 @@ function WC3Poc_CompanyHire takes player p, integer offer returns nothing
         endif
         set variant = offer
         if port != WC3PocCompanyOfferPort[variant] or not WC3Poc_BranchStudyReady(i, variant) or WC3PocOriginalRank[i] < WC3PocCompanyOfferRank[variant] or WC3PocResearchStage[i] < WC3PocCompanyOfferStudy[variant] or WC3PocPortRespect[i * 32 + port] < WC3PocCompanyOfferTrust[variant] or not WC3Poc_SponsorPetition(i, WC3PocCompanyOfferSponsor[variant]) then
-            call WC3Poc_Say(p, "Sponsor company unavailable. Check -company roster and -civic research for the requirements.")
+            call WC3Poc_Say(p, "This company is not available to you yet. Check its requirements with the local muster officer and ask at the school about the required study.")
             return
         endif
         set role = WC3PocCompanyOfferRole[variant]

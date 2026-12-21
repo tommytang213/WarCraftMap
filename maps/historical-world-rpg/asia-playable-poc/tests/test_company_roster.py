@@ -59,6 +59,7 @@ class CompanyRosterTests(unittest.TestCase):
         i, port = sponsor_player, row["port"]
         slot = i * 8 + 1
         statements = []
+        notices = []
         stats = {"armor": 4.0, "damage": 12, "speed": 280.0}
         current = {"port": port, "allied": True, "open": True, "research": True}
         s["WC3PocOriginalRank"][i] = row["rank"]
@@ -66,7 +67,7 @@ class CompanyRosterTests(unittest.TestCase):
         s["WC3PocPortRespect"][i*32+port] = row["trust"]
         s.update(
             GetPlayerId=int, Player=int, GetUnitTypeId=lambda _:1, GetWidgetLife=lambda _:100,
-            IsPlayerAlly=lambda *_:current["allied"], WC3Poc_Say=lambda *_:None, WC3PocCrewCount=4,
+            IsPlayerAlly=lambda *_:current["allied"], WC3Poc_Say=lambda _, message:notices.append(message), WC3PocCrewCount=4,
             WC3Poc_LocalPort=lambda _:current["port"], WC3Poc_PoliticalTradeOpen=lambda *_:current["open"],
             WC3Poc_CrewAlive=lambda u, p:u is not None, WC3Poc_BranchStudyReady=lambda *_:current["research"],
             IsTerrainPathable=lambda *_:False, PATHING_TYPE_WALKABILITY=1, I2R=float, I2S=str,
@@ -89,6 +90,10 @@ class CompanyRosterTests(unittest.TestCase):
             current[key] = False
             hire(i, row["id"])
             current[key] = True
+        self.assertIn("muster officer", notices[-1])
+        self.assertIn("at the school", notices[-1])
+        self.assertNotIn("-company", notices[-1])
+        self.assertNotIn("-civic", notices[-1])
         for field in ("OriginalRank", "ResearchStage"):
             s["WC3Poc"+field][i] -= 1
             hire(i, row["id"])
