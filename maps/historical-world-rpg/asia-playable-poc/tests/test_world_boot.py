@@ -128,3 +128,28 @@ class WorldBootTests(unittest.TestCase):
         self.assertTrue(state["WC3PocBootInterrupted"])
         self.assertFalse(state["WC3PocBootComplete"])
         self.assertIsNone(state["WC3PocBootTimer"])
+
+    def test_packed_startup_audit_rejects_dropped_phase_and_unguarded_periodic_work(self):
+        from verify_private_candidate import verify_packed_boot
+
+        combined = (
+            b"function WC3Poc_HistoryInit takes nothing returns nothing\n"
+            b"    local trigger chat = CreateTrigger()\n    local integer i = 0\n"
+            b"    set WC3PocHistoryTitle[1] = \"event\"\n"
+            b"    loop\n        exitwhen i > 0\n    endloop\nendfunction\n"
+            b"function WC3Poc_WorldPlaceSites takes nothing returns nothing\n"
+            b"    call WC3Poc_WorldPlace(1, 2, 0., 0., 0., \"wharf\")\nendfunction\n"
+            b"function WC3Poc_WorldServicesInit takes nothing returns nothing\n"
+            b"    set WC3PocWorldObject = InitHashtable()\n    call WC3Poc_WorldPlaceSites()\n"
+            b"endfunction\n" + fixture(b"")
+        )
+        packed = segment_startup(combined)
+        self.assertEqual(verify_packed_boot(packed)["guardedPeriodicCallbacks"], 1)
+        with self.assertRaisesRegex(ValueError, "packed boot phases are not contiguous"):
+            verify_packed_boot(packed.replace(b"set WC3PocBootStage = 1\n", b"set WC3PocBootStage = 7\n"))
+        with self.assertRaisesRegex(ValueError, "WorldSites do not all load"):
+            verify_packed_boot(packed.replace(
+                b"call WC3Poc_LoadWorldSites1()", b"call WC3Poc_WorldPlaceSites()"))
+        with self.assertRaisesRegex(ValueError, "periodic callback can run before boot completes"):
+            verify_packed_boot(packed.replace(
+                b"    if not WC3PocBootComplete then\n        return\n    endif\n", b""))

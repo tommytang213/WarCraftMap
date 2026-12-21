@@ -292,6 +292,39 @@ def starting_water_lanes(jass, width, corridor, berths, cell_at):
     return routes
 
 
+def verify_packed_boot(jass):
+    """Verify archived startup call order and fail-closed timer wiring, not native execution."""
+    match = re.search(rb"(?ms)^function WC3Poc_BootStep takes nothing returns nothing\n(.*?)^endfunction\b", jass)
+    require(match is not None, "packed boot dispatcher is missing")
+    stages = re.findall(rb"(?m)^    (?:if|elseif) WC3PocBootStage == (\d+) then\n"
+                        rb"((?:        call WC3Poc_\w+\(\)\n)+)        set WC3PocBootStage = (\d+)$", match[1])
+    require(stages and [(int(n), int(next_n)) for n, _, next_n in stages]
+            == [(i, i+1) for i in range(len(stages))], "packed boot phases are not contiguous")
+    names = [n for _, rows, _ in stages for n in re.findall(rb"call (WC3Poc_\w+)\(\)", rows)]
+    require(len(names) == len(set(names)) and names[-1] == b"WC3Poc_BootHooks",
+            "packed boot repeats initialization or hooks are not last")
+    for family, owner in ((b"PortRows", b"PortsInit"), (b"HistoryRows", b"HistoryInit"),
+                          (b"WorldSites", b"WorldServicesInit")):
+        pattern = rb"WC3Poc_Load" + family + rb"(\d+)"
+        defined = sorted(map(int, re.findall(rb"(?m)^function " + pattern + rb" takes nothing returns nothing$", jass)))
+        scheduled = [(i, int(n[len(b"WC3Poc_Load" + family):]))
+                     for i, n in enumerate(names) if re.fullmatch(pattern, n)]
+        require(defined and defined == list(range(1,len(defined)+1))
+                and [n for _, n in scheduled] == defined
+                and b"WC3Poc_"+owner in names
+                and scheduled[-1][0] < names.index(b"WC3Poc_"+owner),
+                "packed " + family.decode() + " do not all load before their consumers")
+    require(jass.count(b"call TimerStart(WC3PocBootTimer, 0.010, true, function WC3Poc_BootStep)") == 1,
+            "packed boot timer not uniquely registered")
+    periodic = set(re.findall(rb"TimerStart\(CreateTimer\(\), [0-9.]+, true, function (WC3Poc_\w+)\)", jass))
+    require(bool(periodic), "packed world periodic callbacks are missing")
+    for name in periodic:
+        require(re.search(rb"(?m)^function "+name+rb" takes nothing returns nothing\n(?:    local [^\n]+\n)*"
+                          rb"    if not WC3PocBootComplete then\n        return\n    endif\n", jass),
+                "packed periodic callback can run before boot completes: " + name.decode())
+    return {"startupPhases": len(stages), "guardedPeriodicCallbacks": len(periodic), "nativeBoot": "not_run"}
+
+
 def verify(candidate, expected_sha, ports, recruits=(), fronts=(), marches=(), factions=(), imports=()):
     actual_sha = hashlib.sha256(candidate.read_bytes()).hexdigest()
     require(actual_sha == expected_sha, "candidate SHA-256 mismatch")
@@ -437,13 +470,15 @@ def verify(candidate, expected_sha, ports, recruits=(), fronts=(), marches=(), f
             f"only {reachable} of {len(naval_points)} moorings share a 3-cell water route")
     verify_no_expansion_modal(jass)
     world_entry_points = None
+    packed_boot = None
     if b"function WC3Poc_BootStep " in jass:
         world_entry_points = verify_world_entry_points(jass)
+        packed_boot = verify_packed_boot(jass)
     starter_cards = None
     if starts:
         starter_cards = verify_starter_actions(*(mpq.read(n) for n in NATIVE_MEMBERS), mpq.read("war3map.w3u"))
     return {"candidateSha256": actual_sha, "portPointsChecked": len(points), "recruitSpawnsChecked": len(recruits), "landFrontsChecked": len(fronts), "overlandMarchesChecked": len(marches),
-            "navalMooringsChecked": len(naval_points), "connectedMoorings": reachable, "startingWaterLanes": starts, "starterCommandCards": starter_cards, "worldEntryPoints": world_entry_points, "openingFreightCorridors":open_freight, "convoyStaticCorridors": corridors, "surveyStaticCorridors": surveys, "archiveJassTerrainPathing": "pass", "originalNonTerminalGoalsChecked": goals, "calendarPacing": calendar_pacing(jass), "nativeReforged": "not_run"}
+            "navalMooringsChecked": len(naval_points), "connectedMoorings": reachable, "startingWaterLanes": starts, "starterCommandCards": starter_cards, "worldEntryPoints": world_entry_points, "packedBoot": packed_boot, "openingFreightCorridors":open_freight, "convoyStaticCorridors": corridors, "surveyStaticCorridors": surveys, "archiveJassTerrainPathing": "pass", "originalNonTerminalGoalsChecked": goals, "calendarPacing": calendar_pacing(jass), "nativeReforged": "not_run"}
 
 
 if __name__ == "__main__":
