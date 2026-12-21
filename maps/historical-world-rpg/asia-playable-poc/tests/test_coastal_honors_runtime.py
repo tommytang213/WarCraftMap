@@ -108,3 +108,51 @@ class CoastalHonorRuntime(unittest.TestCase):
         self.assertTrue(action(p,p))
         self.assertEqual(sums,[10,10,6])
         self.assertEqual(s["WC3PocCargo"][2],4)
+
+    def test_collected_honor_cannot_pay_after_defection_or_lost_customs_control(self):
+        s=self.s
+        p, route, origin = 0, 3, 2
+        s["WC3PocAllegiance"][p]=2
+        s["WC3Poc_StampCoastalService"](p,22,origin)
+        self.assertTrue(s["WC3Poc_CoastalHonor"](p,2,origin))
+        self.closed.add((p,self.orders[route]["destination"]))
+        state={"DispatchActive":{p:route},"DispatchDeadline":{p:20},"DispatchCarrier":{p:"booked"},
+               "Carrier":{p:"booked"},"DispatchLots":{route:4},"Cargo":{2:4},"DispatchClosed":{},
+               "DispatchRenewing":{},"DispatchStudy":{},"DispatchFulfilled":{},
+               "CountryBondReady":{p:True},"FujianGuaranteeUsed":{}}
+        s.update({"WC3Poc"+name:defaultdict(int,values) for name,values in state.items()})
+        paid=[]
+        s.update(WC3PocCouncilRounds=10,WC3Poc_SponsorAudience=lambda *_:False,
+                 WC3Poc_HasIllicitPrefix=lambda *_:False,
+                 WC3Poc_FindPortMatching=lambda p,hull,port:port if hull=="booked" else 0,
+                 WC3Poc_StoryCost=lambda p,g,w:paid.append(-g) or True)
+        run_functions(s,[(SRC/"dispatch.j","WC3Poc_DispatchReturn")])
+        action=s["WC3Poc_DispatchReturn"]
+
+        def rebook():
+            s["WC3PocDispatchActive"][p]=route
+            s["WC3PocDispatchCarrier"][p]="booked"
+
+        s["WC3PocAllegiance"][p]=1
+        self.assertTrue(action(p,p))
+        self.assertEqual(paid,[6])
+        self.assertFalse(s["WC3PocFujianGuaranteeUsed"][p])
+        self.assertTrue(s["WC3PocCountryBondReady"][p])
+        rebook()
+        s["WC3PocAllegiance"][p]=2
+        s["WC3PocPoliticalOwner"][origin]=1
+        self.assertTrue(action(p,p))
+        self.assertEqual(paid,[6,6])
+        self.assertFalse(s["WC3PocFujianGuaranteeUsed"][p])
+        rebook()
+        s["WC3PocPoliticalOwner"][origin]=2
+        self.closed.add((p,origin))
+        self.assertFalse(action(p,p))
+        self.assertEqual(paid,[6,6])
+        self.closed.remove((p,origin))
+        self.assertTrue(action(p,p))
+        self.assertFalse(action(p,p))
+        self.assertEqual(paid,[6,6,10])
+        self.assertTrue(s["WC3PocFujianGuaranteeUsed"][p])
+        self.assertTrue(s["WC3PocCountryBondReady"][p])
+        self.assertEqual(s["WC3PocCargo"][2],4)
