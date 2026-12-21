@@ -8,6 +8,40 @@ SRC=Path(__file__).resolve().parents[1]/"src/world_services.j"
 
 
 class WorldSiteResilience(unittest.TestCase):
+    def test_wharf_closure_leaves_bonded_freight_and_local_charts_visible(self):
+        from collections import defaultdict
+
+        open_port, actions, notices = [True], [], []
+        state = dict(
+            WC3PocWorldContextPage={0:"wharf page"}, WC3PocWorldRole={1:2},
+            WC3PocWorldPort={1:6}, WC3PocWorldName={1:"Pilot wharf"}, WC3PocPortName={6:"Ryukyu"},
+            WC3PocWorldContextAction=defaultdict(lambda:None), WC3PocWorldContextSite={},
+            WC3PocWorldContextActor={}, WC3PocWorldWharf=2, WC3PocWorldYard=3,
+            WC3PocWorldCouncil=4, WC3PocWorldSchool=5, WC3PocWorldMuster=6,
+            WC3PocCargoUsed={0:1}, WC3PocCarrier={0:"booked hull"},
+            WC3Poc_PoliticalTradeOpen=lambda p, port: (p,port)==(0,6) and open_port[0],
+            WC3Poc_MarketClosedMessage=lambda p, port:"Local piracy ban",
+            WC3Poc_Say=lambda p, message:notices.append((p,message)),
+            WC3Poc_WorldActionAdd=lambda i,n,label:actions.append((i,n,label)),
+            WC3Poc_UiDialogClear=lambda *_:None, WC3Poc_UiDialogTitle=lambda *_:None,
+            WC3Poc_UiDisplay=lambda *_:None, WC3Poc_UsesBerth=lambda _:True,
+            WC3Poc_OriginalSponsor=lambda *_:0, WC3Poc_CountryCommendationPort=lambda *_:0,
+            WC3Poc_WorldHasSchool=lambda _:False,
+        )
+        run_functions(state, [(SRC,"WC3Poc_WorldSiteView")])
+        view = state["WC3Poc_WorldSiteView"]
+        view(0,0,1,"booked hull")
+        self.assertEqual([n for _,n,_ in actions],[1,2,3,4,14,15,5,0])
+        actions.clear()
+        open_port[0] = False
+        view(0,0,1,"booked hull")
+        self.assertEqual([n for _,n,_ in actions],[3,4,14,15,5,0])
+        self.assertEqual(notices,[(0,"Local piracy ban")])
+        actions.clear()
+        view(0,0,1,"other hull")
+        self.assertEqual([n for _,n,_ in actions],[5,0])
+        self.assertEqual(state["WC3PocCarrier"][0],"booked hull")
+
     def test_hidden_contact_does_not_allow_rebinding_its_port_or_role(self):
         hidden = {"yard"}
         entries = {}
