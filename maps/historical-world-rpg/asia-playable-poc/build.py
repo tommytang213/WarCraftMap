@@ -21,6 +21,7 @@ from legacy_controls import add_original_controls
 from locale_tc import localize, read_catalog
 from original_vessels import _unit_rows, compile_berths, verify_tradition_consumers
 from satchel_event_audit import guard_fixture
+from paid_bag_codegen import paid_custody, paid_equipment, paid_rewards, paid_world, paid_panel, paid_inventory_ui
 from satchel_item_catalog import compile_fixture, compile_gear, IDS, GEAR_IDS
 from satchel_ui_codegen import inject as inject_satchel_ui
 from satchel_reward_ui_codegen import wire as wire_satchel_rewards
@@ -323,7 +324,9 @@ def verify_original_tradition_witness(base_script: bytes) -> None:
             raise ValueError("original combat tradition technology witness changed")
 
 
-def build(source: Path, output: Path, src: Path = HERE / "src", authored_assets: Path | None = None, *, satchel_fixture=False, world_gear=False) -> dict:
+def build(source: Path, output: Path, src: Path = HERE / "src", authored_assets: Path | None = None, *, satchel_fixture=False, world_gear=False, paid_bags=False) -> dict:
+    if paid_bags and not world_gear:
+        raise ValueError("paid bag development requires world gear mode")
     if world_gear and (satchel_fixture or not output.name.endswith(".world-gear.w3x") or authored_assets is None):
         raise ValueError("world gear requires its own internal candidate filename and authored assets")
     if satchel_fixture and (not output.name.endswith(".satchel-fixture.w3x") or authored_assets is None):
@@ -415,11 +418,15 @@ def build(source: Path, output: Path, src: Path = HERE / "src", authored_assets:
                              (b"DialogAddButton", b"WC3Poc_UiDialogButton"),
                              (b"DialogClear", b"WC3Poc_UiDialogClear")):
         panel = panel.replace(native + b"(", logical + b"(")
+    world_source = (src / "world_services.j").read_bytes()
+    if paid_bags:
+        panel = paid_panel(panel)
+        world_source = paid_world(world_source)
     extensions = [art_helper, (src / "service_curve.j").read_bytes(), (src / "loyalty.j").read_bytes(), (src / "sovereignty.j").read_bytes(), (src / "country_identity.j").read_bytes(), (src / "accord_keys.j").read_bytes(), (src / "trade_access.j").read_bytes(), ports, (src / "garrison.j").read_bytes(), marches, (src / "alliances.j").read_bytes(), (src / "accords.j").read_bytes(), commonwealth, politics, faith, gazette, history, (src / "merchant.j").read_bytes(), (src / "ship_assignment.j").read_bytes(), (src / "haven.j").read_bytes(), markets, (src / "warehouse.j").read_bytes(), doctrine, (src / "country.j").read_bytes(), art_sources["naval.j"], imports, (src / "captives.j").read_bytes(), (src / "prize.j").read_bytes(),
                   crews, personal, offices, institutions, companies, (src / "landwatch.j").read_bytes(), (src / "progression.j").read_bytes(), (src / "exchange.j").read_bytes(), civic, (src / "survey.j").read_bytes(), (src / "explore.j").read_bytes(), dispatches, (src / "audit.j").read_bytes(), (src / "routes.j").read_bytes(), (src / "recovery.j").read_bytes(), relics, (src / "deeds.j").read_bytes(), (src / "panel_nonmodal.j").read_bytes(), (src / "inventory_adapter.j").read_bytes(), (src / "inventory_view.j").read_bytes(), panel, compile_services(
                       json.loads((src.parent / "scenario" / "service-sites.json").read_text(encoding="utf-8")),
                       json.loads((src.parent / "scenario" / "quest-npcs.json").read_text(encoding="utf-8")),
-                      catalog["ports"], patch_service_art((src / "world_services.j").read_bytes(), skins, assets),
+                      catalog["ports"], patch_service_art(world_source, skins, assets),
                       schools={row["port"] for row in civic_data["ports"] if row["school"] > 0} | {row["port"] for row in institution_data["institutions"]},
                       muster={row["port"] for row in crew_data["recruits"]})]
     if satchel_fixture or world_gear:
@@ -432,13 +439,20 @@ def build(source: Path, output: Path, src: Path = HERE / "src", authored_assets:
             gear_ui = (src / "satchel_gear_ui.j").read_bytes()
             if world_gear:
                 satchel, gear_ui = remove_test_controls(satchel, gear_ui)
+            if paid_bags:
+                satchel, gear_ui, sheet = paid_inventory_ui(satchel, gear_ui, sheet)
             equipment_files = [(src / "satchel_rewards.j").read_bytes(), (src / "satchel_gear_effects.j").read_bytes(), gear_ui]
             gameplay = replace_once(gameplay, b"    call WC3Poc_RecoveryInit()", b"    call WC3Poc_RecoveryInit()\n    call WC3Poc_GearEffectsInit()")
         custody = (src / "satchel_custody.j").read_bytes()
         if world_gear:
             custody = remove_test_custody(custody)
-        extensions[at:at+1] = [custody, (src / "satchel_equipment.j").read_bytes(),
-                              *equipment_files, satchel, sheet]
+        equipment = (src / "satchel_equipment.j").read_bytes()
+        if paid_bags:
+            custody = paid_custody(custody, (src / "satchel_bags.j").read_bytes(), (src / "satchel_paid_cells.j").read_bytes())
+            equipment = paid_equipment(equipment)
+            equipment_files[0] = paid_rewards(equipment_files[0])
+        vendor = [(src / "satchel_vendor.j").read_bytes()] if paid_bags else []
+        extensions[at:at+1] = [custody, equipment, *equipment_files, satchel, sheet, *vendor]
         gameplay = replace_once(gameplay, b"    call WC3Poc_PanelInit()", b"    call WC3Poc_SatchelInit()\n    call WC3Poc_PanelInit()")
     gameplay = replace_once(gameplay, anchor, b"\n\n".join([*extensions, anchor]))
     locale = read_catalog(src.parent / "scenario" / "zh-Hant-HK.json")
@@ -464,6 +478,8 @@ def build(source: Path, output: Path, src: Path = HERE / "src", authored_assets:
     if satchel_fixture or world_gear:
         custody_globals = (src / "satchel_custody_globals.j").read_bytes()
         declarations += b"\n" + (remove_test_declarations(custody_globals) if world_gear else custody_globals)
+    if paid_bags:
+        declarations += b"\n    hashtable WC3PocPaidCells = null\n    integer array WC3PocBagTier\n    boolean array WC3PocBagBusy\n    dialog array WC3PocBagMenu\n    button array WC3PocBagButton\n    integer array WC3PocBagQuoteSite\n    unit array WC3PocBagQuoteHero\n    integer array WC3PocBagQuoteBag\n    integer array WC3PocBagQuoteTier\n    integer array WC3PocBagQuotePrice\n    integer array WC3PocBagPage\n    framehandle array WC3PocBagPageButton"
     base_script = before.read("war3map.j")
     verify_original_sovereign_witness(base_script)
     verify_original_bank_witness(base_script)
@@ -528,7 +544,7 @@ def build(source: Path, output: Path, src: Path = HERE / "src", authored_assets:
             "changedMembers": list(MEMBERS), "preservedArchiveBlockRecords": len(before.blocks) - len(changed),
             "authoredImports": imports_receipt, "authoredSkins": len(skins),
             "language": "zh-Hant-HK", "untranslatedStrings": len(untranslated),
-            "nativeReforged": "not_run", **({"fixtureOnly": True} if satchel_fixture else {}),
+            "nativeReforged": "not_run", **({"paidBagsInternal": True} if paid_bags else {}), **({"fixtureOnly": True} if satchel_fixture else {}),
             **({"worldGearCandidate": True, "authoredEquipmentTypes": len(GEAR_IDS)} if world_gear else {})}
 
 
@@ -539,5 +555,6 @@ if __name__ == "__main__":
     p.add_argument("--authored-assets", type=Path, help="World-integrated original art bundle manifest")
     p.add_argument("--satchel-fixture", action="store_true", help="Experimental private satchel object/custody fixture only")
     p.add_argument("--world-gear", action="store_true", help="Integrated real gear candidate, no developer items")
+    p.add_argument("--paid-bags", action="store_true", help="Private internal paid bag development, no handoff")
     a = p.parse_args()
-    print(json.dumps(build(a.base, a.output, authored_assets=a.authored_assets, satchel_fixture=a.satchel_fixture, world_gear=a.world_gear), indent=2))
+    print(json.dumps(build(a.base, a.output, authored_assets=a.authored_assets, satchel_fixture=a.satchel_fixture, world_gear=a.world_gear, paid_bags=a.paid_bags), indent=2))
