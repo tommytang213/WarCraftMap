@@ -214,6 +214,17 @@ class JournalWorldSeparation(unittest.TestCase):
         allowed.remove("company")
         self.assertEqual(choose(0,1),"near captain")  # Visiting need not settle the booked quest.
         self.assertEqual(choose(0,2),"ship")
+        # Selecting a second eligible hull cannot steal the existing cargo route.
+        units.append("reserve hull")
+        allowed.add("reserve hull")
+        visitor_distance["reserve hull"] = 2.
+        g["WC3PocWorldSelectedShip"][0] = "reserve hull"
+        self.assertEqual(choose(0,2),"ship")
+        # An original yard instead uses the eligible selected hull.
+        g["WC3PocWorldPort"][4] = 1
+        g["WC3PocWorldRole"][4] = g["WC3PocWorldYard"]
+        self.assertEqual(choose(0,4),"reserve hull")
+        allowed.remove("reserve hull")
         allowed.remove("ship")  # Cargo elsewhere must not prevent speaking to a local chart desk.
         self.assertEqual(choose(0,2),"near captain")
 
