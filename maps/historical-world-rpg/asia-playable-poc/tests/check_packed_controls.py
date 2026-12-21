@@ -10,6 +10,7 @@ from unittest.mock import patch
 import test_exact_local_selection as service
 import test_nonmodal_panel as panels
 import test_company_war_runtime as companies
+import test_career_runtime as careers
 import test_front_ration_runtime as land
 import test_naval_screen_runtime as sea
 import test_original_starter_ships as opening
@@ -50,6 +51,7 @@ def check(candidate, expected_sha):
         companies.CompanyWarRuntimeTests("test_field_supply_transfer_conserves_rations_and_restores_starved_receiver"),
         companies.CompanyWarRuntimeTests("test_local_warehouse_donation_stocks_real_campaign_and_preserves_bonded_lots"),
     ])
+    suite.addTests(unittest.defaultTestLoader.loadTestsFromTestCase(careers.CareerRuntimeTests))
     with tempfile.TemporaryDirectory() as tmp, ExitStack() as stack:
         root = Path(tmp)
         folder = root / "src"
@@ -61,7 +63,7 @@ def check(candidate, expected_sha):
         script = folder / "war3map.j"
         script.write_bytes(archive.read("war3map.j"))
         for name in ("world_services", "panel", "panel_nonmodal", "satchel_custody",
-                     "satchel_bags", "satchel_paid_cells", "satchel_rewards", "warehouse", "politics"):
+                     "satchel_bags", "satchel_paid_cells", "satchel_rewards", "warehouse", "politics", "progression"):
             (folder / (name + ".j")).symlink_to(script)
         for module, name, value in (
             (service, "SRC", folder / "civic.j"), (panels, "SRC", folder),
@@ -69,11 +71,11 @@ def check(candidate, expected_sha):
             (bags, "paid_rewards", lambda packed: packed),
             (ledger, "SRC", script), (ledger, "run_functions", ledger_frames),
             (opening, "ROOT", root), (land, "SRC", script),
-            (sea, "SRC", script), (companies, "SRC", script),
+            (sea, "SRC", script), (companies, "SRC", script), (careers, "SRC", folder),
         ):
             stack.enter_context(patch.object(module, name, value))
         result = unittest.TextTestRunner(verbosity=2).run(suite)
-    if not result.wasSuccessful() or result.testsRun != 14 or result.skipped:
+    if not result.wasSuccessful() or result.testsRun != 18 or result.skipped:
         raise ValueError("packed control regression failed")
     return actual
 
@@ -87,4 +89,4 @@ if __name__ == "__main__":
         sha = check(args.candidate, args.sha256)
     except (OSError, ValueError) as error:
         parser.exit(1, str(error) + "\n")
-    print(f"14 modeled packed-script checks passed: {sha}. Native Reforged not run.")
+    print(f"18 modeled packed-script checks passed: {sha}. Native Reforged not run.")
