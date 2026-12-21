@@ -168,3 +168,28 @@ class WorldContextDispatch(unittest.TestCase):
         self.assertEqual(self.actions,[])
         self.assertEqual(len(self.notices),1)
         self.assertIsNone(self.g["WC3PocUiPage"][0])
+
+    def test_selecting_another_unit_closes_only_the_players_contact_page(self):
+        chosen = ["wharf"]
+        self.g.update(
+            GetTriggerPlayer=lambda:0, GetTriggerUnit=lambda:chosen[0],
+            WC3PocWorldSite={3:"wharf"}, WC3Poc_WorldSiteAt=lambda u:3 if u=="wharf" else 0,
+            GetOwningPlayer=lambda _:0, WC3Poc_UsesBerth=lambda u:u=="hull",
+            WC3PocWorldSelectedShip={}, WC3Poc_StarterSelectionLead=lambda *_:None,
+            WC3PocWorldSelectedHero={}, WC3Poc_StarterCaptainLead=lambda *_:None,
+            IsUnitType=lambda *_:False, WC3Poc_PortVisitorValid=lambda _:True, UNIT_TYPE_HERO="hero",
+        )
+        run_functions(self.g,[(SRC,"WC3Poc_WorldSelect")])
+        select = self.g["WC3Poc_WorldSelect"]
+        select()
+        chosen[0]="hull"
+        select()
+        self.assertEqual(self.g["WC3PocUiPage"][0],"wharf")
+        chosen[0]="guard"
+        select()
+        self.assertEqual(self.g["WC3PocUiPage"],{0:None,1:"other"})
+        self.click("trade")
+        self.assertEqual(self.actions,[])
+        self.g["WC3PocUiPage"][0]="logbook"
+        select()
+        self.assertEqual(self.g["WC3PocUiPage"][0],"logbook")

@@ -606,6 +606,12 @@ function WC3Poc_WorldSelect takes nothing returns nothing
     local unit target = GetTriggerUnit()
     local integer site = WC3Poc_WorldSiteAt(target)
     if i >= 0 and i < 12 then
+        // Native selection is still available while a contact panel is open.
+        // Leaving the contact or its visitor should close that panel without
+        // interrupting an unrelated page (for example, the logbook).
+        if WC3PocWorldContextPage[i] != null and WC3PocUiPage[i] == WC3PocWorldContextPage[i] and target != WC3PocWorldContextActor[i] and target != WC3PocWorldSite[WC3PocWorldContextSite[i]] then
+            call WC3Poc_UiDisplay(p, WC3PocWorldContextPage[i], false)
+        endif
         if site <= 0 and target != null and GetOwningPlayer(target) == p then
             if WC3Poc_UsesBerth(target) then
                 set WC3PocWorldSelectedShip[i] = target
