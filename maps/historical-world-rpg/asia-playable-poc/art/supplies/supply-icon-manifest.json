@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "assets": [
+    {
+      "raw": "ZP01",
+      "design": "Rolled herbal dressing",
+      "file": "satchel_supply_dressing.blp",
+      "archivePath": "war3mapImported\\HarborTrials\\satchel_supply_dressing.blp",
+      "size": 23025,
+      "sha256": "a612353ea88be42d0e850e09fdde518f0a0feef9b26ff471f08aac654ae3d78a",
+      "storedDimensions": [
+        128,
+        128
+      ],
+      "previewMipDimensions": [
+        64,
+        64
+      ],
+      "format": "opaque Classic BLP1 palette, 8 mip levels"
+    },
+    {
+      "raw": "ZP02",
+      "design": "Preserved citrus-peel travel pouch",
+      "file": "satchel_supply_citrus.blp",
+      "archivePath": "war3mapImported\\HarborTrials\\satchel_supply_citrus.blp",
+      "size": 23025,
+      "sha256": "c7977dceae758e648216a86d5a8feb297fca064455537895c7ee8d7225882605",
+      "storedDimensions": [
+        128,
+        128
+      ],
+      "previewMipDimensions": [
+        64,
+        64
+      ],
+      "format": "opaque Classic BLP1 palette, 8 mip levels"
+    }
+  ]
+}

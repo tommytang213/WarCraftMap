@@ -7,6 +7,9 @@ import unittest
 
 from jass_subset import run_functions
 from satchel_reward_ui_codegen import wire
+from paid_bag_codegen import paid_custody, paid_equipment, paid_rewards, paid_world, paid_inventory_ui
+from satchel_gear_ui_codegen import wire as wire_gear
+from satchel_ui_codegen import inject as wire_bag
 import test_story_integration as stories
 import test_satchel_custody as inventory
 
@@ -15,6 +18,19 @@ SRC=stories.SRC
 
 class GuangzhouInWorldLoop(unittest.TestCase):
     def test_real_local_handlers_connect_hero_bag_contact_ship_and_return(self):
+        self.play_first_loop(False)
+
+    def test_paid_world_connects_outfitter_cargo_gear_and_actual_hero_custody(self):
+        self.play_first_loop(True)
+
+    def play_first_loop(self, paid):
+        sandbox=TemporaryDirectory()
+        self.addCleanup(sandbox.cleanup)
+        sandbox=Path(sandbox.name)
+        world_script=SRC/"world_services.j"
+        if paid:
+            world_script=sandbox/"paid-world.j"
+            world_script.write_bytes(paid_world((SRC/"world_services.j").read_bytes()))
         items=inventory.PhysicalSatchelCustody()
         items.setUp()
         # This is the experimental item-flow lane, not proof of a playable build.
@@ -71,9 +87,14 @@ class GuangzhouInWorldLoop(unittest.TestCase):
                      "DockShow","CrewMenuShow","RecordsShow","CouncilMenuShow","CompanyMenuShow",
                      "DiplomacyShow","ResearchMenuShow","FaithMenuShow"):
             env["WC3Poc_"+name]=lambda *_:None
+        if paid:
+            env.update(WC3PocWorldSelectedHero={0:"hero"},UNIT_TYPE_HERO="hero",
+                       IsUnitType=lambda u,t:u in ("hero","other") and t=="hero",
+                       WC3Poc_BagVendorShow=lambda *_:None,
+                       WC3Poc_WorldBestActor=lambda *_:None)
         run_functions(env,[(SRC/"ports.j","WC3Poc_QuestNpc"+f) for f in ("Near","SessionPort")]+
                       [(SRC/"panel.j","WC3Poc_QuestNpcInteract")]+
-                      [(SRC/"world_services.j","WC3Poc_World"+f) for f in ("ActorAllowed","Open","Action")])
+                      [(world_script,"WC3Poc_World"+f) for f in ("ActorAllowed","Open","Action")])
         for fld in ("MarketMenuVisitor","MarketMenuButton","MarketMenuBack","MarketBulkBasis",
                     "MarketBulkPrice","MarketBulkOrigin","MerchantLastPrice","MerchantLastRound",
                     "LotBasis","LotOrigin","LotIllicit","MarketMenuPort","MarketBulkChoice",
@@ -170,9 +191,63 @@ class GuangzhouInWorldLoop(unittest.TestCase):
                    GetItemTypeId=lambda it:types.get(it,0), GetItemName=lambda _: "Pearl River watchman's hat",
                    CreateItem=create, RemoveItem=types.pop, RMinBJ=min, I2R=float, BlzGetUnitMaxHP=lambda _:100, WC3Poc_PoliticalTradeOpen=lambda *_:True)
         scene.owners["raider"]=1
-        run_functions(env,[(SRC/"satchel_custody.j","WC3Poc_Satchel"+n) for n in ("IndexForHero","Index","AtCell","Item")]+
-                      [(SRC/"satchel_rewards.j","WC3Poc_Satchel"+n) for n in
-                       ("RewardKind","RewardRaw","RewardContact","RewardNear","RewardHero","RewardReady","FirstFree","RewardClaim")])
+        custody=SRC/"satchel_custody.j"
+        rewards=SRC/"satchel_rewards.j"
+        equipment=SRC/"satchel_equipment.j"
+        equip_ui=SRC/"satchel_gear_ui.j"
+        helper=[]
+        if paid:
+            custody=sandbox/"paid-custody.j"
+            rewards=sandbox/"paid-rewards.j"
+            equipment=sandbox/"paid-equipment.j"
+            equip_ui=sandbox/"paid-equip-ui.j"
+            custody.write_bytes(paid_custody(*[(SRC/n).read_bytes() for n in
+                ("satchel_custody.j","satchel_bags.j","satchel_paid_cells.j")]))
+            rewards.write_bytes(paid_rewards((SRC/"satchel_rewards.j").read_bytes()))
+            equipment.write_bytes(paid_equipment((SRC/"satchel_equipment.j").read_bytes()))
+            sheet, sat=wire_gear(wire_bag((SRC/"inventory_view.j").read_bytes()), (SRC/"satchel_ui.j").read_bytes())
+            _, equip, _=paid_inventory_ui(sat,(SRC/"satchel_gear_ui.j").read_bytes(),sheet)
+            equip_ui.write_bytes(equip)
+            env.update(WC3PocPaidCells={}, WC3PocBagTier=defaultdict(int), WC3PocBagBusy=defaultdict(bool),
+                       WC3PocBagPage={0:0}, WC3PocBagButton=defaultdict(lambda:None), WC3PocBagMenu={0:"outfitter"},
+                       WC3PocBagQuoteSite=defaultdict(int),WC3PocBagQuoteHero=defaultdict(lambda:None),
+                       WC3PocBagQuoteBag=defaultdict(int),WC3PocBagQuoteTier=defaultdict(int),
+                       WC3PocBagQuotePrice=defaultdict(int), GetUnitName=str, GetObjectName=str, Player=int,
+                       PLAYER_NEUTRAL_PASSIVE=15, WC3PocPortName={1:"Guangzhou"},
+                       WC3Poc_UiDialogClear=lambda *_:None, WC3Poc_UiDialogTitle=lambda *_:None,
+                       WC3Poc_UiDialogButton=lambda *a:object(), WC3Poc_UiDisplay=lambda *a:visits.append(a),
+                       WC3Poc_SupplyVendorRaw=lambda *_:0,WC3Poc_SupplyGold=lambda *_:0, WC3Poc_SupplyBuy=lambda *_:False,
+                       SaveItemHandle=lambda t,k,n,v:t.__setitem__((k,n),v), LoadItemHandle=lambda t,k,n:t.get((k,n)),
+                       RemoveSavedHandle=lambda t,k,n:t.pop((k,n),None),RemoveSavedBoolean=lambda t,k,n:t.pop((k,n),None))
+            helper += [(custody,"WC3Poc_"+n) for n in (
+                "BagTier","BagCapacity","BagSlotUnlocked","BagNextTier","BagPrice","BagDealAllowed","BagCommit",
+                "PaidCell","PaidRead","PaidWrite","PaidBusy","PaidSetBusy")]
+            helper += [(SRC/"satchel_vendor.j","WC3Poc_BagVendor"+n) for n in ("Add","Clear","Show","Click")]
+        run_functions(env,[(custody,"WC3Poc_Satchel"+n) for n in ("IndexForHero","Index","AtCell","Item")]+
+                      [(rewards,"WC3Poc_Satchel"+n) for n in
+                       ("RewardKind","RewardRaw","RewardContact","RewardNear","RewardHero","RewardReady","FirstFree","RewardClaim")]+helper)
+        if paid:
+            original_cargo=env["WC3PocCargo"][1]
+            xy["hero"]=(650,0)
+            # The actual wharf action starts on the cargo ship, but the quote
+            # goes to the previously selected local captain, not ship or crew.
+            self.assertTrue(world(0,2,"ship"))
+            self.assertTrue(env["WC3Poc_WorldAction"](0,0,13))
+            self.assertEqual(env["WC3PocBagQuoteHero"][0],"hero")
+            self.assertEqual(env["WC3Poc_SatchelFirstFree"](1),0)
+            vendor_click=env["WC3Poc_BagVendorClick"]
+            vendor_click(0,0,env["WC3PocBagButton"][1])
+            quote=env["WC3PocBagButton"][7]
+            vendor_click(0,0,quote)
+            vendor_click(0,0,quote)
+            self.assertEqual(env["WC3Poc_BagTier"](1,1),1)
+            vendor_click(0,0,env["WC3PocBagButton"][1])
+            vendor_click(0,0,env["WC3PocBagButton"][7])
+            self.assertEqual(env["WC3Poc_BagCapacity"](env["WC3Poc_BagTier"](1,1)),12)
+            self.assertEqual(env["WC3PocCargo"][1],original_cargo)
+            self.assertEqual(env["WC3PocCarrier"][0],"ship")
+            xy["hero"]=(8,1)
+            self.assertTrue(world(0,1,"ship") if env["WC3Poc_WorldActorAllowed"](0,1,"ship") else world(0,1,"hero"))
         env["WC3PocSatchelRewardMenuHero"][0]=env["WC3Poc_SatchelRewardHero"](0,0,1)
         self.assertEqual(env["WC3PocSatchelRewardMenuHero"][0],"hero")
         with TemporaryDirectory() as tmp:
@@ -197,8 +272,8 @@ class GuangzhouInWorldLoop(unittest.TestCase):
         self.assertEqual(env["WC3Poc_SatchelItem"](0,"hero",0),"earned-cap")
         env["WC3PocInvViewVisible"][0]=True
         env["WC3PocSatchelUiShown"][0]="earned-cap"
-        run_functions(env,[(SRC/"satchel_equipment.j","WC3Poc_Satchel"+n) for n in ("GearSlot","GearItem","ChangeGear")]+
-                      [(SRC/"satchel_gear_ui.j","WC3Poc_GearUi"+n) for n in ("Clear","Input")]+
+        run_functions(env,[(equipment,"WC3Poc_Satchel"+n) for n in ("GearSlot","GearItem","ChangeGear")]+
+                      [(equip_ui,"WC3Poc_GearUi"+n) for n in ("Clear","Input")]+
                       [(SRC/"satchel_gear_effects.j","WC3Poc_Gear"+n) for n in ("LiveHero","WornRaw","ApplyDamage")])
         wear=env["WC3Poc_GearUiInput"]
         damage=env["WC3Poc_GearApplyDamage"]

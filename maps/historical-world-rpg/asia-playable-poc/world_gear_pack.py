@@ -6,13 +6,13 @@ GEAR_ART = frozenset(PREFIX + "satchel_gear_" + art + ".blp" for _, art in GEAR.
 SKINS = {1:set(range(1,5)), 2:set(range(1,10)), 3:set(range(1,7)), 4:set(range(1,12)), 5:set(range(2,7))}
 
 
-def validate_art(assets, skins):
+def validate_art(assets, skins, *, supply_art=()):
     from collections import defaultdict
     roles = defaultdict(set)
     for group, role, _, _, _ in skins:
         roles[group].add(role)
     found = {key for key in assets if key.startswith(PREFIX+"satchel_")}
-    if roles != SKINS or found != GEAR_ART:
+    if roles != SKINS or found != GEAR_ART.union(supply_art):
         raise ValueError("world gear needs a full world art build with only the twelve authored gear icons")
 
 

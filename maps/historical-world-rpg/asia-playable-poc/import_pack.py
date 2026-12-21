@@ -14,6 +14,7 @@ LIST, IMP = "(listfile)", "war3map.imp"
 FIXTURE_W3T = "war3map.w3t"
 REVIEWED_FIXTURE_W3T = "5b848131d78e11d0a7ef1e860bf77f0f95becd9b3bfb8151811d80d237964a12"
 REVIEWED_GEAR_FIXTURE_W3T = "efb0d4cf77ce7ae8afa3482d7eed65d6e3289494c049148b3624e1381e66dccd"
+REVIEWED_PAID_SUPPLIES_W3T = "90c673d3aef09b6d0952106d71a30ed429703212dfcddbebc2140a183f6751d5"
 REVIEWED_WORLD_GEAR_W3T = "748982be5f72095dac792a628f2eb215facbb4576ebd4f259129859c60259b10"
 HDR = struct.Struct("<4sIIHHIIII")
 
@@ -68,12 +69,12 @@ def import_table(raw, names):
         b"\x0d" + n.encode("ascii") + b"\0" for n in names)
 
 
-def append_imports(archive, assets, *, fixture_w3t=None, gear_w3t=None):
+def append_imports(archive, assets, *, fixture_w3t=None, gear_w3t=None, paid_supplies=False):
     if fixture_w3t is not None and gear_w3t is not None:
         raise ValueError("do not mix fixture and world gear item manifests")
     if fixture_w3t is not None and (type(fixture_w3t) is not bytes or digest(fixture_w3t) not in (REVIEWED_FIXTURE_W3T, REVIEWED_GEAR_FIXTURE_W3T)):
         raise ValueError("only the reviewed satchel fixture object member may be added")
-    if gear_w3t is not None and (type(gear_w3t) is not bytes or digest(gear_w3t) != REVIEWED_WORLD_GEAR_W3T):
+    if gear_w3t is not None and (type(gear_w3t) is not bytes or digest(gear_w3t) != (REVIEWED_PAID_SUPPLIES_W3T if paid_supplies else REVIEWED_WORLD_GEAR_W3T)):
         raise ValueError("only the reviewed world gear item member may be added")
     item_w3t = gear_w3t if gear_w3t is not None else fixture_w3t
     if not isinstance(assets, dict) or not 0 < len(assets) <= 256:

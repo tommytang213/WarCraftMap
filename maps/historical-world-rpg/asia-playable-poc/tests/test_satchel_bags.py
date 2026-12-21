@@ -29,7 +29,7 @@ class BagProgressionTests(unittest.TestCase):
             if allocate else self.ledger.get(u,0),
             GetPlayerState=lambda *_:self.wallet[0], WC3Poc_StoryCost=self.pay)
         run_functions(self.g, [(SOURCE, "WC3Poc_Bag"+name) for name in
-                               ("Tier","Capacity","SlotUnlocked","Price","DealAllowed","Commit")])
+                               ("Tier","Capacity","SlotUnlocked","NextTier","Price","DealAllowed","Commit")])
         self.buy = self.g["WC3Poc_BagCommit"]
         self.slot = self.g["WC3Poc_BagSlotUnlocked"]
 
@@ -83,7 +83,8 @@ class BagProgressionTests(unittest.TestCase):
             WC3PocBagQuoteSite=defaultdict(int),WC3PocBagQuoteHero=defaultdict(lambda:None),
             WC3PocBagQuoteBag=defaultdict(int),WC3PocBagQuoteTier=defaultdict(int),
             WC3PocBagQuotePrice=defaultdict(int),WC3PocPortName={1:"Guangzhou"}, I2S=str,
-            GetUnitName=str, WC3Poc_UiDialogClear=lambda *_:None, WC3Poc_UiDialogTitle=lambda *_:None,
+            GetUnitName=str, GetObjectName=str, WC3Poc_SupplyVendorRaw=lambda *_:0,
+            WC3Poc_SupplyGold=lambda *_:0, WC3Poc_SupplyBuy=lambda *_:False, WC3Poc_UiDialogClear=lambda *_:None, WC3Poc_UiDialogTitle=lambda *_:None,
             WC3Poc_UiDisplay=lambda *_:None, WC3Poc_Say=lambda *_:None,
             WC3Poc_UiDialogButton=lambda page,label,key: labels.append(label) or len(labels))
         run_functions(self.g, [(SOURCE.with_name("satchel_vendor.j"), "WC3Poc_BagVendor"+n)
@@ -119,3 +120,11 @@ class BagProgressionTests(unittest.TestCase):
         click(0,0,button(7))
         self.assertEqual(self.paid,[(0,18,0),(0,31,0)])
         self.assertTrue(self.slot(self.ledger["A"],11))
+
+    def test_medium_and_large_purchase_sizes_keep_disjoint_ranges(self):
+        self.wallet[0]=250
+        self.assertTrue(self.buy(0,0,1,"A",3,0,56))
+        self.assertTrue(self.buy(0,0,1,"A",6,0,103))
+        self.assertEqual([n for n in range(180) if self.slot(1,n)],
+                         list(range(60,72)) + list(range(150,168)))
+        self.assertEqual(self.paid,[(0,56,0),(0,103,0)])

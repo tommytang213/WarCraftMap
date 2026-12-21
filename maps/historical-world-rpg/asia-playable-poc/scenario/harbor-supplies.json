@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "supplies": [
+    {"raw":"ZP01","name":"草藥敷布","description":"船醫備下的草藥敷布。使用一份，回復 35 點生命。每疊最多 4 份。","icon":"satchel_supply_dressing.blp","stackLimit":4,"gold":8,"health":35,"mana":0},
+    {"raw":"ZP02","name":"蜜漬果皮","description":"用蜜漬過的柑皮，耐放而不佔多少空間。吃一份，回復 20 點法力。每疊最多 6 份。","icon":"satchel_supply_citrus.blp","stackLimit":6,"gold":6,"health":0,"mana":20}
+  ]
+}

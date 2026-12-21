@@ -21,11 +21,20 @@ function WC3Poc_BagSlotUnlocked takes integer heroIndex, integer slot returns bo
     return ModuloInteger(slot, 30) < WC3Poc_BagCapacity(WC3Poc_BagTier(heroIndex, slot / 30 + 1))
 endfunction
 
+function WC3Poc_BagNextTier takes integer bag, integer prior returns integer
+    if bag < 1 or bag > 6 or prior < 0 or prior >= 5 then
+        return 0
+    elseif prior == 0 then
+        return 1 + (bag - 1) / 2
+    endif
+    return prior + 1
+endfunction
+
 function WC3Poc_BagPrice takes integer bag, integer prior returns integer
     if bag < 1 or bag > 6 then
         return 0
     elseif prior == 0 then
-        return 18 + (bag - 1) * 9
+        return 18 + (bag - 1) * 9 + ((bag - 1) / 2) * 20
     elseif prior >= 1 and prior < 5 then
         return 31 + (bag - 1) * 15 + (prior - 1) * 17
     endif
@@ -74,7 +83,7 @@ function WC3Poc_BagCommit takes player p, integer i, integer site, unit hero, in
         set WC3PocBagBusy[key] = false
         return false
     endif
-    set WC3PocBagTier[key] = before + 1
+    set WC3PocBagTier[key] = WC3Poc_BagNextTier(bag, before)
     set WC3PocBagBusy[key] = false
     return true
 endfunction

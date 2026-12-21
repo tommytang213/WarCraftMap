@@ -21,7 +21,8 @@ from legacy_controls import add_original_controls
 from locale_tc import localize, read_catalog
 from original_vessels import _unit_rows, compile_berths, verify_tradition_consumers
 from satchel_event_audit import guard_fixture
-from paid_bag_codegen import paid_custody, paid_equipment, paid_rewards, paid_world, paid_panel, paid_inventory_ui
+from supplies_codegen import compile_supplies, SUPPLY_IDS, SUPPLY_ART
+from paid_bag_codegen import paid_custody, paid_equipment, paid_rewards, paid_world, paid_panel, paid_inventory_ui, paid_supply_ui
 from satchel_item_catalog import compile_fixture, compile_gear, IDS, GEAR_IDS
 from satchel_ui_codegen import inject as inject_satchel_ui
 from satchel_reward_ui_codegen import wire as wire_satchel_rewards
@@ -348,14 +349,21 @@ def build(source: Path, output: Path, src: Path = HERE / "src", authored_assets:
     units_rebuilt = append_model_skins(localize_legacy_unit_text(units), skins)
     fixture_w3t = None
     gear_w3t = None
+    supply_code = b""
     fixture_ids = IDS
     if world_gear:
-        validate_world_gear_art(assets, skins)
+        validate_world_gear_art(assets, skins, supply_art=SUPPLY_ART if paid_bags else ())
         _, inherited_w3t = import_metadata(before, "war3map.w3t")
         occupied = {rid for row in _unit_rows(units_rebuilt) for rid in row[:2] if rid}
         gear = json.loads((src.parent / "scenario" / "harbor-gear.json").read_text(encoding="utf-8"))
-        gear_w3t = compile_gear(gear, assets=assets, occupied_ids=occupied, existing_w3t=inherited_w3t)
-        fixture_ids = GEAR_IDS
+        if paid_bags:
+            supplies = json.loads((src.parent / "scenario" / "harbor-supplies.json").read_text(encoding="utf-8"))
+            gear_w3t, constants = compile_supplies(supplies, gear, assets=assets, occupied_ids=occupied, existing_w3t=inherited_w3t)
+            supply_code = constants + b"\n" + (src / "satchel_supplies.j").read_bytes()
+            fixture_ids = GEAR_IDS + SUPPLY_IDS
+        else:
+            gear_w3t = compile_gear(gear, assets=assets, occupied_ids=occupied, existing_w3t=inherited_w3t)
+            fixture_ids = GEAR_IDS
     elif satchel_fixture:
         _, inherited_w3t = import_metadata(before, "war3map.w3t")
         doc = json.loads((src.parent / "scenario" / "satchel-items.json").read_text(encoding="utf-8"))
@@ -441,6 +449,7 @@ def build(source: Path, output: Path, src: Path = HERE / "src", authored_assets:
                 satchel, gear_ui = remove_test_controls(satchel, gear_ui)
             if paid_bags:
                 satchel, gear_ui, sheet = paid_inventory_ui(satchel, gear_ui, sheet)
+                satchel = paid_supply_ui(satchel)
             equipment_files = [(src / "satchel_rewards.j").read_bytes(), (src / "satchel_gear_effects.j").read_bytes(), gear_ui]
             gameplay = replace_once(gameplay, b"    call WC3Poc_RecoveryInit()", b"    call WC3Poc_RecoveryInit()\n    call WC3Poc_GearEffectsInit()")
         custody = (src / "satchel_custody.j").read_bytes()
@@ -452,8 +461,10 @@ def build(source: Path, output: Path, src: Path = HERE / "src", authored_assets:
             equipment = paid_equipment(equipment)
             equipment_files[0] = paid_rewards(equipment_files[0])
         vendor = [(src / "satchel_vendor.j").read_bytes()] if paid_bags else []
-        extensions[at:at+1] = [custody, equipment, *equipment_files, satchel, sheet, *vendor]
+        extensions[at:at+1] = [custody, equipment, *([supply_code] if paid_bags else []), *equipment_files, satchel, sheet, *vendor]
         gameplay = replace_once(gameplay, b"    call WC3Poc_PanelInit()", b"    call WC3Poc_SatchelInit()\n    call WC3Poc_PanelInit()")
+    if paid_bags:
+        gameplay = replace_once(gameplay, b"    call WC3Poc_SatchelInit()", b"    call WC3Poc_SatchelInit()\n    call WC3Poc_SupplyInit()")
     gameplay = replace_once(gameplay, anchor, b"\n\n".join([*extensions, anchor]))
     locale = read_catalog(src.parent / "scenario" / "zh-Hant-HK.json")
     if satchel_fixture or world_gear:
@@ -479,7 +490,7 @@ def build(source: Path, output: Path, src: Path = HERE / "src", authored_assets:
         custody_globals = (src / "satchel_custody_globals.j").read_bytes()
         declarations += b"\n" + (remove_test_declarations(custody_globals) if world_gear else custody_globals)
     if paid_bags:
-        declarations += b"\n    hashtable WC3PocPaidCells = null\n    integer array WC3PocBagTier\n    boolean array WC3PocBagBusy\n    dialog array WC3PocBagMenu\n    button array WC3PocBagButton\n    integer array WC3PocBagQuoteSite\n    unit array WC3PocBagQuoteHero\n    integer array WC3PocBagQuoteBag\n    integer array WC3PocBagQuoteTier\n    integer array WC3PocBagQuotePrice\n    integer array WC3PocBagPage\n    framehandle array WC3PocBagPageButton"
+        declarations += b"\n    hashtable WC3PocPaidCells = null\n    integer array WC3PocBagTier\n    boolean array WC3PocBagBusy\n    dialog array WC3PocBagMenu\n    button array WC3PocBagButton\n    integer array WC3PocBagQuoteSite\n    unit array WC3PocBagQuoteHero\n    integer array WC3PocBagQuoteBag\n    integer array WC3PocBagQuoteTier\n    integer array WC3PocBagQuotePrice\n    integer array WC3PocBagPage\n    framehandle array WC3PocBagPageButton\n    boolean array WC3PocSupplyBusy\n    boolean array WC3PocSupplyTradeBusy\n    item array WC3PocSupplyQuote\n    integer array WC3PocSupplyQuoteLoc\n    framehandle WC3PocSupplyUseButton = null"
     base_script = before.read("war3map.j")
     verify_original_sovereign_witness(base_script)
     verify_original_bank_witness(base_script)
@@ -507,7 +518,7 @@ def build(source: Path, output: Path, src: Path = HERE / "src", authored_assets:
         with tempfile.TemporaryDirectory(prefix="harbor-asset-") as d:
             intermediate = Path(d) / "pre-art.w3x"
             intermediate.write_bytes(payload)
-            payload, imports_receipt = append_imports(MpqReader(intermediate), assets, fixture_w3t=fixture_w3t, gear_w3t=gear_w3t)
+            payload, imports_receipt = append_imports(MpqReader(intermediate), assets, fixture_w3t=fixture_w3t, gear_w3t=gear_w3t, paid_supplies=paid_bags)
     with output.open("xb") as f:
         f.write(payload)
     try:

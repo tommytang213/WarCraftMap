@@ -51,9 +51,11 @@ def paid_equipment(equipment):
         b"bag < 0 or bag >= 24", b"not WC3Poc_BagSlotUnlocked(index, bag)"))
 
 def paid_rewards(rewards):
-    return cells(change_once(change_once(change_once(rewards, b"exitwhen n >= 24", b"exitwhen n >= 180"),
+    routed = change_once(change_once(change_once(rewards, b"exitwhen n >= 24", b"exitwhen n >= 180"),
         b"index * 32 + n", b"WC3Poc_PaidCell(index, n)"),
-        b"if WC3PocSatchelCell[cell] == null", b"if WC3Poc_BagSlotUnlocked(index, n) and WC3PocSatchelCell[cell] == null"))
+        b"if WC3PocSatchelCell[cell] == null", b"if WC3Poc_BagSlotUnlocked(index, n) and WC3PocSatchelCell[cell] == null")
+    return cells(change_once(routed, b"    if cell == 0 or raw == 0 then\n        return false",
+        b'    if cell == 0 then\n        call WC3Poc_Say(p, "This contact will keep your reward until you have a free travel-bag slot.")\n        return false\n    elseif raw == 0 then\n        return false'))
 
 def paid_world(world):
     world = change_once(world, b'        call WC3Poc_WorldActionAdd(i, 5, "Charts and clues")',
@@ -168,3 +170,59 @@ def paid_inventory_ui(satchel, gear, sheet):
     # Give the next row to gear/item detail; the bag hint uses its own line.
     sheet = change_once(sheet, b"0.173, 0.220, 0.451, 0.024", b"0.173, 0.210, 0.451, 0.021")
     return satchel, gear, sheet
+
+def paid_supply_ui(satchel):
+    satchel = function_body(satchel, b"SatchelUiClear", lambda x:
+        change_once(x, b"    set WC3PocSatchelUiQuick[i] = null",
+            b"    set WC3PocSupplyQuote[i] = null\n    set WC3PocSupplyQuoteLoc[i] = 0\n    set WC3PocSatchelUiQuick[i] = null"))
+    satchel = function_body(satchel, b"SatchelUiPrime", lambda x:
+        change_once(x, b"    set it = null", b"""    if WC3Poc_SupplyRegistered(p, it) then
+        set WC3PocSupplyQuote[i] = it
+        set WC3PocSupplyQuoteLoc[i] = -quick - 1
+    endif
+    set it = null"""))
+    satchel = function_body(satchel, b"SatchelUiAct", lambda x:
+        change_once(x,b"            call WC3Poc_SatchelUiClear(i)\n            if armed",
+            b"""            if armed == null and WC3Poc_SupplyRegistered(p, expected) and (WC3PocSupplyQuote[i] != expected or WC3PocSupplyQuoteLoc[i] != slot) then
+                call WC3Poc_SatchelUiClear(i)
+                set WC3PocSupplyQuote[i] = expected
+                set WC3PocSupplyQuoteLoc[i] = slot
+                set expected = null
+                set armed = null
+                return true
+            endif
+            call WC3Poc_SatchelUiClear(i)
+            if armed"""))
+    satchel = function_body(satchel, b"SatchelUiClick", lambda x:
+        change_once(x,b"    if source == WC3PocSatchelUiRecover then",b"""    if source == WC3PocSupplyUseButton then
+        if not WC3Poc_SupplyUse(p, i, hero, WC3PocSupplyQuoteLoc[i], WC3PocSupplyQuote[i]) then
+            call WC3Poc_Say(p, "The supply was not used. Check the stack and what your captain needs.")
+        endif
+        call WC3Poc_SatchelUiClear(i)
+        return true
+    endif
+    if source == WC3PocSatchelUiRecover then"""))
+    satchel = function_body(satchel, b"SatchelUiRefresh", lambda x:
+        change_once(x,b'    call WC3Poc_GearUiDraw(p, i, hero)\n    if WC3Poc_GearUiHint(i) != "" then',
+            b"""    call WC3Poc_GearUiDraw(p, i, hero)
+    if WC3PocSupplyQuote[i] != null and not WC3Poc_SupplyRegistered(p, WC3PocSupplyQuote[i]) then
+        call WC3Poc_SatchelUiClear(i)
+    endif
+    if WC3PocSupplyQuote[i] != null then
+        set hint = GetItemName(WC3PocSupplyQuote[i]) + " | " + I2S(GetItemCharges(WC3PocSupplyQuote[i])) + " portions"
+    elseif WC3Poc_GearUiHint(i) != "" then""").replace(
+            b"        call BlzFrameSetText(WC3PocSatchelUiHint,",
+            b"        call BlzFrameSetEnable(WC3PocSupplyUseButton, WC3PocSupplyQuote[i] != null)\n        call BlzFrameSetText(WC3PocSatchelUiHint,",1))
+    satchel = function_body(satchel, b"SatchelUiInit", lambda x:
+        change_once(x,b"    set WC3PocSatchelUiReady = true",b"""    set WC3PocSupplyUseButton = BlzCreateFrame("ScriptDialogButton", root, 0, 11199)
+    if WC3PocSupplyUseButton == null then
+        set root = null
+        return
+    endif
+    call BlzFrameSetAbsPoint(WC3PocSupplyUseButton, FRAMEPOINT_TOPLEFT, 0.281, 0.193)
+    call BlzFrameSetSize(WC3PocSupplyUseButton, 0.120, 0.021)
+    call BlzFrameSetText(WC3PocSupplyUseButton, "Use one portion")
+    call BlzFrameSetLevel(WC3PocSupplyUseButton, 6)
+    call BlzTriggerRegisterFrameEvent(click, WC3PocSupplyUseButton, FRAMEEVENT_CONTROL_CLICK)
+    set WC3PocSatchelUiReady = true"""))
+    return satchel
