@@ -118,3 +118,23 @@ class PackedServiceSitesTests(unittest.TestCase):
             verify_packed_service_sites(jass.replace(b"WC3Poc_WorldAttachYard(1)",
                 b'WC3Poc_WorldPlace(1, 3, 10.0, -20.0, 270.0, "shipyard")'),
                 expected,native_only,native_yards=yards)
+
+
+class PackedLobbyIdentityTests(unittest.TestCase):
+    def test_title_distinguishes_derivative_and_preserves_exact_lobby_tail(self):
+        import struct
+        from build import MAP_NAME
+        from verify_private_candidate import verify_lobby_identity
+
+        header = struct.pack("<III",25,1,2)
+        original = header + b"prior map\0inherited metadata"
+        derived = header + MAP_NAME + b"\0inherited metadata"
+        config = (b"function config takes nothing returns nothing\n"
+                  b'call SetMapName("' + MAP_NAME + b'")\nendfunction\n')
+        self.assertEqual(verify_lobby_identity(config,derived,original)["inheritedLobbyBytes"],"preserved")
+        with self.assertRaisesRegex(ValueError,"lobby title"):
+            verify_lobby_identity(config,original,original)
+        with self.assertRaisesRegex(ValueError,"lobby title"):
+            verify_lobby_identity(config.replace(MAP_NAME,b"wrong"),derived,original)
+        with self.assertRaisesRegex(ValueError,"inherited slots"):
+            verify_lobby_identity(config,derived+b" modified",original)

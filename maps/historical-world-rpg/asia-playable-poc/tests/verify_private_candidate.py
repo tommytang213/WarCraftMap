@@ -23,6 +23,7 @@ from art.civic.make_outfitter import build_outfitter
 from skin_bindings import build_catalog
 from service_catalog import OUTFITTERS
 from original_yards import YARDS
+from build import BASE_SHA, MAP_NAME
 
 
 def require(ok, reason):
@@ -407,12 +408,36 @@ def verify_packed_service_sites(jass, expected, dry_center, *, native_yards=None
     return len(actual)
 
 
-def verify(candidate, expected_sha, ports, recruits=(), fronts=(), marches=(), factions=(), imports=()):
+def verify_lobby_identity(jass, info, base_info=None):
+    """One title in both startup surfaces; optionally compare all base lobby bytes."""
+    require(len(info) >= 16 and struct.unpack_from("<I",info)[0] == 25,
+            "packed lobby metadata is not in the reviewed classic format")
+    y = info.find(b"\0",12)
+    require(y > 12 and info[12:y] == MAP_NAME,
+            "packed lobby title does not identify Harbor Trials")
+    config = re.findall(rb"(?ms)^function config takes nothing returns nothing\n(.*?)^endfunction\b",jass)
+    require(len(config) == 1 and re.findall(rb'(?m)^\s*call SetMapName\("([^"\r\n]*)"\)\s*$',config[0]) == [MAP_NAME],
+            "packed JASS lobby title does not match the map metadata")
+    if base_info is not None:
+        old_end = base_info.find(b"\0",12)
+        require(old_end > 12 and info[:12] == base_info[:12] and info[y:] == base_info[old_end:],
+                "packed lobby modifies inherited slots, forces, or metadata outside the title")
+    return {"mapTitle": MAP_NAME.decode(), "inheritedLobbyBytes": "preserved" if base_info is not None else "not_checked"}
+
+
+def verify(candidate, expected_sha, ports, recruits=(), fronts=(), marches=(), factions=(), imports=(), *, base=None):
     actual_sha = hashlib.sha256(candidate.read_bytes()).hexdigest()
     require(actual_sha == expected_sha, "candidate SHA-256 mismatch")
     mpq = MpqReader(candidate)
     jass, w3e, wpm = (mpq.read(name) for name in
                       ("war3map.j", "war3map.w3e", "war3map.wpm"))
+    base_archive = None
+    if base is not None:
+        require(hashlib.sha256(base.read_bytes()).hexdigest() == BASE_SHA, "base map SHA-256 mismatch")
+        base_archive = MpqReader(base)
+        require(base_archive.read("war3map.w3e") == w3e and base_archive.read("war3map.wpm") == wpm,
+                "packed terrain or pathing differs from the exact inherited map")
+    lobby=verify_lobby_identity(jass,mpq.read("war3map.w3i"),base_archive.read("war3map.w3i") if base_archive else None)
     goals = verify_original_goal_bindings(jass)
     if b"function WC3Poc_BootStep " in jass:
         require(b"WC3PocCivicSavings" not in jass, "private personal savings must use the original bank only")
@@ -582,7 +607,7 @@ def verify(candidate, expected_sha, ports, recruits=(), fronts=(), marches=(), f
     starter_cards = None
     if starts:
         starter_cards = verify_starter_actions(*(mpq.read(n) for n in NATIVE_MEMBERS), mpq.read("war3map.w3u"))
-    return {"candidateSha256": actual_sha, "portPointsChecked": len(points), "recruitSpawnsChecked": len(recruits), "landFrontsChecked": len(fronts), "overlandMarchesChecked": len(marches),
+    return {"candidateSha256": actual_sha, "lobbyIdentity": lobby, "portPointsChecked": len(points), "recruitSpawnsChecked": len(recruits), "landFrontsChecked": len(fronts), "overlandMarchesChecked": len(marches),
             "navalMooringsChecked": len(naval_points), "connectedMoorings": reachable, "startingWaterLanes": starts, "starterCommandCards": starter_cards, "worldEntryPoints": world_entry_points, "packedBoot": packed_boot, "packedArt": packed_art, "serviceSitesChecked": service_sites, "localizedOpeningMessages": localized_opening, "openingFreightCorridors":open_freight, "convoyStaticCorridors": corridors, "surveyStaticCorridors": surveys, "archiveJassTerrainPathing": "pass", "originalNonTerminalGoalsChecked": goals, "calendarPacing": calendar_pacing(jass), "nativeReforged": "not_run"}
 
 
@@ -590,6 +615,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("candidate", type=Path)
     parser.add_argument("sha256", help="Expected exact artifact hash from the build receipt")
+    parser.add_argument("--base", type=Path, help="Optional exact private original for byte comparison")
     parser.add_argument("--ports", type=Path, default=HERE / "scenario" / "ports.json")
     parser.add_argument("--crews", type=Path, default=HERE / "scenario" / "crew.json")
     parser.add_argument("--politics", type=Path, default=HERE / "scenario" / "politics.json")
@@ -603,6 +629,6 @@ if __name__ == "__main__":
                                 json.loads(args.crews.read_text())["recruits"],
                                 [p for p in politics["ports"] if "front" in p],
                                 json.loads(args.marches.read_text()), politics["factions"],
-                                json.loads(args.imports.read_text()))))
+                                json.loads(args.imports.read_text()), base=args.base)))
     except (ValueError, RuntimeError, OSError, KeyError, struct.error) as error:
         parser.exit(1, f"private candidate smoke failed: {error}\n")
