@@ -364,6 +364,23 @@ def verify_packed_art(read_member, jass, manifest, *, paid=False):
     return {"authoredMembers":len(assets), "skinBindings":len(catalog), "nativeRendering":"not_run"}
 
 
+def verify_opening_locale(jass, locale):
+    """Catch untranslated text at the real starter interactions."""
+    witnesses = (
+        (b"StarterSailingLead", "Moor at the marked berth, then select the wharf to inspect local freight."),
+        (b"StarterCaptainLead", "Bring your captain to the marked contact for local work."),
+        (b"StarterHullAction", "Hull condition "),
+        (b"StarterHullAction", "This ship has no freight on its manifest."),
+    )
+    for name, source in witnesses:
+        match = re.search(rb"(?ms)^function WC3Poc_" + name + rb" takes[^\n]*\n(.*?)^endfunction\b", jass)
+        translated = locale.get(source, "").encode("utf-8")
+        require(match and translated and translated != source.encode()
+                and b'"' + translated + b'"' in match[1] and source.encode() not in match[1],
+                f"packed Traditional Chinese opening message missing: {name.decode()}: {source}")
+    return len(witnesses)
+
+
 def verify(candidate, expected_sha, ports, recruits=(), fronts=(), marches=(), factions=(), imports=()):
     actual_sha = hashlib.sha256(candidate.read_bytes()).hexdigest()
     require(actual_sha == expected_sha, "candidate SHA-256 mismatch")
@@ -511,9 +528,12 @@ def verify(candidate, expected_sha, ports, recruits=(), fronts=(), marches=(), f
     world_entry_points = None
     packed_boot = None
     packed_art = None
+    localized_opening = None
     if b"function WC3Poc_BootStep " in jass:
         world_entry_points = verify_world_entry_points(jass)
         packed_boot = verify_packed_boot(jass)
+        locale = json.loads((HERE / "scenario/zh-Hant-HK.json").read_text(encoding="utf-8"))
+        localized_opening = verify_opening_locale(jass, locale)
         if b"function WC3Poc_SkinSpawn " in jass and b"function WC3Poc_BagVendorShow " in jass:
             manifest = json.loads((HERE / "art/paid-supplies-manifest.json").read_text(encoding="utf-8"))
             packed_art = verify_packed_art(mpq.read, jass, manifest, paid=True)
@@ -521,7 +541,7 @@ def verify(candidate, expected_sha, ports, recruits=(), fronts=(), marches=(), f
     if starts:
         starter_cards = verify_starter_actions(*(mpq.read(n) for n in NATIVE_MEMBERS), mpq.read("war3map.w3u"))
     return {"candidateSha256": actual_sha, "portPointsChecked": len(points), "recruitSpawnsChecked": len(recruits), "landFrontsChecked": len(fronts), "overlandMarchesChecked": len(marches),
-            "navalMooringsChecked": len(naval_points), "connectedMoorings": reachable, "startingWaterLanes": starts, "starterCommandCards": starter_cards, "worldEntryPoints": world_entry_points, "packedBoot": packed_boot, "packedArt": packed_art, "openingFreightCorridors":open_freight, "convoyStaticCorridors": corridors, "surveyStaticCorridors": surveys, "archiveJassTerrainPathing": "pass", "originalNonTerminalGoalsChecked": goals, "calendarPacing": calendar_pacing(jass), "nativeReforged": "not_run"}
+            "navalMooringsChecked": len(naval_points), "connectedMoorings": reachable, "startingWaterLanes": starts, "starterCommandCards": starter_cards, "worldEntryPoints": world_entry_points, "packedBoot": packed_boot, "packedArt": packed_art, "localizedOpeningMessages": localized_opening, "openingFreightCorridors":open_freight, "convoyStaticCorridors": corridors, "surveyStaticCorridors": surveys, "archiveJassTerrainPathing": "pass", "originalNonTerminalGoalsChecked": goals, "calendarPacing": calendar_pacing(jass), "nativeReforged": "not_run"}
 
 
 if __name__ == "__main__":
