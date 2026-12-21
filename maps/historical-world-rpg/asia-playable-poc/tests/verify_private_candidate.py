@@ -25,6 +25,8 @@ from skin_bindings import build_catalog
 from service_catalog import OUTFITTERS
 from original_yards import YARDS
 from build import BASE_SHA, MAP_NAME
+from supplies_codegen import compile_supplies
+from satchel_item_catalog import read_gear_catalog
 
 
 def require(ok, reason):
@@ -426,6 +428,22 @@ def verify_lobby_identity(jass, info, base_info=None):
     return {"mapTitle": MAP_NAME.decode(), "inheritedLobbyBytes": "preserved" if base_info is not None else "not_checked"}
 
 
+
+def verify_paid_supply_binding(read_member, jass, gear, supplies):
+    """Compare exact item records and their displayed/use price/effect code."""
+    icons = {row[b"iico"] for row in read_gear_catalog(gear).values()}
+    icons.update(PREFIX + row["icon"] for row in supplies["supplies"])
+    expected_w3t, expected_rules = compile_supplies(supplies,gear,
+        assets={icon:read_member(icon) for icon in icons},occupied_ids=set(),existing_w3t=None)
+    require(read_member("war3map.w3t")==expected_w3t,
+            "packed paid supplies or passive-free gear differ from reviewed item records")
+    for name in (b"StackLimit",b"Gold",b"Health",b"Mana"):
+        pattern=rb"(?ms)^function WC3Poc_Supply"+name+rb" takes[^\n]*\n.*?^endfunction\n"
+        audited=re.findall(pattern,expected_rules)
+        require(len(audited)==1 and re.findall(pattern,jass)==audited,
+                "packed supplies changed the reviewed " + name.decode() + " rule")
+    return {"equipmentTypes":len(gear["gearItems"]),"stackableSupplies":len(supplies["supplies"])}
+
 @dataclass(frozen=True)
 class PrivateArchiveSnapshot:
     payload: bytes
@@ -608,6 +626,7 @@ def verify(candidate, expected_sha, ports, recruits=(), fronts=(), marches=(), f
     world_entry_points = None
     packed_boot = None
     packed_art = None
+    packed_items = None
     localized_opening = None
     if b"function WC3Poc_BootStep " in jass:
         world_entry_points = verify_world_entry_points(jass)
@@ -617,11 +636,14 @@ def verify(candidate, expected_sha, ports, recruits=(), fronts=(), marches=(), f
         if b"function WC3Poc_SkinSpawn " in jass and b"function WC3Poc_BagVendorShow " in jass:
             manifest = json.loads((HERE / "art/paid-supplies-manifest.json").read_text(encoding="utf-8"))
             packed_art = verify_packed_art(mpq.read, jass, manifest, paid=True)
+            gear = json.loads((HERE / "scenario/harbor-gear.json").read_text(encoding="utf-8"))
+            supplies = json.loads((HERE / "scenario/harbor-supplies.json").read_text(encoding="utf-8"))
+            packed_items = verify_paid_supply_binding(mpq.read,jass,gear,supplies)
     starter_cards = None
     if starts:
         starter_cards = verify_starter_actions(*(mpq.read(n) for n in NATIVE_MEMBERS), mpq.read("war3map.w3u"))
     return {"candidateSha256": actual_sha, "lobbyIdentity": lobby, "portPointsChecked": len(points), "recruitSpawnsChecked": len(recruits), "landFrontsChecked": len(fronts), "overlandMarchesChecked": len(marches),
-            "navalMooringsChecked": len(naval_points), "connectedMoorings": reachable, "startingWaterLanes": starts, "starterCommandCards": starter_cards, "worldEntryPoints": world_entry_points, "packedBoot": packed_boot, "packedArt": packed_art, "serviceSitesChecked": service_sites, "localizedOpeningMessages": localized_opening, "openingFreightCorridors":open_freight, "convoyStaticCorridors": corridors, "surveyStaticCorridors": surveys, "archiveJassTerrainPathing": "pass", "originalNonTerminalGoalsChecked": goals, "calendarPacing": calendar_pacing(jass), "nativeReforged": "not_run"}
+            "navalMooringsChecked": len(naval_points), "connectedMoorings": reachable, "startingWaterLanes": starts, "starterCommandCards": starter_cards, "worldEntryPoints": world_entry_points, "packedBoot": packed_boot, "packedArt": packed_art, "packedItems": packed_items, "serviceSitesChecked": service_sites, "localizedOpeningMessages": localized_opening, "openingFreightCorridors":open_freight, "convoyStaticCorridors": corridors, "surveyStaticCorridors": surveys, "archiveJassTerrainPathing": "pass", "originalNonTerminalGoalsChecked": goals, "calendarPacing": calendar_pacing(jass), "nativeReforged": "not_run"}
 
 
 if __name__ == "__main__":

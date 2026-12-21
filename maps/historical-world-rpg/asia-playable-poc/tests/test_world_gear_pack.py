@@ -95,3 +95,21 @@ class IntegratedWorldGearPackage(unittest.TestCase):
             verify_packed_art({**contents,"war3map.w3u":empty}.__getitem__,script,manifest)
         with self.assertRaisesRegex(ValueError, "does not match reviewed manifest"):
             verify_packed_art({**contents,texture:b"BLP1changed"}.__getitem__,script,manifest)
+
+    def test_paid_supply_archive_matches_both_item_bytes_and_runtime_prices(self):
+        from authored_art import PREFIX
+        from supplies_codegen import compile_supplies
+        from verify_private_candidate import verify_paid_supply_binding
+
+        gear=json.loads((ROOT/"scenario/harbor-gear.json").read_text())
+        supplies=json.loads((ROOT/"scenario/harbor-supplies.json").read_text())
+        art={row["icon"]:b"BLP1test" for row in gear["gearItems"]}
+        art.update({PREFIX+row["icon"]:b"BLP1test" for row in supplies["supplies"]})
+        w3t,jass=compile_supplies(supplies,gear,assets=art,occupied_ids=set(),existing_w3t=None)
+        archive={**art,"war3map.w3t":w3t}
+        self.assertEqual(verify_paid_supply_binding(archive.__getitem__,jass,gear,supplies),
+                         {"equipmentTypes":12,"stackableSupplies":2})
+        with self.assertRaisesRegex(ValueError,"differ from reviewed item records"):
+            verify_paid_supply_binding({**archive,"war3map.w3t":w3t[:-1]}.__getitem__,jass,gear,supplies)
+        with self.assertRaisesRegex(ValueError,"reviewed Gold rule"):
+            verify_paid_supply_binding(archive.__getitem__,jass.replace(b"WC3Poc_SupplyGold",b"WC3Poc_SupplyGoldOld"),gear,supplies)
