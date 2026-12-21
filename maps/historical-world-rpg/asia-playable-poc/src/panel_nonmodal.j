@@ -13,6 +13,9 @@ function WC3Poc_UiDialogButton takes dialog which, string label, integer hotkey 
     local integer key = GetHandleId(which)
     local integer n = LoadInteger(WC3PocUiMetadata, key, 0) + 1
     local button b = DialogAddButton(which, label, hotkey)
+    if b == null then
+        return null
+    endif
     call SaveInteger(WC3PocUiMetadata, key, 0, n)
     call SaveButtonHandle(WC3PocUiMetadata, key, n, b)
     call SaveStr(WC3PocUiMetadata, key, n + 1000, label)
@@ -77,6 +80,15 @@ function WC3Poc_UiDisplay takes player p, dialog which, boolean visible returns 
         return
     endif
     if visible then
+        // Never cover part of the map with an unbuilt/cleared page.
+        if LoadInteger(WC3PocUiMetadata, GetHandleId(which), 0) == 0 and LoadStr(WC3PocUiMetadata, GetHandleId(which), -1) == null then
+            if WC3PocUiPage[i] == which then
+                set WC3PocUiPage[i] = null
+                set WC3PocUiOffset[i] = 0
+                call WC3Poc_UiRender(p, i)
+            endif
+            return
+        endif
         set WC3PocUiPage[i] = which
         set WC3PocUiOffset[i] = 0
         call WC3Poc_UiRender(p, i)

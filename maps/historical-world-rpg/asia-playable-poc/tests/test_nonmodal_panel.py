@@ -28,7 +28,7 @@ class NonmodalPanelTests(unittest.TestCase):
             SaveInteger=lambda table,d,k,n:table.__setitem__((d,k),n),
             SaveButtonHandle=lambda table,d,k,b:table.__setitem__((d,k),b),
             LoadInteger=lambda table,d,k:table.get((d,k),0),
-            LoadStr=lambda table,d,k:table.get((d,k),""),
+            LoadStr=lambda table,d,k:table.get((d,k)),
             LoadButtonHandle=lambda table,d,k:table.get((d,k)),
             BlzFrameSetVisible=lambda f,v:self.draws.append(("visible",f,v)),
             BlzFrameSetText=lambda f,v:self.draws.append(("text",f,v)),
@@ -127,3 +127,25 @@ class NonmodalPanelTests(unittest.TestCase):
             self.assertLess(path.index("== null"),path.index("call WC3Poc_UiBootAbort"))
         self.s["WC3Poc_UiBootAbort"](None,None)
         self.assertNotIn(None,removed)
+
+
+    def test_unbuilt_page_cannot_show_blank_cover_or_consume_action_rows(self):
+        self.s["DialogAddButton"] = lambda *_: None
+        self.assertIsNone(self.s["WC3Poc_UiDialogButton"](3, "Failed row", 0))
+        self.assertNotIn((3, 0), self.records)
+        self.show(0, 3, True)
+        self.assertIsNone(self.s["WC3PocUiPage"][0])
+        self.assertEqual(self.draws, [])
+
+        self.show(0, 1, True)
+        self.show(0, 3, True)
+        self.assertEqual(self.s["WC3PocUiPage"][0], 1)
+        self.s["WC3Poc_UiDialogClear"](1)
+        self.show(0, 1, True)
+        self.assertIsNone(self.s["WC3PocUiPage"][0])
+        self.assertIn(("visible", "cover", False), self.draws)
+
+        self.s["WC3Poc_UiDialogTitle"](3, "Port closed")
+        self.show(0, 3, True)
+        self.assertIn(("text", "title", "Port closed"), self.draws)
+        self.assertIn(("visible", self.active(0, 12), True), self.draws)
