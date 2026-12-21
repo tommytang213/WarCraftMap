@@ -300,3 +300,35 @@ class ImportTrafficTests(unittest.TestCase):
         self.assertEqual(s["WC3PocImportEscortSamples"][1],2)
         self.assertEqual(s["WC3PocEscortAssignment"][0],1)
         self.assertEqual(self.paid, [])
+
+    def test_ryukyu_beacon_choice_opens_its_real_convoy_route_one_round_earlier(self):
+        docs = json.loads((HERE/"scenario/ports.json").read_text())
+        route = next(r for r in json.loads((HERE/"scenario/imports.json").read_text()) if r["source"]==6)
+        story = docs["stories"][246]
+        choice = story["routes"][0]
+        self.assertEqual((story["id"], story["port"], choice["destination"], choice["impact"]["kind"]), (247,6,6,"pilotWatch"))
+        s = self.s
+        r, src, dst, good = (route[k] for k in ("id","source","target","good"))
+        s["WC3PocImportSource"][r] = src
+        s["WC3PocImportTarget"][r] = dst
+        s["WC3PocImportGood"][r] = good
+        s["WC3PocImportInterval"][r] = route["interval"]
+        s["WC3PocCouncilRounds"] = 15
+        s["WC3PocPoliticalOwner"].update({src:1,dst:2})
+        s["WC3PocMarketOffer"][src*16+good] = 5
+        s["WC3PocMarketOffer"][dst*16+good] = 1
+        s["WC3PocOfferCap"][dst*16+good] = 2
+        s["WC3PocPiracyRiskUntil"][src] = 21
+        self.assertFalse(self.sail(r))
+        b = story["id"] * 2
+        s.update(GetPlayerId=int, IMinBJ=min, WC3PocStoryImpactType={b:6}, WC3PocStoryImpactGood={b:0},
+                 WC3PocStoryDestination={b:src}, WC3PocStoryImpactSettled=defaultdict(bool),
+                 WC3PocStoryWorldBranch={}, WC3PocGoodName={})
+        run_functions(s,[(SRC.with_name("ports.j"),"WC3Poc_"+n) for n in ("StoryImpactText","StoryApplyImpact")])
+        s["WC3Poc_StoryApplyImpact"](0, story["id"], b)
+        self.assertFalse(s["WC3PocCivilianSignalWatch"][dst])
+        s["WC3PocPiracyRiskUntil"][dst] = 21
+        self.assertFalse(self.sail(r))
+        s["WC3PocPiracyRiskUntil"][dst] = 20
+        self.assertTrue(self.sail(r))
+        self.assertEqual(s["WC3PocMarketOffer"][src*16+good],4)

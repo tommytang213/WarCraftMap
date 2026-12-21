@@ -22,16 +22,27 @@ class PortCatalogTests(unittest.TestCase):
         result = compile_ports(self.data, self.src, self.milestones)
         self.assertNotIn(PORT_MARKER, result)
         self.assertIn(b"set WC3PocPortCount = 11", result)
-        self.assertIn(b"set WC3PocStoryCount = 252", result)
+        self.assertIn(b"set WC3PocStoryCount = 259", result)
         for row in self.data["stories"]:
             for side, route in enumerate(row["routes"]):
                 b = row["id"] * 2 + side
                 for k, val in (("Destination", route["destination"]), ("Respect", route["reputation"])):
                     self.assertEqual(result.count(f"set WC3PocStory{k}[{b}] = {val}\n".encode()), 1)
-        self.assertEqual(result.count(b"set WC3PocStoryOutcome["), 504)
+        self.assertEqual(result.count(b"set WC3PocStoryOutcome["), 518)
         self.assertIn(self.milestone_binding(169, "poc_manila_clove_arbitration"), result)
         self.assertIn(self.milestone_binding(170, "poc_nagasaki_tally"), result)
         self.assertIn(self.milestone_binding(174, "poc_ambon_news_haojing"), result)
+
+    def test_opening_freight_followups_belong_at_the_receiving_ports(self):
+        compiled = compile_ports(self.data, self.src, self.milestones)
+        for story_id, route, port in ((258,27,3),(259,28,9)):
+            self.assertIn(f"set WC3PocStoryGateKind[{story_id}] = 20\n".encode(), compiled)
+            self.assertIn(f"set WC3PocStoryGateValue[{story_id}] = {route}\n".encode(), compiled)
+            self.assertIn(f"set WC3PocStoryPort[{story_id}] = {port}\n".encode(), compiled)
+            self.assertIn(f"set WC3PocPortOpeningFollowup[{port}] = {story_id}\n".encode(), compiled)
+        self.data["stories"][-1]["port"] = 7
+        with self.assertRaisesRegex(ValueError, "receiving wharf"):
+            compile_ports(self.data, self.src, self.milestones)
 
     def test_each_original_aftermath_choice_has_a_local_consequential_sequel(self):
         result = compile_ports(self.data, self.src, self.milestones)
@@ -46,6 +57,14 @@ class PortCatalogTests(unittest.TestCase):
             self.assertNotEqual((a["destination"], a["impact"]), (b["destination"], b["impact"]))
             self.assertIn(f"set WC3PocStoryImpactType[{i * 2}]".encode(), result)
             self.assertIn(f"set WC3PocStoryImpactType[{i * 2 + 1}]".encode(), result)
+
+    def test_authored_milestone_branch_continues_across_the_old_storage_boundary(self):
+        result = compile_ports(self.data, self.src, self.milestones)
+        self.assertIn(b"set WC3PocStoryGateValue[256] = 504\n", result)
+        self.assertIn(b"set WC3PocStoryGateValue[257] = 513\n", result)
+        self.assertIn(b"set WC3PocStoryPort[257] = 8\n", result)
+        self.assertIn(b"set WC3PocStoryImpactType[514] = 1\n", result)
+        self.assertIn(b"set WC3PocStoryImpactType[515] = 2\n", result)
 
     def test_every_harbor_has_authored_quiet_fallback_petition(self):
         offered = [row for row in self.data["stories"] if row.get("gate", {}).get("kind") == "townPetition"]

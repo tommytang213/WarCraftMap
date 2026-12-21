@@ -336,6 +336,7 @@ function WC3Poc_StoryMenuBoard takes player p, integer i, integer page returns n
     local integer count = 0
     local integer cell = 0
     local integer skip = (page - 1) * 5
+    local integer lead = 0
     local integer active = WC3PocCurrentStory[i]
     call WC3Poc_StoryMenuClear(i)
     if WC3PocQuestNpcReady then
@@ -351,9 +352,22 @@ function WC3Poc_StoryMenuBoard takes player p, integer i, integer page returns n
         call DialogSetMessage(WC3PocStoryMenu[i], "Story in progress")
         call WC3Poc_StoryMenuOption(i, 6, WC3PocStoryTitle[active])
     elseif port > 0 then
+        if WC3PocQuestNpcReady then
+            set lead = WC3PocPortOpeningFollowup[port]
+            if lead > 0 and (WC3PocStoryResult[WC3Poc_StoryResultIndex(i, lead)] != 0 or not WC3Poc_StoryIsOffered(lead, i)) then
+                set lead = 0
+            endif
+        endif
+        if lead > 0 then
+            set count = 1
+            if page == 1 then
+                set WC3PocStoryMenuId[i * 24 + 1] = lead
+                call WC3Poc_StoryMenuOption(i, 1, WC3PocStoryTitle[lead])
+            endif
+        endif
         loop
             exitwhen n > WC3PocStoryCount
-            if WC3PocStoryPort[n] == port and WC3PocStoryResult[WC3Poc_StoryResultIndex(i, n)] == 0 and WC3Poc_StoryIsOffered(n, i) then
+            if n != lead and WC3PocStoryPort[n] == port and WC3PocStoryResult[WC3Poc_StoryResultIndex(i, n)] == 0 and WC3Poc_StoryIsOffered(n, i) then
                 set count = count + 1
                 if count > skip and count <= skip + 5 then
                     set cell = count - skip
@@ -604,12 +618,26 @@ function WC3Poc_FreightMenuShow takes player p, integer i, integer page, integer
     call DialogDisplay(p, WC3PocFreightMenu[i], true)
 endfunction
 
+// The receiving clerk is a real unit. A settlement is not quest acceptance.
+function WC3Poc_FreightFollowupLead takes player p, integer port, unit carrier returns boolean
+    local unit npc = WC3PocQuestNpcUnit[port]
+    if WC3PocQuestNpcReady and WC3Poc_QuestNpcNear(p, npc, carrier, port) then
+        call PingMinimapForPlayer(p, GetUnitX(npc), GetUnitY(npc), 5.0)
+        call WC3Poc_Say(p, GetUnitName(npc) + " | " + "Your delivery is on the tally. Speak to the marked clerk about what comes next.")
+        set npc = null
+        return true
+    endif
+    set npc = null
+    return false
+endfunction
+
 function WC3Poc_FreightMenuAction takes player p, integer i, integer action returns nothing
     local integer n = WC3PocFreightShown[i]
     local integer active = WC3PocDispatchActive[i]
     local integer port = WC3PocFreightAt[i]
     local integer page = WC3PocFreightPage[i]
     local integer offering = 0
+    local boolean opening = false
     local integer site = WC3PocFreightWorldSite[i]
     local unit actor = WC3PocFreightWorldActor[i]
     if action == 14 then
@@ -626,7 +654,16 @@ function WC3Poc_FreightMenuAction takes player p, integer i, integer action retu
         if action == 7 then
             call WC3Poc_RouteFreightDelivery(p, i)
         elseif action == 8 then
+            set opening = site > 0 and WC3PocDispatchOpening[active] and WC3PocDispatchTo[active] == port and not WC3PocDispatchFulfilled[i * 64 + active]
+            if opening then
+                set actor = WC3PocFreightCarrier[i]
+            endif
             call WC3Poc_DispatchClose(p, i, true)
+            if opening and WC3PocDispatchFulfilled[i * 64 + active] and WC3Poc_FreightFollowupLead(p, port, actor) then
+                set actor = null
+                return
+            endif
+            set actor = null
         elseif action == 9 then
             call WC3Poc_RouteFreightReturn(p, i)
         elseif action == 10 then

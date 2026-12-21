@@ -247,6 +247,8 @@ class MerchantRuntimeTests(unittest.TestCase):
         scenario=SRC.parent/"scenario"
         market=json.loads((scenario/"markets.json").read_text())
         dispatch=json.loads((scenario/"dispatches.json").read_text())
+        stories={row["gate"]["value"]:row for row in json.loads((scenario/"ports.json").read_text())["stories"]
+                 if row.get("gate",{}).get("kind") == "openingFreight"}
         def init(name,marker,compiler,asset,context):
             text=f"function {name} takes nothing returns nothing\n    // @{marker}@\nendfunction\n"
             return compiler(asset,text.encode(),context)
@@ -279,6 +281,19 @@ class MerchantRuntimeTests(unittest.TestCase):
                     s["SeedFreight"]()
                     start,close=s["WC3Poc_DispatchStart"],s["WC3Poc_DispatchClose"]
                     origin,dest,g=contract["origin"],contract["destination"],contract["good"]
+                    opening_story=stories.get(contract["id"])
+                    if opening_story:
+                        self.assertEqual(opening_story["port"],dest)
+                        story_id=opening_story["id"]
+                        s.update(WC3PocStoryGateKind={story_id:20},WC3PocStoryGateValue={story_id:contract["id"]})
+                        s.update(Player=int, GetOwningPlayer=lambda _:0, GetWidgetLife=lambda _:100,
+                                 WC3Poc_StoryGateOpen=lambda *_:self.fail("not a shared story gate"),
+                                 WC3Poc_SponsorAudience=lambda *_:False,
+                                 WC3Poc_TownPetitionChoice=lambda *_:0,
+                                 WC3Poc_SponsorPetition=lambda *_:False)
+                        run_functions(s,[(SRC/"ports.j","WC3Poc_StoryPlayerGateOpen")])
+                        gate=s["WC3Poc_StoryPlayerGateOpen"]
+                        self.assertFalse(gate(story_id,0))
                     key=origin*16+g
                     starting_stock=s["WC3PocMarketOffer"][key]
                     landing=dest*16+g
@@ -316,8 +331,13 @@ class MerchantRuntimeTests(unittest.TestCase):
                     self.assertEqual(self.cash,290-purchase)
                     self.assertEqual(s["WC3PocCargoUsed"][0],contract["lots"])
                     self.assertEqual(s["WC3PocMarketOffer"][landing],cap-room)
+                    if opening_story:
+                        self.assertFalse(gate(story_id,0))
                     closed.clear()
                     close(0,0,True)
+                    if opening_story:
+                        self.assertTrue(gate(story_id,0))
+                        self.assertFalse(gate(story_id,1))
                     arrived=cap-room+min(room,contract["lots"])
                     self.assertEqual(s["WC3PocMarketOffer"][landing],arrived)
                     self.assertEqual(s["WC3PocMarketDemand"][landing],demand)

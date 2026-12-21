@@ -106,3 +106,12 @@ and a shipyard investment still do what they did before. Take a screenshot
 of the real button and record the exact Reforged version and map checksum.
 Do not turn this into a player QA request or infer a pass from the test map's
 successful compilation.
+
+At Guangzhou wharf, dock the original ship and select the actual wharf.
+Press **貨單**. It should open the current local freight offers directly,
+not a town-services menu. Repeat with a second ship and an existing
+reserved freight lot: only the exact carrier can use the freight button
+in that case. Also test a full native hull inventory and a ship outside
+the berth. Opening the offer list must not move existing freight,
+reserve a bond, charge anything, accept a contract, or remove
+the original ship's commands.

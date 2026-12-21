@@ -28,20 +28,20 @@ class DeedAftermathTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,"witness changed"):
             align_original_goal_text('call CreateQuestBJ(bj_QUESTTYPE_REQ_DISCOVERED,"勝利","unexpected","icon")'.encode())
 
-    def test_real_deed_to_sequel_settlement_keeps_personal_choices_and_world_effects_separate(self):
+    def _settlement_fixture(self, *stories_to_load):
         import json
         stories = {r["id"]:r for r in json.loads((SRC.parent/"scenario/ports.json").read_text())["stories"]}
-        chosen = {n:stories[n] for n in (244, 247, 248)}
+        chosen = {n:stories[n] for n in stories_to_load}
         fields = ("StoryGateKind StoryGateValue StoryPort StoryTitle StoryResult StoryDestination "
                   "StoryOutcome StoryImpactType StoryImpactGood StoryRespect StoryRewardGold "
                   "StoryRewardLumber StoryImpactSettled StoryWorldBranch OfferCap DemandCap "
-                  "MarketOffer MarketDemand PoliticalDefense GoodName PortName CurrentStory CurrentBranch "
+                  "MarketOffer MarketDemand PoliticalDefense CivilianSignalWatch GoodName PortName CurrentStory CurrentBranch "
                   "StoryTraveler QuestNpcActor PortRespect StoryRepairDeadline StoryRepairEpisode")
         g = {"WC3Poc"+key:defaultdict(int) for key in fields.split()}
         paid, positions = [], {}
         g.update(Player=int, GetPlayerId=int, GetUnitTypeId=lambda _:1, GetWidgetLife=lambda _:100,
                  GetOwningPlayer=lambda u:u[0], WC3PocQuestNpcReady=True,
-                 WC3PocDeedDone=defaultdict(bool,{1:True,5:True,9:True}),
+                 WC3PocDeedDone=defaultdict(bool,{i*4+deed:True for i in (0,1,2,11) for deed in (1,3)}),
                  WC3Poc_QuestNpcSessionPort=lambda p,i:positions.get(i,0),
                  WC3Poc_FindPortMatching=lambda p,u,port:port if positions.get(p)==port else 0,
                  WC3Poc_StoryCost=lambda *a:paid.append(a) or True,
@@ -52,15 +52,17 @@ class DeedAftermathTests(unittest.TestCase):
                  WC3Poc_StoryGateOpen=lambda *_:False, WC3PocCouncilRounds=25)
         g["WC3PocGoodName"].update({4:"Sailcloth",6:"Hardwood"})
         for n,row in chosen.items():
-            g["WC3PocStoryGateKind"][n] = 19 if n==244 else 12
-            g["WC3PocStoryGateValue"][n] = 1 if n==244 else 488 + int(n==248)
+            gate = row["gate"]
+            value = gate["value"]
+            g["WC3PocStoryGateKind"][n] = 19 if gate["kind"] == "originalDeed" else 12
+            g["WC3PocStoryGateValue"][n] = value if isinstance(value, int) else 2*value["story"] + value["side"]
             for idx,r in enumerate(row["routes"]):
                 branch = n*2+idx
                 for field,key in (("StoryDestination","destination"),("StoryOutcome","outcome"),
                                   ("StoryRespect","reputation"),("StoryRewardGold","rewardGold"),
                                   ("StoryRewardLumber","rewardLumber")):
                     g["WC3Poc"+field][branch] = r[key]
-                g["WC3PocStoryImpactType"][branch] = {"offer":1,"demand":2,"defense":3}[r["impact"]["kind"]]
+                g["WC3PocStoryImpactType"][branch] = {"offer":1,"demand":2,"defense":3,"pilotWatch":6}[r["impact"]["kind"]]
                 g["WC3PocStoryImpactGood"][branch] = r["impact"]["good"]
             g["WC3PocStoryPort"][n] = row["port"]
             g["WC3PocStoryTitle"][n] = row["title"]
@@ -76,6 +78,10 @@ class DeedAftermathTests(unittest.TestCase):
             positions[p] = g["WC3PocStoryDestination"][b]
             close(p,p,True)
 
+        return g, paid, check, settle
+
+    def test_real_deed_to_sequel_settlement_keeps_personal_choices_and_world_effects_separate(self):
+        g, paid, check, settle = self._settlement_fixture(244, 247, 248)
         self.assertTrue(check(244,0))
         self.assertFalse(check(247,0))
         settle(0,244,488,substitute=True)
@@ -88,7 +94,8 @@ class DeedAftermathTests(unittest.TestCase):
         self.assertEqual(g["WC3PocStoryWorldBranch"][244],488)
         self.assertEqual(g["WC3PocDemandCap"][11*16+4],0)
         settle(0,247,494)
-        self.assertEqual(g["WC3PocDemandCap"][6*16+6],1)
+        self.assertTrue(g["WC3PocCivilianSignalWatch"][6])
+        self.assertFalse(g["WC3PocCivilianSignalWatch"][11])
         self.assertEqual(g["WC3PocStoryWorldBranch"][247],494)
         settle(2,247,495)
         self.assertEqual(g["WC3PocPoliticalDefense"][11],0)
@@ -96,3 +103,30 @@ class DeedAftermathTests(unittest.TestCase):
         settle(1,248,496)
         self.assertEqual(g["WC3PocOfferCap"][11*16+4],1)
         self.assertEqual(len(paid),6)
+
+    def test_authored_manila_followup_keeps_choices_separate_across_result_boundary(self):
+        g, paid, check, settle = self._settlement_fixture(246, 252, 256, 257)
+        key = g["WC3Poc_StoryResultIndex"]
+        for p in (0, 11):
+            self.assertTrue(check(246,p))
+            self.assertFalse(check(256,p))
+            settle(p,246,493)
+            self.assertTrue(check(252,p))
+            settle(p,252,504)
+            self.assertTrue(check(256,p))
+            self.assertFalse(check(257,p))
+        settle(0,256,513,substitute=True)
+        self.assertFalse(check(257,0))
+        self.assertEqual(len(paid),4)
+        settle(0,256,513)
+        settle(11,256,512)
+        self.assertTrue(check(257,0))
+        self.assertFalse(check(257,11))
+        self.assertFalse(check(257,1))
+        settle(0,257,514)
+        for p, n, branch in ((0,252,504),(11,252,504),(0,256,513),
+                             (11,256,512),(0,257,514),(11,257,0)):
+            self.assertEqual(g["WC3PocStoryResult"][key(p,n)],branch)
+        self.assertEqual(g["WC3PocStoryWorldBranch"][256],513)
+        self.assertEqual(g["WC3PocStoryWorldBranch"][257],514)
+        self.assertEqual(len(paid),7)

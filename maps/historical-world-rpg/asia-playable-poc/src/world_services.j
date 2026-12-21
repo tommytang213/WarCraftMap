@@ -559,6 +559,22 @@ function WC3Poc_StarterCaptainLead takes player p, integer i, unit captain retur
     set contact = null
 endfunction
 
+// A captain can reach a port without another selection event. Recheck only
+// captains that have been selected, independently of the contextual frame.
+function WC3Poc_StarterArrivalTick takes nothing returns nothing
+    local integer i = 0
+    if not WC3PocWorldLive then
+        return
+    endif
+    loop
+        exitwhen i >= 6
+        if not WC3PocStarterCaptainLeadSeen[i] and WC3PocStarterCaptain[i] != null and WC3PocWorldSelectedHero[i] == WC3PocStarterCaptain[i] then
+            call WC3Poc_StarterCaptainLead(Player(i), i, WC3PocStarterCaptain[i])
+        endif
+        set i = i + 1
+    endloop
+endfunction
+
 function WC3Poc_WorldSelect takes nothing returns nothing
     local player p = GetTriggerPlayer()
     local integer i = GetPlayerId(p)
@@ -738,6 +754,9 @@ function WC3Poc_WorldServicesInit takes nothing returns nothing
     // sites can drive the exact location and visitor checks.
     set WC3PocWorldLive = WC3Poc_WorldHasSites(WC3PocWorldExpected, WC3PocWorldCount)
     set WC3PocQuestNpcReady = WC3PocWorldLive
+    if WC3PocWorldLive then
+        call TimerStart(CreateTimer(), 1., true, function WC3Poc_StarterArrivalTick)
+    endif
     if WC3PocWorldLandmarkArt then
         call TimerStart(CreateTimer(), 2., true, function WC3Poc_WorldLandmarks)
     endif

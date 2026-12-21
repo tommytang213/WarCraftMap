@@ -9,6 +9,7 @@
     real array WC3PocPortBerthY
     real array WC3PocPortRoadsteadX
     real array WC3PocPortRoadsteadY
+    integer array WC3PocPortOpeningFollowup
     integer array WC3PocStoryPort
     string array WC3PocStoryTitle
     string array WC3PocStoryBrief

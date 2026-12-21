@@ -9867,11 +9867,11 @@
           "costLumber": 3,
           "rewardLumber": 0,
           "reputation": 4,
-          "label": "Order marked depth poles for the Ryukyu keepers",
-          "outcome": "The keeper cuts marks into every pole before it leaves the workshop. Ryukyu's yard takes more hardwood orders.",
+          "label": "Put the depth poles and a pilot at the Ryukyu beacon",
+          "outcome": "The keeper leaves the marks beside the lamp. Local pilots use them to guide civilian cargo boats through one more round of shipping risk.",
           "impact": {
-            "kind": "demand",
-            "good": 6
+            "kind": "pilotWatch",
+            "good": 0
           }
         },
         {
@@ -10101,6 +10101,301 @@
           "impact": {
             "kind": "defense",
             "good": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": 253,
+      "port": 6,
+      "gate": {
+        "kind": "priorStory",
+        "value": {
+          "story": 247,
+          "side": 0
+        }
+      },
+      "title": "The Pilot's Dry Shirt",
+      "brief": "A pilot guided the first cargo boat through after dark. He asks for dry clothes for the relief crew, not another brass plaque with his name on it.",
+      "routes": [
+        {
+          "destination": 6,
+          "costGold": 27,
+          "rewardGold": 47,
+          "costLumber": 3,
+          "rewardLumber": 0,
+          "reputation": 4,
+          "label": "Keep sailcloth for spare coats at the Ryukyu landing",
+          "outcome": "A seamstress makes the sample coat large enough to wear over wet clothes. The landing pays her to keep making them.",
+          "impact": {
+            "kind": "demand",
+            "good": 4
+          }
+        },
+        {
+          "destination": 5,
+          "costGold": 32,
+          "rewardGold": 56,
+          "costLumber": 5,
+          "rewardLumber": 0,
+          "reputation": 4,
+          "label": "Equip the Tainan receiving watch instead",
+          "outcome": "The Tainan watch takes on a relief shift after dark. Pilots no longer have to tie up and wait for someone to open the landing.",
+          "impact": {
+            "kind": "defense",
+            "good": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": 254,
+      "port": 1,
+      "gate": {
+        "kind": "priorStory",
+        "value": {
+          "story": 249,
+          "side": 0
+        }
+      },
+      "title": "Screens for the Token Room",
+      "brief": "The market clerks keep taking tokens in private. They have borrowed a shop screen every morning, and its owner needs it back before the rain.",
+      "routes": [
+        {
+          "destination": 1,
+          "costGold": 22,
+          "rewardGold": 43,
+          "costLumber": 2,
+          "rewardLumber": 0,
+          "reputation": 4,
+          "label": "Order a hinged hardwood screen in Guangzhou",
+          "outcome": "The screen folds flat against the wall at closing. Local carpenters can bid on repairs instead of waiting for a guard's favor.",
+          "impact": {
+            "kind": "demand",
+            "good": 6
+          }
+        },
+        {
+          "destination": 9,
+          "costGold": 25,
+          "rewardGold": 48,
+          "costLumber": 3,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Have a Haojing lantern maker supply the token room",
+          "outcome": "The room stays open through unloading. The lantern maker puts the extra porcelain lamp bowls out for sale alongside her finished lamps.",
+          "impact": {
+            "kind": "offer",
+            "good": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": 255,
+      "port": 9,
+      "gate": {
+        "kind": "priorStory",
+        "value": {
+          "story": 251,
+          "side": 0
+        }
+      },
+      "title": "A Lid That Fits",
+      "brief": "The exchange rack works. Now the carriers ask why a replacement lid costs nearly as much as a jar if every potter makes a different rim.",
+      "routes": [
+        {
+          "destination": 9,
+          "costGold": 27,
+          "rewardGold": 49,
+          "costLumber": 3,
+          "rewardLumber": 0,
+          "reputation": 4,
+          "label": "Let Haojing buy jars to one shared rim size",
+          "outcome": "A carrier tries the same lid on three jars and smiles. Potters put the matching jars in a row outside the exchange rack.",
+          "impact": {
+            "kind": "offer",
+            "good": 2
+          }
+        },
+        {
+          "destination": 2,
+          "costGold": 29,
+          "rewardGold": 51,
+          "costLumber": 4,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Order break-resistant carrying frames in Quanzhou",
+          "outcome": "The frames let two people lift the heavy jars without resting them on a stone edge. The carpenter posts a new order for hardwood.",
+          "impact": {
+            "kind": "demand",
+            "good": 6
+          }
+        }
+      ]
+    },
+    {
+      "id": 256,
+      "port": 5,
+      "gate": {
+        "kind": "priorStory",
+        "value": {
+          "story": 252,
+          "side": 0
+        }
+      },
+      "title": "No Name on the Good Timber",
+      "brief": "The yard is selling short lengths fairly. A foreman still chalks a cousin's name on the longest lengths before the measuring clerk arrives.",
+      "routes": [
+        {
+          "destination": 5,
+          "costGold": 28,
+          "rewardGold": 48,
+          "costLumber": 4,
+          "rewardLumber": 0,
+          "reputation": 4,
+          "label": "Put a second witness at Tainan's timber gate",
+          "outcome": "The measuring clerk rubs the chalk off in front of the foreman. The other witness stays to check the landing stores at dusk.",
+          "impact": {
+            "kind": "defense",
+            "good": 0
+          }
+        },
+        {
+          "destination": 8,
+          "costGold": 32,
+          "rewardGold": 55,
+          "costLumber": 4,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Open the long timbers to bids from Manila",
+          "outcome": "A Manila shipwright bids in the open, and a local crew finally sees what its wood is worth. Manila's yard keeps buying the long lengths.",
+          "impact": {
+            "kind": "demand",
+            "good": 6
+          }
+        }
+      ]
+    },
+    {
+      "id": 257,
+      "port": 8,
+      "gate": {
+        "kind": "priorStory",
+        "value": {
+          "story": 256,
+          "side": 1
+        }
+      },
+      "title": "A Receipt for the Offcut",
+      "brief": "Manila is buying the long timbers. A dock boy gathers the offcuts to patch his father's hull, and the clerk will not let him leave without a receipt.",
+      "routes": [
+        {
+          "destination": 8,
+          "costGold": 21,
+          "rewardGold": 40,
+          "costLumber": 2,
+          "rewardLumber": 0,
+          "reputation": 4,
+          "label": "Let carpenters sell the offcuts separately in Manila",
+          "outcome": "The boy pays for what he takes instead of what a full timber costs. The carpenters leave a small stack for other fishing crews.",
+          "impact": {
+            "kind": "offer",
+            "good": 6
+          }
+        },
+        {
+          "destination": 5,
+          "costGold": 26,
+          "rewardGold": 47,
+          "costLumber": 3,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Order new sails for the timber boats from Tainan",
+          "outcome": "A boat that used to ferry timber on a patched sail can take a full load again. Tainan's sailmakers keep cloth for repeat orders.",
+          "impact": {
+            "kind": "demand",
+            "good": 4
+          }
+        }
+      ]
+    },
+    {
+      "id": 258,
+      "port": 3,
+      "gate": {
+        "kind": "openingFreight",
+        "value": 27
+      },
+      "title": "The Dry Half of the Bolt",
+      "brief": "Xu Zicheng has your delivery tally. The loft can spare only half the bolt for sale; the sailmakers want the rest held back as a sample.",
+      "routes": [
+        {
+          "destination": 3,
+          "costGold": 6,
+          "rewardGold": 14,
+          "costLumber": 0,
+          "rewardLumber": 0,
+          "reputation": 2,
+          "label": "Put the dry silk out on the Wenzhou counter",
+          "outcome": "Xu weighs the silk in daylight. The loft agrees to put its short lengths on the public counter from now on.",
+          "impact": {
+            "kind": "offer",
+            "good": 3
+          }
+        },
+        {
+          "destination": 4,
+          "costGold": 9,
+          "rewardGold": 21,
+          "costLumber": 0,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Take the sample tally back to the Hangzhou weavers",
+          "outcome": "The Hangzhou weavers match the sample without opening the rest of the bolt. They post a standing bid for silk of the same weight.",
+          "impact": {
+            "kind": "demand",
+            "good": 3
+          }
+        }
+      ]
+    },
+    {
+      "id": 259,
+      "port": 9,
+      "gate": {
+        "kind": "openingFreight",
+        "value": 28
+      },
+      "title": "A Bowl Before the Crossing",
+      "brief": "The ferry keeper has cooked your rice. A porter asks whether the next sack can be sold by the bowl instead of waiting on another full lot.",
+      "routes": [
+        {
+          "destination": 9,
+          "costGold": 5,
+          "rewardGold": 13,
+          "costLumber": 0,
+          "rewardLumber": 0,
+          "reputation": 2,
+          "label": "Set aside bowls for the Haojing ferry crews",
+          "outcome": "The crew eats before the first trip instead of after it. The keeper now sets aside small measures of rice for sale by the landing.",
+          "impact": {
+            "kind": "offer",
+            "good": 1
+          }
+        },
+        {
+          "destination": 7,
+          "costGold": 8,
+          "rewardGold": 19,
+          "costLumber": 0,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Bring the ferry keeper's order to Hue",
+          "outcome": "At Hue the rice trader sees the ferrymen have paid on time. She puts their next purchase on the same tally as the other river crews.",
+          "impact": {
+            "kind": "demand",
+            "good": 1
           }
         }
       ]

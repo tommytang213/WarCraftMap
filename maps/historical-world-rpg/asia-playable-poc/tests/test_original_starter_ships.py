@@ -129,7 +129,9 @@ class StarterShipIntegration(unittest.TestCase):
         state = {"port": 0, "contact": None, "owner": 0}
         seen, branch = defaultdict(bool), defaultdict(int)
         env = dict(GetPlayerId=int, WC3PocStarterCaptainLeadSeen=seen, WC3PocWorldLive=True,
-                   WC3PocCurrentBranch=branch, WC3PocStarterCaptain={0: "captain"},
+                   Player=int, WC3PocCurrentBranch=branch,
+                   WC3PocStarterCaptain=defaultdict(lambda:None,{0:"captain",1:"unselected"}),
+                   WC3PocWorldSelectedHero=defaultdict(lambda:None,{0:"captain"}),
                    GetOwningPlayer=lambda u:state["owner"], WC3Poc_PortVisitorValid=bool,
                    WC3Poc_FindPort=lambda p,u:state["port"], WC3PocQuestNpcUnit={1:"contact"},
                    WC3Poc_WorldSiteAt=lambda u:2 if u == state["contact"] else 0,
@@ -137,7 +139,8 @@ class StarterShipIntegration(unittest.TestCase):
                    GetUnitX=lambda u:3, GetUnitY=lambda u:4, WC3PocPortName={1:"Guangzhou"},
                    WC3PocWorldName={2:"Harbor clerk"}, PingMinimapForPlayer=lambda *a:marks.append(a),
                    WC3Poc_Say=lambda p,s:notes.append(s))
-        run_functions(env, [(ROOT/"src/world_services.j","WC3Poc_StarterCaptainLead")])
+        run_functions(env, [(ROOT/"src/world_services.j","WC3Poc_"+name)
+                            for name in ("StarterCaptainLead","StarterArrivalTick")])
         hint = env["WC3Poc_StarterCaptainLead"]
         hint(0,0,"captain")
         state.update(port=1)
@@ -150,8 +153,14 @@ class StarterShipIntegration(unittest.TestCase):
         self.assertEqual(marks,[])
         self.assertFalse(seen[0])
         branch[0] = 0
-        hint(0,0,"captain")
-        hint(0,0,"captain")
+        tick = env["WC3Poc_StarterArrivalTick"]
+        env["WC3PocWorldLive"] = False
+        tick()
+        self.assertEqual(marks,[])
+        env["WC3PocWorldLive"] = True
+        tick()
+        tick()
+        self.assertFalse(seen[1])
         self.assertEqual(marks,[(0,3,4,5.)])
         self.assertEqual(branch[0],0)
         self.assertIn("Guangzhou | Harbor clerk",notes[0])

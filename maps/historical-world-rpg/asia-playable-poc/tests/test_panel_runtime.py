@@ -177,6 +177,8 @@ class PanelTests(unittest.TestCase):
                  WC3Poc_FreightMenuShow=lambda *a:calls.append(("show",*a)),
                  WC3Poc_DispatchBook=lambda *a:calls.append(("book",*a)),
                  WC3Poc_DispatchClose=lambda *a:calls.append(("close",*a)),
+                 WC3PocDispatchOpening={3:False}, WC3PocDispatchTo={}, WC3PocDispatchFulfilled={},
+                 WC3Poc_FreightFollowupLead=lambda *a:calls.append(("lead",*a)) or True,
                  WC3Poc_RouteFreightReturn=lambda *a:calls.append(("return route",*a)),
                  WC3Poc_DispatchReturn=lambda *a:calls.append(("return",*a)))
         run_functions(g, [(SRC,"WC3Poc_FreightMenuAction")])
@@ -217,6 +219,72 @@ class PanelTests(unittest.TestCase):
         calls.clear()
         action(0,0,14)
         self.assertEqual(calls, [])  # Close does not reopen the global logbook.
+        current_port[0] = 2
+        g["WC3PocWorldBoundActor"][0] = "quoted"
+        g["WC3PocDispatchOpening"][3] = True
+        g["WC3PocDispatchTo"][3] = 2
+        g["WC3PocDispatchFulfilled"][3] = False
+        action(0,0,8)
+        self.assertEqual(calls,[("close",0,0,True),("show",0,0,1,0,False)])
+        calls.clear()
+
+        def settle(*args):
+            calls.append(("close",*args))
+            g["WC3PocDispatchFulfilled"][3] = True
+            g["WC3PocDispatchActive"][0] = 0
+
+        g["WC3Poc_DispatchClose"] = settle
+        action(0,0,8)
+        self.assertEqual(calls,[("close",0,0,True),("lead",0,2,"quoted")])
+
+    def test_clerk_pins_only_the_eligible_opening_story_without_displacing_other_offers(self):
+        options = []
+        eligible = {7:True}
+        def clear(_):
+            options.clear()
+        arrays = ("StoryMenuAt","StoryMenuPage","StoryMenuShown","StoryMenuBranch","StoryMenuId",
+                  "CurrentStory","CurrentBranch","StoryResult")
+        env = {"WC3Poc"+name:defaultdict(int) for name in arrays}
+        env.update(WC3Poc_LocalPort=lambda _:3, WC3PocQuestNpcReady=True,
+                   WC3Poc_QuestNpcSessionPort=lambda p,i:3, WC3Poc_StoryMenuClear=clear,
+                   WC3Poc_StoryMenuOption=lambda i,k,title:options.append((k,title)),
+                   WC3PocPortOpeningFollowup={3:7},WC3PocStoryCount=7,
+                   WC3PocStoryPort={i:3 for i in range(1,8)},WC3PocStoryTitle={i:str(i) for i in range(1,8)},
+                   WC3Poc_StoryIsOffered=lambda n,i:eligible.get(n,True),
+                   WC3PocPortName={3:"Wenzhou"}, WC3PocStoryMenu={0:"menu"},
+                   DialogSetMessage=lambda *_:None,DialogDisplay=lambda *_:None)
+        run_functions(env,[(SRC,"WC3Poc_StoryMenuBoard")])
+        board=env["WC3Poc_StoryMenuBoard"]
+        board(0,0,1)
+        self.assertEqual(options[:5],[(1,"7"),(2,"1"),(3,"2"),(4,"3"),(5,"4")])
+        board(0,0,2)
+        self.assertEqual(options[:2],[(1,"5"),(2,"6")])
+        eligible[7]=False
+        board(0,0,1)
+        self.assertEqual(options[:5],[(i,str(i)) for i in range(1,6)])
+        eligible[7]=True
+        env["WC3PocCurrentStory"][0]=3
+        env["WC3PocCurrentBranch"][0]=6
+        board(0,0,1)
+        self.assertEqual(options,[(6,"3"),(9,"Back to the map")])
+        env["WC3PocCurrentBranch"][0]=0
+        env["WC3PocStoryResult"][7]=14
+        board(0,0,1)
+        self.assertEqual(options[:5],[(i,str(i)) for i in range(1,6)])
+
+    def test_freight_followup_only_points_to_the_local_real_clerk(self):
+        marks, notes = [], []
+        env = dict(WC3PocQuestNpcUnit={3:"Xu"}, WC3PocQuestNpcReady=True,
+                   WC3Poc_QuestNpcNear=lambda p,npc,actor,port:(p,npc,actor,port)==(0,"Xu","carrier",3),
+                   GetUnitX=lambda _:12, GetUnitY=lambda _:25, GetUnitName=str,
+                   PingMinimapForPlayer=lambda *a:marks.append(a), WC3Poc_Say=lambda *a:notes.append(a))
+        run_functions(env,[(SRC,"WC3Poc_FreightFollowupLead")])
+        lead = env["WC3Poc_FreightFollowupLead"]
+        self.assertFalse(lead(0,3,"substitute"))
+        self.assertEqual(marks,[])
+        self.assertTrue(lead(0,3,"carrier"))
+        self.assertEqual(marks,[(0,12,25,5.)])
+        self.assertTrue(notes[0][1].startswith("Xu | "))
 
     def test_freight_click_rejects_foreign_and_replayed_handles(self):
         calls = []

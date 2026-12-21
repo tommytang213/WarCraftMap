@@ -4,6 +4,7 @@ import re
 
 
 MAX_HISTORY = 48
+OPENING_FREIGHT_ROUTES = {27: (4, 3), 28: (7, 9)}
 PORT_MARKER = b"    // @PORT_STORY_CATALOG@"
 
 
@@ -61,7 +62,7 @@ def compile_ports(document, template, history_ids=(), crew_count=4):
             raise ValueError("port berth must be near its land approach")
         for key, value in (("BerthX", bx), ("BerthY", by), ("RoadsteadX", rx), ("RoadsteadY", ry)):
             emit("Port" + key, i, f"{value}.0")
-    titles, outcomes = set(), set()
+    titles, outcomes, opening_followups = set(), set(), set()
     numbers = {"destination": ("Destination", 1, len(ports)),
                "costGold": ("CostGold", 0, 1000),
                "costLumber": ("CostLumber", 0, 1000),
@@ -81,11 +82,11 @@ def compile_ports(document, template, history_ids=(), crew_count=4):
         emit("StoryRotation", i, _number(story.get("rotation", 0), 0, 3))
         if "gate" in story:
             gate = story["gate"]
-            if not isinstance(gate, dict) or set(gate) != {"kind", "value"} or gate["kind"] not in ("works", "war", "independent", "milestone", "reserve", "office", "faith", "accord", "shippingRisk", "civicGrant", "reconstruction", "priorStory", "legacyWood", "countryAudience", "crewOath", "granary", "countryPetition", "townPetition", "originalDeed"):
+            if not isinstance(gate, dict) or set(gate) != {"kind", "value"} or gate["kind"] not in ("works", "war", "independent", "milestone", "reserve", "office", "faith", "accord", "shippingRisk", "civicGrant", "reconstruction", "priorStory", "legacyWood", "countryAudience", "crewOath", "granary", "countryPetition", "townPetition", "originalDeed", "openingFreight"):
                 raise ValueError("invalid harbor story gate")
             kinds = {"works": (1, 1, 3), "war": (2, 0, 0),
                      "independent": (3, 0, 0), "milestone": (4, 1, len(history_ids)),
-                     "reserve": (5, 1, 3), "office": (6, 0, 0), "faith": (7, 1, 2), "accord": (8, 1, 2), "shippingRisk": (9, 1, 10), "civicGrant": (10, 0, 0), "reconstruction": (11, 0, 0), "priorStory": (12, 2, 1023), "legacyWood": (13, 0, 0), "countryAudience": (14, 7, 11), "crewOath": (15, 1, crew_count), "granary": (16, 1, 4), "countryPetition": (17, 7, 11), "townPetition": (18, 1, 4), "originalDeed": (19, 1, 3)}
+                     "reserve": (5, 1, 3), "office": (6, 0, 0), "faith": (7, 1, 2), "accord": (8, 1, 2), "shippingRisk": (9, 1, 10), "civicGrant": (10, 0, 0), "reconstruction": (11, 0, 0), "priorStory": (12, 2, 1023), "legacyWood": (13, 0, 0), "countryAudience": (14, 7, 11), "crewOath": (15, 1, crew_count), "granary": (16, 1, 4), "countryPetition": (17, 7, 11), "townPetition": (18, 1, 4), "originalDeed": (19, 1, 3), "openingFreight": (20, 27, 28)}
             kind, lo, hi = kinds[gate["kind"]]
             emit("StoryGateKind", i, kind)
             value = gate["value"]
@@ -101,6 +102,13 @@ def compile_ports(document, template, history_ids=(), crew_count=4):
                 if stories[parent - 1]["routes"][side]["destination"] != port:
                     raise ValueError("follow-up must begin at the prior branch destination")
                 value = 2 * parent + side
+            if kind == 20:
+                if OPENING_FREIGHT_ROUTES.get(_number(value, lo, hi), (0, 0))[1] != port:
+                    raise ValueError("opening freight follow-up must begin at the receiving wharf")
+                if port in opening_followups:
+                    raise ValueError("each receiving wharf may have only one opening follow-up")
+                opening_followups.add(port)
+                emit("PortOpeningFollowup", port, i)
             if kind in (14,17) and value not in (7, 10, 11):
                 raise ValueError("country audience must name an original sponsor slot")
             emit("StoryGateValue", i, _number(value, lo, hi))
@@ -134,8 +142,8 @@ def compile_ports(document, template, history_ids=(), crew_count=4):
                 good = _number(effect["good"], 0, 0) if kind >= 3 else _number(effect["good"], 1, 6)
                 if 4 <= kind <= 5 and (story.get("gate") != {"kind": "townPetition", "value": kind - 2} or route["destination"] != port):
                     raise ValueError("repair and signal effects must address the matching urgent need at the same port")
-                if kind == 6 and (story.get("gate", {}).get("kind") != "priorStory" or route["destination"] != port or port not in (1, 2)):
-                    raise ValueError("civil watch must be a local Guangzhou or Quanzhou story sequel")
+                if kind == 6 and (story.get("gate", {}).get("kind") != "priorStory" or route["destination"] != port or port not in (1, 2, 6)):
+                    raise ValueError("civil watch must be a local Guangzhou, Quanzhou or Ryukyu story sequel")
                 emit("StoryImpactType", j, kind)
                 emit("StoryImpactGood", j, good)
             terms.append(values)
@@ -364,7 +372,7 @@ def compile_dispatches(document, template, markets):
         if origin == destination or (g not in ports[origin - 1]["surplus"] and lots > 2):
             raise ValueError("dispatch must be a voyage and origin must stock enough")
         pay = _number(entry["gold"], 1, 200)
-        if entry_voyage and ((origin, destination) not in {(4, 3), (7, 9)} or lots != 1 or g not in ports[origin - 1]["surplus"]
+        if entry_voyage and (OPENING_FREIGHT_ROUTES.get(i) != (origin, destination) or lots != 1 or g not in ports[origin - 1]["surplus"]
                              or g not in ports[destination - 1]["demand"]
                              or pay > ports[origin - 1]["offer"][g - 1] + 12):
             raise ValueError("opening freight should be one affordable lot of local surplus")

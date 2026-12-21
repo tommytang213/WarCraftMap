@@ -318,6 +318,8 @@ function WC3Poc_StoryPlayerGateOpen takes integer n, integer i returns boolean
         return qualified
     elseif WC3PocStoryGateKind[n] == 19 then
         return branch >= 1 and branch <= 3 and WC3PocDeedDone[i * 4 + branch]
+    elseif WC3PocStoryGateKind[n] == 20 then
+        return branch >= 27 and branch <= 28 and WC3PocDispatchOpening[branch] and WC3PocDispatchFulfilled[i * 64 + branch]
     elseif WC3PocStoryGateKind[n] == 13 then
         return WC3PocLegacyWoodDelivered[i]
     elseif WC3PocStoryGateKind[n] == 14 then
