@@ -320,9 +320,10 @@ def _member_index(archive: MpqReader, name: str) -> int:
     return idx
 
 
-def replace_members(archive: MpqReader, replacements: dict[str, bytes]) -> bytes:
+def replace_members(archive: MpqReader, replacements: dict[str, bytes], *, native_talk_fixture=False) -> bytes:
     localized_upgrade_members = (LEGACY_UPGRADE_TEXT,) if LEGACY_UPGRADE_TEXT in replacements else ()
-    if set(replacements).difference(localized_upgrade_members) not in (set(MEMBERS), set(MEMBERS + NATIVE_MEMBERS)):
+    fixture_member = ("war3map.w3t",) if native_talk_fixture else ()
+    if set(replacements).difference(localized_upgrade_members) not in (set(MEMBERS + fixture_member), set(MEMBERS + NATIVE_MEMBERS + fixture_member)):
         raise ValueError("unexpected map replacement member")
     base, data = archive.base, archive.data
     if base != 512 or data[:4] != b"HM3W":
@@ -339,13 +340,14 @@ def replace_members(archive: MpqReader, replacements: dict[str, bytes]) -> bytes
         raise ValueError(f"cannot safely replace files while {name} is present")
     old_title_end = data.index(0, 8, base)
     wrapper_tail = data[old_title_end + 1:base].rstrip(b"\0")
-    wrapper = data[:8] + MAP_NAME + b"\0" + wrapper_tail
+    title = MAP_NAME + ("（交談測試）".encode() if native_talk_fixture else b"")
+    wrapper = data[:8] + title + b"\0" + wrapper_tail
     if len(wrapper) > base:
         raise ValueError("new title does not fit in the map wrapper")
     out = bytearray(data)
     out[:base] = wrapper.ljust(base, b"\0")
     blocks = list(archive.blocks)
-    for name in MEMBERS + tuple(n for n in NATIVE_MEMBERS if n in replacements) + localized_upgrade_members:
+    for name in MEMBERS + tuple(n for n in NATIVE_MEMBERS if n in replacements) + localized_upgrade_members + fixture_member:
         payload = replacements[name]
         idx = _member_index(archive, name)
         if not payload or not blocks[idx][3] & FILE_EXISTS:

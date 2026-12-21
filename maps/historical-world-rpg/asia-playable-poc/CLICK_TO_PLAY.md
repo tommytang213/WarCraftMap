@@ -22,6 +22,40 @@ must not spend or award anything. Test actual callbacks, confirm/cancel and
 negative cases, not only text or the presence of buttons. Native Reforged
 use and save/reload remain unrun unless separately authorized and observed.
 
+### Native service controls: replacement acceptance gate
+
+The current candidate has an in-world contextual click and a right-click
+shortcut. Neither counts as the accepted primary control. A player should
+bring a valid hero to a contact or a ship to its berth, select the actual
+person or building, and find its actions on that object's Warcraft III
+command card. Proximity can reveal an interaction but must not pop open a
+window while a unit is passing by. Use a small local view only when the
+player explicitly requests details or must choose or confirm something
+that does not fit on a command card.
+
+- Quest contact: select it and choose Talk. Only the booked traveler can
+  turn in an existing quest.
+- Wharf: select it for Trade, Freight, Warehouse and Charts. An existing
+  load still belongs to its exact ship.
+- Existing shipyard: preserve all original purchases and upgrades. Add the
+  service action on that same structure; if its command card has no free
+  slot, redesign placement before adding anything. Do not add a duplicate
+  yard or cover an existing button.
+- Council, school, muster point and outfitter: expose only relevant local
+  actions. A distant, hostile, removed, or foreign visitor cannot act.
+- Selecting a site, browsing, or triggering a failed action must not move
+  a unit, spend resources, grant an item, or close the normal game controls.
+
+The original map already uses neutral building stock and synchronized sale
+events. Audit occupied buttons and original sale listeners before reusing
+that path. Runtime must validate the actual seller and exact buying
+unit, not merely the player or the closest unit. New button tokens must
+never survive as inventory, stock assets, or trainable units. Compare
+against the original shipyard after its final upgrade as well as at the
+start, and test a full bag, 2 eligible visitors, and a ship at the exact
+berth. Do not call native visibility or input behavior verified based on
+offline source checks.
+
 ### Strategic records
 
 From the journal, read the

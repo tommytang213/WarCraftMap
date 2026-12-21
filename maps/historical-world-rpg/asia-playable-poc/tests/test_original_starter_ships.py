@@ -93,3 +93,27 @@ class StarterShipIntegration(unittest.TestCase):
         self.assertEqual(pings,[(i,1072,-2576,5.0) if i<2 else (i,-9552,-17520,5.0) for i in range(6)])
         self.assertTrue(notes[0][1].startswith("Hangzhou | Hangzhou Customs"))
         self.assertTrue(notes[-1][1].startswith("Hue | Hue Customs"))
+
+    def test_only_exact_original_ship_gets_a_first_selection_pin(self):
+        from collections import defaultdict
+        calls = []
+        control = {"ready": False}
+        env = dict(GetPlayerId=int, WC3PocStarterLeadSeen=defaultdict(bool),
+                   WC3PocWorldLive=True, WC3PocStarterHull={0: "first", 1: "second"},
+                   GetOwningPlayer=lambda u: int(u == "second"),
+                   WC3Poc_PortVisitorValid=lambda u: bool(u),
+                   WC3Poc_StarterSailingLead=lambda p,i,u: calls.append((p,i,u)) or control["ready"])
+        run_functions(env, [(ROOT/"src/world_services.j","WC3Poc_StarterSelectionLead")])
+        open_hint = env["WC3Poc_StarterSelectionLead"]
+        open_hint(0, 1, "second")
+        open_hint(0, 0, "another ship")
+        self.assertEqual(calls, [])
+        open_hint(0, 0, "first")
+        self.assertFalse(env["WC3PocStarterLeadSeen"][0])
+        control["ready"] = True
+        open_hint(0, 0, "first")
+        open_hint(0, 0, "first")
+        open_hint(1, 1, "second")
+        self.assertEqual(calls, [(0,0,"first"), (0,0,"first"), (1,1,"second")])
+        self.assertTrue(env["WC3PocStarterLeadSeen"][0])
+        self.assertTrue(env["WC3PocStarterLeadSeen"][1])

@@ -15,6 +15,9 @@ HERE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(HERE.parent / "_shared" / "tooling"))
 from warcraft_campaign import MpqReader
 
+sys.path.insert(0, str(HERE))
+from original_captain import NATIVE_MEMBERS, verify_starter_actions
+
 
 def require(ok, reason):
     if not ok:
@@ -371,8 +374,11 @@ def verify(candidate, expected_sha, ports, recruits=(), fronts=(), marches=(), f
     require(reachable == len(naval_points),
             f"only {reachable} of {len(naval_points)} moorings share a 3-cell water route")
     verify_no_expansion_modal(jass)
+    starter_cards = None
+    if starts:
+        starter_cards = verify_starter_actions(*(mpq.read(n) for n in NATIVE_MEMBERS), mpq.read("war3map.w3u"))
     return {"candidateSha256": actual_sha, "portPointsChecked": len(points), "recruitSpawnsChecked": len(recruits), "landFrontsChecked": len(fronts), "overlandMarchesChecked": len(marches),
-            "navalMooringsChecked": len(naval_points), "connectedMoorings": reachable, "startingWaterLanes": starts, "openingFreightCorridors":open_freight, "convoyStaticCorridors": corridors, "surveyStaticCorridors": surveys, "archiveJassTerrainPathing": "pass", "originalNonTerminalGoalsChecked": goals, "calendarPacing": calendar_pacing(jass), "nativeReforged": "not_run"}
+            "navalMooringsChecked": len(naval_points), "connectedMoorings": reachable, "startingWaterLanes": starts, "starterCommandCards": starter_cards, "openingFreightCorridors":open_freight, "convoyStaticCorridors": corridors, "surveyStaticCorridors": surveys, "archiveJassTerrainPathing": "pass", "originalNonTerminalGoalsChecked": goals, "calendarPacing": calendar_pacing(jass), "nativeReforged": "not_run"}
 
 
 if __name__ == "__main__":

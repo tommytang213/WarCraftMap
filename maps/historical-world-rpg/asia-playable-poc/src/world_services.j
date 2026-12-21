@@ -278,7 +278,7 @@ endfunction
 
 // Pins the first live wharf from each inherited berth; it creates no order,
 // movement, cargo, visitor authority, standing or reward.
-function WC3Poc_StarterSailingLead takes player p, integer i, unit ship returns nothing
+function WC3Poc_StarterSailingLead takes player p, integer i, unit ship returns boolean
     local real x = GetUnitX(ship)
     local real y = GetUnitY(ship)
     local integer port = 0
@@ -291,17 +291,18 @@ function WC3Poc_StarterSailingLead takes player p, integer i, unit ship returns 
         set port = 7
     endif
     if port == 0 or not WC3Poc_PoliticalTradeOpen(p, port) then
-        return
+        return false
     endif
     loop
         exitwhen site > WC3PocWorldCount
         if WC3PocWorldPort[site] == port and WC3PocWorldRole[site] == WC3PocWorldWharf and WC3Poc_WorldSiteAt(WC3PocWorldSite[site]) == site then
             call PingMinimapForPlayer(p, WC3PocPortBerthX[port], WC3PocPortBerthY[port], 5.0)
             call WC3Poc_Say(p, WC3PocPortName[port] + " | " + WC3PocWorldName[site] + ": " + "Moor at the marked berth, then select the wharf to inspect local freight.")
-            return
+            return true
         endif
         set site = site + 1
     endloop
+    return false
 endfunction
 
 // Keep the original hull's real inventory, passengers and voyage state.
@@ -524,6 +525,17 @@ function WC3Poc_WorldServiceOrder takes nothing returns nothing
     set p = null
 endfunction
 
+// Selecting the original starter hull can surface the real destination
+// without opening a window or starting movement. A failed lookup can retry.
+function WC3Poc_StarterSelectionLead takes player p, integer i, unit ship returns nothing
+    if i < 0 or i >= 6 or GetPlayerId(p) != i or WC3PocStarterLeadSeen[i] or not WC3PocWorldLive or ship == null or ship != WC3PocStarterHull[i] or GetOwningPlayer(ship) != p or not WC3Poc_PortVisitorValid(ship) then
+        return
+    endif
+    if WC3Poc_StarterSailingLead(p, i, ship) then
+        set WC3PocStarterLeadSeen[i] = true
+    endif
+endfunction
+
 function WC3Poc_WorldSelect takes nothing returns nothing
     local player p = GetTriggerPlayer()
     local integer i = GetPlayerId(p)
@@ -533,6 +545,7 @@ function WC3Poc_WorldSelect takes nothing returns nothing
         if site <= 0 and target != null and GetOwningPlayer(target) == p then
             if WC3Poc_UsesBerth(target) then
                 set WC3PocWorldSelectedShip[i] = target
+                call WC3Poc_StarterSelectionLead(p, i, target)
             elseif IsUnitType(target, UNIT_TYPE_HERO) and WC3Poc_PortVisitorValid(target) then
                 set WC3PocWorldSelectedHero[i] = target
             endif

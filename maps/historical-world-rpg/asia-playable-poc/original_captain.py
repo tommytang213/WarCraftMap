@@ -58,3 +58,38 @@ def extend_captain_logbook(data, profiles):
                     'Tip=查看本船的船況與載貨\n'
                     'Ubertip=查看這艘船的船身和實際載貨。靠泊後，可使用本船的船塢服務。\n').encode("utf-8")
     return {ABILITY_DATA: data, ABILITY_FUNC: profiles + new_profile + ship_profile}
+
+
+def verify_starter_actions(data, profiles, units):
+    """Audit packed native action data; this does not exercise the game UI."""
+    from original_vessels import _unit_rows
+
+    def profile(raw):
+        blocks = re.findall(rb"(?ms)^\[" + raw + rb"\]\n(.*?)(?=^\[|\Z)", profiles)
+        if len(blocks) != 1:
+            raise ValueError("missing or ambiguous starter action profile")
+        return blocks[0]
+
+    for raw, pos in ((b"ZQ01", b"3,1"), (b"ZQ02", b"3,2")):
+        rows = re.findall(rb'(?m)^C;X1;Y[0-9]+;K"' + raw + rb'"\n((?:C;X(?!1;)[^\n]*\n)+)', data)
+        expected = {b"2": b'"ANcl"', b"4": b"1", b"16": b"0", b"17": b"0",
+                    b"18": b"1", b"19": b"0", b"20": b"0", b"21": b'"channel"'}
+        if len(rows) != 1 or any(re.findall(rb"(?m)^C;X" + key + rb";K([^\r\n]+)$", rows[0]) != [value]
+                                  for key, value in expected.items()):
+            raise ValueError("starter action is not the expected visible no-target order")
+        if re.findall(rb"(?m)^Buttonpos=([^\r\n]+)$", profile(raw)) != [pos]:
+            raise ValueError("starter action moved from its reviewed slot")
+    for book, actions in ((b"A03Z", BOOK_ABILITIES), (b"A07O", ALT_BOOK_ABILITIES)):
+        book_rows = re.findall(rb'(?m)^C;X1;Y[0-9]+;K"' + book + rb'"\n((?:C;X(?!1;)[^\n]*\n)+)', data)
+        if len(book_rows) != 1 or (b'C;X16;K"' + actions + b',ZQ01"') not in book_rows[0].splitlines():
+            raise ValueError("inherited logbook actions no longer match")
+        for previous in actions.split(b","):
+            if b"Buttonpos=3,1" in profile(previous).splitlines():
+                raise ValueError("new equipment action would cover an inherited logbook action")
+
+    bodies = {raw: props for raw, _, props in _unit_rows(units, {b"uabi"}) if raw in (b"o005", b"h003")}
+    if len(bodies) != 2 or any(props.get(b"uabi") != b"A029,A008,S000,Slo3,Sdro" for props in bodies.values()):
+        raise ValueError("original hull ability list changed")
+    if any(b"Buttonpos=3,2" in profile(a).splitlines() for a in (b"A029", b"A008", b"S000", b"Slo3", b"Sdro")):
+        raise ValueError("new hull action would cover an inherited ship action")
+    return {"captainLogbookTypes": 2, "starterHullTypes": 2, "checkedNativeActionDefinitions": 2}

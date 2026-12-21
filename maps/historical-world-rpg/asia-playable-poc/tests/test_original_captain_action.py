@@ -46,3 +46,23 @@ class OriginalCaptainAction(unittest.TestCase):
             state.update(invalid)
             press()
         self.assertEqual(views, [0])
+
+    def test_packed_command_witness_rejects_shadowing_and_wrong_order_modes(self):
+        import struct
+        from original_captain import verify_starter_actions
+        existing = b"o005 h003".split()
+        fields = b"uabi" + struct.pack("<I", 3) + b"A029,A008,S000,Slo3,Sdro\0"
+        units = struct.pack("<III", 2, 0, len(existing)) + b"".join(
+            b"odes" + raw + struct.pack("<I", 1) + fields + raw for raw in existing)
+        old_command_ids = sorted(set(BOOK_ABILITIES.split(b",") + ALT_BOOK_ABILITIES.split(b",")) |
+                                 {b"A029", b"A008", b"S000", b"Slo3", b"Sdro"})
+        profile = PROFILE + b"\n" + b"".join(b"[" + a + b"]\nButtonpos=0,0\n" for a in old_command_ids)
+        members = extend_captain_logbook(DATA, profile)
+        slk, profile = members[ABILITY_DATA], members[ABILITY_FUNC]
+        self.assertEqual(verify_starter_actions(slk, profile, units)["checkedNativeActionDefinitions"], 2)
+        with self.assertRaisesRegex(ValueError, "no-target order"):
+            verify_starter_actions(slk.replace(b'C;X21;K"channel"', b'C;X21;K"unload"', 1), profile, units)
+        with self.assertRaisesRegex(ValueError, "cover an inherited logbook"):
+            verify_starter_actions(slk, profile.replace(b"[A03L]\nButtonpos=0,0", b"[A03L]\nButtonpos=3,1"), units)
+        with self.assertRaisesRegex(ValueError, "cover an inherited ship"):
+            verify_starter_actions(slk, profile.replace(b"[Sdro]\nButtonpos=0,0", b"[Sdro]\nButtonpos=3,2"), units)
