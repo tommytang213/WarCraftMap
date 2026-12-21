@@ -158,3 +158,16 @@ class PackedOpeningLocaleTests(unittest.TestCase):
         untranslated = handler("StarterHullAction",c,d,"Hull condition ")
         with self.assertRaisesRegex(ValueError, "StarterHullAction"):
             verify_opening_locale(script.replace(handler("StarterHullAction",c,d),untranslated),locale)
+
+    def test_starting_guidance_points_to_real_people_and_owned_ship_controls(self):
+        import json
+        from pathlib import Path
+        data = json.loads((Path(__file__).resolve().parents[1]/"scenario/zh-Hant-HK.json").read_text())
+        for source, expected in (
+            ("Guangzhou's ship berth is marked. Open Local stories once you arrive.", ("靠泊","選取港口聯絡人")),
+            (". Open Local stories to track or finish it.", ("當初接下委託的人","聯絡人交差")),
+            (". Open Ship registry, then Naval orders to mark it.", ("選取接下護航的船隻","該船的海上任務")),
+            (". Open Freight offers to mark or deliver it.", ("原有貨船到碼頭","辦理交貨")),
+        ):
+            with self.subTest(source=source):
+                self.assertTrue(all(fragment in data[source] for fragment in expected))
