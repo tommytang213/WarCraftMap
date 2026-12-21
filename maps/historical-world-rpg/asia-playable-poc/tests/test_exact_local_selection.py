@@ -40,3 +40,29 @@ class ExactLocalSelection(unittest.TestCase):
         death()
         deselect()
         self.assertEqual((count[0],exact[0],count[1],exact[1]),(0,None,0,None))
+
+
+class LocalServiceVisitor(unittest.TestCase):
+    def test_ashore_fallback_prefers_nearest_contact_not_town_center(self):
+        source = SRC.with_name("world_services.j")
+        pos = {"far": 660, "near": 798, "contact": 800, "ship": 0, "tie": 802}
+        keys = {"far": 1, "near": 4, "tie": 3, "ship": 6}
+        order = ["far", "near", "tie", "ship"]
+        allowed = set(order)
+        s = dict(WC3PocWorldPort={1: 1}, WC3PocWorldSite={1: "contact"},
+                 CreateGroup=list, GroupEnumUnitsOfPlayer=lambda g, _p, _f: g.extend(order),
+                 FirstOfGroup=lambda g: g[0] if g else None,
+                 GroupRemoveUnit=lambda g, u: g.remove(u), DestroyGroup=lambda _g: None,
+                 WC3Poc_WorldActorAllowed=lambda _p, _site, u: u in allowed,
+                 IsUnitType=lambda u, _kind: u != "ship", UNIT_TYPE_HERO=1,
+                 WC3Poc_UsesBerth=lambda u: u == "ship",
+                 GetUnitX=pos.__getitem__, GetUnitY=lambda _u: 0, GetHandleId=keys.__getitem__,
+                 WC3Poc_PortDistance=lambda u, _port, _ship: 50 if u == "ship" else pos[u] ** 2)
+        run_functions(s, [(source, "WC3Poc_WorldBestActor")])
+        pick = s["WC3Poc_WorldBestActor"]
+        self.assertEqual(pick(0, 1, False, True), "tie")  # exact tie: smaller handle
+        order.reverse()
+        self.assertEqual(pick(0, 1, False, True), "tie")
+        allowed.remove("tie")
+        self.assertEqual(pick(0, 1, False, True), "near")
+        self.assertEqual(pick(0, 1, True, False), "ship")  # Wharf still favors a berthed hull.

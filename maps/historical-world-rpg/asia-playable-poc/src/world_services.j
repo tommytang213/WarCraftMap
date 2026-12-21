@@ -72,6 +72,8 @@ function WC3Poc_WorldBestActor takes player p, integer site, boolean readyShip, 
     local integer port = WC3PocWorldPort[site]
     local real distance = 0.0
     local real bestDistance = 1000000.0
+    local real dx = 0.0
+    local real dy = 0.0
     if site <= 0 then
         return null
     endif
@@ -83,7 +85,13 @@ function WC3Poc_WorldBestActor takes player p, integer site, boolean readyShip, 
         call GroupRemoveUnit(scan, u)
         if (not needHero or IsUnitType(u, UNIT_TYPE_HERO)) and WC3Poc_WorldActorAllowed(p, site, u) then
             set ship = WC3Poc_UsesBerth(u)
-            set distance = WC3Poc_PortDistance(u, port, ship)
+            if ship then
+                set distance = WC3Poc_PortDistance(u, port, true)
+            else
+                set dx = GetUnitX(u) - GetUnitX(WC3PocWorldSite[site])
+                set dy = GetUnitY(u) - GetUnitY(WC3PocWorldSite[site])
+                set distance = dx * dx + dy * dy
+            endif
             if best == null or (readyShip and ship and not bestShip) or ((not readyShip or ship == bestShip) and (distance < bestDistance or (distance == bestDistance and GetHandleId(u) < GetHandleId(best)))) then
                 set best = u
                 set bestDistance = distance

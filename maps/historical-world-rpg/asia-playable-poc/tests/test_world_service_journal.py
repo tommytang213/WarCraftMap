@@ -197,6 +197,8 @@ class JournalWorldSeparation(unittest.TestCase):
         g=dict(GetPlayerId=int, WC3PocStoryTraveler={0:None}, WC3PocCurrentBranch={0:0},
                WC3PocStoryDestination={2:1}, WC3PocCarrier={0:"ship"}, WC3PocCargoUsed={0:1},
                WC3PocWorldPort={1:1,2:1,3:1}, WC3PocWorldRole={1:1,2:2,3:7},
+               WC3PocWorldSite={1:"contact",2:"contact",3:"contact"},
+               GetUnitX=lambda u:visitor_distance.get(u,0.0), GetUnitY=lambda u:0.0,
                WC3PocWorldSelectedHero={0:"far captain"}, WC3PocWorldSelectedShip={0:"ship"},
                WC3PocWorldQuest=1, WC3PocWorldWharf=2, WC3PocWorldYard=3, WC3PocWorldOutfitter=7, UNIT_TYPE_HERO=1,
                IsUnitType=lambda u,_:u in heroes,
