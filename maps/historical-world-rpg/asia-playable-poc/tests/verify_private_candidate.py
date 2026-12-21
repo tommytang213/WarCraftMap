@@ -237,6 +237,10 @@ def verify(candidate, expected_sha, ports, recruits=(), fronts=(), marches=(), f
     if b"function WC3Poc_BootStep " in jass:
         require(b"WC3PocCivicSavings" not in jass, "private personal savings must use the original bank only")
         require(b"call WC3Poc_InspectOriginalBank(p, actor, yard)" in jass, "original shop inspection action is missing")
+        legacy_goods = re.findall(rb"(?m)^set udg_WuPingLeiXing\[(\d+)\]='([A-Za-z0-9]{4})'$", jass)
+        require([int(n) for n, _ in legacy_goods] == list(range(27))
+                and len({raw for _, raw in legacy_goods}) == 27,
+                "original trade good witnesses changed")
     pw, ph, ox, oy, tw, tiles = terrain(w3e, wpm)
     require(len(re.findall(rb"(?m)^\s*call WC3Poc_Init\(\)\s*$", jass)) == 1,
             "JASS initializer call missing or duplicated")

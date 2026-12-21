@@ -41,3 +41,28 @@ class WorldBootTests(unittest.TestCase):
     def test_rejects_catalog_with_control_flow_or_local_dependencies(self):
         with self.assertRaisesRegex(ValueError, "catalog assignments"):
             segment_startup(fixture(b"    call SomeUnboundedOperation()\n"))
+
+    def test_history_and_world_assets_have_individual_bounded_phases_before_hooks(self):
+        history_rows=b"".join(b"    set WC3PocHistoryTitle[%d] = \"event\"\n" % i for i in range(412))
+        site_rows=(b"    set WC3PocWorldSkin[2] = 'ZHB2'\n"+
+                   b"".join(b'    call WC3Poc_WorldPlace(%d, 2, 0., 0., 0., "wharf")\n' % i for i in range(1,19)))
+        history=(b"function WC3Poc_HistoryInit takes nothing returns nothing\n"
+                 b"    local trigger chat = CreateTrigger()\n    local integer i = 0\n"
+                 +history_rows+b"    loop\n        exitwhen i > 0\n    endloop\nendfunction\n")
+        layout=(b"function WC3Poc_WorldPlaceSites takes nothing returns nothing\n"+site_rows+b"endfunction\n"
+                b"function WC3Poc_WorldServicesInit takes nothing returns nothing\n"
+                b"    set WC3PocWorldObject = InitHashtable()\n    call WC3Poc_WorldPlaceSites()\n"
+                b"    set WC3PocWorldLive = true\nendfunction\n")
+        result=segment_startup(history+layout+fixture(b""))
+        def chunks(name):
+            return re.findall(rb"(?ms)^function WC3Poc_Load"+name+rb"\d+ takes nothing returns nothing\n(.*?)^endfunction\n",result)
+        self.assertEqual(b"".join(chunks(b"HistoryRows")),history_rows)
+        self.assertEqual(b"".join(chunks(b"WorldSites")),b"    set WC3PocWorldObject = InitHashtable()\n"+site_rows)
+        self.assertEqual([len(x.splitlines()) for x in chunks(b"HistoryRows")],[192,192,28])
+        self.assertEqual([len(x.splitlines()) for x in chunks(b"WorldSites")],[8,8,4])
+        self.assertLess(result.index(b"        call WC3Poc_LoadHistoryRows3()"),result.index(b"        call WC3Poc_HistoryInit()"))
+        self.assertLess(result.index(b"        call WC3Poc_LoadWorldSites3()"),result.index(b"        call WC3Poc_WorldServicesInit()"))
+        self.assertNotIn(b"call WC3Poc_WorldPlaceSites()",result)
+        self.assertEqual(result.count(b"set WC3PocWorldObject = InitHashtable()"),1)
+        with self.assertRaisesRegex(ValueError,"unexpected executable work"):
+            segment_startup(history+layout.replace(b"    set WC3PocWorldSkin[2] = 'ZHB2'",b"    call Unsafe()")+fixture(b""))

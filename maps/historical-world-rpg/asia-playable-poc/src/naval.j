@@ -41,6 +41,9 @@ function WC3Poc_OriginalShipDock takes player p, unit exact, integer expectedPor
         endloop
         set other = other + 1
     endloop
+    if WC3PocShip[i * 8 + 7] != exact and WC3Poc_ShipAssigned(i, i * 8 + 7, WC3PocShip[i * 8 + 7]) then
+        return false
+    endif
     call SaveBoolean(WC3PocOriginalHullCustody, GetHandleId(exact), 1, true)
     set WC3PocShip[i * 8 + 7] = exact
     set WC3PocShipSelected[i] = i * 8 + 7
@@ -621,8 +624,20 @@ function WC3Poc_ScreenValid takes integer i, integer attacker, integer port retu
     return attacker != 0 and defender != 0 and defender != attacker and port != 0 and WC3PocPoliticalOwner[port] == defender and WC3PocCoastalWar[defender] == attacker and WC3PocCoastalWar[attacker] == defender and WC3PocFactionCampaignGoal[attacker] == port and WC3Poc_FlotillaBonus(attacker, port) == 1
 endfunction
 
+// These are explicitly armed variants of original hulls. A starter,
+// merchant hull, unarmed stock ship or temporary ferry is not a warship.
+function WC3Poc_OriginalWarship takes unit hull returns boolean
+    local integer raw = GetUnitTypeId(hull)
+    return raw == 'h01M' or raw == 'h01N' or raw == 'h01R' or raw == 'h01S' or raw == 'h01U' or raw == 'h01X'
+endfunction
+
+function WC3Poc_OriginalScreenReady takes player p, integer i, unit hull, integer port returns boolean
+    local integer attacker = WC3PocCoastalWar[WC3PocAllegiance[i]]
+    return WC3PocPatrolPort[i] == 0 and WC3PocEscortAssignment[i] == 0 and WC3PocCampaignChallenger[attacker] == 0 and hull != null and hull == WC3PocShip[i * 8 + 7] and WC3Poc_OriginalWarship(hull) and WC3Poc_OriginalShipAtBerth(p, hull, port) and WC3Poc_ScreenValid(i, attacker, port)
+endfunction
+
 function WC3Poc_ScreenResolve takes player p, integer i, integer attacker, integer port, unit killer returns boolean
-    if WC3PocCampaignChallenger[attacker] != i + 1 or not WC3Poc_ScreenValid(i, attacker, port) or WC3Poc_FindPortMatching(p, killer, port) != port then
+    if killer == null or GetOwningPlayer(killer) != p or WC3PocCampaignChallenger[attacker] != i + 1 or not WC3Poc_ScreenValid(i, attacker, port) or WC3Poc_FindPortMatching(p, killer, port) != port then
         return false
     endif
     call WC3Poc_FlotillaClear(attacker)
@@ -658,8 +673,8 @@ function WC3Poc_ShipScreen takes player p returns nothing
     local unit rivalEscort = null
     if WC3PocEscortAssignment[i] > 0 then
         call WC3Poc_Say(p, "Your convoy escort is still active. Finish it or withdraw from its Naval orders before starting a local sortie.")
-    elseif key == 0 or WC3PocShipClass[key] != 2 or ship == null or WC3Poc_FindPortMatching(p, ship, port) != port or not WC3Poc_ScreenValid(i, attacker, port) then
-        call WC3Poc_Say(p, "Screen requires your selected Harbor Escort at the defended harbor and the hostile supply flotilla already in its roadstead.")
+    elseif key <= i * 8 or key > i * 8 + 7 or ship == null or GetOwningPlayer(ship) != p or (key == i * 8 + 7 and not WC3Poc_OriginalScreenReady(p, i, ship, port)) or (key != i * 8 + 7 and WC3PocShipClass[key] != 2) or WC3Poc_FindPortMatching(p, ship, port) != port or not WC3Poc_ScreenValid(i, attacker, port) then
+        call WC3Poc_Say(p, "Screening needs your selected escort or eligible original warship at the defended harbor, with the hostile flotilla already in its roadstead.")
     elseif WC3PocPatrolPort[i] != 0 or WC3PocCampaignChallenger[attacker] != 0 then
         call WC3Poc_Say(p, "A sortie for this escort or this flotilla is already underway.")
     elseif not IsPlayerEnemy(Player(PLAYER_NEUTRAL_AGGRESSIVE), p) or IsTerrainPathable(WC3PocPortRoadsteadX[port], WC3PocPortRoadsteadY[port], PATHING_TYPE_FLOATABILITY) then
@@ -678,7 +693,7 @@ function WC3Poc_ShipScreen takes player p returns nothing
                 set WC3PocPatrolSeconds[i] = 120
                 set WC3PocPatrolCampaign[i] = attacker
                 set WC3PocCampaignChallenger[attacker] = i + 1
-                call WC3Poc_Say(p, "Screen the harbor: defeat the guard locally in 120 seconds with the assigned Escort. Success disperses the flotilla and earns 2 trust.")
+                call WC3Poc_Say(p, "Screen the harbor: defeat the guard locally in 120 seconds with the assigned ship. Success disperses the flotilla and earns 2 trust.")
             else
                 call RemoveUnit(rivalEscort)
             endif
@@ -754,8 +769,10 @@ function WC3Poc_ShipDeath takes nothing returns nothing
                         call WC3Poc_Say(Player(i), "No civic watch credit: the local authority, shipping risk or exact escort changed.")
                     endif
                 elseif WC3PocPatrolCampaign[i] != 0 then
-                    if killer != null and killer == WC3PocShip[key] and WC3Poc_ScreenResolve(Player(i), i, WC3PocPatrolCampaign[i], port, killer) then
-                        call WC3Poc_DoctrineSeaAward(Player(i), key)
+                    if killer != null and killer == WC3PocShip[key] and (key != i * 8 + 7 or WC3Poc_OriginalWarship(killer)) and WC3Poc_ScreenResolve(Player(i), i, WC3PocPatrolCampaign[i], port, killer) then
+                        if key != i * 8 + 7 then
+                            call WC3Poc_DoctrineSeaAward(Player(i), key)
+                        endif
                         call WC3Poc_Say(Player(i), "The supply flotilla dispersed. Rival pressure fell and you gained 2 local trust.")
                     else
                         call WC3Poc_Say(Player(i), "The assigned Escort did not win locally during the active campaign. No screening reward.")
@@ -816,7 +833,7 @@ function WC3Poc_ShipTimer takes nothing returns nothing
         if WC3PocPatrolPort[i] != 0 then
             set WC3PocPatrolSeconds[i] = WC3PocPatrolSeconds[i] - 1
             set u = WC3PocShip[WC3PocPatrolShip[i]]
-            if WC3PocPatrolCampaign[i] != 0 and not WC3Poc_ScreenValid(i, WC3PocPatrolCampaign[i], WC3PocPatrolPort[i]) then
+            if WC3PocPatrolCampaign[i] != 0 and (not WC3Poc_ScreenValid(i, WC3PocPatrolCampaign[i], WC3PocPatrolPort[i]) or (WC3PocPatrolShip[i] == i * 8 + 7 and (u == null or not WC3Poc_OriginalWarship(u)))) then
                 call WC3Poc_EndPatrol(i)
                 call WC3Poc_Say(Player(i), "The campaign or supply presence changed. Screening ended without reward.")
             elseif WC3PocPatrolSeconds[i] <= 0 or u == null or GetUnitTypeId(u) == 0 or GetOwningPlayer(u) != Player(i) then
@@ -1074,8 +1091,8 @@ function WC3Poc_NavalInit takes nothing returns nothing
     call TriggerRegisterAnyUnitEventBJ(transfers, EVENT_PLAYER_UNIT_CHANGE_OWNER)
     set WC3PocOriginalHullCustody = InitHashtable()
     call TriggerAddAction(transfers, function WC3Poc_ShipOwnerChanged)
-    call TriggerAddAction(transfers, function WC3Poc_OriginalShipChanged)
     call TriggerAddAction(transfers, function WC3Poc_PatrolOwnerChanged)
+    call TriggerAddAction(transfers, function WC3Poc_OriginalShipChanged)
     call TimerStart(CreateTimer(), 1.0, true, function WC3Poc_ShipTimer)
     set chat = null
     set deaths = null

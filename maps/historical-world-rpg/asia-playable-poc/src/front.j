@@ -203,6 +203,9 @@ function WC3Poc_FrontRound takes integer f, integer rival, integer port, boolean
     set WC3PocFrontStalled[f] = 0
     set WC3PocFrontMarchObserved[f] = -1
     set defenders = WC3Poc_FrontGarrison(port, rival)
+    if supplied then
+        set defenders = WC3Poc_ProvisionOriginalPost(port, rival, defenders)
+    endif
     if not supplied or stage <= 2 or defenders > 0 then
         set WC3PocFrontStrength[f] = WC3PocFrontStrength[f] - 1 - defenders
         if WC3PocFrontStrength[f] <= 0 then

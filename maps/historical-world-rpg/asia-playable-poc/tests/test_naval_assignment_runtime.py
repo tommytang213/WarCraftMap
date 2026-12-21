@@ -36,6 +36,8 @@ class NavalAssignmentTests(unittest.TestCase):
                  BlzSetUnitName=lambda *_: None, BlzSetUnitMaxHP=lambda *_: None,
                  SetWidgetLife=lambda *_: None, BlzSetUnitBaseDamage=lambda *_: None,
                  IssueTargetOrder=lambda *_: self.order_accepted)
+        g["GetOwningPlayer"] = lambda _:0
+        g["WC3Poc_OriginalScreenReady"] = lambda *_:False
         run_functions(g, [(SRC, "WC3Poc_" + n) for n in
                           ("Shipyard", "PublicWatchReady", "ShipPatrol", "ShipRaid", "ShipScreen")])
 

@@ -21,7 +21,7 @@ class NavalScreenTests(unittest.TestCase):
         }.items():
             s[f"WC3Poc{field}"].update(values)
         fleets = {2: 1}
-        s.update(IMaxBJ=max, WC3Poc_FlotillaBonus=lambda f, p: fleets.get(f, 0),
+        s.update(IMaxBJ=max, GetOwningPlayer=lambda _:0, WC3Poc_FlotillaBonus=lambda f, p: fleets.get(f, 0),
                  WC3Poc_FlotillaClear=lambda f: fleets.pop(f),
                  WC3Poc_FindPortMatching=lambda p, u, n: n if u == "local" else 0)
         run_functions(s, [(SRC, "WC3Poc_ScreenValid"), (SRC, "WC3Poc_ScreenResolve")])
@@ -88,3 +88,73 @@ class NavalScreenTests(unittest.TestCase):
         unit[0]="first"; owners["first"]=1; transfer()
         owners["first"]=0; transfer()
         self.assertEqual((ended,active[0],active[1]),([0],0,7))
+
+    def test_original_screen_uses_a_specific_armed_hull_not_a_starter_or_stale_quote(self):
+        primary = {"guardship":"h01S", "merchant":"h01T", "starting hull":"h003"}
+        current = {"at_berth":True,"active":True}
+        fields = ("Allegiance CoastalWar PatrolPort EscortAssignment CampaignChallenger Ship")
+        env = {f"WC3Poc{k}":defaultdict(int) for k in fields.split()}
+        env["WC3PocAllegiance"][0]=1
+        env["WC3PocCoastalWar"][1]=2
+        env["WC3PocShip"][7]="guardship"
+        env.update(GetUnitTypeId=primary.get,
+                   WC3Poc_OriginalShipAtBerth=lambda p,hull,port: p==0 and port==3 and current["at_berth"],
+                   WC3Poc_ScreenValid=lambda i,a,port: current["active"] and (i,a,port)==(0,2,3))
+        run_functions(env,[(SRC,"WC3Poc_"+n) for n in ("OriginalWarship","OriginalScreenReady")])
+        ready=env["WC3Poc_OriginalScreenReady"]
+        self.assertTrue(ready(0,0,"guardship",3))
+        self.assertFalse(ready(0,0,"guardship",4))
+        self.assertFalse(ready(0,0,"merchant",3))
+        for wrong in ("merchant","starting hull"):
+            env["WC3PocShip"][7]=wrong
+            self.assertFalse(ready(0,0,wrong,3))
+        env["WC3PocShip"][7]="guardship"
+        for gate,key in (("PatrolPort",0),("EscortAssignment",0),("CampaignChallenger",2)):
+            env["WC3Poc"+gate][key]=1
+            self.assertFalse(ready(0,0,"guardship",3))
+            env["WC3Poc"+gate][key]=0
+        current["active"]=False
+        self.assertFalse(ready(0,0,"guardship",3))
+
+    def test_native_slot_is_reserved_for_its_own_sortie_not_another_convoy(self):
+        env = dict(WC3PocShip={7:"native",1:"new"}, WC3PocEscortAssignment={0:1},
+                   WC3PocPatrolPort={0:3}, WC3PocPatrolShip={0:7},
+                   WC3PocImportEscortHull={1:"native"})
+        run_functions(env, [(SRC.with_name("ship_assignment.j"),"WC3Poc_ShipAssigned")])
+        assigned=env["WC3Poc_ShipAssigned"]
+        self.assertTrue(assigned(0,7,"native"))
+        self.assertFalse(assigned(0,7,"different native"))
+        self.assertFalse(assigned(0,1,"new"))
+        env["WC3PocPatrolPort"][0]=0
+        self.assertFalse(assigned(0,7,"native"))
+
+    def test_native_screen_settles_only_for_exact_armed_hull_without_commissioned_xp(self):
+        fields = ("PatrolShip PatrolPort PatrolRaider Ship PatrolRaid PatrolPublicWatch "
+                  "PatrolCampaign PatrolCleared PortRespect PatrolAuthority Privateer")
+        env = {f"WC3Poc{k}":defaultdict(int) for k in fields.split()}
+        env["WC3PocShip"][7]="native"
+        call = {"killer":"different","armed":True}
+        wins, ends, xp = [], [], []
+        def end(i):
+            ends.append(i)
+            env["WC3PocPatrolPort"][i]=0
+        env.update(Player=int, GetTriggerUnit=lambda:"enemy guard", GetKillingUnit=lambda:call["killer"],
+                   GetOwningPlayer=lambda _:0, WC3Poc_RaidEligible=lambda *_:False,
+                   WC3Poc_PiracyRecord=lambda *_:None, WC3Poc_Say=lambda *_:None,
+                   WC3Poc_FindPortMatching=lambda *a:a[-1], WC3Poc_ActivePatrolAuthority=lambda *_:0,
+                   WC3Poc_PublicWatchReady=lambda *_:False, WC3Poc_PiracySuppress=lambda *_:False,
+                   WC3Poc_OriginalWarship=lambda u:call["armed"] and u=="native",
+                   WC3Poc_ScreenResolve=lambda *args: not wins.append(args),
+                   WC3Poc_DoctrineSeaAward=lambda *args:xp.append(args),
+                   WC3Poc_StoryCost=lambda *_:True, WC3Poc_EndPatrol=end, WC3Poc_FlotillaGuardWin=lambda *_:None)
+        run_functions(env, [(SRC,"WC3Poc_ShipDeath")])
+        for killer,armed in (("different",True),("native",False),("native",True)):
+            call.update(killer=killer,armed=armed)
+            env["WC3PocPatrolPort"][0]=3
+            env["WC3PocPatrolShip"][0]=7
+            env["WC3PocPatrolRaider"][0]="enemy guard"
+            env["WC3PocPatrolCampaign"][0]=2
+            env["WC3Poc_ShipDeath"]()
+        self.assertEqual(wins,[(0,0,2,3,"native")])
+        self.assertEqual(xp,[])
+        self.assertEqual(ends,[0,0,0])

@@ -1139,7 +1139,11 @@ function WC3Poc_DockShow takes player p, integer i, integer selected, integer vi
         call WC3Poc_DockAdd(i, 10, "Back to the ship registry")
     elseif selected > 0 and WC3PocDockShip[i] != null then
         set u = WC3PocDockShip[i]
-        call DialogSetMessage(WC3PocDockMenu[i], GetUnitName(u) + " | Hold capacity: " + I2S(WC3Poc_HoldCapacity(i, u)))
+        if selected == 7 and WC3Poc_OriginalShipPhysicalLots(u) > 0 then
+            call DialogSetMessage(WC3PocDockMenu[i], GetUnitName(u) + " | Hold capacity: " + I2S(WC3Poc_HoldCapacity(i, u)) + "\n" + "Original goods aboard reserve freight space: " + I2S(WC3Poc_OriginalShipPhysicalLots(u)))
+        else
+            call DialogSetMessage(WC3PocDockMenu[i], GetUnitName(u) + " | Hold capacity: " + I2S(WC3Poc_HoldCapacity(i, u)))
+        endif
         if WC3PocCargoUsed[i] == 0 then
             call WC3Poc_DockAdd(i, 7, "Assign future cargo to this ship")
         elseif WC3PocCarrier[i] != u then
@@ -1148,6 +1152,9 @@ function WC3Poc_DockShow takes player p, integer i, integer selected, integer vi
         call WC3Poc_DockAdd(i, 6, "Local berth recovery")
         if selected == 7 then
             call WC3Poc_DockAdd(i, 12, "Repair this original ship")
+            if WC3Poc_OriginalScreenReady(p, i, u, WC3Poc_FindPort(p, u)) then
+                call WC3Poc_DockAdd(i, 13, "Screen the harbor with this warship")
+            endif
         else
             call WC3Poc_DockAdd(i, 12, "Refit or repair this ship")
             call WC3Poc_DockAdd(i, 13, "Naval orders and convoy escorts")
@@ -1777,6 +1784,10 @@ function WC3Poc_DockAction takes player p, integer i, integer action returns not
         endif
     elseif view >= 3 then
         set view = WC3Poc_DockVoyageAction(p, i, action, view)
+    elseif action == 13 and view == 0 and selected == 7 and same then
+        if WC3Poc_OriginalScreenReady(p, i, refit, port) and WC3Poc_ShipSelect(p, i, selected) then
+            call WC3Poc_ShipScreen(p)
+        endif
     elseif action == 13 and view == 0 and selected != 7 then
         set view = 3
     elseif action == 5 and view == 0 and selected > 0 and same and WC3PocShipVariant[key] == 5 and (WC3PocSurveyCourse[i] == 0 or WC3PocSurveyHull[i] == refit) then
@@ -1959,7 +1970,11 @@ function WC3Poc_CompanyMenuShow takes player p, integer i, integer slot, integer
         endloop
     elseif slot > 0 and WC3Poc_CrewAlive(u, p) then
         set WC3PocCompanyMenuQuote[i] = WC3Poc_CompanyOutfitPrice(p, WC3PocCompanyRole[key])
-        call DialogSetMessage(WC3PocCompanyMenu[i], GetUnitName(u) + " | Rations: " + I2S(WC3PocCompanyRations[key]))
+        if WC3PocCompanyRations[key] <= 5 then
+            call DialogSetMessage(WC3PocCompanyMenu[i], GetUnitName(u) + " | Rations: " + I2S(WC3PocCompanyRations[key]) + "\n" + "One rice lot provides: " + I2S(WC3Poc_CompanyResupplyGain(p, WC3PocCompanyRations[key])))
+        else
+            call DialogSetMessage(WC3PocCompanyMenu[i], GetUnitName(u) + " | Rations: " + I2S(WC3PocCompanyRations[key]))
+        endif
         set WC3PocCompanyMenuUnitPort[i] = WC3Poc_FindPort(p, u)
         set n = WC3PocCompanyMenuUnitPort[i]
         if n > 0 then
@@ -1968,7 +1983,7 @@ function WC3Poc_CompanyMenuShow takes player p, integer i, integer slot, integer
         endif
         set WC3PocCompanyMenuAttack[i] = WC3Poc_WarObjective(WC3PocAllegiance[i])
         set WC3PocCompanyMenuDefense[i] = WC3Poc_DefensiveObjective(WC3PocAllegiance[i])
-        call WC3Poc_CompanyMenuAdd(i, 2, "Resupply from bonded ship cargo")
+        call WC3Poc_CompanyMenuAdd(i, 2, "Resupply from unbonded ship cargo")
         call WC3Poc_CompanyMenuAdd(i, 3, "Resupply from the private warehouse")
         call WC3Poc_CompanyMenuAdd(i, 4, "Share rations with another company")
         if WC3PocCompanyMenuAttack[i] > 0 then

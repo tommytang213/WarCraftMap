@@ -20,7 +20,7 @@ class FrontRuntimeTests(unittest.TestCase):
                       WC3PocFactionAttackPerService=0.15, WC3PocFactionDefensePerService=0.25, WC3PocCouncilRounds=5,
                       WC3Poc_FrontAlive=lambda u: u == self.a,
                       WC3Poc_FrontAtPost=lambda a, p: a == self.a and p == 3 and self.arrived,
-                      WC3Poc_FrontGarrison=lambda p, rival: self.defenders,
+                      WC3Poc_ProvisionOriginalPost=lambda p,rival,n:n, WC3Poc_FrontGarrison=lambda p, rival: self.defenders,
                       WC3Poc_FrontRemove=self.removed.append,
                       GetUnitX=lambda _: 0.0, GetUnitY=lambda _: 0.0,
                       GetUnitCurrentOrder=lambda _: 0,

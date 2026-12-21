@@ -38,6 +38,52 @@ function WC3Poc_FrontGarrison takes integer port, integer faction returns intege
     return WC3Poc_NearbyGarrison(WC3PocFrontPostX[port], WC3PocFrontPostY[port], 57600.0, faction)
 endfunction
 
+// Only original foot soldiers and ranged infantry that consume native
+// supply and armor research; never a hero, summon, animal or siege engine.
+function WC3Poc_OriginalPostSoldier takes integer raw returns boolean
+    return raw == 'h007' or raw == 'h00A' or raw == 'h00W' or raw == 'h005' or raw == 'e000' or raw == 'e008' or raw == 'e005' or raw == 'h05G'
+endfunction
+
+// The inland defender can provision posted original infantry for this council
+// round. It does not change their stock stats, award a bounty or hire troops.
+function WC3Poc_ProvisionOriginalPost takes integer port, integer defender, integer existing returns integer
+    local group scan = null
+    local unit u = null
+    local player owner = null
+    local integer i = 0
+    local integer n = 0
+    local integer rice = port * 16 + 1
+    if existing >= 2 or port <= 0 or port > WC3PocPortCount or defender <= 0 or WC3PocPoliticalOwner[port] != defender or WC3PocLocalReserve[port] < 1 or WC3PocMarketOffer[rice] < 2 or WC3PocOriginalPostProvisioned[port] == WC3PocCouncilRounds + 1 then
+        return existing
+    endif
+    set scan = CreateGroup()
+    call GroupEnumUnitsInRange(scan, WC3PocFrontPostX[port], WC3PocFrontPostY[port], 240.0, null)
+    loop
+        set u = FirstOfGroup(scan)
+        exitwhen u == null or n >= 2
+        call GroupRemoveUnit(scan, u)
+        if WC3Poc_OriginalPostSoldier(GetUnitTypeId(u)) and WC3Poc_PortVisitorValid(u) and not IsUnitType(u, UNIT_TYPE_SUMMONED) then
+            set owner = GetOwningPlayer(u)
+            set i = GetPlayerId(owner)
+            if i >= 0 and i < 12 and GetPlayerController(owner) == MAP_CONTROL_USER and GetPlayerSlotState(owner) == PLAYER_SLOT_STATE_PLAYING and WC3PocAllegiance[i] == defender then
+                set n = n + 1
+            endif
+        endif
+    endloop
+    call DestroyGroup(scan)
+    set scan = null
+    set u = null
+    if n >= 2 then
+        set WC3PocOriginalPostProvisioned[port] = WC3PocCouncilRounds + 1
+        set WC3PocMarketOffer[rice] = WC3PocMarketOffer[rice] - 1
+        call WC3Poc_Say(owner, WC3PocPortName[port] + ": " + "The inland post issued 1 local rice lot to the posted infantry for this defense.")
+        set owner = null
+        return existing + 1
+    endif
+    set owner = null
+    return existing
+endfunction
+
 function WC3Poc_ReserveCap takes integer port returns integer
     local integer base = IMinBJ(3, 1 + WC3PocPoliticalDefense[port] / 2)
     if WC3PocGranaryReady[port] > 0 and WC3PocGranaryReady[port] <= WC3PocCouncilRounds then

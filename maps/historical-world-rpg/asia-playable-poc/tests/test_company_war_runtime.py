@@ -249,7 +249,8 @@ class CompanyWarRuntimeTests(unittest.TestCase):
                  WC3Poc_LotUseRange=lambda *args:spent.append(args),
                  SetUnitMoveSpeed=lambda *args:speeds.append(args),
                  WC3Poc_DoctrineLandApply=lambda *_:None,I2S=str,WC3Poc_Say=lambda *_:None)
-        run_functions(s,[(SRC,"WC3Poc_CompanyFeed"),(SRC,"WC3Poc_CompanyCargoSupply")])
+        s["GetPlayerTechCount"] = lambda p,raw,research: 1 if (p,raw,research) == (0,"R008",True) else 0
+        run_functions(s,[(SRC,"WC3Poc_CompanyResupplyGain"),(SRC,"WC3Poc_CompanyFeed"),(SRC,"WC3Poc_CompanyCargoSupply")])
         supply=s["WC3Poc_CompanyCargoSupply"]
         supply(0,0,1)
         loc["ship"]=1
@@ -262,7 +263,7 @@ class CompanyWarRuntimeTests(unittest.TestCase):
         supply(0,0,1)
         supply(0,0,1)
         self.assertEqual(spent,[(0,0,1,1,1,0,0)])
-        self.assertEqual(s["WC3PocCompanyRations"][1],5)
+        self.assertEqual(s["WC3PocCompanyRations"][1],6)
         self.assertEqual(s["WC3PocCargo"][1],1)
         self.assertEqual(s["WC3PocCarrier"][0],"ship")
         self.assertEqual(speeds,[("guard",250)])
@@ -286,9 +287,10 @@ class CompanyWarRuntimeTests(unittest.TestCase):
                  WC3Poc_PoliticalTradeOpen=lambda p,port:port in open_ports,
                  SetUnitMoveSpeed=lambda *args:speeds.append(args),
                  WC3Poc_DoctrineLandApply=lambda *_:None,I2S=str,WC3Poc_Say=lambda *_:None)
+        s["GetPlayerTechCount"] = lambda *_: 0
         wh = SRC.with_name("warehouse.j")
         run_functions(s,[(wh,"WC3Poc_Warehouse"+name) for name in ("Row","Access","KindCount","Spend","Remove")]+
-                      [(SRC,"WC3Poc_CompanyFeed"),(SRC,"WC3Poc_CompanyStoreSupply")])
+                      [(SRC,"WC3Poc_CompanyResupplyGain"),(SRC,"WC3Poc_CompanyFeed"),(SRC,"WC3Poc_CompanyStoreSupply")])
         supply = s["WC3Poc_CompanyStoreSupply"]
         supply(0,1)  # Closed, and still aboard.
         open_ports.add(1)

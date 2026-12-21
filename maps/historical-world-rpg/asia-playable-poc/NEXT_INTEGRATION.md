@@ -40,3 +40,24 @@ current quote; an obsolete price is not silently accepted.
    the final revision. A native Reforged playthrough and native save/reload
    were waived for this handoff and remain unverified. Do not use Tommy's
    gaming PC or make routine QA his job.
+
+The original **補給強化** research also improves ordinary company
+resupply. If the company has fewer than 5 rations, the same single rice
+lot provides 6 instead of 5. At 5 rations, it still gives 5, so the cap
+stays 10. This applies to bought, unbonded or local warehouse rice, not
+to supply sharing, starting rations or campaign reserve draw. The
+company panel quotes the amount before use.
+
+Six explicitly armed variants from the original shipyards can now screen
+a real active hostile flotilla from their own local berth controls. Original
+ship types retain native stats, skills and kill progression; the action
+uses the same pressure and trust outcome as the commissioned escort and
+does not award commissioned ship experience. Other original hulls
+(including starters and merchant variants) cannot take this assignment.
+
+An active inland defender can also hold the actual post with 2 eligible
+original infantry or ranged soldiers from the local faction. If
+there is room under the 2-defender cap and the port has a reserve and
+surplus rice, the port spends 1 local rice lot to field their defense
+for the round. It does not recruit, move, upgrade or award XP to the units
+and does not take the last market rice.

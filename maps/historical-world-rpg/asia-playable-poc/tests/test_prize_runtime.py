@@ -53,6 +53,7 @@ class PrizeRuntimeTests(unittest.TestCase):
             WC3Poc_EndPatrol=self.end, WC3PocCouncilRounds=4, IMinBJ=min, IMaxBJ=max,
         )
         entries = ("WC3Poc_PrizeHullEligible", "WC3Poc_PrizeKeepHull", "WC3Poc_PrizeDetain", "WC3Poc_PrizeClear", "WC3Poc_PrizeAuthority", "WC3Poc_PrizeReady", "WC3Poc_PrizePreview", "WC3Poc_PrizeConfirm")
+        self.s["WC3Poc_OriginalWarship"] = lambda *_:False
         run_functions(self.s, [(SRC / "prize.j", name) for name in entries] +
                       [(SRC / "captives.j", f"WC3Poc_Captive{name}") for name in
                        ("Clear", "Aboard", "Tick", "Resolve", "Status")] +

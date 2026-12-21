@@ -296,6 +296,8 @@ class PanelTests(unittest.TestCase):
                  WC3Poc_ShipSelect=lambda *a:calls.append(("select",*a)) or True,
                  WC3Poc_ShipCargoOrder=lambda *a:calls.append(("order",*a)),
                  WC3Poc_DockShow=lambda *a:calls.append(("show",*a)))
+        g["WC3Poc_OriginalScreenReady"] = lambda *_: False
+        g["WC3Poc_ShipScreen"] = lambda *_: None
         run_functions(g, [(SRC,"WC3Poc_DockAction")])
         action = g["WC3Poc_DockAction"]
         action(0,0,8)
@@ -379,7 +381,8 @@ class PanelTests(unittest.TestCase):
                  GetUnitName=str, GetOwningPlayer=lambda _:0, GetUnitTypeId=lambda _:1,
                  GetWidgetLife=lambda _:92, BlzGetUnitMaxHP=lambda _:100, R2I=int, I2S=str,
                  WC3Poc_OriginalShipAtBerth=lambda *_:True,
-                 WC3Poc_HoldCapacity=lambda *_:16, WC3Poc_DockAdd=lambda i,n,label:calls.append(n))
+                 WC3Poc_HoldCapacity=lambda *_:16, WC3Poc_OriginalShipPhysicalLots=lambda *_:0, WC3Poc_DockAdd=lambda i,n,label:calls.append(n))
+        g["WC3Poc_OriginalScreenReady"] = lambda *_: False
         run_functions(g, [(SRC,"WC3Poc_DockShow")])
         show=g["WC3Poc_DockShow"]
         show(0,0,2,0)

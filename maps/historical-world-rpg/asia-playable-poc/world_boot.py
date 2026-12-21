@@ -8,7 +8,55 @@ CATALOG_BATCH = 512
 GLOBALS = b"\n    integer WC3PocBootStage = 0\n    timer WC3PocBootTimer = null\n    boolean WC3PocBootComplete = false\n    boolean WC3PocBootInterrupted = false\n    boolean WC3PocBootEntered = false"
 
 
+SITE_BATCH = 8
+HISTORY_BATCH = 192
+
+
+def _phase_chunks(prefix, rows, count):
+    definitions, phases = [], []
+    for offset in range(0, len(rows), count):
+        name = prefix + str(len(phases) + 1).encode()
+        definitions.append(b"function " + name + b" takes nothing returns nothing\n" +
+                           b"".join(rows[offset:offset+count]) + END)
+        phases.append(b"    call " + name + b"()\n")
+    return b"\n".join(definitions) + b"\n", phases
+
+
+def _split_remaining_catalogs(script):
+    """Make bound placement and dated content load before their hooks."""
+    batches = {}
+    history = re.search(rb"(?ms)^function WC3Poc_HistoryInit takes nothing returns nothing\n"
+                        rb"(    local trigger chat = CreateTrigger\(\)\n    local integer i = 0\n)"
+                        rb"(.*?)^(    loop\n.*?)^endfunction\n", script)
+    if history:
+        rows = history[2].splitlines(keepends=True)
+        if not rows or any(not re.fullmatch(rb"    set WC3PocHistory\w+(?:\[\d+\])? = [^\r\n]+\n", row)
+                           for row in rows):
+            raise ValueError("history catalog is not a scoped straight-line phase")
+        definitions, phases = _phase_chunks(b"WC3Poc_LoadHistoryRows", rows, HISTORY_BATCH)
+        replacement = (definitions + b"function WC3Poc_HistoryInit takes nothing returns nothing\n"
+                       + history[1] + history[3] + END)
+        script = script[:history.start()] + replacement + script[history.end():]
+        batches[b"    call WC3Poc_HistoryInit()\n"] = phases
+    sites = re.search(rb"(?ms)^function WC3Poc_WorldPlaceSites takes nothing returns nothing\n(.*?)^endfunction\n",script)
+    if sites:
+        raw_rows = sites[1].splitlines(keepends=True)
+        if (not raw_rows or any(not re.fullmatch(
+                rb"    (?:set WC3PocWorld\w+(?:\[\d+\])? = [^\r\n]+|call WC3Poc_World(?:Place|AttachYard)\([^\r\n]+\))\n", row)
+                for row in raw_rows)):
+            raise ValueError("world placement catalog has unexpected executable work")
+        rows = [b"    set WC3PocWorldObject = InitHashtable()\n", *raw_rows]
+        definitions, phases = _phase_chunks(b"WC3Poc_LoadWorldSites", rows, SITE_BATCH)
+        start = b"    set WC3PocWorldObject = InitHashtable()\n    call WC3Poc_WorldPlaceSites()\n"
+        if script.count(start) != 1:
+            raise ValueError("world placement startup seam changed")
+        script = (script[:sites.start()] + definitions + script[sites.end():]).replace(start,b"",1)
+        batches[b"    call WC3Poc_WorldServicesInit()\n"] = phases
+    return script, batches
+
+
 def segment_startup(script: bytes) -> bytes:
+    script, standalone_batches = _split_remaining_catalogs(script)
     port_start = script.index(PORTS)
     body_start = port_start + len(PORTS)
     port_end = script.index(END, body_start)
@@ -52,6 +100,7 @@ def segment_startup(script: bytes) -> bytes:
             if grouped:
                 phases.append(b"".join(grouped))
                 grouped.clear()
+            phases.extend(standalone_batches.get(call, ()))
             phases.append(call)
         else:
             grouped.append(call)
@@ -60,6 +109,8 @@ def segment_startup(script: bytes) -> bytes:
                 grouped.clear()
     if grouped:
         phases.append(b"".join(grouped))
+    if standalone_batches.keys() - set(ordered):
+        raise ValueError("prepared catalogs have no startup owner")
     phases.append(b"    call WC3Poc_BootHooks()\n")
     explicit = b"function WC3Poc_BootHooks takes nothing returns nothing\n" + locals_ + b"    set chat = CreateTrigger()\n" + hooks + END
     explicit += (b"\nfunction WC3Poc_BootStep takes nothing returns nothing\n"

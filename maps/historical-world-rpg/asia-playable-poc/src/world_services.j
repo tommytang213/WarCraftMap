@@ -309,6 +309,7 @@ function WC3Poc_StarterHullAction takes player p, integer i, unit ship returns b
     local integer slot = 0
     local integer n = 0
     local integer size = 0
+    local integer stock = 0
     local item cargo = null
     if i < 0 or i >= 6 or GetPlayerId(p) != i or ship == null or ship != WC3PocStarterHull[i] or GetOwningPlayer(ship) != p or not WC3Poc_PortVisitorValid(ship) or not WC3Poc_UsesBerth(ship) or IsUnitType(ship, UNIT_TYPE_HERO) then
         return false
@@ -318,6 +319,10 @@ function WC3Poc_StarterHullAction takes player p, integer i, unit ship returns b
         return true
     endif
     call WC3Poc_Say(p, GetUnitName(ship) + " | " + "Hull condition " + I2S(R2I(GetWidgetLife(ship))) + "/" + I2S(BlzGetUnitMaxHP(ship)))
+    set stock = WC3Poc_OriginalShipPhysicalLots(ship)
+    if stock > 0 then
+        call WC3Poc_Say(p, "Original goods aboard reserve freight space: " + I2S(stock))
+    endif
     set size = UnitInventorySize(ship)
     loop
         exitwhen n >= size or n >= 6

@@ -159,11 +159,20 @@ function WC3Poc_CompanyHire takes player p, integer offer returns nothing
     set u = null
 endfunction
 
+// Paid original supply research improves how much a fresh lot yields;
+// it never changes prices, the 10-ration cap, or the field reserve itself.
+function WC3Poc_CompanyResupplyGain takes player p, integer current returns integer
+    if GetPlayerTechCount(p, 'R008', true) > 0 and current < 5 then
+        return 6
+    endif
+    return 5
+endfunction
+
 function WC3Poc_CompanyFeed takes player p, integer i, integer key, unit u returns nothing
     if WC3PocCompanyRations[key] == 0 then
         call SetUnitMoveSpeed(u, WC3PocCompanySpeed[key])
     endif
-    set WC3PocCompanyRations[key] = WC3PocCompanyRations[key] + 5
+    set WC3PocCompanyRations[key] = WC3PocCompanyRations[key] + WC3Poc_CompanyResupplyGain(p, WC3PocCompanyRations[key])
     call WC3Poc_DoctrineLandApply(i, key)
     call WC3Poc_Say(p, "Company rations remaining: " + I2S(WC3PocCompanyRations[key]) + ".")
 endfunction
@@ -180,7 +189,7 @@ function WC3Poc_CompanySupply takes player p, integer key returns nothing
     if port == 0 or not WC3Poc_PoliticalTradeOpen(p, port) then
         call WC3Poc_Say(p, "Bring that living company to an open harbor.")
     elseif WC3PocCompanyRations[key] > 5 then
-        call WC3Poc_Say(p, "The company can buy another 5 rations when it has 5 or fewer left.")
+        call WC3Poc_Say(p, "This company can buy rice when it has 5 or fewer rations left.")
     elseif WC3PocMarketOffer[stock] < 1 then
         call WC3Poc_Say(p, "The harbor is out of rice.")
     elseif not WC3Poc_StoryCost(p, WC3Poc_BuyPrice(i, port, stock), 0) then

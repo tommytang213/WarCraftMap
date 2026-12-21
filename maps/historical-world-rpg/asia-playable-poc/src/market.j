@@ -17,13 +17,50 @@ function WC3Poc_DropCargo takes player p returns nothing
     call WC3Poc_Say(p, "Carrier lost. Its trading cargo is lost with it.")
 endfunction
 
+// Only original trade goods take up freight space. Never move a physical
+// good or reserve a quest item: the legacy cargo and shops stay authoritative.
+function WC3Poc_OriginalShipPhysicalLots takes unit carrier returns integer
+    local integer slot = 0
+    local integer g = 0
+    local integer raw = 0
+    local integer used = 0
+    local integer size = 0
+    local item cargo = null
+    if carrier == null or not WC3Poc_UsesBerth(carrier) then
+        return 0
+    endif
+    set size = UnitInventorySize(carrier)
+    loop
+        exitwhen slot >= size or slot >= 6
+        set cargo = UnitItemInSlot(carrier, slot)
+        if cargo != null then
+            set raw = GetItemTypeId(cargo)
+            set g = 0
+            loop
+                exitwhen g > 26 or raw == 0
+                if raw == udg_WuPingLeiXing[g] then
+                    set used = used + 1
+                    exitwhen true
+                endif
+                set g = g + 1
+            endloop
+        endif
+        set slot = slot + 1
+    endloop
+    set cargo = null
+    return used
+endfunction
+
 function WC3Poc_HoldCapacity takes integer i, unit carrier returns integer
     local integer n = i * 8 + 1
     local integer extra = 0
     if carrier != null and GetOwningPlayer(carrier) == Player(i) and GetUnitTypeId(carrier) != 0 and GetWidgetLife(carrier) > 0.405 then
         loop
             exitwhen n > i * 8 + 6
-            if WC3PocShip[n] == carrier and WC3PocShipClass[n] == 3 then
+            if WC3PocShip[n] == carrier then
+                if WC3PocShipClass[n] != 3 then
+                    return 12
+                endif
                 if WC3PocShipMerchantFit[n] == 1 then
                     set extra = 3
                 endif
@@ -34,6 +71,7 @@ function WC3Poc_HoldCapacity takes integer i, unit carrier returns integer
             endif
             set n = n + 1
         endloop
+        return 12 - WC3Poc_OriginalShipPhysicalLots(carrier)
     endif
     return 12
 endfunction

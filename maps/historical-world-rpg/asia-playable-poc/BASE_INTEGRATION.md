@@ -418,3 +418,12 @@ Hangzhou garrison after the palace goal, and a Haojing or Tainan public
 order after the treasury goal. Each gate reads the existing milestone
 record for that player. The original completion triggers are unchanged;
 follow-ups settle through the regular story transaction and journal.
+
+On an original vessel, physical goods recognized by the original trade
+stalls each reserve 1 of the standard 12 freight spaces. Other inventory
+items do not. Dock and hull readouts use the same live occupancy; market
+purchases, warehouse withdrawals and transfers share the capacity check.
+The original shop and physical slots are untouched. Loading an original
+good onto an already full ship does not erase existing freight or void
+a bond; it only blocks additional freight until there is room. Registered
+commissioned hulls keep their own class and refit capacity.

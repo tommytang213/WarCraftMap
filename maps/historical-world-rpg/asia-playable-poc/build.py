@@ -28,7 +28,7 @@ from original_residences import bind_named_residence_lookup, capture_named_resid
 from original_start_ships import bind_starter_hulls
 from original_traditions import original_tradition_hook, shared_attack_projection
 from original_yards import bind_original_yard_sites, capture_original_yards, verify_original_yard_investment
-from original_vessels import _unit_rows, compile_berths, verify_tradition_consumers
+from original_vessels import _unit_rows, compile_berths, verify_native_post_soldiers, verify_native_warships, verify_tradition_consumers
 from satchel_event_audit import fixture_guard, guard_fixture
 from supplies_codegen import compile_supplies, SUPPLY_IDS, SUPPLY_ART
 from paid_bag_codegen import paid_custody, paid_equipment, paid_rewards, paid_world, paid_panel, paid_inventory_ui, paid_supply_ui
@@ -433,6 +433,8 @@ def build(source: Path, output: Path, src: Path = HERE / "src", authored_assets:
     art_sources, art_helper = compile_spawn_bindings(raw, skins)
 
     verify_tradition_consumers(units, (src / "company.j").read_bytes(), (src / "naval.j").read_bytes())
+    verify_native_warships(units, raw["naval.j"])
+    verify_native_post_soldiers(units, (src / "garrison.j").read_bytes())
     ports = compile_berths(ports, units)
     market_data = json.loads((src.parent / "scenario" / "markets.json").read_text(encoding="utf-8"))
     markets = compile_markets(market_data, (src / "market.j").read_bytes(), len(catalog["ports"]))

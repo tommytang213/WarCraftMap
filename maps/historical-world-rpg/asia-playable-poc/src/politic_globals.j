@@ -75,6 +75,7 @@
     integer array WC3PocFrontStalled
     real array WC3PocFrontMarchDistance
     integer array WC3PocLocalReserve
+    integer array WC3PocOriginalPostProvisioned
     integer array WC3PocReserveLastWave
     integer array WC3PocFrontReserveWaves
     integer array WC3PocReserveLosses

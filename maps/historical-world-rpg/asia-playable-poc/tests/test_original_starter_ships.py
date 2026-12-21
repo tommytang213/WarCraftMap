@@ -36,12 +36,14 @@ class StarterShipIntegration(unittest.TestCase):
             GetWidgetLife=lambda _:73.0, BlzGetUnitMaxHP=lambda _:100,
             UnitInventorySize=lambda _:3, UnitItemInSlot=lambda u,n:"original quest cargo" if n==1 else None,
             GetItemName=str, WC3PocCarrier={0:state["cargo"]}, WC3PocCargoUsed={0:3},
-            WC3Poc_Manifest=manifests.append, WC3Poc_StarterSailingLead=lambda *_: None)
+            WC3Poc_Manifest=manifests.append, WC3Poc_StarterSailingLead=lambda *_: None,
+            WC3Poc_OriginalShipPhysicalLots=lambda _: 1)
         run_functions(env,[(ROOT/"src/world_services.j","WC3Poc_StarterHullAction")])
         use=env["WC3Poc_StarterHullAction"]
         self.assertTrue(use(0,0,"starter"))
         self.assertIn("starter | Hull condition 73/100",messages)
         self.assertIn("2: original quest cargo",messages)
+        self.assertIn("Original goods aboard reserve freight space: 1",messages)
         self.assertEqual(manifests,[])
         self.assertEqual(views,[])
         env["WC3PocCarrier"][0]="starter"

@@ -99,6 +99,28 @@ def verify_tradition_consumers(data: bytes, company: bytes, naval: bytes) -> Non
         raise ValueError("original tradition consumer witness changed")
 
 
+def verify_native_warships(data: bytes, naval: bytes) -> None:
+    function = re.search(rb"(?ms)^function WC3Poc_OriginalWarship takes[^\n]+\n(.*?)^endfunction", naval)
+    ids = set(re.findall(rb"raw == '([A-Za-z0-9]{4})'", function[1])) if function else set()
+    expected = {b"h01M", b"h01N", b"h01R", b"h01S", b"h01U", b"h01X"}
+    stock = {raw: fields for raw, _, fields in _unit_rows(data)}
+    if ids != expected or not expected <= floating_types(data) or any(
+            not {b"R00F", b"R00B", b"R004"} <= set(stock[raw].get(b"upgr", b"").split(b","))
+            for raw in expected):
+        raise ValueError("original armed warship roster changed")
+
+
+def verify_native_post_soldiers(data: bytes, garrison: bytes) -> None:
+    witness = re.search(rb"(?ms)^function WC3Poc_OriginalPostSoldier takes[^\n]+\n(.*?)^endfunction", garrison)
+    ids = set(re.findall(rb"raw == '([A-Za-z0-9]{4})'", witness[1])) if witness else set()
+    expected = {b"h007", b"h00A", b"h00W", b"h005", b"e000", b"e008", b"e005", b"h05G"}
+    stock = {raw: fields for raw, _, fields in _unit_rows(data, {b"upgr", b"umvt"})}
+    if ids != expected or any(raw not in stock or stock[raw].get(b"umvt", b"foot") != b"foot"
+            or not {b"R008", b"R002"} <= set(stock[raw].get(b"upgr", b"").split(b","))
+            for raw in expected):
+        raise ValueError("original inland post defender roster changed")
+
+
 def compile_berths(template: bytes, units: bytes) -> bytes:
     marker = b"    // @FLOATING_UNITS@"
     if template.count(marker) != 1:
