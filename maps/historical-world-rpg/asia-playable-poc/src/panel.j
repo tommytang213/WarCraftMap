@@ -4554,8 +4554,12 @@ endfunction
 // and their input registrations if initialization cannot finish.
 function WC3Poc_UiBootAbort takes trigger pressed, trigger escape returns nothing
     local integer n = 0
-    call DestroyTrigger(pressed)
-    call DestroyTrigger(escape)
+    if pressed != null then
+        call DestroyTrigger(pressed)
+    endif
+    if escape != null then
+        call DestroyTrigger(escape)
+    endif
     loop
         exitwhen n >= 32
         if WC3PocUiButton[n] != null then
@@ -4583,7 +4587,7 @@ function WC3Poc_UiInit takes nothing returns nothing
     local integer n = 0
     local integer i = 0
     set WC3PocUiMetadata = InitHashtable()
-    if origin == null then
+    if origin == null or pressed == null or escape == null then
         call WC3Poc_UiBootAbort(pressed, escape)
         set pressed = null
         set escape = null
@@ -4647,7 +4651,14 @@ function WC3Poc_UiInit takes nothing returns nothing
             endif
             call BlzFrameSetLevel(row, 3)
             call BlzFrameSetVisible(row, false)
-            call BlzTriggerRegisterFrameEvent(pressed, row, FRAMEEVENT_CONTROL_CLICK)
+            if BlzTriggerRegisterFrameEvent(pressed, row, FRAMEEVENT_CONTROL_CLICK) == null then
+                call WC3Poc_UiBootAbort(pressed, escape)
+                set row = null
+                set origin = null
+                set pressed = null
+                set escape = null
+                return
+            endif
             set n = n + 1
         endloop
         set bank = bank + 1
@@ -4655,12 +4666,20 @@ function WC3Poc_UiInit takes nothing returns nothing
     loop
         exitwhen i >= 12
         if GetPlayerController(Player(i)) == MAP_CONTROL_USER and GetPlayerSlotState(Player(i)) == PLAYER_SLOT_STATE_PLAYING then
-            call BlzTriggerRegisterPlayerKeyEvent(escape, Player(i), OSKEY_ESCAPE, 0, true)
+            if BlzTriggerRegisterPlayerKeyEvent(escape, Player(i), OSKEY_ESCAPE, 0, true) == null then
+                call WC3Poc_UiBootAbort(pressed, escape)
+                set row = null
+                set origin = null
+                set pressed = null
+                set escape = null
+                return
+            endif
         endif
         set i = i + 1
     endloop
-    call TriggerAddAction(pressed, function WC3Poc_UiFrameClick)
-    call TriggerAddAction(escape, function WC3Poc_UiEscape)
+    if TriggerAddAction(pressed, function WC3Poc_UiFrameClick) == null or TriggerAddAction(escape, function WC3Poc_UiEscape) == null then
+        call WC3Poc_UiBootAbort(pressed, escape)
+    endif
     set row = null
     set origin = null
     set pressed = null

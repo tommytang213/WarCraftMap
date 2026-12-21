@@ -462,6 +462,35 @@ class NativeReceiptTests(unittest.TestCase):
         self.assertEqual(compare(v35, v35), [])
         v36 = v35.replace("48:0:1,2,1,0,1","48:0:3,3,1,1,1,0").replace("35,96","36,96")
         self.assertEqual(compare(v36, v36), [])
+        def expand_opening(text, closed="00", fulfilled="00", dates="0,0"):
+            return (text.replace(f"{charts}," + "0"*26, f"{charts}," + "0"*26 + closed)
+                    .replace("34:0:0,"+"0"*26+",0"*26, "34:0:0,"+"0"*26+fulfilled+",0"*26+","+dates)
+                    .replace("9:0:"+"0,"*45+"0", "9:0:"+"0,"*48+"0")
+                    .replace("36,96","37,96"))
+
+        v37 = expand_opening(v36)
+        self.assertEqual(compare(v37, v37), [])
+        completed = expand_opening(v36, "11", "10", "12,0")
+        self.assertEqual([part[0] for part in compare(v37,completed)], [(32,0),(34,0)])
+        self.assertEqual(last_snapshot(completed)[32,0].split(",")[-1][-2:],"11")
+        self.assertEqual(last_snapshot(completed)[34,0].split(",")[1][-2:],"10")
+        for malformed in (v37.replace("37,96","36,96"), v36.replace("36,96","37,96")):
+            with self.assertRaisesRegex(ValueError, "freight slots"):
+                last_snapshot(malformed)
+        with self.assertRaisesRegex(ValueError, "fulfilled freight"):
+            last_snapshot(expand_opening(v36, "01", "10", "12,0"))
+        with self.assertRaisesRegex(ValueError, "dated campaign"):
+            last_snapshot(v37.replace("9:0:"+"0,"*48+"0", "9:0:"+"0,"*45+"0"))
+        with self.assertRaisesRegex(ValueError, "dated campaign"):
+            last_snapshot(v36.replace("9:0:"+"0,"*45+"0", "9:0:"+"0,"*48+"0"))
+        late = v37.replace("99:0:37,96","7:259:255=511,256=513,257=-1,259=519,0\n[#40] 99:0:37,97")
+        self.assertEqual(last_snapshot(late)[7,259],"255=511,256=513,257=-1,259=519,0")
+        self.assertEqual([part[0] for part in compare(late,late.replace("259=519","259=518"))],[(7,259)])
+        for bad in (late.replace("259=519","259=513"),late.replace("257=-1","256=-1"),
+                    late.replace("255=511","250=500"),late.replace("7:259:","7:260:"),
+                    late.replace("259=519,0","259=519,1")):
+            with self.assertRaisesRegex(ValueError, "personal story outcome"):
+                last_snapshot(bad)
         for field in ("3,3,1,1,0,0", "2,3,1,1,0,0", "3,3,1,1,1,1"):
             with self.assertRaisesRegex(ValueError, "survey receipt"):
                 last_snapshot(v36.replace("3,3,1,1,1,0",field))
@@ -501,8 +530,8 @@ class NativeReceiptTests(unittest.TestCase):
         source = Path(__file__).resolve().parents[1] / "src/audit.j"
         seen = {}
         g = dict(WC3PocBranchStudyCount=10, WC3PocBranchStudyDone=defaultdict(bool,{10:True,41:True}),
-                 WC3PocDispatchCount=26, WC3PocDispatchFulfilled=defaultdict(bool,{26:True,89:True}),
-                 WC3PocDispatchRenewAfter=defaultdict(int,{26:12,89:18}),
+                 WC3PocDispatchCount=28, WC3PocDispatchFulfilled=defaultdict(bool,{26:True,91:True,92:True}),
+                 WC3PocDispatchRenewAfter=defaultdict(int,{26:12,91:18,92:23}),
                  WC3PocDispatchRenewing=defaultdict(bool,{1:True}), I2S=str,
                  WC3Poc_AuditRow=lambda p,k,n,data:seen.update({(p,k,n):data}))
         run_functions(g,[(source,"WC3Poc_"+name) for name in
@@ -511,6 +540,6 @@ class NativeReceiptTests(unittest.TestCase):
         g["WC3Poc_AuditStandingFreight"](1,1)
         self.assertEqual(seen[(1,44,0)],"0000000010")
         values=seen[(1,34,0)].split(",")
-        self.assertEqual(len(values),28)
-        self.assertEqual(values[0:2],["1","0"*24+"10"])
-        self.assertEqual(values[-2:],["18","0"])
+        self.assertEqual(len(values),30)
+        self.assertEqual(values[0:2],["1","0"*26+"11"])
+        self.assertEqual(values[-2:],["18","23"])

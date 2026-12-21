@@ -178,7 +178,7 @@ function WC3Poc_GearUiInit takes trigger click returns nothing
         call BlzFrameSetSize(WC3PocGearUiButton[n], 0.035, 0.024)
         call BlzFrameSetText(WC3PocGearUiButton[n], WC3Poc_GearUiLabel(n))
         call BlzFrameSetLevel(WC3PocGearUiButton[n], 6)
-        call BlzTriggerRegisterFrameEvent(click, WC3PocGearUiButton[n], FRAMEEVENT_CONTROL_CLICK)
+        call WC3Poc_InvViewBindFrame(click, WC3PocGearUiButton[n])
         set n = n + 1
     endloop
     call BlzFrameSetVisible(WC3PocSatchelUiIssue, false)

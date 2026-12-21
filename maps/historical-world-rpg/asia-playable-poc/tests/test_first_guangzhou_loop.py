@@ -65,6 +65,7 @@ class GuangzhouInWorldLoop(unittest.TestCase):
                    WC3Poc_OriginalYardAccess=lambda *_: self.fail("No original yard appears in this wharf fixture"),
                    GetOwningPlayer=scene.owners.get, WC3PocQuestNpcReady=True, WC3PocQuestNpcUnit=defaultdict(lambda:None,{1:"clerk"}),
                    WC3PocQuestNpcPort=defaultdict(int), WC3PocPortCount=11, IsUnitHidden=lambda _:False,
+                   Player=int, PLAYER_NEUTRAL_PASSIVE=15,
                    WC3Poc_PortVisitorValid=lambda u:u in ("hero","other","ship"),
                    WC3Poc_UsesBerth=lambda u:u=="ship", GetUnitX=lambda u:xy[u][0], GetUnitY=lambda u:xy[u][1],
                    WC3Poc_PortDistance=lambda u,port,naval:(xy[u][0]-(700 if naval else 0))**2+xy[u][1]**2,

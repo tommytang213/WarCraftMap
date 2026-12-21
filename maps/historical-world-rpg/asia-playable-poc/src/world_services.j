@@ -2,7 +2,7 @@
 // Keep the effects in existing validated gameplay handlers.
 function WC3Poc_WorldSiteAt takes unit which returns integer
     local integer n = 0
-    if which == null or WC3PocWorldObject == null or GetUnitTypeId(which) == 0 or GetWidgetLife(which) <= 0.405 then
+    if which == null or WC3PocWorldObject == null or GetUnitTypeId(which) == 0 or GetWidgetLife(which) <= 0.405 or IsUnitHidden(which) then
         return 0
     endif
     set n = LoadInteger(WC3PocWorldObject, GetHandleId(which), 0)
@@ -762,14 +762,22 @@ function WC3Poc_WorldServicesInit takes nothing returns nothing
     endif
     set WC3PocWorldRouteHook = CreateTrigger()
     call TriggerAddAction(WC3PocWorldRouteHook, function WC3Poc_WorldRoute)
-    set WC3PocWorldPrompt = BlzCreateFrame("ScriptDialogButton", BlzGetOriginFrame(ORIGIN_FRAME_GAME_UI, 0), 0, 98)
+    if WC3PocUiHeading != null and use != null then
+        set WC3PocWorldPrompt = BlzCreateFrame("ScriptDialogButton", BlzGetOriginFrame(ORIGIN_FRAME_GAME_UI, 0), 0, 98)
+    endif
     if WC3PocWorldPrompt != null then
         call BlzFrameSetAbsPoint(WC3PocWorldPrompt, FRAMEPOINT_BOTTOM, 0.413, 0.159)
         call BlzFrameSetSize(WC3PocWorldPrompt, 0.19, 0.034)
         call BlzFrameSetVisible(WC3PocWorldPrompt, false)
-        call BlzTriggerRegisterFrameEvent(use, WC3PocWorldPrompt, FRAMEEVENT_CONTROL_CLICK)
-        call TriggerAddAction(use, function WC3Poc_WorldPromptClick)
-        call TimerStart(CreateTimer(), 0.25, true, function WC3Poc_WorldUpdatePrompt)
+        if BlzTriggerRegisterFrameEvent(use, WC3PocWorldPrompt, FRAMEEVENT_CONTROL_CLICK) != null and TriggerAddAction(use, function WC3Poc_WorldPromptClick) != null then
+            call TimerStart(CreateTimer(), 0.25, true, function WC3Poc_WorldUpdatePrompt)
+        else
+            call BlzDestroyFrame(WC3PocWorldPrompt)
+            set WC3PocWorldPrompt = null
+        endif
+    endif
+    if WC3PocWorldPrompt == null and use != null then
+        call DestroyTrigger(use)
     endif
     loop
         exitwhen i >= 12

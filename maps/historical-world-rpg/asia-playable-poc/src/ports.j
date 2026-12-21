@@ -155,12 +155,23 @@ function WC3Poc_LocalPort takes player p returns integer
     endif
     // Work at the stated site with the exact actor. Do not fall through
     // to a distant companion or switch ports while a job quote is open.
-    if port > 0 and contact != null and contact == WC3PocOriginalYard[port] and not WC3Poc_OriginalYardAccess(p, port, contact) then
+    if port <= 0 or contact == null or GetWidgetLife(contact) <= 0.405 or GetUnitTypeId(contact) == 0 or IsUnitHidden(contact) then
         set actor = null
         set contact = null
         return 0
     endif
-    if port > 0 and contact != null and GetWidgetLife(contact) > 0.405 and GetUnitTypeId(contact) != 0 and actor != null and WC3Poc_FindPortMatching(p, actor, port) == port then
+    if contact == WC3PocOriginalYard[port] then
+        if not WC3Poc_OriginalYardAccess(p, port, contact) then
+            set actor = null
+            set contact = null
+            return 0
+        endif
+    elseif GetOwningPlayer(contact) != Player(PLAYER_NEUTRAL_PASSIVE) then
+        set actor = null
+        set contact = null
+        return 0
+    endif
+    if actor != null and WC3Poc_FindPortMatching(p, actor, port) == port then
         if WC3Poc_UsesBerth(actor) and WC3PocWorldRole[site] < WC3PocWorldCouncil and WC3Poc_PortDistance(actor, port, true) <= 32400.0 then
             set actor = null
             set contact = null
@@ -402,7 +413,7 @@ function WC3Poc_QuestNpcNear takes player p, unit npc, unit actor, integer port 
     if port < 1 or port > WC3PocPortCount or npc == null or actor == null or npc == actor then
         return false
     endif
-    if npc != WC3PocQuestNpcUnit[port] or GetUnitTypeId(npc) == 0 or GetWidgetLife(npc) <= 0.405 or IsUnitHidden(npc) then
+    if npc != WC3PocQuestNpcUnit[port] or GetUnitTypeId(npc) == 0 or GetWidgetLife(npc) <= 0.405 or IsUnitHidden(npc) or GetOwningPlayer(npc) != Player(PLAYER_NEUTRAL_PASSIVE) then
         return false
     endif
     if GetOwningPlayer(actor) != p or not WC3Poc_PortVisitorValid(actor) then

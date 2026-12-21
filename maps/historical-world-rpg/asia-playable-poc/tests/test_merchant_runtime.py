@@ -239,6 +239,66 @@ class MerchantRuntimeTests(unittest.TestCase):
         self.assertEqual(self.s["WC3PocMerchantProfit"][0],60)
         self.assertEqual(self.s["WC3PocMerchantRoutes"],{(0,276):3,(0,284):1})
 
+    def _play_opening_freight_followup(self, story, location):
+        s = self.s
+        n = story["id"]
+        side = int(n == 259)
+        branch = 2*n+side
+        route = story["routes"][side]
+        fields = ("StoryRotation StoryPort StoryTitle StoryOutcome StoryDestination CurrentStory CurrentBranch "
+                  "StoryTraveler StoryPreferredTraveler QuestNpcActor StoryCostGold StoryCostLumber "
+                  "StoryRewardGold StoryRewardLumber StoryRespect StoryLabel StoryImpactType StoryImpactGood "
+                  "StoryRepairDeadline StoryRepairEpisode StoryImpactSettled StoryWorldBranch")
+        s.update({"WC3Poc"+name:defaultdict(int) for name in fields.split()})
+        s.update(WC3PocStoryCount=259, WC3PocQuestNpcReady=True,
+                 GetUnitTypeId=lambda _:1, WC3Poc_CrewBondCredit=lambda *_:None,
+                 WC3Poc_QuestNpcSessionPort=lambda *_:location[0])
+        traveler = "same original captain"
+        s["WC3PocQuestNpcActor"][0] = traveler
+        s["WC3PocStoryPort"][n] = story["port"]
+        s["WC3PocStoryTitle"][n] = story["title"]
+        for symbol, field in (("Destination","destination"),("Outcome","outcome"),
+                              ("CostGold","costGold"),("CostLumber","costLumber"),("RewardGold","rewardGold"),
+                              ("RewardLumber","rewardLumber"),("Respect","reputation"),("Label","label")):
+            s["WC3PocStory"+symbol][branch] = route[field]
+        impact = route["impact"]["kind"]
+        self.assertEqual(impact, "demand" if side else "offer")
+        s["WC3PocStoryImpactType"][branch] = 2 if side else 1
+        s["WC3PocStoryImpactGood"][branch] = route["impact"]["good"]
+
+        def find(p, unit, destination):
+            if unit != traveler or destination != location[0]:
+                return 0
+            s["WC3PocPortVisitor"][p] = unit
+            return destination
+
+        s["WC3Poc_FindPortMatching"] = find
+        run_functions(s,[(SRC/"ports.j","WC3Poc_"+name) for name in
+                         ("StoryIsOffered","StoryPreview","StoryPick","StoryImpactText","StoryApplyImpact","StoryClose")])
+        market = f"WC3Poc{impact.capitalize()}Cap"
+        key = route["destination"]*16+route["impact"]["good"]
+        cap, paid = s[market][key], self.cash
+        self.assertEqual(location[0], story["port"])
+        self.assertTrue(s["WC3Poc_StoryPreview"](0,0,n))
+        s["WC3Poc_StoryPick"](0,0,side)
+        self.assertEqual(s["WC3PocCurrentBranch"][0],branch)
+        self.assertEqual(s["WC3PocStoryTraveler"][0],traveler)
+        self.assertEqual(self.cash,paid-route["costGold"])
+        location[0] = route["destination"]
+        s["WC3PocQuestNpcActor"][0] = "another captain"
+        s["WC3Poc_StoryClose"](0,0,True)
+        self.assertEqual(s[market][key],cap)
+        self.assertEqual(self.cash,paid-route["costGold"])
+        s["WC3PocQuestNpcActor"][0] = traveler
+        s["WC3Poc_StoryClose"](0,0,True)
+        s["WC3Poc_StoryClose"](0,0,True)
+        self.assertEqual(s[market][key],cap+1)
+        self.assertEqual(s["WC3PocStoryWorldBranch"][n],branch)
+        self.assertEqual(s["WC3PocStoryResult"][s["WC3Poc_StoryResultIndex"](0,n)],branch)
+        self.assertEqual(self.cash,paid-route["costGold"]+route["rewardGold"])
+        location[0] = story["port"]
+        self.assertFalse(s["WC3Poc_StoryPreview"](0,0,n))
+
     def test_all_authored_bonded_routes_close_once_from_real_market_purchases(self):
         import json
         import tempfile
@@ -355,6 +415,7 @@ class MerchantRuntimeTests(unittest.TestCase):
                         s["WC3PocCouncilRounds"]+=7
                         s["WC3PocMarketOffer"][landing]=0
                         self.assertFalse(s["WC3Poc_DispatchRenewable"](0,contract["id"]))
+                        self._play_opening_freight_followup(opening_story, location)
                     if contract.get("study"):
                         renewable=s["WC3Poc_DispatchRenewable"]
                         s["WC3PocResearchStage"][0]=2

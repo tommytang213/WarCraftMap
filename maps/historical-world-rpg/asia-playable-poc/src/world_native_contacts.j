@@ -60,9 +60,30 @@ function WC3Poc_NativeServiceSale takes nothing returns nothing
     call WC3Poc_NativeServiceCommand(GetSellingUnit(), GetBuyingUnit(), GetSoldItem())
 endfunction
 
+// Do not stock a token until the site can actually handle its purchase.
+function WC3Poc_NativeServiceListener takes unit contact returns boolean
+    local trigger sold = CreateTrigger()
+    local boolean listening = false
+    if sold != null then
+        if TriggerRegisterUnitEvent(sold, contact, EVENT_UNIT_SELL_ITEM) != null and TriggerAddAction(sold, function WC3Poc_NativeServiceSale) != null then
+            set listening = true
+        else
+            call DestroyTrigger(sold)
+        endif
+    endif
+    set sold = null
+    return listening
+endfunction
+
 // Exclusively called for two designated sites by the private fixture.
 function WC3Poc_NativeServiceSetup takes unit contact, integer raw returns nothing
-    local trigger sold = null
+    local integer site = WC3Poc_WorldSiteAt(contact)
+    if site <= 0 or WC3PocWorldPort[site] != 1 then
+        return
+    endif
+    if (raw != 'ZQTK' or WC3PocWorldRole[site] != WC3PocWorldQuest) and (raw != 'ZQFR' or WC3PocWorldRole[site] != WC3PocWorldWharf) then
+        return
+    endif
     if not UnitAddAbility(contact, 'Aneu') then
         return
     endif
@@ -70,10 +91,11 @@ function WC3Poc_NativeServiceSetup takes unit contact, integer raw returns nothi
         call UnitRemoveAbility(contact, 'Aneu')
         return
     endif
-    set sold = CreateTrigger()
-    call TriggerRegisterUnitEvent(sold, contact, EVENT_UNIT_SELL_ITEM)
-    call TriggerAddAction(sold, function WC3Poc_NativeServiceSale)
+    if not WC3Poc_NativeServiceListener(contact) then
+        call UnitRemoveAbility(contact, 'Apit')
+        call UnitRemoveAbility(contact, 'Aneu')
+        return
+    endif
     call PauseUnit(contact, false)
     call AddItemToStock(contact, raw, 1, 1)
-    set sold = null
 endfunction

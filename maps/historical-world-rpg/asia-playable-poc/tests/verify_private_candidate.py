@@ -141,6 +141,29 @@ def verify_no_expansion_modal(war3map_j: bytes):
             queue.append(dependency)
 
 
+def verify_world_entry_points(jass):
+    """Check the actual world-gear archive; do not infer rendered controls."""
+    require(not re.search(rb"(?m)^\s*set\s+WC3PocHarborButton\s*=\s*(?!null\b)\w", jass)
+            and not re.search(rb"\bfunction\s+WC3Poc_HarborButtonClick\s*\)", jass),
+            "global Harbor launcher is still installed")
+    require(b"WC3Poc_NativeServiceSetup" not in jass,
+            "unverified native shop fixture is installed")
+    functions = dict(re.findall(rb"(?ms)^function\s+(\w+)\s+takes[^\n]*\n(.*?)^endfunction\b", jass))
+    witnesses = {
+        b"WorldServicesInit": (b"function WC3Poc_WorldPromptClick", b"EVENT_PLAYER_UNIT_SELECTED"),
+        b"WorldPromptClick": (b"WC3Poc_WorldSiteAt", b"WC3Poc_WorldOpen"),
+        b"WorldOpen": (b"WC3Poc_WorldActorAllowed", b"WC3Poc_QuestNpcInteract", b"WC3Poc_WorldSiteView"),
+        b"WorldAction": (b"WC3Poc_WorldActorAllowed", b"WC3Poc_FreightMenuShow"),
+        b"FreightFollowupLead": (b"WC3Poc_QuestNpcNear", b"PingMinimapForPlayer"),
+    }
+    for name, needed in witnesses.items():
+        body = functions.get(b"WC3Poc_"+name, b"")
+        require(all(token in body for token in needed),
+                f"packed local entry point incomplete: {name.decode('ascii')}")
+    return {"globalHarborLauncher": "absent", "localServiceBindings": "present",
+            "nativeShopFixture": "absent", "renderedControls": "not_run"}
+
+
 def calendar_pacing(jass):
     """Measure authored dates against the verified original daily tick."""
     timers = re.findall(rb"(?m)^\s*call TriggerRegisterTimerEventPeriodic\(gg_trg_MeiGuoYiTian,([0-9.]+)\)\s*$", jass)
@@ -383,11 +406,14 @@ def verify(candidate, expected_sha, ports, recruits=(), fronts=(), marches=(), f
     require(reachable == len(naval_points),
             f"only {reachable} of {len(naval_points)} moorings share a 3-cell water route")
     verify_no_expansion_modal(jass)
+    world_entry_points = None
+    if b"function WC3Poc_BootStep " in jass:
+        world_entry_points = verify_world_entry_points(jass)
     starter_cards = None
     if starts:
         starter_cards = verify_starter_actions(*(mpq.read(n) for n in NATIVE_MEMBERS), mpq.read("war3map.w3u"))
     return {"candidateSha256": actual_sha, "portPointsChecked": len(points), "recruitSpawnsChecked": len(recruits), "landFrontsChecked": len(fronts), "overlandMarchesChecked": len(marches),
-            "navalMooringsChecked": len(naval_points), "connectedMoorings": reachable, "startingWaterLanes": starts, "starterCommandCards": starter_cards, "openingFreightCorridors":open_freight, "convoyStaticCorridors": corridors, "surveyStaticCorridors": surveys, "archiveJassTerrainPathing": "pass", "originalNonTerminalGoalsChecked": goals, "calendarPacing": calendar_pacing(jass), "nativeReforged": "not_run"}
+            "navalMooringsChecked": len(naval_points), "connectedMoorings": reachable, "startingWaterLanes": starts, "starterCommandCards": starter_cards, "worldEntryPoints": world_entry_points, "openingFreightCorridors":open_freight, "convoyStaticCorridors": corridors, "surveyStaticCorridors": surveys, "archiveJassTerrainPathing": "pass", "originalNonTerminalGoalsChecked": goals, "calendarPacing": calendar_pacing(jass), "nativeReforged": "not_run"}
 
 
 if __name__ == "__main__":

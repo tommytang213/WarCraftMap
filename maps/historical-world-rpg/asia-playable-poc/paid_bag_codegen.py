@@ -142,7 +142,7 @@ def paid_inventory_ui(satchel, gear, sheet):
         call BlzFrameSetSize(WC3PocBagPageButton[n], 0.038, 0.021)
         call BlzFrameSetText(WC3PocBagPageButton[n], I2S(n + 1))
         call BlzFrameSetLevel(WC3PocBagPageButton[n], 6)
-        call BlzTriggerRegisterFrameEvent(click, WC3PocBagPageButton[n], FRAMEEVENT_CONTROL_CLICK)
+        call WC3Poc_InvViewBindFrame(click, WC3PocBagPageButton[n])
         set n = n + 1
     endloop
     set n = 0
@@ -216,6 +216,6 @@ def paid_supply_ui(satchel):
     call BlzFrameSetSize(WC3PocSupplyUseButton, 0.120, 0.021)
     call BlzFrameSetText(WC3PocSupplyUseButton, "Use one portion")
     call BlzFrameSetLevel(WC3PocSupplyUseButton, 6)
-    call BlzTriggerRegisterFrameEvent(click, WC3PocSupplyUseButton, FRAMEEVENT_CONTROL_CLICK)
+    call WC3Poc_InvViewBindFrame(click, WC3PocSupplyUseButton)
     set WC3PocSatchelUiReady = true"""))
     return satchel

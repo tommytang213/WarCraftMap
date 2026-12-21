@@ -42,8 +42,8 @@ def wire(sheet, satchel):
             call BlzFrameSetAbsPoint(WC3PocInvViewButton[n], FRAMEPOINT_TOPLEFT, x + 0.026, y)
         else
             call BlzFrameSetVisible(art, false)"""),
-        (b"    call WC3Poc_SatchelUiInit(click)\n    call TriggerAddAction",
-         b"    call WC3Poc_SatchelUiInit(click)\n    if WC3PocSatchelUiReady then\n        call WC3Poc_GearUiInit(click)\n    endif\n    call TriggerAddAction"),
+        (b"    call WC3Poc_SatchelUiInit(click)\n    if not WC3PocInvInputReady or TriggerAddAction",
+         b"    call WC3Poc_SatchelUiInit(click)\n    if WC3PocInvInputReady and WC3PocSatchelUiReady then\n        call WC3Poc_GearUiInit(click)\n    endif\n    set WC3PocInvInputReady = WC3PocInvInputReady and WC3PocSatchelUiReady and WC3PocGearUiReady\n    if not WC3PocInvInputReady or TriggerAddAction"),
     ])
     satchel = apply(satchel, [
         (b"    if WC3PocSatchelUiQuick[i] != null then\n        set hint",

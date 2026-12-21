@@ -30,7 +30,7 @@ class InventoryFrameBoot(unittest.TestCase):
         removed,notes=[],[]
         def unexpected(*_):
             self.fail("An unavailable panel must not mutate or hide other UI")
-        env=dict(WC3PocInvViewRoot="old root",GetPlayerId=int,
+        env=dict(WC3PocInvViewRoot="old root",WC3PocInvLauncher="sibling",WC3PocInvInputReady=True,GetPlayerId=int,
             DestroyTrigger=lambda t:removed.append(("trigger",t)),BlzDestroyFrame=lambda f:removed.append(("frame",f)),
             WC3Poc_Say=lambda p,s:notes.append((p,s)), WC3Poc_UiDismiss=unexpected, WC3Poc_InvQuoteClear=unexpected,
             WC3PocInvViewVisible={}, WC3PocInvViewCell={}, WC3Poc_InvViewRender=unexpected,
@@ -39,9 +39,26 @@ class InventoryFrameBoot(unittest.TestCase):
         env["WC3Poc_InvViewBootAbort"]("click","escape")
         env["WC3Poc_InvViewBootAbort"](None,None)
         env["WC3Poc_InvViewOpen"](0)
-        self.assertEqual(removed,[("trigger","click"),("trigger","escape"),("frame","old root")])
+        self.assertEqual(removed,[("trigger","click"),("trigger","escape"),("frame","sibling"),("frame","old root")])
+        self.assertFalse(env["WC3PocInvInputReady"])
+        self.assertIsNone(env["WC3PocInvLauncher"])
         self.assertIn("original inventory still works",notes[0][1])
         self.assertEqual(env["WC3PocInvViewVisible"],{})
+
+    def test_one_failed_frame_registration_stops_the_whole_sheet_from_opening(self):
+        bound=[]
+        def register(trigger,frame,event):
+            bound.append((trigger,frame,event))
+            return None if frame=="no receiver" else "event"
+        env=dict(WC3PocInvInputReady=True,FRAMEEVENT_CONTROL_CLICK=1,BlzTriggerRegisterFrameEvent=register)
+        run_functions(env,[(SRC.with_name("panel_nonmodal.j"),"WC3Poc_InvViewBindFrame")])
+        bind=env["WC3Poc_InvViewBindFrame"]
+        bind("receiver","healthy",)
+        self.assertTrue(env["WC3PocInvInputReady"])
+        bind("receiver","no receiver")
+        bind("receiver","later")
+        self.assertFalse(env["WC3PocInvInputReady"])
+        self.assertEqual(bound,[("receiver","healthy",1),("receiver","no receiver",1)])
 
     def test_the_native_cast_listener_is_registered_before_frame_setup(self):
         source=SRC.read_text().split("function WC3Poc_InvViewInit takes",1)[1]

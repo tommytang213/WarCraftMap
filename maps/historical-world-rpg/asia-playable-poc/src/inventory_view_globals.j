@@ -1,4 +1,5 @@
 // Insertion: in the generated map's main globals block.
+boolean WC3PocInvInputReady = false
 framehandle WC3PocInvViewRoot = null
 framehandle WC3PocInvViewHero = null
 framehandle WC3PocInvViewDetail = null

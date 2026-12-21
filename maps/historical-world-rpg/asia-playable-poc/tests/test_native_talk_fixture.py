@@ -80,6 +80,42 @@ class NativeTalkFixture(unittest.TestCase):
         self.assertEqual(self.env["WC3PocWorldContextSite"],{0:2})
         self.assertEqual(self.removed,["freight"]*5)
 
+    def test_fixture_does_not_open_unwired_or_nonmatching_shop(self):
+        events = []
+        state = {"shop":False, "stock":False, "listener":False}
+        self.env["WC3PocWorldPort"] = {1:1, 2:1}
+        self.env.update(
+            UnitAddAbility=lambda site,abi:events.append(("add",site,abi)) or state[{"Aneu":"shop","Apit":"stock"}[abi]],
+            UnitRemoveAbility=lambda *a:events.append(("remove",*a)),
+            WC3Poc_NativeServiceListener=lambda site:events.append(("listener",site)) or state["listener"],
+            PauseUnit=lambda *a:events.append(("pause",*a)),
+            AddItemToStock=lambda *a:events.append(("stock",*a)),
+        )
+        run_functions(self.env, [(ROOT/"src/world_native_contacts.j","WC3Poc_NativeServiceSetup")])
+        setup = self.env["WC3Poc_NativeServiceSetup"]
+        setup(None,"ZQTK")
+        setup("wharf","ZQTK")
+        self.env["WC3PocWorldPort"][2] = 6
+        setup("wharf","ZQFR")
+        self.assertEqual(events,[])
+        self.env["WC3PocWorldPort"][2] = 1
+        setup("wharf","ZQFR")
+        self.assertEqual(events,[("add","wharf","Aneu")])
+        events.clear()
+        state["shop"] = True
+        setup("wharf","ZQFR")
+        self.assertEqual(events[-1],("remove","wharf","Aneu"))
+        self.assertEqual(len(events),3)
+        events.clear()
+        state["stock"] = True
+        setup("wharf","ZQFR")
+        self.assertEqual(events[-3:],[("listener","wharf"),("remove","wharf","Apit"),("remove","wharf","Aneu")])
+        self.assertEqual(len(events),5)
+        events.clear()
+        state["listener"] = True
+        setup("wharf","ZQFR")
+        self.assertEqual(events[-3:],[("listener","wharf"),("pause","wharf",False),("stock","wharf","ZQFR",1,1)])
+
     def test_fixture_is_not_registered_or_stocked_in_current_candidate(self):
         self.assertNotIn("world_native_contacts.j", (ROOT / "build.py").read_text())
         for src in (ROOT / "src").glob("*.j"):

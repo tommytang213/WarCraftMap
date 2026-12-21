@@ -114,12 +114,12 @@ function WC3Poc_SatchelUiInit takes trigger click returns nothing
     call BlzFrameSetSize(WC3PocSatchelUiIssue, 0.095, 0.020)
     call BlzFrameSetText(WC3PocSatchelUiIssue, "Collect fixture item")
     call BlzFrameSetLevel(WC3PocSatchelUiIssue, 6)
-    call BlzTriggerRegisterFrameEvent(click, WC3PocSatchelUiIssue, FRAMEEVENT_CONTROL_CLICK)
+    call WC3Poc_InvViewBindFrame(click, WC3PocSatchelUiIssue)
     call BlzFrameSetAbsPoint(WC3PocSatchelUiRecover, FRAMEPOINT_TOPLEFT, 0.463, 0.240)
     call BlzFrameSetSize(WC3PocSatchelUiRecover, 0.095, 0.020)
     call BlzFrameSetText(WC3PocSatchelUiRecover, "Recover fixture item")
     call BlzFrameSetLevel(WC3PocSatchelUiRecover, 6)
-    call BlzTriggerRegisterFrameEvent(click, WC3PocSatchelUiRecover, FRAMEEVENT_CONTROL_CLICK)
+    call WC3Poc_InvViewBindFrame(click, WC3PocSatchelUiRecover)
     call BlzFrameSetAbsPoint(WC3PocSatchelUiHint, FRAMEPOINT_TOPLEFT, 0.367, 0.364)
     call BlzFrameSetSize(WC3PocSatchelUiHint, 0.244, 0.020)
     call BlzFrameSetScale(WC3PocSatchelUiHint, 0.76)
@@ -143,7 +143,7 @@ function WC3Poc_SatchelUiInit takes trigger click returns nothing
         call BlzFrameSetText(WC3PocSatchelUiCell[n], I2S(n + 7))
         call BlzFrameSetScale(WC3PocSatchelUiCell[n], 0.77)
         call BlzFrameSetLevel(WC3PocSatchelUiCell[n], 6)
-        call BlzTriggerRegisterFrameEvent(click, WC3PocSatchelUiCell[n], FRAMEEVENT_CONTROL_CLICK)
+        call WC3Poc_InvViewBindFrame(click, WC3PocSatchelUiCell[n])
         set n = n + 1
     endloop
     set WC3PocSatchelUiReady = true

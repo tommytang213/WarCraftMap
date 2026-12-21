@@ -119,7 +119,7 @@ def last_snapshot(text):
                            for n in (0, 2, 4))):
                 raise ValueError(f"invalid original milestone row: {label}")
         if label[0] == 32 and (label != (32, 0) or not re.fullmatch(
-                r"[01]{11},[01]{6},[01]{11},[01]{11},(?:[01]{22}|[01]{24}|[01]{26})", data)):
+                r"[01]{11},[01]{6},[01]{11},[01]{11},(?:[01]{22}|[01]{24}|[01]{26}|[01]{28})", data)):
             raise ValueError(f"invalid personal completion row: {label}")
         if label[0] == 33:
             if (label != (33, 0) or len(parts) != 3 or parts[1] not in {"0", "1"}
@@ -131,7 +131,7 @@ def last_snapshot(text):
                     or (clue > 0 and (actor == 0 or (waypoint == 1 and clue < 4)))):
                 raise ValueError(f"invalid active clue row: {label}")
         if label[0] == 34:
-            if (label not in STANDING_FREIGHT_ROWS or len(parts) not in {24,26,28} or parts[0] not in {"0","1"}
+            if (label not in STANDING_FREIGHT_ROWS or len(parts) not in {24,26,28,30} or parts[0] not in {"0","1"}
                     or not re.fullmatch(r"[01]+", parts[1]) or len(parts[1]) != len(parts) - 2 or not all(n.isdigit() for n in parts[2:])
                     or any((f=="0") != (int(n)==0) for f,n in zip(parts[1],parts[2:]))):
                 raise ValueError(f"invalid standing freight row: {label}")
@@ -233,7 +233,7 @@ def last_snapshot(text):
         active[label] = data
         if label == (99, 0):
             version = parts[0]
-            if version not in {str(n) for n in range(15, 37)}:
+            if version not in {str(n) for n in range(15, 38)}:
                 raise ValueError("incomplete native audit output")
             if (42, 0) in active and len(active[42, 0].split(",")[0]) != (25 if int(version) >= 33 else 21 if int(version) >= 29 else 15):
                 raise ValueError("accessory slots do not match receipt version")
@@ -280,17 +280,29 @@ def last_snapshot(text):
             if int(version) >= 21:
                 bonds = active[(32, 0)].split(",")[-1]
                 fulfilled = active[(34, 0)].split(",")[1]
-                supported_freight = ({26} if int(version) >= 30 else
+                supported_freight = ({28} if int(version) >= 37 else {26} if int(version) >= 30 else
                                      {22,24,26} if int(version) == 29 else {22})
                 if len(bonds) not in supported_freight or len(fulfilled) != len(bonds):
                     raise ValueError("freight slots do not match receipt version")
                 if int(version) >= 30 and any(f == "1" and c != "1" for c, f in zip(bonds, fulfilled)):
                     raise ValueError("fulfilled freight must have closed its initial booking")
+            if int(version) >= 37:
+                for (kind, end), row in active.items():
+                    if kind != 7:
+                        continue
+                    if end not in {*range(10, 251, 10), 259} or not re.fullmatch(r"(?:[1-9]\d{0,2}=(?:-1|[1-9]\d{0,2}),)+0", row):
+                        raise ValueError("invalid personal story outcome row")
+                    previous = (end // 10) * 10 if end == 259 else end - 10
+                    for entry in row.split(",")[:-1]:
+                        story, branch = map(int, entry.split("="))
+                        if not previous < story <= end or branch not in (-1, story * 2, story * 2 + 1):
+                            raise ValueError("invalid personal story outcome slot")
+                        previous = story
             fleet = {n for k,n in active if k == 46}
             if int(version) < 30 and fleet:
                 raise ValueError("fleet fitting rows require receipt version 30")
             if int(version) >= 30:
-                milestones = 45 if int(version) >= 32 else 44
+                milestones = 48 if int(version) >= 37 else 45 if int(version) >= 32 else 44
                 if not re.fullmatch(r"(?:[0-4],){" + str(milestones) + r"}0", active[(9, 0)]):
                     raise ValueError("incomplete dated campaign witness")
                 if fleet != {n for k,n in active if k == 5}:

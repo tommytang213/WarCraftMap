@@ -307,6 +307,11 @@ function WC3Poc_InvViewBootAbort takes trigger click, trigger escape returns not
     if escape != null then
         call DestroyTrigger(escape)
     endif
+    set WC3PocInvInputReady = false
+    if WC3PocInvLauncher != null then
+        call BlzDestroyFrame(WC3PocInvLauncher)
+        set WC3PocInvLauncher = null
+    endif
     if WC3PocInvViewRoot != null then
         call BlzDestroyFrame(WC3PocInvViewRoot)
         set WC3PocInvViewRoot = null
@@ -398,6 +403,7 @@ function WC3Poc_InvViewInit takes nothing returns nothing
     endif
     set click = CreateTrigger()
     set escape = CreateTrigger()
+    set WC3PocInvInputReady = click != null and escape != null
     loop
         exitwhen n >= 9
         if n == 0 then
@@ -443,7 +449,7 @@ function WC3Poc_InvViewInit takes nothing returns nothing
         call BlzFrameSetSize(WC3PocInvViewButton[n], 0.033, 0.024)
         call BlzFrameSetText(WC3PocInvViewButton[n], k)
         call BlzFrameSetLevel(WC3PocInvViewButton[n], 5)
-        call BlzTriggerRegisterFrameEvent(click, WC3PocInvViewButton[n], FRAMEEVENT_CONTROL_CLICK)
+        call WC3Poc_InvViewBindFrame(click, WC3PocInvViewButton[n])
         set n = n + 1
     endloop
     set WC3PocInvViewCycle = BlzCreateFrame("ScriptDialogButton", WC3PocInvViewRoot, 0, 6712)
@@ -462,7 +468,7 @@ function WC3Poc_InvViewInit takes nothing returns nothing
     call BlzFrameSetText(WC3PocInvViewCycle, "Next owned piece")
     call BlzFrameSetLevel(WC3PocInvViewCycle, 5)
     call BlzFrameSetVisible(WC3PocInvViewCycle, false)
-    call BlzTriggerRegisterFrameEvent(click, WC3PocInvViewCycle, FRAMEEVENT_CONTROL_CLICK)
+    call WC3Poc_InvViewBindFrame(click, WC3PocInvViewCycle)
     set n = 0
     loop
         exitwhen n > 1
@@ -471,7 +477,7 @@ function WC3Poc_InvViewInit takes nothing returns nothing
         call BlzFrameSetText(WC3PocInvViewConfirm[n], "Apply equipment")
         call BlzFrameSetLevel(WC3PocInvViewConfirm[n], 5)
         call BlzFrameSetVisible(WC3PocInvViewConfirm[n], false)
-        call BlzTriggerRegisterFrameEvent(click, WC3PocInvViewConfirm[n], FRAMEEVENT_CONTROL_CLICK)
+        call WC3Poc_InvViewBindFrame(click, WC3PocInvViewConfirm[n])
         set n = n + 1
     endloop
     set WC3PocInvViewCloseButton = BlzCreateFrame("ScriptDialogButton", WC3PocInvViewRoot, 0, 6710)
@@ -487,11 +493,13 @@ function WC3Poc_InvViewInit takes nothing returns nothing
     call BlzFrameSetSize(WC3PocInvViewCloseButton, 0.049, 0.026)
     call BlzFrameSetText(WC3PocInvViewCloseButton, "Harbor inventory caption 14")
     call BlzFrameSetLevel(WC3PocInvViewCloseButton, 5)
-    call BlzTriggerRegisterFrameEvent(click, WC3PocInvViewCloseButton, FRAMEEVENT_CONTROL_CLICK)
+    call WC3Poc_InvViewBindFrame(click, WC3PocInvViewCloseButton)
     loop
         exitwhen i >= 12
         if GetPlayerController(Player(i)) == MAP_CONTROL_USER and GetPlayerSlotState(Player(i)) == PLAYER_SLOT_STATE_PLAYING then
-            call BlzTriggerRegisterPlayerKeyEvent(escape, Player(i), OSKEY_ESCAPE, 0, true)
+            if WC3PocInvInputReady and BlzTriggerRegisterPlayerKeyEvent(escape, Player(i), OSKEY_ESCAPE, 0, true) == null then
+                set WC3PocInvInputReady = false
+            endif
         endif
         set i = i + 1
     endloop
@@ -501,11 +509,13 @@ function WC3Poc_InvViewInit takes nothing returns nothing
         call BlzFrameSetSize(WC3PocInvLauncher, 0.080, 0.031)
         call BlzFrameSetText(WC3PocInvLauncher, "Hero equipment and bag")
         call BlzFrameSetVisible(WC3PocInvLauncher, false)
-        call BlzTriggerRegisterFrameEvent(click, WC3PocInvLauncher, FRAMEEVENT_CONTROL_CLICK)
+        call WC3Poc_InvViewBindFrame(click, WC3PocInvLauncher)
     endif
-    call TriggerAddAction(click, function WC3Poc_InvViewClick)
-    call TriggerAddAction(escape, function WC3Poc_InvViewEscape)
-    call TimerStart(CreateTimer(), 0.50, true, function WC3Poc_InvViewRefreshOpen)
+    if not WC3PocInvInputReady or TriggerAddAction(click, function WC3Poc_InvViewClick) == null or TriggerAddAction(escape, function WC3Poc_InvViewEscape) == null then
+        call WC3Poc_InvViewBootAbort(click, escape)
+    else
+        call TimerStart(CreateTimer(), 0.50, true, function WC3Poc_InvViewRefreshOpen)
+    endif
     set art = null
     set origin = null
     set click = null

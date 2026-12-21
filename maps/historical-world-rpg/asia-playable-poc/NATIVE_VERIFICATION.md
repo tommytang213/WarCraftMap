@@ -12,32 +12,48 @@ client before testing. If the client cannot open the exact candidate as a
 normal custom game, stop there and capture that failure; static compilation
 cannot replace this check.
 
-## Run 1: normal opening and meaningful resume
+## Run 1: original opening, visible controls and meaningful resume
+
+The previous handoff darkened the map and blocked selection without a
+visible interactive view. Reproducing and clearing that specific failure in
+Reforged is a handoff gate, not something an offline test or a prior waiver
+can satisfy. Also keep the isolated settlement command-card fixture below
+separate from the normal-candidate test.
 
 Timebox the first observation to 90 minutes of ordinary play, not the
-whole acceptance suite. Use no cheats, debug grants, or accelerated
-clock. Record first times and outcomes, not just whether menus exist.
+whole acceptance suite. Use no cheats, debug grants or accelerated clock.
+Record first times and outcomes, not just whether a control exists.
 
 1. Start with an original captain at a normal difficulty. Verify the
-   original setup remains reachable, then open `-harbor menu`. Look for
-   clipped or untranslated Traditional Chinese, an involuntary pause, or
-   an unusable command. Make one original transaction or quest and note
-   its actual reward.
-2. Play a Guangzhou opening, then take the exact courier on a port story
-   or freight voyage. Visit another harbor under normal orders. Compare
-   buy/sell prices, gold after costs, stock, source of reward, and travel
-   time. Try finishing with the wrong unit first. Neither this nor
-   reopening a different menu may settle the voyage.
-3. Save with a meaningful obligation in progress: use a real bound
-   carrier, nonzero cargo, money and some recorded trust. Capture a full
-   `-logbook audit` immediately before saving. Exit the client fully,
-   reopen it, and load the native save. Capture the second audit before
-   making any gameplay changes. Then finish the same obligation once
-   and reject a repeat payout. Reopening the map as a new custom game
-   does not count.
-4. Report any sustained lull: what the player could do, how long it took,
-   and whether useful choices were visible. Do not count elapsed in-game
-   years, idle waits, or debug-advanced dates as authored playtime.
+   original setup remains reachable. Select and command the starting
+   captain and original ship before, during and after the first marker.
+   Neither selecting a unit nor simply walking into a port should mask
+   the world, pause the game, move the unit or open a panel.
+2. At a real wharf, access local freight with the tested in-world control.
+   Verify the expected view is visible, selecting Back returns to live
+   play, and you can immediately select and issue orders to another unit.
+   Repeat at the actual receiving clerk; also check pressing Escape and
+   trying again. If the background darkens without visible actionable
+   controls or selection stays blocked, fail the run and record the first
+   exact action that produces it. No player-facing step may require typing
+   a chat command or navigating a catch-all menu.
+3. Complete one original transaction or quest and note its actual reward.
+   Then complete one of the two starting freight routes aboard the original
+   ship. Compare gold after costs, stock, trust and travel time. Attempt
+   settlement with the wrong ship first. After successful delivery, check
+   that the wharf closes to the map and marks the real receiving clerk.
+   Visit the clerk with your captain, confirm the new localized story is
+   easy to find, choose a branch and verify its stated market consequence.
+4. Save with a meaningful obligation in progress: use a real bound
+   carrier, nonzero cargo, money and some recorded trust. For developer
+   diagnostics only, capture the full `-logbook audit` just before saving.
+   Exit the client fully, reopen it and load the native save. Capture the
+   second audit before making gameplay changes. Then finish the
+   obligation once and reject a repeat payout. A new custom game does
+   not count. This diagnostic is not required to play.
+5. Log sustained lulls, untranslated or clipped Traditional Chinese,
+   travel and actual choices. Do not equate elapsed in-game years, idle
+   waits or debug-advanced dates with authored playtime.
 
 ## Follow-up runs: use checkpoints, not repetitive fresh openings
 
@@ -69,9 +85,11 @@ resumed action still works.
 
 Record result as **passed**, **failed**, or **not run** for each witness,
 with reproduction and expected vs observed results for failures. Record
-blocking conditions plainly. Do not hand off for routine QA; deliver only
-after the agreed offline verification and independent exact-source review pass.
-The owner waived native testing for this handoff; label it not run.
+blocking conditions plainly. Do not hand off for routine QA. The earlier waiver predates the observed
+input blocker and is not approval to ship an unverified fix. Deliver only
+after exact-source offline checks, independent review and the applicable
+native blocker checks pass. Untested save or multiplayer cases must still
+be labeled not run.
 
 Receipt v32 checks all 26 dispatch slots, all 45 dated outcomes, exact
 specialist institutions, autonomous member orders, and variants/fittings
@@ -87,6 +105,12 @@ It also reports the one-time added granary storage at every port.
 The comparison tool detects incorrect ship variants and capacity
 without a recorded granary. Parser fixtures and deterministic rebuilds
 are not evidence that a Reforged save reloaded these states.
+
+Receipt version 37 includes both opening freight contracts in the 28-slot
+closed and fulfilled ledgers. The comparator distinguishes 28-slot v37
+from 26-slot v34–v36 and rejects a fulfilled voyage whose booking is open.
+It also checks all 48 dated events and verifies that saved story outcomes
+match their own branch IDs, including the extension beyond story 255.
 
 ## Isolated settlement command-card check
 

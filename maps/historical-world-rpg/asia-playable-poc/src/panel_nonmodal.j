@@ -108,3 +108,12 @@ function WC3Poc_UiFindButton takes integer i, framehandle clicked returns intege
     endloop
     return -1
 endfunction
+
+
+// All character-sheet controls share one registration result. A partial
+// sheet must not open even when its frame tree was created successfully.
+function WC3Poc_InvViewBindFrame takes trigger click, framehandle source returns nothing
+    if WC3PocInvInputReady and (click == null or source == null or BlzTriggerRegisterFrameEvent(click, source, FRAMEEVENT_CONTROL_CLICK) == null) then
+        set WC3PocInvInputReady = false
+    endif
+endfunction

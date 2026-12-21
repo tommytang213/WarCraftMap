@@ -120,4 +120,10 @@ class NonmodalPanelTests(unittest.TestCase):
         self.assertIsNone(self.s["WC3PocUiHeading"])
         self.assertIsNone(self.s["WC3PocUiCover"])
         init=(SRC/"panel.j").read_text().split("function WC3Poc_UiInit takes",1)[1].split("endfunction",1)[0]
-        self.assertEqual(init.count("call WC3Poc_UiBootAbort(pressed, escape)"),4)
+        self.assertEqual(init.count("call WC3Poc_UiBootAbort(pressed, escape)"),7)
+        for guard in ("if BlzTriggerRegisterFrameEvent", "if BlzTriggerRegisterPlayerKeyEvent",
+                      "if TriggerAddAction(pressed, function WC3Poc_UiFrameClick)"):
+            path = init.split(guard, 1)[1]
+            self.assertLess(path.index("== null"),path.index("call WC3Poc_UiBootAbort"))
+        self.s["WC3Poc_UiBootAbort"](None,None)
+        self.assertNotIn(None,removed)

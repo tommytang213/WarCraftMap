@@ -29,7 +29,8 @@ class JournalWorldSeparation(unittest.TestCase):
             WC3Poc_OriginalShipAtBerth=lambda _p,u,port:u=="old junk" and port==1,
             WC3Poc_OriginalShipDock=legacy_dock, WC3Poc_DockShow=lambda *args:calls.append(args),
             WC3Poc_FindPort=lambda *_:1, WC3Poc_FindPortMatching=lambda *_:1,
-            GetWidgetLife=lambda _:10., GetUnitTypeId=lambda _:1, GetUnitX=lambda _:0., GetUnitY=lambda _:0.)
+            GetWidgetLife=lambda _:10., GetUnitTypeId=lambda _:1, GetUnitX=lambda _:0., GetUnitY=lambda _:0.,
+            Player=int, PLAYER_NEUTRAL_PASSIVE=15, IsUnitHidden=lambda _:False)
         run_functions(env,[(SRC.with_name("ports.j"),"WC3Poc_"+f) for f in ("ExactVesselPort","LocalPort")]
              +[(SRC,"WC3Poc_World"+f) for f in ("HelmSlot","HelmOpen")])
         opening=env["WC3Poc_WorldHelmOpen"]
@@ -47,6 +48,37 @@ class JournalWorldSeparation(unittest.TestCase):
         self.assertEqual(current(0),1)
         distances["old junk"][0]=32401.
         self.assertEqual(current(0),0)
+
+    def test_open_local_view_expires_when_clerk_or_wharf_changes_owner_or_is_hidden(self):
+        owners = {"dock clerk":15, "captain":0}
+        hidden = set()
+        env = dict(WC3PocWorldBoundCompany={0:None},WC3PocWorldBoundVessel={0:None},
+                   WC3PocWorldBoundSite={0:2}, WC3PocWorldBoundActor={0:"captain"},
+                   WC3PocWorldPort={2:1}, WC3PocWorldSite={2:"dock clerk"}, WC3PocWorldRole={2:2}, WC3PocWorldCouncil=4,
+                   WC3PocOriginalYard={1:None}, WC3PocQuestNpcUnit={1:"dock clerk"}, WC3PocPortCount=11,
+                   GetPlayerId=int, GetOwningPlayer=owners.__getitem__, Player=int, PLAYER_NEUTRAL_PASSIVE=15,
+                   GetWidgetLife=lambda _:100., GetUnitTypeId=lambda _:1, IsUnitHidden=hidden.__contains__,
+                   GetUnitX=lambda _:0., GetUnitY=lambda _:0., WC3Poc_PortDistance=lambda *_:0.,
+                   WC3Poc_UsesBerth=lambda _:False, WC3Poc_PortVisitorValid=lambda _:True,
+                   WC3Poc_FindPort=lambda *_:0, WC3Poc_FindPortMatching=lambda p,u,port:port if owners[u]==p else 0,
+                   WC3Poc_ExactVesselPort=lambda *_:0, WC3Poc_OriginalYardAccess=lambda *_:False)
+        run_functions(env,[(SRC.with_name("ports.j"), "WC3Poc_"+name)
+                           for name in ("LocalPort","QuestNpcNear")])
+        local, quest = env["WC3Poc_LocalPort"],env["WC3Poc_QuestNpcNear"]
+        self.assertEqual(local(0),1)
+        self.assertTrue(quest(0,"dock clerk","captain",1))
+        owners["dock clerk"] = 1
+        self.assertEqual(local(0),0)
+        self.assertFalse(quest(0,"dock clerk","captain",1))
+        owners["dock clerk"] = 15
+        hidden.add("dock clerk")
+        self.assertEqual(local(0),0)
+        self.assertFalse(quest(0,"dock clerk","captain",1))
+        hidden.clear()
+        self.assertEqual(local(0),1)
+        owners["captain"] = 1
+        self.assertEqual(local(0),0)
+        self.assertFalse(quest(0,"dock clerk","captain",1))
 
     def test_company_orders_open_only_exact_live_single_selection(self):
         calls=[]

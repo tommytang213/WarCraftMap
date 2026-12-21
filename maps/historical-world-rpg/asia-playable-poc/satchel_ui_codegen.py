@@ -27,8 +27,8 @@ def inject(base):
             call BlzFrameSetAbsPoint(WC3PocInvViewButton[n], FRAMEPOINT_TOPLEFT, x + 0.018, y)
         endif
         call BlzFrameSetText(WC3PocInvViewButton[n], k)"""),
-        (b"    call TriggerAddAction(click, function WC3Poc_InvViewClick)",
-         b"    call WC3Poc_SatchelUiInit(click)\n    call TriggerAddAction(click, function WC3Poc_InvViewClick)"),
+        (b"    if not WC3PocInvInputReady or TriggerAddAction(click, function WC3Poc_InvViewClick)",
+         b"    call WC3Poc_SatchelUiInit(click)\n    if not WC3PocInvInputReady or TriggerAddAction(click, function WC3Poc_InvViewClick)"),
     ]
     for old,new in substitutions:
         if base.count(old) != 1:
