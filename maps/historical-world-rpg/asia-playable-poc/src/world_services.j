@@ -172,8 +172,13 @@ function WC3Poc_WorldSiteView takes player p, integer i, integer site, unit acto
     call WC3Poc_UiDialogTitle(page, WC3PocPortName[port] + " | " + WC3PocWorldName[site])
     if role == WC3PocWorldWharf then
         if WC3PocCargoUsed[i] <= 0 or WC3PocCarrier[i] == actor then
-            call WC3Poc_WorldActionAdd(i, 1, "Buy from market")
-            call WC3Poc_WorldActionAdd(i, 2, "Sell at market")
+            if WC3Poc_PoliticalTradeOpen(p, port) then
+                call WC3Poc_WorldActionAdd(i, 1, "Buy from market")
+                call WC3Poc_WorldActionAdd(i, 2, "Sell at market")
+            else
+                call WC3Poc_Say(p, WC3Poc_MarketClosedMessage(p, port))
+            endif
+            // A trade closure must not hide bonded cargo return or records.
             call WC3Poc_WorldActionAdd(i, 3, "Freight offers")
             call WC3Poc_WorldActionAdd(i, 4, "Private warehouse")
             call WC3Poc_WorldActionAdd(i, 14, "Inspect cargo and relics")
@@ -413,6 +418,11 @@ function WC3Poc_WorldAction takes player p, integer i, integer action returns bo
         // Keep the one existing cargo carrier; never transfer or create a lot
         // as a consequence of opening the physical wharf.
         if WC3PocCargoUsed[i] > 0 and WC3PocCarrier[i] != actor then
+            set actor = null
+            return false
+        endif
+        if action <= 2 and not WC3Poc_PoliticalTradeOpen(p, port) then
+            call WC3Poc_Say(p, WC3Poc_MarketClosedMessage(p, port))
             set actor = null
             return false
         endif

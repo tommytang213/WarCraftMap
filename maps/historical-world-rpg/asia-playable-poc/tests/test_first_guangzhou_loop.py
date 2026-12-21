@@ -84,6 +84,7 @@ class GuangzhouInWorldLoop(unittest.TestCase):
                    WC3Poc_StoryMenuBoard=lambda *a:visits.append(("offers",*a)),
                    WC3Poc_StoryMenuDetail=lambda *a:visits.append(("return",*a)),
                    WC3Poc_MarketMenuShow=lambda *a:visits.append(("market",*a)),
+                   WC3Poc_MarketClosedMessage=lambda *_:"closed",
                    WC3Poc_LocalPort=lambda _:1, WC3Poc_CountryCommendationPort=lambda *_:0,
                    WC3Poc_OriginalSponsor=lambda *_:0, WC3Poc_WorldHasSchool=lambda *_:False,
                    WC3Poc_WorldDockVessel=lambda *_:False)
@@ -128,6 +129,12 @@ class GuangzhouInWorldLoop(unittest.TestCase):
         env["WC3Poc_StoryPick"](0,0,0)
         self.assertEqual(env["WC3PocStoryTraveler"][0],"hero")
         self.assertTrue(world(0,2,"ship"))
+        political_trade_open = env["WC3Poc_PoliticalTradeOpen"]
+        env["WC3Poc_PoliticalTradeOpen"] = lambda *_: False
+        self.assertFalse(env["WC3Poc_WorldAction"](0,0,1))
+        self.assertIsNone(env["WC3PocPreferredCarrier"][0])
+        self.assertEqual(len(scene.costs),1)
+        env["WC3Poc_PoliticalTradeOpen"] = political_trade_open
         self.assertTrue(env["WC3Poc_WorldAction"](0,0,1))
         self.assertEqual(visits[-1],("market frame",0,"market",True))
         env["WC3Poc_MarketBulkShow"](0,0,0)

@@ -106,7 +106,7 @@ class JournalWorldSeparation(unittest.TestCase):
         self.assertEqual(len(calls),1)
 
     def test_physical_location_owns_relocated_actions(self):
-        state = {"owner_near": True, "role": 2, "port": 1, "rank_port": 1}
+        state = {"owner_near": True, "role": 2, "port": 1, "rank_port": 1, "open": True}
         calls = []
         def capture(name):
             return lambda *args: calls.append((name, *args))
@@ -128,6 +128,8 @@ class JournalWorldSeparation(unittest.TestCase):
             WC3PocExploreScout={0:None},
             WC3Poc_DockShow=capture("dock"), WC3Poc_WorldDockVessel=lambda *_:False,
             WC3Poc_UsesBerth=lambda _:False, WC3Poc_CouncilMenuShow=capture("council"),
+            WC3Poc_PoliticalTradeOpen=lambda *_:state["open"], WC3Poc_MarketClosedMessage=lambda *_:"closed",
+            WC3Poc_Say=capture("notice"),
             WC3Poc_DiplomacyShow=capture("diplomacy"), WC3Poc_CrewMenuShow=capture("crew"),
             WC3Poc_CompanyMenuShow=capture("companies"), WC3Poc_FaithMenuShow=capture("faith"),
         )
@@ -146,6 +148,13 @@ class JournalWorldSeparation(unittest.TestCase):
         self.assertFalse(act(0, 0, 3))
         self.assertEqual(env["WC3PocPreferredCarrier"][0], "distant ship")
         env["WC3PocCargoUsed"][0] = 0
+        state["open"] = False
+        self.assertFalse(act(0, 0, 2))
+        self.assertEqual(calls.pop(), ("notice", 0, "closed"))
+        self.assertEqual(env["WC3PocPreferredCarrier"][0], "distant ship")
+        self.assertTrue(act(0, 0, 3))
+        self.assertEqual(calls.pop()[0], "freight")
+        state["open"] = True
         state["owner_near"] = False
         self.assertFalse(act(0, 0, 15))
         state["owner_near"] = True
