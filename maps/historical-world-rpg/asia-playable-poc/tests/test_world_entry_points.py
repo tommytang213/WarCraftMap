@@ -79,3 +79,42 @@ class PackedWorldEntryPointTests(unittest.TestCase):
             outer = original.replace(b"if WC3PocWorldPromptActor", action + b"\nif WC3PocWorldPromptActor", 1)
             with self.subTest(action=action), self.assertRaisesRegex(ValueError, "actor guard"):
                 verify_world_entry_points(outer)
+
+
+class PackedServiceSitesTests(unittest.TestCase):
+    def test_actual_site_port_position_and_walkability_must_match(self):
+        from verify_private_candidate import verify_packed_service_sites
+
+        jass = (b'    call WC3Poc_WorldPlace(1, 7, 10.0, -20.0, 270.0, "outfitter")\n'
+                b'    set WC3PocWorldExpected = 1\n')
+        expected = [(1,7,10,-20,270)]
+        dry = lambda x,y: (x,y) == (10,-20)
+        self.assertEqual(verify_packed_service_sites(jass, expected, dry), 1)
+        for wrong in (jass.replace(b"1, 7", b"2, 7"), jass.replace(b"10.0", b"11.0")):
+            with self.assertRaisesRegex(ValueError, "differs from the authored site catalog"):
+                verify_packed_service_sites(wrong, expected, dry)
+        with self.assertRaisesRegex(ValueError, "service count differs"):
+            verify_packed_service_sites(jass.replace(b"Expected = 1", b"Expected = 2"), expected, dry)
+        with self.assertRaisesRegex(ValueError, "not on walkable land"):
+            verify_packed_service_sites(jass, expected, lambda *_:False)
+
+    def test_native_yard_uses_exact_original_handle_not_a_duplicate_new_site(self):
+        from verify_private_candidate import verify_packed_service_sites
+
+        jass = (b"function CreateShipyards takes nothing returns nothing\n"
+                b"set u=CreateUnit(p,'h00Y',100.,-200.,270.)\n"
+                b"set WC3PocOriginalYard[1]=u\nendfunction\n"
+                b"    call WC3Poc_WorldAttachYard(1)\n"
+                b"    set WC3PocWorldExpected = 1\n")
+        expected = [(1,3,10,-20,270)]
+        yards = {1:(b"CreateShipyards",b"u",100,-200)}
+        def native_only(*_):
+            self.fail("A reused native yard is not a new dry anchor.")
+        self.assertEqual(verify_packed_service_sites(jass,expected,native_only,native_yards=yards),1)
+        with self.assertRaisesRegex(ValueError, "bound original yard handle changed"):
+            verify_packed_service_sites(jass.replace(b"Yard[1]=u", b"Yard[1]=other"),expected,
+                                        native_only,native_yards=yards)
+        with self.assertRaisesRegex(ValueError, "differs from the authored site catalog"):
+            verify_packed_service_sites(jass.replace(b"WC3Poc_WorldAttachYard(1)",
+                b'WC3Poc_WorldPlace(1, 3, 10.0, -20.0, 270.0, "shipyard")'),
+                expected,native_only,native_yards=yards)

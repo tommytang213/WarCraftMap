@@ -21,6 +21,8 @@ from original_vessels import _unit_rows
 from authored_art import PREFIX
 from art.civic.make_outfitter import build_outfitter
 from skin_bindings import build_catalog
+from service_catalog import OUTFITTERS
+from original_yards import YARDS
 
 
 def require(ok, reason):
@@ -381,6 +383,30 @@ def verify_opening_locale(jass, locale):
     return len(witnesses)
 
 
+def verify_packed_service_sites(jass, expected, dry_center, *, native_yards=None):
+    rows = re.findall(rb"(?m)^    call WC3Poc_WorldPlace\((\d+), (\d+), (-?\d+)\.0, "
+                      rb"(-?\d+)\.0, (\d+)\.0, |^    call WC3Poc_WorldAttachYard\((\d+)\)$", jass)
+    actual = [tuple(map(int, row[:5])) if not row[5] else (int(row[5]),3,None,None,None)
+              for row in rows]
+    native_yards = native_yards or {}
+    packed_expected = [(p,r,None,None,None) if r == 3 and p in native_yards else (p,r,x,y,f)
+                       for p,r,x,y,f in expected]
+    require(actual == packed_expected, "packed service location differs from the authored site catalog")
+    require(re.findall(rb"(?m)^    set WC3PocWorldExpected = (\d+)$", jass)
+            == [str(len(expected)).encode()], "packed service count differs from the authored sites")
+    for port, role, x, y, _ in actual:
+        if x is None:
+            function, handle, native_x, native_y = native_yards[port]
+            initializer = re.findall(rb"(?ms)^function " + function + rb" takes[^\n]*\n(.*?)^endfunction\b", jass)
+            capture = b"set %s=CreateUnit(p,'h00Y',%d.,%d.,270.)\nset WC3PocOriginalYard[%d]=%s" % (
+                handle,native_x,native_y,port,handle)
+            require(len(initializer) == 1 and initializer[0].count(capture) == 1,
+                    f"port {port}: bound original yard handle changed")
+        else:
+            require(dry_center(x, y), f"port {port}, role {role}: service anchor is not on walkable land")
+    return len(actual)
+
+
 def verify(candidate, expected_sha, ports, recruits=(), fronts=(), marches=(), factions=(), imports=()):
     actual_sha = hashlib.sha256(candidate.read_bytes()).hexdigest()
     require(actual_sha == expected_sha, "candidate SHA-256 mismatch")
@@ -447,6 +473,22 @@ def verify(candidate, expected_sha, ports, recruits=(), fronts=(), marches=(), f
             not wpm[16+yy*pw+xx] & 0x02
             and not w3e[tiles+7*((yy//4)*tw+xx//4)+4] & 0x40
             for xx in range(x-1, x+2) for yy in range(y-1, y+2))
+
+    service_sites = None
+    if b"function WC3Poc_BootStep " in jass:
+        site_data = json.loads((HERE / "scenario/service-sites.json").read_text(encoding="utf-8"))
+        expected_sites = [tuple(row[key] for key in ("port","role","x","y","facing"))
+                          for row in site_data["sites"]]
+        if b"function WC3Poc_BagVendorShow " in jass:
+            expected_sites.extend((p,7,x,y,270) for p,x,y in OUTFITTERS)
+
+        def dry_center(x, y):
+            ix, iy = front_cell(x, y)
+            return (0 <= ix < pw and 0 <= iy < ph
+                    and not wpm[16 + iy*pw + ix] & 0x02
+                    and not w3e[tiles + 7*((iy//4)*tw + ix//4) + 4] & 0x40)
+
+        service_sites = verify_packed_service_sites(jass, expected_sites, dry_center, native_yards=YARDS)
 
     vendor_points = re.findall(rb"(?m)^\s*call WC3Poc_WorldPlace\((\d+), 7, (-?\d+)\.0, (-?\d+)\.0, ", jass)
     if b"function WC3Poc_BagVendorShow " in jass:
@@ -541,7 +583,7 @@ def verify(candidate, expected_sha, ports, recruits=(), fronts=(), marches=(), f
     if starts:
         starter_cards = verify_starter_actions(*(mpq.read(n) for n in NATIVE_MEMBERS), mpq.read("war3map.w3u"))
     return {"candidateSha256": actual_sha, "portPointsChecked": len(points), "recruitSpawnsChecked": len(recruits), "landFrontsChecked": len(fronts), "overlandMarchesChecked": len(marches),
-            "navalMooringsChecked": len(naval_points), "connectedMoorings": reachable, "startingWaterLanes": starts, "starterCommandCards": starter_cards, "worldEntryPoints": world_entry_points, "packedBoot": packed_boot, "packedArt": packed_art, "localizedOpeningMessages": localized_opening, "openingFreightCorridors":open_freight, "convoyStaticCorridors": corridors, "surveyStaticCorridors": surveys, "archiveJassTerrainPathing": "pass", "originalNonTerminalGoalsChecked": goals, "calendarPacing": calendar_pacing(jass), "nativeReforged": "not_run"}
+            "navalMooringsChecked": len(naval_points), "connectedMoorings": reachable, "startingWaterLanes": starts, "starterCommandCards": starter_cards, "worldEntryPoints": world_entry_points, "packedBoot": packed_boot, "packedArt": packed_art, "serviceSitesChecked": service_sites, "localizedOpeningMessages": localized_opening, "openingFreightCorridors":open_freight, "convoyStaticCorridors": corridors, "surveyStaticCorridors": surveys, "archiveJassTerrainPathing": "pass", "originalNonTerminalGoalsChecked": goals, "calendarPacing": calendar_pacing(jass), "nativeReforged": "not_run"}
 
 
 if __name__ == "__main__":
