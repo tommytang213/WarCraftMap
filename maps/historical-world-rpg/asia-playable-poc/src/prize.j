@@ -91,26 +91,26 @@ function WC3Poc_PrizePreview takes player p, integer i, integer action returns n
     set WC3PocPrizePreviewCommission[i] = WC3Poc_PrizeAuthority(i, port)
     if action == 3 then
         set WC3PocPrizePreviewRegistry[i] = WC3Poc_FindFreeShip(p)
-        call WC3Poc_Say(p, "Preview: take the disabled hull as a damaged Escort. Register it for 95 gold and 12 lumber. No cargo, bounty or doctrine credit. Type -prize confirm.")
+        call WC3Poc_Say(p, "Preview: take the disabled hull as a damaged Escort. Register it for 95 gold and 12 lumber. No cargo, bounty or doctrine credit.")
         if WC3PocPatrolRaid[i] then
             call WC3Poc_Say(p, "This is unlicensed hull seizure: +5 infamy, up to 5 trust lost and an 8-round trade ban here.")
         endif
     elseif action == 4 then
         set WC3PocPrizePreviewBroker[i] = WC3Poc_CaptiveBrokerFor(p, port)
-        call WC3Poc_Say(p, "Preview: take the captain aboard the same Escort for exchange at " + WC3PocPortName[WC3PocPrizePreviewBroker[i]] + ". No cargo, ship or bounty. Type -prize confirm.")
+        call WC3Poc_Say(p, "Preview: take the captain aboard the same Escort for exchange at " + WC3PocPortName[WC3PocPrizePreviewBroker[i]] + ". No cargo, ship or bounty.")
         if WC3PocPatrolRaid[i] then
             call WC3Poc_Say(p, "Unlicensed detention: +4 infamy, up to 4 local trust lost, and an 8-round trade ban here.")
         endif
     elseif WC3PocPatrolRaid[i] then
         if action == 1 then
-            call WC3Poc_Say(p, "Illegal seizure: take 1 Sailcloth from local stock. +3 infamy, lose up to 3 local trust and trade banned here for 8 rounds. No bounty or doctrine credit. Type -prize confirm.")
+            call WC3Poc_Say(p, "Illegal seizure: take 1 Sailcloth from local stock. +3 infamy, lose up to 3 local trust and trade banned here for 8 rounds. No bounty or doctrine credit.")
         else
-            call WC3Poc_Say(p, "Withdraw and release the courier. No cargo, payment or trust. Type -prize confirm.")
+            call WC3Poc_Say(p, "Withdraw and release the courier. No cargo, payment or trust.")
         endif
     elseif action == 1 then
-        call WC3Poc_Say(p, "Preview: seize 1 lot of Sailcloth into the assigned Escort, end the sortie, earn 1 victory and no sink bounty. Type -prize confirm.")
+        call WC3Poc_Say(p, "Preview: seize 1 lot of Sailcloth into the assigned Escort, end the sortie, earn 1 victory and no sink bounty.")
     else
-        call WC3Poc_Say(p, "Preview: release the disabled raider, end the sortie and earn 2 local trust. No prize cargo or sink bounty. Type -prize confirm.")
+        call WC3Poc_Say(p, "Preview: release the disabled raider, end the sortie and earn 2 local trust. No prize cargo or sink bounty.")
     endif
     if WC3PocPrizePreviewCommission[i] == 2 then
         set WC3PocPrizePreviewLetter[i] = WC3PocLetterSerial[i]
@@ -145,7 +145,7 @@ function WC3Poc_PrizeKeepHull takes player p, integer i, integer port, integer c
         endif
     endif
     call WC3Poc_EndPatrol(i)
-    call WC3Poc_Say(p, "Prize hull registered and the sortie closed. The captured Escort retains its damage; use -ship to inspect it.")
+    call WC3Poc_Say(p, "Prize hull registered and the sortie closed. Select the captured Escort to inspect its remaining damage.")
 endfunction
 
 function WC3Poc_PrizeDetain takes player p, integer i, integer port, integer commission, integer broker, unit escort returns nothing

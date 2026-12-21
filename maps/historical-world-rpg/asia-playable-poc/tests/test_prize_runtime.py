@@ -101,6 +101,8 @@ class PrizeRuntimeTests(unittest.TestCase):
 
     def test_preview_has_no_economic_effect_and_exact_seizure_only_once(self):
         self.preview()
+        self.assertTrue(any("1 lot of Sailcloth" in message for message in self.messages))
+        self.assertFalse(any("-prize" in message for message in self.messages))
         self.assertEqual(self.awards, [])
         self.assertEqual(self.s["WC3PocPrivateer"][0], 1)
         self.commit()
