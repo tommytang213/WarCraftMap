@@ -1,8 +1,9 @@
 function WC3Poc_CrewPersonalAction takes player p, integer n, integer key, integer action returns nothing
     local integer home = WC3PocCrewPort[n]
     local integer dest = WC3PocCrewPersonalTo[n]
+    local integer xp = 0
     local unit u = WC3PocCrewUnit[key]
-    if not WC3Poc_CrewAlive(u, p) or not IsUnitType(u, UNIT_TYPE_HERO) then
+    if n < 1 or n > WC3PocCrewCount or key != GetPlayerId(p) * 8 + n or not WC3Poc_CrewAlive(u, p) or not IsUnitType(u, UNIT_TYPE_HERO) then
         call WC3Poc_Say(p, "This action needs your living companion.")
     elseif action == 1 then
         if WC3PocCrewPersonal[key] == 0 then
@@ -26,6 +27,14 @@ function WC3Poc_CrewPersonalAction takes player p, integer n, integer key, integ
             call WC3Poc_CrewBondCredit(p, u, 4)
             call WC3Poc_StoryCost(p, -45, 0)
             call WC3Poc_Say(p, WC3PocCrewPersonalEnd[n] + " You gained 45 gold.")
+            // The voyage is already closed before awarding engine XP.
+            // The original level cap/curve still applies; never transfer XP.
+            set xp = GetHeroXP(u)
+            call AddHeroXP(u, 400, false)
+            set xp = GetHeroXP(u) - xp
+            if xp > 0 then
+                call WC3Poc_Say(p, GetHeroProperName(u) + " | " + "Voyage experience earned: " + I2S(xp))
+            endif
         endif
     elseif WC3PocCrewOath[key] then
         call WC3Poc_Say(p, "This companion is already Oathbound.")

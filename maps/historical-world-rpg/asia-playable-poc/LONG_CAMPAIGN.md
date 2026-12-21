@@ -489,7 +489,11 @@ checks the water corridor for each leg; no claim of engine navigation time.
 At native level 90, an oathbound named companion can enroll at their home port
 from the Growth menu. The choice is permanent for that companion. Their next
 posting is visible in the same menu. Complete 3 distinct services with that
-same living companion; level 100 does not stop this progression.
+same living companion; level 100 does not stop this progression. A named
+companion's first personal voyage settlement also awards that exact hero up to
+400 engine XP once, subject to the unchanged cap. It does not award XP to the
+captain, their cargo carrier, or a substitute, and is not a refillable route.
+The voyage is an early step, not proof of the pace to level 90.
 
 - **Navigator:** certify charted harbor approaches at Ryukyu, Tayouan and
   Nagasaki. Unlock two premium freight charters: once each at Quanzhou and
