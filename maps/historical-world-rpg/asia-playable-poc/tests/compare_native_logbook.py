@@ -76,6 +76,8 @@ def last_snapshot(text):
     active = {}
     for line in text.splitlines():
         if not (m := ROW.search(line)):
+            if "[#40]" in line:
+                raise ValueError("malformed or clipped native audit row")
             continue
         kind, key, data = m.groups()
         label = int(kind), int(key)
@@ -84,6 +86,8 @@ def last_snapshot(text):
                 raise ValueError("unfinished native audit before next header")
             active = {}
         elif not active:
+            if result is not None:
+                raise ValueError("native audit row after footer without a new header")
             continue
         if label in active:
             raise ValueError(f"duplicate audit row: {label}")

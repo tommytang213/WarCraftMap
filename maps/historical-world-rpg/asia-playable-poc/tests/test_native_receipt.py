@@ -24,6 +24,16 @@ class NativeReceiptTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             last_snapshot(old + "\n[#40] 0:0:0,11")
 
+    def test_truncated_latest_receipt_cannot_fall_back_to_earlier_save(self):
+        earlier = self.snapshot()
+        for trailing in ("[#40] 0:0:", "[#40] 1:0:41,82,0", "game log: [#40]"):
+            with self.subTest(trailing=trailing):
+                with self.assertRaisesRegex(ValueError, "(clipped|without a new header)"):
+                    compare(earlier, earlier + "\n" + trailing)
+        newer = earlier.replace("21:0:180,33", "21:0:181,33")
+        self.assertEqual(compare(earlier, earlier + "\nGame saved\n" + newer),
+                         [((21, 0), "180,33", "181,33")])
+
     def test_refinement_and_letter_provenance_reported(self):
         old = self.snapshot()
         new = old.replace("19:0:1,1,2,18,1", "19:0:1,1,3,18,1").replace("20:0:3=1,8=0,0", "20:0:3=0,8=0,0")
