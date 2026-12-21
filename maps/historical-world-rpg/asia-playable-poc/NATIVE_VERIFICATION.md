@@ -148,5 +148,5 @@ using the expected digest from the build receipt. This reads the packed
 JASS rather than regenerating it: exact visitor selection, empty panel
 protection, Escape, stale buttons, per-player drawing, paid bag custody,
 contract confirmation, the first ashore hint, land and sea logistics, and
-the 3 late careers. Game natives are mocked. This is additional
+the 3 late careers, and delayed historical consequences. Game natives are mocked. This is additional
 offline evidence, not a pass for the native launch or reload gates.
