@@ -15,7 +15,28 @@ from demonstrating a single example of a family.
 | Country progression and genuine rewards | Original rank observer in `build.py`; `src/country.j`, `src/country_identity.j`, `src/deeds.j` | Keep original promotions and add meaningful, differentiated access at successive ranks: be able to point to a distinct unit, service, paid privilege or lasting role. Distinguish native countries from new coastal commissions. Test sponsor change and defection without losing earned history or paying the original package twice. |
 | Conquest and government | [Settlement combat](../age-of-sail-world/docs/SETTLEMENT_COMBAT_EVENTS.md); `src/front.j`, `src/politics.j`, `src/sovereignty.j`, `src/commonwealth.j` | Add meaningful campaign objectives, local consequences, negotiated terms and aftermath. Use exact verified residences where available; otherwise name customs control honestly. Don't infer a new sovereign from proximity. Test independent title, occupation, private charter/savings, public revenue, scarcity, office reassignment and reconstruction paths. |
 | Campaign pacing and progression | `LONG_CAMPAIGN.md`, `scenario/chronicle.json`, `HANDOFF_SCOPE.md` | Test recurring and authored routes across early, middle and late dates with resource and eligibility constraints. Preserve branch consequences, milestones without termination, original level-linked bag progress and personal goals. Track real choices and economic viability between dated openings; clock-jump fixtures don't establish measured playtime. |
-| Player-facing integration | `BASE_INTEGRATION.md`, `src/panel.j` and `src/routes.j` | Make new eligibility, comparisons, and next actions discoverable in the existing menus. Keep command keys stable. No standalone duplicate balance, inventory, XP or calendar. Run full offline deterministic validation and fresh independent review at exact final source before the next private build. Native Reforged stays unrun as agreed. |
+| Player-facing integration | `BASE_INTEGRATION.md`, `src/world_services.j`, `src/panel.j` and `src/routes.j` | Locate services in cities and on exact selected units, without typed commands or a global task menu. No duplicate balance, inventory, XP or calendar. Run full offline deterministic validation and fresh independent review on the exact final source. The reported Reforged input freeze is a release blocker; match the exact build against `NATIVE_VERIFICATION.md`. Skipped native checks are not passes. |
+
+### Current integration evidence (offline only)
+
+* The original captain and starter hull lead to physical contacts. A tested
+  Guangzhou loop uses the exact captain for quest return and a different
+  exact hull for wharf purchases. Carrying cargo does not make a different
+  visitor its owner. Selecting an unrelated unit dismisses the old contact
+  view without touching another player's controls.
+* The actual Guangzhou schools take tuition before field supplies are
+  available; the front issues rations only from surplus replenished by
+  warehouse rice. The same tests reject a wrong visitor, an unavailable
+  school, and duplicate spending.
+* A supplied occupation changes the local trade controller, but does not
+  cancel a separate declaration by an original city owner. Warehouse
+  access follows these rules. A closed wharf leaves bonded return and port
+  information available without offering a normal market transaction.
+
+These witnesses do not establish native startup rendering, a recovered
+selection loop in Reforged, save/load, or measured pacing. The next military
+integration witness should combine original and expansion units in the same
+command and supply sequence without borrowing native credit or perks.
 
 Implement the first roster/research slice against the actual hires and shipyard
 entry points; design catalog and engine-side purchase checks together so no
