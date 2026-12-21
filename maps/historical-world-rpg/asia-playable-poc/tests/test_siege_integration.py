@@ -190,6 +190,23 @@ class SiegeIntegrationTests(unittest.TestCase):
         self.assertEqual(s["WC3Poc_ProvisionOriginalPost"](3,2,1),1)
         self.assertEqual(s["WC3PocMarketOffer"][49],3)
 
+        # Both defense systems run out independently. The last market rice
+        # remains civilian stock, and an unfed company no longer counts.
+        s["WC3PocCompanyRations"][9] = 0
+        s["WC3PocMarketOffer"][49] = 1
+        s["WC3PocReserveLastWave"][3] = s["WC3PocCouncilRounds"]
+        before = s["WC3PocFrontStrength"][1]
+        self.assertEqual(s["WC3Poc_FrontGarrison"](3,2),0)
+        self.tick()
+        self.assertEqual(s["WC3PocFrontStrength"][1],before-1)
+        self.assertEqual(s["WC3PocMarketOffer"][49],1)
+        self.assertEqual(s["WC3PocFrontStage"][1],3)
+        self.assertEqual(s["WC3PocPoliticalOwner"][3],2)
+        self.tick()
+        self.assertEqual(s["WC3PocPoliticalOwner"][3],1)
+        self.assertEqual(s["WC3PocMarketOffer"][49],1)
+        self.assertEqual(s["WC3PocFactionLandService"][1],1)
+
     def test_supplied_reserve_extends_real_siege_at_cost_and_does_not_respawn(self):
         self.s["WC3PocLocalReserve"][3] = 2
         self.s["WC3PocMarketOffer"][49] = 5
