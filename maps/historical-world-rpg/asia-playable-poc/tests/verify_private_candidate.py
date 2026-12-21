@@ -160,6 +160,16 @@ def verify_world_entry_points(jass):
         body = functions.get(b"WC3Poc_"+name, b"")
         require(all(token in body for token in needed),
                 f"packed local entry point incomplete: {name.decode('ascii')}")
+    clean = lambda body: re.sub(rb'"(?:[^"\\]|\\.)*"|//[^\n]*', b"", body)
+    prompt = clean(functions.get(b"WC3Poc_WorldUpdatePrompt", b""))
+    click = clean(functions.get(b"WC3Poc_WorldPromptClick", b""))
+    clear = prompt.find(b"set WC3PocWorldPromptActor[i] = null")
+    offer = prompt.find(b"set WC3PocWorldPromptActor[i] = actor")
+    draw = prompt.find(b"if GetLocalPlayer() == p then")
+    actor_guard = click.find(b"WC3PocWorldPromptActor[i] == WC3PocCivicWoodActor[i]")
+    action = click.find(b"WC3Poc_WorldOpen(")
+    require(0 <= clear < offer < draw and 0 <= actor_guard < action,
+            "packed world prompt has no synchronized actor guard")
     route = functions.get(b"WC3Poc_WorldRoute", b"")
     route = re.sub(rb'"(?:[^"\\]|\\.)*"|//[^\n]*', b"", route)
     live = route.find(b"WC3PocUiPage[i] == WC3PocWorldContextPage[i]")
@@ -171,7 +181,8 @@ def verify_world_entry_points(jass):
     require(0 <= live < consume < close < site < actor < action,
             "packed local entry point has no current one-visit dispatch guard")
     return {"globalHarborLauncher": "absent", "localServiceBindings": "present",
-            "localDispatchGuard": "present", "nativeShopFixture": "absent",
+            "localDispatchGuard": "present", "promptActorGuard": "present",
+            "nativeShopFixture": "absent",
             "renderedControls": "not_run"}
 
 

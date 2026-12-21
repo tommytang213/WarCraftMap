@@ -7,7 +7,12 @@ def fixture():
     hooks = {
         "WorldServicesInit": "call TriggerAddAction(use, function WC3Poc_WorldPromptClick)\n"
                              "call TriggerRegisterPlayerUnitEvent(pick, p, EVENT_PLAYER_UNIT_SELECTED, null)",
-        "WorldPromptClick": "set site = WC3Poc_WorldSiteAt(target)\ncall WC3Poc_WorldOpen(p, site, actor)",
+        "WorldUpdatePrompt": "set WC3PocWorldPromptActor[i] = null\n"
+                             "set WC3PocWorldPromptActor[i] = actor\n"
+                             "if GetLocalPlayer() == p then\nendif",
+        "WorldPromptClick": "if WC3PocWorldPromptActor[i] == WC3PocCivicWoodActor[i] then\n"
+                            "set site = WC3Poc_WorldSiteAt(target)\n"
+                            "call WC3Poc_WorldOpen(p, site, actor)\nendif",
         "WorldOpen": "set allowed = WC3Poc_WorldActorAllowed(p, site, actor)\n"
                      "call WC3Poc_QuestNpcInteract(p, contact, actor, port)\n"
                      "call WC3Poc_WorldSiteView(p, i, site, actor)",
@@ -46,4 +51,14 @@ class PackedWorldEntryPointTests(unittest.TestCase):
         for start in (b"if WC3PocUiPage", b"set WC3PocWorldContextAction",
                       b"if WC3PocWorldContextSite"):
             with self.subTest(start=start), self.assertRaisesRegex(ValueError, "one-visit dispatch"):
+                verify_world_entry_points(original.replace(start, b"// " + start))
+
+
+    def test_packed_actor_snapshot_and_click_guard_must_be_live(self):
+        original = fixture()
+        self.assertEqual(verify_world_entry_points(original)["promptActorGuard"], "present")
+        for start in (b"set WC3PocWorldPromptActor[i] = null",
+                      b"set WC3PocWorldPromptActor[i] = actor",
+                      b"if WC3PocWorldPromptActor"):
+            with self.subTest(start=start), self.assertRaisesRegex(ValueError, "actor guard"):
                 verify_world_entry_points(original.replace(start, b"// " + start))
