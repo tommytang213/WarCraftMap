@@ -79,8 +79,11 @@ The 1666 Makassar war now reaches Pasalun as shipping news, not as a new
 playable city. The [Indonesian National Archives' Makassar records](https://sejarah-nusantara.anri.go.id/corpusdiplomaticum_contracts_search/?areaName=Makassar&q=)
 anchor the conflict period. A prepared port that previously honored the
 alternate Manila replacement-supply route now retains cheaper clove stocks.
-The local price response and the new choice between Pasalun stallholders and
-a guaranteed Manila order are fictional consequences.
+The [documented Manila–Makassar trade](https://doi.org/10.1017/S0165115324000159)
+grounds the wharf clerk's dilemma. The specific clove contract, prices, and
+when the news reaches Pasalun are fictional. The [18 November 1667 Bungaya
+treaty](https://sejarah-nusantara.anri.go.id/id/corpusdiplomaticum_contracts_search/?areaName=Makassar&q=)
+is a later event, not the 1666 news or the immediate end of the war.
 
 
 In 1708, word of the **start** of the survey later used for the Kangxi atlas
