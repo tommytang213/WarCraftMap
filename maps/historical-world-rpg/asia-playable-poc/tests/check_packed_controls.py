@@ -9,6 +9,10 @@ from unittest.mock import patch
 
 import test_exact_local_selection as service
 import test_nonmodal_panel as panels
+import test_company_war_runtime as companies
+import test_front_ration_runtime as land
+import test_naval_screen_runtime as sea
+import test_original_starter_ships as opening
 import test_paid_bag_cells as bags
 import test_starter_ledger_menu_runtime as ledger
 from verify_private_candidate import verify_bound_archive
@@ -39,23 +43,37 @@ def check(candidate, expected_sha):
         bags.PaidBagCellRuntime("test_full_owned_bag_is_not_confused_with_empty_locked_bag"),
         bags.PaidBagCellRuntime("test_paid_unlock_before_store_and_sixth_bag_final_cell_does_not_touch_gear"),
         ledger.StarterLedgerMenuTests("test_confirmation_survives_only_the_original_contract_generation"),
+        opening.StarterShipIntegration("test_first_ashore_hint_uses_real_contact_and_no_quest_mutation"),
+        land.FrontRationTests("test_supply_uses_real_surplus_and_never_overdraws_or_refreshes_a_war"),
+        sea.NavalScreenTests("test_native_screen_settles_only_for_exact_armed_hull_without_commissioned_xp"),
+        sea.NavalScreenTests("test_original_and_commissioned_hulls_share_one_real_campaign_settlement"),
+        companies.CompanyWarRuntimeTests("test_field_supply_transfer_conserves_rations_and_restores_starved_receiver"),
+        companies.CompanyWarRuntimeTests("test_local_warehouse_donation_stocks_real_campaign_and_preserves_bonded_lots"),
     ])
     with tempfile.TemporaryDirectory() as tmp, ExitStack() as stack:
-        folder = Path(tmp)
+        root = Path(tmp)
+        folder = root / "src"
+        folder.mkdir()
+        # Only institution seed data uses source to assemble its scenario fixture.
+        # All land/sea and starter action handlers below use the packed script.
+        (root / "scenario").symlink_to(land.SRC.parent.parent / "scenario")
+        (folder / "institutions.j").symlink_to(land.SRC.with_name("institutions.j"))
         script = folder / "war3map.j"
         script.write_bytes(archive.read("war3map.j"))
         for name in ("world_services", "panel", "panel_nonmodal", "satchel_custody",
-                     "satchel_bags", "satchel_paid_cells", "satchel_rewards"):
+                     "satchel_bags", "satchel_paid_cells", "satchel_rewards", "warehouse", "politics"):
             (folder / (name + ".j")).symlink_to(script)
         for module, name, value in (
             (service, "SRC", folder / "civic.j"), (panels, "SRC", folder),
             (bags, "SRC", folder), (bags, "paid_custody", lambda packed, *_: packed),
             (bags, "paid_rewards", lambda packed: packed),
             (ledger, "SRC", script), (ledger, "run_functions", ledger_frames),
+            (opening, "ROOT", root), (land, "SRC", script),
+            (sea, "SRC", script), (companies, "SRC", script),
         ):
             stack.enter_context(patch.object(module, name, value))
         result = unittest.TextTestRunner(verbosity=2).run(suite)
-    if not result.wasSuccessful() or result.testsRun != 8 or result.skipped:
+    if not result.wasSuccessful() or result.testsRun != 14 or result.skipped:
         raise ValueError("packed control regression failed")
     return actual
 
@@ -69,4 +87,4 @@ if __name__ == "__main__":
         sha = check(args.candidate, args.sha256)
     except (OSError, ValueError) as error:
         parser.exit(1, str(error) + "\n")
-    print(f"8 modeled packed-script checks passed: {sha}. Native Reforged not run.")
+    print(f"14 modeled packed-script checks passed: {sha}. Native Reforged not run.")

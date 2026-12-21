@@ -128,7 +128,7 @@ class StarterShipIntegration(unittest.TestCase):
         marks, notes = [], []
         state = {"port": 0, "contact": None, "owner": 0}
         seen, branch = defaultdict(bool), defaultdict(int)
-        env = dict(GetPlayerId=int, WC3PocStarterCaptainLeadSeen=seen, WC3PocWorldLive=True,
+        env = dict(GetPlayerId=int, WC3PocStarterCaptainLeadSeen=seen, WC3PocWorldLive=True, WC3PocBootComplete=True,
                    Player=int, WC3PocCurrentBranch=branch,
                    WC3PocStarterCaptain=defaultdict(lambda:None,{0:"captain",1:"unselected"}),
                    WC3PocWorldSelectedHero=defaultdict(lambda:None,{0:"captain"}),
