@@ -166,7 +166,14 @@ class JournalWorldSeparation(unittest.TestCase):
         self.assertFalse(act(0, 0, 14))
         self.assertFalse(act(0, 0, 12))  # Council no longer hosts research.
         roles[1] = 5
+        state["port"] = 2  # Open prompt no longer corresponds to the visitor's port.
+        self.assertFalse(act(0, 0, 12))
+        state["port"] = 3
+        env["WC3PocBranchStudyPort"][1] = 2  # No institution remains at the contact.
+        self.assertFalse(act(0, 0, 12))
+        env["WC3PocBranchStudyPort"][1] = 3
         self.assertTrue(act(0, 0, 12))
+        self.assertEqual(calls[-1], ("school", 0, 0, 0))
         self.assertFalse(act(0, 0, 10))
         roles[1] = 6
         self.assertTrue(act(0, 0, 10))
