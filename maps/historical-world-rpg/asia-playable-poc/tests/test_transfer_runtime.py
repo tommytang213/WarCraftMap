@@ -62,3 +62,42 @@ class TransferTests(unittest.TestCase):
         g["WC3PocLotIllicit"][g["WC3Poc_LotBase"](0,4)+6]=True
         self.assertFalse(self.move())
         self.assertEqual(g["WC3PocCarrier"][0],"source")
+
+    def test_contextual_transfer_click_keeps_the_exact_cargo_and_hull(self):
+        g = self.g
+        panel = SRC / "panel.j"
+        g.update(
+            WC3PocDockSlot={0: 2}, WC3PocDockShip={0: "receiver"},
+            WC3PocDockCargo={0: "source"}, WC3PocDockPort={0: 5},
+            WC3PocDockView={0: 0}, WC3PocDockYard={0: 5}, WC3PocDockOrder={0: 0},
+            WC3PocSurveyCourse={0: 0}, WC3PocShipVariant={2: 0},
+            WC3PocDockQuotedPort={}, WC3PocDockQuotedHull={}, WC3PocDockQuotedGold={},
+            WC3PocDockQuotedDamage={}, WC3PocDockRepairDamage={0: 0}, WC3PocDockOffer={},
+            WC3PocDockButton=defaultdict(lambda: None), WC3PocDockMenu={0: "dock"},
+            WC3Poc_DockShow=lambda *_: None, DialogDisplay=lambda *_: None,
+            WC3Poc_Say=lambda *_: None, GetUnitName=str, R2I=int, BlzGetUnitMaxHP=lambda _: 300,
+            **{name: lambda *_: self.fail("unexpected dock action") for name in (
+                "WC3Poc_GrowthShow WC3Poc_PrizeMenuShow WC3Poc_LocalPort WC3Poc_DockYardOffer "
+                "WC3Poc_ShipCommission WC3Poc_DockWorkGold WC3Poc_Refit WC3Poc_DockSurveyAction "
+                "WC3Poc_DockVoyageAction WC3Poc_OriginalScreenReady WC3Poc_ShipScreen "
+                "WC3Poc_ShipSpecial WC3Poc_OriginalShipDock"
+            ).split()},
+        )
+        run_functions(g, [(SRC / "naval.j", "WC3Poc_ShipSelect"),
+                          (SRC / "naval.j", "WC3Poc_ShipCargoOrder"),
+                          (panel, "WC3Poc_DockAction"), (panel, "WC3Poc_DockClick")])
+        click = g["WC3Poc_DockClick"]
+        g["WC3PocDockButton"][8] = "old button"
+        g["WC3PocShip"][2] = "a different receiving ship"
+        click(0, 0, "old button")
+        self.assertEqual(g["WC3PocCarrier"][0], "source")
+        g["WC3PocShip"][2] = "receiver"
+        click(0, 0, "old button")
+        self.assertEqual(g["WC3PocCarrier"][0], "source")
+        g["WC3PocDockButton"][8] = "fresh button"
+        g["WC3PocShipSelected"][0] = 1  # The explicit dock quote, not this previously active slot, supplies the target.
+        click(0, 0, "fresh button")
+        self.assertEqual(g["WC3PocCarrier"][0], "receiver")
+        self.assertEqual(g["WC3PocCargoUsed"][0], 14)
+        self.assertEqual(g["WC3PocLotOrigin"][41], 2)
+        self.assertEqual(g["WC3PocLotBasis"][41], 3)
