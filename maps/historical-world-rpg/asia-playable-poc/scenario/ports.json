@@ -9726,6 +9726,126 @@
           }
         }
       ]
+    },
+    {
+      "id": 244,
+      "port": 6,
+      "gate": {
+        "kind": "originalDeed",
+        "value": 1
+      },
+      "title": "The Last Black Pennant",
+      "brief": "The dragon is gone. A Ryukyu pilot still flies the old warning so a missing crew knows where to land. The watch officer asks what should replace it.",
+      "routes": [
+        {
+          "destination": 6,
+          "costGold": 30,
+          "costLumber": 4,
+          "rewardGold": 51,
+          "rewardLumber": 0,
+          "reputation": 5,
+          "label": "Keep a staffed beacon on the outer reef",
+          "outcome": "The watch gets a proper relief crew. They pin the old flag inside, above the water barrel.",
+          "impact": {
+            "kind": "defense",
+            "good": 0
+          }
+        },
+        {
+          "destination": 11,
+          "costGold": 22,
+          "costLumber": 2,
+          "rewardGold": 44,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Order sailcloth for a rescue pennant in Nagasaki",
+          "outcome": "A Nagasaki sailmaker cuts the pennant wide enough to see from a small boat. The order raises local sailcloth demand.",
+          "impact": {
+            "kind": "demand",
+            "good": 4
+          }
+        }
+      ]
+    },
+    {
+      "id": 245,
+      "port": 1,
+      "gate": {
+        "kind": "originalDeed",
+        "value": 2
+      },
+      "title": "The Keys and the Grain Seals",
+      "brief": "Six palaces answer to your side, but the granary clerks ask whose seal they can trust. A widow brings a key that no officer has thought to count.",
+      "routes": [
+        {
+          "destination": 1,
+          "costGold": 28,
+          "costLumber": 4,
+          "rewardGold": 50,
+          "rewardLumber": 0,
+          "reputation": 5,
+          "label": "Let the old granary keepers witness a rice release",
+          "outcome": "The widow turns the key herself. The rice goes to the public market under both sets of seals.",
+          "impact": {
+            "kind": "offer",
+            "good": 1
+          }
+        },
+        {
+          "destination": 4,
+          "costGold": 38,
+          "costLumber": 6,
+          "rewardGold": 63,
+          "rewardLumber": 0,
+          "reputation": 4,
+          "label": "Send signed duplicate keys to the Hangzhou guard",
+          "outcome": "The Hangzhou guard keeps a copy for the next change of command. The widow takes her own key home.",
+          "impact": {
+            "kind": "defense",
+            "good": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": 246,
+      "port": 9,
+      "gate": {
+        "kind": "originalDeed",
+        "value": 3
+      },
+      "title": "The Ledger That Stayed Open",
+      "brief": "Your treasury passed the old mark. A Haojing clerk brings two estimates: timber for the landing, or ceramic jars for people still hauling water by hand.",
+      "routes": [
+        {
+          "destination": 9,
+          "costGold": 44,
+          "costLumber": 4,
+          "rewardGold": 63,
+          "rewardLumber": 0,
+          "reputation": 4,
+          "label": "Pay for the jars through the public market",
+          "outcome": "The potter takes the order without pledging his kiln. Demand for pottery rises in Haojing.",
+          "impact": {
+            "kind": "demand",
+            "good": 2
+          }
+        },
+        {
+          "destination": 5,
+          "costGold": 50,
+          "costLumber": 7,
+          "rewardGold": 77,
+          "rewardLumber": 0,
+          "reputation": 4,
+          "label": "Buy hardwood through the Tainan sorting yard",
+          "outcome": "The timber inspector marks the usable lengths and leaves the short ones for fishing crews. Hardwood demand rises in Tainan.",
+          "impact": {
+            "kind": "demand",
+            "good": 6
+          }
+        }
+      ]
     }
   ]
 }

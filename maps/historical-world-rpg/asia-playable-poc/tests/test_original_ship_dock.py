@@ -44,6 +44,7 @@ class OriginalShipDockTests(unittest.TestCase):
                  WC3Poc_InstallDeepHold=lambda *_:None,WC3Poc_VeteranUpdate=lambda *_:None,
                  RMaxBJ=max,BlzSetUnitAttackCooldown=lambda *_:None,BlzGetUnitAttackCooldown=lambda *_:0,
                  WC3Poc_ShipTransfer=lambda *_:True,GetUnitName=str)
+        s["WC3Poc_OriginalYardRepairDiscount"] = lambda *_: 0
         run_functions(s,[(SRC,"WC3Poc_"+n) for n in ("Shipyard","OriginalShipAtBerth","OriginalShipDock",
                           "OriginalShipChanged","DockWorkGold","Refit","ShipSelect","ShipCargoOrder")])
         self.s=s

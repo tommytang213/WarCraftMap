@@ -21,11 +21,13 @@ from institution_catalog import compile_institutions
 from legacy_controls import add_original_controls
 from locale_tc import localize, read_catalog
 from original_captain import NATIVE_MEMBERS, extend_captain_logbook
+from original_goal_text import align_original_goal_text
+from original_hires import compile_original_hires, verify_original_hire_positions, wire_shop_gear
 from original_hangzhou import bind_hangzhou_dispatch, record_hangzhou_opening
 from original_residences import bind_named_residence_lookup, capture_named_residences
 from original_start_ships import bind_starter_hulls
 from original_traditions import original_tradition_hook, shared_attack_projection
-from original_yards import bind_original_yard_sites, capture_original_yards
+from original_yards import bind_original_yard_sites, capture_original_yards, verify_original_yard_investment
 from original_vessels import _unit_rows, compile_berths, verify_tradition_consumers
 from satchel_event_audit import fixture_guard, guard_fixture
 from supplies_codegen import compile_supplies, SUPPLY_IDS, SUPPLY_ART
@@ -514,6 +516,9 @@ def build(source: Path, output: Path, src: Path = HERE / "src", authored_assets:
                 satchel, gear_ui = remove_test_controls(satchel, gear_ui)
             if paid_bags:
                 satchel, gear_ui, sheet = paid_inventory_ui(satchel, gear_ui, sheet)
+                verify_original_hire_positions(units, before.read(NATIVE_MEMBERS[1]))
+                shop_gear = compile_original_hires(before.read("war3map.j"), (src / "legacy_hire.j").read_bytes())
+                sheet = shop_gear + b"\n\n" + wire_shop_gear(sheet)
                 satchel = paid_supply_ui(satchel)
             equipment_files = [(src / "satchel_rewards.j").read_bytes(), (src / "satchel_gear_effects.j").read_bytes(), gear_ui]
             gameplay = replace_once(gameplay, b"    call WC3Poc_RecoveryInit()", b"    call WC3Poc_RecoveryInit()\n    call WC3Poc_GearEffectsInit()")
@@ -580,7 +585,8 @@ def build(source: Path, output: Path, src: Path = HERE / "src", authored_assets:
         declarations = replace_once(declarations, b"    integer array WC3PocCivicSavings\n", b"")
     base_script = before.read("war3map.j")
     if world_gear:
-        base_script = capture_named_residences(capture_original_yards(base_script))
+        verify_original_yard_investment(base_script)
+        base_script = align_original_goal_text(capture_named_residences(capture_original_yards(base_script)))
     if paid_bags:
         base_script = bind_starter_hulls(base_script)
     verify_original_sovereign_witness(base_script)

@@ -276,6 +276,34 @@ function WC3Poc_WorldHelmOpen takes player p, integer i, unit actor returns bool
     return true
 endfunction
 
+// Pins the first live wharf from each inherited berth; it creates no order,
+// movement, cargo, visitor authority, standing or reward.
+function WC3Poc_StarterSailingLead takes player p, integer i, unit ship returns nothing
+    local real x = GetUnitX(ship)
+    local real y = GetUnitY(ship)
+    local integer port = 0
+    local integer site = 1
+    if i < 2 and x >= -5168. and x <= -4656. and y >= 3216. and y <= 3728. then
+        set port = 4
+    elseif i < 4 and i >= 2 and x >= -9680. and x <= -9168. and y >= -17776. and y <= -17264. then
+        set port = 7
+    elseif i >= 4 and x >= -14144. and x <= -13632. and y >= -11952. and y <= -11440. then
+        set port = 7
+    endif
+    if port == 0 or not WC3Poc_PoliticalTradeOpen(p, port) then
+        return
+    endif
+    loop
+        exitwhen site > WC3PocWorldCount
+        if WC3PocWorldPort[site] == port and WC3PocWorldRole[site] == WC3PocWorldWharf and WC3Poc_WorldSiteAt(WC3PocWorldSite[site]) == site then
+            call PingMinimapForPlayer(p, WC3PocPortBerthX[port], WC3PocPortBerthY[port], 5.0)
+            call WC3Poc_Say(p, WC3PocPortName[port] + " | " + WC3PocWorldName[site] + ": " + "Moor at the marked berth, then select the wharf to inspect local freight.")
+            return
+        endif
+        set site = site + 1
+    endloop
+endfunction
+
 // Keep the original hull's real inventory, passengers and voyage state.
 function WC3Poc_StarterHullAction takes player p, integer i, unit ship returns boolean
     local integer slot = 0
@@ -303,6 +331,7 @@ function WC3Poc_StarterHullAction takes player p, integer i, unit ship returns b
         call WC3Poc_Manifest(p)
     else
         call WC3Poc_Say(p, "This ship has no freight on its manifest.")
+        call WC3Poc_StarterSailingLead(p, i, ship)
     endif
     set cargo = null
     return true

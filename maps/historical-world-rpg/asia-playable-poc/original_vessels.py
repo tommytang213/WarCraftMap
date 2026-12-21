@@ -7,7 +7,7 @@ STOCK_FLOATING = {b"hbot", b"hbsh", b"hdes", b"obot", b"odes"}
 RAW = re.compile(rb"[A-Za-z0-9]{4}")
 
 
-def _unit_rows(data: bytes):
+def _unit_rows(data: bytes, fields_to_read=frozenset({b"umvt", b"upgr"})):
     offset = 0
 
     def read(size):
@@ -52,9 +52,9 @@ def _unit_rows(data: bytes):
                     raise ValueError("unknown original unit field kind")
                 if read(4) not in (b"\0"*4, custom, parent):
                     raise ValueError("original unit field marker mismatch")
-                if key in {b"umvt", b"upgr"}:
+                if key in fields_to_read:
                     if kind != 3 or key in properties:
-                        raise ValueError("invalid original unit movement or upgrades")
+                        raise ValueError("invalid original unit field")
                     properties[key] = value
             yield identity, parent, properties
     if offset != len(data):

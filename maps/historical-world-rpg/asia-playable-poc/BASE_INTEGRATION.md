@@ -394,3 +394,27 @@ court progress are unchanged. This extension is the same class of local
 surety as the new Hangzhou weaver’s promise and does not stack with it.
 Existing freight contracts, bonds, cargo requirements and embargoes are
 unaffected. Other captains do not inherit this personal authorization.
+
+The 12 verified original stock heroes now receive the same equipment-sheet
+action after a normal native hire. The action is attached to the purchased
+hero only when both the hero and buyer belong to the same player and the shop
+is the exact original seller for that hero. It opens the existing selected
+hero's sheet; it does not create or pay for a bag, change unit statistics or
+learned skills, or replace the original shop transaction. The ordinary
+outfitter's purchase rules still apply. Native sale-event delivery, command-card
+rendering, and post-revival behavior have not been verified in Reforged.
+
+Assembly now checks every inherited regular and learned ability’s explicit
+active and inactive command position for those 12 shop heroes, rejecting the
+new action if an original ability claims its cell. This is a static table
+check, not a Reforged rendering test. The original script's explicit scripted
+revival is for a different actor; the normal tavern/altar recovery flow is not
+replaced or simulated by this addition.
+
+The original F9 victory entry now explains the 3 milestones and that play
+continues. Each completion opens a local follow-up with two outcomes:
+Ryukyu’s rescue signal after the dragon, a Guangzhou rice release or
+Hangzhou garrison after the palace goal, and a Haojing or Tainan public
+order after the treasury goal. Each gate reads the existing milestone
+record for that player. The original completion triggers are unchanged;
+follow-ups settle through the regular story transaction and journal.

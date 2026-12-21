@@ -16,6 +16,16 @@ part of the current private build's claims.
 | 4. Original and expansion military behavior in one run | Original warfare and doctrine remain authoritative for verified rawcodes. New scout/escort progression and supplied forces use exact units. | The private build verifies all four original map-authored upgrade families have their own consumers and none were assigned to the stock bodies used by commissioned units. Original kills still use native classification; contributed campaign service is separate. Exact watches and sorties now end as soon as the assigned actor changes hands. Still compare a complete original-and-expansion combat sequence, dispatch, ambush and rehire with representative early and late economics. Only then tune the progression caps; do not solve it by raising the original level cap or awarding an identical controller bonus. |
 | 5. Remaining country and late-campaign depth | All checked original promotions plus multiple of their one-time privileges; 3 sponsor-specific rank-5 reward types and alternatives in Guangzhou and Ryukyu. Existing early and late modeled careers carry their own funds and quests forward. | Manila captains may instead buy one discounted deep hold for an eligible Provision Junk. Measure two continuous modeled starts to late institutions and converging world outcomes, including market pressure, occupation and real bond loss. Record omitted original systems and distinguish dated spacing from actual playtime. |
 
+### Shared shipyard investment
+
+In Guangzhou, Quanzhou and Tainan, the original industrial investment at
+the native shipyard now lowers the local gold charge on paid berth repairs.
+At the published native industry levels of 300 and 600, repairs cost 1 and
+2 less gold respectively. Lumber and existing native shop stock stay
+unchanged. The rank-5 sponsor repair rate already gives a larger discount
+and does not stack. Both original and commissioned ships use the same
+current quote; an obsolete price is not silently accepted.
+
 ## Release discipline
 
 1. Make a list of implemented effects and their exact player entry points on

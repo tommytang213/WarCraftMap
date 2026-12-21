@@ -140,6 +140,7 @@ class HavenTests(unittest.TestCase):
                  BlzSetUnitMaxHP=lambda *_:None, BlzSetUnitArmor=lambda *_:None,
                  BlzGetUnitArmor=lambda *_:0., BlzSetUnitAttackCooldown=lambda *_:None,
                  BlzGetUnitAttackCooldown=lambda *_:1., RMaxBJ=max, R2I=int)
+        s["WC3Poc_OriginalYardRepairDiscount"] = lambda *_: 0
         run_functions(s, [(SRC.with_name("naval.j"), "WC3Poc_" + name)
                           for name in ("DockWorkGold", "Refit", "InstallDeepHold", "InstallBracing")])
         s["WC3PocEscortAssignment"][0] = 1

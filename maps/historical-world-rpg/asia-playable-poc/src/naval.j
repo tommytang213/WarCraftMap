@@ -378,6 +378,26 @@ function WC3Poc_HavenRig takes player p, integer i returns nothing
     set escort = null
 endfunction
 
+// Original I06O investments raise the exact native yard's A07N level.
+function WC3Poc_OriginalYardRepairDiscount takes player p, integer port returns integer
+    local integer level = 0
+    local unit yard = null
+    if port <= 0 or port > WC3PocPortCount then
+        return 0
+    endif
+    set yard = WC3PocOriginalYard[port]
+    if WC3Poc_OriginalYardAccess(p, port, yard) then
+        set level = GetUnitAbilityLevel(yard, 'A07N')
+    endif
+    set yard = null
+    if level >= 6 then
+        return 2
+    elseif level >= 3 then
+        return 1
+    endif
+    return 0
+endfunction
+
 function WC3Poc_DockWorkGold takes player p, integer port, integer fitting, integer missing returns integer
     if fitting == 5 then
         if WC3Poc_CoastalHonor(p, 4, port) then
@@ -388,7 +408,7 @@ function WC3Poc_DockWorkGold takes player p, integer port, integer fitting, inte
     if WC3Poc_CoastalHonor(p, 5, port) then
         return 4 + (missing + 19) / 20
     endif
-    return 8 + (missing + 19) / 20
+    return 8 + (missing + 19) / 20 - WC3Poc_OriginalYardRepairDiscount(p, port)
 endfunction
 
 function WC3Poc_Refit takes player p, integer kind returns nothing

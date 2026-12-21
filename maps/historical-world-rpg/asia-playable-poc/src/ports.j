@@ -307,6 +307,8 @@ function WC3Poc_StoryPlayerGateOpen takes integer n, integer i returns boolean
         set qualified = companion != null and GetOwningPlayer(companion) == Player(i) and GetWidgetLife(companion) > 0.405 and WC3PocCrewOath[i * 8 + branch]
         set companion = null
         return qualified
+    elseif WC3PocStoryGateKind[n] == 19 then
+        return branch >= 1 and branch <= 3 and WC3PocDeedDone[i * 4 + branch]
     elseif WC3PocStoryGateKind[n] == 13 then
         return WC3PocLegacyWoodDelivered[i]
     elseif WC3PocStoryGateKind[n] == 14 then

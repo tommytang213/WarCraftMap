@@ -10,6 +10,18 @@ YARDS = {
 }
 
 
+def verify_original_yard_investment(base):
+    witnesses = (
+        (b"Conditions", b"return((GetItemTypeId(GetSoldItem())=='I06O'))"),
+        (b"Actions", b"call IncUnitAbilityLevelSwapped('A07N',GetSellingUnit())"),
+    )
+    for suffix, expected in witnesses:
+        match = re.findall(rb"(?ms)^function Trig_GONGYETOUZI" + suffix
+                           + rb" takes[^\n]+\n(.*?)^endfunction\b", base)
+        if len(match) != 1 or match[0].splitlines().count(expected) != 1:
+            raise ValueError("original shipyard investment witness changed")
+
+
 def capture_original_yards(base):
     for port, (function, handle, x, y) in YARDS.items():
         witness = rb"(?ms)^function " + function + rb" takes nothing returns nothing\r?\n(.*?)^endfunction\b"

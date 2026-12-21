@@ -36,7 +36,7 @@ class StarterShipIntegration(unittest.TestCase):
             GetWidgetLife=lambda _:73.0, BlzGetUnitMaxHP=lambda _:100,
             UnitInventorySize=lambda _:3, UnitItemInSlot=lambda u,n:"original quest cargo" if n==1 else None,
             GetItemName=str, WC3PocCarrier={0:state["cargo"]}, WC3PocCargoUsed={0:3},
-            WC3Poc_Manifest=manifests.append)
+            WC3Poc_Manifest=manifests.append, WC3Poc_StarterSailingLead=lambda *_: None)
         run_functions(env,[(ROOT/"src/world_services.j","WC3Poc_StarterHullAction")])
         use=env["WC3Poc_StarterHullAction"]
         self.assertTrue(use(0,0,"starter"))
@@ -54,3 +54,40 @@ class StarterShipIntegration(unittest.TestCase):
         state["owner"]=1
         self.assertFalse(use(0,0,"starter"))
         self.assertEqual(views,[(0,0,"starter")])
+
+    def test_first_lead_uses_own_origin_and_a_live_open_wharf(self):
+        pings, notes = [], []
+        state = dict(x=-4912, y=3472, opened=True, site_live=True)
+        env = dict(GetUnitX=lambda u: state["x"], GetUnitY=lambda u: state["y"],
+                   WC3Poc_PoliticalTradeOpen=lambda p,n: state["opened"],
+                   WC3PocWorldCount=3, WC3PocWorldPort={1:4,2:4,3:7},
+                   WC3PocWorldWharf=2, WC3PocWorldRole={1:3,2:2,3:2},
+                   WC3PocWorldSite={2:2,3:3},
+                   WC3Poc_WorldSiteAt=lambda u: u if state["site_live"] else 0,
+                   WC3PocPortBerthX={4:1072,7:-9552}, WC3PocPortBerthY={4:-2576,7:-17520},
+                   WC3PocPortName={4:"Hangzhou",7:"Hue"},
+                   WC3PocWorldName={2:"Hangzhou Customs",3:"Hue Customs"},
+                   PingMinimapForPlayer=lambda *args: pings.append(args),
+                   WC3Poc_Say=lambda *args: notes.append(args))
+        run_functions(env, [(ROOT/"src/world_services.j","WC3Poc_StarterSailingLead")])
+        action=env["WC3Poc_StarterSailingLead"]
+        action(2,2,"ship")
+        state["opened"]=False
+        action(0,0,"ship")
+        state.update(opened=True,site_live=False)
+        action(0,0,"ship")
+        self.assertEqual(pings,[])
+        state["site_live"]=True
+        for i in (0,1):
+            action(i,i,"ship")
+        state.update(x=-9424,y=-17520)
+        for i in (2,3):
+            action(i,i,"ship")
+        state.update(x=-13888,y=-11696)
+        for i in (4,5):
+            action(i,i,"ship")
+        state.update(x=0,y=0)
+        action(0,0,"ship")
+        self.assertEqual(pings,[(i,1072,-2576,5.0) if i<2 else (i,-9552,-17520,5.0) for i in range(6)])
+        self.assertTrue(notes[0][1].startswith("Hangzhou | Hangzhou Customs"))
+        self.assertTrue(notes[-1][1].startswith("Hue | Hue Customs"))

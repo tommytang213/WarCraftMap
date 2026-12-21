@@ -82,3 +82,15 @@ The connected JASS test uses the actual Guangzhou contact, wharf market, story
 payout and gear handlers. It verifies a unique gift and a distinct effect on
 the hero that wears it. It does not render frames in Reforged, prove native
 controls, or use the separate developer satchel fixture as acceptance.
+
+
+### Leaving the original start
+
+While still near the inherited starting berth, use **船況與載貨** on
+the original ship with an empty Harbor Trials manifest. It marks an
+open wharf and names the local contact: Hangzhou for Kaifeng, and Hue
+for the Hue and Thang Long starts. The marked berth is not an
+automatic move or a grant. Sail there and select the wharf to review
+real local freight; once a shipment is on this hull, the original
+button shows that manifest instead. No separate new starter ship,
+teleport, order acceptance, or global launcher is involved.

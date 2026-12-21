@@ -202,6 +202,31 @@ def verify_original_goal_bindings(jass):
     return len(goals)
 
 
+def starting_water_lanes(jass, width, corridor, berths, cell_at):
+    """The exact inherited spawn rects lead to live service ports by static water."""
+    routes = []
+    origins = (
+        (b"KAIFENG", 2, 4, ((0, b"1C", b"o005"), (1, b"2C", b"o005"))),
+        (b"SHUNHUA", 9, 7, ((2, b"3P", b"h003"), (3, b"4P", b"h003"))),
+        (b"SHENGLONG", 15, 7, ((4, b"5N", b"o005"), (5, b"6N", b"o005"))),
+    )
+    for rect, loc, port, players in origins:
+        matches = re.findall(rb"(?m)^set gg_rct_"+rect+rb"_GK=Rect\((-?[0-9]+\.),(-?[0-9]+\.),(-?[0-9]+\.),(-?[0-9]+\.)\)$", jass)
+        require(len(matches) == 1, "missing exact starter berth rectangle")
+        for player, hero, raw in players:
+            body = re.findall(rb"(?ms)^function Trig_HERO"+hero+rb"Actions takes nothing returns nothing\n(.*?)^endfunction\b", jass)
+            require(len(body) == 1 and b"set udg_dian%d=GetRectCenter(gg_rct_%s_GK)" % (loc, rect) in body[0]
+                    and b"call CreateNUnitsAtLoc(1,'%s',Player(%d),udg_dian%d,bj_UNIT_FACING)\nset WC3PocStarterHull[%d]=GetLastCreatedUnit()\ncall UnitAddAbility(WC3PocStarterHull[%d],'ZQ02')" % (raw, player, loc, player, player) in body[0],
+                    "starter lead lacks exact inherited hull binding")
+        x1,y1,x2,y2=map(float,matches[0])
+        x,y=cell_at((x1+x2)/2,(y1+y2)/2)
+        steps = water_steps(width,corridor,y*width+x,berths[port])
+        require(steps is not None and steps > 0, "starter lead lacks static berth corridor")
+        require(re.search(rb"(?m)^    call WC3Poc_WorldPlace\(%d, 2, " % port,jass), "starter lead has no packed wharf")
+        routes.append({"origin":rect.decode(), "wharf":port, "staticOrthogonalTiles":steps})
+    return routes
+
+
 def verify(candidate, expected_sha, ports, recruits=(), fronts=(), marches=(), factions=(), imports=()):
     actual_sha = hashlib.sha256(candidate.read_bytes()).hexdigest()
     require(actual_sha == expected_sha, "candidate SHA-256 mismatch")
@@ -306,6 +331,7 @@ def verify(candidate, expected_sha, ports, recruits=(), fronts=(), marches=(), f
     wet = lambda x, y: w3e[tiles+7*((y//4)*tw+x//4)+4] & 0x40
     corridor = water_corridor(pw, ph, wpm[16:], wet)
     reachable = connected_moorings(pw, ph, wpm[16:], wet, naval_points, corridor=corridor)
+    starts = starting_water_lanes(jass, pw, corridor, berths, front_cell) if b"function WC3Poc_BagVendorShow " in jass else []
     corridors = []
     step_cache = {}
     for route in imports:
@@ -332,7 +358,7 @@ def verify(candidate, expected_sha, ports, recruits=(), fronts=(), marches=(), f
             f"only {reachable} of {len(naval_points)} moorings share a 3-cell water route")
     verify_no_expansion_modal(jass)
     return {"candidateSha256": actual_sha, "portPointsChecked": len(points), "recruitSpawnsChecked": len(recruits), "landFrontsChecked": len(fronts), "overlandMarchesChecked": len(marches),
-            "navalMooringsChecked": len(naval_points), "connectedMoorings": reachable, "convoyStaticCorridors": corridors, "surveyStaticCorridors": surveys, "archiveJassTerrainPathing": "pass", "originalNonTerminalGoalsChecked": goals, "calendarPacing": calendar_pacing(jass), "nativeReforged": "not_run"}
+            "navalMooringsChecked": len(naval_points), "connectedMoorings": reachable, "startingWaterLanes": starts, "convoyStaticCorridors": corridors, "surveyStaticCorridors": surveys, "archiveJassTerrainPathing": "pass", "originalNonTerminalGoalsChecked": goals, "calendarPacing": calendar_pacing(jass), "nativeReforged": "not_run"}
 
 
 if __name__ == "__main__":

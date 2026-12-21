@@ -23,6 +23,7 @@ class CoastalHonorRuntime(unittest.TestCase):
                       WC3PocCoastalService=defaultdict(bool), WC3PocAllegiance=defaultdict(int),
                       WC3Poc_DispatchWindow=lambda *_:12, WC3PocStoryResult=defaultdict(int),
                       WC3Poc_Say=lambda *a:self.messages.append(a))
+        self.s["WC3Poc_OriginalYardRepairDiscount"] = lambda *_: 0
         run_functions(self.s, [(SRC/file,"WC3Poc_"+n) for file,names in (
             ("trade_access.j","CoastalServiceOrder CoastalPatron CoastalHonor StampCoastalService"),
             ("dispatch.j","DispatchTerms"),
