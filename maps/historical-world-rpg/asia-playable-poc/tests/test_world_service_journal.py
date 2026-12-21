@@ -270,3 +270,25 @@ class JournalWorldSeparation(unittest.TestCase):
         g["WC3PocCivicWoodActor"][0] = "wharf"
         click()
         self.assertEqual(opens, [(0, 2, "visitor")])
+
+        # Simulate a peer with its own local caption. Both actors must be
+        # snapped independently of which player this client renders.
+        g["WC3PocCivicSelectionCount"][1] = 1
+        g["WC3PocCivicWoodActor"][1] = "council"
+        g["GetLocalPlayer"] = lambda: 1
+        prompt()
+        self.assertEqual(captions[-1], "Council")
+        self.assertEqual([g["WC3PocWorldPromptActor"][i] for i in (0, 1)],
+                         ["wharf", "council"])
+        g["GetTriggerPlayer"] = lambda: 1
+        g["BlzGetTriggerFrame"] = lambda: "different frame"
+        click()
+        self.assertEqual(opens, [(0, 2, "visitor")])
+        g["BlzGetTriggerFrame"] = lambda: "frame"
+        g["WC3PocCivicSelectionCount"][1] = 2
+        click()
+        self.assertEqual(opens, [(0, 2, "visitor")])
+        g["WC3PocCivicSelectionCount"][1] = 1
+        prompt()
+        click()
+        self.assertEqual(opens, [(0, 2, "visitor"), (1, 2, "visitor")])
