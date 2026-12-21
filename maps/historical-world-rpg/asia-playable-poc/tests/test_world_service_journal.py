@@ -180,7 +180,7 @@ class JournalWorldSeparation(unittest.TestCase):
         units=["company","near captain","far captain","ship"]
         g=dict(GetPlayerId=int, WC3PocStoryTraveler={0:None}, WC3PocCurrentBranch={0:0},
                WC3PocStoryDestination={2:1}, WC3PocCarrier={0:"ship"}, WC3PocCargoUsed={0:1},
-               WC3PocWorldPort={1:1,2:1}, WC3PocWorldRole={1:1,2:2},
+               WC3PocWorldPort={1:1,2:1,3:1}, WC3PocWorldRole={1:1,2:2,3:7},
                WC3PocWorldSelectedHero={0:"far captain"}, WC3PocWorldSelectedShip={0:"ship"},
                WC3PocWorldQuest=1, WC3PocWorldWharf=2, WC3PocWorldYard=3, WC3PocWorldOutfitter=7, UNIT_TYPE_HERO=1,
                IsUnitType=lambda u,_:u in heroes,
@@ -193,6 +193,10 @@ class JournalWorldSeparation(unittest.TestCase):
         run_functions(g,[(SRC,"WC3Poc_World"+f) for f in ("BestActor","SelectActor")])
         choose=g["WC3Poc_WorldSelectActor"]
         self.assertEqual(choose(0,1),"far captain")
+        self.assertEqual(choose(0,3),"far captain")
+        allowed.difference_update(heroes)
+        self.assertIsNone(choose(0,3))
+        allowed.update(heroes)
         allowed.remove("far captain")
         self.assertEqual(choose(0,1),"near captain")
         g["WC3PocCurrentBranch"][0]=2

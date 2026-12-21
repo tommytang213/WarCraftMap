@@ -44,6 +44,9 @@ function WC3Poc_WorldActorAllowed takes player p, integer site, unit actor retur
     if role == WC3PocWorldYard and WC3PocWorldSite[site] == WC3PocOriginalYard[port] and not WC3Poc_OriginalYardAccess(p, port, WC3PocWorldSite[site]) then
         return false
     endif
+    if role == WC3PocWorldOutfitter and not IsUnitType(actor, UNIT_TYPE_HERO) then
+        return false
+    endif
     set naval = WC3Poc_UsesBerth(actor)
     if naval then
         // Shore-facing services are only reachable from the actual berth,
@@ -109,7 +112,7 @@ function WC3Poc_WorldSelectActor takes player p, integer site returns unit
             return exact
         endif
         set exact = WC3Poc_WorldBestActor(p, site, false, true)
-        if exact != null then
+        if exact != null or role == WC3PocWorldOutfitter then
             return exact
         endif
     endif
@@ -651,7 +654,11 @@ function WC3Poc_WorldPromptClick takes nothing returns nothing
         if site > 0 then
             set traveler = WC3Poc_WorldSelectActor(p, site)
             if not WC3Poc_WorldOpen(p, site, traveler) then
-                call WC3Poc_Say(p, "Bring your captain or the assigned ship to this location first.")
+                if WC3PocWorldRole[site] == WC3PocWorldOutfitter then
+                    call WC3Poc_Say(p, "Bring your captain ashore to the outfitter to buy or enlarge a backpack.")
+                else
+                    call WC3Poc_Say(p, "Bring your captain or the assigned ship to this location first.")
+                endif
             endif
         else
             set reply = WC3Poc_OldClueForHero(p, i, WC3PocCivicWoodActor[i])

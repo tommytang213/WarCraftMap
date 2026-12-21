@@ -67,6 +67,7 @@ class GuangzhouInWorldLoop(unittest.TestCase):
                    WC3PocQuestNpcPort=defaultdict(int), WC3PocPortCount=11, IsUnitHidden=lambda _:False,
                    Player=int, PLAYER_NEUTRAL_PASSIVE=15,
                    WC3Poc_PortVisitorValid=lambda u:u in ("hero","other","ship"),
+                   UNIT_TYPE_HERO="hero", IsUnitType=lambda u,t:u in ("hero","other") and t=="hero",
                    WC3Poc_UsesBerth=lambda u:u=="ship", GetUnitX=lambda u:xy[u][0], GetUnitY=lambda u:xy[u][1],
                    WC3Poc_PortDistance=lambda u,port,naval:(xy[u][0]-(700 if naval else 0))**2+xy[u][1]**2,
                    WC3PocWorldLive=True, WC3PocWorldPort=defaultdict(int,{1:1,2:1,3:1}),

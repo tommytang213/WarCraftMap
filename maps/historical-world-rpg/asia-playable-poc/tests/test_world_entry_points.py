@@ -11,6 +11,12 @@ def fixture():
         "WorldOpen": "set allowed = WC3Poc_WorldActorAllowed(p, site, actor)\n"
                      "call WC3Poc_QuestNpcInteract(p, contact, actor, port)\n"
                      "call WC3Poc_WorldSiteView(p, i, site, actor)",
+        "WorldRoute": "if WC3PocUiPage[i] == WC3PocWorldContextPage[i] then\n"
+                      "set WC3PocWorldContextAction[i * 16 + sibling] = null\n"
+                      "call WC3Poc_UiDisplay(p, WC3PocWorldContextPage[i], false)\n"
+                      "if WC3PocWorldContextSite[i] != WC3PocWorldBoundSite[i] or "
+                      "WC3PocWorldContextActor[i] != WC3PocWorldBoundActor[i] or "
+                      "not WC3Poc_WorldAction(p, i, n) then\nendif\nendif",
         "WorldAction": "set allowed = WC3Poc_WorldActorAllowed(p, site, actor)\n"
                        "call WC3Poc_FreightMenuShow(p, i, 1, 0, false)",
         "FreightFollowupLead": "set near = WC3Poc_QuestNpcNear(p, npc, actor, port)\n"
@@ -32,3 +38,12 @@ class PackedWorldEntryPointTests(unittest.TestCase):
             verify_world_entry_points(base + b"call WC3Poc_NativeServiceSetup(contact, raw)")
         with self.assertRaisesRegex(ValueError,"local entry point"):
             verify_world_entry_points(base.replace(b"WC3Poc_QuestNpcInteract",b"Missing"))
+
+
+    def test_packed_dispatch_guard_cannot_be_replaced_by_a_comment_or_removed(self):
+        original = fixture()
+        self.assertEqual(verify_world_entry_points(original)["localDispatchGuard"], "present")
+        for start in (b"if WC3PocUiPage", b"set WC3PocWorldContextAction",
+                      b"if WC3PocWorldContextSite"):
+            with self.subTest(start=start), self.assertRaisesRegex(ValueError, "one-visit dispatch"):
+                verify_world_entry_points(original.replace(start, b"// " + start))

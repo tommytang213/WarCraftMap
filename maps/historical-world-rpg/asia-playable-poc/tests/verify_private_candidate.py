@@ -160,8 +160,19 @@ def verify_world_entry_points(jass):
         body = functions.get(b"WC3Poc_"+name, b"")
         require(all(token in body for token in needed),
                 f"packed local entry point incomplete: {name.decode('ascii')}")
+    route = functions.get(b"WC3Poc_WorldRoute", b"")
+    route = re.sub(rb'"(?:[^"\\]|\\.)*"|//[^\n]*', b"", route)
+    live = route.find(b"WC3PocUiPage[i] == WC3PocWorldContextPage[i]")
+    consume = route.find(b"set WC3PocWorldContextAction[i * 16 + sibling] = null")
+    close = route.find(b"call WC3Poc_UiDisplay(p, WC3PocWorldContextPage[i], false)")
+    site = route.find(b"WC3PocWorldContextSite[i] != WC3PocWorldBoundSite[i]")
+    actor = route.find(b"WC3PocWorldContextActor[i] != WC3PocWorldBoundActor[i]")
+    action = route.find(b"WC3Poc_WorldAction(p, i, n)")
+    require(0 <= live < consume < close < site < actor < action,
+            "packed local entry point has no current one-visit dispatch guard")
     return {"globalHarborLauncher": "absent", "localServiceBindings": "present",
-            "nativeShopFixture": "absent", "renderedControls": "not_run"}
+            "localDispatchGuard": "present", "nativeShopFixture": "absent",
+            "renderedControls": "not_run"}
 
 
 def calendar_pacing(jass):
