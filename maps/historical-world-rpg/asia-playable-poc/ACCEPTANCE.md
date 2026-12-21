@@ -898,8 +898,9 @@ pending.
 
 ### Dockside transfer between ships
 
-Select the receiving hull then use `-ship transfer` with both living ships
-at the same open harbor. The entire lawful hold moves only if it fits;
+Berth both living ships at the same open harbor. Select the receiving hull
+and open its contextual ship controls, then click **將所有貨物轉移至此船**.
+The entire lawful hold moves only if it fits;
 freight bonds, active patrols, contraband and foreign hulls reject the move.
 No lot is recreated, repriced or credited. Verify that selling at a later
 port uses original provenance, and that loss of the old empty ship no longer
@@ -918,8 +919,9 @@ supply-flotilla screening paths remain separate. Native evidence: pending.
 
 ### Player escort for a scheduled merchant sailing
 
-Use `-convoy` to see the 8 routes, then `-convoy join N` with a living
-registered Escort close to the convoy at its open departure harbor. A
+Select a living commissioned Escort close to a departing convoy at its open
+harbor. In the ship's contextual controls, open **海上任務與船隊護航** and choose
+the destination from the available convoy escort offers. A
 captain and a convoy can each hold only one assignment. With the exact
 hull present through the route and near final unloading, an intact delivery
 adds 1 lot to the intended market, and pays the escort 36 gold and 2 trust.
