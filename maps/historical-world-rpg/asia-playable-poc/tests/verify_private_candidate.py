@@ -3,6 +3,7 @@
 import argparse
 from array import array
 from collections import deque
+from dataclasses import dataclass
 import hashlib
 import json
 import math
@@ -425,16 +426,28 @@ def verify_lobby_identity(jass, info, base_info=None):
     return {"mapTitle": MAP_NAME.decode(), "inheritedLobbyBytes": "preserved" if base_info is not None else "not_checked"}
 
 
+@dataclass(frozen=True)
+class PrivateArchiveSnapshot:
+    payload: bytes
+
+    def read_bytes(self):
+        return self.payload
+
+
+def verify_bound_archive(path, expected_sha, failure):
+    data = PrivateArchiveSnapshot(path.read_bytes())
+    actual = hashlib.sha256(data.payload).hexdigest()
+    require(actual == expected_sha, failure)
+    return MpqReader(data), actual
+
+
 def verify(candidate, expected_sha, ports, recruits=(), fronts=(), marches=(), factions=(), imports=(), *, base=None):
-    actual_sha = hashlib.sha256(candidate.read_bytes()).hexdigest()
-    require(actual_sha == expected_sha, "candidate SHA-256 mismatch")
-    mpq = MpqReader(candidate)
+    mpq, actual_sha = verify_bound_archive(candidate, expected_sha, "candidate SHA-256 mismatch")
     jass, w3e, wpm = (mpq.read(name) for name in
                       ("war3map.j", "war3map.w3e", "war3map.wpm"))
     base_archive = None
     if base is not None:
-        require(hashlib.sha256(base.read_bytes()).hexdigest() == BASE_SHA, "base map SHA-256 mismatch")
-        base_archive = MpqReader(base)
+        base_archive, _ = verify_bound_archive(base, BASE_SHA, "base map SHA-256 mismatch")
         require(base_archive.read("war3map.w3e") == w3e and base_archive.read("war3map.wpm") == wpm,
                 "packed terrain or pathing differs from the exact inherited map")
     lobby=verify_lobby_identity(jass,mpq.read("war3map.w3i"),base_archive.read("war3map.w3i") if base_archive else None)

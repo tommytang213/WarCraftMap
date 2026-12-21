@@ -72,6 +72,27 @@ class BuildTests(unittest.TestCase):
             self.assertEqual(after.read('war3map.w3u'), b'localized units')
             self.assertEqual(result[544:len(before.data)], before.data[544:])
 
+    def test_candidate_checksum_binds_the_bytes_used_for_readback(self):
+        from hashlib import sha256
+        from verify_private_candidate import verify_bound_archive
+
+        with tempfile.TemporaryDirectory() as td:
+            src = Path(td) / "exact.w3x"
+            write_mpq(src, {"war3map.j": b"checked script"})
+            expected = src.read_bytes()
+        class VolatilePath:
+            count = 0
+            def read_bytes(self):
+                self.count += 1
+                return expected if self.count == 1 else b"replacement"
+        path = VolatilePath()
+        archive, digest = verify_bound_archive(path, sha256(expected).hexdigest(), "wrong candidate")
+        self.assertEqual(path.count, 1)
+        self.assertEqual(archive.read("war3map.j"), b"checked script")
+        self.assertEqual(digest, sha256(expected).hexdigest())
+        with self.assertRaisesRegex(ValueError, "wrong candidate"):
+            verify_bound_archive(path, digest, "wrong candidate")
+
     def test_contract_content_is_generated_from_scenario_data(self):
         p = build.HERE / "scenario" / "contracts.json"
         runtime = (build.HERE / "src" / "gameplay.j").read_bytes()
