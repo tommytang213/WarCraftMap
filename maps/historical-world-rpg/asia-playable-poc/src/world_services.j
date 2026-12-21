@@ -17,7 +17,12 @@ endfunction
 
 function WC3Poc_WorldRegister takes unit which, integer port, integer role, string label returns integer
     local integer n = WC3PocWorldCount + 1
-    if which == null or port < 1 or port > WC3PocPortCount or role < WC3PocWorldQuest or role > WC3PocWorldOutfitter or n > 96 or WC3Poc_WorldSiteAt(which) > 0 then
+    if which == null or WC3PocWorldObject == null or port < 1 or port > WC3PocPortCount or role < WC3PocWorldQuest or role > WC3PocWorldOutfitter or n > 96 then
+        return 0
+    endif
+    // Visibility and ownership can temporarily disable a site without
+    // unbinding it. Neither may authorize a second role or port on the handle.
+    if LoadInteger(WC3PocWorldObject, GetHandleId(which), 0) != 0 then
         return 0
     endif
     if GetOwningPlayer(which) != Player(PLAYER_NEUTRAL_PASSIVE) and (role != WC3PocWorldYard or which != WC3PocOriginalYard[port] or GetUnitTypeId(which) != 'h00Y') then

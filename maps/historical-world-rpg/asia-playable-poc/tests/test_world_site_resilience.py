@@ -8,6 +8,40 @@ SRC=Path(__file__).resolve().parents[1]/"src/world_services.j"
 
 
 class WorldSiteResilience(unittest.TestCase):
+    def test_hidden_contact_does_not_allow_rebinding_its_port_or_role(self):
+        hidden = {"yard"}
+        entries = {}
+        owner = {"clerk": 15, "yard": 0}
+        state = dict(
+            WC3PocPortCount=11, WC3PocWorldCount=0, WC3PocWorldQuest=1, WC3PocWorldOutfitter=7,
+            WC3PocWorldYard=3, WC3PocWorldObject=entries, WC3PocWorldSite={}, WC3PocWorldPort={},
+            WC3PocWorldRole={}, WC3PocWorldName={}, WC3PocOriginalYard={1:"yard",2:None},
+            PLAYER_NEUTRAL_PASSIVE=15, Player=int, GetHandleId=lambda u:u,
+            GetOwningPlayer=owner.get, GetUnitTypeId={"clerk":"nvil","yard":"h00Y"}.get,
+            GetWidgetLife=lambda _:100., IsUnitHidden=lambda u:u in hidden,
+            LoadInteger=lambda table, handle, key:table.get((handle,key),0),
+            SaveInteger=lambda table, handle, key, value:table.update({(handle,key):value}),
+        )
+        run_functions(state, [(SRC, "WC3Poc_World" + name) for name in ("SiteAt","Register")])
+        bind, find = (state["WC3Poc_World" + name] for name in ("Register","SiteAt"))
+        self.assertEqual(bind("clerk",1,2,"Guangzhou customs"),1)
+        hidden.add("clerk")
+        self.assertEqual(find("clerk"),0)
+        self.assertEqual(bind("clerk",2,1,"wrong quest contact"),0)
+        hidden.remove("clerk")
+        self.assertEqual(find("clerk"),1)
+        owner["clerk"]=0
+        self.assertEqual(find("clerk"),0)
+        self.assertEqual(bind("clerk",2,3,"fake shipyard"),0)
+        # Canonical original yard can bind once while hidden, then become usable.
+        self.assertEqual(bind("yard",1,3,"original shipyard"),2)
+        self.assertEqual(find("yard"),0)
+        self.assertEqual(bind("yard",1,3,"duplicate original shipyard"),0)
+        hidden.remove("yard")
+        self.assertEqual(find("yard"),2)
+        self.assertEqual(state["WC3PocWorldCount"],2)
+        self.assertEqual(state["WC3PocWorldPort"],{1:1,2:1})
+
     def test_local_service_survives_skin_failure_without_substituting_a_port_or_role(self):
         spawned=[]
         removed=[]
