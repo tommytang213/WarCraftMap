@@ -83,7 +83,7 @@ class CompanyRosterTests(unittest.TestCase):
         if integrated:
             return self.exercise_campaign_path(row, s, i, port, slot, current, stats)
         run_functions(s, [(SRC / "country_identity.j","WC3Poc_" + n) for n in ("OriginalSponsor", "SponsorPetition")]
-                      + [(SRC / "company.j","WC3Poc_" + n) for n in ("CompanyName", "CompanyHire")])
+                      + [(SRC / "company.j","WC3Poc_" + n) for n in ("CompanyName", "CompanyHire", "CompanyRelease")])
         hire = s["WC3Poc_CompanyHire"]
         for key in ("allied", "open", "research"):
             current[key] = False
@@ -157,7 +157,7 @@ class CompanyRosterTests(unittest.TestCase):
         run_functions(s, [(SRC / file, "WC3Poc_" + n) for file, names in (
             ("country_identity.j", "OriginalSponsor SponsorPetition"),
             ("institutions.j", "BranchStudyPrice BranchStudyBlock BranchStudyReady StudyBranch"),
-            ("company.j", "CompanyName CompanyHire RationBurn CompanyFrontSupport"),
+            ("company.j", "CompanyName CompanyHire CompanyRelease RationBurn CompanyFrontSupport"),
             ("garrison.j", "OperatingCompany FrontSupportBonus"),
         ) for n in names.split()])
         hire, study = s["WC3Poc_CompanyHire"], s["WC3Poc_StudyBranch"]

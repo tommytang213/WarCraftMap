@@ -317,7 +317,7 @@ function WC3Poc_Intro takes nothing returns nothing
     loop
         exitwhen i >= 12
         if GetPlayerController(Player(i)) == MAP_CONTROL_USER and GetPlayerSlotState(Player(i)) == PLAYER_SLOT_STATE_PLAYING then
-            call WC3Poc_Say(Player(i), "Use the captain's logbook to mark an approach. When you arrive, select a local contact to hear their story.")
+            call WC3Poc_Say(Player(i), "Bring your captain to a port and speak to the people there. Select a local contact when you arrive.")
         endif
         set i = i + 1
     endloop

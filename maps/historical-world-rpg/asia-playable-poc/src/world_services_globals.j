@@ -35,3 +35,6 @@
     button WC3PocWorldDispatchButton = null
     boolean WC3PocWorldLandmarkArt = false
     effect array WC3PocWorldLandmark
+    unit array WC3PocOriginalYard
+    constant integer WC3PocWorldOutfitter = 7
+    unit array WC3PocStarterHull

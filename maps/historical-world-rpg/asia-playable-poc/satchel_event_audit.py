@@ -33,6 +33,12 @@ def action_plan(script):
     return verified, sha256(b"\n".join(proof)).hexdigest()
 
 
+def fixture_guard(raw_ids, native):
+    return b"if " + b" or ".join(
+        b"GetItemTypeId(" + native + b"())=='" + raw + b"'" for raw in sorted(raw_ids)
+    ) + b" then\nreturn\nendif\n"
+
+
 def guard_fixture(script, raw_ids, *, expected=ACTION_SHA):
     """Guard only isolated new object types; do not modify default map assembly."""
     if type(raw_ids) not in (tuple,list) or not raw_ids or len(raw_ids) > 24 or any(
@@ -44,8 +50,6 @@ def guard_fixture(script, raw_ids, *, expected=ACTION_SHA):
         raise ValueError("inherited item action witness changed")
     for pos, _, event in sorted(plan, reverse=True):
         native = b"GetSoldItem" if event.endswith((b"PAWN_ITEM", b"SELL_ITEM")) else b"GetManipulatedItem"
-        guard = b"if " + b" or ".join(
-            b"GetItemTypeId(" + native + b"())=='" + raw + b"'" for raw in sorted(raw_ids)
-        ) + b" then\nreturn\nendif\n"
+        guard = fixture_guard(raw_ids, native)
         script = script[:pos] + guard + script[pos:]
     return script

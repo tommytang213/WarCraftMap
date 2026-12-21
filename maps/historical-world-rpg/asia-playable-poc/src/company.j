@@ -7,6 +7,41 @@ function WC3Poc_CompanyName takes integer role returns string
     return "Coastal Bowman"
 endfunction
 
+// Release the exact outgoing company and discard owner-scoped modifiers.
+function WC3Poc_CompanyRelease takes integer key, unit exact returns nothing
+    if exact == null or WC3PocCompanyUnit[key] != exact then
+        return
+    endif
+    if GetUnitTypeId(exact) != 0 and GetWidgetLife(exact) > 0.405 then
+        call SetUnitMoveSpeed(exact, WC3PocCompanySpeed[key])
+        call BlzSetUnitArmor(exact, WC3PocCompanyLaunchArmor[key])
+        call BlzSetUnitBaseDamage(exact, WC3PocCompanyLaunchDamage[key], 0)
+    endif
+    set WC3PocCompanyUnit[key] = null
+    set WC3PocCompanyRations[key] = 0
+    set WC3PocCompanyFieldWork[key] = false
+    set WC3PocCompanyKit[key] = 0
+endfunction
+
+function WC3Poc_CompanyOwnerChanged takes nothing returns nothing
+    local unit exact = GetTriggerUnit()
+    local player former = GetChangingUnitPrevOwner()
+    local integer i = GetPlayerId(former)
+    local integer key = i * 8 + 1
+    if exact != null and i >= 0 and i < 12 and GetOwningPlayer(exact) != former then
+        loop
+            exitwhen key > i * 8 + 4
+            if WC3PocCompanyUnit[key] == exact then
+                call WC3Poc_CompanyRelease(key, exact)
+                exitwhen true
+            endif
+            set key = key + 1
+        endloop
+    endif
+    set exact = null
+    set former = null
+endfunction
+
 function WC3Poc_CompanyHire takes player p, integer offer returns nothing
     local integer i = GetPlayerId(p)
     local integer port = WC3Poc_LocalPort(p)
@@ -91,11 +126,7 @@ function WC3Poc_CompanyHire takes player p, integer offer returns nothing
     else
         // Do not change the old unit or its rations unless its replacement actually exists.
         set previous = WC3PocCompanyUnit[key]
-        if previous != null and GetUnitTypeId(previous) != 0 and GetWidgetLife(previous) > 0.405 then
-            call SetUnitMoveSpeed(previous, WC3PocCompanySpeed[key])
-            set WC3PocCompanyRations[key] = 0
-            call WC3Poc_DoctrineLandApply(i, key)
-        endif
+        call WC3Poc_CompanyRelease(key, previous)
         set WC3PocCompanyUnit[key] = u
         set WC3PocCompanyFieldWork[key] = false
         set WC3PocCompanyKit[key] = 0
@@ -298,15 +329,7 @@ function WC3Poc_CompanyMinute takes nothing returns nothing
             set u = WC3PocCompanyUnit[key]
             if u != null then
                 if not WC3Poc_CrewAlive(u, Player(i)) then
-                    if GetUnitTypeId(u) != 0 and GetWidgetLife(u) > 0.405 then
-                        call SetUnitMoveSpeed(u, WC3PocCompanySpeed[key])
-                        set WC3PocCompanyRations[key] = 0
-                        call WC3Poc_DoctrineLandApply(i, key)
-                    endif
-                    set WC3PocCompanyUnit[key] = null
-                    set WC3PocCompanyRations[key] = 0
-                    set WC3PocCompanyFieldWork[key] = false
-                    set WC3PocCompanyKit[key] = 0
+                    call WC3Poc_CompanyRelease(key, u)
                 elseif WC3PocCompanyRations[key] > 0 then
                     set WC3PocCompanyRations[key] = IMaxBJ(0, WC3PocCompanyRations[key] - WC3Poc_RationBurn(WC3PocCompanyRole[key]))
                     if WC3PocCompanyRations[key] == 0 then
@@ -627,6 +650,15 @@ function WC3Poc_FrontRationIssue takes player p, integer i, integer key, integer
     return true
 endfunction
 
+// Existing Building Craft research provides one extra round, without closing
+// an ongoing occupation-policy window or granting a second payment.
+function WC3Poc_EngineerRecovery takes player p, integer port returns integer
+    if GetPlayerTechCount(p, 'R007', true) >= 1 and WC3PocPortRepairUntil[port] >= WC3PocCouncilRounds + 3 then
+        return 2
+    endif
+    return 1
+endfunction
+
 function WC3Poc_CompanySpecial takes player p, integer i, integer key, integer expectedPort returns boolean
     local unit u = WC3PocCompanyUnit[key]
     local integer variant = WC3PocCompanyVariant[key]
@@ -634,6 +666,7 @@ function WC3Poc_CompanySpecial takes player p, integer i, integer key, integer e
     local integer rival = WC3PocCoastalWar[f]
     local integer port = WC3PocFactionCampaignGoal[f]
     local integer row = 0
+    local integer recovery = 0
     local boolean done = false
     if key <= i * 8 or key > i * 8 + 4 or not WC3Poc_CrewAlive(u, p) or IsUnitHidden(u) or IsUnitLoaded(u) or IsUnitIllusion(u) then
         set u = null
@@ -648,12 +681,13 @@ function WC3Poc_CompanySpecial takes player p, integer i, integer key, integer e
             if WC3Poc_WarehouseKindCount(row, 6) < 1 then
                 call WC3Poc_Say(p, "Field works require 1 hardwood lot in your local warehouse.")
             else
+                set recovery = WC3Poc_EngineerRecovery(p, port)
                 call WC3Poc_WarehouseSpend(row, 6, 1)
                 set WC3PocCompanyRations[key] = WC3PocCompanyRations[key] - 2
-                set WC3PocPortRepairUntil[port] = WC3PocPortRepairUntil[port] - 1
+                set WC3PocPortRepairUntil[port] = WC3PocPortRepairUntil[port] - recovery
                 set WC3PocEngineerWorksAfter[port] = WC3PocCouncilRounds + 3
                 set WC3PocCompanyFieldWork[key] = true
-                call WC3Poc_Say(p, "Engineers shortened reconstruction by 1 round. No charter choice, reserve or bounty was granted.")
+                call WC3Poc_Say(p, "Engineer work shortened reconstruction by " + I2S(recovery) + " rounds. No charter choice, reserve or bounty was granted.")
                 set done = true
             endif
         endif
@@ -785,6 +819,7 @@ endfunction
 
 function WC3Poc_CompanyInit takes nothing returns nothing
     local trigger chat = CreateTrigger()
+    local trigger transfers = CreateTrigger()
     local integer i = 0
     // @COMPANY_ROSTER@
     loop
@@ -795,6 +830,9 @@ function WC3Poc_CompanyInit takes nothing returns nothing
         set i = i + 1
     endloop
     call TriggerAddAction(chat, function WC3Poc_CompanyChat)
+    call TriggerRegisterAnyUnitEventBJ(transfers, EVENT_PLAYER_UNIT_CHANGE_OWNER)
+    call TriggerAddAction(transfers, function WC3Poc_CompanyOwnerChanged)
+    set transfers = null
     call TimerStart(CreateTimer(), 60.0, true, function WC3Poc_CompanyMinute)
     set chat = null
 endfunction

@@ -1996,7 +1996,7 @@ function WC3Poc_CompanyMenuShow takes player p, integer i, integer slot, integer
             call WC3Poc_CompanyMenuAdd(i, 14, "Request surplus field rations")
         endif
         if WC3PocCompanyVariant[key] == 7 then
-            call WC3Poc_CompanyMenuAdd(i, 11, "Field works: 1 stored hardwood and 2 rations")
+            call WC3Poc_CompanyMenuAdd(i, 11, "Field works: 1 stored hardwood and 2 rations. Building Craft can save an extra round.")
         elseif WC3PocCompanyVariant[key] == 8 and WC3PocCompanyMenuAttack[i] > 0 then
             call WC3Poc_CompanyMenuAdd(i, 11, "Survey inland resistance (1 ration)")
         elseif WC3PocCompanyVariant[key] == 6 and WC3PocCompanyMenuAttack[i] > 0 then

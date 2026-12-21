@@ -115,6 +115,12 @@ function WC3Poc_ExactVesselPort takes player p, unit vessel returns integer
     return found
 endfunction
 
+// Native shop ownership is authoritative; never open an enemy's yard just
+// because the expansion's trade ledger calls the port open.
+function WC3Poc_OriginalYardAccess takes player p, integer port, unit yard returns boolean
+    return port > 0 and yard != null and yard == WC3PocOriginalYard[port] and GetUnitTypeId(yard) == 'h00Y' and GetWidgetLife(yard) > 0.405 and (GetOwningPlayer(yard) == Player(PLAYER_NEUTRAL_PASSIVE) or IsUnitAlly(yard, p))
+endfunction
+
 function WC3Poc_LocalPort takes player p returns integer
     local integer i = GetPlayerId(p)
     local integer site = WC3PocWorldBoundSite[i]
@@ -140,6 +146,11 @@ function WC3Poc_LocalPort takes player p returns integer
     endif
     // Work at the stated site with the exact actor. Do not fall through
     // to a distant companion or switch ports while a job quote is open.
+    if port > 0 and contact != null and contact == WC3PocOriginalYard[port] and not WC3Poc_OriginalYardAccess(p, port, contact) then
+        set actor = null
+        set contact = null
+        return 0
+    endif
     if port > 0 and contact != null and GetWidgetLife(contact) > 0.405 and GetUnitTypeId(contact) != 0 and actor != null and WC3Poc_FindPortMatching(p, actor, port) == port then
         if WC3Poc_UsesBerth(actor) and WC3PocWorldRole[site] < WC3PocWorldCouncil and WC3Poc_PortDistance(actor, port, true) <= 32400.0 then
             set actor = null

@@ -58,23 +58,16 @@ def paid_rewards(rewards):
         b'    if cell == 0 then\n        call WC3Poc_Say(p, "This contact will keep your reward until you have a free travel-bag slot.")\n        return false\n    elseif raw == 0 then\n        return false'))
 
 def paid_world(world):
-    world = change_once(world, b'        call WC3Poc_WorldActionAdd(i, 5, "Charts and clues")',
-        b'''        call WC3Poc_WorldActionAdd(i, 5, "Charts and clues")
-        if port == 1 or port == 2 or port == 6 then
-            call WC3Poc_WorldActionAdd(i, 13, "Wharf outfitter")
-        endif''')
-    world = change_once(world, b"    elseif role == WC3PocWorldWharf and action == 5 then",
-        b'''    elseif role == WC3PocWorldWharf and action == 13 and (port == 1 or port == 2 or port == 6) and WC3PocWorldBoundSite[i] == site then
-        set actor = WC3PocWorldSelectedHero[i]
-        if actor == null or not IsUnitType(actor, UNIT_TYPE_HERO) or not WC3Poc_WorldActorAllowed(p, site, actor) then
-            set actor = WC3Poc_WorldBestActor(p, site, false, true)
-        endif
-        if actor == null then
-            return false
-        endif
-        set WC3PocWorldBoundActor[i] = actor
+    world = function_body(world, b"WorldOpen", lambda x: change_once(x,
+        b"    if i < 0 or i >= 12 or not WC3PocWorldLive or not WC3Poc_WorldActorAllowed(p, site, actor) then",
+        b"    if i < 0 or i >= 12 or not WC3PocWorldLive or not WC3Poc_WorldActorAllowed(p, site, actor) or (role == WC3PocWorldOutfitter and not IsUnitType(actor, UNIT_TYPE_HERO)) then"))
+    world = function_body(world, b"WorldOpen", lambda x: change_once(x,
+        b"    call WC3Poc_WorldSiteView(p, i, site, actor)",
+        b"""    if role == WC3PocWorldOutfitter then
         call WC3Poc_BagVendorShow(p, i, site, actor, 0)
-    elseif role == WC3PocWorldWharf and action == 5 then''')
+    else
+        call WC3Poc_WorldSiteView(p, i, site, actor)
+    endif"""))
     return change_once(world, b"            set WC3PocWorldContextPage[i] = DialogCreate()",
         b"            set WC3PocWorldContextPage[i] = DialogCreate()\n            set WC3PocBagMenu[i] = DialogCreate()")
 

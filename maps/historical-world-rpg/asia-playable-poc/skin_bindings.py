@@ -12,7 +12,7 @@ PARENTS = {
                 7:"hfoo", 8:"earc", 9:"hkni"},
     "ship": {1:"hbot", 2:"hbsh", 3:"hbot", 4:"hbot", 5:"hbsh", 6:"hbsh"},
     "npc": {n:"nvil" for n in range(1,12)},
-    "site": {2:"nvil", 3:"nvil", 4:"nvil", 5:"nvil", 6:"nvil"},
+    "site": {2:"nvil", 3:"nvil", 4:"nvil", 5:"nvil", 6:"nvil", 7:"nvil"},
 }
 GROUPS = {"crew": (1,"C"), "company": (2,"L"), "ship": (3,"S"), "npc": (4,"N"), "site": (5,"B")}
 

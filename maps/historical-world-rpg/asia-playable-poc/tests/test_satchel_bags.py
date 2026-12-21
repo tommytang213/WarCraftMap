@@ -19,7 +19,7 @@ class BagProgressionTests(unittest.TestCase):
             WC3PocBagTier=defaultdict(int), WC3PocBagBusy=defaultdict(bool),
             WC3PocWorldPort=defaultdict(int, {1: 1, 2: 2, 9: 8}),
             WC3PocWorldSite=defaultdict(lambda: None, {1: "merchant", 2: "merchant", 9: "merchant"}),
-            WC3PocWorldRole=defaultdict(int, {1: 2, 2: 2, 9: 2}), WC3PocWorldWharf=2,
+            WC3PocWorldRole=defaultdict(int, {1: 7, 2: 7, 9: 7}), WC3PocWorldOutfitter=7,
             WC3PocWorldBoundSite={0: 1}, WC3PocWorldBoundActor={0: "A"},
             ModuloInteger=lambda a,b: a % b, GetPlayerId=int, Player=int,
             PLAYER_NEUTRAL_PASSIVE=15, UNIT_TYPE_HERO=1, PLAYER_STATE_RESOURCE_GOLD=1,

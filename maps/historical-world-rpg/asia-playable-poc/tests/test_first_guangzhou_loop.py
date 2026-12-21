@@ -50,9 +50,9 @@ class GuangzhouInWorldLoop(unittest.TestCase):
         row=json.loads((stories.HERE/"scenario/ports.json").read_text())["stories"][0]
         self.assertEqual((row["port"],row["id"],row["routes"][0]["destination"]),(1,1,1))
         env=scene.s
-        scene.positions={"hero":1,"other":1,"ship":1,"clerk":1,"wharf":1}
-        scene.owners={"hero":0,"other":0,"ship":0,"clerk":15,"wharf":15}
-        xy={"hero":(8,1),"other":(700,0),"ship":(700,0),"clerk":(0,0),"wharf":(644,0)}
+        scene.positions={"hero":1,"other":1,"ship":1,"clerk":1,"wharf":1,"outfitter":1}
+        scene.owners={"hero":0,"other":0,"ship":0,"clerk":15,"wharf":15,"outfitter":15}
+        xy={"hero":(8,1),"other":(700,0),"ship":(700,0),"clerk":(0,0),"wharf":(644,0),"outfitter":(640,90)}
         visits=[]
         env["WC3PocStoryTitle"][1]=row["title"]
         env["WC3PocStoryPort"][1]=1
@@ -61,21 +61,23 @@ class GuangzhouInWorldLoop(unittest.TestCase):
                               RewardLumber="rewardLumber",Respect="reputation",Outcome="outcome",
                               Label="label",Destination="destination").items():
             env["WC3PocStory"+field][2]=rout[key]
-        env.update(GetOwningPlayer=scene.owners.get, WC3PocQuestNpcReady=True, WC3PocQuestNpcUnit=defaultdict(lambda:None,{1:"clerk"}),
+        env.update(WC3PocOriginalYard=defaultdict(lambda: None),
+                   WC3Poc_OriginalYardAccess=lambda *_: self.fail("No original yard appears in this wharf fixture"),
+                   GetOwningPlayer=scene.owners.get, WC3PocQuestNpcReady=True, WC3PocQuestNpcUnit=defaultdict(lambda:None,{1:"clerk"}),
                    WC3PocQuestNpcPort=defaultdict(int), WC3PocPortCount=11, IsUnitHidden=lambda _:False,
                    WC3Poc_PortVisitorValid=lambda u:u in ("hero","other","ship"),
                    WC3Poc_UsesBerth=lambda u:u=="ship", GetUnitX=lambda u:xy[u][0], GetUnitY=lambda u:xy[u][1],
                    WC3Poc_PortDistance=lambda u,port,naval:(xy[u][0]-(700 if naval else 0))**2+xy[u][1]**2,
-                   WC3PocWorldLive=True, WC3PocWorldPort=defaultdict(int,{1:1,2:1}),
-                   WC3PocWorldRole={1:1,2:2}, WC3PocWorldQuest=1, WC3PocWorldWharf=2,
+                   WC3PocWorldLive=True, WC3PocWorldPort=defaultdict(int,{1:1,2:1,3:1}),
+                   WC3PocWorldRole={1:1,2:2,3:7}, WC3PocWorldOutfitter=7, WC3PocWorldQuest=1, WC3PocWorldWharf=2,
                    WC3PocWorldYard=3, WC3PocWorldCouncil=4, WC3PocWorldSchool=5, WC3PocWorldMuster=6,
-                   WC3PocWorldSite={1:"clerk",2:"wharf"}, WC3PocWorldName={1:"clerk",2:"wharf"},
+                   WC3PocWorldSite={1:"clerk",2:"wharf",3:"outfitter"}, WC3PocWorldName={1:"clerk",2:"wharf",3:"outfitter"},
                    WC3PocWorldBoundSite=defaultdict(int), WC3PocWorldBoundActor=defaultdict(lambda:None),
                    WC3PocWorldBoundCompany=defaultdict(lambda:None), WC3PocWorldBoundVessel=defaultdict(lambda:None),
                    WC3PocWorldLastLocation={}, WC3PocWorldLastRole={}, WC3PocWorldLastContact={},
                    WC3PocWorldContextSite={}, WC3PocWorldContextActor={},
                    WC3PocCarrier={0:None}, WC3PocCargoUsed={0:0}, WC3PocPreferredCarrier={0:None},
-                   WC3Poc_WorldSiteAt=lambda u:{"clerk":1,"wharf":2}.get(u,0),
+                   WC3Poc_WorldSiteAt=lambda u:{"clerk":1,"wharf":2,"outfitter":3}.get(u,0),
                    WC3Poc_WorldSiteView=lambda p,i,site,actor:(env["WC3PocWorldContextSite"].update({i:site}),env["WC3PocWorldContextActor"].update({i:actor})),
                    WC3Poc_StoryMenuBoard=lambda *a:visits.append(("offers",*a)),
                    WC3Poc_StoryMenuDetail=lambda *a:visits.append(("return",*a)),
@@ -229,10 +231,12 @@ class GuangzhouInWorldLoop(unittest.TestCase):
         if paid:
             original_cargo=env["WC3PocCargo"][1]
             xy["hero"]=(650,0)
-            # The actual wharf action starts on the cargo ship, but the quote
-            # goes to the previously selected local captain, not ship or crew.
+            # The cargo ship stays on its own wharf. The distinct outfitter
+            # takes the captain who physically reaches it, never the ship.
             self.assertTrue(world(0,2,"ship"))
-            self.assertTrue(env["WC3Poc_WorldAction"](0,0,13))
+            self.assertFalse(env["WC3Poc_WorldAction"](0,0,13))
+            self.assertFalse(world(0,3,"ship"))
+            self.assertTrue(world(0,3,"hero"))
             self.assertEqual(env["WC3PocBagQuoteHero"][0],"hero")
             self.assertEqual(env["WC3Poc_SatchelFirstFree"](1),0)
             vendor_click=env["WC3Poc_BagVendorClick"]

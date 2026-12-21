@@ -12,15 +12,22 @@ import tempfile
 from pathlib import Path
 
 from authored_art import load_bundle, patch_service_art
+from art.civic.make_outfitter import ATLAS_PATH as OUTFITTER_ATLAS, build_outfitter
 from company_catalog import compile_companies
 from import_pack import append_imports, key as import_key, metadata as import_metadata
-from legacy_locale_hk import localize_legacy_unit_text
-from skin_bindings import append_model_skins, compile_spawn_bindings
+from legacy_locale_hk import LEGACY_UPGRADE_TEXT, localize_legacy_unit_text, localize_legacy_upgrade_text
+from skin_bindings import append_model_skins, build_catalog, compile_spawn_bindings
 from institution_catalog import compile_institutions
 from legacy_controls import add_original_controls
 from locale_tc import localize, read_catalog
+from original_captain import NATIVE_MEMBERS, extend_captain_logbook
+from original_hangzhou import bind_hangzhou_dispatch, record_hangzhou_opening
+from original_residences import bind_named_residence_lookup, capture_named_residences
+from original_start_ships import bind_starter_hulls
+from original_traditions import original_tradition_hook, shared_attack_projection
+from original_yards import bind_original_yard_sites, capture_original_yards
 from original_vessels import _unit_rows, compile_berths, verify_tradition_consumers
-from satchel_event_audit import guard_fixture
+from satchel_event_audit import fixture_guard, guard_fixture
 from supplies_codegen import compile_supplies, SUPPLY_IDS, SUPPLY_ART
 from paid_bag_codegen import paid_custody, paid_equipment, paid_rewards, paid_world, paid_panel, paid_inventory_ui, paid_supply_ui
 from satchel_item_catalog import compile_fixture, compile_gear, IDS, GEAR_IDS
@@ -29,6 +36,8 @@ from satchel_reward_ui_codegen import wire as wire_satchel_rewards
 from satchel_gear_ui_codegen import wire as wire_satchel_gear
 from world_gear_pack import validate_art as validate_world_gear_art, remove_test_custody, remove_test_declarations, remove_test_controls
 from service_catalog import compile_services
+from single_bank import single_personal_bank
+from world_boot import GLOBALS as WORLD_BOOT_GLOBALS, segment_startup
 from port_catalog import compile_civic, compile_crews, compile_dispatches, compile_faith, compile_gazette, compile_history, compile_imports, compile_markets, compile_marches, compile_offices, compile_personal_stories, compile_polity_forms, compile_politics, compile_ports, compile_relics
 
 HERE = Path(__file__).resolve().parent
@@ -102,7 +111,7 @@ def compile_doctrine(doc: dict, jass: bytes) -> bytes:
 RANK_STEPS = ("NANJUE", "ZIJUE", "BOJUE", "HOUJUE", "GONGJUE")
 
 
-def verify_original_bank_witness(script: bytes) -> None:
+def verify_original_bank_witness(script: bytes, *, item_guard=()) -> None:
     """Require exact native deposit/withdrawal/reporting routines; never call them."""
     routines = {
         b"Trig_CUNKUAN500Actions": "01174c18429e496d6b67ac53fae483cb6823bef3a5c68d62bd874791ae0ae99e",
@@ -113,7 +122,16 @@ def verify_original_bank_witness(script: bytes) -> None:
         raise ValueError("original savings ledger witness changed")
     for name, expected in routines.items():
         matched = re.findall(rb"(?m)^function " + name + rb" takes[^\n]*\n.*?^endfunction$", script, re.S)
-        if len(matched) != 1 or digest(matched[0]) != expected:
+        if len(matched) != 1:
+            raise ValueError("original bank routine witness changed")
+        routine = matched[0]
+        if item_guard and name != b"Trig_ShuaXingChunKuangActions":
+            opening, body = routine.split(b"\n", 1)
+            guard = fixture_guard(item_guard, b"GetManipulatedItem")
+            if not body.startswith(guard):
+                raise ValueError("native bank lost protection from unrelated new items")
+            routine = opening + b"\n" + body[len(guard):]
+        if digest(routine) != expected:
             raise ValueError("original bank routine witness changed")
 
 
@@ -211,6 +229,32 @@ def record_original_promotions(script: bytes) -> bytes:
     return out
 
 
+def record_legacy_market_sale(script: bytes, item_guard=()) -> bytes:
+    """Append a read-only receipt to the exact native pawn transaction."""
+    expected = (
+        (b"Trig_MaiChuShangPingConditions", "36f610cafececc8f823a4a9bd5e1390b575354c7d956747be6335190e8dde76d"),
+        (b"Trig_MaiChuShangPingActions", "23261b9c1f760ec74b9fc794f0c20ef745a4459be474fdc2831064accf342c38"),
+        (b"InitTrig_MaiChuShangPing", "b6f13d0aa8995e0e6a41ed00f92252de673b0e3f400035d9d228922d9c4275ef"),
+    )
+    for name, expected_hash in expected:
+        matches = list(re.finditer(rb"(?ms)^function " + name + rb" takes[^\n]*\n.*?^endfunction$", script))
+        if len(matches) != 1:
+            raise ValueError("original market receipt witness changed")
+        witness = matches[0][0]
+        if item_guard and name == b"Trig_MaiChuShangPingActions":
+            first_line, body = witness.split(b"\n", 1)
+            expected_guard = fixture_guard(item_guard, b"GetSoldItem")
+            if not body.startswith(expected_guard):
+                raise ValueError("original market item guard changed")
+            witness = first_line + b"\n" + body[len(expected_guard):]
+        if digest(witness) != expected_hash:
+            raise ValueError("original market receipt witness changed")
+    marker = b"\nendfunction\nfunction InitTrig_MaiChuShangPing takes"
+    return replace_once(script, marker, (
+        b"\ncall WC3Poc_ObserveLegacySale(GetTriggerPlayer(),udg_danwei,udg_i,udg_wuping,udg_j/100)"
+        + marker))
+
+
 def record_legacy_wood_delivery(script: bytes) -> bytes:
     """Observe only the two legacy turn-ins after their physical item is removed."""
     take = b"call RemoveItem(YDWEGetItemOfTypeFromUnitBJNull(GetTriggerUnit(),'I014'))"
@@ -275,7 +319,8 @@ def _member_index(archive: MpqReader, name: str) -> int:
 
 
 def replace_members(archive: MpqReader, replacements: dict[str, bytes]) -> bytes:
-    if set(replacements) != set(MEMBERS):
+    localized_upgrade_members = (LEGACY_UPGRADE_TEXT,) if LEGACY_UPGRADE_TEXT in replacements else ()
+    if set(replacements).difference(localized_upgrade_members) not in (set(MEMBERS), set(MEMBERS + NATIVE_MEMBERS)):
         raise ValueError("unexpected map replacement member")
     base, data = archive.base, archive.data
     if base != 512 or data[:4] != b"HM3W":
@@ -298,7 +343,7 @@ def replace_members(archive: MpqReader, replacements: dict[str, bytes]) -> bytes
     out = bytearray(data)
     out[:base] = wrapper.ljust(base, b"\0")
     blocks = list(archive.blocks)
-    for name in MEMBERS:
+    for name in MEMBERS + tuple(n for n in NATIVE_MEMBERS if n in replacements) + localized_upgrade_members:
         payload = replacements[name]
         idx = _member_index(archive, name)
         if not payload or not blocks[idx][3] & FILE_EXISTS:
@@ -346,13 +391,20 @@ def build(source: Path, output: Path, src: Path = HERE / "src", authored_assets:
     assets, skins = load_bundle(authored_assets) if authored_assets else ({}, ())
     if authored_assets and not {2,3,4,5,6}.issubset({role for group, role, *_ in skins if group == 5}):
         raise ValueError("world-art manifest is missing a required service model binding")
+    if world_gear:
+        validate_world_gear_art(assets, skins, supply_art=SUPPLY_ART if paid_bags else ())
+    if paid_bags:
+        outfitter = r"war3mapImported\HarborTrials\wharf_outfitter.mdx"
+        if OUTFITTER_ATLAS not in assets or outfitter in assets:
+            raise ValueError("paid world requires the existing civic palette and a unique outfitter")
+        assets[outfitter] = build_outfitter()
+        skins = [*skins, *build_catalog({"site": {7: outfitter}}, assets)]
     units_rebuilt = append_model_skins(localize_legacy_unit_text(units), skins)
     fixture_w3t = None
     gear_w3t = None
     supply_code = b""
     fixture_ids = IDS
     if world_gear:
-        validate_world_gear_art(assets, skins, supply_art=SUPPLY_ART if paid_bags else ())
         _, inherited_w3t = import_metadata(before, "war3map.w3t")
         occupied = {rid for row in _unit_rows(units_rebuilt) for rid in row[:2] if rid}
         gear = json.loads((src.parent / "scenario" / "harbor-gear.json").read_text(encoding="utf-8"))
@@ -393,6 +445,8 @@ def build(source: Path, output: Path, src: Path = HERE / "src", authored_assets:
     politics = compile_politics(politics_data, (src / "politics.j").read_bytes(), len(catalog["ports"]))
     dispatch_data = json.loads((src.parent / "scenario" / "dispatches.json").read_text(encoding="utf-8"))
     dispatches = compile_dispatches(dispatch_data, (src / "dispatch.j").read_bytes(), market_data)
+    if world_gear:
+        dispatches = bind_hangzhou_dispatch(dispatches)
     faith_data = json.loads((src.parent / "scenario" / "faith.json").read_text(encoding="utf-8"))
     faith = compile_faith(faith_data, (src / "faith.j").read_bytes(), catalog["ports"])
     gazette_data = json.loads((src.parent / "scenario" / "gazette.json").read_text(encoding="utf-8"))
@@ -426,17 +480,28 @@ def build(source: Path, output: Path, src: Path = HERE / "src", authored_assets:
                              (b"DialogAddButton", b"WC3Poc_UiDialogButton"),
                              (b"DialogClear", b"WC3Poc_UiDialogClear")):
         panel = panel.replace(native + b"(", logical + b"(")
+    sovereignty = (src / "sovereignty.j").read_bytes()
+    if world_gear:
+        sovereignty = bind_named_residence_lookup(sovereignty)
     world_source = (src / "world_services.j").read_bytes()
     if paid_bags:
         panel = paid_panel(panel)
         world_source = paid_world(world_source)
-    extensions = [art_helper, (src / "service_curve.j").read_bytes(), (src / "loyalty.j").read_bytes(), (src / "sovereignty.j").read_bytes(), (src / "country_identity.j").read_bytes(), (src / "accord_keys.j").read_bytes(), (src / "trade_access.j").read_bytes(), ports, (src / "garrison.j").read_bytes(), marches, (src / "alliances.j").read_bytes(), (src / "accords.j").read_bytes(), commonwealth, politics, faith, gazette, history, (src / "merchant.j").read_bytes(), (src / "ship_assignment.j").read_bytes(), (src / "haven.j").read_bytes(), markets, (src / "warehouse.j").read_bytes(), doctrine, (src / "country.j").read_bytes(), art_sources["naval.j"], imports, (src / "captives.j").read_bytes(), (src / "prize.j").read_bytes(),
+    if world_gear:
+        anchor_order = b"function WC3Poc_WorldServiceOrder takes nothing returns nothing"
+        world_source = replace_once(world_source, anchor_order,
+            (src / "legacy_market_view.j").read_bytes().strip() + b"\n\n" + anchor_order)
+        world_source = replace_once(world_source,
+            b"        call WC3Poc_InspectOriginalBank(p, actor, yard)",
+            b"        if not WC3Poc_InspectLegacyMarket(p, actor, yard) then\n"
+            b"            call WC3Poc_InspectOriginalBank(p, actor, yard)\n        endif")
+    extensions = [art_helper, (src / "service_curve.j").read_bytes(), (src / "loyalty.j").read_bytes(), sovereignty, (src / "country_identity.j").read_bytes(), (src / "accord_keys.j").read_bytes(), (src / "trade_access.j").read_bytes(), ports, (src / "garrison.j").read_bytes(), marches, (src / "alliances.j").read_bytes(), (src / "accords.j").read_bytes(), commonwealth, politics, faith, gazette, history, (src / "merchant.j").read_bytes(), (src / "ship_assignment.j").read_bytes(), (src / "haven.j").read_bytes(), markets, (src / "warehouse.j").read_bytes(), doctrine, (src / "country.j").read_bytes(), art_sources["naval.j"], imports, (src / "captives.j").read_bytes(), (src / "prize.j").read_bytes(),
                   crews, personal, offices, institutions, companies, (src / "landwatch.j").read_bytes(), (src / "progression.j").read_bytes(), (src / "exchange.j").read_bytes(), civic, (src / "survey.j").read_bytes(), (src / "explore.j").read_bytes(), dispatches, (src / "audit.j").read_bytes(), (src / "routes.j").read_bytes(), (src / "recovery.j").read_bytes(), relics, (src / "deeds.j").read_bytes(), (src / "panel_nonmodal.j").read_bytes(), (src / "inventory_adapter.j").read_bytes(), (src / "inventory_view.j").read_bytes(), panel, compile_services(
                       json.loads((src.parent / "scenario" / "service-sites.json").read_text(encoding="utf-8")),
                       json.loads((src.parent / "scenario" / "quest-npcs.json").read_text(encoding="utf-8")),
                       catalog["ports"], patch_service_art(world_source, skins, assets),
                       schools={row["port"] for row in civic_data["ports"] if row["school"] > 0} | {row["port"] for row in institution_data["institutions"]},
-                      muster={row["port"] for row in crew_data["recruits"]})]
+                      muster={row["port"] for row in crew_data["recruits"]}, paid_bags=paid_bags)]
     if satchel_fixture or world_gear:
         inv = (src / "inventory_view.j").read_bytes()
         at = extensions.index(inv)
@@ -478,7 +543,26 @@ def build(source: Path, output: Path, src: Path = HERE / "src", authored_assets:
             if gear_locale.keys() & locale.keys():
                 raise ValueError("authored gear text cannot shadow production localization")
             locale.update(gear_locale)
+    if world_gear:
+        trade_locale = read_catalog(src.parent / "scenario" / "legacy-market-zh-Hant-HK.json")
+        if trade_locale.keys() & locale.keys():
+            raise ValueError("original market notice cannot shadow existing localization")
+        locale.update(trade_locale)
     gameplay, untranslated = localize(gameplay, locale)
+    if world_gear:
+        # Keep contextual records, but do not overlay a global launcher on
+        # the player. Apply after localization so strict TC coverage checks
+        # still validate all source strings, including compatibility builds.
+        launcher = re.compile(
+            rb'(?ms)^    set WC3PocHarborButton = BlzCreateFrame\([^\n]+\n'
+            rb'    if WC3PocHarborButton != null then\n.*?^    endif\n'
+        )
+        gameplay, count = launcher.subn(b"", gameplay)
+        if count != 1:
+            raise ValueError("unexpected general-purpose Harbor launcher")
+        gameplay = shared_attack_projection(gameplay, (src / "tradition_combat_stats.j").read_bytes(),
+                                            (src / "tradition_combat_refresh.j").read_bytes())
+        gameplay = segment_startup(bind_original_yard_sites(single_personal_bank(gameplay, locale)))
     if untranslated:
         raise ValueError(f"Traditional Chinese text missing for {len(untranslated)} authored strings: {untranslated[:5]}")
     declarations = b"\n".join((src / name).read_bytes() for name in (
@@ -491,7 +575,14 @@ def build(source: Path, output: Path, src: Path = HERE / "src", authored_assets:
         declarations += b"\n" + (remove_test_declarations(custody_globals) if world_gear else custody_globals)
     if paid_bags:
         declarations += b"\n    hashtable WC3PocPaidCells = null\n    integer array WC3PocBagTier\n    boolean array WC3PocBagBusy\n    dialog array WC3PocBagMenu\n    button array WC3PocBagButton\n    integer array WC3PocBagQuoteSite\n    unit array WC3PocBagQuoteHero\n    integer array WC3PocBagQuoteBag\n    integer array WC3PocBagQuoteTier\n    integer array WC3PocBagQuotePrice\n    integer array WC3PocBagPage\n    framehandle array WC3PocBagPageButton\n    boolean array WC3PocSupplyBusy\n    boolean array WC3PocSupplyTradeBusy\n    item array WC3PocSupplyQuote\n    integer array WC3PocSupplyQuoteLoc\n    framehandle WC3PocSupplyUseButton = null"
+    if world_gear:
+        declarations += WORLD_BOOT_GLOBALS + b"\n    unit array WC3PocNamedResidence\n    integer array WC3PocTraditionLastAttack\n    boolean array WC3PocLegacyMarketCredit\n    integer array WC3PocLegacyMarketCount\n    boolean array WC3PocLegacyHangzhouOpened"
+        declarations = replace_once(declarations, b"    integer array WC3PocCivicSavings\n", b"")
     base_script = before.read("war3map.j")
+    if world_gear:
+        base_script = capture_named_residences(capture_original_yards(base_script))
+    if paid_bags:
+        base_script = bind_starter_hulls(base_script)
     verify_original_sovereign_witness(base_script)
     verify_original_bank_witness(base_script)
     verify_original_tradition_witness(base_script)
@@ -499,13 +590,22 @@ def build(source: Path, output: Path, src: Path = HERE / "src", authored_assets:
         base_script = guard_fixture(base_script, fixture_ids)
     legacy_observer = (src / "legacy_wood.j").read_bytes()
     combined = record_original_diplomacy(record_original_promotions(add_original_controls(inject_jass(base_script, declarations, gameplay))))
+    if world_gear:
+        legacy_observer += b"\n" + (src / "legacy_market.j").read_bytes() + b"\n" + (src / "legacy_hangzhou.j").read_bytes()
+        combined = record_hangzhou_opening(record_legacy_market_sale(combined, fixture_ids))
     combined = replace_once(combined, b"\nendglobals\n",
                             b"\nendglobals\n\n" + legacy_observer.strip() + b"\n")
+    if world_gear:
+        combined = original_tradition_hook(combined, (src / "original_tradition_lane.j").read_bytes())
     replacements = {
         "war3map.j": record_legacy_wood_delivery(combined),
         "war3map.w3i": map_info_name(before.read("war3map.w3i")),
         "war3map.w3u": units_rebuilt,
     }
+    if paid_bags:
+        replacements.update(extend_captain_logbook(*(before.read(n) for n in NATIVE_MEMBERS)))
+    if world_gear:
+        replacements[LEGACY_UPGRADE_TEXT] = localize_legacy_upgrade_text(before.read(LEGACY_UPGRADE_TEXT))
     payload = replace_members(before, replacements)
     output.parent.mkdir(parents=True, exist_ok=True)
     imports_receipt = None
@@ -523,12 +623,14 @@ def build(source: Path, output: Path, src: Path = HERE / "src", authored_assets:
         f.write(payload)
     try:
         after = MpqReader(output)
+        if world_gear:
+            verify_original_bank_witness(after.read("war3map.j"), item_guard=fixture_ids)
         if (not assets and (before.hashes != after.hashes or len(before.blocks) != len(after.blocks))
                 or assets and (len(before.hashes) != len(after.hashes)
                   or any(row[4] not in (0xffffffff,0xfffffffe) and after.hashes[i]!=row
                          for i,row in enumerate(before.hashes)))):
             raise ValueError("original archive member lookup changed")
-        expected = {_member_index(before, name) for name in MEMBERS} | metadata_changes
+        expected = {_member_index(before, name) for name in replacements} | metadata_changes
         changed = {i for i, (a, b) in enumerate(zip(before.blocks, after.blocks)) if a != b}
         if expected != changed:
             raise ValueError("unexpected archive blocks changed")

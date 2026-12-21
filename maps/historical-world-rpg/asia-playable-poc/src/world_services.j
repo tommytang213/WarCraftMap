@@ -2,11 +2,14 @@
 // Keep the effects in existing validated gameplay handlers.
 function WC3Poc_WorldSiteAt takes unit which returns integer
     local integer n = 0
-    if which == null or WC3PocWorldObject == null or GetUnitTypeId(which) == 0 or GetWidgetLife(which) <= 0.405 or GetOwningPlayer(which) != Player(PLAYER_NEUTRAL_PASSIVE) then
+    if which == null or WC3PocWorldObject == null or GetUnitTypeId(which) == 0 or GetWidgetLife(which) <= 0.405 then
         return 0
     endif
     set n = LoadInteger(WC3PocWorldObject, GetHandleId(which), 0)
     if n <= 0 or n > WC3PocWorldCount or WC3PocWorldSite[n] != which then
+        return 0
+    endif
+    if GetOwningPlayer(which) != Player(PLAYER_NEUTRAL_PASSIVE) and (WC3PocWorldRole[n] != WC3PocWorldYard or WC3PocOriginalYard[WC3PocWorldPort[n]] != which) then
         return 0
     endif
     return n
@@ -14,7 +17,10 @@ endfunction
 
 function WC3Poc_WorldRegister takes unit which, integer port, integer role, string label returns integer
     local integer n = WC3PocWorldCount + 1
-    if which == null or port < 1 or port > WC3PocPortCount or role < WC3PocWorldQuest or role > WC3PocWorldMuster or n > 96 or WC3Poc_WorldSiteAt(which) > 0 or GetOwningPlayer(which) != Player(PLAYER_NEUTRAL_PASSIVE) then
+    if which == null or port < 1 or port > WC3PocPortCount or role < WC3PocWorldQuest or role > WC3PocWorldOutfitter or n > 96 or WC3Poc_WorldSiteAt(which) > 0 then
+        return 0
+    endif
+    if GetOwningPlayer(which) != Player(PLAYER_NEUTRAL_PASSIVE) and (role != WC3PocWorldYard or which != WC3PocOriginalYard[port] or GetUnitTypeId(which) != 'h00Y') then
         return 0
     endif
     set WC3PocWorldCount = n
@@ -33,6 +39,9 @@ function WC3Poc_WorldActorAllowed takes player p, integer site, unit actor retur
     local real dx = 0.0
     local real dy = 0.0
     if site <= 0 or WC3Poc_WorldSiteAt(WC3PocWorldSite[site]) != site or actor == null or GetOwningPlayer(actor) != p or not WC3Poc_PortVisitorValid(actor) or WC3Poc_FindPortMatching(p, actor, port) != port then
+        return false
+    endif
+    if role == WC3PocWorldYard and WC3PocWorldSite[site] == WC3PocOriginalYard[port] and not WC3Poc_OriginalYardAccess(p, port, WC3PocWorldSite[site]) then
         return false
     endif
     set naval = WC3Poc_UsesBerth(actor)
@@ -92,7 +101,7 @@ function WC3Poc_WorldSelectActor takes player p, integer site returns unit
             return booked
         endif
     endif
-    if role == WC3PocWorldQuest then
+    if role == WC3PocWorldQuest or role == WC3PocWorldOutfitter then
         // Visiting a person selects the NPC, not the visitor. Prefer the
         // player's last chosen local hero, rather than an unrelated closer unit.
         set exact = WC3PocWorldSelectedHero[i]
@@ -267,6 +276,46 @@ function WC3Poc_WorldHelmOpen takes player p, integer i, unit actor returns bool
     return true
 endfunction
 
+// Keep the original hull's real inventory, passengers and voyage state.
+function WC3Poc_StarterHullAction takes player p, integer i, unit ship returns boolean
+    local integer slot = 0
+    local integer n = 0
+    local integer size = 0
+    local item cargo = null
+    if i < 0 or i >= 6 or GetPlayerId(p) != i or ship == null or ship != WC3PocStarterHull[i] or GetOwningPlayer(ship) != p or not WC3Poc_PortVisitorValid(ship) or not WC3Poc_UsesBerth(ship) or IsUnitType(ship, UNIT_TYPE_HERO) then
+        return false
+    endif
+    set slot = WC3Poc_WorldHelmSlot(p, i, ship)
+    if slot == 7 and WC3Poc_WorldHelmOpen(p, i, ship) then
+        return true
+    endif
+    call WC3Poc_Say(p, GetUnitName(ship) + " | " + "Hull condition " + I2S(R2I(GetWidgetLife(ship))) + "/" + I2S(BlzGetUnitMaxHP(ship)))
+    set size = UnitInventorySize(ship)
+    loop
+        exitwhen n >= size or n >= 6
+        set cargo = UnitItemInSlot(ship, n)
+        if cargo != null then
+            call WC3Poc_Say(p, I2S(n + 1) + ": " + GetItemName(cargo))
+        endif
+        set n = n + 1
+    endloop
+    if WC3PocCarrier[i] == ship and WC3PocCargoUsed[i] > 0 then
+        call WC3Poc_Manifest(p)
+    else
+        call WC3Poc_Say(p, "This ship has no freight on its manifest.")
+    endif
+    set cargo = null
+    return true
+endfunction
+
+function WC3Poc_StarterHullCast takes nothing returns nothing
+    local player p = GetTriggerPlayer()
+    if GetSpellAbilityId() == 'ZQ02' and WC3PocWorldLive then
+        call WC3Poc_StarterHullAction(p, GetPlayerId(p), GetTriggerUnit())
+    endif
+    set p = null
+endfunction
+
 function WC3Poc_WorldCompanySlot takes player p, integer i, unit actor returns integer
     local integer n = 1
     if i < 0 or i >= 12 or actor == null or WC3PocCivicSelectionCount[i] != 1 or WC3PocCivicWoodActor[i] != actor or GetOwningPlayer(actor) != p or not WC3Poc_PortVisitorValid(actor) or WC3Poc_UsesBerth(actor) then
@@ -401,6 +450,42 @@ function WC3Poc_WorldRoute takes nothing returns nothing
     set selected = null
 endfunction
 
+// Normal right-click on an inherited shipyard or outfitter, already in service
+// range. Do not replace the Warcraft order, pick another actor or open a
+// remote yard when the captain is merely travelling toward it.
+function WC3Poc_InspectOriginalBank takes player p, unit actor, unit bank returns boolean
+    local integer i = GetPlayerId(p)
+    local real dx = 0.0
+    local real dy = 0.0
+    if not WC3Poc_OriginalBankPlayer(i) or bank == null or GetUnitTypeId(bank) != 'n003' or GetWidgetLife(bank) <= 0.405 or IsUnitHidden(bank) or (GetOwningPlayer(bank) != Player(PLAYER_NEUTRAL_PASSIVE) and not IsUnitAlly(bank, p)) or actor == null or GetOwningPlayer(actor) != p or not WC3Poc_PortVisitorValid(actor) or not IsUnitType(actor, UNIT_TYPE_HERO) then
+        return false
+    endif
+    set dx = GetUnitX(actor) - GetUnitX(bank)
+    set dy = GetUnitY(actor) - GetUnitY(bank)
+    if dx * dx + dy * dy > 50176.0 then
+        return false
+    endif
+    // The bank's stock and original handlers still perform every transfer.
+    call WC3Poc_FinanceStatement(p)
+    return true
+endfunction
+
+function WC3Poc_WorldServiceOrder takes nothing returns nothing
+    local player p = GetTriggerPlayer()
+    local unit actor = GetTriggerUnit()
+    local unit yard = GetOrderTargetUnit()
+    local integer site = WC3Poc_WorldSiteAt(yard)
+    local integer port = WC3PocWorldPort[site]
+    if site > 0 and GetIssuedOrderId() == OrderId("smart") and ((WC3PocWorldRole[site] == WC3PocWorldYard and yard == WC3PocOriginalYard[port]) or WC3PocWorldRole[site] == WC3PocWorldOutfitter) then
+        call WC3Poc_WorldOpen(p, site, actor)
+    elseif yard != null and GetIssuedOrderId() == OrderId("smart") and WC3PocWorldLive then
+        call WC3Poc_InspectOriginalBank(p, actor, yard)
+    endif
+    set actor = null
+    set yard = null
+    set p = null
+endfunction
+
 function WC3Poc_WorldSelect takes nothing returns nothing
     local player p = GetTriggerPlayer()
     local integer i = GetPlayerId(p)
@@ -532,6 +617,15 @@ function WC3Poc_WorldPlace takes integer port, integer role, real x, real y, rea
     set contact = null
 endfunction
 
+function WC3Poc_WorldAttachYard takes integer port returns nothing
+    local integer site = 0
+    local unit yard = WC3PocOriginalYard[port]
+    if yard != null and GetUnitTypeId(yard) == 'h00Y' then
+        set site = WC3Poc_WorldRegister(yard, port, WC3PocWorldYard, GetUnitName(yard))
+    endif
+    set yard = null
+endfunction
+
 function WC3Poc_WorldPlaceSites takes nothing returns nothing
     // @WORLD_SERVICE_ART@
     // @WORLD_SERVICE_SITE_CATALOG@
@@ -564,6 +658,8 @@ function WC3Poc_WorldServicesInit takes nothing returns nothing
     local integer i = 0
     local trigger pick = CreateTrigger()
     local trigger use = CreateTrigger()
+    local trigger yardOrders = CreateTrigger()
+    local trigger starterOrders = CreateTrigger()
     set WC3PocWorldObject = InitHashtable()
     call WC3Poc_WorldPlaceSites()
     // Partial registration must not disable unrelated ports. Only registered
@@ -589,10 +685,16 @@ function WC3Poc_WorldServicesInit takes nothing returns nothing
         if GetPlayerController(Player(i)) == MAP_CONTROL_USER and GetPlayerSlotState(Player(i)) == PLAYER_SLOT_STATE_PLAYING then
             set WC3PocWorldContextPage[i] = DialogCreate()
             call TriggerRegisterPlayerUnitEvent(pick, Player(i), EVENT_PLAYER_UNIT_SELECTED, null)
+            call TriggerRegisterPlayerUnitEvent(yardOrders, Player(i), EVENT_PLAYER_UNIT_ISSUED_TARGET_ORDER, null)
+            call TriggerRegisterPlayerUnitEvent(starterOrders, Player(i), EVENT_PLAYER_UNIT_SPELL_EFFECT, null)
         endif
         set i = i + 1
     endloop
     call TriggerAddAction(pick, function WC3Poc_WorldSelect)
+    call TriggerAddAction(yardOrders, function WC3Poc_WorldServiceOrder)
+    call TriggerAddAction(starterOrders, function WC3Poc_StarterHullCast)
+    set starterOrders = null
+    set yardOrders = null
     set pick = null
     set use = null
 endfunction

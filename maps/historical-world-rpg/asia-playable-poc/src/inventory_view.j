@@ -242,7 +242,7 @@ function WC3Poc_InvViewRefreshOpen takes nothing returns nothing
     local boolean showBag = false
     loop
         exitwhen i >= 12
-        set showBag = WC3Poc_InvSelectedHero(Player(i)) != null
+        set showBag = WC3Poc_InvSelectedHero(Player(i)) != null and GetUnitAbilityLevel(WC3Poc_InvSelectedHero(Player(i)), 'ZQ01') == 0
         if WC3PocInvLauncher != null and GetLocalPlayer() == Player(i) then
             call BlzFrameSetVisible(WC3PocInvLauncher, showBag)
         endif
@@ -279,7 +279,18 @@ function WC3Poc_InvViewText takes string name, string value, real x, real y, rea
     return f
 endfunction
 
+function WC3Poc_OriginalCaptainAction takes nothing returns nothing
+    local player p = GetTriggerPlayer()
+    local unit captain = GetTriggerUnit()
+    if GetSpellAbilityId() == 'ZQ01' and captain != null and (GetUnitTypeId(captain) == 'H00U' or GetUnitTypeId(captain) == 'H001') and captain == WC3Poc_InvSelectedHero(p) then
+        call WC3Poc_InvViewOpen(p)
+    endif
+    set captain = null
+    set p = null
+endfunction
+
 function WC3Poc_InvViewInit takes nothing returns nothing
+    local trigger captainAction = CreateTrigger()
     local framehandle origin = BlzGetOriginFrame(ORIGIN_FRAME_GAME_UI, 0)
     local framehandle art = null
     local trigger click = null
@@ -397,6 +408,7 @@ function WC3Poc_InvViewInit takes nothing returns nothing
         exitwhen i >= 12
         if GetPlayerController(Player(i)) == MAP_CONTROL_USER and GetPlayerSlotState(Player(i)) == PLAYER_SLOT_STATE_PLAYING then
             call BlzTriggerRegisterPlayerKeyEvent(escape, Player(i), OSKEY_ESCAPE, 0, true)
+            call TriggerRegisterPlayerUnitEvent(captainAction, Player(i), EVENT_PLAYER_UNIT_SPELL_EFFECT, null)
         endif
         set i = i + 1
     endloop
@@ -409,6 +421,8 @@ function WC3Poc_InvViewInit takes nothing returns nothing
         call BlzTriggerRegisterFrameEvent(click, WC3PocInvLauncher, FRAMEEVENT_CONTROL_CLICK)
     endif
     call TriggerAddAction(click, function WC3Poc_InvViewClick)
+    call TriggerAddAction(captainAction, function WC3Poc_OriginalCaptainAction)
+    set captainAction = null
     call TriggerAddAction(escape, function WC3Poc_InvViewEscape)
     call TimerStart(CreateTimer(), 0.50, true, function WC3Poc_InvViewRefreshOpen)
     set art = null

@@ -209,6 +209,9 @@ def verify(candidate, expected_sha, ports, recruits=(), fronts=(), marches=(), f
     jass, w3e, wpm = (mpq.read(name) for name in
                       ("war3map.j", "war3map.w3e", "war3map.wpm"))
     goals = verify_original_goal_bindings(jass)
+    if b"function WC3Poc_BootStep " in jass:
+        require(b"WC3PocCivicSavings" not in jass, "private personal savings must use the original bank only")
+        require(b"call WC3Poc_InspectOriginalBank(p, actor, yard)" in jass, "original shop inspection action is missing")
     pw, ph, ox, oy, tw, tiles = terrain(w3e, wpm)
     require(len(re.findall(rb"(?m)^\s*call WC3Poc_Init\(\)\s*$", jass)) == 1,
             "JASS initializer call missing or duplicated")
@@ -261,6 +264,17 @@ def verify(candidate, expected_sha, ports, recruits=(), fronts=(), marches=(), f
             not wpm[16+yy*pw+xx] & 0x02
             and not w3e[tiles+7*((yy//4)*tw+xx//4)+4] & 0x40
             for xx in range(x-1, x+2) for yy in range(y-1, y+2))
+
+    vendor_points = re.findall(rb"(?m)^\s*call WC3Poc_WorldPlace\((\d+), 7, (-?\d+)\.0, (-?\d+)\.0, ", jass)
+    if b"function WC3Poc_BagVendorShow " in jass:
+        require(sorted(int(port) for port, _, _ in vendor_points) == [1, 2, 6], "paid world lacks 3 actual outfitter sites")
+        require(b"set WC3PocWorldSkin[7] = 'ZHB7'" in jass, "outfitter skin not bound")
+        model = mpq.read(r"war3mapImported\HarborTrials\wharf_outfitter.mdx")
+        require(model.startswith(b"MDLX") and b"HarborOutfitter\0" in model, "outfitter model is absent or misnamed")
+        for port, x, y in vendor_points:
+            require(clear_dry(*front_cell(int(x), int(y))), f"outfitter at port {int(port)} lacks clear dry approach")
+    else:
+        require(not vendor_points, "outfitter without paid inventory authority")
 
     for front in fronts:
         index = front["id"]

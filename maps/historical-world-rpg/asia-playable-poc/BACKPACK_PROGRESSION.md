@@ -5,10 +5,13 @@ satchel does not silently become a set of purchased containers. Start a
 fresh game when switching map revisions. Native save/reload and visual
 controls are not verified.
 
-- Bring a living captain to an open wharf outfitter in Guangzhou, Quanzhou,
-  or Ryukyu. The quote names that captain, the bag number, the new
-  capacity, and the total gold. Click once to select and again to confirm.
-  Moving away, losing access, declining, or lacking gold does not charge.
+- In the integration build, Guangzhou, Quanzhou and Ryukyu each have a
+  separate outfitter stall with an awning, packs and baskets. Walk the captain
+  to 碼頭行裝商 and use the local interaction; the captain can also right-click
+  the stall from nearby. The wharf does not buy bags, and a ship does not
+  speak or pay on behalf of a captain. The quote names the captain, bag,
+  new capacity and total gold. Moving away, losing access, declining, or
+  lacking gold does not charge. Reforged interaction remains unverified.
 - Keep up to 6 independent travel bags. The outfitter sells initial capacities of 6, 12, or 18 positions;
   subsequent paid upgrades add 6 each, up to 30 per bag. No
   bag occupies a native quick slot, and bags do not nest. Use the hero

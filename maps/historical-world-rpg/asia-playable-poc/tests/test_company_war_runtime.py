@@ -427,6 +427,8 @@ class CompanyHireTransactionTests(unittest.TestCase):
         ).split()}
         g["WC3PocCompanyUnit"] = defaultdict(lambda: None, {1: "transferred"})
         g["WC3PocCompanySpeed"][1] = 230
+        g["WC3PocCompanyLaunchArmor"][1] = 3
+        g["WC3PocCompanyLaunchDamage"][1] = 24
         g["WC3PocCompanyRations"][1] = 4
         g["WC3PocCompanyFieldWork"][1] = True
         g["WC3PocCompanyKit"][1] = 1
@@ -451,12 +453,12 @@ class CompanyHireTransactionTests(unittest.TestCase):
                  WC3Poc_StoryCost=pay, GetUnitTypeId=lambda u: 1, GetWidgetLife=lambda _: 100,
                  SetUnitMoveSpeed=lambda u, v: writes.append(("speed", u, v)),
                  WC3PocCompanyOfferLast=6, udg_Date=[1591], I2R=float,
-                 WC3Poc_SponsorPetition=lambda *_: False, WC3Poc_BranchStudyReady=lambda *_: False, BlzSetUnitArmor=lambda *_: None,
-                 BlzSetUnitBaseDamage=lambda *_: None,
+                 WC3Poc_SponsorPetition=lambda *_: False, WC3Poc_BranchStudyReady=lambda *_: False, BlzSetUnitArmor=lambda u, v: writes.append(("armor", u, v)),
+                 BlzSetUnitBaseDamage=lambda u, v, _: writes.append(("damage", u, v)),
                  WC3Poc_DoctrineLandApply=apply, CreateUnit=lambda *_: spawned[0],
                  GetUnitMoveSpeed=lambda _: 270, BlzGetUnitArmor=lambda _: 2,
                  BlzGetUnitBaseDamage=lambda *_: 20, BlzSetUnitName=lambda *_: None)
-        run_functions(g, [(SRC, "WC3Poc_CompanyHire"), (SRC, "WC3Poc_CompanyName")])
+        run_functions(g, [(SRC, "WC3Poc_CompanyHire"), (SRC, "WC3Poc_CompanyName"), (SRC, "WC3Poc_CompanyRelease")])
         g["WC3Poc_CompanyHire"](0, 1)
         self.assertEqual((wallet, writes), ([60, 20], []))
         self.assertEqual((g["WC3PocCompanyUnit"][1], g["WC3PocCompanyRations"][1]), ("transferred", 4))
@@ -466,7 +468,7 @@ class CompanyHireTransactionTests(unittest.TestCase):
         self.assertEqual(g["WC3PocCompanyKit"][1], 0)
         self.assertEqual(wallet, [15, 11])
         self.assertEqual((g["WC3PocCompanyUnit"][1], g["WC3PocCompanyRations"][1]), ("guard", 5))
-        self.assertEqual(writes, [("speed", "transferred", 230), ("stats", "transferred", 0), ("stats", "guard", 5)])
+        self.assertEqual(writes, [("speed", "transferred", 230), ("armor", "transferred", 3), ("damage", "transferred", 24), ("stats", "guard", 5)])
 
 class CompanySpecialRuntimeTests(unittest.TestCase):
     def test_exact_engineers_scouts_and_couriers_use_existing_ledgers(self):
@@ -481,6 +483,7 @@ class CompanySpecialRuntimeTests(unittest.TestCase):
             g["WC3Poc"+k]=defaultdict(int)
         wood, pings, output = [0], [], []
         occupied = ["closed"]
+        researched = {}
         g.update(WC3PocCouncilRounds=9,WC3Poc_CrewAlive=lambda u,p:bool(u) and u!="foreign",
                  IsUnitHidden=lambda _:False,IsUnitLoaded=lambda _:False,IsUnitIllusion=lambda _:False,
                  WC3Poc_FindPort=lambda *_:2,WC3Poc_WarehouseAccess=lambda *_:occupied[0]=="open",
@@ -488,8 +491,8 @@ class CompanySpecialRuntimeTests(unittest.TestCase):
                  WC3Poc_WarehouseSpend=lambda *_:wood.__setitem__(0,wood[0]-1),
                  WC3Poc_OperatingCompany=lambda k,u,f,p:u in ("scout","courier") and p==3,
                  PingMinimapForPlayer=lambda *a:pings.append(a), WC3Poc_Say=lambda p,m:output.append(m),
-                 I2S=str,R2S=str)
-        run_functions(g,[(SRC,"WC3Poc_CompanySpecial")])
+                 I2S=str,R2S=str, GetPlayerTechCount=lambda p, code, specific: researched.get((p, code, specific), 0))
+        run_functions(g,[(SRC,"WC3Poc_CompanySpecial"), (SRC,"WC3Poc_EngineerRecovery")])
         act=g["WC3Poc_CompanySpecial"]
         self.assertFalse(act(0,0,9,2))
         self.assertFalse(act(0,0,4,2))
@@ -504,6 +507,17 @@ class CompanySpecialRuntimeTests(unittest.TestCase):
         wood[0]=1
         self.assertFalse(act(0,0,1,2))
         self.assertEqual(wood[0],1)
+        # An unrelated or foreign research result cannot improve recovery.
+        researched[1, "R007", True] = 8
+        researched[0, "R008", True] = 8
+        g["WC3PocCouncilRounds"] = 12
+        g["WC3PocPortRepairUntil"][2] = 16
+        self.assertEqual(g["WC3Poc_EngineerRecovery"](0,2), 1)
+        researched[0, "R007", True] = 1
+        self.assertTrue(act(0,0,1,2))
+        self.assertEqual(g["WC3PocPortRepairUntil"][2],14)
+        self.assertEqual(g["WC3Poc_EngineerRecovery"](0,2),1)
+        self.assertEqual((wood[0],g["WC3PocCompanyRations"][1]),(0,2))
         self.assertFalse(act(0,0,2,2))
         self.assertTrue(act(0,0,2,3))
         self.assertEqual(len(pings),1)

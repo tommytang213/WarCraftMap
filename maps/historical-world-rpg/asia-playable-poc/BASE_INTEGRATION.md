@@ -343,3 +343,54 @@ rations and Coastal Pilotage gates remain. It does not raise original
 technology, grant experience, change unit stats a second time, or fund
 a replacement unit automatically. The quote and actual charge are
 checked on the same shared path.
+
+### Native research and field reconstruction
+
+The original Asia map keeps its 10 paid upgrade tracks and 4 military
+traditions. Their native data, costs, unit requirements, and research triggers
+are not replaced. The derivative localizes the 14 tracks’ displayed names and
+tooltips in Hong Kong Traditional Chinese, leaving their other fields unchanged.
+
+Original Building Craft (建築工藝) gives a supplied engineer 1 extra round of
+reconstruction progress if at least 3 rounds remain. It uses the acting
+captain’s current original research, not a separate upgrade purchase or another
+player’s research. The existing hardwood and ration costs, custody checks,
+cooldown, and charter choice still apply; the action leaves at least 1 recovery
+round. This is verified offline, not in Reforged.
+
+### Original market sales and merchant standing
+
+Successful original physical-goods sales at a registered inherited market
+now contribute to the same merchant standing used by Harbor Trials. The sale
+must pay a positive original market premium and match the original traded
+goods table. The first qualifying sale at each of up to 3 different markets
+adds 1 standing; repeating a sale there, selling other items, or receiving
+no premium adds none. This is a limited recognition of original play, not a
+cargo conversion. Stock, prices, gold, sold items, freight and warehouse lots
+continue to settle through their existing owners. Offline confirmation does
+not establish the native pawn event or how the message looks in Reforged.
+
+A normal right-click at the original market now shows the current estimated
+native sale premium for the exact visitor's physical trade items and their
+shared merchant standing. It explains that freight contracts use the wharf.
+The notice is read-only, keeps the game's right-click order, and refuses a
+quote when two original markets could receive the sale. It does not quote
+contract prices, list another carrier's inventory, or guarantee a price after
+the underlying market changes.
+
+Huế, Haojing, and Pasalun are now linked to their exact native residences too.
+The build verifies the original named city region, a unique matching residence
+within that region, its exact placement, and its original initializer before it
+captures the unit reference. A real transfer drives the existing port
+reconstruction and civic vacancy rules. A native declaration of war affects
+access based on the residence's current owner, not on an inferred nearby
+faction. This does not move the residence or change the original capture,
+award, or customs title. Other cities without a verified identity stay unmapped.
+
+The original quest that opens Hangzhou commerce now lets its completing
+captain use a 2-round extension on new Hangzhou departures while both
+sides are nonhostile. The native quest's letter, gold, experience and Ming
+court progress are unchanged. This extension is the same class of local
+surety as the new Hangzhou weaver’s promise and does not stack with it.
+Existing freight contracts, bonds, cargo requirements and embargoes are
+unaffected. Other captains do not inherit this personal authorization.
