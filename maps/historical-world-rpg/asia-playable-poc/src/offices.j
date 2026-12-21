@@ -98,7 +98,7 @@ function WC3Poc_OfficeBoard takes player p, integer port returns nothing
             call WC3Poc_Say(p, "Supply: buy 1 Rice lot for the local market from 2 gold of each working round, only when stores have room.")
         endif
     endif
-    call WC3Poc_Say(p, "Stewards can appoint a trusted local companion: -civic appoint <1-4>. Use -civic release to restore the resident.")
+    call WC3Poc_Say(p, "A steward can appoint a trusted companion who is present, or return the post to the resident.")
     set actor = null
 endfunction
 

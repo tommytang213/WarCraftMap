@@ -456,19 +456,19 @@ function WC3Poc_CivicBoard takes player p, integer port returns nothing
         set held = GetPlayerName(Player(WC3PocSteward[port] - 1))
     endif
     call WC3Poc_Say(p, WC3PocCouncilName[port] + " | steward: " + held + " | local trust " + I2S(WC3PocPortRespect[i * 32 + port]) + ".")
-    call WC3Poc_Say(p, WC3PocCivicWorkName[port] + " tier " + I2S(WC3PocCivicLevel[port]) + ". -civic charter / improve / collect.")
+    call WC3Poc_Say(p, WC3PocCivicWorkName[port] + " tier " + I2S(WC3PocCivicLevel[port]) + ". See the harbor council for charter, works and revenue.")
     call WC3Poc_OfficeBoard(p, port)
     if port == 2 then
-        call WC3Poc_Say(p, "Quanzhou guild exchange: -warehouse exchange status.")
+        call WC3Poc_Say(p, "Ask at the Quanzhou guild exchange about shared storage.")
     endif
     if WC3PocCivicGood[port] == 1 then
         if WC3PocGrainCaptain[port] > 0 then
-            call WC3Poc_Say(p, "Grain works order is on. It pauses without room, supplies, an on-duty deputy or open services. -civic grain off")
+            call WC3Poc_Say(p, "The public granary policy is active. It pauses without room, supplies, an on-duty deputy or open services.")
         else
-            call WC3Poc_Say(p, "Stewards with an operational granary can set a funded rice works order: -civic grain on.")
+            call WC3Poc_Say(p, "Stewards can enable the public granary policy when the granary is in service.")
         endif
         if WC3PocGranaryReady[port] == 0 then
-            call WC3Poc_Say(p, "Rice works can add a granary: -civic granary (50 gold and 2 hardwood lots in your local warehouse).")
+            call WC3Poc_Say(p, "Rice works can add a granary for 50 gold and 2 hardwood lots from your local warehouse.")
         elseif WC3PocGranaryReady[port] > WC3PocCouncilRounds then
             call WC3Poc_Say(p, "Granary construction rounds left: " + I2S(WC3PocGranaryReady[port] - WC3PocCouncilRounds) + ".")
         else
@@ -479,36 +479,36 @@ function WC3Poc_CivicBoard takes player p, integer port returns nothing
         endif
     endif
     if WC3PocOccupationOwner[port] > 0 and WC3PocOccupationChoice[port] == 0 and WC3PocPortRepairUntil[port] > WC3PocCouncilRounds then
-        call WC3Poc_Say(p, "Captured harbor: choose -civic relief (24 gold, 1 stored rice) or -civic reserve (18 gold, 2 public rice). One policy per conquest.")
+        call WC3Poc_Say(p, "Captured harbor: the local works office offers a relief charter (24 gold and 1 stored rice) or a reserve charter (18 gold and 2 public rice). One policy per conquest.")
     elseif WC3PocOccupationChoice[port] == 1 then
         call WC3Poc_Say(p, "Last conquest policy: relief charter.")
     elseif WC3PocOccupationChoice[port] == 2 then
         call WC3Poc_Say(p, "Last conquest policy: reserve charter.")
     endif
     if WC3PocPortRepairUntil[port] > WC3PocCouncilRounds and WC3PocCivicLevel[port] > 0 then
-        call WC3Poc_Say(p, "Works disrupted after capture. Recovery rounds left: " + I2S(WC3PocPortRepairUntil[port] - WC3PocCouncilRounds) + ". Stewards may use -civic rebuild (35 gold, 8 lumber).")
-        call WC3Poc_Say(p, "-civic rebuild wood spends 1 original timber item from the selected unit plus 35 gold and 6 lumber. Do not use it for timber reserved for an original quest.")
-        call WC3Poc_Say(p, "-civic rebuild store uses 1 private warehouse hardwood lot with the same gold and lumber cost.")
+        call WC3Poc_Say(p, "Works disrupted after capture. Recovery rounds left: " + I2S(WC3PocPortRepairUntil[port] - WC3PocCouncilRounds) + ". Stewards can reconstruct through Local works (35 gold, 8 lumber).")
+        call WC3Poc_Say(p, "Reconstruct with selected timber: 1 timber item from that unit, 35 gold and 6 lumber. Keep any timber promised for another quest.")
+        call WC3Poc_Say(p, "Reconstruct with stored hardwood: 1 private warehouse lot, 35 gold and 6 lumber.")
         if WC3Poc_CommonwealthGoverns(i, port) then
-            call WC3Poc_Say(p, "-civic rebuild public uses " + I2S(WC3PocPolityFormRepairGold[WC3PocCommonwealthForm[i]]) + " public gold and 1 lot from the local hardwood market.")
+            call WC3Poc_Say(p, "Public reconstruction uses " + I2S(WC3PocPolityFormRepairGold[WC3PocCommonwealthForm[i]]) + " public gold and 1 lot from the local hardwood market.")
         endif
     endif
     if port == WC3PocFreePort[i] and WC3Poc_CommonwealthGoverns(i, port) and WC3PocCommonwealthMember[i] > 0 then
         if WC3PocCommonwealthAutoRepair[i] then
-            call WC3Poc_Say(p, "Standing reconstruction active. Use -civic rebuild auto off to cancel.")
+            call WC3Poc_Say(p, "Standing reconstruction is active. Cancel it under Local works if needed.")
         else
-            call WC3Poc_Say(p, "Use -civic rebuild auto on to let the council repair disrupted member works when reserves allow.")
+            call WC3Poc_Say(p, "Enable standing reconstruction under Local works to repair member ports when reserves allow.")
         endif
     endif
     if school > 0 then
         if WC3PocResearchStage[i] >= school then
             call WC3Poc_Say(p, "Institution: " + WC3PocTechTitle[school] + ".")
         else
-            call WC3Poc_Say(p, "Institution: " + WC3PocTechTitle[school] + ". -civic study costs " + I2S(WC3Poc_CivicStudyLocalPrice(p, school, port)) + " gold / " + I2S(WC3PocTechLumber[school]) + " lumber. Your researched tier: " + I2S(WC3PocResearchStage[i]) + ".")
+            call WC3Poc_Say(p, "Institution: " + WC3PocTechTitle[school] + ". Local tuition: " + I2S(WC3Poc_CivicStudyLocalPrice(p, school, port)) + " gold / " + I2S(WC3PocTechLumber[school]) + " lumber. Your researched tier: " + I2S(WC3PocResearchStage[i]) + ".")
         endif
         call WC3Poc_CivicStudyNotice(p, school)
     endif
-    call WC3Poc_Say(p, "Local bank: " + I2S(WC3PocCivicSavings[i * 32 + port]) + " gold. -civic deposit <amount> / -civic withdraw <amount>.")
+    call WC3Poc_Say(p, "Local bank: " + I2S(WC3PocCivicSavings[i * 32 + port]) + " gold. Use the council bank controls to deposit or withdraw.")
 endfunction
 
 function WC3Poc_CivicCollect takes player p, integer port returns nothing

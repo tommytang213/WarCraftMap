@@ -12,6 +12,16 @@ class CivicCatalogTests(unittest.TestCase):
         self.data = json.loads((HERE / "scenario/civic.json").read_text())
         self.src = (HERE / "src/civic.j").read_bytes()
 
+    def test_in_world_council_report_does_not_direct_players_to_chat_commands(self):
+        port = self.src.decode().split("function WC3Poc_CivicBoard takes ", 1)[1].split("endfunction", 1)[0]
+        office = (HERE / "src/offices.j").read_text().split("function WC3Poc_OfficeBoard takes ", 1)[1].split("endfunction", 1)[0]
+        self.assertNotRegex(port + office, r"-(?:civic|warehouse)\s")
+        self.assertIn("Public reconstruction uses", port)
+        self.assertIn("24 gold and 1 stored rice", port)
+        self.assertIn("18 gold and 2 public rice", port)
+        self.assertIn("council bank controls", port)
+        self.assertIn("return the post to the resident", office)
+
     def test_every_port_gets_work_and_every_tier_has_school(self):
         result = compile_civic(self.data, self.src, 11, 6)
         self.assertEqual(result.count(b"set WC3PocCivicWorkName["), 11)
