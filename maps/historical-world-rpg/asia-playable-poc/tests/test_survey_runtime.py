@@ -22,7 +22,7 @@ class SurveyRuntimeTests(unittest.TestCase):
         position = {"cutter": 6, "spare": 5}
         owner = {"cutter": 0, "spare": 0}
         busy, closed = set(), set()
-        payments, updates = [], []
+        payments, updates, notices = [], [], []
         cash = [29]
 
         def pay(p, gold, wood):
@@ -41,7 +41,9 @@ class SurveyRuntimeTests(unittest.TestCase):
             WC3Poc_ExactVesselPort=lambda p, u: position.get(u, 0),
             WC3Poc_PoliticalTradeOpen=lambda p, port: port not in closed,
             WC3PocPortName={2: "Quanzhou", 5: "Tayouan", 6: "Ryukyu", 8: "Manila", 11: "Nagasaki"},
-            WC3Poc_StoryCost=pay, WC3Poc_Say=lambda *_: None,
+            WC3PocBranchStudyName={2:"Schools",7:"Relay Office",10:"Survey Desk"},
+            WC3PocBranchStudyPort={2:6,7:6,10:11},
+            WC3Poc_StoryCost=pay, WC3Poc_Say=lambda _,msg:notices.append(msg),
             WC3Poc_VeteranUpdate=lambda key: updates.append(key),
         )
         run_functions(state, [(SRC / "survey.j", "WC3Poc_" + name) for name in
@@ -52,6 +54,12 @@ class SurveyRuntimeTests(unittest.TestCase):
         self.assertFalse(start(0, 0, 1))
         cash[0] = 100
         self.assertFalse(start(0, 0, 2))
+        self.assertEqual(notices[-1],"Fund this institution first: Relay Office | Ryukyu")
+        state["WC3PocExploreCharted"][5] = False
+        self.assertFalse(start(0,0,1))
+        self.assertEqual(notices[-1],"Chart this harbor first: Tayouan")
+        self.assertEqual(payments,[])
+        state["WC3PocExploreCharted"][5] = True
         self.assertTrue(start(0, 0, 1))
         self.assertFalse(check(0, 0))  # Can't substitute the spare already at Tayouan.
         self.assertEqual(payments, [(0, 30, 4)])
@@ -86,7 +94,13 @@ class SurveyRuntimeTests(unittest.TestCase):
         state["WC3PocExploreCharted"].update({2:True,11:True})
         cash[0]=100
         self.assertFalse(start(0,0,3))
+        self.assertIn("Complete the Tayouan and Manila surveys",notices[-1])
         state["WC3PocSurveyDone"][2] = True
+        closed.add(2)
+        self.assertFalse(start(0,0,3))
+        self.assertIn("Quanzhou must be open",notices[-1])
+        self.assertEqual(payments,[(0,30,4),(0,50,6)])
+        closed.remove(2)
         self.assertTrue(start(0,0,3))
         next_port=state["WC3Poc_SurveyNext"]
         self.assertEqual(next_port(0),11)

@@ -63,10 +63,18 @@ function WC3Poc_SurveyStart takes player p, integer i, integer course returns bo
     endif
     if stop == 0 or WC3PocSurveyCourse[i] != 0 or WC3PocSurveyDone[i * 4 + course] then
         call WC3Poc_Say(p, "Choose a survey you have not completed, with no survey already active.")
-    elseif not WC3PocBranchStudyDone[i * 32 + study] or not WC3PocExploreCharted[i * 32 + 6] or not WC3PocExploreCharted[i * 32 + stop] then
-        call WC3Poc_Say(p, "Fund the listed institution and chart the starting and outer harbors first.")
-    elseif course == 3 and (not WC3PocSurveyDone[i * 4 + 1] or not WC3PocSurveyDone[i * 4 + 2] or not WC3PocExploreCharted[i * 32 + 2] or not WC3Poc_PoliticalTradeOpen(p, 2)) then
-        call WC3Poc_Say(p, "The three-berth circuit requires both earlier surveys and a charted, open Quanzhou.")
+    elseif not WC3PocBranchStudyDone[i * 32 + study] then
+        call WC3Poc_Say(p, "Fund this institution first: " + WC3PocBranchStudyName[study] + " | " + WC3PocPortName[WC3PocBranchStudyPort[study]])
+    elseif not WC3PocExploreCharted[i * 32 + 6] then
+        call WC3Poc_Say(p, "Chart this harbor first: " + WC3PocPortName[6])
+    elseif not WC3PocExploreCharted[i * 32 + stop] then
+        call WC3Poc_Say(p, "Chart this harbor first: " + WC3PocPortName[stop])
+    elseif course == 3 and (not WC3PocSurveyDone[i * 4 + 1] or not WC3PocSurveyDone[i * 4 + 2]) then
+        call WC3Poc_Say(p, "Complete the Tayouan and Manila surveys before the three-berth circuit.")
+    elseif course == 3 and not WC3PocExploreCharted[i * 32 + 2] then
+        call WC3Poc_Say(p, "Chart this harbor first: " + WC3PocPortName[2])
+    elseif course == 3 and not WC3Poc_PoliticalTradeOpen(p, 2) then
+        call WC3Poc_Say(p, "Quanzhou must be open before you outfit the three-berth circuit.")
     elseif not WC3Poc_SurveyHullValid(p, i, key, u) or WC3Poc_ExactVesselPort(p, u) != 6 or not WC3Poc_PoliticalTradeOpen(p, 6) or not WC3Poc_PoliticalTradeOpen(p, stop) then
         call WC3Poc_Say(p, "Select your living, unassigned Ryukyu Signal Cutter at the Ryukyu berth. Both harbors must be open.")
     elseif not WC3Poc_StoryCost(p, gold, wood) then
