@@ -102,3 +102,33 @@ endfunction
             "Also required for the Ryukyu Signal Cutter at the Ryukyu shipyard and the fast-sail fitting at merchant shipyards."])
         for sm in ("琉球訊號快艇", "琉球信號快船", "馬尼拉補給船", "杭州巡防艦"):
             self.assertFalse(any(sm in value for value in catalog.values()), sm)
+
+    def test_cutter_circuit_controls_are_localized_and_do_not_teach_commands(self):
+        from locale_tc import TOKEN
+
+        here = Path(__file__).resolve().parents[1]
+        catalog = read_catalog(here / "scenario/zh-Hant-HK.json")
+        expected = {
+            "Survey from the signal cutter": ("琉球信號快艇", "沿岸測繪"),
+            "Mark the next survey berth": ("標記", "泊位"),
+            "Record arrival at the survey berth": ("記錄抵達", "泊位"),
+            "Survey Tayouan (gold / lumber): ": ("大員", "金／木"),
+            "Survey Manila (gold / lumber): ": ("馬尼拉", "金／木"),
+            "Survey Nagasaki and Quanzhou (gold / lumber): ": ("長崎", "泉州", "金／木"),
+            "Close an unfinished coastal survey": ("未完成", "沿岸測繪"),
+            "Confirm abandonment without refund": ("放棄", "不設退款"),
+        }
+        sources = [(here / f"src/{name}.j").read_bytes()
+                   for name in ("panel", "world_services")]
+        for english, labels in expected.items():
+            with self.subTest(english=english):
+                starts = [source for source in sources if b'"' + english.encode() + b'"' in source]
+                self.assertTrue(starts, "catalog entry is no longer wired to a player control")
+                for source in starts:
+                    keys = set(TOKEN.findall(source.decode("ascii")))
+                    result, _ = localize(source, {k: v for k, v in catalog.items() if k in keys})
+                    self.assertIn(b'"' + catalog[english].encode() + b'"', result)
+                    self.assertNotIn(b'"' + english.encode() + b'"', result)
+                for label in labels:
+                    self.assertIn(label, catalog[english])
+                self.assertNotRegex(catalog[english], r"-(?:chart|route|ship)\b")
