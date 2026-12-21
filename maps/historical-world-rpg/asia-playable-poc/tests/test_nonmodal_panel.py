@@ -97,6 +97,35 @@ class NonmodalPanelTests(unittest.TestCase):
         self.assertIn(("visible","cover",False),self.draws)
 
 
+    def test_escape_engine_event_dismisses_only_the_triggering_players_view(self):
+        from copy import deepcopy
+        run_functions(self.s,[(SRC/"panel.j","WC3Poc_UiEscape")])
+        self.show(0,1,True)
+        self.clicked[0]=self.active(0,11)
+        self.click()
+        self.assertEqual(self.s["WC3PocUiOffset"][0],10)
+        old_frame=self.active(0,0)
+        self.show(1,2,True)
+        other_actions = {i:self.s["WC3PocUiAssigned"][i] for i in range(16,26)}
+        tables=deepcopy(self.records)
+        self.draws.clear()
+        self.s["WC3Poc_UiEscape"]()
+        self.assertIsNone(self.s["WC3PocUiPage"][0])
+        self.assertEqual(self.s["WC3PocUiOffset"][0],0)
+        self.assertEqual(self.s["WC3PocUiPage"][1],2)
+        self.assertEqual({i:self.s["WC3PocUiAssigned"][i] for i in range(16,26)},other_actions)
+        self.assertIn(("visible","cover",False),self.draws)
+        self.assertIn(("visible","title",False),self.draws)
+        self.clicked[0]=old_frame
+        self.click()
+        self.assertEqual(self.events,[])
+        self.player[0]=1
+        self.draws.clear()
+        self.s["WC3Poc_UiEscape"]() # Remote keyboard input cannot redraw local frames.
+        self.assertIsNone(self.s["WC3PocUiPage"][1])
+        self.assertEqual(self.draws,[])
+        self.assertEqual(self.records,tables)
+
     def test_missing_ui_warns_only_on_open_and_leaves_controls_alone(self):
         self.s["WC3PocUiHeading"]=None
         self.show(0,1,False)
