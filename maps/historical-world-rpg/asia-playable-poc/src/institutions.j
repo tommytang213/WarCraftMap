@@ -148,9 +148,9 @@ function WC3Poc_StudyBranch takes player p, integer port, integer n returns noth
             endif
             set WC3PocBranchStudyDone[i * 32 + n] = true
             if WC3PocBranchStudyTrade[n] > 0 then
-                call WC3Poc_Say(p, "Specialist institution funded: " + WC3PocBranchStudyName[n] + ". See -dispatch for licensed freight.")
+                call WC3Poc_Say(p, "Specialist institution funded: " + WC3PocBranchStudyName[n] + ". Ask at the wharf about licensed freight.")
             else
-                call WC3Poc_Say(p, "Specialist institution funded: " + WC3PocBranchStudyName[n] + ". See -company roster for the unlocked company.")
+                call WC3Poc_Say(p, "Specialist institution funded: " + WC3PocBranchStudyName[n] + ". Visit the local muster ground to review the new company.")
             endif
         else
             call WC3Poc_Say(p, "Institution tuition: " + I2S(gold) + " gold / " + I2S(WC3PocBranchStudyLumber[n]) + " lumber.")

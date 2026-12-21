@@ -307,6 +307,7 @@ class MerchantRuntimeTests(unittest.TestCase):
         scenario=SRC.parent/"scenario"
         market=json.loads((scenario/"markets.json").read_text())
         dispatch=json.loads((scenario/"dispatches.json").read_text())
+        study_names={row["id"]:row["name"] for row in json.loads((scenario/"branch-research.json").read_text())["institutions"]}
         stories={row["gate"]["value"]:row for row in json.loads((scenario/"ports.json").read_text())["stories"]
                  if row.get("gate",{}).get("kind") == "openingFreight"}
         def init(name,marker,compiler,asset,context):
@@ -324,6 +325,9 @@ class MerchantRuntimeTests(unittest.TestCase):
                                   "DispatchCarrier","DispatchDeadline","DispatchClosed","PortName"):
                         s["WC3Poc"+field]=defaultdict(int)
                     s["WC3PocBranchStudyDone"] = defaultdict(bool)
+                    s["WC3PocBranchStudyName"] = study_names
+                    notices=[]
+                    s["WC3Poc_Say"]=lambda p,message:notices.append((p,message))
                     self.cash=300
                     s.update(WC3PocDispatchCount=0,WC3PocCouncilRounds=(3 if contract["id"]%2 else 0) if contract in dispatch["opening"] else (0 if contract["id"]%2 else 3),
                              WC3Poc_VeteranFreight=lambda *_:None,WC3Poc_DispatchWindow=lambda *_:12,
@@ -375,6 +379,7 @@ class MerchantRuntimeTests(unittest.TestCase):
                     if contract.get("study"):
                         start(0,0,contract["id"])
                         self.assertEqual(self.cash,300-purchase)
+                        self.assertIn(study_names[contract["study"]],notices[-1][1])
                         self.assertEqual(s["WC3PocDispatchActive"][0],0)
                         s["WC3PocBranchStudyDone"][32+contract["study"]] = True
                         start(0,0,contract["id"])

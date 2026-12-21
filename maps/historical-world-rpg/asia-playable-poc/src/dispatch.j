@@ -148,7 +148,7 @@ function WC3Poc_DispatchBook takes player p, integer i, integer n, boolean recur
     if port != origin or not WC3Poc_DispatchOffer(n) or (not recurring and WC3PocDispatchClosed[i * 64 + n]) then
         call WC3Poc_Say(p, "That offer is no longer open here. Check the wharf's freight offers.")
     elseif WC3PocDispatchStudy[n] > 0 and not WC3PocBranchStudyDone[i * 32 + WC3PocDispatchStudy[n]] then
-        call WC3Poc_Say(p, "Fund the listed freight institution before posting this bond.")
+        call WC3Poc_Say(p, "Before posting a bond, fund this institution: " + WC3PocBranchStudyName[WC3PocDispatchStudy[n]])
     elseif not WC3Poc_PoliticalTradeOpen(p, port) then
         call WC3Poc_Say(p, "The local board cannot engage an enemy commission.")
     elseif not WC3Poc_PoliticalTradeOpen(p, WC3PocDispatchTo[n]) then

@@ -1,7 +1,10 @@
 from collections import defaultdict
+import json
 from pathlib import Path
+import re
 import unittest
 
+from institution_catalog import compile_institutions
 from jass_subset import run_functions
 
 SRC = Path(__file__).resolve().parents[1] / "src"
@@ -90,16 +93,42 @@ class SurveyRuntimeTests(unittest.TestCase):
         self.assertEqual(updates, [1])
         self.assertEqual(payments, [(0, 30, 4), (0, 50, 6)])
 
-        state["WC3PocBranchStudyDone"][10] = True
+        # Fund the actual institution that authorizes the third circuit.
+        # The scenario compiler supplies the same catalog used by the archive.
+        catalog=SRC.parent/"scenario"
+        inst=json.loads((catalog/"branch-research.json").read_text())
+        companies={r["id"]:r for r in json.loads((catalog/"company-roster.json").read_text())["companies"]}
+        licensed=json.loads((catalog/"dispatches.json").read_text())["licensed"]
+        inst_src=SRC/"institutions.j"
+        compiled=compile_institutions(inst,inst_src.read_bytes(),companies,licensed).decode()
+        for name,index,value in re.findall(r"set (\w+)\[(\d+)\] = (.*)",compiled):
+            state.setdefault(name,defaultdict(int))[int(index)]=json.loads(value)
+        state.update(WC3PocBranchStudyCount=len(inst["institutions"]),udg_Date=[1704], IMaxBJ=max,
+                     WC3PocResearchStage=defaultdict(int,{0:3,1:3}),
+                     WC3PocPortRespect=defaultdict(int,{11:9,43:9}),
+                     WC3PocSchoolFundDonor=defaultdict(int),
+                     WC3Poc_BranchStudyLocalPrice=lambda p,n,y:state["WC3Poc_BranchStudyPrice"](n,y))
+        run_functions(state,[(inst_src,"WC3Poc_"+n) for n in ("BranchStudyPrice","BranchStudyBlock","StudyBranch")])
+        study=state["WC3Poc_StudyBranch"]
+        cash[0]=300
+        study(0,11,10)
+        self.assertFalse(state["WC3PocBranchStudyDone"][10])
+        state["udg_Date"][0]=1715
+        study(0,6,10)
+        self.assertFalse(state["WC3PocBranchStudyDone"][10])
+        study(0,11,10)
+        study(0,11,10)
+        self.assertTrue(state["WC3PocBranchStudyDone"][10])
+        self.assertFalse(state["WC3PocBranchStudyDone"][42])
+        self.assertEqual(payments,[(0,30,4),(0,50,6),(0,121,17)])
         state["WC3PocExploreCharted"].update({2:True,11:True})
-        cash[0]=100
         self.assertFalse(start(0,0,3))
         self.assertIn("Complete the Tayouan and Manila surveys",notices[-1])
         state["WC3PocSurveyDone"][2] = True
         closed.add(2)
         self.assertFalse(start(0,0,3))
         self.assertIn("Quanzhou must be open",notices[-1])
-        self.assertEqual(payments,[(0,30,4),(0,50,6)])
+        self.assertEqual(payments,[(0,30,4),(0,50,6),(0,121,17)])
         closed.remove(2)
         self.assertTrue(start(0,0,3))
         next_port=state["WC3Poc_SurveyNext"]
