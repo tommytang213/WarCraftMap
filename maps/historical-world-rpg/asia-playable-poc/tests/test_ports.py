@@ -22,16 +22,30 @@ class PortCatalogTests(unittest.TestCase):
         result = compile_ports(self.data, self.src, self.milestones)
         self.assertNotIn(PORT_MARKER, result)
         self.assertIn(b"set WC3PocPortCount = 11", result)
-        self.assertIn(b"set WC3PocStoryCount = 246", result)
+        self.assertIn(b"set WC3PocStoryCount = 252", result)
         for row in self.data["stories"]:
             for side, route in enumerate(row["routes"]):
                 b = row["id"] * 2 + side
                 for k, val in (("Destination", route["destination"]), ("Respect", route["reputation"])):
                     self.assertEqual(result.count(f"set WC3PocStory{k}[{b}] = {val}\n".encode()), 1)
-        self.assertEqual(result.count(b"set WC3PocStoryOutcome["), 492)
+        self.assertEqual(result.count(b"set WC3PocStoryOutcome["), 504)
         self.assertIn(self.milestone_binding(169, "poc_manila_clove_arbitration"), result)
         self.assertIn(self.milestone_binding(170, "poc_nagasaki_tally"), result)
         self.assertIn(self.milestone_binding(174, "poc_ambon_news_haojing"), result)
+
+    def test_each_original_aftermath_choice_has_a_local_consequential_sequel(self):
+        result = compile_ports(self.data, self.src, self.milestones)
+        for story in self.data["stories"][246:252]:
+            i = story["id"]
+            preceding = 244 + (i - 247) // 2
+            side = (i - 247) % 2
+            parent = self.data["stories"][preceding - 1]
+            self.assertEqual(story["port"], parent["routes"][side]["destination"])
+            self.assertIn(f"set WC3PocStoryGateValue[{i}] = {preceding * 2 + side}\n".encode(), result)
+            a, b = story["routes"]
+            self.assertNotEqual((a["destination"], a["impact"]), (b["destination"], b["impact"]))
+            self.assertIn(f"set WC3PocStoryImpactType[{i * 2}]".encode(), result)
+            self.assertIn(f"set WC3PocStoryImpactType[{i * 2 + 1}]".encode(), result)
 
     def test_every_harbor_has_authored_quiet_fallback_petition(self):
         offered = [row for row in self.data["stories"] if row.get("gate", {}).get("kind") == "townPetition"]

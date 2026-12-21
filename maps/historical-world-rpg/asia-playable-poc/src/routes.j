@@ -249,7 +249,7 @@ function WC3Poc_NextChartedStories takes player p, integer i, integer here retur
             set n = 1
             loop
                 exitwhen n > WC3PocStoryCount or available
-                set available = WC3PocStoryPort[n] == port and WC3PocStoryResult[i * 256 + n] == 0 and WC3Poc_StoryIsOffered(n, i)
+                set available = WC3PocStoryPort[n] == port and WC3PocStoryResult[WC3Poc_StoryResultIndex(i, n)] == 0 and WC3Poc_StoryIsOffered(n, i)
                 set n = n + 1
             endloop
             if available then
@@ -297,7 +297,7 @@ function WC3Poc_NextAction takes player p, integer port returns nothing
     call WC3Poc_Say(p, "At " + WC3PocPortName[port] + ":")
     loop
         exitwhen n > WC3PocStoryCount
-        if WC3PocStoryPort[n] == port and WC3PocStoryResult[i * 256 + n] == 0 and WC3Poc_StoryIsOffered(n, i) then
+        if WC3PocStoryPort[n] == port and WC3PocStoryResult[WC3Poc_StoryResultIndex(i, n)] == 0 and WC3Poc_StoryIsOffered(n, i) then
             set count = count + 1
         endif
         set n = n + 1

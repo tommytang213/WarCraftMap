@@ -353,7 +353,7 @@ function WC3Poc_StoryMenuBoard takes player p, integer i, integer page returns n
     elseif port > 0 then
         loop
             exitwhen n > WC3PocStoryCount
-            if WC3PocStoryPort[n] == port and WC3PocStoryResult[i * 256 + n] == 0 and WC3Poc_StoryIsOffered(n, i) then
+            if WC3PocStoryPort[n] == port and WC3PocStoryResult[WC3Poc_StoryResultIndex(i, n)] == 0 and WC3Poc_StoryIsOffered(n, i) then
                 set count = count + 1
                 if count > skip and count <= skip + 5 then
                     set cell = count - skip
@@ -973,6 +973,9 @@ function WC3Poc_DockOrderLabel takes integer hull returns string
 endfunction
 
 function WC3Poc_DockRefitLabel takes player p, integer port, integer fitting, integer damage returns string
+    local integer gold = 0
+    local integer relief = 0
+    local string label = ""
     if fitting == 1 then
         return "Hull bracing (up to 95 gold / 18 lumber)"
     elseif fitting == 2 then
@@ -980,7 +983,17 @@ function WC3Poc_DockRefitLabel takes player p, integer port, integer fitting, in
     elseif fitting == 3 then
         return "Broadside drill (up to 110 gold / 12 lumber)"
     elseif fitting == 4 then
-        return "Repair (gold / lumber): " + I2S(WC3Poc_DockWorkGold(p, port, 4, damage)) + "/" + I2S(2 + damage / 150)
+        set gold = WC3Poc_DockWorkGold(p, port, 4, damage)
+        set relief = 8 + (damage + 19) / 20 - gold
+        set label = "Repair (gold / lumber): " + I2S(gold) + "/" + I2S(2 + damage / 150)
+        // Explain the existing checked discount; do not quote a second price
+        // or imply both allowances apply when only one enters settlement.
+        if relief >= 4 then
+            return label + " (commission saves " + I2S(relief) + " gold)"
+        elseif relief > 0 then
+            return label + " (yard investment saves " + I2S(relief) + " gold)"
+        endif
+        return label
     elseif fitting == 5 then
         return "Deep hold (gold / lumber): " + I2S(WC3Poc_DockWorkGold(p, port, 5, 0)) + "/17"
     endif
@@ -1971,7 +1984,7 @@ function WC3Poc_CompanyMenuShow takes player p, integer i, integer slot, integer
     elseif slot > 0 and WC3Poc_CrewAlive(u, p) then
         set WC3PocCompanyMenuQuote[i] = WC3Poc_CompanyOutfitPrice(p, WC3PocCompanyRole[key])
         if WC3PocCompanyRations[key] <= 5 then
-            call DialogSetMessage(WC3PocCompanyMenu[i], GetUnitName(u) + " | Rations: " + I2S(WC3PocCompanyRations[key]) + "\n" + "One rice lot provides: " + I2S(WC3Poc_CompanyResupplyGain(p, WC3PocCompanyRations[key])))
+            call DialogSetMessage(WC3PocCompanyMenu[i], GetUnitName(u) + " | Rations: " + I2S(WC3PocCompanyRations[key]) + "\n" + WC3Poc_CompanyResupplyCaption(p, WC3PocCompanyRations[key]))
         else
             call DialogSetMessage(WC3PocCompanyMenu[i], GetUnitName(u) + " | Rations: " + I2S(WC3PocCompanyRations[key]))
         endif
@@ -4180,9 +4193,9 @@ function WC3Poc_RecordsShow takes player p, integer i, integer view, integer pag
         loop
             exitwhen (view == 2 and n > WC3PocStoryCount) or (view == 3 and n > WC3PocPortCount)
             set label = ""
-            if view == 2 and WC3PocStoryResult[i * 256 + n] != 0 then
+            if view == 2 and WC3PocStoryResult[WC3Poc_StoryResultIndex(i, n)] != 0 then
                 set label = WC3PocStoryTitle[n]
-                if WC3PocStoryResult[i * 256 + n] == -1 then
+                if WC3PocStoryResult[WC3Poc_StoryResultIndex(i, n)] == -1 then
                     set label = label + " [abandoned]"
                 else
                     set label = label + " [settled]"
@@ -4310,7 +4323,7 @@ function WC3Poc_RecordsAction takes player p, integer i, integer action returns 
         call WC3Poc_RecordsShow(p, i, view, page + 1)
     elseif view == 1 and action == 9 then
         call WC3Poc_HistoryPage(p, page)
-    elseif view == 2 and n > 0 and n <= WC3PocStoryCount and WC3PocStoryResult[i * 256 + n] != 0 then
+    elseif view == 2 and n > 0 and n <= WC3PocStoryCount and WC3PocStoryResult[WC3Poc_StoryResultIndex(i, n)] != 0 then
         call WC3Poc_PortRecordedStory(p, i, n)
     elseif view == 3 and n > 0 and n <= WC3PocPortCount and WC3PocExploreCharted[i * 32 + n] then
         call WC3Poc_RoutePing(p, n, "Charted harbor", null)

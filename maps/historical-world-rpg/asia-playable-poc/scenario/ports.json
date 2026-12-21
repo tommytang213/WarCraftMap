@@ -9846,6 +9846,264 @@
           }
         }
       ]
+    },
+    {
+      "id": 247,
+      "port": 6,
+      "gate": {
+        "kind": "priorStory",
+        "value": {
+          "story": 244,
+          "side": 0
+        }
+      },
+      "title": "The Keeper's Sounding Line",
+      "brief": "The relief keeper has tied knots in a line to mark the shoal. Pilots have started borrowing it without asking, and yesterday it came back a knot short.",
+      "routes": [
+        {
+          "destination": 6,
+          "costGold": 23,
+          "rewardGold": 41,
+          "costLumber": 3,
+          "rewardLumber": 0,
+          "reputation": 4,
+          "label": "Order marked depth poles for the Ryukyu keepers",
+          "outcome": "The keeper cuts marks into every pole before it leaves the workshop. Ryukyu's yard takes more hardwood orders.",
+          "impact": {
+            "kind": "demand",
+            "good": 6
+          }
+        },
+        {
+          "destination": 11,
+          "costGold": 29,
+          "rewardGold": 50,
+          "costLumber": 5,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Have the Nagasaki crews drill a reef rescue",
+          "outcome": "A deckhand who once went overboard calls the drill. Now the watch knows how long a boat takes to go around the reef.",
+          "impact": {
+            "kind": "defense",
+            "good": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": 248,
+      "port": 11,
+      "gate": {
+        "kind": "priorStory",
+        "value": {
+          "story": 244,
+          "side": 1
+        }
+      },
+      "title": "Pennant Offcuts",
+      "brief": "The sailmaker finished the rescue flag. His apprentice has saved the offcuts, but needs a buyer before the master will let her cut into a fresh bolt.",
+      "routes": [
+        {
+          "destination": 11,
+          "costGold": 24,
+          "rewardGold": 44,
+          "costLumber": 3,
+          "rewardLumber": 0,
+          "reputation": 4,
+          "label": "Give the apprentice a stall for small sails",
+          "outcome": "She puts the small sails out before the master arrives. Boat owners buy what they'd once had to mend at home.",
+          "impact": {
+            "kind": "offer",
+            "good": 4
+          }
+        },
+        {
+          "destination": 6,
+          "costGold": 27,
+          "rewardGold": 48,
+          "costLumber": 4,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Hang matching flags at Ryukyu's watch posts",
+          "outcome": "A keeper recognizes the new flag from across the inlet. The watch no longer has to send a boat to ask who raised it.",
+          "impact": {
+            "kind": "defense",
+            "good": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": 249,
+      "port": 1,
+      "gate": {
+        "kind": "priorStory",
+        "value": {
+          "story": 245,
+          "side": 0
+        }
+      },
+      "title": "A Share Behind the Door",
+      "brief": "The widow has opened the granary, but a family at the back of the queue won't show the token that entitles them to rice. Their landlord is watching.",
+      "routes": [
+        {
+          "destination": 1,
+          "costGold": 22,
+          "rewardGold": 42,
+          "costLumber": 2,
+          "rewardLumber": 0,
+          "reputation": 4,
+          "label": "Let the market clerks collect tokens indoors",
+          "outcome": "The clerk shuts the door while he checks the tokens. The next consignment is set aside for the same public stall.",
+          "impact": {
+            "kind": "offer",
+            "good": 1
+          }
+        },
+        {
+          "destination": 9,
+          "costGold": 27,
+          "rewardGold": 47,
+          "costLumber": 3,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Buy a separate consignment for Haojing",
+          "outcome": "The family unloads sacks across the water and leaves with its share. The Haojing landing keeps an open order for rice.",
+          "impact": {
+            "kind": "demand",
+            "good": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": 250,
+      "port": 4,
+      "gate": {
+        "kind": "priorStory",
+        "value": {
+          "story": 245,
+          "side": 1
+        }
+      },
+      "title": "The Key at Change of Watch",
+      "brief": "The Hangzhou guard has the duplicate. At the first change of watch he finds it fits the outside door, not the gate where the grain carts queue.",
+      "routes": [
+        {
+          "destination": 4,
+          "costGold": 26,
+          "rewardGold": 47,
+          "costLumber": 4,
+          "rewardLumber": 0,
+          "reputation": 4,
+          "label": "Put both gate keys on the watch handover",
+          "outcome": "The cart drivers no longer have to wait for someone to fetch a key. The new watch checks both gates before the old one goes home.",
+          "impact": {
+            "kind": "defense",
+            "good": 0
+          }
+        },
+        {
+          "destination": 3,
+          "costGold": 27,
+          "rewardGold": 49,
+          "costLumber": 3,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Pay Wenzhou to hold a reserve for delayed carts",
+          "outcome": "Wenzhou's stall takes the spare consignment. Drivers waiting on the new lock can collect rice there instead.",
+          "impact": {
+            "kind": "offer",
+            "good": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": 251,
+      "port": 9,
+      "gate": {
+        "kind": "priorStory",
+        "value": {
+          "story": 246,
+          "side": 0
+        }
+      },
+      "title": "The Jar with a Hairline Crack",
+      "brief": "The public jars have arrived. A water carrier rolls one over and shows the clerk a hairline crack the inspector missed.",
+      "routes": [
+        {
+          "destination": 9,
+          "costGold": 25,
+          "rewardGold": 46,
+          "costLumber": 3,
+          "rewardLumber": 0,
+          "reputation": 4,
+          "label": "Pay the Haojing potter for a public exchange rack",
+          "outcome": "The potter leaves replacements beside the well instead of making the carriers walk back to his kiln.",
+          "impact": {
+            "kind": "offer",
+            "good": 2
+          }
+        },
+        {
+          "destination": 1,
+          "costGold": 24,
+          "rewardGold": 44,
+          "costLumber": 3,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Have Guangzhou inspect a spare order of jars",
+          "outcome": "The Guangzhou buyer fills each jar before paying. Sound jars from later batches have a standing buyer.",
+          "impact": {
+            "kind": "demand",
+            "good": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": 252,
+      "port": 5,
+      "gate": {
+        "kind": "priorStory",
+        "value": {
+          "story": 246,
+          "side": 1
+        }
+      },
+      "title": "Offcuts on the Beach",
+      "brief": "The Tainan inspector marked the landing timbers. The fishing crews now quarrel over the offcuts, and one boat has gone out with a plank left loose.",
+      "routes": [
+        {
+          "destination": 5,
+          "costGold": 28,
+          "rewardGold": 49,
+          "costLumber": 4,
+          "rewardLumber": 0,
+          "reputation": 4,
+          "label": "Sell the usable short lengths at the Tainan yard",
+          "outcome": "The inspector posts one price instead of picking favorites. More usable timber reaches the market before the tide turns.",
+          "impact": {
+            "kind": "offer",
+            "good": 6
+          }
+        },
+        {
+          "destination": 8,
+          "costGold": 30,
+          "rewardGold": 53,
+          "costLumber": 5,
+          "rewardLumber": 0,
+          "reputation": 3,
+          "label": "Carry the spare planks to the Manila rescue crews",
+          "outcome": "The rescue crew can finally patch the boat they keep on the slip. It is back on duty before the next tide.",
+          "impact": {
+            "kind": "defense",
+            "good": 0
+          }
+        }
+      ]
     }
   ]
 }

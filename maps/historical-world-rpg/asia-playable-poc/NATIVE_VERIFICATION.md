@@ -87,3 +87,22 @@ It also reports the one-time added granary storage at every port.
 The comparison tool detects incorrect ship variants and capacity
 without a recorded granary. Parser fixtures and deterministic rebuilds
 are not evidence that a Reforged save reloaded these states.
+
+## Isolated settlement command-card check
+
+Use the distinct developer fixture, not a replacement for an existing game
+or save. Start at Guangzhou, select the actual quest contact after bringing
+the captain within interaction range, and check that the native command
+card shows **交談**. Walking past and selecting the contact without pressing
+that button must not open a panel. Press it with an empty bag, then repeat
+with all quick slots full. Check that the same local story appears, no
+money or item changes hands, and the button becomes usable again.
+
+Bring a second eligible hero and verify that Talk binds the engine's actual
+customer; changing that customer cannot turn in the first hero's quest.
+Repeat outside the allowed range and with the original customer no longer
+eligible. Verify that a regular original market purchase, a bank operation,
+and a shipyard investment still do what they did before. Take a screenshot
+of the real button and record the exact Reforged version and map checksum.
+Do not turn this into a player QA request or infer a pass from the test map's
+successful compilation.

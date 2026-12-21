@@ -80,7 +80,7 @@ function WC3Poc_RankCommissionRead takes player p, integer i, integer sponsor, i
     loop
         exitwhen n > WC3PocStoryCount
         if WC3PocStoryGateKind[n] == kind and WC3PocStoryGateValue[n] == sponsor then
-            set result = WC3PocStoryResult[i * 256 + n]
+            set result = WC3PocStoryResult[WC3Poc_StoryResultIndex(i, n)]
             if result == -1 then
                 call WC3Poc_Say(p, label + " | abandoned. See -port journal.")
             elseif result != 0 then
@@ -105,7 +105,7 @@ function WC3Poc_CountryCommendationPort takes integer i, integer sponsor returns
     loop
         exitwhen n > WC3PocStoryCount
         if WC3PocStoryGateKind[n] == 14 and WC3PocStoryGateValue[n] == sponsor then
-            set done = WC3PocStoryResult[i * 256 + n]
+            set done = WC3PocStoryResult[WC3Poc_StoryResultIndex(i, n)]
             if done == 2 * n or done == 2 * n + 1 then
                 return WC3PocStoryDestination[done]
             endif

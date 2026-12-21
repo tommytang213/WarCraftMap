@@ -10,9 +10,9 @@ function WC3Poc_RelicAvailable takes integer i, integer n returns boolean
     elseif condition == 4 then
         return WC3PocFreePort[i] == key
     elseif condition == 5 then
-        return WC3PocStoryResult[i * 256 + key] > 0
+        return WC3PocStoryResult[WC3Poc_StoryResultIndex(i, key)] > 0
     elseif condition == 6 then
-        return WC3PocStoryResult[i * 256 + key] == key * 2
+        return WC3PocStoryResult[WC3Poc_StoryResultIndex(i, key)] == key * 2
     elseif condition == 7 then
         return WC3PocPatrolCleared[i * 32 + key]
     elseif condition == 8 then
@@ -22,7 +22,7 @@ function WC3Poc_RelicAvailable takes integer i, integer n returns boolean
     elseif condition == 10 then
         return WC3Poc_AllyOf(WC3PocAllegiance[i]) > 0 and WC3PocFactionSeat[WC3PocAllegiance[i]] == key
     elseif condition == 11 then
-        return WC3PocStoryResult[i * 256 + key] == key * 2 + 1
+        return WC3PocStoryResult[WC3Poc_StoryResultIndex(i, key)] == key * 2 + 1
     endif
     return false
 endfunction

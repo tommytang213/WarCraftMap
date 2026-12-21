@@ -168,6 +168,14 @@ function WC3Poc_CompanyResupplyGain takes player p, integer current returns inte
     return 5
 endfunction
 
+function WC3Poc_CompanyResupplyCaption takes player p, integer current returns string
+    local integer gain = WC3Poc_CompanyResupplyGain(p, current)
+    if gain > 5 then
+        return "One rice lot provides: " + I2S(gain) + " (Supply Strengthening +1)"
+    endif
+    return "One rice lot provides: " + I2S(gain)
+endfunction
+
 function WC3Poc_CompanyFeed takes player p, integer i, integer key, unit u returns nothing
     if WC3PocCompanyRations[key] == 0 then
         call SetUnitMoveSpeed(u, WC3PocCompanySpeed[key])

@@ -314,7 +314,7 @@ function WC3Poc_Audit takes player p returns nothing
     set n = 1
     loop
         exitwhen n > WC3PocStoryCount
-        set result = WC3PocStoryResult[i * 256 + n]
+        set result = WC3PocStoryResult[WC3Poc_StoryResultIndex(i, n)]
         if result != 0 then
             set chunk = chunk + I2S(n) + "=" + I2S(result) + ","
         endif

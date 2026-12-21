@@ -205,22 +205,31 @@ def verify_original_goal_bindings(jass):
     return len(goals)
 
 
+def verify_starter_captain_arrival(body, player, loc, raw):
+    captain = b"gg_unit_" + raw
+    original = b"call SetUnitPositionLoc(%s,udg_dian%d)\n" % (captain, loc)
+    capture = b"set WC3PocStarterCaptain[%d]=%s" % (player, captain)
+    require(body.count(original) == 1 and body.count(capture) == 1 and original + capture + b"\n" in body,
+            "starter lead does not use the relocated original captain")
+
+
 def starting_water_lanes(jass, width, corridor, berths, cell_at):
     """The exact inherited spawn rects lead to live service ports by static water."""
     routes = []
     origins = (
-        (b"KAIFENG", 2, 4, ((0, b"1C", b"o005"), (1, b"2C", b"o005"))),
-        (b"SHUNHUA", 9, 7, ((2, b"3P", b"h003"), (3, b"4P", b"h003"))),
-        (b"SHENGLONG", 15, 7, ((4, b"5N", b"o005"), (5, b"6N", b"o005"))),
+        (b"KAIFENG", 2, 4, ((0, b"1C", b"o005", b"H00U_0015"), (1, b"2C", b"o005", b"H00U_0014"))),
+        (b"SHUNHUA", 9, 7, ((2, b"3P", b"h003", b"H001_0012"), (3, b"4P", b"h003", b"H001_0013"))),
+        (b"SHENGLONG", 15, 7, ((4, b"5N", b"o005", b"H00U_0016"), (5, b"6N", b"o005", b"H00U_0017"))),
     )
     for rect, loc, port, players in origins:
         matches = re.findall(rb"(?m)^set gg_rct_"+rect+rb"_GK=Rect\((-?[0-9]+\.),(-?[0-9]+\.),(-?[0-9]+\.),(-?[0-9]+\.)\)$", jass)
         require(len(matches) == 1, "missing exact starter berth rectangle")
-        for player, hero, raw in players:
+        for player, hero, raw, captain in players:
             body = re.findall(rb"(?ms)^function Trig_HERO"+hero+rb"Actions takes nothing returns nothing\n(.*?)^endfunction\b", jass)
             require(len(body) == 1 and b"set udg_dian%d=GetRectCenter(gg_rct_%s_GK)" % (loc, rect) in body[0]
                     and b"call CreateNUnitsAtLoc(1,'%s',Player(%d),udg_dian%d,bj_UNIT_FACING)\nset WC3PocStarterHull[%d]=GetLastCreatedUnit()\ncall UnitAddAbility(WC3PocStarterHull[%d],'ZQ02')" % (raw, player, loc, player, player) in body[0],
                     "starter lead lacks exact inherited hull binding")
+            verify_starter_captain_arrival(body[0], player, loc, captain)
         x1,y1,x2,y2=map(float,matches[0])
         x,y=cell_at((x1+x2)/2,(y1+y2)/2)
         steps = water_steps(width,corridor,y*width+x,berths[port])

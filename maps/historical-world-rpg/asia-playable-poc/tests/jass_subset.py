@@ -1,10 +1,18 @@
 """Run selected repository JASS routines with fake native bindings, not the game engine."""
 import ast
+from pathlib import Path
 import re
 
 
 def run_functions(namespace, routines):
     """Translate only the limited scalar subset present in selected routines."""
+    routines = list(routines)
+    story_index = "WC3Poc_StoryResultIndex"
+    # Focused tests use the same pure index mapping as the packed script.
+    if (not any(name == story_index for _, name in routines)
+            and story_index not in namespace
+            and any(story_index in source.read_text() for source, _ in routines)):
+        routines.insert(0, (Path(__file__).resolve().parents[1] / "src/ports.j", story_index))
     payload = []
     for source, name in routines:
         definition = re.search(

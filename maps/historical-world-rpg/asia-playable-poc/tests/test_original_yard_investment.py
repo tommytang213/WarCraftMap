@@ -37,3 +37,17 @@ class OriginalYardInvestment(unittest.TestCase):
         self.assertEqual(price(7, 1, 5, 56), 105)
         honors.add(5)
         self.assertEqual(price(7, 1, 4, 56), 7)
+
+    def test_repair_button_explains_only_the_savings_in_the_charged_price(self):
+        tier = [0]
+        honor = [False]
+        env = dict(I2S=str, WC3Poc_OriginalYardRepairDiscount=lambda *_: tier[0],
+                   WC3Poc_CoastalHonor=lambda *_: honor[0])
+        run_functions(env, [(SRC/"naval.j", "WC3Poc_DockWorkGold"),
+                            (SRC/"panel.j", "WC3Poc_DockRefitLabel")])
+        label = env["WC3Poc_DockRefitLabel"]
+        self.assertEqual(label(0,1,4,56),"Repair (gold / lumber): 11/2")
+        tier[0] = 2
+        self.assertEqual(label(0,1,4,56),"Repair (gold / lumber): 9/2 (yard investment saves 2 gold)")
+        honor[0] = True
+        self.assertEqual(label(0,1,4,56),"Repair (gold / lumber): 7/2 (commission saves 4 gold)")

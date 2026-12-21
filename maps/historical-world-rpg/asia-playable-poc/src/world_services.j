@@ -536,6 +536,29 @@ function WC3Poc_StarterSelectionLead takes player p, integer i, unit ship return
     endif
 endfunction
 
+// Once the original captain has genuinely arrived ashore, identify the
+// existing town contact without starting or accepting a quest.
+function WC3Poc_StarterCaptainLead takes player p, integer i, unit captain returns nothing
+    local integer port = 0
+    local unit contact = null
+    local integer site = 0
+    if i < 0 or i >= 6 or GetPlayerId(p) != i or WC3PocStarterCaptainLeadSeen[i] or not WC3PocWorldLive or WC3PocCurrentBranch[i] != 0 or captain == null or captain != WC3PocStarterCaptain[i] or GetOwningPlayer(captain) != p or not WC3Poc_PortVisitorValid(captain) then
+        return
+    endif
+    set port = WC3Poc_FindPort(p, captain)
+    if port <= 0 then
+        return
+    endif
+    set contact = WC3PocQuestNpcUnit[port]
+    set site = WC3Poc_WorldSiteAt(contact)
+    if site > 0 and WC3PocWorldRole[site] == WC3PocWorldQuest and WC3PocWorldPort[site] == port then
+        call PingMinimapForPlayer(p, GetUnitX(contact), GetUnitY(contact), 5.0)
+        call WC3Poc_Say(p, WC3PocPortName[port] + " | " + WC3PocWorldName[site] + ": " + "Bring your captain to the marked contact for local work.")
+        set WC3PocStarterCaptainLeadSeen[i] = true
+    endif
+    set contact = null
+endfunction
+
 function WC3Poc_WorldSelect takes nothing returns nothing
     local player p = GetTriggerPlayer()
     local integer i = GetPlayerId(p)
@@ -548,6 +571,7 @@ function WC3Poc_WorldSelect takes nothing returns nothing
                 call WC3Poc_StarterSelectionLead(p, i, target)
             elseif IsUnitType(target, UNIT_TYPE_HERO) and WC3Poc_PortVisitorValid(target) then
                 set WC3PocWorldSelectedHero[i] = target
+                call WC3Poc_StarterCaptainLead(p, i, target)
             endif
         endif
     endif

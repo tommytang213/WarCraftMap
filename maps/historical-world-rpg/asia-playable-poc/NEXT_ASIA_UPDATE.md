@@ -26,8 +26,8 @@ unchanged while developing this pass.
   service; do not synthesize native rank or alter the original promotions.
 - **Delivery:** all core mechanics require actual clicks, not a note that a
   command exists. Keep Traditional Chinese, integrated source-only GitHub,
-  final exact review and paired private artifact. No native client or save
-  verification as agreed.
+  final exact review and paired private artifact. The reported startup blocker
+  needs native evidence before the next handoff; offline tests do not clear it.
 
 ## Integrated follow-up
 

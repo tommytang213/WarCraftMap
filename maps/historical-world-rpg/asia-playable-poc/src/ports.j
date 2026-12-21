@@ -1,3 +1,12 @@
+// Existing story IDs keep their original per-player indices. The upper
+// block adds room for additional stories without relocating old outcomes.
+function WC3Poc_StoryResultIndex takes integer i, integer story returns integer
+    if story >= 256 then
+        return 3072 + i * 256 + story - 256
+    endif
+    return i * 256 + story
+endfunction
+
 function WC3Poc_UsesBerth takes unit u returns boolean
     local integer raw = GetUnitTypeId(u)
     // @FLOATING_UNITS@
@@ -280,7 +289,7 @@ function WC3Poc_TownPetitionChoice takes integer port, integer i returns integer
     loop
         exitwhen seen >= count
         set n = first + ModuloInteger(offset + seen, count)
-        if WC3PocStoryPort[n] == port and WC3PocStoryGateKind[n] == 18 and WC3PocStoryResult[i * 256 + n] == 0 then
+        if WC3PocStoryPort[n] == port and WC3PocStoryGateKind[n] == 18 and WC3PocStoryResult[WC3Poc_StoryResultIndex(i, n)] == 0 then
             set need = WC3Poc_TownPriority(port, WC3PocStoryGateValue[n])
             if need > priority then
                 set best = n
@@ -318,7 +327,7 @@ function WC3Poc_StoryPlayerGateOpen takes integer n, integer i returns boolean
     elseif WC3PocStoryGateKind[n] == 17 then
         return WC3Poc_SponsorPetition(i, branch) and WC3Poc_PoliticalTradeOpen(Player(i), WC3PocStoryPort[n])
     elseif WC3PocStoryGateKind[n] == 12 then
-        return branch >= 2 and WC3PocStoryResult[i * 256 + branch / 2] == branch
+        return branch >= 2 and WC3PocStoryResult[WC3Poc_StoryResultIndex(i, branch / 2)] == branch
     endif
     return WC3Poc_StoryGateOpen(n)
 endfunction
@@ -426,7 +435,7 @@ function WC3Poc_StoryPreview takes player p, integer i, integer n returns boolea
         call WC3Poc_Say(p, "Visit the local quest giver with your traveler.")
     elseif not WC3PocQuestNpcReady and WC3Poc_FindPortMatching(p, null, WC3PocStoryPort[n]) == 0 then
         call WC3Poc_Say(p, "Visit " + WC3PocPortName[WC3PocStoryPort[n]] + " to hear this story.")
-    elseif WC3PocStoryResult[i * 256 + n] != 0 then
+    elseif WC3PocStoryResult[WC3Poc_StoryResultIndex(i, n)] != 0 then
         call WC3Poc_Say(p, "This story is already closed. Read its outcome in your logbook.")
     elseif not WC3Poc_StoryIsOffered(n, i) and WC3PocCurrentStory[i] != n then
         call WC3Poc_Say(p, "That notice is not posted right now. The rotating harbor board refreshes every 3 council rounds.")
@@ -524,7 +533,7 @@ function WC3Poc_StoryClose takes player p, integer i, boolean finish returns not
         set WC3PocCurrentBranch[i] = 0
         set WC3PocStoryTraveler[i] = null
         if finish then
-            set WC3PocStoryResult[i * 256 + n] = b
+            set WC3PocStoryResult[WC3Poc_StoryResultIndex(i, n)] = b
             set WC3PocPortRespect[key] = WC3PocPortRespect[key] + WC3PocStoryRespect[b]
             call WC3Poc_StoryCost(p, -WC3PocStoryRewardGold[b], -WC3PocStoryRewardLumber[b])
             call WC3Poc_Say(p, WC3PocStoryOutcome[b])
@@ -532,7 +541,7 @@ function WC3Poc_StoryClose takes player p, integer i, boolean finish returns not
             call WC3Poc_CrewBondCredit(p, traveler, 1)
             call WC3Poc_Say(p, "Payout: " + I2S(WC3PocStoryRewardGold[b]) + " gold / " + I2S(WC3PocStoryRewardLumber[b]) + " lumber. Local trust is now " + I2S(WC3PocPortRespect[key]) + ".")
         else
-            set WC3PocStoryResult[i * 256 + n] = -1
+            set WC3PocStoryResult[WC3Poc_StoryResultIndex(i, n)] = -1
             set WC3PocPortRespect[key] = WC3PocPortRespect[key] - 1
             call WC3Poc_Say(p, "Closed without settlement: " + WC3PocStoryTitle[n] + ". The sponsor keeps the sunk costs on record and local trust falls by 1.")
         endif
@@ -562,7 +571,7 @@ function WC3Poc_PortBoardPage takes player p, integer i, integer page returns no
     call WC3Poc_Say(p, WC3PocPortName[port] + " | local trust " + I2S(WC3PocPortRespect[i * 32 + port]) + ".")
     loop
         exitwhen n > WC3PocStoryCount
-        if WC3PocStoryPort[n] == port and WC3PocStoryResult[i * 256 + n] == 0 and WC3Poc_StoryIsOffered(n, i) then
+        if WC3PocStoryPort[n] == port and WC3PocStoryResult[WC3Poc_StoryResultIndex(i, n)] == 0 and WC3Poc_StoryIsOffered(n, i) then
             set offers = offers + 1
             if offers > skip and offers <= skip + 5 then
                 call WC3Poc_Say(p, "-port " + I2S(n) + " | " + WC3PocStoryTitle[n])
@@ -599,7 +608,7 @@ function WC3Poc_PortJournal takes player p, integer i, integer page returns noth
     endif
     loop
         exitwhen n > WC3PocStoryCount
-        set b = WC3PocStoryResult[i * 256 + n]
+        set b = WC3PocStoryResult[WC3Poc_StoryResultIndex(i, n)]
         if b != 0 then
             set closed = closed + 1
             if closed > skip and shown < 6 then
@@ -629,7 +638,7 @@ endfunction
 function WC3Poc_PortRecordedStory takes player p, integer i, integer n returns nothing
     local integer b = 0
     if n > 0 and n <= WC3PocStoryCount then
-        set b = WC3PocStoryResult[i * 256 + n]
+        set b = WC3PocStoryResult[WC3Poc_StoryResultIndex(i, n)]
         if b > 0 then
             call WC3Poc_Say(p, WC3PocStoryTitle[n] + ": " + WC3PocStoryOutcome[b])
         elseif b == -1 then

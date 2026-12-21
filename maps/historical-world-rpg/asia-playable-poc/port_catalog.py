@@ -31,7 +31,7 @@ def compile_ports(document, template, history_ids=(), crew_count=4):
     ports, stories = document["ports"], document["stories"]
     if not isinstance(ports, list) or not 1 <= len(ports) <= 31:
         raise ValueError("invalid port count")
-    if not isinstance(stories, list) or not 1 <= len(stories) <= 255:
+    if not isinstance(stories, list) or not 1 <= len(stories) <= 511:
         raise ValueError("invalid story count")
     rows = [f"    set WC3PocPortCount = {len(ports)}",
             f"    set WC3PocStoryCount = {len(stories)}"]
@@ -85,7 +85,7 @@ def compile_ports(document, template, history_ids=(), crew_count=4):
                 raise ValueError("invalid harbor story gate")
             kinds = {"works": (1, 1, 3), "war": (2, 0, 0),
                      "independent": (3, 0, 0), "milestone": (4, 1, len(history_ids)),
-                     "reserve": (5, 1, 3), "office": (6, 0, 0), "faith": (7, 1, 2), "accord": (8, 1, 2), "shippingRisk": (9, 1, 10), "civicGrant": (10, 0, 0), "reconstruction": (11, 0, 0), "priorStory": (12, 2, 511), "legacyWood": (13, 0, 0), "countryAudience": (14, 7, 11), "crewOath": (15, 1, crew_count), "granary": (16, 1, 4), "countryPetition": (17, 7, 11), "townPetition": (18, 1, 4), "originalDeed": (19, 1, 3)}
+                     "reserve": (5, 1, 3), "office": (6, 0, 0), "faith": (7, 1, 2), "accord": (8, 1, 2), "shippingRisk": (9, 1, 10), "civicGrant": (10, 0, 0), "reconstruction": (11, 0, 0), "priorStory": (12, 2, 1023), "legacyWood": (13, 0, 0), "countryAudience": (14, 7, 11), "crewOath": (15, 1, crew_count), "granary": (16, 1, 4), "countryPetition": (17, 7, 11), "townPetition": (18, 1, 4), "originalDeed": (19, 1, 3)}
             kind, lo, hi = kinds[gate["kind"]]
             emit("StoryGateKind", i, kind)
             value = gate["value"]

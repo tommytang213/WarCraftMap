@@ -37,9 +37,10 @@ current quote; an obsolete price is not silently accepted.
    while other work proceeds only on a separate patch. Do not confuse a
    review of a previous revision with the exact version handed off.
 3. Fix confirmed serious findings and run complete offline verification on
-   the final revision. A native Reforged playthrough and native save/reload
-   were waived for this handoff and remain unverified. Do not use Tommy's
-   gaming PC or make routine QA his job.
+   the final revision. The older handoff waived general native verification;
+   it did not clear the later startup blocker. Do not say that blocker is
+   fixed or deliver a replacement until native evidence confirms it. Do not
+   use Tommy's gaming PC or make routine QA his job.
 
 The original **補給強化** research also improves ordinary company
 resupply. If the company has fewer than 5 rations, the same single rice

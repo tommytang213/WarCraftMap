@@ -38,3 +38,5 @@
     constant integer WC3PocWorldOutfitter = 7
     unit array WC3PocStarterHull
     boolean array WC3PocStarterLeadSeen
+    unit array WC3PocStarterCaptain
+    boolean array WC3PocStarterCaptainLeadSeen

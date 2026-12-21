@@ -2,7 +2,7 @@ from pathlib import Path
 import unittest
 
 from jass_subset import run_functions
-from original_start_ships import ORIGINS, bind_starter_hulls
+from original_start_ships import CAPTAINS, ORIGINS, bind_starter_hulls
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -11,6 +11,7 @@ class StarterShipIntegration(unittest.TestCase):
     def test_all_origins_retain_the_inherited_create_and_get_an_exact_hull_handle(self):
         source = b"".join(
             b"function Trig_HERO%sActions takes nothing returns nothing\n" % tag +
+            b"call SetUnitPositionLoc(gg_unit_%s,udg_dian%d)\n" % (CAPTAINS[i], point) +
             b"call CreateNUnitsAtLoc(1,'%s',Player(%d),udg_dian%d,bj_UNIT_FACING)\n" % (raw, i, point) +
             b"call SetPlayerTaxRateBJ(30,PLAYER_STATE_RESOURCE_GOLD,Player(2),Player(10))\nendfunction\n"
             for i, (tag, raw, point) in enumerate(ORIGINS)
@@ -19,10 +20,14 @@ class StarterShipIntegration(unittest.TestCase):
         for i in range(len(ORIGINS)):
             self.assertIn(b"set WC3PocStarterHull[%d]=GetLastCreatedUnit()\n" % i +
                           b"call UnitAddAbility(WC3PocStarterHull[%d],'ZQ02')\n" % i, bound)
+            self.assertIn(b"set WC3PocStarterCaptain[%d]=gg_unit_%s" % (i, CAPTAINS[i]), bound)
+        self.assertEqual(bound.count(b"SetUnitPositionLoc"), 6)
+        with self.assertRaisesRegex(ValueError, "captain relocation changed"):
+            bind_starter_hulls(source.replace(b"SetUnitPositionLoc", b"SetUnitPositionWrong", 1))
         self.assertEqual(bound.count(b"CreateNUnitsAtLoc"), 6)
         self.assertEqual(bound.count(b"SetPlayerTaxRateBJ"), 6)
         with self.assertRaisesRegex(ValueError, "placement changed"):
-            bind_starter_hulls(source.replace(b"udg_dian9",b"udg_dian8",1))
+            bind_starter_hulls(source.replace(b"Player(2),udg_dian9",b"Player(2),udg_dian8",1))
 
     def test_at_sea_uses_that_hulls_physical_goods_and_exact_freight_then_docks_same_hull(self):
         state = {"owner": 0, "docked": False, "cargo": "other ship", "valid": True}
@@ -117,3 +122,47 @@ class StarterShipIntegration(unittest.TestCase):
         self.assertEqual(calls, [(0,0,"first"), (0,0,"first"), (1,1,"second")])
         self.assertTrue(env["WC3PocStarterLeadSeen"][0])
         self.assertTrue(env["WC3PocStarterLeadSeen"][1])
+
+    def test_first_ashore_hint_uses_real_contact_and_no_quest_mutation(self):
+        from collections import defaultdict
+        marks, notes = [], []
+        state = {"port": 0, "contact": None, "owner": 0}
+        seen, branch = defaultdict(bool), defaultdict(int)
+        env = dict(GetPlayerId=int, WC3PocStarterCaptainLeadSeen=seen, WC3PocWorldLive=True,
+                   WC3PocCurrentBranch=branch, WC3PocStarterCaptain={0: "captain"},
+                   GetOwningPlayer=lambda u:state["owner"], WC3Poc_PortVisitorValid=bool,
+                   WC3Poc_FindPort=lambda p,u:state["port"], WC3PocQuestNpcUnit={1:"contact"},
+                   WC3Poc_WorldSiteAt=lambda u:2 if u == state["contact"] else 0,
+                   WC3PocWorldRole={2:1}, WC3PocWorldQuest=1, WC3PocWorldPort={2:1},
+                   GetUnitX=lambda u:3, GetUnitY=lambda u:4, WC3PocPortName={1:"Guangzhou"},
+                   WC3PocWorldName={2:"Harbor clerk"}, PingMinimapForPlayer=lambda *a:marks.append(a),
+                   WC3Poc_Say=lambda p,s:notes.append(s))
+        run_functions(env, [(ROOT/"src/world_services.j","WC3Poc_StarterCaptainLead")])
+        hint = env["WC3Poc_StarterCaptainLead"]
+        hint(0,0,"captain")
+        state.update(port=1)
+        hint(0,0,"captain")
+        state.update(contact="contact")
+        hint(0,0,"other captain")
+        branch[0] = 7
+        hint(0,0,"captain")
+        self.assertEqual(branch[0],7)
+        self.assertEqual(marks,[])
+        self.assertFalse(seen[0])
+        branch[0] = 0
+        hint(0,0,"captain")
+        hint(0,0,"captain")
+        self.assertEqual(marks,[(0,3,4,5.)])
+        self.assertEqual(branch[0],0)
+        self.assertIn("Guangzhou | Harbor clerk",notes[0])
+
+    def test_packed_captain_audit_rejects_a_copy_and_a_binding_before_arrival(self):
+        from verify_private_candidate import verify_starter_captain_arrival
+        exact = b"call SetUnitPositionLoc(gg_unit_H00U_0015,udg_dian2)\n"
+        bind = b"set WC3PocStarterCaptain[0]=gg_unit_H00U_0015\n"
+        args = (0, 2, b"H00U_0015")
+        verify_starter_captain_arrival(exact + bind, *args)
+        for invalid in (bind + exact, exact + bind + bind,
+                        exact + bind.replace(b"H00U_0015", b"H00U_0166")):
+            with self.assertRaisesRegex(ValueError, "relocated original captain"):
+                verify_starter_captain_arrival(invalid, *args)

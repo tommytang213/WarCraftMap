@@ -18,12 +18,16 @@ class LegacySupplyResearch(unittest.TestCase):
                    WC3Poc_StoryCost=lambda *a: now["affordable"] and not spent.append(a),
                    WC3Poc_BuyPrice=lambda *_:21, WC3Poc_Say=lambda *_:None,
                    SetUnitMoveSpeed=lambda *a:speed.append(a), WC3Poc_DoctrineLandApply=lambda *_:None, I2S=str)
-        run_functions(env,[(SRC,"WC3Poc_"+n) for n in ("CompanyResupplyGain","CompanyFeed","CompanySupply")])
+        run_functions(env,[(SRC,"WC3Poc_"+n) for n in ("CompanyResupplyGain","CompanyResupplyCaption","CompanyFeed","CompanySupply")])
         supply=env["WC3Poc_CompanySupply"]
         quote=env["WC3Poc_CompanyResupplyGain"]
         self.assertEqual(quote(0,1),5)
         now["tech"]=8
         self.assertEqual((quote(0,1),quote(0,4),quote(0,5),quote(1,1)),(6,6,5,5))
+        caption=env["WC3Poc_CompanyResupplyCaption"]
+        self.assertEqual(caption(0,4),"One rice lot provides: 6 (Supply Strengthening +1)")
+        self.assertEqual(caption(0,5),"One rice lot provides: 5")
+        self.assertEqual(caption(1,4),"One rice lot provides: 5")
         now["open"]=False
         supply(0,1)
         now.update(open=True,affordable=False)
