@@ -72,12 +72,30 @@ class SiegeIntegrationTests(unittest.TestCase):
         self.removed.append(unit)
 
     def test_blockade_can_max_pressure_without_transferring_until_occupied(self):
+        # Use the same policy that player-facing warehouses call. The mapped
+        # original sovereign remains independent of the new trade authority.
+        s = self.s
+        s["WC3PocAllegiance"][0] = 1
+        s.update(
+            GetPlayerId=int, IsPlayerEnemy=lambda p, q: (p, q) == (0, 5),
+            WC3Poc_OriginalSovereign=lambda port: 5 if port == 3 else None,
+            WC3PocOriginalDeclaredWar=defaultdict(bool),
+            WC3PocPirateBanUntil=defaultdict(int),
+            WC3PocMerchantScore={0: 6},
+        )
+        run_functions(s, [(SRC / "trade_access.j", "WC3Poc_" + name) for name in
+                          ("OriginalTradeRestricted", "TradeRestriction", "PoliticalTradeOpen")] +
+                      [(SRC / "warehouse.j", "WC3Poc_WarehouseAccess")])
+        warehouse = s["WC3Poc_WarehouseAccess"]
+        self.assertTrue(warehouse(0, 0, 3))
         # Simulate an earlier defender's occupation policy, which remains until
         # control genuinely changes.
         self.s["WC3PocOccupationOwner"][3] = 2
         self.s["WC3PocOccupationChoice"][3] = 2
         self.tick()  # Start the war against weakest eligible territory.
         self.assertEqual(self.s["WC3PocFactionCampaignGoal"][1], 3)
+        self.assertFalse(warehouse(0, 0, 3))
+        self.assertTrue(warehouse(0, 0, 1))
         for _ in range(3):
             self.tick()
         self.assertEqual(self.s["WC3PocPoliticalPressure"][3], 9)
@@ -94,6 +112,8 @@ class SiegeIntegrationTests(unittest.TestCase):
         self.tick()  # Supplied skirmish clears the garrison.
         self.assertEqual(self.s["WC3PocFrontStage"][1], 3)
         self.assertEqual(self.s["WC3PocPoliticalOwner"][3], 2)
+        self.assertFalse(warehouse(0, 0, 3))
+        s["WC3PocOriginalDeclaredWar"][5] = True
         self.tick()  # Hold through a second supplied review.
         self.assertEqual(self.s["WC3PocPoliticalOwner"][3], 1)
         self.assertEqual(self.s["WC3PocOccupationOwner"][3], 1)
@@ -102,6 +122,10 @@ class SiegeIntegrationTests(unittest.TestCase):
         self.assertEqual(self.s["WC3PocPortRepairUntil"][3], self.s["WC3PocCouncilRounds"] + 4)
         self.assertEqual(self.s["WC3PocPortRepairEpisode"][3],1)
         self.assertEqual(self.s["WC3PocCoastalWar"][1], 0)
+        self.assertEqual(s["WC3Poc_TradeRestriction"](0, 3), 2)
+        self.assertFalse(warehouse(0, 0, 3))
+        s["WC3PocOriginalDeclaredWar"][5] = False
+        self.assertTrue(warehouse(0, 0, 3))
         self.assertEqual(self.units, {})
         self.assertEqual(len(self.removed), 2)
         self.assertEqual(dict(self.s["WC3PocFactionLandService"]), {1: 1, 2: 0})
