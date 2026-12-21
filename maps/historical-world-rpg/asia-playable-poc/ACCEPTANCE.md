@@ -48,10 +48,13 @@ preservation on its own does not pass this gate.
 
 ## Evidence required before delivery
 
-Use the [native Reforged verification runbook](NATIVE_VERIFICATION.md) for
-later in-engine verification. For the private handoff, steps 1, 2 and 4 plus
-independent review of the exact source revision are required. Step 3 is
-optional and must be marked not run if no in-engine verification occurred.
+Use the [native Reforged verification runbook](NATIVE_VERIFICATION.md). For
+a private handoff, steps 1, 2 and 4 and an independent review of the exact
+revision are required. The reported darkened screen and blocked selection
+are an additional release blocker: verify on the exact candidate that the
+original opening, local service entry, closing the view, and ordinary unit
+selection work in Reforged. Offline evidence does not clear this incident.
+Record any other unrun native checks separately; do not count them as passed.
 
 1. Record the source commit and exact output SHA-256. Inventory what is reachable
    in the map (locations, actors, ships, items, encounter/quest variants) and
@@ -143,8 +146,10 @@ With Coastal Pilotage and 6 local trust, launch the Junk at Quanzhou,
 Manila or Haojing. Other or embargoed yards cannot charge. The Junk uses
 the stock transport body with 120 extra maximum health and 20% lower base
 speed than the Packet. Freight trains the exact hull's navigation, not
-Escort gunnery. Use `-ship use` and `-ship bind` before loading to pick
-the desired carrier rather than the nearest visitor. Try a full hold of
+Escort gunnery. At the harbor, use the local ship registry and cargo
+assignment controls to choose the exact carrier before loading. Verify
+that another visitor at the same berth never substitutes for it. Legacy
+command aliases are not evidence for the normal click path. Try a full hold of
 16 single-good lots, confirm no change to the adjacent commodity ledger,
 and compare a standard 12-lot hold. Rebinding cannot move existing cargo.
 A dead preferred ship cannot receive cargo. Native launch, combat

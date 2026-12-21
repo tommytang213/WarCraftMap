@@ -23,6 +23,10 @@ function WC3Poc_BagVendorShow takes player p, integer i, integer site, unit hero
     set WC3PocBagQuoteSite[i] = 0
     set WC3PocBagQuoteHero[i] = null
     set WC3PocBagQuoteBag[i] = 0
+    if not WC3PocInvInputReady or WC3PocInvViewRoot == null then
+        call WC3Poc_Say(p, "The travel inventory is not available. The outfitter has not charged you.")
+        return
+    endif
     if not WC3Poc_BagDealAllowed(p, i, site, hero) then
         call WC3Poc_Say(p, "Bring the same captain to the open wharf outfitter.")
         return
@@ -110,7 +114,7 @@ function WC3Poc_BagVendorClick takes player p, integer i, button pressed returns
                 call WC3Poc_BagVendorShow(p, i, site, hero, 0)
             elseif n == 7 and chosen > 0 then
                 if WC3Poc_BagCommit(p, i, site, hero, chosen, prior, price) then
-                    call WC3Poc_Say(p, "Your travel bag is ready. Select this captain to use it.")
+                    call WC3Poc_Say(p, "Your travel bag is ready. Select this captain and click Equipment and Bags.")
                 else
                     call WC3Poc_Say(p, "The outfitter could not complete the order. No gold was charged.")
                 endif

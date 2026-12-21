@@ -216,6 +216,7 @@ class GuangzhouInWorldLoop(unittest.TestCase):
                        WC3PocBagQuoteSite=defaultdict(int),WC3PocBagQuoteHero=defaultdict(lambda:None),
                        WC3PocBagQuoteBag=defaultdict(int),WC3PocBagQuoteTier=defaultdict(int),
                        WC3PocBagQuotePrice=defaultdict(int), GetUnitName=str, GetObjectName=str, Player=int,
+                       WC3PocInvInputReady=True, WC3PocInvViewRoot="inventory",
                        PLAYER_NEUTRAL_PASSIVE=15, WC3PocPortName={1:"Guangzhou"},
                        WC3Poc_UiDialogClear=lambda *_:None, WC3Poc_UiDialogTitle=lambda *_:None,
                        WC3Poc_UiDialogButton=lambda *a:object(), WC3Poc_UiDisplay=lambda *a:visits.append(a),

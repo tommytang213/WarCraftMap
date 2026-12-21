@@ -16,6 +16,7 @@ class BagProgressionTests(unittest.TestCase):
         self.ledger = {}
         self.paid = []
         self.g = dict(
+            WC3PocInvInputReady=True, WC3PocInvViewRoot="inventory",
             WC3PocBagTier=defaultdict(int), WC3PocBagBusy=defaultdict(bool),
             WC3PocWorldPort=defaultdict(int, {1: 1, 2: 2, 9: 8}),
             WC3PocWorldSite=defaultdict(lambda: None, {1: "merchant", 2: "merchant", 9: "merchant"}),
@@ -67,6 +68,15 @@ class BagProgressionTests(unittest.TestCase):
         self.assertFalse(self.buy(0,0,1,"A",1,0,18))
         self.owners["merchant"]=15
         self.wallet[0]=17
+        self.assertFalse(self.buy(0,0,1,"A",1,0,18))
+        self.assertEqual(self.paid,[])
+        self.assertEqual(self.ledger,{})
+
+    def test_failed_inventory_setup_prevents_payment_or_hero_record_allocation(self):
+        self.g["WC3PocInvInputReady"] = False
+        self.assertFalse(self.buy(0,0,1,"A",1,0,18))
+        self.g["WC3PocInvInputReady"] = True
+        self.g["WC3PocInvViewRoot"] = None
         self.assertFalse(self.buy(0,0,1,"A",1,0,18))
         self.assertEqual(self.paid,[])
         self.assertEqual(self.ledger,{})

@@ -58,3 +58,45 @@ class WorldSiteResilience(unittest.TestCase):
         self.assertTrue(active(54,1))
         self.assertFalse(active(54,0))
         self.assertFalse(active(54,55))
+
+
+class WorldContextDispatch(unittest.TestCase):
+    def setUp(self):
+        from collections import defaultdict
+        self.actions = []
+        self.notices = []
+        self.g = dict(
+            GetPlayerId=int, WC3PocWorldDispatchPlayer=0, WC3PocWorldDispatchButton="trade",
+            WC3PocWorldContextPage={0:"wharf",1:"other"}, WC3PocUiPage={0:"wharf",1:"other"},
+            WC3PocWorldContextSite={0:3}, WC3PocWorldBoundSite={0:3},
+            WC3PocWorldContextActor={0:"hull"}, WC3PocWorldBoundActor={0:"hull"},
+            WC3PocWorldContextAction=defaultdict(lambda:None,{1:"trade",3:"freight",17:"foreign"}),
+            WC3Poc_UiDisplay=lambda p,page,_:self.g["WC3PocUiPage"].update({p:None}),
+            WC3Poc_Say=lambda p,msg:self.notices.append((p,msg)),
+            WC3Poc_WorldAction=lambda *args:self.actions.append(args) or True)
+        run_functions(self.g,[(SRC,"WC3Poc_WorldRoute")])
+
+    def click(self, name):
+        self.g["WC3PocWorldDispatchButton"] = name
+        self.g["WC3Poc_WorldRoute"]()
+
+    def test_one_current_action_consumes_siblings_without_touching_other_player(self):
+        self.click("foreign")
+        self.assertEqual(self.actions,[])
+        self.click("trade")
+        self.click("freight")
+        self.click("trade")
+        self.assertEqual(self.actions,[(0,0,1)])
+        self.assertIsNone(self.g["WC3PocWorldContextAction"][3])
+        self.assertEqual(self.g["WC3PocWorldContextAction"][17],"foreign")
+
+    def test_closed_or_rebound_context_does_not_dispatch(self):
+        self.g["WC3PocUiPage"][0] = "another-page"
+        self.click("trade")
+        self.assertEqual(self.notices,[])
+        self.g["WC3PocUiPage"][0] = "wharf"
+        self.g["WC3PocWorldBoundActor"][0] = "replacement"
+        self.click("freight")
+        self.assertEqual(self.actions,[])
+        self.assertEqual(len(self.notices),1)
+        self.assertIsNone(self.g["WC3PocUiPage"][0])

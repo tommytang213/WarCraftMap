@@ -466,14 +466,21 @@ function WC3Poc_WorldRoute takes nothing returns nothing
     local player p = WC3PocWorldDispatchPlayer
     local integer i = GetPlayerId(p)
     local integer n = 0
+    local integer sibling = 0
     local button selected = WC3PocWorldDispatchButton
-    if i >= 0 and i < 12 and selected != null then
+    if i >= 0 and i < 12 and selected != null and WC3PocWorldContextPage[i] != null and WC3PocUiPage[i] == WC3PocWorldContextPage[i] then
         loop
             exitwhen n > 15
             if selected == WC3PocWorldContextAction[i * 16 + n] then
+                // This page represents one visit by one exact actor. Consume
+                // every sibling before opening a child view or returning to play.
+                loop
+                    exitwhen sibling > 15
+                    set WC3PocWorldContextAction[i * 16 + sibling] = null
+                    set sibling = sibling + 1
+                endloop
                 call WC3Poc_UiDisplay(p, WC3PocWorldContextPage[i], false)
-                set WC3PocWorldContextAction[i * 16 + n] = null
-                if not WC3Poc_WorldAction(p, i, n) then
+                if WC3PocWorldContextSite[i] != WC3PocWorldBoundSite[i] or WC3PocWorldContextActor[i] != WC3PocWorldBoundActor[i] or not WC3Poc_WorldAction(p, i, n) then
                     call WC3Poc_Say(p, "Return to this site with your original traveler or ship.")
                 endif
                 exitwhen true

@@ -46,7 +46,7 @@ function WC3Poc_BagDealAllowed takes player p, integer i, integer site, unit her
     local unit merchant = WC3PocWorldSite[site]
     local boolean allowed = false
     // Eligibility is checked again at payment, not only when drawing a quote.
-    if i >= 0 and i < 12 and i == GetPlayerId(p) and site > 0 and (port == 1 or port == 2 or port == 6) and merchant != null and GetOwningPlayer(merchant) == Player(PLAYER_NEUTRAL_PASSIVE) and WC3PocWorldRole[site] == WC3PocWorldOutfitter and site == WC3PocWorldBoundSite[i] and hero != null and WC3PocWorldBoundActor[i] == hero and GetOwningPlayer(hero) == p and IsUnitType(hero, UNIT_TYPE_HERO) and WC3Poc_LocalPort(p) == port then
+    if WC3PocInvInputReady and WC3PocInvViewRoot != null and i >= 0 and i < 12 and i == GetPlayerId(p) and site > 0 and (port == 1 or port == 2 or port == 6) and merchant != null and GetOwningPlayer(merchant) == Player(PLAYER_NEUTRAL_PASSIVE) and WC3PocWorldRole[site] == WC3PocWorldOutfitter and site == WC3PocWorldBoundSite[i] and hero != null and WC3PocWorldBoundActor[i] == hero and GetOwningPlayer(hero) == p and IsUnitType(hero, UNIT_TYPE_HERO) and WC3Poc_LocalPort(p) == port then
         set allowed = WC3Poc_PoliticalTradeOpen(p, port)
     endif
     set merchant = null
