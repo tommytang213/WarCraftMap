@@ -652,6 +652,12 @@ function WC3Poc_WorldUpdatePrompt takes nothing returns nothing
                 set label = "This company"
             endif
         endif
+        // Snapshot the actor offered by this label on every peer. A click
+        // arriving before the next refresh must not open a different actor.
+        set WC3PocWorldPromptActor[i] = null
+        if label != "" then
+            set WC3PocWorldPromptActor[i] = actor
+        endif
         if GetLocalPlayer() == p then
             if label != "" then
                 call BlzFrameSetText(WC3PocWorldPrompt, label)
@@ -670,7 +676,7 @@ function WC3Poc_WorldPromptClick takes nothing returns nothing
     local integer site = 0
     local unit traveler = null
     local integer reply = 0
-    if i >= 0 and i < 12 and WC3PocWorldLive and WC3PocCivicSelectionCount[i] == 1 and BlzGetTriggerFrame() == WC3PocWorldPrompt then
+    if i >= 0 and i < 12 and WC3PocWorldLive and WC3PocCivicSelectionCount[i] == 1 and WC3PocWorldPromptActor[i] != null and WC3PocWorldPromptActor[i] == WC3PocCivicWoodActor[i] and BlzGetTriggerFrame() == WC3PocWorldPrompt then
         set site = WC3Poc_WorldSiteAt(WC3PocCivicWoodActor[i])
         if site > 0 then
             set traveler = WC3Poc_WorldSelectActor(p, site)

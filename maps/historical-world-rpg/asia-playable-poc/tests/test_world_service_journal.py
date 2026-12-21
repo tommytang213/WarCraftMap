@@ -230,3 +230,43 @@ class JournalWorldSeparation(unittest.TestCase):
             self.assertIn('"Back to the map"',re.search(r"(?ms)^function WC3Poc_"+name+r" takes .*?^endfunction",panel)[0])
         records=re.search(r"(?ms)^function WC3Poc_RecordsAction takes .*?^endfunction",panel)[0]
         self.assertIn("WC3PocHarborPanel[i], true",records)
+
+    def test_contextual_prompt_cannot_open_the_newly_selected_contact_using_the_old_label(self):
+        captions, opens = [], []
+        fields = ("CivicSelectionCount CivicWoodActor WorldPromptActor "
+                  "WorldName WorldRole")
+        g = {f"WC3Poc{k}": defaultdict(lambda: None) for k in fields.split()}
+        g["WC3PocCivicSelectionCount"][0] = 1
+        g["WC3PocCivicWoodActor"][0] = "wharf"
+        g["WC3PocWorldName"].update({1: "Wharf", 2: "Council"})
+        site = {None: 0, "wharf": 1, "council": 2, "other": 0}
+        g.update(
+            Player=int, GetLocalPlayer=lambda: 0, GetTriggerPlayer=lambda: 0,
+            GetPlayerId=int, WC3PocWorldPrompt="frame", WC3PocWorldLive=True,
+            BlzGetTriggerFrame=lambda: "frame", WC3PocWorldOutfitter=3,
+            BlzFrameSetText=lambda _, label: captions.append(label),
+            BlzFrameSetVisible=lambda *_: None, WC3Poc_WorldSiteAt=site.__getitem__,
+            WC3Poc_WorldSelectActor=lambda *_: "visitor",
+            WC3Poc_WorldOpen=lambda *a: not opens.append(a),
+            WC3Poc_OldClueForHero=lambda *_: 0,
+            WC3Poc_WorldHelmSlot=lambda *_: 0, WC3Poc_WorldCompanySlot=lambda *_: 0,
+            WC3Poc_Say=lambda *_: None, WC3Poc_OldClueShow=lambda *_: None,
+            WC3Poc_WorldHelmOpen=lambda *_: False, WC3Poc_WorldCompanyOpen=lambda *_: None,
+        )
+        run_functions(g, [(SRC, "WC3Poc_WorldUpdatePrompt"), (SRC, "WC3Poc_WorldPromptClick")])
+        prompt, click = g["WC3Poc_WorldUpdatePrompt"], g["WC3Poc_WorldPromptClick"]
+        prompt()
+        self.assertEqual(captions, ["Wharf"])
+        g["WC3PocCivicWoodActor"][0] = "council"
+        click()
+        self.assertEqual(opens, [])
+        prompt()
+        self.assertEqual(captions, ["Wharf", "Council"])
+        click()
+        self.assertEqual(opens, [(0, 2, "visitor")])
+        g["WC3PocCivicWoodActor"][0] = "other"
+        prompt()
+        self.assertIsNone(g["WC3PocWorldPromptActor"][0])
+        g["WC3PocCivicWoodActor"][0] = "wharf"
+        click()
+        self.assertEqual(opens, [(0, 2, "visitor")])

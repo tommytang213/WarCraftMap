@@ -24,6 +24,7 @@
     unit array WC3PocWorldContextActor
     button array WC3PocWorldContextAction
     framehandle WC3PocWorldPrompt = null
+    unit array WC3PocWorldPromptActor
     integer array WC3PocWorldBoundSite
     unit array WC3PocWorldBoundActor
     integer array WC3PocWorldLastLocation
