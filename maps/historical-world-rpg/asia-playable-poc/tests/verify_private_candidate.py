@@ -167,8 +167,16 @@ def verify_world_entry_points(jass):
     offer = prompt.find(b"set WC3PocWorldPromptActor[i] = actor")
     draw = prompt.find(b"if GetLocalPlayer() == p then")
     actor_guard = click.find(b"WC3PocWorldPromptActor[i] == WC3PocCivicWoodActor[i]")
-    action = click.find(b"WC3Poc_WorldOpen(")
-    require(0 <= clear < offer < draw and 0 <= actor_guard < action,
+    guard = next((line for line in click.splitlines()
+                  if b"WC3PocWorldPromptActor[i] == WC3PocCivicWoodActor[i]" in line), b"")
+    dispatches = [click.find(b"WC3Poc_" + call + b"(")
+                  for call in (b"WorldSiteAt", b"WorldOpen", b"OldClueShow",
+                               b"WorldHelmOpen", b"WorldCompanyOpen")]
+    require(0 <= clear < offer < draw and actor_guard >= 0
+            and all(at > actor_guard for at in dispatches)
+            and guard.strip().startswith(b"if ") and guard.rstrip().endswith(b" then")
+            and b"WC3PocCivicSelectionCount[i] == 1" in guard
+            and b"BlzGetTriggerFrame() == WC3PocWorldPrompt" in guard,
             "packed world prompt has no synchronized actor guard")
     route = functions.get(b"WC3Poc_WorldRoute", b"")
     route = re.sub(rb'"(?:[^"\\]|\\.)*"|//[^\n]*', b"", route)

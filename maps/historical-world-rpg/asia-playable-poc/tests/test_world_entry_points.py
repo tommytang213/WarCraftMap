@@ -10,9 +10,13 @@ def fixture():
         "WorldUpdatePrompt": "set WC3PocWorldPromptActor[i] = null\n"
                              "set WC3PocWorldPromptActor[i] = actor\n"
                              "if GetLocalPlayer() == p then\nendif",
-        "WorldPromptClick": "if WC3PocWorldPromptActor[i] == WC3PocCivicWoodActor[i] then\n"
+        "WorldPromptClick": "if WC3PocWorldPromptActor[i] == WC3PocCivicWoodActor[i] and "
+                            "WC3PocCivicSelectionCount[i] == 1 and BlzGetTriggerFrame() == WC3PocWorldPrompt then\n"
                             "set site = WC3Poc_WorldSiteAt(target)\n"
-                            "call WC3Poc_WorldOpen(p, site, actor)\nendif",
+                            "call WC3Poc_WorldOpen(p, site, actor)\nelse\n"
+                            "call WC3Poc_OldClueShow(p, i, reply)\n"
+                            "set opened = WC3Poc_WorldHelmOpen(p, i, actor)\n"
+                            "call WC3Poc_WorldCompanyOpen(p, i, actor)\nendif",
         "WorldOpen": "set allowed = WC3Poc_WorldActorAllowed(p, site, actor)\n"
                      "call WC3Poc_QuestNpcInteract(p, contact, actor, port)\n"
                      "call WC3Poc_WorldSiteView(p, i, site, actor)",
@@ -62,3 +66,16 @@ class PackedWorldEntryPointTests(unittest.TestCase):
                       b"if WC3PocWorldPromptActor"):
             with self.subTest(start=start), self.assertRaisesRegex(ValueError, "actor guard"):
                 verify_world_entry_points(original.replace(start, b"// " + start))
+
+    def test_packed_prompt_requires_current_frame_and_one_selected_actor(self):
+        original = fixture()
+        for condition in (b" and WC3PocCivicSelectionCount[i] == 1",
+                          b" and BlzGetTriggerFrame() == WC3PocWorldPrompt"):
+            with self.subTest(condition=condition), self.assertRaisesRegex(ValueError, "actor guard"):
+                verify_world_entry_points(original.replace(condition, b""))
+        for action in (b"call WC3Poc_OldClueShow(p, i, reply)",
+                       b"set opened = WC3Poc_WorldHelmOpen(p, i, actor)",
+                       b"call WC3Poc_WorldCompanyOpen(p, i, actor)"):
+            outer = original.replace(b"if WC3PocWorldPromptActor", action + b"\nif WC3PocWorldPromptActor", 1)
+            with self.subTest(action=action), self.assertRaisesRegex(ValueError, "actor guard"):
+                verify_world_entry_points(outer)
