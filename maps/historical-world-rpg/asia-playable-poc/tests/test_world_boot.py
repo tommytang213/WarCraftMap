@@ -66,3 +66,65 @@ class WorldBootTests(unittest.TestCase):
         self.assertEqual(result.count(b"set WC3PocWorldObject = InitHashtable()"),1)
         with self.assertRaisesRegex(ValueError,"unexpected executable work"):
             segment_startup(history+layout.replace(b"    set WC3PocWorldSkin[2] = 'ZHB2'",b"    call Unsafe()")+fixture(b""))
+
+    def test_generated_boot_is_single_use_and_stops_after_interrupted_phase(self):
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+
+        from jass_subset import run_functions
+
+        generated = segment_startup(fixture(b""))
+        calls = []
+        expired = ["other"]
+        owned = "boot"
+        state = dict(
+            WC3PocBootTimer=owned, WC3PocBootStage=0, WC3PocBootEntered=False,
+            WC3PocBootComplete=False, WC3PocBootInterrupted=False,
+            GetExpiredTimer=lambda: expired[0],
+            DestroyTimer=lambda t: calls.append(("destroy", t)),
+        )
+        stages = re.findall(
+            rb"(?m)^    (?:if|elseif) WC3PocBootStage == \d+ then\n"
+            rb"((?:        call WC3Poc_\w+\(\)\n)+)", generated)
+        phases = [[n.decode() for n in re.findall(rb"call (\w+)", stage)]
+                  for stage in stages]
+        for phase in (name for stage in phases for name in stage):
+            state[phase] = lambda name=phase: calls.append(name)
+        with TemporaryDirectory() as directory:
+            script = Path(directory) / "generated.j"
+            script.write_bytes(generated)
+            run_functions(state, [(script, "WC3Poc_BootStep")])
+        step = state["WC3Poc_BootStep"]
+        step()
+        self.assertEqual(calls, [])
+        self.assertEqual(state["WC3PocBootStage"], 0)
+        expired[0] = owned
+        expected = []
+        for index, stage in enumerate(phases, 1):
+            step()
+            expected.extend(stage)
+            self.assertEqual(calls, expected)
+            self.assertEqual(state["WC3PocBootStage"], index)
+            self.assertFalse(state["WC3PocBootComplete"])
+        step()
+        step()
+        self.assertEqual(calls, expected + [("destroy", owned)])
+        self.assertTrue(state["WC3PocBootComplete"])
+        self.assertIsNone(state["WC3PocBootTimer"])
+
+        def fail():
+            calls.append("partial phase")
+            raise RuntimeError("test callback did not return")
+
+        calls.clear()
+        state.update(WC3PocBootTimer=owned, WC3PocBootStage=0,
+                     WC3PocBootComplete=False)
+        state[phases[0][0]] = fail
+        with self.assertRaisesRegex(RuntimeError, "did not return"):
+            step()
+        step()
+        step()
+        self.assertEqual(calls, ["partial phase", ("destroy", owned)])
+        self.assertTrue(state["WC3PocBootInterrupted"])
+        self.assertFalse(state["WC3PocBootComplete"])
+        self.assertIsNone(state["WC3PocBootTimer"])
