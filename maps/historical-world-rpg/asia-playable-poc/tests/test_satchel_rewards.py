@@ -50,7 +50,7 @@ class LocalGearRewards(unittest.TestCase):
                  WC3PocWorldBoundSite={0:1}, WC3PocWorldRole={1:1}, WC3PocWorldSite={1:"clerk"},
                  WC3Poc_QuestNpcNear=lambda p,npc,u,port:region[0]==port and u in near and npc=="clerk",
                  WC3PocCivicSelectionCount={0:1}, WC3PocCivicWoodActor={0:"clerk"},
-                 WC3PocQuestNpcUnit={1:"clerk"}, WC3PocWorldTarget={0:"clerk"},
+                 WC3PocQuestNpcUnit={1:"clerk"},
                  WC3Poc_PoliticalTradeOpen=lambda p,n:True, WC3PocStoryResult=eligible,
                  WC3PocDispatchFulfilled=defaultdict(bool), WC3PocSurveyDone=defaultdict(bool),
                  WC3PocWatchPaid=defaultdict(bool), WC3PocBranchStudyDone=defaultdict(bool),

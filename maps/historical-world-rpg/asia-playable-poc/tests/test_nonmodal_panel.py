@@ -33,6 +33,7 @@ class NonmodalPanelTests(unittest.TestCase):
             BlzFrameSetVisible=lambda f,v:self.draws.append(("visible",f,v)),
             BlzFrameSetText=lambda f,v:self.draws.append(("text",f,v)),
             WC3Poc_PanelRoute=self.route, IMaxBJ=max,
+            WC3Poc_Say=lambda p,s:self.events.append((p,s)),
         )
         run_functions(self.s,[(SRC/"panel_nonmodal.j","WC3Poc_Ui"+n) for n in (
             "DialogClear","DialogTitle","DialogButton","Render","Display","Dismiss","FindButton")
@@ -94,3 +95,29 @@ class NonmodalPanelTests(unittest.TestCase):
         self.assertEqual(len(self.draws),count)
         self.s["WC3Poc_UiDismiss"](0)
         self.assertIn(("visible","cover",False),self.draws)
+
+
+    def test_missing_ui_warns_only_on_open_and_leaves_controls_alone(self):
+        self.s["WC3PocUiHeading"]=None
+        self.show(0,1,False)
+        self.assertEqual(self.events,[])
+        self.show(0,1,True)
+        self.assertEqual(len(self.events),1)
+        self.assertEqual(self.events[0][0],0)
+        self.assertIn("original controls still work",self.events[0][1])
+        self.assertIsNone(self.s["WC3PocUiPage"][0])
+        self.assertEqual(self.draws,[])
+
+    def test_partial_boot_removes_every_created_sibling_and_trigger(self):
+        removed=[]
+        self.s.update(WC3PocUiButton=defaultdict(lambda:None,{0:"row 0",16:"row 16"}),
+            BlzDestroyFrame=lambda f:removed.append(f),
+            DestroyTrigger=lambda t:removed.append(t))
+        run_functions(self.s,[(SRC/"panel.j","WC3Poc_UiBootAbort")])
+        self.s["WC3Poc_UiBootAbort"]("press trigger","escape trigger")
+        self.assertEqual(removed,["press trigger","escape trigger","row 0","row 16","cover","title"])
+        self.assertFalse(any(self.s["WC3PocUiButton"].values()))
+        self.assertIsNone(self.s["WC3PocUiHeading"])
+        self.assertIsNone(self.s["WC3PocUiCover"])
+        init=(SRC/"panel.j").read_text().split("function WC3Poc_UiInit takes",1)[1].split("endfunction",1)[0]
+        self.assertEqual(init.count("call WC3Poc_UiBootAbort(pressed, escape)"),4)

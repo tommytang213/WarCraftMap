@@ -4500,6 +4500,30 @@ function WC3Poc_UiEscape takes nothing returns nothing
     call WC3Poc_UiDismiss(GetTriggerPlayer())
 endfunction
 
+// Frames are siblings of the normal game UI. Remove all partial siblings
+// and their input registrations if initialization cannot finish.
+function WC3Poc_UiBootAbort takes trigger pressed, trigger escape returns nothing
+    local integer n = 0
+    call DestroyTrigger(pressed)
+    call DestroyTrigger(escape)
+    loop
+        exitwhen n >= 32
+        if WC3PocUiButton[n] != null then
+            call BlzDestroyFrame(WC3PocUiButton[n])
+            set WC3PocUiButton[n] = null
+        endif
+        set n = n + 1
+    endloop
+    if WC3PocUiCover != null then
+        call BlzDestroyFrame(WC3PocUiCover)
+        set WC3PocUiCover = null
+    endif
+    if WC3PocUiHeading != null then
+        call BlzDestroyFrame(WC3PocUiHeading)
+        set WC3PocUiHeading = null
+    endif
+endfunction
+
 function WC3Poc_UiInit takes nothing returns nothing
     local framehandle origin = BlzGetOriginFrame(ORIGIN_FRAME_GAME_UI, 0)
     local trigger pressed = CreateTrigger()
@@ -4510,12 +4534,14 @@ function WC3Poc_UiInit takes nothing returns nothing
     local integer i = 0
     set WC3PocUiMetadata = InitHashtable()
     if origin == null then
+        call WC3Poc_UiBootAbort(pressed, escape)
         set pressed = null
         set escape = null
         return
     endif
     set WC3PocUiHeading = BlzCreateFrameByType("TEXT", "HarborPanelTitle", origin, "", 0)
     if WC3PocUiHeading == null then
+        call WC3Poc_UiBootAbort(pressed, escape)
         set origin = null
         set pressed = null
         set escape = null
@@ -4527,7 +4553,7 @@ function WC3Poc_UiInit takes nothing returns nothing
     call BlzFrameSetVisible(WC3PocUiHeading, false)
     set WC3PocUiCover = BlzCreateFrameByType("BACKDROP", "HarborPanelCover", origin, "", 0)
     if WC3PocUiCover == null then
-        set WC3PocUiHeading = null
+        call WC3Poc_UiBootAbort(pressed, escape)
         set origin = null
         set pressed = null
         set escape = null
@@ -4547,7 +4573,7 @@ function WC3Poc_UiInit takes nothing returns nothing
             exitwhen n >= 13
             set row = BlzCreateFrame("ScriptDialogButton", origin, 0, 50 + bank * 16 + n)
             if row == null then
-                set WC3PocUiHeading = null
+                call WC3Poc_UiBootAbort(pressed, escape)
                 set origin = null
                 set pressed = null
                 set escape = null

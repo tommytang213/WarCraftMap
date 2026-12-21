@@ -13,7 +13,7 @@ class MerchantRuntimeTests(unittest.TestCase):
         fields = (
             "LotBasis LotOrigin LotIllicit PirateInfamy PiratePrizeProceeds Cargo CargoUsed MerchantProfit MerchantScore MerchantRoutes "
             "PortRespect StoryResult GazetteAskNow GazetteBidNow OfferPrice BidPrice MarketOffer MarketDemand "
-            "Carrier PortVisitor DispatchActive CountryBondReady DispatchStudy DispatchGood DispatchLots DispatchRenewing FujianGuaranteeUsed DispatchRenewAfter DispatchFulfilled ResearchStage GoodName PiracyRiskUntil OfferCap DemandCap PoliticalPressure"
+            "Carrier PortVisitor DispatchActive CountryBondReady DispatchOpening DispatchStudy DispatchGood DispatchLots DispatchRenewing FujianGuaranteeUsed DispatchRenewAfter DispatchFulfilled ResearchStage GoodName PiracyRiskUntil OfferCap DemandCap PoliticalPressure"
         )
         self.s = {f"WC3Poc{name}": defaultdict(int) for name in fields.split()}
         self.cash = 100
@@ -254,7 +254,7 @@ class MerchantRuntimeTests(unittest.TestCase):
             seed=Path(tmp)/"seed.j"
             seed.write_bytes(init("SeedMarket","PORT_MARKET_CATALOG",compile_markets,market,11) +
                              init("SeedFreight","DISPATCH_CATALOG",compile_dispatches,dispatch,market))
-            for contract in dispatch["dispatches"] + dispatch["licensed"]:
+            for contract in dispatch["dispatches"] + dispatch["licensed"] + dispatch["opening"]:
                 with self.subTest(contract=contract["id"]):
                     self.setUp()
                     s=self.s
@@ -263,7 +263,7 @@ class MerchantRuntimeTests(unittest.TestCase):
                         s["WC3Poc"+field]=defaultdict(int)
                     s["WC3PocBranchStudyDone"] = defaultdict(bool)
                     self.cash=300
-                    s.update(WC3PocDispatchCount=0,WC3PocCouncilRounds=0 if contract["id"]%2==1 else 3,
+                    s.update(WC3PocDispatchCount=0,WC3PocCouncilRounds=(3 if contract["id"]%2 else 0) if contract in dispatch["opening"] else (0 if contract["id"]%2 else 3),
                              WC3Poc_VeteranFreight=lambda *_:None,WC3Poc_DispatchWindow=lambda *_:12,
                              ModuloInteger=lambda a,b:a%b,GetUnitName=str)
                     location=[contract["origin"]]
@@ -329,6 +329,12 @@ class MerchantRuntimeTests(unittest.TestCase):
                     self.assertEqual(s["WC3PocPortRespect"][dest],2)
                     self.assertEqual(s["WC3PocMerchantScore"][0],0)
                     self.assertTrue(s["WC3PocDispatchClosed"][contract["id"]])
+                    if contract in dispatch["opening"]:
+                        s["WC3PocResearchStage"][0]=2
+                        s["WC3PocPortRespect"][origin]=8
+                        s["WC3PocCouncilRounds"]+=7
+                        s["WC3PocMarketOffer"][landing]=0
+                        self.assertFalse(s["WC3Poc_DispatchRenewable"](0,contract["id"]))
                     if contract.get("study"):
                         renewable=s["WC3Poc_DispatchRenewable"]
                         s["WC3PocResearchStage"][0]=2

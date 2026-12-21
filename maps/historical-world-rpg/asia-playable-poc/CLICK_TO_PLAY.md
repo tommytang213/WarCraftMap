@@ -94,3 +94,17 @@ automatic move or a grant. Sail there and select the wharf to review
 real local freight; once a shipment is on this hull, the original
 button shows that manifest instead. No separate new starter ship,
 teleport, order acceptance, or global launcher is involved.
+
+You can also keep a single captain, ship or other eligible visitor
+selected and right-click the actual quest contact, wharf, outfitter,
+shipyard, school, council or muster point once in service range. This
+opens only that site's interaction for that visitor. An out-of-range
+right-click still gives the original move order; after arriving,
+right-click the contact again. No cargo or payment is committed by
+right-clicking. Selecting the location first still works.
+
+Hangzhou and Hue each post a short, 1-lot freight job alongside regular
+rotating work: silk to Wenzhou, rice to Haojing. The opening order is
+visible regardless of the rotation, costs the same refundable 10-gold
+bond, and does not become a repeatable income source. Buy the exact lot
+and complete the actual crossing on the same ship.

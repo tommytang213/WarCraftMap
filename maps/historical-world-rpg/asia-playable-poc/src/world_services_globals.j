@@ -15,7 +15,6 @@
     integer array WC3PocWorldPort
     integer array WC3PocWorldRole
     string array WC3PocWorldName
-    unit array WC3PocWorldTarget
     unit array WC3PocWorldBoundCompany
     unit array WC3PocWorldBoundVessel
     unit array WC3PocWorldSelectedShip

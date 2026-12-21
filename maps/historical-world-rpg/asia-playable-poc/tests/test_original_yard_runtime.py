@@ -28,24 +28,43 @@ class OriginalYardRuntime(unittest.TestCase):
         self.assertEqual(bound.count(b"WC3Poc_WorldPlace("), 1)
 
     def test_open_from_actual_order_only_and_preserve_exact_actor(self):
-        event = {"order": 1, "actor": "old hull", "target": "Ming yard"}
-        opens = []
+        event = {"order": 1, "actor": "old hull", "target": "Ming yard", "in_service_range": True}
+        opens, bank = [], []
+        registered = {"Ming yard":1,"outfitter":2,"quest contact":3,"wharf":4,"school":5,"muster":6,"council":7}
+        def world_open(*args):
+            if event["in_service_range"]:
+                opens.append(args)
         g = {
-            "WC3PocWorldPort": {0: 0, 1: 1, 2: 2}, "WC3PocWorldYard": 3, "WC3PocWorldOutfitter": 7, "WC3PocWorldRole": {1: 3, 2: 3},
-            "WC3PocOriginalYard": {1: "Ming yard", 2: "market yard"},
+            "GetPlayerId":int, "WC3PocCivicSelectionCount":{7:1}, "WC3PocCivicWoodActor":{7:"old hull"},
             "GetTriggerPlayer": lambda: 7, "GetTriggerUnit": lambda: event["actor"],
             "GetOrderTargetUnit": lambda: event["target"], "GetIssuedOrderId": lambda: event["order"],
-            "OrderId": lambda _: 1, "WC3Poc_WorldSiteAt": lambda u: {"Ming yard": 1, "isolated duplicate": 2}.get(u, 0),
-            "WC3Poc_WorldOpen": lambda *args: opens.append(args),
-            "WC3Poc_InspectOriginalBank": lambda *_: False, "WC3PocWorldLive": True,
+            "OrderId": lambda _: 1, "WC3Poc_WorldSiteAt": lambda u: registered.get(u,0),
+            "WC3Poc_WorldOpen": world_open,
+            "WC3Poc_InspectOriginalBank": lambda *args: bank.append(args), "WC3PocWorldLive": True,
         }
         run_functions(g, [(ROOT / "src/world_services.j", "WC3Poc_WorldServiceOrder")])
-        g["WC3Poc_WorldServiceOrder"]()
-        self.assertEqual(opens, [(7, 1, "old hull")])
-        for invalid in ({"order": 2}, {"order": 1, "target": "isolated duplicate"}, {"target": None}):
+        use=g["WC3Poc_WorldServiceOrder"]
+        for target,index in registered.items():
+            event["target"]=target
+            use()
+            self.assertEqual(opens[-1],(7,index,"old hull"))
+        self.assertEqual(bank,[])
+        for invalid in ({"order":2}, {"order":1,"actor":"new ship"}, {"actor":"old hull","target":None},
+                        {"target":"quest contact","in_service_range":False}):
             event.update(invalid)
-            g["WC3Poc_WorldServiceOrder"]()
-        self.assertEqual(len(opens), 1)
+            use()
+        self.assertEqual(len(opens),len(registered))
+        event["in_service_range"]=True
+        g["WC3PocCivicSelectionCount"][7]=2
+        use()
+        self.assertEqual(len(opens),len(registered))
+        g["WC3PocCivicSelectionCount"][7]=1
+        event["target"]="native bank"
+        use()
+        self.assertEqual(bank,[(7,"old hull","native bank")])
+        g["WC3PocWorldLive"]=False
+        use()
+        self.assertEqual(len(bank),1)
 
     def test_original_alliance_is_checked_at_use_and_yard_type_and_handle_are_exact(self):
         status = {"owner": 7, "life": 100, "ally": True, "type": "h00Y"}

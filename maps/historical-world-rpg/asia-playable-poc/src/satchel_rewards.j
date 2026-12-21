@@ -86,7 +86,7 @@ function WC3Poc_SatchelRewardContact takes player p, integer i, integer port ret
         return false
     endif
     set clerk = WC3PocQuestNpcUnit[port]
-    if clerk == null or WC3PocWorldSite[site] != clerk or WC3PocCivicSelectionCount[i] != 1 or WC3PocCivicWoodActor[i] != clerk or WC3PocWorldTarget[i] != clerk then
+    if clerk == null or WC3PocWorldSite[site] != clerk or WC3PocCivicSelectionCount[i] != 1 or WC3PocCivicWoodActor[i] != clerk then
         set clerk = null
         return false
     endif

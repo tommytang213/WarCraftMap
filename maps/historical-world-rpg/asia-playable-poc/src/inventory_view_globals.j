@@ -19,3 +19,5 @@ integer array WC3PocInvViewCell
     integer array WC3PocInvQuoteBefore
     integer array WC3PocInvQuoteAfter
     unit array WC3PocInvQuoteHero
+
+boolean WC3PocInvBootAttempted = false

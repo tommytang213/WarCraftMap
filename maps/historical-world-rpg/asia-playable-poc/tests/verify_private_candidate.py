@@ -358,11 +358,21 @@ def verify(candidate, expected_sha, ports, recruits=(), fronts=(), marches=(), f
         steps = step_cache[edge]
         require(steps is not None and steps > 0, f"survey {source}–{target}: no static berth corridor")
         surveys.append({"source": source, "target": target, "staticOrthogonalUnits": steps * 32})
+    open_freight = []
+    for contract, origin, target in ((27, 4, 3), (28, 7, 9)):
+        if b"function WC3Poc_BagVendorShow " not in jass:
+            continue
+        for field, value in (("From", origin), ("To", target), ("Lots", 1), ("Opening", "true")):
+            expression = fr"(?m)^\s*set WC3PocDispatch{field}\[{contract}\] = {value}\s*$"
+            require(re.search(expression.encode(), jass), f"opening freight {contract}: packed quote differs")
+        steps = water_steps(pw, corridor, berths[origin], berths[target])
+        require(steps is not None and steps > 0, "opening freight lacks a water corridor")
+        open_freight.append({"order":contract, "origin":origin, "destination":target, "staticOrthogonalTiles":steps})
     require(reachable == len(naval_points),
             f"only {reachable} of {len(naval_points)} moorings share a 3-cell water route")
     verify_no_expansion_modal(jass)
     return {"candidateSha256": actual_sha, "portPointsChecked": len(points), "recruitSpawnsChecked": len(recruits), "landFrontsChecked": len(fronts), "overlandMarchesChecked": len(marches),
-            "navalMooringsChecked": len(naval_points), "connectedMoorings": reachable, "startingWaterLanes": starts, "convoyStaticCorridors": corridors, "surveyStaticCorridors": surveys, "archiveJassTerrainPathing": "pass", "originalNonTerminalGoalsChecked": goals, "calendarPacing": calendar_pacing(jass), "nativeReforged": "not_run"}
+            "navalMooringsChecked": len(naval_points), "connectedMoorings": reachable, "startingWaterLanes": starts, "openingFreightCorridors":open_freight, "convoyStaticCorridors": corridors, "surveyStaticCorridors": surveys, "archiveJassTerrainPathing": "pass", "originalNonTerminalGoalsChecked": goals, "calendarPacing": calendar_pacing(jass), "nativeReforged": "not_run"}
 
 
 if __name__ == "__main__":

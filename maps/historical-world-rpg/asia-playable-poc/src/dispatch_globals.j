@@ -3,6 +3,7 @@
     integer array WC3PocDispatchTo
     integer array WC3PocDispatchGood
     integer array WC3PocDispatchLots
+    boolean array WC3PocDispatchOpening
     integer array WC3PocDispatchStudy
     integer array WC3PocDispatchPay
     string array WC3PocDispatchTitle

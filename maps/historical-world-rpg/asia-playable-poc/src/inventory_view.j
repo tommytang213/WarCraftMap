@@ -169,7 +169,10 @@ endfunction
 
 function WC3Poc_InvViewOpen takes player p returns nothing
     local integer i = GetPlayerId(p)
-    if i >= 12 or WC3PocInvViewRoot == null then
+    if i < 0 or i >= 12 then
+        return
+    elseif WC3PocInvViewRoot == null then
+        call WC3Poc_Say(p, "The equipment panel is unavailable. Your original inventory still works.")
         return
     endif
     call WC3Poc_UiDismiss(p)
@@ -259,6 +262,9 @@ endfunction
 
 function WC3Poc_InvViewArt takes string name, string leaf, real x, real y, real w, real h, integer depth returns framehandle
     local framehandle f = BlzCreateFrameByType("BACKDROP", name, WC3PocInvViewRoot, "", 0)
+    if f == null then
+        return null
+    endif
     call BlzFrameSetAbsPoint(f, FRAMEPOINT_TOPLEFT, x, y)
     call BlzFrameSetSize(f, w, h)
     call BlzFrameSetTexture(f, "war3mapImported\\HarborTrials\\" + leaf + ".blp", 0, true)
@@ -269,6 +275,9 @@ endfunction
 
 function WC3Poc_InvViewText takes string name, string value, real x, real y, real w, real h, real scale returns framehandle
     local framehandle f = BlzCreateFrameByType("TEXT", name, WC3PocInvViewRoot, "", 0)
+    if f == null then
+        return null
+    endif
     call BlzFrameSetAbsPoint(f, FRAMEPOINT_TOPLEFT, x, y)
     call BlzFrameSetSize(f, w, h)
     call BlzFrameSetTextAlignment(f, TEXT_JUSTIFY_MIDDLE, TEXT_JUSTIFY_LEFT)
@@ -289,8 +298,23 @@ function WC3Poc_OriginalCaptainAction takes nothing returns nothing
     set p = null
 endfunction
 
+// Partial inventory setup must not interrupt world startup or leave an
+// invisible click surface. The original command card and bag keep working.
+function WC3Poc_InvViewBootAbort takes trigger click, trigger escape returns nothing
+    if click != null then
+        call DestroyTrigger(click)
+    endif
+    if escape != null then
+        call DestroyTrigger(escape)
+    endif
+    if WC3PocInvViewRoot != null then
+        call BlzDestroyFrame(WC3PocInvViewRoot)
+        set WC3PocInvViewRoot = null
+    endif
+endfunction
+
 function WC3Poc_InvViewInit takes nothing returns nothing
-    local trigger captainAction = CreateTrigger()
+    local trigger captainAction = null
     local framehandle origin = BlzGetOriginFrame(ORIGIN_FRAME_GAME_UI, 0)
     local framehandle art = null
     local trigger click = null
@@ -300,8 +324,24 @@ function WC3Poc_InvViewInit takes nothing returns nothing
     local real x = 0.
     local real y = 0.
     local string k = ""
-    if origin == null or WC3PocInvViewRoot != null then
+    if WC3PocInvBootAttempted then
         set origin = null
+        return
+    endif
+    set WC3PocInvBootAttempted = true
+    // Register the native action independently of optional frame creation.
+    set captainAction = CreateTrigger()
+    loop
+        exitwhen i >= 12
+        if GetPlayerController(Player(i)) == MAP_CONTROL_USER and GetPlayerSlotState(Player(i)) == PLAYER_SLOT_STATE_PLAYING then
+            call TriggerRegisterPlayerUnitEvent(captainAction, Player(i), EVENT_PLAYER_UNIT_SPELL_EFFECT, null)
+        endif
+        set i = i + 1
+    endloop
+    call TriggerAddAction(captainAction, function WC3Poc_OriginalCaptainAction)
+    set captainAction = null
+    set i = 0
+    if origin == null then
         return
     endif
     set WC3PocInvViewRoot = BlzCreateFrameByType("FRAME", "HarborInventoryRoot", origin, "", 0)
@@ -313,13 +353,49 @@ function WC3Poc_InvViewInit takes nothing returns nothing
     call BlzFrameSetSize(WC3PocInvViewRoot, 0.506, 0.357)
     call BlzFrameSetVisible(WC3PocInvViewRoot, false)
     set art = WC3Poc_InvViewArt("HarborInvLacquer", "inventory_frame", 0.147, 0.491, 0.506, 0.357, 1)
+    if art == null then
+        call WC3Poc_InvViewBootAbort(null, null)
+        set origin = null
+        return
+    endif
     set art = WC3Poc_InvViewArt("HarborInvFigure", "inventory_figure", 0.242, 0.405, 0.092, 0.168, 2)
+    if art == null then
+        call WC3Poc_InvViewBootAbort(null, null)
+        set origin = null
+        return
+    endif
     set art = WC3Poc_InvViewText("HarborInvTitle", "|cffefcd8dHarbor inventory caption 7|r", 0.173, 0.470, 0.157, 0.026, 1.35)
+    if art == null then
+        call WC3Poc_InvViewBootAbort(null, null)
+        set origin = null
+        return
+    endif
     set WC3PocInvViewHero = WC3Poc_InvViewText("HarborInvHero", "", 0.344, 0.465, 0.218, 0.022, 1.0)
     set art = WC3Poc_InvViewText("HarborInvGearHeading", "|cffefcd8dHarbor inventory caption 8|r", 0.173, 0.424, 0.110, 0.023, 1.10)
+    if art == null then
+        call WC3Poc_InvViewBootAbort(null, null)
+        set origin = null
+        return
+    endif
     set art = WC3Poc_InvViewText("HarborInvBagHeading", "|cffefcd8dHarbor inventory caption 9|r", 0.372, 0.424, 0.184, 0.023, 1.10)
+    if art == null then
+        call WC3Poc_InvViewBootAbort(null, null)
+        set origin = null
+        return
+    endif
     set WC3PocInvViewDetail = WC3Poc_InvViewText("HarborInvDetail", "", 0.173, 0.220, 0.451, 0.024, 0.95)
     set art = WC3Poc_InvViewText("HarborInvSeparateCargo", "Harbor inventory caption 10", 0.173, 0.171, 0.448, 0.018, 0.84)
+    if art == null then
+        call WC3Poc_InvViewBootAbort(null, null)
+        set origin = null
+        return
+    endif
+    if WC3PocInvViewHero == null or WC3PocInvViewDetail == null then
+        call WC3Poc_InvViewBootAbort(null, null)
+        set origin = null
+        set art = null
+        return
+    endif
     set click = CreateTrigger()
     set escape = CreateTrigger()
     loop
@@ -343,12 +419,20 @@ function WC3Poc_InvViewInit takes nothing returns nothing
         endif
         set art = WC3Poc_InvViewArt("HarborInvSlot" + I2S(n), "inventory_slot", x, y, 0.045, 0.045, 3)
         set WC3PocInvViewIcon[n] = WC3Poc_InvViewArt("HarborInvIcon" + I2S(n), "inventory_slot", x + 0.002, y - 0.002, 0.041, 0.041, 4)
+        if art == null or WC3PocInvViewIcon[n] == null then
+            call WC3Poc_InvViewBootAbort(click, escape)
+            set click = null
+            set escape = null
+            set origin = null
+            set art = null
+            return
+        endif
         call BlzFrameSetVisible(WC3PocInvViewIcon[n], false)
         set WC3PocInvViewCellLabel[n] = WC3Poc_InvViewText("HarborInvCellLabel" + I2S(n), "", x + 0.001, y - 0.046, 0.068, 0.017, 0.68)
         // A labeled native frame is the hit area, deliberately outside the art.
         set WC3PocInvViewButton[n] = BlzCreateFrame("ScriptDialogButton", WC3PocInvViewRoot, 0, 6700 + n)
-        if WC3PocInvViewButton[n] == null then
-            set WC3PocInvViewRoot = null
+        if WC3PocInvViewButton[n] == null or WC3PocInvViewCellLabel[n] == null then
+            call WC3Poc_InvViewBootAbort(click, escape)
             set click = null
             set escape = null
             set origin = null
@@ -366,7 +450,7 @@ function WC3Poc_InvViewInit takes nothing returns nothing
     set WC3PocInvViewConfirm[0] = BlzCreateFrame("ScriptDialogButton", WC3PocInvViewRoot, 0, 6713)
     set WC3PocInvViewConfirm[1] = BlzCreateFrame("ScriptDialogButton", WC3PocInvViewRoot, 0, 6714)
     if WC3PocInvViewCycle == null or WC3PocInvViewConfirm[0] == null or WC3PocInvViewConfirm[1] == null then
-        set WC3PocInvViewRoot = null
+        call WC3Poc_InvViewBootAbort(click, escape)
         set click = null
         set escape = null
         set origin = null
@@ -392,7 +476,7 @@ function WC3Poc_InvViewInit takes nothing returns nothing
     endloop
     set WC3PocInvViewCloseButton = BlzCreateFrame("ScriptDialogButton", WC3PocInvViewRoot, 0, 6710)
     if WC3PocInvViewCloseButton == null then
-        set WC3PocInvViewRoot = null
+        call WC3Poc_InvViewBootAbort(click, escape)
         set click = null
         set escape = null
         set origin = null
@@ -408,7 +492,6 @@ function WC3Poc_InvViewInit takes nothing returns nothing
         exitwhen i >= 12
         if GetPlayerController(Player(i)) == MAP_CONTROL_USER and GetPlayerSlotState(Player(i)) == PLAYER_SLOT_STATE_PLAYING then
             call BlzTriggerRegisterPlayerKeyEvent(escape, Player(i), OSKEY_ESCAPE, 0, true)
-            call TriggerRegisterPlayerUnitEvent(captainAction, Player(i), EVENT_PLAYER_UNIT_SPELL_EFFECT, null)
         endif
         set i = i + 1
     endloop
@@ -421,8 +504,6 @@ function WC3Poc_InvViewInit takes nothing returns nothing
         call BlzTriggerRegisterFrameEvent(click, WC3PocInvLauncher, FRAMEEVENT_CONTROL_CLICK)
     endif
     call TriggerAddAction(click, function WC3Poc_InvViewClick)
-    call TriggerAddAction(captainAction, function WC3Poc_OriginalCaptainAction)
-    set captainAction = null
     call TriggerAddAction(escape, function WC3Poc_InvViewEscape)
     call TimerStart(CreateTimer(), 0.50, true, function WC3Poc_InvViewRefreshOpen)
     set art = null

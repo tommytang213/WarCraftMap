@@ -178,7 +178,7 @@ class GuangzhouInWorldLoop(unittest.TestCase):
                    WC3PocSatchelRewardMenuHero={}, WC3PocSatchelRewardMenuKind={0:1}, WC3PocSatchelRewardMenuPort={0:1},
                    WC3PocWorldSelectedHero={0:"hero"}, CreateGroup=list, GroupEnumUnitsOfPlayer=lambda *_:None,
                    FirstOfGroup=lambda _:None, GroupRemoveUnit=lambda *_:None, DestroyGroup=lambda _:None,
-                   WC3PocCivicSelectionCount={0:1}, WC3PocCivicWoodActor={0:"clerk"}, WC3PocWorldTarget={0:"clerk"},
+                   WC3PocCivicSelectionCount={0:1}, WC3PocCivicWoodActor={0:"clerk"},
                    WC3PocStoryMenuAt={0:1}, WC3PocStoryMenuBranch={0:4}, WC3PocStoryMenuShown={0:2},
                    WC3PocStoryMenuButton=defaultdict(lambda:None), WC3PocStoryMenuId=defaultdict(int),
                    WC3PocStoryMenu={0:"clerk-frame"}, WC3PocHarborPanel={0:"unused-journal"},

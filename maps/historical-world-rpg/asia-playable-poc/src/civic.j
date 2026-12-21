@@ -606,34 +606,64 @@ function WC3Poc_CivicChat takes nothing returns nothing
     set p = null
 endfunction
 
-// Use synchronized unit selection events, not a local-only selection query.
-// Ambiguous or lost selections require a fresh single-unit selection.
-function WC3Poc_CivicWoodSelect takes nothing returns nothing
-    local integer i = GetPlayerId(GetTriggerPlayer())
-    if WC3PocCivicSelectionCount[i] == 0 then
-        set WC3PocCivicWoodActor[i] = GetTriggerUnit()
+// Only the synchronized selection events alter exact per-player membership.
+function WC3Poc_CivicSelectionRefresh takes integer i, group picked returns nothing
+    set WC3PocCivicSelectionCount[i] = BlzGroupGetSize(picked)
+    if WC3PocCivicSelectionCount[i] == 1 then
+        set WC3PocCivicWoodActor[i] = FirstOfGroup(picked)
     else
         set WC3PocCivicWoodActor[i] = null
     endif
-    set WC3PocCivicSelectionCount[i] = WC3PocCivicSelectionCount[i] + 1
+endfunction
+
+function WC3Poc_CivicWoodSelect takes nothing returns nothing
+    local integer i = GetPlayerId(GetTriggerPlayer())
+    local unit u = GetTriggerUnit()
+    if i >= 0 and i < 12 and u != null and GetUnitTypeId(u) != 0 and GetWidgetLife(u) > 0.405 and WC3PocCivicSelected[i] != null then
+        call GroupAddUnit(WC3PocCivicSelected[i], u)
+        call WC3Poc_CivicSelectionRefresh(i, WC3PocCivicSelected[i])
+    endif
+    set u = null
 endfunction
 
 function WC3Poc_CivicWoodDeselect takes nothing returns nothing
     local integer i = GetPlayerId(GetTriggerPlayer())
-    set WC3PocCivicSelectionCount[i] = IMaxBJ(0, WC3PocCivicSelectionCount[i] - 1)
-    set WC3PocCivicWoodActor[i] = null
+    local unit u = GetTriggerUnit()
+    if i >= 0 and i < 12 and u != null and WC3PocCivicSelected[i] != null then
+        call GroupRemoveUnit(WC3PocCivicSelected[i], u)
+        call WC3Poc_CivicSelectionRefresh(i, WC3PocCivicSelected[i])
+    endif
+    set u = null
+endfunction
+
+function WC3Poc_CivicSelectionDeath takes nothing returns nothing
+    local unit gone = GetTriggerUnit()
+    local integer i = 0
+    if gone != null then
+        loop
+            exitwhen i >= 12
+            if WC3PocCivicSelected[i] != null and IsUnitInGroup(gone, WC3PocCivicSelected[i]) then
+                call GroupRemoveUnit(WC3PocCivicSelected[i], gone)
+                call WC3Poc_CivicSelectionRefresh(i, WC3PocCivicSelected[i])
+            endif
+            set i = i + 1
+        endloop
+    endif
+    set gone = null
 endfunction
 
 function WC3Poc_CivicInit takes nothing returns nothing
     local trigger chat = CreateTrigger()
     local trigger selected = CreateTrigger()
     local trigger deselected = CreateTrigger()
+    local trigger death = CreateTrigger()
     local integer i = 0
     // @CIVIC_CATALOG@
     loop
         exitwhen i >= 12
         if GetPlayerController(Player(i)) == MAP_CONTROL_USER and GetPlayerSlotState(Player(i)) == PLAYER_SLOT_STATE_PLAYING then
             call TriggerRegisterPlayerChatEvent(chat, Player(i), "-civic", false)
+            set WC3PocCivicSelected[i] = CreateGroup()
             call TriggerRegisterPlayerUnitEvent(selected, Player(i), EVENT_PLAYER_UNIT_SELECTED, null)
             call TriggerRegisterPlayerUnitEvent(deselected, Player(i), EVENT_PLAYER_UNIT_DESELECTED, null)
         endif
@@ -642,8 +672,11 @@ function WC3Poc_CivicInit takes nothing returns nothing
     call TriggerAddAction(chat, function WC3Poc_CivicChat)
     call TriggerAddAction(selected, function WC3Poc_CivicWoodSelect)
     call TriggerAddAction(deselected, function WC3Poc_CivicWoodDeselect)
+    call TriggerRegisterAnyUnitEventBJ(death, EVENT_PLAYER_UNIT_DEATH)
+    call TriggerAddAction(death, function WC3Poc_CivicSelectionDeath)
     call TimerStart(CreateTimer(), 60.0, true, function WC3Poc_CivicMinute)
     set chat = null
     set selected = null
     set deselected = null
+    set death = null
 endfunction

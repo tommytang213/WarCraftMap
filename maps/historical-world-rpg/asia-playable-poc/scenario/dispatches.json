@@ -266,5 +266,27 @@
       "brief": "Leave Nagasaki with five lots of inspected cloth. The Tainan loft buys complete consignments, but keeps any excess out of retail sale.",
       "study": 10
     }
+  ],
+  "opening": [
+    {
+      "id": 27,
+      "origin": 4,
+      "destination": 3,
+      "good": 3,
+      "lots": 1,
+      "gold": 23,
+      "title": "One Bolt for the Sailmakers' Ledger",
+      "brief": "The Wenzhou cloth broker will settle for one dry silk bolt, not a whole hold. Deliver it at the wharf with the tally intact."
+    },
+    {
+      "id": 28,
+      "origin": 7,
+      "destination": 9,
+      "good": 1,
+      "lots": 1,
+      "gold": 21,
+      "title": "Rice for the Haojing Ferry Crew",
+      "brief": "The Haojing ferry keeper needs one lot of rice for the next crew. As soon as the tally is checked, the kitchen can open the sacks."
+    }
   ]
 }

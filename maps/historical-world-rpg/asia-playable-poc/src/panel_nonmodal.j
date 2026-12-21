@@ -67,7 +67,13 @@ endfunction
 
 function WC3Poc_UiDisplay takes player p, dialog which, boolean visible returns nothing
     local integer i = GetPlayerId(p)
-    if i < 0 or i >= 12 or which == null or WC3PocUiHeading == null then
+    if i < 0 or i >= 12 or which == null then
+        return
+    endif
+    if WC3PocUiHeading == null then
+        if visible then
+            call WC3Poc_Say(p, "Harbor options could not open. Your original controls still work.")
+        endif
         return
     endif
     if visible then

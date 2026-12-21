@@ -26,6 +26,8 @@ class TimberRebuildTests(unittest.TestCase):
                  WC3PocCouncilRounds=10, WC3PocCivicLevel={5:1}, WC3PocPoliticalPressure={5:0},
                  WC3PocCivicSelectionCount={0:0}, WC3PocCivicWoodActor={0:None}, WC3PocCargo=ledger,
                  GetPlayerId=int, GetTriggerPlayer=lambda:0, GetTriggerUnit=lambda:selected_unit[0], IMaxBJ=max,
+                 WC3PocCivicSelected={0:set()}, BlzGroupGetSize=len, FirstOfGroup=lambda g:next(iter(g),None),
+                 GroupAddUnit=lambda g,u:g.add(u), GroupRemoveUnit=lambda g,u:g.discard(u),
                  GetOwningPlayer=lambda _:owner[0], GetUnitTypeId=lambda _:1,
                  GetWidgetLife=lambda _:100., WC3Poc_FindPortMatching=lambda *_:position[0],
                  UnitInventorySize=lambda _:len(items), UnitItemInSlot=lambda _,s:items[s],
@@ -34,7 +36,7 @@ class TimberRebuildTests(unittest.TestCase):
                  WC3Poc_StoryCost=charge, RemoveItem=remove,
                  WC3Poc_PoliticalTradeOpen=lambda *_:permit[0], WC3Poc_Say=lambda *_:None)
         run_functions(g, [(CIVIC,"WC3Poc_"+name) for name in
-                          ("CivicCanRebuild","CivicSelectedTimber","CivicRebuildWoodExact","CivicRebuildWood","CivicWoodSelect","CivicWoodDeselect")])
+                          ("CivicCanRebuild","CivicSelectedTimber","CivicRebuildWoodExact","CivicRebuildWood","CivicSelectionRefresh","CivicWoodSelect","CivicWoodDeselect")])
         repair = g["WC3Poc_CivicRebuildWood"]
         g["WC3Poc_CivicWoodSelect"]()
         selected_unit[0] = "second"
@@ -42,8 +44,10 @@ class TimberRebuildTests(unittest.TestCase):
         repair(0,5)
         self.assertEqual(debits,[])
         g["WC3Poc_CivicWoodDeselect"]()
-        repair(0,5)
+        self.assertEqual(g["WC3Poc_CivicSelectedTimber"](0,0,5),"timber")
+        selected_unit[0] = "carrier"
         g["WC3Poc_CivicWoodDeselect"]()
+        repair(0,5)
         self.assertEqual(debits,[])
         selected_unit[0] = "carrier"
         g["WC3Poc_CivicWoodSelect"]()

@@ -484,9 +484,6 @@ function WC3Poc_WorldRoute takes nothing returns nothing
     set selected = null
 endfunction
 
-// Normal right-click on an inherited shipyard or outfitter, already in service
-// range. Do not replace the Warcraft order, pick another actor or open a
-// remote yard when the captain is merely travelling toward it.
 function WC3Poc_InspectOriginalBank takes player p, unit actor, unit bank returns boolean
     local integer i = GetPlayerId(p)
     local real dx = 0.0
@@ -504,16 +501,23 @@ function WC3Poc_InspectOriginalBank takes player p, unit actor, unit bank return
     return true
 endfunction
 
+// A real smart order on a mapped contact can open only that contact,
+// with the exact selected visitor. An en-route order still just moves.
 function WC3Poc_WorldServiceOrder takes nothing returns nothing
     local player p = GetTriggerPlayer()
+    local integer i = GetPlayerId(p)
     local unit actor = GetTriggerUnit()
     local unit yard = GetOrderTargetUnit()
-    local integer site = WC3Poc_WorldSiteAt(yard)
-    local integer port = WC3PocWorldPort[site]
-    if site > 0 and GetIssuedOrderId() == OrderId("smart") and ((WC3PocWorldRole[site] == WC3PocWorldYard and yard == WC3PocOriginalYard[port]) or WC3PocWorldRole[site] == WC3PocWorldOutfitter) then
-        call WC3Poc_WorldOpen(p, site, actor)
-    elseif yard != null and GetIssuedOrderId() == OrderId("smart") and WC3PocWorldLive then
-        call WC3Poc_InspectOriginalBank(p, actor, yard)
+    local integer site = 0
+    if i >= 0 and i < 12 and yard != null and GetIssuedOrderId() == OrderId("smart") and WC3PocWorldLive then
+        set site = WC3Poc_WorldSiteAt(yard)
+        if site > 0 then
+            if WC3PocCivicSelectionCount[i] == 1 and actor == WC3PocCivicWoodActor[i] then
+                call WC3Poc_WorldOpen(p, site, actor)
+            endif
+        else
+            call WC3Poc_InspectOriginalBank(p, actor, yard)
+        endif
     endif
     set actor = null
     set yard = null
@@ -526,10 +530,7 @@ function WC3Poc_WorldSelect takes nothing returns nothing
     local unit target = GetTriggerUnit()
     local integer site = WC3Poc_WorldSiteAt(target)
     if i >= 0 and i < 12 then
-        set WC3PocWorldTarget[i] = null
-        if site > 0 and WC3PocWorldLive then
-            set WC3PocWorldTarget[i] = target
-        elseif target != null and GetOwningPlayer(target) == p then
+        if site <= 0 and target != null and GetOwningPlayer(target) == p then
             if WC3Poc_UsesBerth(target) then
                 set WC3PocWorldSelectedShip[i] = target
             elseif IsUnitType(target, UNIT_TYPE_HERO) and WC3Poc_PortVisitorValid(target) then
@@ -557,7 +558,7 @@ function WC3Poc_WorldUpdatePrompt takes nothing returns nothing
         set label = ""
         if WC3PocCivicSelectionCount[i] == 1 and actor != null then
             set site = WC3Poc_WorldSiteAt(actor)
-            if site > 0 and WC3PocWorldTarget[i] == actor then
+            if site > 0 then
                 set label = WC3PocWorldName[site]
             elseif WC3Poc_OldClueForHero(p, i, actor) > 0 then
                 set label = "Reply here"
@@ -587,7 +588,7 @@ function WC3Poc_WorldPromptClick takes nothing returns nothing
     local integer reply = 0
     if i >= 0 and i < 12 and WC3PocWorldLive and WC3PocCivicSelectionCount[i] == 1 and BlzGetTriggerFrame() == WC3PocWorldPrompt then
         set site = WC3Poc_WorldSiteAt(WC3PocCivicWoodActor[i])
-        if site > 0 and WC3PocWorldTarget[i] == WC3PocCivicWoodActor[i] then
+        if site > 0 then
             set traveler = WC3Poc_WorldSelectActor(p, site)
             if not WC3Poc_WorldOpen(p, site, traveler) then
                 call WC3Poc_Say(p, "Bring your captain or the assigned ship to this location first.")

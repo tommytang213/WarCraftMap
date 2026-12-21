@@ -325,17 +325,20 @@ def compile_politics(document, template, port_count):
 def compile_dispatches(document, template, markets):
     ports = markets["ports"]
     goods = markets["goods"]
-    if set(document) - {"dispatches", "licensed"} or not isinstance(document.get("dispatches"), list):
+    if set(document) - {"dispatches", "licensed", "opening"} or not isinstance(document.get("dispatches"), list):
         raise ValueError("unexpected dispatch catalog")
     base = document["dispatches"]
     licensed = document.get("licensed", [])
-    if not isinstance(licensed, list) or len(base) != 2 * len(ports) or not 1 <= len(base) + len(licensed) <= 63:
+    opening = document.get("opening", [])
+    if (not isinstance(licensed, list) or not isinstance(opening, list) or len(opening) > 2
+            or len(base) != 2 * len(ports) or not 1 <= len(base) + len(licensed) + len(opening) <= 63):
         raise ValueError("each market requires two rotating dispatches")
-    entries = base + licensed
+    entries = base + licensed + opening
     rows = [f"    set WC3PocDispatchCount = {len(entries)}"]
-    names, licensed_ports = set(), set()
+    names, licensed_ports, opening_ports = set(), set(), set()
     for i, entry in enumerate(entries, 1):
-        premium = i > len(base)
+        entry_voyage = i > len(base) + len(licensed)
+        premium = not entry_voyage and i > len(base)
         fields = {"id", "origin", "destination", "good", "lots", "gold", "title", "brief"}
         if premium:
             fields.add("study")
@@ -347,6 +350,12 @@ def compile_dispatches(document, template, markets):
                 raise ValueError("duplicate licensed dispatch harbor")
             licensed_ports.add(origin)
             rows.append(f'    set WC3PocDispatchStudy[{i}] = {_number(entry["study"], 1, 24)}')
+        elif entry_voyage:
+            origin = _number(entry["origin"], 1, len(ports))
+            if origin not in {4, 7} or origin in opening_ports:
+                raise ValueError("invalid opening freight origin")
+            opening_ports.add(origin)
+            rows.append(f"    set WC3PocDispatchOpening[{i}] = true")
         else:
             origin = _number(entry["origin"], (i + 1) // 2, (i + 1) // 2)
         destination = _number(entry["destination"], 1, len(ports))
@@ -355,6 +364,10 @@ def compile_dispatches(document, template, markets):
         if origin == destination or (g not in ports[origin - 1]["surplus"] and lots > 2):
             raise ValueError("dispatch must be a voyage and origin must stock enough")
         pay = _number(entry["gold"], 1, 200)
+        if entry_voyage and ((origin, destination) not in {(4, 3), (7, 9)} or lots != 1 or g not in ports[origin - 1]["surplus"]
+                             or g not in ports[destination - 1]["demand"]
+                             or pay > ports[origin - 1]["offer"][g - 1] + 12):
+            raise ValueError("opening freight should be one affordable lot of local surplus")
         if pay <= (ports[origin - 1]["offer"][g - 1] + 2) * lots:
             raise ValueError("delivery must cover the wholesale outlay at low trust")
         title = _text(entry["title"], 64)

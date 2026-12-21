@@ -13,7 +13,7 @@ function WC3Poc_DispatchTerms takes player p, integer i, integer n returns integ
 endfunction
 
 function WC3Poc_DispatchOffer takes integer n returns boolean
-    return ModuloInteger(n + WC3PocCouncilRounds / 3, 2) == 1
+    return WC3PocDispatchOpening[n] or ModuloInteger(n + WC3PocCouncilRounds / 3, 2) == 1
 endfunction
 
 function WC3Poc_DispatchRenewable takes integer i, integer n returns boolean
@@ -24,7 +24,7 @@ function WC3Poc_DispatchRenewable takes integer i, integer n returns boolean
     if WC3PocDispatchStudy[n] > 0 and WC3PocOfferCap[stock] < lots then
         set lots = WC3PocOfferCap[stock]
     endif
-    return lots > 0 and WC3PocDispatchFulfilled[key] and WC3PocResearchStage[i] >= 1 and WC3PocPortRespect[i * 32 + port] >= 8 and WC3PocDispatchRenewAfter[key] <= WC3PocCouncilRounds and WC3PocMarketOffer[stock] + lots <= WC3PocOfferCap[stock]
+    return not WC3PocDispatchOpening[n] and lots > 0 and WC3PocDispatchFulfilled[key] and WC3PocResearchStage[i] >= 1 and WC3PocPortRespect[i * 32 + port] >= 8 and WC3PocDispatchRenewAfter[key] <= WC3PocCouncilRounds and WC3PocMarketOffer[stock] + lots <= WC3PocOfferCap[stock]
 endfunction
 
 function WC3Poc_DispatchClose takes player p, integer i, boolean deliver returns nothing
