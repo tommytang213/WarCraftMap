@@ -1,0 +1,72 @@
+#!/usr/bin/env python3
+"""Exercise selected handlers from a hash-bound private map with mocked game natives."""
+import argparse
+from contextlib import ExitStack
+from pathlib import Path
+import tempfile
+import unittest
+from unittest.mock import patch
+
+import test_exact_local_selection as service
+import test_nonmodal_panel as panels
+import test_paid_bag_cells as bags
+import test_starter_ledger_menu_runtime as ledger
+from verify_private_candidate import verify_bound_archive
+
+
+def ledger_frames(bindings, functions):
+    for target, source in {
+        "DialogButton": "DialogAddButton",
+        "Display": "DialogDisplay",
+        "DialogClear": "DialogClear",
+        "DialogTitle": "DialogSetMessage",
+    }.items():
+        bindings["WC3Poc_Ui" + target] = bindings[source]
+    return ledger_run_functions(bindings, functions)
+
+
+ledger_run_functions = ledger.run_functions
+
+
+def check(candidate, expected_sha):
+    archive, actual = verify_bound_archive(candidate, expected_sha, "candidate SHA-256 mismatch")
+    suite = unittest.TestSuite([
+        service.LocalServiceVisitor("test_ashore_fallback_prefers_nearest_contact_not_town_center"),
+        panels.NonmodalPanelTests("test_escape_engine_event_dismisses_only_the_triggering_players_view"),
+        panels.NonmodalPanelTests("test_paginate_keep_button_identity_reject_stale_and_close"),
+        panels.NonmodalPanelTests("test_state_per_player_and_no_remote_visual_mutation"),
+        panels.NonmodalPanelTests("test_unbuilt_page_cannot_show_blank_cover_or_consume_action_rows"),
+        bags.PaidBagCellRuntime("test_full_owned_bag_is_not_confused_with_empty_locked_bag"),
+        bags.PaidBagCellRuntime("test_paid_unlock_before_store_and_sixth_bag_final_cell_does_not_touch_gear"),
+        ledger.StarterLedgerMenuTests("test_confirmation_survives_only_the_original_contract_generation"),
+    ])
+    with tempfile.TemporaryDirectory() as tmp, ExitStack() as stack:
+        folder = Path(tmp)
+        script = folder / "war3map.j"
+        script.write_bytes(archive.read("war3map.j"))
+        for name in ("world_services", "panel", "panel_nonmodal", "satchel_custody",
+                     "satchel_bags", "satchel_paid_cells", "satchel_rewards"):
+            (folder / (name + ".j")).symlink_to(script)
+        for module, name, value in (
+            (service, "SRC", folder / "civic.j"), (panels, "SRC", folder),
+            (bags, "SRC", folder), (bags, "paid_custody", lambda packed, *_: packed),
+            (bags, "paid_rewards", lambda packed: packed),
+            (ledger, "SRC", script), (ledger, "run_functions", ledger_frames),
+        ):
+            stack.enter_context(patch.object(module, name, value))
+        result = unittest.TextTestRunner(verbosity=2).run(suite)
+    if not result.wasSuccessful() or result.testsRun != 8 or result.skipped:
+        raise ValueError("packed control regression failed")
+    return actual
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("candidate", type=Path)
+    parser.add_argument("sha256")
+    args = parser.parse_args()
+    try:
+        sha = check(args.candidate, args.sha256)
+    except (OSError, ValueError) as error:
+        parser.exit(1, str(error) + "\n")
+    print(f"8 modeled packed-script checks passed: {sha}. Native Reforged not run.")

@@ -139,3 +139,13 @@ in that case. Also test a full native hull inventory and a ship outside
 the berth. Opening the offer list must not move existing freight,
 reserve a bond, charge anything, accept a contract, or remove
 the original ship's commands.
+
+## Repeatable preflight against the exact archive
+
+Before the client runs, execute
+`PYTHONPATH=tests:. python3 tests/check_packed_controls.py MAP.w3x EXPECTED_SHA256`
+using the expected digest from the build receipt. This reads the packed
+JASS rather than regenerating it: exact visitor selection, empty panel
+protection, Escape, stale buttons, per-player drawing, paid bag custody,
+and contract confirmation. Game natives are mocked. This is additional
+offline evidence, not a pass for the native launch or reload gates.
