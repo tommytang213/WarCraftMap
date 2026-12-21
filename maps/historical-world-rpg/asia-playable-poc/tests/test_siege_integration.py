@@ -149,6 +149,47 @@ class SiegeIntegrationTests(unittest.TestCase):
         self.assertEqual(self.s["WC3PocPoliticalOwner"][3], 1)
         self.assertEqual(self.s["WC3PocFactionLandService"][1], 5)
 
+    def test_original_infantry_and_commissioned_company_hold_same_front(self):
+        s = self.s
+        owners = {"native bow":0,"native guard":1,"company":1}
+        rawcodes = {"native bow":"e008","native guard":"h007","company":"hfoo"}
+        s["WC3PocAllegiance"].update({0:2,1:2})
+        s["WC3PocLocalReserve"][3] = 1
+        s["WC3PocMarketOffer"][49] = 4
+        s.update(
+            WC3PocCompanyUnit=defaultdict(lambda:None,{9:"company"}),
+            WC3PocCompanyRations=defaultdict(int,{9:3}), WC3PocOriginalPostProvisioned=defaultdict(int),
+            GetOwningPlayer=lambda u:owners.get(u,15), GetPlayerId=int,
+            GetUnitTypeId=lambda u:rawcodes.get(u,int(u in self.units)),
+            GetWidgetLife=lambda u:100. if u in owners or u in self.units else 0.,
+            GetUnitX=lambda u:384. if u in owners else self.units[u][0],
+            GetUnitY=lambda u:0. if u in owners else self.units[u][1],
+            CreateGroup=list, GroupEnumUnitsInRange=lambda g,x,y,r,_:g.extend(owners),
+            FirstOfGroup=lambda g:g[0] if g else None, GroupRemoveUnit=lambda g,u:g.remove(u),
+            DestroyGroup=lambda g:g.clear(), WC3Poc_PortVisitorValid=lambda u:u in owners,
+            IsUnitType=lambda *_:False, UNIT_TYPE_SUMMONED=1,
+            GetPlayerController=lambda _:1, MAP_CONTROL_USER=1,
+            GetPlayerSlotState=lambda _:1, PLAYER_SLOT_STATE_PLAYING=1,
+            WC3Poc_Say=lambda *_:None,
+        )
+        run_functions(s, [(SRC / "garrison.j", "WC3Poc_" + name) for name in
+                          ("NearbyGarrison","FrontGarrison","OriginalPostSoldier","ProvisionOriginalPost")])
+        self.tick()
+        self.landed = 1
+        self.tick()
+        attacker = s["WC3PocFrontAssault"][1]
+        self.units[attacker] = self.orders[attacker]
+        before = s["WC3PocFrontStrength"][1]
+        self.assertEqual(s["WC3Poc_FrontGarrison"](3,2),1)
+        self.tick()
+        self.assertEqual(s["WC3PocFrontStrength"][1],before-3)
+        self.assertEqual(s["WC3PocMarketOffer"][49],3)
+        self.assertEqual(s["WC3PocCompanyRations"][9],3)
+        self.assertEqual(s["WC3PocPoliticalOwner"][3],2)
+        self.assertEqual(s["WC3PocFactionLandService"][2],0)
+        self.assertEqual(s["WC3Poc_ProvisionOriginalPost"](3,2,1),1)
+        self.assertEqual(s["WC3PocMarketOffer"][49],3)
+
     def test_supplied_reserve_extends_real_siege_at_cost_and_does_not_respawn(self):
         self.s["WC3PocLocalReserve"][3] = 2
         self.s["WC3PocMarketOffer"][49] = 5
