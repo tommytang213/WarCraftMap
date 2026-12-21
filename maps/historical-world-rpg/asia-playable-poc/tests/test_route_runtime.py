@@ -115,6 +115,36 @@ class RouteTests(unittest.TestCase):
         self.assertEqual(len(self.pings), 2)
         self.assertEqual(s["WC3PocFactionCampaignGoal"][2], 9)
 
+    def test_clicking_actual_defense_pin_rechecks_front_and_never_issues_orders(self):
+        s = self.s
+        redraws = []
+        s.update(WC3PocRecordsView={0:4}, WC3PocRecordsPage={0:1},
+                 WC3PocRecordsEntry=defaultdict(int),
+                 WC3PocRecordsButton=defaultdict(lambda:None,{7:"own defense"}),
+                 WC3PocRecordsMenu={0:"records"}, DialogDisplay=lambda *a:redraws.append(a))
+        s["WC3PocCoastalWar"].update({1:2,2:1})
+        s["WC3PocFactionCampaignGoal"].update({1:3,2:9})
+        s["WC3PocPoliticalOwner"].update({3:2,9:1})
+        s["WC3PocFrontPostX"][9],s["WC3PocFrontPostY"][9]=-4380.,-9400.
+        for n in ("CountryCommendation","CountryCommendationPort","CountryRankRead","DeedRead","DoctrineRead",
+                  "GazetteRead","HistoryPage","LegacyTraditionView","LocalPort","NextAction","OriginalCameraReset",
+                  "OriginalSponsor","PortRecordedStory","RecordsShow","StoryResultIndex"):
+            s["WC3Poc_"+n]=lambda *a,n=n:self.fail("Unexpected records action: "+n)
+        run_functions(s,[(SRC.with_name("panel.j"),"WC3Poc_Records"+n) for n in ("Click","Action")])
+        click=s["WC3Poc_RecordsClick"]
+        click(0,0,"own defense")
+        click(0,0,"own defense")
+        self.assertEqual(self.pings,[(0,-4380.,-9400.,5.)])
+        self.assertEqual(redraws,[(0,"records",False)])
+        # Occupation after the button was drawn cannot mark an obsolete objective.
+        s["WC3PocPoliticalOwner"][9]=2
+        s["WC3PocRecordsButton"][7]="old offer"
+        click(0,0,"old offer")
+        self.assertEqual(self.pings,[(0,-4380.,-9400.,5.)])
+        self.assertIn("No active defensive objective",self.messages[-1][1])
+        self.assertEqual(dict(s["WC3PocFactionCampaignGoal"]),{1:3,2:9})
+        self.assertEqual(dict(s["WC3PocPoliticalOwner"]),{3:2,9:2})
+
     def test_exchange_marks_current_broker_berth_only_while_active(self):
         self.cmd = "-route captive"
         self.s["WC3Poc_RoutesChat"]()
