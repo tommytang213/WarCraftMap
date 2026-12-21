@@ -158,3 +158,65 @@ class NavalScreenTests(unittest.TestCase):
         self.assertEqual(wins,[(0,0,2,3,"native")])
         self.assertEqual(xp,[])
         self.assertEqual(ends,[0,0,0])
+
+    def test_original_and_commissioned_hulls_share_one_real_campaign_settlement(self):
+        for winning_key in (7, 1):
+            with self.subTest(winning_key=winning_key):
+                fields = ("PatrolShip PatrolPort PatrolRaider Ship PatrolRaid PatrolPublicWatch "
+                          "PatrolCampaign PatrolCleared PortRespect PatrolAuthority Privateer "
+                          "Allegiance PoliticalOwner CoastalWar FactionCampaignGoal "
+                          "CampaignChallenger PoliticalPressure FactionSeaService")
+                env = {f"WC3Poc{k}": defaultdict(int) for k in fields.split()}
+                for field, values in {
+                    "Ship": {7: "original", 1: "commissioned", 9: "other captain"},
+                    "Allegiance": {0: 1, 1: 1}, "PoliticalOwner": {3: 1},
+                    "CoastalWar": {1: 2, 2: 1}, "FactionCampaignGoal": {2: 3},
+                    "PoliticalPressure": {3: 6},
+                }.items():
+                    env[f"WC3Poc{field}"].update(values)
+                flotilla = {2: 3}
+                xp = []
+                event = {"killer": "other captain"}
+                owners = {"original": 0, "commissioned": 0, "other captain": 1}
+                def end(i):
+                    env["WC3PocPatrolPort"][i] = 0
+                    env["WC3PocCampaignChallenger"][2] = 0
+                def assign():
+                    env["WC3PocPatrolShip"][0] = winning_key
+                    env["WC3PocPatrolPort"][0] = 3
+                    env["WC3PocPatrolRaider"][0] = "guard"
+                    env["WC3PocPatrolCampaign"][0] = 2
+                    env["WC3PocCampaignChallenger"][2] = 1
+                env.update(
+                    Player=int, IMaxBJ=max, GetTriggerUnit=lambda: "guard",
+                    GetKillingUnit=lambda: event["killer"], GetOwningPlayer=owners.get,
+                    GetUnitTypeId=lambda u: "h01S" if u == "original" else "custom",
+                    WC3Poc_FlotillaBonus=lambda f, p: int(flotilla.get(f) == p),
+                    WC3Poc_FlotillaClear=flotilla.pop, WC3Poc_FindPortMatching=lambda *a: 3,
+                    WC3Poc_DoctrineSeaAward=lambda *a: xp.append(a),
+                    WC3Poc_EndPatrol=end, WC3Poc_Say=lambda *_: None,
+                    WC3Poc_RaidEligible=lambda *_: False, WC3Poc_PiracyRecord=lambda *_: None,
+                    WC3Poc_ActivePatrolAuthority=lambda *_: 0, WC3Poc_PublicWatchReady=lambda *_: False,
+                    WC3Poc_PiracySuppress=lambda *_: False, WC3Poc_StoryCost=lambda *_: True,
+                    WC3Poc_FlotillaGuardWin=lambda *_: None,
+                )
+                run_functions(env, [(SRC, "WC3Poc_" + n) for n in
+                    ("ScreenValid", "OriginalWarship", "ScreenResolve", "ShipDeath")])
+                death = env["WC3Poc_ShipDeath"]
+                assign()
+                death()
+                self.assertEqual(flotilla, {2: 3})
+                self.assertEqual(env["WC3PocPoliticalPressure"][3], 6)
+                self.assertEqual(env["WC3PocPortRespect"][3], 0)
+                assign()
+                event["killer"] = env["WC3PocShip"][winning_key]
+                death()
+                self.assertEqual(flotilla, {})
+                self.assertEqual(env["WC3PocPoliticalPressure"][3], 4)
+                self.assertEqual(env["WC3PocPortRespect"][3], 2)
+                self.assertEqual(env["WC3PocFactionSeaService"][1], 1)
+                assign()  # Replay even with a fabricated stale encounter pointer.
+                death()
+                self.assertEqual(env["WC3PocPortRespect"][3], 2)
+                self.assertEqual(env["WC3PocFactionSeaService"][1], 1)
+                self.assertEqual(xp, [(0, 1)] if winning_key == 1 else [])
