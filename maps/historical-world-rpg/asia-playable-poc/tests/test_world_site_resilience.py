@@ -193,3 +193,43 @@ class WorldContextDispatch(unittest.TestCase):
         self.g["WC3PocUiPage"][0]="logbook"
         select()
         self.assertEqual(self.g["WC3PocUiPage"][0],"logbook")
+
+
+class WorldActorBoundaries(unittest.TestCase):
+    def test_outfitter_and_wharf_apply_different_measured_reach(self):
+        site = {1: "outfitter", 2: "wharf", 3: "old yard"}
+        port = {1: 1, 2: 1, 3: 1}
+        owner = {"hero": 0, "ship": 0, "guard": 0}
+        x = {"hero": 160., "guard": 0., "outfitter": 0., "wharf": 0., "old yard": 0.}
+        world = {"berth": 180., "inside": 1, "yard_access": False, "active_site": 1}
+        g = dict(
+            WC3PocWorldPort=port, WC3PocWorldRole={1: 7, 2: 2, 3: 3},
+            WC3PocWorldSite=site, WC3PocOriginalYard={1: "old yard"},
+            WC3PocWorldYard=3, WC3PocWorldOutfitter=7, WC3PocWorldCouncil=4,
+            WC3Poc_WorldSiteAt=lambda u: world["active_site"] if u == site[world["active_site"]] else 0,
+            GetOwningPlayer=owner.get, WC3Poc_PortVisitorValid=lambda u: u in owner,
+            WC3Poc_FindPortMatching=lambda *_: world["inside"],
+            WC3Poc_OriginalYardAccess=lambda *_: world["yard_access"],
+            IsUnitType=lambda u, t: u == "hero", UNIT_TYPE_HERO="hero type",
+            WC3Poc_UsesBerth=lambda u: u == "ship",
+            WC3Poc_PortDistance=lambda *_: world["berth"] ** 2,
+            GetUnitX=x.__getitem__, GetUnitY=lambda _: 0.,
+        )
+        run_functions(g, [(SRC, "WC3Poc_WorldActorAllowed")])
+        allow = g["WC3Poc_WorldActorAllowed"]
+        self.assertTrue(allow(0, 1, "hero"))
+        self.assertFalse(allow(0, 1, "guard"))
+        self.assertFalse(allow(0, 1, "ship"))
+        self.assertFalse(allow(1, 1, "hero"))
+        x["hero"] = 160.01
+        self.assertFalse(allow(0, 1, "hero"))
+        world.update(active_site=2)
+        self.assertTrue(allow(0, 2, "ship"))
+        world["berth"] = 180.01
+        self.assertFalse(allow(0, 2, "ship"))
+        world.update(active_site=3, berth=179.)
+        self.assertFalse(allow(0, 3, "ship"))
+        world["yard_access"] = True
+        self.assertTrue(allow(0, 3, "ship"))
+        world["inside"] = 2
+        self.assertFalse(allow(0, 3, "ship"))
