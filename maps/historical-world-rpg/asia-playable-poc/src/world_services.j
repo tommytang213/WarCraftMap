@@ -164,6 +164,11 @@ function WC3Poc_WorldHasSchool takes integer port returns boolean
     return false
 endfunction
 
+// The actual wharf offers an early background without opening faction business at sea.
+function WC3Poc_WorldOriginReady takes player p, integer i, integer site, unit actor returns boolean
+    return i >= 0 and i < 12 and GetPlayerId(p) == i and WC3PocWorldRole[site] == WC3PocWorldWharf and WC3PocBackground[i] == 0 and WC3PocCouncilRounds < 3 and WC3Poc_WorldActorAllowed(p, site, actor)
+endfunction
+
 function WC3Poc_WorldSiteView takes player p, integer i, integer site, unit actor returns nothing
     local integer role = WC3PocWorldRole[site]
     local integer port = WC3PocWorldPort[site]
@@ -193,6 +198,9 @@ function WC3Poc_WorldSiteView takes player p, integer i, integer site, unit acto
             call WC3Poc_WorldActionAdd(i, 15, "Starter contracts")
         endif
         call WC3Poc_WorldActionAdd(i, 5, "Charts and clues")
+        if WC3Poc_WorldOriginReady(p, i, site, actor) then
+            call WC3Poc_WorldActionAdd(i, 13, "Choose a starting background")
+        endif
     elseif role == WC3PocWorldYard then
         call WC3Poc_WorldActionAdd(i, 6, "Visit the local shipyard")
         if port == 6 and WC3PocSurveyCourse[i] > 0 then
@@ -412,6 +420,12 @@ function WC3Poc_WorldAction takes player p, integer i, integer action returns bo
     if action == 0 then
         set actor = null
         return true
+    elseif role == WC3PocWorldWharf and action == 13 then
+        if WC3PocWorldBoundSite[i] != site or WC3PocWorldBoundActor[i] != actor or not WC3Poc_WorldOriginReady(p, i, site, actor) then
+            set actor = null
+            return false
+        endif
+        call WC3Poc_DiplomacyShow(p, i, 62)
     elseif role == WC3PocWorldWharf and action == 5 then
         // Consulting a chart does not change the commercial actor or move freight.
         if WC3PocWorldBoundSite[i] != site or WC3PocWorldBoundActor[i] != actor then

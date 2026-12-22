@@ -885,6 +885,7 @@ class PanelTests(unittest.TestCase):
         g["WC3Poc_OriginalAccessionClick"] = lambda *a:calls.append(("accession",*a))
         g["WC3Poc_CoastOffer"]=lambda *_:0
         g["WC3Poc_CoastCommit"]=lambda *_:False
+        g["WC3Poc_WorldOriginReady"]=lambda *_:False
         run_functions(g,[(SRC,"WC3Poc_DiplomacyAction")])
         act=g["WC3Poc_DiplomacyAction"]
         act(0,0,4)
@@ -902,6 +903,27 @@ class PanelTests(unittest.TestCase):
         act(0,0,4)
         act(0,0,1)
         self.assertEqual(calls[-2:],[("accord",0,0,3,2,True),("show",0,0,2)])
+        calls.clear()
+        available=[True]
+        g.update(WC3PocWorldBoundSite={0:5},WC3PocWorldBoundActor={0:"starter"},
+                 WC3Poc_WorldOriginReady=lambda p,i,site,actor: available[0] and (p,i,site,actor)==(0,0,5,"starter"),
+                 WC3Poc_ChooseOrigin=lambda *a:calls.append(("origin",*a)))
+        g["WC3PocDiplomacyView"][0]=62
+        act(0,0,2)
+        self.assertEqual(calls,[("show",0,0,53)])
+        available[0]=False
+        act(0,0,1)
+        self.assertEqual(calls,[("show",0,0,53)])
+        self.assertEqual(g["WC3PocDiplomacyPendingAction"][0],0)
+        available[0]=True
+        g["WC3PocDiplomacyView"][0]=62
+        act(0,0,2)
+        act(0,0,2)
+        self.assertEqual(calls[-2:],[("show",0,0,53),("show",0,0,62)])
+        act(0,0,2)
+        act(0,0,1)
+        self.assertEqual(calls[-2:],[("show",0,0,53),("origin",0,2)])
+
 
         calls.clear()
         g["WC3PocDiplomacyView"][0]=3

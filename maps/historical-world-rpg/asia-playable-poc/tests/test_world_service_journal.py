@@ -130,7 +130,8 @@ class JournalWorldSeparation(unittest.TestCase):
             WC3Poc_UsesBerth=lambda _:False, WC3Poc_CouncilMenuShow=capture("council"),
             WC3Poc_PoliticalTradeOpen=lambda *_:state["open"], WC3Poc_MarketClosedMessage=lambda *_:"closed",
             WC3Poc_Say=capture("notice"),
-            WC3Poc_DiplomacyShow=capture("diplomacy"), WC3Poc_CrewMenuShow=capture("crew"),
+            WC3Poc_DiplomacyShow=capture("diplomacy"),
+            WC3Poc_WorldOriginReady=lambda *_:False, WC3Poc_CrewMenuShow=capture("crew"),
             WC3Poc_CompanyMenuShow=capture("companies"), WC3Poc_FaithMenuShow=capture("faith"),
         )
         run_functions(env, [(SRC, "WC3Poc_WorldHasSchool"), (SRC, "WC3Poc_WorldAction")])
@@ -147,6 +148,14 @@ class JournalWorldSeparation(unittest.TestCase):
         self.assertFalse(act(0, 0, 1))
         self.assertFalse(act(0, 0, 3))
         self.assertEqual(env["WC3PocPreferredCarrier"][0], "distant ship")
+        env["WC3Poc_WorldOriginReady"] = lambda p,i,site,actor: (p,i,site,actor)==(0,0,1,"hero")
+        self.assertTrue(act(0,0,13))
+        self.assertEqual(calls.pop(),("diplomacy",0,0,62))
+        self.assertEqual(env["WC3PocPreferredCarrier"][0],"distant ship")
+        env["WC3PocWorldBoundActor"][0]="old traveler"
+        self.assertFalse(act(0,0,13))
+        env["WC3PocWorldBoundActor"][0]="hero"
+
         env["WC3PocCargoUsed"][0] = 0
         state["open"] = False
         self.assertFalse(act(0, 0, 2))

@@ -3007,22 +3007,26 @@ function WC3Poc_DiplomacyShow takes player p, integer i, integer view returns no
             call WC3Poc_DiplomacyAdd(i, 1, "Confirm accession with " + GetHeroProperName(legacy))
         endif
         call WC3Poc_DiplomacyAdd(i, 2, "Keep the seal and current loyalties")
-    elseif view >= 4 then
+    elseif view >= 4 and view != 62 then
         call WC3Poc_PolityMenuShow(p, i, view, port)
         if view == 10 then
             call WC3Poc_PolityRiceShow(p, i, port)
         endif
-    elseif view == 1 then
-        call DialogSetMessage(WC3PocDiplomacyMenu[i], "Captain origins and commissions")
-        call WC3Poc_CoastalHonorBoard(p, f)
+    elseif view == 1 or view == 62 then
+        if view == 62 then
+            call DialogSetMessage(WC3PocDiplomacyMenu[i], "Choose a starting background")
+        else
+            call DialogSetMessage(WC3PocDiplomacyMenu[i], "Captain origins and commissions")
+            call WC3Poc_CoastalHonorBoard(p, f)
+        endif
         if WC3PocBackground[i] == 0 and WC3PocCouncilRounds < 3 then
             call WC3Poc_DiplomacyAdd(i, 1, "Merchant: 50 gold and 5 lumber")
             call WC3Poc_DiplomacyAdd(i, 2, "Pilot: 18 gold, 15 lumber and 2 Ryukyu trust")
             call WC3Poc_DiplomacyAdd(i, 3, "Factor: 25 gold, 10 lumber and 3 Guangzhou trust")
         endif
-        if port > 0 and other > 0 and port == WC3PocFactionSeat[other] and other != f and f == 0 then
+        if view == 1 and port > 0 and other > 0 and port == WC3PocFactionSeat[other] and other != f and f == 0 then
             call WC3Poc_DiplomacyAdd(i, 4, "Accept the local faction commission (35 gold)")
-        elseif port > 0 and f > 0 and port == WC3PocFactionSeat[f] and rival == 0 then
+        elseif view == 1 and port > 0 and f > 0 and port == WC3PocFactionSeat[f] and rival == 0 then
             call WC3Poc_DiplomacyAdd(i, 5, "Resign the current commission")
         endif
     elseif view == 2 then
@@ -3076,7 +3080,7 @@ function WC3Poc_DiplomacyShow takes player p, integer i, integer view returns no
         call WC3Poc_DiplomacyAdd(i, 9, "Three-council coastal compact")
         call WC3Poc_DiplomacyAdd(i, 8, "Read local sovereignty and trade control")
     endif
-    if view > 0 and view != 53 then
+    if view > 0 and view != 53 and view != 62 then
         call WC3Poc_DiplomacyAdd(i, 13, "Back to diplomacy")
     endif
     call WC3Poc_DiplomacyAdd(i, 14, "Back to the map")
@@ -3104,14 +3108,21 @@ function WC3Poc_DiplomacyAction takes player p, integer i, integer action return
             call WC3Poc_DiplomacyShow(p, i, view)
             return
         endif
-    elseif current and action >= 1 and ((view == 1 and action <= 5) or (view == 2 and action <= 7) or (view == 3 and action <= 6)) then
+    elseif current and action >= 1 and ((view == 1 and action <= 5) or (view == 62 and action <= 3 and WC3Poc_WorldOriginReady(p, i, WC3PocWorldBoundSite[i], WC3PocWorldBoundActor[i])) or (view == 2 and action <= 7) or (view == 3 and action <= 6)) then
         set WC3PocDiplomacyPendingView[i] = view
         set WC3PocDiplomacyPendingAction[i] = action
         set WC3PocDiplomacyPendingLabel[i] = WC3PocDiplomacyLabel[i * 16 + action]
         call WC3Poc_DiplomacyShow(p, i, 53)
         return
     endif
-    if action == 13 then
+    if view == 62 then
+        if committing and current and action >= 1 and action <= 3 and WC3Poc_WorldOriginReady(p, i, WC3PocWorldBoundSite[i], WC3PocWorldBoundActor[i]) then
+            call WC3Poc_ChooseOrigin(p, action)
+        elseif action != 14 then
+            call WC3Poc_Say(p, "The background offer is no longer available here.")
+        endif
+        return
+    elseif action == 13 then
         set view = 0
     elseif view == 60 and action == 1 then
         set WC3PocDiplomacyCoastAction[i] = WC3Poc_CoastOffer(p, i, port)

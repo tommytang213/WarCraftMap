@@ -87,7 +87,7 @@ class GuangzhouInWorldLoop(unittest.TestCase):
                    WC3Poc_MarketClosedMessage=lambda *_:"closed",
                    WC3Poc_LocalPort=lambda _:1, WC3Poc_CountryCommendationPort=lambda *_:0,
                    WC3Poc_OriginalSponsor=lambda *_:0, WC3Poc_WorldHasSchool=lambda *_:False,
-                   WC3Poc_WorldDockVessel=lambda *_:False)
+                   WC3Poc_WorldDockVessel=lambda *_:False, WC3Poc_WorldOriginReady=lambda *_:False)
         for name in ("FreightMenuShow","WarehouseMenuShow","AccessoryShow","LedgerShow","ChartMenuShow",
                      "DockShow","CrewMenuShow","RecordsShow","CouncilMenuShow","CompanyMenuShow",
                      "DiplomacyShow","ResearchMenuShow","FaithMenuShow"):

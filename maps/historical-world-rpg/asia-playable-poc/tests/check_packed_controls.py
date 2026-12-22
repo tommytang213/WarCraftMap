@@ -23,6 +23,8 @@ import test_original_captain_action as captain
 import test_paid_bag_cells as bags
 import test_starter_ledger_menu_runtime as ledger
 import test_world_boot as boot
+import test_world_service_journal as journal
+import test_world_site_resilience as resilience
 from verify_private_candidate import verify_bound_archive
 
 
@@ -68,6 +70,8 @@ def check(candidate, expected_sha):
         starter_at_sea,
         captain_action,
         service.ExactLocalSelection("test_duplicates_other_players_and_death_do_not_erase_the_remaining_visitors"),
+        journal.JournalWorldSeparation("test_physical_location_owns_relocated_actions"),
+        resilience.WorldSiteResilience("test_origin_offer_requires_the_local_wharf_current_visitor_and_opening_window"),
         service.LocalServiceVisitor("test_ashore_fallback_prefers_nearest_contact_not_town_center"),
         panels.NonmodalPanelTests("test_escape_engine_event_dismisses_only_the_triggering_players_view"),
         panels.NonmodalPanelTests("test_paginate_keep_button_identity_reject_stale_and_close"),
@@ -108,7 +112,7 @@ def check(candidate, expected_sha):
                      "satchel_bags", "satchel_paid_cells", "satchel_rewards", "warehouse", "politics", "progression"):
             (folder / (name + ".j")).symlink_to(script)
         for module, name, value in (
-            (service, "SRC", folder / "civic.j"), (panels, "SRC", folder),
+            (service, "SRC", folder / "civic.j"), (journal, "SRC", script), (resilience, "SRC", script), (panels, "SRC", folder),
             (bags, "SRC", folder), (bags, "paid_custody", lambda packed, *_: packed),
             (bags, "paid_rewards", lambda packed: packed),
             (ledger, "SRC", script), (ledger, "run_functions", ledger_frames),
@@ -118,7 +122,7 @@ def check(candidate, expected_sha):
         ):
             stack.enter_context(patch.object(module, name, value))
         result = unittest.TextTestRunner(verbosity=2).run(suite)
-    if not result.wasSuccessful() or result.testsRun != 33 or result.skipped:
+    if not result.wasSuccessful() or result.testsRun != 35 or result.skipped:
         raise ValueError("packed control regression failed")
     return actual
 
@@ -132,4 +136,4 @@ if __name__ == "__main__":
         sha = check(args.candidate, args.sha256)
     except (OSError, ValueError) as error:
         parser.exit(1, str(error) + "\n")
-    print(f"33 modeled packed-script checks passed: {sha}. Native Reforged not run.")
+    print(f"35 modeled packed-script checks passed: {sha}. Native Reforged not run.")

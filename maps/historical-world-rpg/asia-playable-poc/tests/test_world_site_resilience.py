@@ -27,6 +27,7 @@ class WorldSiteResilience(unittest.TestCase):
             WC3Poc_UiDisplay=lambda *_:None, WC3Poc_UsesBerth=lambda _:True,
             WC3Poc_OriginalSponsor=lambda *_:0, WC3Poc_CountryCommendationPort=lambda *_:0,
             WC3Poc_WorldHasSchool=lambda _:False,
+            WC3Poc_WorldOriginReady=lambda *_:False,
         )
         run_functions(state, [(SRC,"WC3Poc_WorldSiteView")])
         view = state["WC3Poc_WorldSiteView"]
@@ -41,6 +42,27 @@ class WorldSiteResilience(unittest.TestCase):
         view(0,0,1,"other hull")
         self.assertEqual([n for _,n,_ in actions],[5,0])
         self.assertEqual(state["WC3PocCarrier"][0],"booked hull")
+
+    def test_origin_offer_requires_the_local_wharf_current_visitor_and_opening_window(self):
+        state={"visitor":"starter","actor_owner":0,"valid":True}
+        g=dict(WC3PocWorldRole={1:2,2:4},WC3PocWorldWharf=2,
+            WC3PocBackground={0:0},WC3PocCouncilRounds=0,GetPlayerId=int,
+            WC3Poc_WorldActorAllowed=lambda player,site,actor:
+                state["valid"] and actor==state["visitor"] and player==state["actor_owner"])
+        run_functions(g,[(SRC,"WC3Poc_WorldOriginReady")])
+        ready=g["WC3Poc_WorldOriginReady"]
+        self.assertTrue(ready(0,0,1,"starter"))
+        self.assertFalse(ready(0,0,2,"starter"))
+        self.assertFalse(ready(0,0,1,"substitute"))
+        self.assertFalse(ready(1,0,1,"starter"))
+        state["valid"]=False
+        self.assertFalse(ready(0,0,1,"starter"))
+        state["valid"]=True
+        g["WC3PocCouncilRounds"]=3
+        self.assertFalse(ready(0,0,1,"starter"))
+        g["WC3PocCouncilRounds"]=1
+        g["WC3PocBackground"][0]=2
+        self.assertFalse(ready(0,0,1,"starter"))
 
     def test_hidden_contact_does_not_allow_rebinding_its_port_or_role(self):
         hidden = {"yard"}
