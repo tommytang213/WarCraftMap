@@ -53,7 +53,10 @@ The earlier Ryukyu rice decision can now change the later 1609 milestone:
 retaining the rice arrangement as that quest's first world consequence, and
 still having an adequately defended port, produces a separately labeled
 alternate chronicle outcome and a different sailcloth market. The historical
-anchor is unchanged. A trade-only branch, no branch, or an undefended port
+anchor is unchanged: the 1609 Satsuma invasion is documented from a
+Ryukyuan-side perspective in [Kian's diary, cataloged by Japan’s National Diet Library](https://ndlsearch.ndl.go.jp/books/R000000025-I048910004552789?locale=en).
+The rice agreement and the effects on the sailcloth market are fictional.
+A trade-only branch, no branch, or an undefended port
 takes a different path. The outcome is recorded once and not retroactively
 changed when the quest is completed later. Every authored quest must have a
 distinct destination or world effect, not just a different sum of gold or trust;
