@@ -46,9 +46,10 @@ class StarterShipIntegration(unittest.TestCase):
         run_functions(env,[(ROOT/"src/world_services.j","WC3Poc_StarterHullAction")])
         use=env["WC3Poc_StarterHullAction"]
         self.assertTrue(use(0,0,"starter"))
-        self.assertIn("starter | Hull condition 73/100",messages)
+        packed = getattr(self, "packed_locale", False)
+        self.assertIn("starter | 船身狀況 73/100" if packed else "starter | Hull condition 73/100", messages)
         self.assertIn("2: original quest cargo",messages)
-        self.assertIn("Original goods aboard reserve freight space: 1",messages)
+        self.assertIn("船上原有貨品佔用貨艙格數：1" if packed else "Original goods aboard reserve freight space: 1", messages)
         self.assertEqual(manifests,[])
         self.assertEqual(views,[])
         env["WC3PocCarrier"][0]="starter"
