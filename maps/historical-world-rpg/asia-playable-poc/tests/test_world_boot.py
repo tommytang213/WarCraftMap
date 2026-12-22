@@ -73,7 +73,8 @@ class WorldBootTests(unittest.TestCase):
 
         from jass_subset import run_functions
 
-        generated = segment_startup(fixture(b""))
+        packed_boot_script = getattr(self, "packed_boot_script", None)
+        generated = packed_boot_script.read_bytes() if packed_boot_script else segment_startup(fixture(b""))
         calls = []
         expired = ["other"]
         owned = "boot"
@@ -88,6 +89,7 @@ class WorldBootTests(unittest.TestCase):
             rb"((?:        call WC3Poc_\w+\(\)\n)+)", generated)
         phases = [[n.decode() for n in re.findall(rb"call (\w+)", stage)]
                   for stage in stages]
+        self.assertTrue(phases)
         for phase in (name for stage in phases for name in stage):
             state[phase] = lambda name=phase: calls.append(name)
         with TemporaryDirectory() as directory:

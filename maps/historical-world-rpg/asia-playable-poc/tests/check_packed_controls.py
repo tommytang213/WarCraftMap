@@ -19,6 +19,7 @@ import test_naval_screen_runtime as sea
 import test_original_starter_ships as opening
 import test_paid_bag_cells as bags
 import test_starter_ledger_menu_runtime as ledger
+import test_world_boot as boot
 from verify_private_candidate import verify_bound_archive
 
 
@@ -84,6 +85,10 @@ def check(candidate, expected_sha):
         (folder / "institutions.j").symlink_to(land.SRC.with_name("institutions.j"))
         script = folder / "war3map.j"
         script.write_bytes(archive.read("war3map.j"))
+        boot_runtime = boot.WorldBootTests(
+            "test_generated_boot_is_single_use_and_stops_after_interrupted_phase")
+        boot_runtime.packed_boot_script = script
+        suite.addTest(boot_runtime)
         for name in ("world_services", "panel", "panel_nonmodal", "satchel_custody",
                      "satchel_bags", "satchel_paid_cells", "satchel_rewards", "warehouse", "politics", "progression"):
             (folder / (name + ".j")).symlink_to(script)
@@ -98,7 +103,7 @@ def check(candidate, expected_sha):
         ):
             stack.enter_context(patch.object(module, name, value))
         result = unittest.TextTestRunner(verbosity=2).run(suite)
-    if not result.wasSuccessful() or result.testsRun != 25 or result.skipped:
+    if not result.wasSuccessful() or result.testsRun != 26 or result.skipped:
         raise ValueError("packed control regression failed")
     return actual
 
@@ -112,4 +117,4 @@ if __name__ == "__main__":
         sha = check(args.candidate, args.sha256)
     except (OSError, ValueError) as error:
         parser.exit(1, str(error) + "\n")
-    print(f"25 modeled packed-script checks passed: {sha}. Native Reforged not run.")
+    print(f"26 modeled packed-script checks passed: {sha}. Native Reforged not run.")
