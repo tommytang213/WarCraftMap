@@ -34,6 +34,7 @@ class HistoryTests(unittest.TestCase):
             "poc_tayouan_silk_dispute": dict(StartDate=16281001, LegacyBranch=372),
             "poc_hirado_reopening": dict(StartDate=16330601, LegacyBranch=267),
             "sakoku_edicts": dict(LegacyBranch=142),
+            "poc_shimabara_rice_accounts": dict(StartDate=16371217, Round=53, Port=11, Good=1, Duration=7, LegacyBranch=98, NormalAsk=-1, NormalBid=1, DivertedAsk=3, DivertedBid=0, LegacyAsk=-2, LegacyBid=2),
             "poc_nagasaki_portuguese_departure": dict(StartDate=16391001, LegacyBranch=98),
             "malacca_strait_competition": dict(StartDate=16410114, LegacyBranch=178),
             "poc_munster_manila": dict(StartDate=16481001, LegacyBranch=150),

@@ -3,7 +3,7 @@ import json
 import re
 
 
-MAX_HISTORY = 48
+MAX_HISTORY = 49
 OPENING_FREIGHT_ROUTES = {27: (4, 3), 28: (7, 9)}
 PORT_MARKER = b"    // @PORT_STORY_CATALOG@"
 

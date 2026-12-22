@@ -525,5 +525,12 @@ of those restrictions. Either branch follows a distinct witness and can
 establish a civilian signal station at the appropriate harbor. Its convoy
 departure threshold changes from 6 to 7 rounds of local risk; the other
 endpoint can still be closed and no war, blockade or stock check is bypassed.
-The largest authored gap is now 1635-01-01 to 1639-10-01, about 3.8 unpaused
-calendar hours at the unchanged original clock. That is not native playtime.
+The 1637-12-17 Shimabara news is grounded in the [Japan Tourism Agency
+account](https://www.mlit.go.jp/tagengo-db/en/H30-01141.html). Nagasaki’s queue
+and market response are fictional, not a claim about historic relief.
+A prepared quay makes it easier to unload civilian rice; the previously
+witnessed numbered berth queue changes the local buy and sell quotes again.
+This does not change the historical outcome, the world map, or the original
+clock. The new largest interval between authored dated openings is
+1628-10-01 to 1633-06-01, about 3.73 unpaused calendar hours, not native
+playtime. The previous 1635–1639 interval is now split.

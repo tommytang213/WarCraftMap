@@ -426,6 +426,31 @@
     }
   },
   {
+    "id": "poc_shimabara_rice_accounts",
+    "year": 1637,
+    "campaignDate": "1637-12-17",
+    "round": 53,
+    "port": 11,
+    "good": 1,
+    "condition": "works",
+    "duration": 7,
+    "title": "News of the Shimabara uprising reaches Nagasaki",
+    "open": "In this voyage, the quay sets aside a shed for household rice. Merchants can unload without waiting behind other freight.",
+    "closed": "In this voyage, incoming rice waits outside the crowded quay. Buyers pay more for the few sacks already ashore.",
+    "normalAsk": -1,
+    "normalBid": 1,
+    "divertedAsk": 3,
+    "divertedBid": 0,
+    "source": "https://www.mlit.go.jp/tagengo-db/en/H30-01141.html",
+    "legacy": {
+      "story": 49,
+      "side": 0,
+      "ask": -2,
+      "bid": 2,
+      "text": "Alternate outcome: clerks reuse the numbered berth ledger for rice, so waiting crews can sell the sacks already cleared without paying another tally fee."
+    }
+  },
+  {
     "id": "poc_nagasaki_portuguese_departure",
     "year": 1639,
     "campaignDate": "1639-10-01",

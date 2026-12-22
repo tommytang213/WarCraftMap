@@ -109,7 +109,7 @@ are not evidence that a Reforged save reloaded these states.
 Receipt version 37 includes both opening freight contracts in the 28-slot
 closed and fulfilled ledgers. The comparator distinguishes 28-slot v37
 from 26-slot v34–v36 and rejects a fulfilled voyage whose booking is open.
-It also checks all 48 dated events and verifies that saved story outcomes
+It also checks all 49 dated events and verifies that saved story outcomes
 match their own branch IDs, including the extension beyond story 255.
 
 ## Isolated settlement command-card check
