@@ -138,8 +138,8 @@ endfunction
 function WC3Poc_SurveyBoard takes player p, integer i returns nothing
     local integer next = WC3Poc_SurveyNext(i)
     if next > 0 then
-        call WC3Poc_Say(p, "Survey next berth: " + WC3PocPortName[next] + ". Use -route survey, then -chart survey check.")
-        call WC3Poc_Say(p, "Use -chart survey abandon to release the order. Outfit costs are not refunded.")
+        call WC3Poc_Say(p, "Survey next berth: " + WC3PocPortName[next] + ". Use the signal cutter's survey controls to mark the berth and record arrival.")
+        call WC3Poc_Say(p, "Choose Abandon the survey to end the order. Outfit costs are not refunded.")
     else
         call WC3Poc_Say(p, "Ryukyu surveys require a commissioned Signal Cutter and both harbors already charted.")
         if not WC3PocSurveyDone[i * 4 + 1] then

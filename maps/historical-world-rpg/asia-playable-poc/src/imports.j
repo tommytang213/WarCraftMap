@@ -305,7 +305,7 @@ function WC3Poc_EscortReadiness takes player p, integer i, integer n returns not
     elseif not WC3Poc_PoliticalTradeOpen(p, WC3PocImportSource[n]) or not WC3Poc_PoliticalTradeOpen(p, WC3PocImportTarget[n]) then
         call WC3Poc_Say(p, "Your commission cannot claim an escort reward while either endpoint is closed to it.")
     else
-        call WC3Poc_Say(p, "Assigned Escort: " + GetUnitName(escort) + ". Use -route convoy to locate the convoy.")
+        call WC3Poc_Say(p, "Assigned Escort: " + GetUnitName(escort) + ". In Naval orders and convoy escorts, choose Mark the assigned convoy.")
         if not WC3Poc_ImportThreatBeaten(n) then
             call WC3Poc_Say(p, "A pursuer is still active. Defeat it before the convoy unloads.")
         endif

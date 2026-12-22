@@ -758,7 +758,7 @@ function WC3Poc_PoliticsChat takes nothing returns nothing
 endfunction
 
 function WC3Poc_PoliticsIntro takes nothing returns nothing
-    call WC3Poc_WorldAnnounce("Choose a starting background during the first 3 minutes. Type -pact for Merchant, Pilot, or Factor.")
+    call WC3Poc_WorldAnnounce("Choose your starting background in the first 3 minutes at a port council: Diplomacy and commissions, then Origins and faction commissions.")
     call DestroyTimer(GetExpiredTimer())
 endfunction
 
