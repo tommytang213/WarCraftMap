@@ -25,9 +25,11 @@ class LegacySupplyResearch(unittest.TestCase):
         now["tech"]=8
         self.assertEqual((quote(0,1),quote(0,4),quote(0,5),quote(1,1)),(6,6,5,5))
         caption=env["WC3Poc_CompanyResupplyCaption"]
-        self.assertEqual(caption(0,4),"One rice lot provides: 6 (Supply Strengthening +1)")
-        self.assertEqual(caption(0,5),"One rice lot provides: 5")
-        self.assertEqual(caption(1,4),"One rice lot provides: 5")
+        expected = ("每批米糧可補充口糧：", "（補給強化 +1）") if getattr(self, "packed_locale", False) else ("One rice lot provides: ", " (Supply Strengthening +1)")
+        prefix, bonus = expected
+        self.assertEqual(caption(0,4),prefix + "6" + bonus)
+        self.assertEqual(caption(0,5),prefix + "5")
+        self.assertEqual(caption(1,4),prefix + "5")
         now["open"]=False
         supply(0,1)
         now.update(open=True,affordable=False)
