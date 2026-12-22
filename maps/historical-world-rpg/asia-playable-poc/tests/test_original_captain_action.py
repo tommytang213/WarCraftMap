@@ -5,6 +5,7 @@ from jass_subset import run_functions
 from original_captain import ABILITY_DATA, ABILITY_FUNC, BOOK_ABILITIES, ALT_BOOK_ABILITIES, extend_captain_logbook
 
 ROOT = Path(__file__).resolve().parents[1]
+CAPTAIN_SCRIPT = ROOT/"src/inventory_view.j"
 DATA = (b'ID;PWXL;N;E\nB;X87;Y3;D0\nC;X1;Y1;K"alias"\n'
         b'C;X1;Y2;K"A03Z"\nC;X2;K"Aspb"\nC;X16;K"' + BOOK_ABILITIES +
         b'"\nC;X18;K12\nC;X19;K12\nC;X20;K"spellbook"\n'
@@ -30,22 +31,33 @@ class OriginalCaptainAction(unittest.TestCase):
             extend_captain_logbook(DATA.replace(b"A03F", b"AAAA"), PROFILE)
 
     def test_native_cast_opens_only_selected_original_captains_existing_inventory(self):
-        state = {"player": 0, "actor": "own captain", "selected": "own captain", "id": "ZQ01"}
+        state = {"player": 0, "actor": "own captain", "selected": "own captain", "id": "ZQ01", "type": "H00U", "ability": 0}
         views = []
         env = {
             "GetTriggerPlayer":lambda:state["player"], "GetTriggerUnit":lambda:state["actor"],
-            "GetSpellAbilityId":lambda:state["id"], "GetUnitTypeId":lambda u:"H00U" if u in ("own captain", "other captain") else "hbot",
+            "GetSpellAbilityId":lambda:state["id"], "GetUnitTypeId":lambda u:state["type"] if u in ("own captain", "other captain") else "hbot",
+            "GetUnitAbilityLevel":lambda u, a: state["ability"] if a == "ZQ01" and u == state["actor"] else 0,
             "WC3Poc_InvSelectedHero":lambda p:state["selected"] if p==0 else None,
             "WC3Poc_InvViewOpen":views.append,
         }
-        run_functions(env, [(ROOT/"src/inventory_view.j", "WC3Poc_OriginalCaptainAction")])
+        run_functions(env, [(CAPTAIN_SCRIPT, "WC3Poc_OriginalCaptainAction")])
         press = env["WC3Poc_OriginalCaptainAction"]
+        press()
+        state["type"] = "H001"
         press()
         for invalid in ({"actor":"other captain"}, {"actor":"own captain","id":"A03F"}, {"id":"ZQ01","selected":None},
                         {"actor":"ship","selected":"ship"}, {"player":1,"actor":"own captain","selected":"own captain"}):
             state.update(invalid)
             press()
-        self.assertEqual(views, [0])
+        self.assertEqual(views, [0, 0])
+        if getattr(self, "packed_candidate", False):
+            state.update(player=0, actor="hired captain", selected="hired captain", ability=1, id="ZQ01")
+            press()
+            state["selected"] = "own captain"
+            press()
+            state.update(selected="hired captain", ability=0)
+            press()
+            self.assertEqual(views, [0, 0, 0])
 
     def test_packed_command_witness_rejects_shadowing_and_wrong_order_modes(self):
         import struct

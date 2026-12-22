@@ -17,6 +17,7 @@ import test_legacy_post_provision as garrison
 import test_legacy_supply_tech as supply_tech
 import test_naval_screen_runtime as sea
 import test_original_starter_ships as opening
+import test_original_captain_action as captain
 import test_paid_bag_cells as bags
 import test_starter_ledger_menu_runtime as ledger
 import test_world_boot as boot
@@ -51,9 +52,13 @@ def check(candidate, expected_sha):
     legacy_supply = supply_tech.LegacySupplyResearch(
         "test_paid_resupply_preserves_exact_rice_and_gold_and_matches_preview")
     legacy_supply.packed_locale = True
+    captain_action = captain.OriginalCaptainAction(
+        "test_native_cast_opens_only_selected_original_captains_existing_inventory")
+    captain_action.packed_candidate = True
     suite = unittest.TestSuite([
         legacy_supply,
         starter_at_sea,
+        captain_action,
         service.LocalServiceVisitor("test_ashore_fallback_prefers_nearest_contact_not_town_center"),
         panels.NonmodalPanelTests("test_escape_engine_event_dismisses_only_the_triggering_players_view"),
         panels.NonmodalPanelTests("test_paginate_keep_button_identity_reject_stale_and_close"),
@@ -97,13 +102,13 @@ def check(candidate, expected_sha):
             (bags, "SRC", folder), (bags, "paid_custody", lambda packed, *_: packed),
             (bags, "paid_rewards", lambda packed: packed),
             (ledger, "SRC", script), (ledger, "run_functions", ledger_frames),
-            (opening, "ROOT", root), (land, "SRC", script),
+            (opening, "ROOT", root), (captain, "CAPTAIN_SCRIPT", script), (land, "SRC", script),
             (sea, "SRC", script), (garrison, "SRC", script), (supply_tech, "SRC", script), (companies, "SRC", script), (careers, "SRC", folder),
             (history, "SRC", script), (history, "run_functions", history_after_boot),
         ):
             stack.enter_context(patch.object(module, name, value))
         result = unittest.TextTestRunner(verbosity=2).run(suite)
-    if not result.wasSuccessful() or result.testsRun != 26 or result.skipped:
+    if not result.wasSuccessful() or result.testsRun != 27 or result.skipped:
         raise ValueError("packed control regression failed")
     return actual
 
@@ -117,4 +122,4 @@ if __name__ == "__main__":
         sha = check(args.candidate, args.sha256)
     except (OSError, ValueError) as error:
         parser.exit(1, str(error) + "\n")
-    print(f"26 modeled packed-script checks passed: {sha}. Native Reforged not run.")
+    print(f"27 modeled packed-script checks passed: {sha}. Native Reforged not run.")
