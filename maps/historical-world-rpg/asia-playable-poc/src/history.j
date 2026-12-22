@@ -62,7 +62,7 @@ function WC3Poc_HistoryTick takes nothing returns nothing
             set WC3PocHistoryUntil[n] = WC3PocCouncilRounds + WC3PocHistoryDuration[n]
             set WC3PocGazetteAskNow[k] = WC3PocGazetteAskNow[k] + WC3PocHistoryAsk[n]
             set WC3PocGazetteBidNow[k] = WC3PocGazetteBidNow[k] + WC3PocHistoryBid[n]
-            call WC3Poc_WorldAnnounce("Chronicle milestone: " + WC3PocHistoryTitle[n] + ". Use -chronicle to see what happened.")
+            call WC3Poc_WorldAnnounce("Chronicle milestone: " + WC3PocHistoryTitle[n] + ". Open Dated chronicle in your captain's logbook.")
         elseif WC3PocHistoryUntil[n] != 0 and WC3PocCouncilRounds >= WC3PocHistoryUntil[n] then
             set WC3PocHistoryUntil[n] = 0
             set WC3PocGazetteAskNow[k] = WC3PocGazetteAskNow[k] - WC3PocHistoryAsk[n]

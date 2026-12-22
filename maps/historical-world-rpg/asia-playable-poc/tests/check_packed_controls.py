@@ -59,6 +59,8 @@ def check(candidate, expected_sha):
     captain_action.packed_candidate = True
     service_order = yard.OriginalYardRuntime("test_open_from_actual_order_only_and_preserve_exact_actor")
     service_order.packed_candidate = True
+    history_choice = history.HistoryTests("test_exact_prior_world_choice_changes_later_history_once")
+    history_choice.packed_locale = True
     suite = unittest.TestSuite([
         legacy_supply,
         service_order,
@@ -74,7 +76,7 @@ def check(candidate, expected_sha):
         bags.PaidBagCellRuntime("test_full_owned_bag_is_not_confused_with_empty_locked_bag"),
         bags.PaidBagCellRuntime("test_paid_unlock_before_store_and_sixth_bag_final_cell_does_not_touch_gear"),
         ledger.StarterLedgerMenuTests("test_confirmation_survives_only_the_original_contract_generation"),
-        history.HistoryTests("test_exact_prior_world_choice_changes_later_history_once"),
+        history_choice,
         history.HistoryTests("test_recovery_effect_is_one_time_and_needs_current_occupation"),
         opening.StarterShipIntegration("test_only_exact_original_ship_gets_a_first_selection_pin"),
         opening.StarterShipIntegration("test_first_lead_uses_own_origin_and_a_live_open_wharf"),

@@ -169,6 +169,11 @@ class HistoryTests(unittest.TestCase):
             tick()
             self.assertEqual(state["WC3PocHistoryOutcome"][1],result[0])
             self.assertEqual(len(announcements),1)
+            self.assertNotIn("-chronicle", announcements[0])
+            if getattr(self, "packed_locale", False):
+                self.assertIn("「航海日誌」選擇「年代大事記」", announcements[0])
+            else:
+                self.assertIn("Open Dated chronicle in your captain's logbook", announcements[0])
             state["WC3PocCouncilRounds"] = 606
             tick()
             self.assertEqual((state["WC3PocGazetteAskNow"][100],state["WC3PocGazetteBidNow"][100]),(0,0))
