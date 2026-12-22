@@ -177,6 +177,6 @@ function WC3Poc_AccordStatus takes player p, integer f returns nothing
             set other = other + 1
         endloop
         call WC3Poc_Say(p, "Visit another seat in peacetime: -pact trade (70 gold, 10 lumber) or -pact nonaggression (85 gold, 12 lumber).")
-        call WC3Poc_Say(p, "In an accord's final 3 rounds use -pact renewtrade or -pact renewnonaggression at that foreign seat. Same fee; remaining rounds are kept.")
+        call WC3Poc_Say(p, "In the final 3 rounds, visit the same foreign council and choose Renew trade accord or Renew non-aggression. The fee is unchanged and remaining rounds carry over.")
     endif
 endfunction

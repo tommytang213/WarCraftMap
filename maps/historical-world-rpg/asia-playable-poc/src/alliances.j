@@ -115,9 +115,9 @@ function WC3Poc_AllianceStatus takes player p, integer f returns nothing
     local integer partner = WC3Poc_AllyOf(f)
     if partner != 0 then
         call WC3Poc_Say(p, "Defensive ally: " + WC3PocFactionName[partner] + " | Rounds left: " + I2S(WC3PocFactionAllyUntil[f] - WC3PocCouncilRounds) + " | Relief still available from ally: " + I2S(4 - WC3PocFactionAidSpent[partner]) + ".")
-        call WC3Poc_Say(p, "In the final 4 rounds use -pact renewalliance at home (65 gold, 10 lumber). Spent relief stays spent.")
+        call WC3Poc_Say(p, "In the final 4 rounds, choose Renew defensive alliance at your home council (65 gold, 10 lumber). Spent relief stays spent.")
         call WC3Poc_Say(p, "At your own seat in peacetime: -pact endalliance. Withdrawal ends relief in both directions.")
     else
-        call WC3Poc_Say(p, "No defensive ally. Visit a non-rival faction seat and use -pact ally to sign for 105 gold and 15 lumber.")
+        call WC3Poc_Say(p, "No defensive ally. Visit a non-rival faction's council at its seat and choose Sign defensive alliance (105 gold, 15 lumber).")
     endif
 endfunction
