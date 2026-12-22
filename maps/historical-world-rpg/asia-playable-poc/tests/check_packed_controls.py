@@ -16,6 +16,7 @@ import test_history_runtime as history
 import test_legacy_post_provision as garrison
 import test_legacy_supply_tech as supply_tech
 import test_naval_screen_runtime as sea
+import test_original_ship_dock as dock
 import test_original_starter_ships as opening
 import test_original_captain_action as captain
 import test_paid_bag_cells as bags
@@ -81,6 +82,7 @@ def check(candidate, expected_sha):
         companies.CompanyWarRuntimeTests("test_local_warehouse_donation_stocks_real_campaign_and_preserves_bonded_lots"),
     ])
     suite.addTests(unittest.defaultTestLoader.loadTestsFromTestCase(careers.CareerRuntimeTests))
+    suite.addTests(unittest.defaultTestLoader.loadTestsFromTestCase(dock.OriginalShipDockTests))
     with tempfile.TemporaryDirectory() as tmp, ExitStack() as stack:
         root = Path(tmp)
         folder = root / "src"
@@ -103,13 +105,13 @@ def check(candidate, expected_sha):
             (bags, "SRC", folder), (bags, "paid_custody", lambda packed, *_: packed),
             (bags, "paid_rewards", lambda packed: packed),
             (ledger, "SRC", script), (ledger, "run_functions", ledger_frames),
-            (opening, "ROOT", root), (captain, "CAPTAIN_SCRIPT", script), (land, "SRC", script),
+            (opening, "ROOT", root), (dock, "SRC", script), (captain, "CAPTAIN_SCRIPT", script), (land, "SRC", script),
             (sea, "SRC", script), (garrison, "SRC", script), (supply_tech, "SRC", script), (companies, "SRC", script), (careers, "SRC", folder),
             (history, "SRC", script), (history, "run_functions", history_after_boot),
         ):
             stack.enter_context(patch.object(module, name, value))
         result = unittest.TextTestRunner(verbosity=2).run(suite)
-    if not result.wasSuccessful() or result.testsRun != 28 or result.skipped:
+    if not result.wasSuccessful() or result.testsRun != 31 or result.skipped:
         raise ValueError("packed control regression failed")
     return actual
 
@@ -123,4 +125,4 @@ if __name__ == "__main__":
         sha = check(args.candidate, args.sha256)
     except (OSError, ValueError) as error:
         parser.exit(1, str(error) + "\n")
-    print(f"28 modeled packed-script checks passed: {sha}. Native Reforged not run.")
+    print(f"31 modeled packed-script checks passed: {sha}. Native Reforged not run.")
