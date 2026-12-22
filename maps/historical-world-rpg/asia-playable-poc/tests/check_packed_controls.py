@@ -53,6 +53,7 @@ def check(candidate, expected_sha):
         ledger.StarterLedgerMenuTests("test_confirmation_survives_only_the_original_contract_generation"),
         history.HistoryTests("test_exact_prior_world_choice_changes_later_history_once"),
         history.HistoryTests("test_recovery_effect_is_one_time_and_needs_current_occupation"),
+        opening.StarterShipIntegration("test_only_exact_original_ship_gets_a_first_selection_pin"),
         opening.StarterShipIntegration("test_first_ashore_hint_uses_real_contact_and_no_quest_mutation"),
         land.FrontRationTests("test_supply_uses_real_surplus_and_never_overdraws_or_refreshes_a_war"),
         sea.NavalScreenTests("test_native_screen_settles_only_for_exact_armed_hull_without_commissioned_xp"),
@@ -85,7 +86,7 @@ def check(candidate, expected_sha):
         ):
             stack.enter_context(patch.object(module, name, value))
         result = unittest.TextTestRunner(verbosity=2).run(suite)
-    if not result.wasSuccessful() or result.testsRun != 20 or result.skipped:
+    if not result.wasSuccessful() or result.testsRun != 21 or result.skipped:
         raise ValueError("packed control regression failed")
     return actual
 
@@ -99,4 +100,4 @@ if __name__ == "__main__":
         sha = check(args.candidate, args.sha256)
     except (OSError, ValueError) as error:
         parser.exit(1, str(error) + "\n")
-    print(f"20 modeled packed-script checks passed: {sha}. Native Reforged not run.")
+    print(f"21 modeled packed-script checks passed: {sha}. Native Reforged not run.")
