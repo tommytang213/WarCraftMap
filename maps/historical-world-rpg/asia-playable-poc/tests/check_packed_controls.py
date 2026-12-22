@@ -17,6 +17,7 @@ import test_legacy_post_provision as garrison
 import test_legacy_supply_tech as supply_tech
 import test_naval_screen_runtime as sea
 import test_original_ship_dock as dock
+import test_original_yard_runtime as yard
 import test_original_starter_ships as opening
 import test_original_captain_action as captain
 import test_paid_bag_cells as bags
@@ -56,8 +57,12 @@ def check(candidate, expected_sha):
     captain_action = captain.OriginalCaptainAction(
         "test_native_cast_opens_only_selected_original_captains_existing_inventory")
     captain_action.packed_candidate = True
+    service_order = yard.OriginalYardRuntime("test_open_from_actual_order_only_and_preserve_exact_actor")
+    service_order.packed_candidate = True
     suite = unittest.TestSuite([
         legacy_supply,
+        service_order,
+        yard.OriginalYardRuntime("test_original_alliance_is_checked_at_use_and_yard_type_and_handle_are_exact"),
         starter_at_sea,
         captain_action,
         service.ExactLocalSelection("test_duplicates_other_players_and_death_do_not_erase_the_remaining_visitors"),
@@ -97,7 +102,7 @@ def check(candidate, expected_sha):
             "test_generated_boot_is_single_use_and_stops_after_interrupted_phase")
         boot_runtime.packed_boot_script = script
         suite.addTest(boot_runtime)
-        for name in ("civic", "world_services", "panel", "panel_nonmodal", "satchel_custody",
+        for name in ("civic", "ports", "world_services", "panel", "panel_nonmodal", "satchel_custody",
                      "satchel_bags", "satchel_paid_cells", "satchel_rewards", "warehouse", "politics", "progression"):
             (folder / (name + ".j")).symlink_to(script)
         for module, name, value in (
@@ -105,13 +110,13 @@ def check(candidate, expected_sha):
             (bags, "SRC", folder), (bags, "paid_custody", lambda packed, *_: packed),
             (bags, "paid_rewards", lambda packed: packed),
             (ledger, "SRC", script), (ledger, "run_functions", ledger_frames),
-            (opening, "ROOT", root), (dock, "SRC", script), (captain, "CAPTAIN_SCRIPT", script), (land, "SRC", script),
+            (opening, "ROOT", root), (yard, "ROOT", root), (dock, "SRC", script), (captain, "CAPTAIN_SCRIPT", script), (land, "SRC", script),
             (sea, "SRC", script), (garrison, "SRC", script), (supply_tech, "SRC", script), (companies, "SRC", script), (careers, "SRC", folder),
             (history, "SRC", script), (history, "run_functions", history_after_boot),
         ):
             stack.enter_context(patch.object(module, name, value))
         result = unittest.TextTestRunner(verbosity=2).run(suite)
-    if not result.wasSuccessful() or result.testsRun != 31 or result.skipped:
+    if not result.wasSuccessful() or result.testsRun != 33 or result.skipped:
         raise ValueError("packed control regression failed")
     return actual
 
@@ -125,4 +130,4 @@ if __name__ == "__main__":
         sha = check(args.candidate, args.sha256)
     except (OSError, ValueError) as error:
         parser.exit(1, str(error) + "\n")
-    print(f"31 modeled packed-script checks passed: {sha}. Native Reforged not run.")
+    print(f"33 modeled packed-script checks passed: {sha}. Native Reforged not run.")

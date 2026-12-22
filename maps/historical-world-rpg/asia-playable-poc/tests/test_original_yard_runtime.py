@@ -29,7 +29,7 @@ class OriginalYardRuntime(unittest.TestCase):
 
     def test_open_from_actual_order_only_and_preserve_exact_actor(self):
         event = {"order": 1, "actor": "old hull", "target": "Ming yard", "in_service_range": True}
-        opens, bank = [], []
+        opens, bank, markets = [], [], []
         registered = {"Ming yard":1,"outfitter":2,"quest contact":3,"wharf":4,"school":5,"muster":6,"council":7}
         def world_open(*args):
             if event["in_service_range"]:
@@ -41,6 +41,7 @@ class OriginalYardRuntime(unittest.TestCase):
             "OrderId": lambda _: 1, "WC3Poc_WorldSiteAt": lambda u: registered.get(u,0),
             "WC3Poc_WorldOpen": world_open,
             "WC3Poc_InspectOriginalBank": lambda *args: bank.append(args), "WC3PocWorldLive": True,
+            "WC3Poc_InspectLegacyMarket": lambda *args: bool(args[-1] == "legacy market" and not markets.append(args)),
         }
         run_functions(g, [(ROOT / "src/world_services.j", "WC3Poc_WorldServiceOrder")])
         use=g["WC3Poc_WorldServiceOrder"]
@@ -62,6 +63,11 @@ class OriginalYardRuntime(unittest.TestCase):
         event["target"]="native bank"
         use()
         self.assertEqual(bank,[(7,"old hull","native bank")])
+        if getattr(self, "packed_candidate", False):
+            event["target"]="legacy market"
+            use()
+            self.assertEqual(markets,[(7,"old hull","legacy market")])
+            self.assertEqual(bank,[(7,"old hull","native bank")])
         g["WC3PocWorldLive"]=False
         use()
         self.assertEqual(len(bank),1)
