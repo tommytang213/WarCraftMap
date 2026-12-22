@@ -127,14 +127,14 @@ function WC3Poc_FaithBoard takes player p, integer i, integer port returns nothi
         set n = n + 1
     endloop
     if host != 0 then
-        call WC3Poc_Say(p, WC3PocFaithName[host] + " meets here. Enroll or support with 5 local trust. -faith join / switch / support / leave.")
+        call WC3Poc_Say(p, WC3PocFaithName[host] + " meets here. With 5 local trust, use the affiliation buttons to join, switch or support. You may also choose Leave your current affiliation.")
     endif
-    call WC3Poc_Say(p, "At an open faction seat: -faith sponsor 1 (schools) or 2 (shrines). Use -faith withdraw 1 or 2 to end a grant. Recent changes: -faith history.")
+    call WC3Poc_Say(p, "At your open faction seat, use Sponsor or Withdraw for schools or shrines. Choose View affiliation history for recent changes.")
     if port > 0 and port == WC3PocFreePort[i] and WC3Poc_CommonwealthGoverns(i, port) then
         if WC3PocFaithCivicGrant[i] then
             call WC3Poc_Say(p, "Your civic grant is funded. It contributes influence for both networks while the capital is stable.")
         endif
-        call WC3Poc_Say(p, "Capital policy: -faith civic funds both networks (9 public credits); -faith civic end withdraws support.")
+        call WC3Poc_Say(p, "At your capital, choose Fund both networks (9 public gold) or End the commonwealth faith grant.")
     endif
         // @FAITH_HELP@
 endfunction
