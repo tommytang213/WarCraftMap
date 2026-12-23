@@ -427,6 +427,12 @@ function WC3Poc_NativeQuestNumber takes integer raw returns integer
         return 4
     elseif raw == 'ZQL5' then
         return 5
+    elseif raw == 'ZQL6' then
+        return 6
+    elseif raw == 'ZQL7' then
+        return 7
+    elseif raw == 'ZQL8' then
+        return 8
     endif
     return 0
 endfunction
@@ -576,7 +582,7 @@ endfunction
 function WC3Poc_NativeServiceRole takes integer raw returns integer
     if raw == 'ZQTK' or WC3Poc_NativeQuestNumber(raw) > 0 then
         return WC3PocWorldQuest
-    elseif WC3Poc_NativeEscortNumber(raw) > 0 or WC3Poc_NativeWarehouseNumber(raw) != 0 or WC3Poc_NativeBookNumber(raw) > 0 or WC3Poc_NativeMarketNumber(raw) != 0 or raw == 'ZQFD' or raw == 'ZQFB' or raw == 'ZQFR' or raw == 'ZQBU' or raw == 'ZQSE' or raw == 'ZQWH' or raw == 'ZQCH' or raw == 'ZQHD' then
+    elseif WC3Poc_NativeEscortNumber(raw) > 0 or WC3Poc_NativeWarehouseNumber(raw) != 0 or WC3Poc_NativeBookNumber(raw) > 0 or WC3Poc_NativeMarketNumber(raw) != 0 or raw == 'ZQFD' or raw == 'ZQFB' or raw == 'ZQFR' or raw == 'ZQBU' or raw == 'ZQSE' or raw == 'ZQWH' or raw == 'ZQCH' or raw == 'ZQHD' or raw == 'ZQIR' or raw == 'ZQST' then
         return WC3PocWorldWharf
     elseif raw == 'ZQYD' or raw == 'ZQSD' or raw == 'ZQRP' or WC3Poc_NativeFittingNumber(raw) > 0 or WC3Poc_NativeCommissionNumber(raw) > 0 or WC3Poc_NativeSurveyNumber(raw) > 0 then
         return WC3PocWorldYard
@@ -619,8 +625,10 @@ function WC3Poc_NativeServiceAction takes integer raw returns integer
         return 12
     elseif raw == 'ZQFA' then
         return 13
-    elseif raw == 'ZQCM' then
+    elseif raw == 'ZQCM' or raw == 'ZQIR' then
         return 14
+    elseif raw == 'ZQST' then
+        return 15
     endif
     return 0
 endfunction
@@ -1657,6 +1665,14 @@ function WC3Poc_NativeQuestAction takes player p, integer i, integer site, unit 
     if i < 0 or i >= 12 or GetPlayerId(p) != i then
         return false
     endif
+    if action >= 6 and action <= 8 then
+        if not WC3Poc_NativeQuestReady(p, i, site, actor) or WC3PocWorldBoundSite[i] != site or WC3PocWorldBoundActor[i] != actor or not IsUnitType(actor, UNIT_TYPE_HERO) or WC3PocBackground[i] != 0 then
+            call WC3Poc_Say(p, "請帶自己的船長來選擇一次開局出身。")
+            return false
+        endif
+        call WC3Poc_ChooseOrigin(p, action - 5)
+        return WC3PocBackground[i] == action - 5
+    endif
     if not WC3Poc_NativeQuestReady(p, i, site, actor) or WC3PocWorldBoundSite[i] != site or WC3PocWorldBoundActor[i] != actor or story <= 0 or story > WC3PocStoryCount or (branch != 0 and branch != story * 2 and branch != story * 2 + 1) then
         call WC3Poc_NativeQuestClear(i)
         call WC3Poc_Say(p, "請先到實際聯絡人處查看可接辦的故事。")
@@ -2308,6 +2324,9 @@ function WC3Poc_NativeServiceSetup takes unit contact returns nothing
         call AddItemToStock(contact, 'ZQL3', 1, 1)
         call AddItemToStock(contact, 'ZQL4', 1, 1)
         call AddItemToStock(contact, 'ZQL5', 1, 1)
+        call AddItemToStock(contact, 'ZQL6', 1, 1)
+        call AddItemToStock(contact, 'ZQL7', 1, 1)
+        call AddItemToStock(contact, 'ZQL8', 1, 1)
     elseif role == WC3PocWorldWharf and (WC3PocNativeMarketMode[site] == 2 or WC3PocNativeMarketMode[site] == -2) then
         call WC3Poc_NativeWarehouseStock(contact, WC3PocNativeMarketMode[site])
     elseif role == WC3PocWorldWharf and WC3PocNativeMarketMode[site] != 0 then
@@ -2317,6 +2336,10 @@ function WC3Poc_NativeServiceSetup takes unit contact returns nothing
         call WC3Poc_NativeEscortStock(contact, WC3PocWorldPort[site])
         call AddItemToStock(contact, 'ZQFD', 1, 1)
         call AddItemToStock(contact, 'ZQFB', 1, 1)
+        call AddItemToStock(contact, 'ZQCH', 1, 1)
+        call AddItemToStock(contact, 'ZQHD', 1, 1)
+        call AddItemToStock(contact, 'ZQIR', 1, 1)
+        call AddItemToStock(contact, 'ZQST', 1, 1)
     elseif role == WC3PocWorldYard and WC3PocNativeMarketMode[site] == 7 then
         call AddItemToStock(contact, 'ZYS1', 1, 1)
         call AddItemToStock(contact, 'ZYS2', 1, 1)
@@ -2354,6 +2377,11 @@ function WC3Poc_NativeServiceSetup takes unit contact returns nothing
         call AddItemToStock(contact, 'ZQV4', 1, 1)
         call AddItemToStock(contact, 'ZQV5', 1, 1)
         call AddItemToStock(contact, 'ZQV6', 1, 1)
+        call AddItemToStock(contact, 'ZQCO', 1, 1)
+        call AddItemToStock(contact, 'ZQDI', 1, 1)
+        call AddItemToStock(contact, 'ZQRE', 1, 1)
+        call AddItemToStock(contact, 'ZQOR', 1, 1)
+        call AddItemToStock(contact, 'ZQCM', 1, 1)
     elseif role == WC3PocWorldSchool then
         call WC3Poc_NativeSchoolStock(contact, WC3PocWorldPort[site])
     elseif role == WC3PocWorldMuster then

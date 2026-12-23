@@ -15,6 +15,7 @@ class NativeQuestTests(unittest.TestCase):
         self.f.positions.update({f"npc{p}":p for p in range(1,12)})
         self.site={p:f"npc{p}" for p in range(1,12)}
         g.update(WC3PocWorldLive=True,WC3PocQuestNpcReady=True,WC3PocPortCount=11,WC3PocStoryCount=263,
+            WC3PocBackground=defaultdict(int),WC3PocPortRespect=defaultdict(int),WC3PocCouncilRounds=100,
             WC3PocQuestNpcUnit=self.site,WC3PocQuestNpcPort=defaultdict(int),
             WC3PocWorldPort={p:p for p in range(1,12)},WC3PocWorldSite=self.site,
             WC3PocWorldRole={p:1 for p in range(1,12)},WC3PocWorldQuest=1,WC3PocWorldYard=3,WC3PocWorldCouncil=4,WC3PocWorldOutfitter=7,
@@ -33,10 +34,24 @@ class NativeQuestTests(unittest.TestCase):
         for f in ("Site","Story","Branch","Action","Gold","Wood"):g["WC3PocNativeQuest"+f]=defaultdict(int)
         g["WC3PocCurrentStory"].update({0:self.n,1:self.n})
         run_functions(g,[(SRC/"ports.j","WC3Poc_QuestNpc"+n) for n in ("Near","SessionPort")]+
-                     [(SRC/"world_services.j","WC3Poc_WorldActorAllowed"),
+                     [(SRC/"politics.j","WC3Poc_ChooseOrigin"),(SRC/"world_services.j","WC3Poc_WorldActorAllowed"),
                       (SRC/"ports.j","WC3Poc_StoryCompletionCue"),(SRC/"routes.j","WC3Poc_RouteStory")]+
                      [(SRC/"world_native_contacts.j","WC3Poc_NativeQuest"+n) for n in ("Number","Ready","Clear","Maintain","Action")])
         self.click=lambda action,p=0,site=3,actor="p0b":g["WC3Poc_NativeQuestAction"](p,p,site,actor,action)
+
+    def test_late_background_is_native_once_only_and_exact_hero(self):
+        g=self.g
+        self.assertFalse(self.click(6))  # vessel is not the player's captain
+        self.assertEqual(g["WC3PocBackground"][0],0)
+        self.move(3,"p0a")
+        g["IsUnitType"]=lambda u,t:u=="p0a" and t=="hero"
+        self.assertTrue(self.click(7,actor="p0a"))
+        self.assertEqual(g["WC3PocBackground"][0],2)
+        self.assertEqual(self.f.costs,[(0,-18,-15)])
+        self.assertEqual(g["WC3PocPortRespect"][6],2)
+        self.assertFalse(self.click(8,actor="p0a"))
+        self.assertEqual(self.f.costs,[(0,-18,-15)])
+        self.assertEqual(g["WC3PocBackground"][0],2)
 
     def choose(self,side=1):
         a=4+side

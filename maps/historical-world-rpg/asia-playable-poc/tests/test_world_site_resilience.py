@@ -93,8 +93,8 @@ class WorldSiteResilience(unittest.TestCase):
         state["valid"]=False
         self.assertFalse(ready(0,0,1,"starter"))
         state["valid"]=True
-        g["WC3PocCouncilRounds"]=3
-        self.assertFalse(ready(0,0,1,"starter"))
+        g["WC3PocCouncilRounds"]=100
+        self.assertTrue(ready(0,0,1,"starter"))
         g["WC3PocCouncilRounds"]=1
         g["WC3PocBackground"][0]=2
         self.assertFalse(ready(0,0,1,"starter"))
@@ -193,6 +193,7 @@ class WorldContextDispatch(unittest.TestCase):
         self.g = dict(
             GetPlayerId=int, WC3PocWorldDispatchPlayer=0, WC3PocWorldDispatchButton="trade",
             WC3PocWorldContextPage={0:"wharf",1:"other"}, WC3PocUiPage={0:"wharf",1:"other"},
+            WC3PocHarborPanel={0:"journal",1:"other journal"},WC3PocLogbookDetails={0:"details",1:"other details"},
             WC3PocWorldContextSite={0:3}, WC3PocWorldBoundSite={0:3},
             WC3PocWorldContextActor={0:"hull"}, WC3PocWorldBoundActor={0:"hull"},
             WC3PocWorldSite={3:"wharf"}, WC3PocCivicSelectionCount={0:1,1:1},

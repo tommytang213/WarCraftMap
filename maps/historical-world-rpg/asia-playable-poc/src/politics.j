@@ -391,8 +391,8 @@ function WC3Poc_ChooseOrigin takes player p, integer kind returns nothing
     local integer i = GetPlayerId(p)
     if WC3PocBackground[i] != 0 then
         call WC3Poc_Say(p, "Your starting background is already recorded.")
-    elseif WC3PocCouncilRounds >= 3 then
-        call WC3Poc_Say(p, "Backgrounds must be selected in the first 3 minutes.")
+    elseif kind < 1 or kind > 3 then
+        return
     else
         set WC3PocBackground[i] = kind
         if kind == 1 then
@@ -484,8 +484,8 @@ function WC3Poc_PoliticsBoard takes player p, integer port returns nothing
     local integer i = GetPlayerId(p)
     local integer f = WC3PocAllegiance[i]
     local integer office = WC3PocPoliticalOwner[port]
-    if WC3PocBackground[i] == 0 and WC3PocCouncilRounds < 3 then
-        call WC3Poc_Say(p, "Pick 1 background during the first 3 minutes: -pact merchant (capital), pilot (Ryukyu standing), or factor (Guangzhou standing).")
+    if WC3PocBackground[i] == 0 then
+        call WC3Poc_Say(p, "Choose 1 starting background at a local contact when ready: merchant, pilot, or factor.")
     endif
     if f == 0 then
         call WC3Poc_Say(p, "No political commission. Remain neutral, or use -pact join at a faction seat with 5 local trust.")
@@ -759,7 +759,7 @@ function WC3Poc_PoliticsChat takes nothing returns nothing
 endfunction
 
 function WC3Poc_PoliticsIntro takes nothing returns nothing
-    call WC3Poc_WorldAnnounce("Choose your starting background in the first 3 minutes. Visit a wharf and choose Choose a starting background.")
+    call WC3Poc_WorldAnnounce("Bring your captain to the town contact marked ! and choose a starting background. No time limit.")
     call DestroyTimer(GetExpiredTimer())
 endfunction
 

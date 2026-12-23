@@ -37,10 +37,10 @@ def run_functions(namespace, routines):
             if not line or line.startswith("//"):
                 continue
             if line.startswith("local "):
-                data = re.fullmatch(r"local (integer|boolean|unit|item|real|string|player|dialog|button|group|framehandle) (\w+)(?: = (.+))?", line)
+                data = re.fullmatch(r"local (integer|boolean|unit|item|real|string|player|dialog|button|group|framehandle|texttag) (\w+)(?: = (.+))?", line)
                 if not data:
                     raise ValueError(line)
-                defaults = {"integer": "0", "boolean": "False", "unit": "None", "item": "None", "player": "None", "dialog": "None", "button": "None", "group": "None", "framehandle": "None", "real": "0.0", "string": "''"}
+                defaults = {"integer": "0", "boolean": "False", "unit": "None", "item": "None", "player": "None", "dialog": "None", "button": "None", "group": "None", "framehandle": "None", "texttag": "None", "real": "0.0", "string": "''"}
                 line = f"{data[2]} = {data[3] or defaults[data[1]]}"
             elif line.startswith(("set ", "call ")):
                 line = line.split(" ", 1)[1]

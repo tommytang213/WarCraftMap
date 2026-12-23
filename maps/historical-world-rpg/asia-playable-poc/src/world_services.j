@@ -235,7 +235,7 @@ endfunction
 
 // The actual wharf offers an early background without opening faction business at sea.
 function WC3Poc_WorldOriginReady takes player p, integer i, integer site, unit actor returns boolean
-    return i >= 0 and i < 12 and GetPlayerId(p) == i and WC3PocWorldRole[site] == WC3PocWorldWharf and WC3PocBackground[i] == 0 and WC3PocCouncilRounds < 3 and WC3Poc_WorldActorAllowed(p, site, actor)
+    return i >= 0 and i < 12 and GetPlayerId(p) == i and WC3PocWorldRole[site] == WC3PocWorldWharf and WC3PocBackground[i] == 0 and WC3Poc_WorldActorAllowed(p, site, actor)
 endfunction
 
 // A moored visitor can consult the working yard through the wharf. This
@@ -762,6 +762,7 @@ function WC3Poc_StarterCaptainLead takes player p, integer i, unit captain retur
     local unit contact = null
     local integer site = 0
     local integer vendor = 1
+    local texttag marker = null
     if i < 0 or i >= 6 or GetPlayerId(p) != i or WC3PocStarterCaptainLeadSeen[i] or not WC3PocWorldLive or WC3PocCurrentBranch[i] != 0 or captain == null or captain != WC3PocStarterCaptain[i] or GetOwningPlayer(captain) != p or not WC3Poc_PortVisitorValid(captain) then
         return
     endif
@@ -772,8 +773,19 @@ function WC3Poc_StarterCaptainLead takes player p, integer i, unit captain retur
     set contact = WC3PocQuestNpcUnit[port]
     set site = WC3Poc_WorldSiteAt(contact)
     if site > 0 and WC3PocWorldRole[site] == WC3PocWorldQuest and WC3PocWorldPort[site] == port then
-        call PingMinimapForPlayer(p, GetUnitX(contact), GetUnitY(contact), 5.0)
-        call WC3Poc_Say(p, WC3PocPortName[port] + " | " + WC3PocWorldName[site] + ": " + "Bring your captain to the marked contact for local work.")
+        call PingMinimapForPlayer(p, GetUnitX(contact), GetUnitY(contact), 8.0)
+        set marker = CreateTextTag()
+        if marker != null then
+            call SetTextTagText(marker, "!", 0.018)
+            call SetTextTagColor(marker, 255, 216, 72, 255)
+            call SetTextTagPosUnit(marker, contact, 80.0)
+            call SetTextTagPermanent(marker, false)
+            call SetTextTagLifespan(marker, 30.0)
+            call SetTextTagFadepoint(marker, 25.0)
+            call SetTextTagVisibility(marker, GetLocalPlayer() == p)
+        endif
+        set marker = null
+        call WC3Poc_Say(p, WC3PocPortName[port] + " | " + WC3PocWorldName[site] + ": " + "Bring your captain to the marked ! contact. Choose a background or talk about local work.")
         // The first actual port can also point the hero to its outfitter.
         // Keep the quest marker; this is a local direction, not a purchase.
         if WC3Poc_PoliticalTradeOpen(p, port) then
@@ -819,6 +831,9 @@ function WC3Poc_WorldSelect takes nothing returns nothing
     local integer site = WC3Poc_WorldSiteAt(target)
     local unit visitor = null
     if i >= 0 and i < 12 then
+        if site > 0 and WC3PocUiPage[i] != null and (WC3PocUiPage[i] == WC3PocHarborPanel[i] or WC3PocUiPage[i] == WC3PocLogbookDetails[i]) then
+            call WC3Poc_UiDisplay(p, WC3PocUiPage[i], false)
+        endif
         // Native selection is still available while a contact panel is open.
         // Leaving the contact or its visitor should close that panel without
         // interrupting an unrelated page (for example, the logbook).

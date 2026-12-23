@@ -13,16 +13,16 @@ class NativeServiceIconTests(unittest.TestCase):
         cls.assets=assets_for(cls.dispatches)
     def test_every_stock_token_has_icon_and_all_new_art_is_distinct(self):
         self.assertEqual(set(self.icons),set(SERVICE_LABELS))
-        self.assertEqual(len(self.icons),151)
-        self.assertEqual(len(self.assets),46)
-        self.assertEqual(len(set(self.assets.values())),46)
+        self.assertEqual(len(self.icons),189)
+        self.assertEqual(len(self.assets),76)
+        self.assertEqual(len(set(self.assets.values())),76)
     def test_card_choices_and_identical_commodity_semantics(self):
         groups=[
             [f"ZQB{n}" for n in range(1,7)]+["ZQOF"],
             [f"ZQN{n}" for n in range(1,7)],
             [f"ZQS{n}" for n in range(1,10)]+["ZQSA","ZQSC"],
             [f"ZQM{n}" for n in range(1,10)]+[f"ZQC{n}" for n in range(1,5)],
-            [f"ZQL{n}" for n in range(1,6)]+["ZQTK"],
+            [f"ZQL{n}" for n in range(1,9)]+["ZQTK"],
             [f"ZQV{n}" for n in range(1,7)],
             [f"ZVU{n}" for n in range(1,5)],
             [f"ZVU{n}" for n in range(5,10)]+["ZVUA"],

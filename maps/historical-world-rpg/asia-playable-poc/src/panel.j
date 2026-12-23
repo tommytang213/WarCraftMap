@@ -3735,7 +3735,7 @@ function WC3Poc_DiplomacyShow takes player p, integer i, integer view returns no
             call DialogSetMessage(WC3PocDiplomacyMenu[i], "Captain origins and commissions")
             call WC3Poc_CoastalHonorBoard(p, f)
         endif
-        if WC3PocBackground[i] == 0 and WC3PocCouncilRounds < 3 then
+        if WC3PocBackground[i] == 0 then
             call WC3Poc_DiplomacyAdd(i, 1, "Merchant: 50 gold and 5 lumber")
             call WC3Poc_DiplomacyAdd(i, 2, "Pilot: 18 gold, 15 lumber and 2 Ryukyu trust")
             call WC3Poc_DiplomacyAdd(i, 3, "Factor: 25 gold, 10 lumber and 3 Guangzhou trust")
@@ -5248,8 +5248,8 @@ function WC3Poc_UiInit takes nothing returns nothing
         set escape = null
         return
     endif
-    call BlzFrameSetAbsPoint(WC3PocUiHeading, FRAMEPOINT_TOPRIGHT, 0.779, 0.469)
-    call BlzFrameSetSize(WC3PocUiHeading, 0.287, 0.055)
+    call BlzFrameSetAbsPoint(WC3PocUiHeading, FRAMEPOINT_TOPRIGHT, 0.779, 0.475)
+    call BlzFrameSetSize(WC3PocUiHeading, 0.287, 0.039)
     call BlzFrameSetScale(WC3PocUiHeading, 0.9)
     call BlzFrameSetVisible(WC3PocUiHeading, false)
     set WC3PocUiCover = BlzCreateFrameByType("BACKDROP", "HarborPanelCover", origin, "", 0)
@@ -5260,12 +5260,12 @@ function WC3Poc_UiInit takes nothing returns nothing
         set escape = null
         return
     endif
-    call BlzFrameSetAbsPoint(WC3PocUiCover, FRAMEPOINT_TOPRIGHT, 0.786, 0.477)
-    call BlzFrameSetSize(WC3PocUiCover, 0.302, 0.382)
+    call BlzFrameSetAbsPoint(WC3PocUiCover, FRAMEPOINT_TOPRIGHT, 0.786, 0.507)
+    call BlzFrameSetSize(WC3PocUiCover, 0.302, 0.346)
     call BlzFrameSetTexture(WC3PocUiCover, "UI\\Widgets\\EscMenu\\Human\\human-options-menu-background.blp", 0, true)
     call BlzFrameSetEnable(WC3PocUiCover, false)
-    call BlzFrameSetLevel(WC3PocUiCover, 0)
-    call BlzFrameSetLevel(WC3PocUiHeading, 2)
+    call BlzFrameSetLevel(WC3PocUiCover, 8)
+    call BlzFrameSetLevel(WC3PocUiHeading, 9)
     call BlzFrameSetVisible(WC3PocUiCover, false)
     loop
         exitwhen bank >= 2
@@ -5282,21 +5282,21 @@ function WC3Poc_UiInit takes nothing returns nothing
             endif
             set WC3PocUiButton[bank * 16 + n] = row
             if n < 10 then
-                call BlzFrameSetAbsPoint(row, FRAMEPOINT_TOPRIGHT, 0.780, 0.413 - I2R(n) * 0.027)
+                call BlzFrameSetAbsPoint(row, FRAMEPOINT_TOPRIGHT, 0.780, 0.432 - I2R(n) * 0.027)
                 call BlzFrameSetSize(row, 0.290, 0.027)
                 call BlzFrameSetScale(row, 0.85)
             else
-                call BlzFrameSetAbsPoint(row, FRAMEPOINT_TOPRIGHT, 0.585 + I2R(n - 10) * 0.096, 0.140)
+                call BlzFrameSetAbsPoint(row, FRAMEPOINT_TOPRIGHT, 0.585 + I2R(n - 10) * 0.096, 0.502)
                 call BlzFrameSetSize(row, 0.092, 0.026)
                 if n == 10 then
                     call BlzFrameSetText(row, "Previous controls")
                 elseif n == 11 then
                     call BlzFrameSetText(row, "More controls")
                 else
-                    call BlzFrameSetText(row, "Close harbor panel")
+                    call BlzFrameSetText(row, "Close (Esc)")
                 endif
             endif
-            call BlzFrameSetLevel(row, 3)
+            call BlzFrameSetLevel(row, 10)
             call BlzFrameSetVisible(row, false)
             if BlzTriggerRegisterFrameEvent(pressed, row, FRAMEEVENT_CONTROL_CLICK) == null then
                 call WC3Poc_UiBootAbort(pressed, escape)

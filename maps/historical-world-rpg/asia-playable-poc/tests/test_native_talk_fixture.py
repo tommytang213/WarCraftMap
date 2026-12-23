@@ -158,7 +158,7 @@ class NativeTalkFixture(unittest.TestCase):
         state["listener"] = True
         setup("wharf")
         self.assertEqual(events[:4],[("add","wharf","Aneu"),("add","wharf","Apit"),("listener","wharf"),("pause","wharf",False)])
-        self.assertEqual([event[2] for event in events[4:]],["ZQK1","ZEV1","ZQFD","ZQFB"])
+        self.assertEqual([event[2] for event in events[4:]],["ZQK1","ZEV1","ZQFD","ZQFB","ZQCH","ZQHD","ZQIR","ZQST"])
         self.assertTrue(self.env["WC3PocNativeServiceEnabled"][2])
         count=len(events)
         setup("wharf")
@@ -168,7 +168,7 @@ class NativeTalkFixture(unittest.TestCase):
             setup(name)
             stock=[event[2] for event in events if event[0]=="stock"]
             self.assertTrue(stock)
-            self.assertLessEqual(len(stock),7 if role in (2,7) else 6)
+            self.assertLessEqual(len(stock),9 if role == 1 else (11 if role == 4 else (7 if role in (2,7) else 6)))
             self.assertTrue(all(self.env["WC3Poc_NativeServiceRole"](token)==role for token in stock))
             self.assertTrue(self.env["WC3PocNativeServiceEnabled"][role])
 

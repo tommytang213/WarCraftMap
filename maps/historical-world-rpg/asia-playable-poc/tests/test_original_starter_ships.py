@@ -186,7 +186,7 @@ class StarterShipIntegration(unittest.TestCase):
 
     def test_first_ashore_hint_uses_real_contact_and_no_quest_mutation(self):
         from collections import defaultdict
-        marks, notes = [], []
+        marks, notes, markers = [], [], []
         state = {"port": 0, "contact": None, "owner": 0}
         seen, branch = defaultdict(bool), defaultdict(int)
         env = dict(GetPlayerId=int, WC3PocStarterCaptainLeadSeen=seen, WC3PocWorldLive=True, WC3PocBootComplete=True,
@@ -202,6 +202,11 @@ class StarterShipIntegration(unittest.TestCase):
                    WC3PocWorldPort={1:4,2:1,3:1}, WC3PocWorldCount=3, WC3PocWorldSite={1:"remote",2:"contact",3:"outfitter"},
                    WC3Poc_PoliticalTradeOpen=lambda *_:True,
                    GetUnitX=lambda u:3, GetUnitY=lambda u:4, WC3PocPortName={1:"Guangzhou"},
+                   CreateTextTag=lambda:"marker", SetTextTagText=lambda *_:None, SetTextTagColor=lambda *_:None,
+                   SetTextTagPosUnit=lambda tag,u,height:markers.append((tag,u,height)),
+                   SetTextTagPermanent=lambda *_:None, SetTextTagLifespan=lambda *_:None,
+                   SetTextTagFadepoint=lambda *_:None, GetLocalPlayer=lambda:0,
+                   SetTextTagVisibility=lambda *_:None,
                    WC3PocWorldName={2:"Harbor clerk",3:"Outfitter"}, PingMinimapForPlayer=lambda *a:marks.append(a),
                    WC3Poc_Say=lambda p,s:notes.append(s))
         run_functions(env, [(ROOT/"src/world_services.j","WC3Poc_"+name)
@@ -226,12 +231,13 @@ class StarterShipIntegration(unittest.TestCase):
         tick()
         tick()
         self.assertFalse(seen[1])
-        self.assertEqual(marks,[(0,3,4,5.)])
+        self.assertEqual(marks,[(0,3,4,8.)])
+        self.assertEqual(markers,[("marker","contact",80.)])
         self.assertEqual(branch[0],0)
         self.assertIn("Guangzhou | Harbor clerk",notes[0])
         self.assertEqual(len(notes),2)
         self.assertTrue(notes[1].startswith("Outfitter:"))
-        self.assertEqual(marks,[(0,3,4,5.)])
+        self.assertEqual(marks,[(0,3,4,8.)])
 
     def test_packed_captain_audit_rejects_a_copy_and_a_binding_before_arrival(self):
         from verify_private_candidate import verify_starter_captain_arrival

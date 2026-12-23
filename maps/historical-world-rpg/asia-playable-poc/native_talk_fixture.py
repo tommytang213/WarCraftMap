@@ -127,6 +127,13 @@ for n,label,detail in (
     (4,"預備軍糧","同一征服期只能選一次，18金及兩批公營米糧換取1預備糧。"),
 ):
     SERVICE_LABELS[("ZRR"+str(n)).encode()]=(label,label,detail+"再按確認。")
+SERVICE_LABELS[b"ZQL6"] = ("出身：商人", "商人出身", "一次性開局選擇：獲得50金及5木。沒有時間限制。")
+SERVICE_LABELS[b"ZQL7"] = ("出身：領航員", "領航員出身", "一次性開局選擇：獲得18金、15木及琉球信任2點。沒有時間限制。")
+SERVICE_LABELS[b"ZQL8"] = ("出身：管事", "商行管事出身", "一次性開局選擇：獲得25金、10木及廣州信任3點。沒有時間限制。")
+SERVICE_LABELS[b"ZQIR"] = ("貨物及珍品", "查閱本船貨物與珍品", "帶指定載貨船靠泊，查閱貨物與當地珍品。")
+SERVICE_LABELS[b"ZQST"] = ("港口委託", "查閱入門港口委託", "帶指定旅人或載貨船到碼頭，查看尚未完成的港口委託。")
+from regional_services import extend_region_labels
+extend_region_labels(SERVICE_LABELS)
 TOKENS = tuple(SERVICE_LABELS)
 SUFFIX = ".native-talk-fixture.w3x"
 TITLE = MAP_NAME + "（交談測試）".encode()
@@ -387,6 +394,23 @@ def _build_native(source, output, expected_sha, *, reviewed_candidate=False):
     script = fence_legacy_item_triggers(baseline_script)
     verify_original_bank_witness(script, item_guard=GEAR_IDS + SUPPLY_IDS + TOKENS, compact_item_guard=True)
     script = fixture_script(script, market_sites=True)
+    from opening_ux import patch_opening_ux
+    script = patch_opening_ux(script)
+    from inventory_layout import patch_inventory_layout
+    script = patch_inventory_layout(script)
+    from global_access import patch_global_access
+    script = patch_global_access(script)
+    from native_service_purpose import patch_native_service_purpose
+    script = patch_native_service_purpose(script)
+    from harbor_layout import patch_harbor_layout
+    from harbor_layout_geometry import verify_geometry
+    from native_service_visuals import assets_and_receipt, bind_service_art, append_service_skins
+    from regional_services import patch_regional_services
+    script = patch_harbor_layout(script)
+    verify_geometry(archive, script)
+    role_art, role_rows = assets_and_receipt()
+    script = bind_service_art(script, role_rows)
+    script = patch_regional_services(script)
     verify_native_expression_budget(script)
     verify_order(script)
     dispatches = dispatch_catalog()
@@ -397,10 +421,13 @@ def _build_native(source, output, expected_sha, *, reviewed_candidate=False):
     icons = icon_catalog(SERVICE_LABELS, dispatches)
     private_art = assets_for(dispatches)
     verify_catalog(icons, archive.read(ABILITY_FUNC), private_art)
+    if set(private_art) & set(role_art):
+        raise ValueError("role art path collision")
+    private_art.update(role_art)
     replacements = {
         "war3map.j": script,
         "war3map.w3i": info if reviewed_candidate else info[:12] + TITLE + info[12 + len(MAP_NAME):],
-        "war3map.w3u": archive.read("war3map.w3u"),
+        "war3map.w3u": append_service_skins(archive.read("war3map.w3u"), role_rows, reserved=TOKENS),
         "war3map.w3t": add_service_tokens(archive.read("war3map.w3t"), icons),
     }
     for raw in (BOOK,)+tuple(n[0] for n in ORDERS):

@@ -11,7 +11,7 @@ STD='ReplaceableTextures\\CommandButtons\\'
 PRIVATE='war3mapImported\\HarborTrials\\'
 BASE={
 "ZQTK":"BTNSelectUnit","ZQFR":"BTNTome","ZQBU":"BTNChestOfGold","ZQSE":"BTNSell",
-"ZQWH":"BTNBox","ZQFD":"BTNReturnGoods","ZQFB":"BTNChestOfGold","ZQCH":"BTNFarSight",
+"ZQWH":"BTNBox","ZQFD":"BTNReturnGoods","ZQFB":"BTNChestOfGold","ZQCH":"BTNFarSight","ZQIR":"BTNBox","ZQST":"BTNTomeBrown",
 "ZQHD":"BTNRepairOn","ZQYD":"BTNHumanBuild","ZQRP":"BTNRepairOn","ZQSD":"BTNCommand",
 "ZQCO":"BTNTownHall","ZQDI":"BTNCommand","ZQRE":"BTNDefend","ZQOR":"BTNSteelMelee",
 "ZQFA":"BTNfojiao","ZQCM":"BTNMedallionOfCourage","ZQRS":"BTNTome","ZQCP":"BTNSelectHeroOn",
@@ -27,6 +27,7 @@ BASE={
 "ZQF5":"BTNBox","ZQF6":"BTNScrollOfHaste",
 "ZQL1":"BTNReturnGoods","ZQL2":"BTNDisenchant","ZQL3":"BTNFarSight",
 "ZQL4":"BTNTome","ZQL5":"BTNTomeBrown",
+"ZQL6":"BTNChestOfGold","ZQL7":"BTNFlare","ZQL8":"BTNSelectHeroOn",
 "ZQV1":"BTNTownHall","ZQV2":"BTNHumanBuild","ZQV3":"BTNChestOfGold",
 "ZQV4":"BTNRepairOn","ZQV5":"BTNHammer","ZQV6":"BTNBox",
 "ZVU1":"BTNSelectHeroOn","ZVU2":"BTNSpiritLink","ZVU3":"BTNSelectHeroOff","ZVU4":"BTNChestOfGold",
@@ -49,6 +50,8 @@ def icon_catalog(labels, dispatches):
     for entry in dispatches:
         n=entry["id"]; key="ZQK"+(str(n) if n<10 else chr(65+n-10))
         result[key.encode()]=own(f"order{n}")
+    from regional_services import region_icon_entries
+    result.update(region_icon_entries(PRIVATE,result))
     if set(result)!=set(labels):
         raise ValueError(f"native stock icon coverage: {set(labels)^set(result)}")
     return result
@@ -152,6 +155,8 @@ def assets_for(dispatches):
         put(f"ship{n}",draw("ship",n))
         put(f"good{n}",draw("good",n))
     for entry in dispatches:put(f"order{entry['id']}",draw("good",entry["good"],entry["id"]))
+    from regional_services import region_icon_assets
+    result.update(region_icon_assets(PRIVATE,draw,blp))
     if len(set(result.values()))!=len(result):raise ValueError("duplicate generated icon")
     return result
 
