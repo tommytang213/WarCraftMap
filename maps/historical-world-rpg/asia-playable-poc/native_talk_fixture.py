@@ -411,6 +411,12 @@ def _build_native(source, output, expected_sha, *, reviewed_candidate=False):
     role_art, role_rows = assets_and_receipt()
     script = bind_service_art(script, role_rows)
     script = patch_regional_services(script)
+    from native_shop_runtime import patch_native_shops, extend_shop_selectors
+    script = patch_native_shops(script)
+    from civic_discovery import patch_civic_discovery
+    script = patch_civic_discovery(script)
+    from national_allegiance import patch_national_allegiance
+    script = patch_national_allegiance(script)
     verify_native_expression_budget(script)
     verify_order(script)
     dispatches = dispatch_catalog()
@@ -438,6 +444,7 @@ def _build_native(source, output, expected_sha, *, reviewed_candidate=False):
         if any(raw in archive.read(n) for n in ("war3map.j","war3map.w3a","war3map.w3u","war3map.w3t")):
             raise ValueError("ship command ID collision")
     replacements.update(extend_ship_orders(*(replacements[n] for n in NATIVE_MEMBERS),archive.read("war3map.w3u")))
+    replacements.update(extend_shop_selectors(*(replacements[n] for n in NATIVE_MEMBERS), archive.read("war3map.w3u")))
     payload = replace_members(archive, replacements, native_talk_fixture=not reviewed_candidate, native_service_stock=reviewed_candidate)
     # First validate the original narrow replacements, then append only new
     # namespace-scoped artwork using the existing guarded import packer.

@@ -21,6 +21,12 @@ class JassOrder(unittest.TestCase):
                   b'    call Display("local integer handle") // local integer handle')
         verify_order(good)
 
+    def test_native_source_rejects_literal_escape_in_code(self):
+        for text in [b"call Tick()" + bytes([92]) + b"n    call Monitor()", b"local integer x = 0" + bytes([92]) + b"n    local unit y = null"]:
+            with self.assertRaisesRegex(ValueError, "unexpected backslash outside JASS"):
+                verify_native_expression_budget(text)
+        verify_native_expression_budget(b'call Display("C:' + bytes([92,92]) + b'test") // note ' + bytes([92]) + b"n")
+
     def test_native_expression_budget_rejects_historical_oversized_chain(self):
         long_chain = b" or ".join([b"GetItemTypeId(GetManipulatedItem()) == 'Z000'"] * 165)
         with self.assertRaisesRegex(ValueError, "source-line budget"):

@@ -51,6 +51,9 @@ def verify_native_expression_budget(script):
     """Reject oversized source lines and boolean chains before packing."""
     masked = NON_CODE.sub(lambda m: b" " * len(m[0]), script)
     logical = re.compile(rb"\b(?:and|or)\b")
+    for number, line in enumerate(masked.splitlines(), 1):
+        if bytes([92]) in line:
+            raise ValueError(f"unexpected backslash outside JASS string/comment at line {number}")
     for number, line in enumerate(script.splitlines(), 1):
         if len(line) > MAX_NATIVE_SOURCE_LINE_BYTES:
             raise ValueError(f"native JASS source-line budget exceeded at {number}: {len(line)} bytes")
