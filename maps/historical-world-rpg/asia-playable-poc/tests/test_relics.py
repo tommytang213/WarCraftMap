@@ -51,6 +51,7 @@ class RelicTests(unittest.TestCase):
         s["WC3PocRelicPort"][1] = 1
         s["WC3PocCivicLevel"][1] = 2
         s.update(
+            WC3PocWorldLive=False, WC3PocWorldBoundSite=defaultdict(int), GetPlayerId=int, WC3Poc_LocalPort=lambda _:0,
             WC3Poc_CrewAlive=lambda u, p: u in intellect,
             WC3Poc_FindPort=lambda p, u: port[u],
             WC3Poc_FindPortMatching=lambda p, u, n: n if u is None or port[u] == n else 0,
@@ -63,7 +64,7 @@ class RelicTests(unittest.TestCase):
             GetHeroStr=lambda u, bonus: strength[u],
             SetHeroAgi=lambda *a: None, GetHeroAgi=lambda *a: 0,
         )
-        run_functions(s, [(SOURCE, "WC3Poc_Relic"+name) for name in ("Effect", "MasterStat", "MasterLabel", "SlotStat", "Apply", "Equip", "Refine", "Unequip")])
+        run_functions(s, [(SOURCE, "WC3Poc_Relic"+name) for name in ("Effect", "MasterStat", "MasterLabel", "SlotStat", "Apply", "Equip", "WorkshopReady", "Refine", "Unequip")])
         equip = s["WC3Poc_RelicEquip"]
         equip(0, 0, 1, 1)
         equip(0, 0, 1, 2)
@@ -114,6 +115,56 @@ class RelicTests(unittest.TestCase):
         self.assertEqual((intellect, strength), ({"a": 10, "b": 12}, {"a": 6, "b": 5}))
 
 
+    def test_world_claim_and_refine_require_exact_wharf_visitor_not_bystander(self):
+        s={f"WC3Poc{name}":defaultdict(int) for name in
+           ("RelicWearer RelicOwned RelicAtCrew RelicRefined RelicPort CivicLevel ResearchStage").split()}
+        s.update(WC3PocWorldLive=True, WC3PocWorldBoundSite={0:1}, WC3PocWorldPort={1:1,2:2,3:2},
+                 WC3PocWorldRole={1:2,2:2,3:4}, WC3PocWorldWharf=2,
+                 WC3PocWorldBoundVessel={0:None}, WC3PocWorldBoundCompany={0:None},
+                 WC3PocWorldBoundActor={0:"captain"}, WC3PocPortVisitor={0:"bystander"},
+                 WC3PocCrewUnit=defaultdict(lambda:None), WC3PocRelicName={1:"Jade"},
+                 WC3PocRelicSource={1:"Reward"}, WC3PocPortName={2:"Target"},
+                 WC3Poc_RelicAvailable=lambda *_:True, WC3Poc_PoliticalTradeOpen=lambda *_:True,
+                 WC3Poc_RelicMasterLabel=lambda *_:"Bonus", GetPlayerId=int, WC3Poc_CrewAlive=lambda *_:False,
+                 WC3Poc_RelicEffect=lambda *_:None, WC3Poc_RelicMasterStat=lambda *_:1,
+                 WC3Poc_Say=lambda *_:None)
+        s["WC3PocRelicPort"][1]=2
+        s["WC3PocResearchStage"][0]=3
+        s["WC3PocCivicLevel"][2]=3
+        costs=[]
+        s["WC3Poc_StoryCost"]=lambda p,g,w:costs.append((g,w)) is None
+        s["WC3Poc_FindPortMatching"]=lambda *_:2  # Independent bystander always present.
+        ready=[True]
+        def local(p):
+            s["WC3PocPortVisitor"][p]=s["WC3PocWorldBoundActor"][p] if ready[0] else "bystander"
+            return s["WC3PocWorldPort"][s["WC3PocWorldBoundSite"][p]]
+        s["WC3Poc_LocalPort"]=local
+        run_functions(s, [(SOURCE,"WC3Poc_Relic"+n) for n in ("WorkshopReady","Claim","Refine")])
+        claim,refine=s["WC3Poc_RelicClaim"],s["WC3Poc_RelicRefine"]
+        claim(0,0,1)
+        self.assertFalse(s["WC3PocRelicOwned"][1])
+        s["WC3PocWorldBoundSite"][0]=3  # Same port but not wharf.
+        claim(0,0,1)
+        self.assertFalse(s["WC3PocRelicOwned"][1])
+        s["WC3PocWorldBoundSite"][0]=2
+        ready[0]=False
+        claim(0,0,1)
+        self.assertFalse(s["WC3PocRelicOwned"][1])
+        ready[0]=True
+        claim(0,0,1);claim(0,0,1)
+        self.assertTrue(s["WC3PocRelicOwned"][1])
+        s["WC3PocWorldBoundSite"][0]=1
+        refine(0,0,1)
+        self.assertEqual(costs,[])
+        s["WC3PocWorldBoundSite"][0]=2
+        s["WC3PocWorldBoundVessel"][0]="other ship"
+        refine(0,0,1)
+        self.assertEqual(costs,[])
+        s["WC3PocWorldBoundVessel"][0]=None
+        refine(0,0,1);refine(0,0,1);refine(0,0,1)
+        self.assertEqual(costs,[(65,10),(120,18)])
+        self.assertEqual(s["WC3PocRelicRefined"][1],2)
+
     def test_higher_relic_indices_are_private_and_branch_unlock_is_exact(self):
         s = {f"WC3Poc{name}": defaultdict(int) for name in
              ("RelicGate", "RelicGateKey", "StoryResult", "RelicPort", "RelicOwned", "RelicName", "RelicSource")}
@@ -123,10 +174,11 @@ class RelicTests(unittest.TestCase):
         s["WC3PocRelicName"][14] = "Witness seal"
         s["WC3PocRelicSource"][14] = "First branch"
         s["WC3PocPortName"] = {1: "Guangzhou"}
-        s.update(WC3Poc_FindPortMatching=lambda p, u, n: n, I2S=str,
+        s.update(WC3PocWorldLive=False, WC3PocWorldBoundSite=defaultdict(int), GetPlayerId=int, WC3Poc_LocalPort=lambda _:0,
+                 WC3Poc_FindPortMatching=lambda p, u, n: n, I2S=str,
                  WC3Poc_Say=lambda *_: None, WC3Poc_PoliticalTradeOpen=lambda *_: True,
                  WC3Poc_CommonwealthGoverns=lambda *_: False, WC3Poc_AllyOf=lambda *_: 0)
-        run_functions(s, [(SOURCE, name) for name in ("WC3Poc_RelicAvailable", "WC3Poc_RelicClaim")])
+        run_functions(s, [(SOURCE, name) for name in ("WC3Poc_RelicAvailable", "WC3Poc_RelicWorkshopReady", "WC3Poc_RelicClaim")])
         s["WC3PocStoryResult"][39] = 79
         s["WC3PocStoryResult"][256+39] = 78
         claim = s["WC3Poc_RelicClaim"]

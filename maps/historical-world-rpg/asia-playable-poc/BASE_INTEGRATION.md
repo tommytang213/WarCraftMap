@@ -36,10 +36,12 @@ original script extracts, map objects, or private archives.
 
 This is an integration plan, not a completion receipt. The current build's
 verified source preservation and automated checks do not close the rows above.
-The native witnesses remain evidence to collect for any later in-engine
-verification; they are not a gate for the planned private handoff. Keep
-code-level integration, independent review, and exact artifact verification
-mandatory for that handoff.
+The broader native witnesses remain unrun. The subsequent player-reported
+opening freeze and invisible controls supersede the earlier general waiver:
+the exact replacement must clear that specific native opening/selection
+gate before private handoff, in addition to code-level integration,
+independent review and exact artifact verification. Never task the owner
+with routine QA.
 
 Developer witness: `-doctrine legacy` reads the original track XP and actual
 Warcraft upgrade levels directly, without awarding XP or writing upgrades.
@@ -110,7 +112,7 @@ twice. The legacy ownership, allies and awards remain unchanged. This is one
 authority-to-gameplay bridge; unsupported cities remain unmapped.
 
 The original Portuguese starter timber turn-in now sends a one-way completion
-receipt after its original physical item debit and payout. It opens a new
+receipt after its original physical timber debit and ship/item award. It opens a new
 Tainan trade story only for that captain. The receipt is not a freestanding
 cargo lot, conversion, rebate or repeated payout. The two exact base actions
 are build-checked and preserved apart from the appended observer. Native test:

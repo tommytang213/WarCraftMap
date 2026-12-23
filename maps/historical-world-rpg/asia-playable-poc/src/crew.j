@@ -2,9 +2,38 @@ function WC3Poc_CrewAlive takes unit u, player p returns boolean
     return u != null and GetOwningPlayer(u) == p and GetWidgetLife(u) > 0.405 and not IsUnitType(u, UNIT_TYPE_DEAD)
 endfunction
 
+// Recruitment and recovery belong to the local muster and its exact visitor, not any
+// remote player unit that happens to stand in a different companion's town.
+function WC3Poc_CrewRecruitVisitor takes player p, integer i, integer home returns unit
+    local integer site = 0
+    local unit prior = WC3PocPortVisitor[i]
+    local unit visitor = null
+    if home <= 0 or i != GetPlayerId(p) then
+        set prior = null
+        return null
+    endif
+    if WC3PocWorldLive then
+        set site = WC3PocWorldBoundSite[i]
+        if site > 0 and WC3PocWorldRole[site] == WC3PocWorldMuster and WC3PocWorldPort[site] == home and WC3PocWorldBoundVessel[i] == null and WC3PocWorldBoundCompany[i] == null and WC3PocWorldBoundActor[i] != null and WC3Poc_LocalPort(p) == home and WC3PocPortVisitor[i] == WC3PocWorldBoundActor[i] then
+            set visitor = WC3PocWorldBoundActor[i]
+        endif
+    elseif WC3Poc_FindPortMatching(p, null, home) == home then
+        set visitor = WC3PocPortVisitor[i]
+    endif
+    set WC3PocPortVisitor[i] = prior
+    set prior = null
+    return visitor
+endfunction
+
 function WC3Poc_CrewRecruit takes player p, integer n, integer key returns nothing
     local integer port = WC3PocCrewPort[n]
+    local integer i = GetPlayerId(p)
+    local integer site = WC3PocWorldBoundSite[i]
     local unit u = null
+    if WC3PocWorldLive and (site <= 0 or WC3PocWorldRole[site] != WC3PocWorldMuster or WC3PocWorldPort[site] != port or WC3PocWorldBoundActor[i] == null or WC3Poc_LocalPort(p) != port) then
+        call WC3Poc_Say(p, "Recruit at " + WC3PocPortName[port] + " with " + I2S(WC3PocCrewRespect[n]) + " standing.")
+        return
+    endif
     if WC3PocCrewUnit[key] != null then
         call WC3Poc_Say(p, "Already recruited. A fallen companion cannot be bought twice.")
     elseif WC3Poc_FindPortMatching(p, null, port) == 0 or WC3PocPortRespect[GetPlayerId(p)*32+port] < WC3PocCrewRespect[n] then

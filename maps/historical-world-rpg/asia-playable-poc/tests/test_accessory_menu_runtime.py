@@ -11,7 +11,7 @@ SRC = Path(__file__).resolve().parents[1] / "src" / "panel.j"
 class AccessoryMenuRuntimeTests(unittest.TestCase):
     def test_preview_keeps_custody_and_rejects_a_changed_wearer_or_workshop(self):
         state = {}
-        for key in ("AccessoryPage AccessoryId AccessoryCrew AccessoryPending AccessoryPort "
+        for key in ("AccessoryPage AccessoryId AccessoryCrew AccessoryPending AccessoryPort AccessoryWorldSite "
                     "AccessoryWearer AccessoryRefined AccessoryReplaced AccessoryOwned "
                     "RelicWearer RelicOwned RelicRefined RelicAtCrew RelicValue").split():
             state["WC3Poc" + key] = defaultdict(int)
@@ -33,7 +33,9 @@ class AccessoryMenuRuntimeTests(unittest.TestCase):
         def add_button(*args):
             buttons.append(args)
             return len(buttons)
-        state.update(WC3PocHarborPanel={0:"ledger",1:"other ledger"},
+        state.update(WC3PocWorldLive=False, WC3PocWorldBoundSite=defaultdict(int),
+                     WC3Poc_RelicWorkshopReady=lambda p,i,port: match(p,None,port)==port,
+                     WC3PocHarborPanel={0:"ledger",1:"other ledger"},
                      WC3PocAccessoryMenu={0:"bag",1:"other bag"}, WC3PocRelicCount=25,
                      WC3PocCrewCount=4, WC3PocCrewName={1:"Giver",2:"Receiver"},
                      WC3PocRelicName={1:"Jade",2:"Ring"}, WC3PocRelicGrade={1:"Rare"},
@@ -96,3 +98,52 @@ class AccessoryMenuRuntimeTests(unittest.TestCase):
         click(0,0,b[16])
         click(0,0,b[20])
         self.assertEqual(len(calls),4)
+
+        # World mode: same port and a generic bystander are not sufficient.
+        state["WC3PocWorldLive"]=True
+        state["WC3PocWorldBoundSite"][0]=1
+        state["WC3PocWorldPort"]={1:1,2:2,3:2}
+        state["WC3PocWorldRole"]={1:2,2:2,3:2}
+        state["WC3PocWorldWharf"]=2
+        state["WC3PocWorldBoundActor"]={0:"exact actor"}
+        state["WC3PocWorldBoundVessel"]={0:None}
+        state["WC3PocWorldBoundCompany"]={0:None}
+        state["GetPlayerId"]=int
+        def local(p):
+            state["WC3PocPortVisitor"][p]=state["WC3PocWorldBoundActor"][p]
+            return state["WC3PocWorldPort"][state["WC3PocWorldBoundSite"][p]]
+        state["WC3Poc_LocalPort"]=local
+        run_functions(state,[(SRC.parent/"relics.j","WC3Poc_RelicWorkshopReady")])
+        show(0,0,1,1,0,0)
+        self.assertIsNone(b[16])
+        state["WC3PocWorldBoundSite"][0]=2
+        show(0,0,1,1,0,0)
+        click(0,0,b[16])
+        state["WC3PocWorldBoundSite"][0]=3
+        click(0,0,b[20])
+        self.assertEqual(len(calls),4)  # Different wharf in same port.
+        state["WC3PocWorldBoundSite"][0]=2
+        show(0,0,1,1,0,0)
+        click(0,0,b[16])
+        state["WC3PocWorldBoundActor"][0]="replacement"
+        click(0,0,b[20])
+        self.assertEqual(len(calls),4)  # Different visitor.
+        show(0,0,1,1,0,0)
+        click(0,0,b[16]);click(0,0,b[20])
+        self.assertEqual(len(calls),5)
+        self.assertEqual(calls[-1],("Refine",0,0,1))
+        state["WC3PocRelicOwned"][1]=False
+        state["WC3PocWorldBoundSite"][0]=1
+        show(0,0,1,1,0,0)
+        self.assertIsNone(b[10])
+        state["WC3PocWorldBoundSite"][0]=2
+        show(0,0,1,1,0,0)
+        stale=b[10]
+        state["WC3PocWorldBoundSite"][0]=3
+        click(0,0,stale)
+        self.assertEqual(len(calls),5)
+        state["WC3PocWorldBoundSite"][0]=2
+        show(0,0,1,1,0,0)
+        click(0,0,b[10])
+        self.assertEqual(calls[-1],("Claim",0,0,1))
+        self.assertEqual(len(calls),6)

@@ -57,7 +57,8 @@ class PanelTests(unittest.TestCase):
                  WC3Poc_LocalPort=lambda p: 3, WC3Poc_NextAction=lambda *args: pages.append(("next", *args)))
         s.update(WC3PocWorldContextPage=defaultdict(lambda:None),
                  WC3PocWorldRouteHook=None, WC3PocWorldDispatchPlayer=None, WC3PocWorldDispatchButton=None, WC3PocWorldBoundSite={}, WC3PocWorldBoundActor={}, WC3PocWorldBoundVessel={}, WC3PocWorldBoundCompany={}, TriggerExecute=lambda *_:None)
-        run_functions(s, [(SRC, "WC3Poc_Panel" + name) for name in ("Mode", "Open", "Route", "Click")])
+        s.update(WC3PocWorldLive=False, WC3Poc_DockBoundSlot=lambda *_:0, WC3Poc_CompanyBoundSlot=lambda *_:0)
+        run_functions(s, [(SRC, "WC3Poc_RewardVisitReady"), (SRC, "WC3Poc_LocalServicePageExpired")] + [(SRC, "WC3Poc_Panel" + name) for name in ("Mode", "Open", "Route", "Click")])
         s["WC3Poc_PanelOpen"]()
         self.assertEqual(shows, [(0, "p0", True)])
         s["WC3Poc_PanelClick"]()
@@ -130,7 +131,7 @@ class PanelTests(unittest.TestCase):
                WC3PocStoryMenuId={0:0},WC3PocStoryMenuAt={0:2},WC3PocStoryMenuPage={0:1},
                WC3PocHarborPanel={0:"main"}, DialogDisplay=lambda *a:calls.append(("show",*a)),
                WC3Poc_StoryMenuDetail=lambda *a:calls.append(("detail",*a)),
-               WC3Poc_StoryMenuBoard=lambda *a:calls.append(("board",*a)),
+               WC3Poc_StoryMenuBoard=lambda *a:calls.append(("board",*a)), WC3Poc_StoryCompletionCue=lambda *_:None,
                WC3Poc_LocalPort=lambda _:2, WC3Poc_StoryIsOffered=lambda *_:True,
                WC3Poc_StoryPreview=lambda *_:True, WC3Poc_RouteStory=lambda *a:calls.append(("pin",*a)),
                WC3Poc_StoryPick=lambda *a:calls.append(("pick",*a)),
@@ -162,7 +163,7 @@ class PanelTests(unittest.TestCase):
     def test_freight_accepts_only_the_quoted_ship_and_active_order(self):
         calls = []
         current_port = [2]
-        g = dict(WC3PocFreightShown={0:-3}, WC3PocDispatchActive={0:0},
+        g = dict(WC3PocFreightShown={0:-3}, WC3PocDispatchActive={0:0}, WC3PocFreightButton=defaultdict(lambda:None),
                  WC3PocFreightWorldSite={0:7}, WC3PocFreightWorldActor={0:"quoted"},
                  WC3PocWorldBoundSite={0:7}, WC3PocWorldBoundActor={0:"quoted"},
                  WC3PocWorldRole={7:2}, WC3PocWorldWharf=2,
@@ -175,6 +176,9 @@ class PanelTests(unittest.TestCase):
                  WC3PocCarrier={0:"changed"}, WC3PocDispatchCarrier={0:"quoted"},
                  WC3PocFreightDeadline={0:10}, WC3PocDispatchDeadline={0:10},
                  WC3Poc_FreightMenuShow=lambda *a:calls.append(("show",*a)),
+                 WC3PocWorldLive=True, WC3PocActive={0:0}, WC3Poc_Remaining=lambda _:5,
+                 WC3Poc_LedgerVisitReady=lambda p,i,site,actor,port: p==i==0 and site==g["WC3PocWorldBoundSite"][i] and actor==g["WC3PocWorldBoundActor"][i] and port==current_port[0],
+                 WC3Poc_LedgerShow=lambda *a:calls.append(("starter",*a)),
                  WC3Poc_DispatchBook=lambda *a:calls.append(("book",*a)),
                  WC3Poc_DispatchClose=lambda *a:calls.append(("close",*a)),
                  WC3PocDispatchOpening={3:False}, WC3PocDispatchTo={}, WC3PocDispatchFulfilled={},
@@ -236,6 +240,105 @@ class PanelTests(unittest.TestCase):
         g["WC3Poc_DispatchClose"] = settle
         action(0,0,8)
         self.assertEqual(calls,[("close",0,0,True),("lead",0,2,"quoted")])
+        # Native freight path selects the existing visit-bound starter ledger
+        # on the unbooked local offers page as well.
+        calls.clear()
+        g["WC3PocDispatchActive"][0] = 0
+        g["WC3PocFreightShown"][0] = 0
+        g["WC3PocWorldBoundActor"][0] = "quoted"
+        current_port[0] = 2
+        action(0,0,15)
+        self.assertEqual(calls,[("starter",0,0,0,0)])
+        calls.clear()
+        current_port[0] = 0
+        action(0,0,15)
+        self.assertEqual(calls[0][0],"say")
+        self.assertEqual(len(calls),1)
+
+    def test_freight_offers_expose_starter_contracts_only_at_the_exact_opening_visit(self):
+        from collections import defaultdict
+        offered,opened=[],[]
+        port=[4]
+        remaining=[5]
+        g={"WC3Poc"+field:defaultdict(int) for field in (
+           "FreightOfferId FreightPage FreightWorldSite FreightAt FreightShown FreightDeadline DispatchActive DispatchDeadline DispatchPay DispatchTo DispatchGood DispatchLots DispatchStudy DispatchCount DispatchFrom CouncilRounds Active").split()}
+        for field in ("FreightButton","FreightWorldActor","FreightCarrier","DispatchCarrier","Carrier"):
+            g["WC3Poc"+field]=defaultdict(lambda:None)
+        g.update(WC3PocWorldLive=True, WC3PocWorldBoundSite={0:2},WC3PocWorldBoundActor={0:"ship"},
+            WC3PocWorldRole={2:2},WC3PocWorldWharf=2,GetOwningPlayer=lambda _:0,GetWidgetLife=lambda _:100,
+            WC3PocFreightMenu={0:"freight"}, WC3PocPortName=defaultdict(str,{4:"Hangzhou"}),
+            WC3PocDispatchTitle=defaultdict(str), WC3PocDispatchBrief=defaultdict(str),
+            WC3PocBranchStudyDone=defaultdict(bool),WC3PocBranchStudyName=defaultdict(str),
+            WC3PocDispatchClosed=defaultdict(bool),WC3PocGoodName=defaultdict(str),
+            WC3PocDispatchOpening=defaultdict(bool),WC3PocDispatchFulfilled=defaultdict(bool),
+            I2S=str,IMaxBJ=max,WC3Poc_Say=lambda *_:None, WC3Poc_LocalPort=lambda _:port[0],
+            WC3Poc_DispatchTerms=lambda *_:1,WC3Poc_DispatchOffer=lambda *_:False,
+            WC3Poc_DispatchRenewable=lambda *_:False, WC3Poc_PoliticalTradeOpen=lambda *_:True,
+            WC3Poc_MarketClosedMessage=lambda *_:"closed", WC3Poc_FreightAdd=lambda i,n,label:(offered.append(n),g["WC3PocFreightButton"].__setitem__(i*16+n,("btn",n))),
+            WC3Poc_LedgerVisitReady=lambda p,i,site,actor,at: p==i==0 and site==2 and actor=="ship" and at==port[0] and at>0,
+            WC3Poc_Remaining=lambda _:remaining[0], WC3Poc_LedgerShow=lambda *args:opened.append(args),
+            WC3Poc_RouteFreightDelivery=lambda *_:None,WC3Poc_RouteFreightReturn=lambda *_:None,
+            WC3Poc_DispatchBook=lambda *_:None,WC3Poc_DispatchClose=lambda *_:None,WC3Poc_DispatchReturn=lambda *_:None,
+            WC3Poc_FreightFollowupLead=lambda *_:False,DialogClear=lambda *_:None,DialogSetMessage=lambda *_:None,DialogDisplay=lambda *_:None,
+            WC3Poc_UiDialogClear=lambda *_:None,WC3Poc_UiDialogTitle=lambda *_:None,WC3Poc_UiDisplay=lambda *_:None)
+        g["WC3PocDispatchCount"]=0
+        g["WC3PocCouncilRounds"]=0
+        g["WC3Poc_OpeningOriginFreightLine"]=lambda *_:""
+        run_functions(g,[(SRC,"WC3Poc_FreightMenuShow"),(SRC,"WC3Poc_FreightMenuAction")])
+        show,action=g["WC3Poc_FreightMenuShow"],g["WC3Poc_FreightMenuAction"]
+        show(0,0,1,0,False)
+        self.assertEqual(offered,[15,14])
+        action(0,0,15)
+        self.assertEqual(opened,[(0,0,0,0)])
+        port[0]=0
+        action(0,0,15)
+        self.assertEqual(len(opened),1)
+        offered.clear()
+        port[0]=4
+        remaining[0]=0
+        show(0,0,1,0,False)
+        self.assertEqual(offered,[14])
+        offered.clear()
+        g["WC3PocActive"][0]=1
+        show(0,0,1,0,False)
+        self.assertEqual(offered,[15,14])
+        # Both contracts can coexist; opening the original ledger is read-only.
+        g["WC3PocDispatchActive"][0]=3
+        g["WC3PocDispatchDeadline"][0]=11
+        g["WC3PocDispatchCarrier"][0]="bonded ship"
+        offered.clear()
+        show(0,0,1,0,False)
+        self.assertEqual(offered,[7,8,11,15,14])
+        action(0,0,15)
+        self.assertEqual(opened,[(0,0,0,0),(0,0,0,0)])
+        self.assertEqual((g["WC3PocDispatchActive"][0],g["WC3PocDispatchDeadline"][0],g["WC3PocDispatchCarrier"][0]),(3,11,"bonded ship"))
+        offered.clear()
+        show(0,0,1,0,True)
+        self.assertEqual(offered,[12,13,14])
+        action(0,0,15)
+        self.assertEqual(len(opened),2)
+        offered.clear()
+        show(0,0,1,0,False)
+        g["WC3PocWorldBoundActor"][0]="other ship"
+        action(0,0,15)
+        self.assertEqual(len(opened),2)
+        # Reopen an exact starter offer at its own wharf. Contextual advice
+        # must not be emitted through a stale actor or unrelated order.
+        g["WC3PocDispatchActive"][0]=0
+        g["WC3PocWorldBoundActor"][0]="ship"
+        calls=[]
+        g["WC3Poc_OpeningOriginFreightLine"]=lambda *a:calls.append(a) or "origin advice"
+        spoken=[]
+        g["WC3Poc_Say"]=lambda *a:spoken.append(a)
+        show(0,0,1,27,False)
+        self.assertEqual(calls,[(0,4,27)])
+        self.assertIn((0,"origin advice"),spoken)
+        g["WC3PocWorldBoundActor"][0]="other ship"
+        show(0,0,1,27,False)
+        self.assertEqual(len(calls),1)
+        g["WC3PocWorldBoundActor"][0]="ship"
+        show(0,0,1,1,False)
+        self.assertEqual(len(calls),1)
 
     def test_clerk_pins_only_the_eligible_opening_story_without_displacing_other_offers(self):
         options = []
@@ -250,7 +353,7 @@ class PanelTests(unittest.TestCase):
                    WC3Poc_StoryMenuOption=lambda i,k,title:options.append((k,title)),
                    WC3PocPortOpeningFollowup={3:7},WC3PocStoryCount=7,
                    WC3PocStoryPort={i:3 for i in range(1,8)},WC3PocStoryTitle={i:str(i) for i in range(1,8)},
-                   WC3Poc_StoryIsOffered=lambda n,i:eligible.get(n,True),
+                   WC3Poc_StoryIsOffered=lambda n,i:eligible.get(n,True), WC3Poc_StoryLocalFollowup=lambda *_:False,
                    WC3PocPortName={3:"Wenzhou"}, WC3PocStoryMenu={0:"menu"},
                    DialogSetMessage=lambda *_:None,DialogDisplay=lambda *_:None)
         run_functions(env,[(SRC,"WC3Poc_StoryMenuBoard")])
@@ -309,6 +412,7 @@ class PanelTests(unittest.TestCase):
                  WC3Poc_WarehouseAccess=lambda *_:True,
                  WC3Poc_Say=lambda *_:None,
                  WC3Poc_WarehouseMenuShow=lambda *a:calls.append(("show",*a)),
+                 WC3Poc_RelicWorkshopReady=lambda *_:False, WC3Poc_AccessoryShow=lambda *_:None,
                  WC3Poc_WarehouseDeposit=lambda *a:calls.append(("deposit",*a)) or True,
                  WC3Poc_WarehouseWithdraw=lambda *a:calls.append(("withdraw",*a)) or True,
                  WC3Poc_WarehouseDonate=lambda *a:calls.append(("donate",*a)) or True,
@@ -340,6 +444,61 @@ class PanelTests(unittest.TestCase):
         action(0,0,12)
         self.assertEqual(calls,[("donate",0,2),("show",0,0,0)])
 
+    def test_native_warehouse_root_reaches_accessories_without_warehouse_access(self):
+        g={"WC3Poc"+f:defaultdict(int) for f in ("WarehouseMenuAt WarehouseMenuMode WarehouseMenuWorldSite CargoUsed WarehouseCount WarehouseBulkGood WarehouseBulkLimit MarketOffer MarketDemand Cargo ExchangeMenuQuote ExchangeMenuTerm ExchangeMenuSteward ExchangeMenuDeputy ExchangeMenuWorks ExchangeUntil Steward CivicCredits").split()}
+        for f in ("WarehouseMenuButton WarehouseMenuWorldActor WarehouseMenuShip Carrier PortVisitor").split():
+            g["WC3Poc"+f]=defaultdict(lambda:None)
+        visits={"port":2,"site":2,"actor":"ship","valid":True}
+        calls, buttons=[],[]
+        def local(_):
+            g["WC3PocPortVisitor"][0]=visits["actor"]
+            return visits["port"]
+        g.update(WC3PocWorldLive=True, WC3PocWorldBoundSite={0:2},WC3PocWorldBoundActor={0:"ship"},
+            WC3PocWarehouseMenu={0:"warehouse"},WC3PocMarketGoods=6,
+            WC3PocPortName=defaultdict(str),WC3PocGoodName=defaultdict(str),
+            WC3Poc_LocalPort=local,WC3Poc_WarehouseAccess=lambda *_:False,
+            WC3Poc_WarehouseRow=lambda *_:0,WC3Poc_WarehouseKindCount=lambda *_:0,
+            WC3Poc_WarehouseBulkQuote=lambda *_:0,WC3Poc_WarehouseBatch=lambda *_:0,
+            WC3Poc_WarehouseDeposit=lambda *_:False,WC3Poc_WarehouseWithdraw=lambda *_:False,
+            WC3Poc_WarehouseDonate=lambda *_:False,WC3Poc_ExchangeActive=lambda *_:False,
+            WC3Poc_OfficeOnDuty=lambda *_:0,WC3Poc_ExchangeCommission=lambda *_:False,
+            WC3Poc_ExchangeDeal=lambda *_:False,WC3Poc_Bid=lambda *_:0,WC3Poc_BuyPrice=lambda *_:0,I2S=str,
+            WC3Poc_Say=lambda *_:None,DialogDisplay=lambda *_:None,DialogClear=lambda *_:None,
+            DialogSetMessage=lambda *_:None,DialogAddButton=lambda *a:buttons.append(a) or len(buttons),
+            WC3Poc_UiDialogClear=lambda *_:None,WC3Poc_UiDialogTitle=lambda *_:None,
+            WC3Poc_UiDisplay=lambda *_:None,WC3Poc_UiDialogAddButton=lambda *a:buttons.append(a) or len(buttons),
+            WC3Poc_RelicWorkshopReady=lambda p,i,port:visits["valid"] and p==i==0 and port==2,
+            WC3Poc_AccessoryShow=lambda *a:calls.append(a))
+        run_functions(g,[(SRC,"WC3Poc_WarehouseMenu"+n) for n in ("Add","Show","Action","Click")])
+        show,click=g["WC3Poc_WarehouseMenuShow"],g["WC3Poc_WarehouseMenuClick"]
+        b=g["WC3PocWarehouseMenuButton"]
+        show(0,0,0)
+        self.assertIsNotNone(b[6])
+        self.assertIsNone(b[7])  # No warehouse tier requirement on collection.
+        stale=b[6]
+        g["WC3PocWorldBoundSite"][0]=3
+        click(0,0,stale)
+        self.assertEqual(calls,[])
+        show(0,0,0)
+        g["WC3PocWorldBoundActor"][0]="replacement"
+        click(0,0,b[6])
+        self.assertEqual(calls,[])
+        show(0,0,0);visits["valid"]=False
+        click(0,0,b[6])
+        self.assertEqual(calls,[])
+        show(0,0,0)
+        self.assertIsNone(b[6])
+        visits["valid"]=True
+        show(0,0,1)
+        self.assertIsNone(b[6])
+        show(0,0,0)
+        selected=b[6]
+        click(0,0,selected);click(0,0,selected)
+        self.assertEqual(calls,[(0,0,1,0,0,0)])
+        g["WC3PocWorldLive"]=False
+        show(0,0,0)
+        self.assertIsNone(b[6])
+
     def test_dock_rechecks_exact_ship_and_cargo_before_transfer(self):
         calls = []
         location=[3]
@@ -347,6 +506,8 @@ class PanelTests(unittest.TestCase):
         g = dict(WC3PocDockSlot={0:2}, WC3PocCarrier={0:"cargo"},
                  WC3PocDockOrder=defaultdict(int), WC3PocDockQuotedPort={},
                  WC3PocDockQuotedDamage={}, WC3PocDockQuotedHull={}, WC3PocDockQuotedGold={}, WC3Poc_DockWorkGold=lambda *a:15,
+                 WC3PocDockQuotedWharf=defaultdict(int), WC3PocDockQuotedYardSite=defaultdict(int), WC3PocWorldBoundSite={0:0},
+                 WC3PocWorldRole={5:2}, WC3PocWorldWharf=2, WC3PocWorldBoundActor={0:None}, WC3Poc_WorldServiceYardSite=lambda *_:0,
                  WC3Poc_Say=lambda *a:calls.append(("note",*a)),
                  WC3Poc_DockVoyageAction=lambda *_:3, WC3Poc_PrizeMenuShow=lambda *a:calls.append(("prize",*a)), WC3Poc_GrowthShow=lambda *a:calls.append(("growth",*a)),
                  WC3Poc_DockSurveyAction=lambda *_:6, WC3Poc_ShipSpecial=lambda *_:True,
@@ -365,8 +526,12 @@ class PanelTests(unittest.TestCase):
                  WC3Poc_ShipCargoOrder=lambda *a:calls.append(("order",*a)),
                  WC3Poc_DockShow=lambda *a:calls.append(("show",*a)))
         g["WC3Poc_OriginalScreenReady"] = lambda *_: False
+        g["WC3Poc_OriginalWarship"] = lambda *_: False
+        g["WC3Poc_OriginalShipAtBerth"] = lambda *_: True
         g["WC3Poc_ShipScreen"] = lambda *_: None
-        run_functions(g, [(SRC,"WC3Poc_DockAction")])
+        g.update(WC3PocWorldBoundVessel={0:None}, WC3Poc_DockBoundSlot=lambda *_:0)
+        g.update(WC3PocPatrolPort=defaultdict(int), WC3PocPatrolShip=defaultdict(int), Player=int, GetOwningPlayer=lambda _:0, GetUnitTypeId=lambda _:1, WC3PocEscortAssignment=defaultdict(int), WC3PocImportEscortCaptain=defaultdict(int), WC3PocImportEscortKey=defaultdict(int), WC3PocImportEscortHull=defaultdict(lambda:None), WC3Poc_ImportEscortValid=lambda _:True)
+        run_functions(g, [(SRC,"WC3Poc_DockNavalMatches"), (SRC,"WC3Poc_DockAction")])
         action = g["WC3Poc_DockAction"]
         action(0,0,8)
         self.assertEqual(calls.pop(),("show",0,0,2,0))
@@ -402,6 +567,27 @@ class PanelTests(unittest.TestCase):
         action(0,0,1)
         self.assertEqual(calls[-3:], [("select",0,0,2),("refit",0,4),("show",0,0,2,2)])
         calls.clear()
+        g["WC3PocWorldBoundSite"][0]=5
+        g["WC3PocWorldBoundActor"][0]="new"
+        yard=[9]
+        g["WC3Poc_WorldServiceYardSite"]=lambda *_:yard[0]
+        g["WC3PocDockView"][0]=2
+        action(0,0,4)
+        self.assertEqual(g["WC3PocDockQuotedWharf"][0],5)
+        self.assertEqual(g["WC3PocDockQuotedYardSite"][0],9)
+        g["WC3PocDockView"][0]=9
+        yard[0]=10  # It is not the exact quoted working yard anymore.
+        action(0,0,1)
+        self.assertNotIn(("refit",0,4),calls)
+        yard[0]=9
+        g["WC3PocDockView"][0]=2
+        action(0,0,4)
+        g["WC3PocDockView"][0]=9
+        action(0,0,1)
+        self.assertEqual(calls[-3:],[("select",0,0,2),("refit",0,4),("show",0,0,2,2)])
+        g["WC3PocWorldBoundSite"][0]=0
+
+        calls.clear()
         g["WC3PocDockView"][0] = 1
         g["WC3PocDockYard"][0] = 2
         action(0,0,1)
@@ -424,21 +610,33 @@ class PanelTests(unittest.TestCase):
         g["WC3PocDockView"][0]=8
         action(0,0,1)
         self.assertEqual(calls[-2:],[("commission",0,1),("show",0,0,2,1)])
+        # A stale direct ship page cannot operate its formerly selected hull.
+        calls.clear()
+        g["WC3PocWorldBoundVessel"][0]="new"
+        g["WC3PocDockView"][0]=0
+        g["WC3Poc_DockBoundSlot"]=lambda *_:0
+        action(0,0,8)
+        self.assertEqual(calls,[])
+        g["WC3Poc_DockBoundSlot"]=lambda *_:2
+        action(0,0,8)
+        self.assertEqual(calls,[("select",0,0,2),("order",0,0,2),("show",0,0,2,0)])
+
 
     def test_dock_selected_ship_offers_refit_and_yard_lists_local_commissions(self):
         calls = []
         g = dict(WC3PocDockMenu={0:"dock"}, WC3PocDockButton=defaultdict(lambda:None),
-                 WC3PocEscortAssignment={0:0}, WC3PocPatrolPort={0:0}, WC3PocPatrolRaider={0:None},
+                 WC3PocEscortAssignment={0:0}, WC3PocPatrolPort={0:0}, WC3PocPatrolShip={0:0}, WC3PocPatrolRaider={0:None}, Player=int,
                  WC3PocSurveyCourse={0:0}, WC3PocSurveyDone={}, WC3PocSurveyHull={},
                  WC3Poc_SurveyNext=lambda _:0, WC3PocDockSurveySerial={}, WC3PocSurveySerial={0:0}, WC3PocDockSurveyCourse={}, WC3PocDockSurveyNext={}, WC3PocDockSurveyHull={},
                  WC3PocShipVariant=defaultdict(int,{2:0}),
                  WC3PocDockVoyageId={}, WC3PocDockVoyageTarget={}, WC3PocDockConvoyCandidate={},
                  WC3PocImportCount=0, WC3PocImportSource={}, WC3PocImportShip={},
                  WC3PocImportThreatTried={}, WC3PocImportEscortCaptain={}, WC3PocImportTarget={},
+                 WC3PocImportEscortKey={}, WC3PocImportEscortHull={}, WC3Poc_ImportEscortValid=lambda _:True,
                  WC3PocPortName={}, WC3PocPrizePreviewAction={}, WC3Poc_ImportLive=lambda _:False,
                  WC3Poc_RaidEligible=lambda *_:False,
                  WC3PocDockOffer=defaultdict(lambda:None), WC3PocDockSlot={}, WC3PocDockView={},
-                 WC3PocDockYard={}, WC3PocDockOrder={}, WC3PocDockQuotedPort={},
+                 WC3PocDockYard={}, WC3PocDockOrder={}, WC3PocDockQuotedPort={}, WC3PocDockQuotedWharf={}, WC3PocDockQuotedYardSite={},
                  WC3PocDockQuotedDamage={}, WC3PocDockQuotedHull={}, WC3PocDockRepairDamage={}, WC3PocDockShip={}, WC3PocDockCargo={},
                  WC3PocDockPort={}, WC3PocShip=defaultdict(lambda:None,{2:"ship"}),
                  WC3PocCarrier={0:None}, WC3PocCargoUsed={0:0}, WC3PocPreferredCarrier={0:None},
@@ -451,7 +649,12 @@ class PanelTests(unittest.TestCase):
                  WC3Poc_OriginalShipAtBerth=lambda *_:True,
                  WC3Poc_HoldCapacity=lambda *_:16, WC3Poc_OriginalShipPhysicalLots=lambda *_:0, WC3Poc_DockAdd=lambda i,n,label:calls.append(n))
         g["WC3Poc_OriginalScreenReady"] = lambda *_: False
-        run_functions(g, [(SRC,"WC3Poc_DockShow")])
+        g["WC3Poc_OriginalWarship"] = lambda *_: False
+        g["WC3Poc_OriginalShipAtBerth"] = lambda *_: True
+        g.update(WC3PocWorldBoundVessel={0:None}, WC3PocCivicSelectionCount={0:1},
+                 WC3PocCivicWoodActor={0:"ship"}, WC3Poc_PortVisitorValid=lambda u:u in ("ship","original"),
+                 WC3Poc_UsesBerth=lambda u:u in ("ship","original"))
+        run_functions(g, [(SRC,"WC3Poc_DockBoundSlot"),(SRC,"WC3Poc_DockNavalMatches"),(SRC,"WC3Poc_DockShow")])
         show=g["WC3Poc_DockShow"]
         show(0,0,2,0)
         self.assertEqual(calls,[7,6,12,13,10,15,14])
@@ -467,6 +670,52 @@ class PanelTests(unittest.TestCase):
         calls.clear()
         show(0,0,7,0)
         self.assertEqual(calls,[7,6,12,10,15,14])
+        g["WC3Poc_OriginalWarship"]=lambda u:u=="original"
+        calls.clear()
+        show(0,0,7,0)
+        self.assertEqual(calls,[7,6,12,11,10,15,14])
+        g["WC3PocEscortAssignment"][0]=1
+        g["WC3PocImportEscortCaptain"][1]=1
+        g["WC3PocImportEscortKey"][1]=7
+        g["WC3PocImportEscortHull"][1]="original"
+        g["WC3PocImportShip"][1]="convoy"
+        calls.clear()
+        show(0,0,2,3)
+        self.assertEqual(g["WC3PocDockView"][0],0)
+        self.assertNotIn(13,calls)
+        calls.clear()
+        show(0,0,7,3)
+        self.assertEqual(g["WC3PocDockView"][0],3)
+        self.assertIn(3,calls)
+        g["WC3PocImportEscortKey"][1]=2
+        g["WC3PocImportEscortHull"][1]="ship"
+        calls.clear()
+        show(0,0,7,3)
+        self.assertEqual(g["WC3PocDockView"][0],0)
+        self.assertNotIn(11,calls)
+        calls.clear()
+        show(0,0,2,3)
+        self.assertEqual(g["WC3PocDockView"][0],3)
+        self.assertIn(3,calls)
+        g["WC3PocEscortAssignment"][0]=0
+        g["WC3PocPatrolPort"][0]=8
+        g["WC3PocPatrolShip"][0]=2
+        g["WC3PocPatrolRaider"][0]="raider"
+        g["WC3PocPortName"][8]="harbor"
+        calls.clear()
+        show(0,0,7,3)
+        self.assertEqual(g["WC3PocDockView"][0],0)
+        self.assertNotIn(3,calls)
+        calls.clear()
+        show(0,0,2,3)
+        self.assertEqual(g["WC3PocDockView"][0],3)
+        self.assertIn(3,calls)
+        calls.clear()
+        show(0,0,0,3)
+        self.assertEqual(g["WC3PocDockView"][0],3)
+        self.assertIn(3,calls)
+        g["WC3PocPatrolPort"][0]=0
+        g["WC3Poc_OriginalWarship"]=lambda *_:False
         calls.clear()
         show(0,0,7,2)
         self.assertEqual(calls,[4,10,14])
@@ -477,31 +726,67 @@ class PanelTests(unittest.TestCase):
         show(0,0,2,2)
         self.assertEqual(calls,[1,2,3,4,5,6,10,14])
         self.assertEqual(g["WC3PocDockRepairDamage"][0],8)
+        # Back from a direct hull's refit or prize page never opens a fleet list.
+        g["WC3PocWorldBoundVessel"][0]="ship"
+        calls.clear()
+        show(0,0,0,0)
+        self.assertEqual(g["WC3PocDockSlot"][0],2)
+        self.assertEqual(calls,[7,6,12,13,15,14])
+        self.assertFalse(any(g["WC3PocDockOffer"].values()))
+        calls.clear()
+        show(0,0,7,1)
+        self.assertEqual(g["WC3PocDockSlot"][0],2)
+        self.assertEqual(g["WC3PocDockView"][0],0)
+        self.assertEqual(calls,[7,6,12,13,15,14])
+        g["WC3PocCivicWoodActor"][0]="original"
+        calls.clear()
+        show(0,0,7,0)
+        self.assertEqual(calls,[])
+        self.assertEqual(g["WC3PocDockSlot"][0],2)
+
 
     def test_convoy_identity_and_prize_preview_are_checked_before_commit(self):
         calls=[]
         g=dict(WC3PocEscortAssignment={0:1},WC3PocDockSlot={0:2},WC3PocDockVoyageTarget={0:"old"},
                WC3PocDockShip={0:"own"},WC3PocDockVoyageId={0:1},
                WC3PocImportShip={1:"new"},WC3PocImportEscortCaptain={1:1},
+               WC3PocImportEscortKey={1:2},WC3PocImportEscortHull={1:"own"},
                WC3Poc_ImportEscortEnd=lambda *a:calls.append(("withdraw",*a)),
                WC3Poc_ImportLive=lambda *_:True,WC3Poc_ImportEscortValid=lambda *_:True,
                PingMinimapForPlayer=lambda *_:None,GetUnitX=lambda _:0,GetUnitY=lambda _:0,
                WC3Poc_EscortReadiness=lambda *_:None,WC3Poc_Say=lambda *_:None,
-               WC3PocPatrolPort={0:0},WC3PocPatrolRaider={0:"courier"},
+               WC3PocPatrolPort={0:0}, WC3PocPatrolShip={0:0}, WC3PocPatrolRaider={0:"courier"},
+               Player=int, GetOwningPlayer=lambda _:0, GetWidgetLife=lambda _:100, GetUnitTypeId=lambda _:1,
                WC3PocPrizePreviewTarget={0:"courier"},WC3PocPrizePreviewAction={0:3},
                WC3Poc_PrizeConfirm=lambda *a:calls.append(("prize",*a)),
                WC3Poc_PrizeClear=lambda *a:calls.append(("cancel",*a)),
                WC3Poc_PrizePreview=lambda *a:calls.append(("preview",*a)),
                WC3PocShip={2:"own"},WC3PocDockYard={0:2},WC3Poc_FindPort=lambda *_:2,
+               WC3Poc_OriginalWarship=lambda u:u=="original", WC3Poc_OriginalShipAtBerth=lambda *_:True,
                WC3Poc_ShipSelect=lambda *_:True,WC3Poc_ShipPatrol=lambda *_:None,
                WC3Poc_ShipScreen=lambda *_:None,WC3Poc_ShipRaid=lambda *_:None,
                WC3PocDockConvoyCandidate={1:"old"},
                WC3Poc_ImportEscortJoin=lambda *a:calls.append(("join",*a)) or True)
-        run_functions(g,[(SRC,"WC3Poc_DockVoyageAction")])
+        run_functions(g,[(SRC,"WC3Poc_DockNavalMatches"),(SRC,"WC3Poc_DockVoyageAction")])
         act=g["WC3Poc_DockVoyageAction"]
         self.assertEqual(act(0,0,13,4),3)
         self.assertEqual(calls,[])
         g["WC3PocDockVoyageTarget"][0]="new"
+        # Same captain is not enough when a different ship opens the local page.
+        g["WC3PocShip"][7]="original"
+        g["WC3PocDockSlot"][0]=7
+        g["WC3PocDockShip"][0]="original"
+        self.assertEqual(act(0,0,3,3),3)
+        act(0,0,13,4)
+        self.assertEqual(calls,[])
+        g["WC3PocImportEscortKey"][1]=7
+        g["WC3PocImportEscortHull"][1]="original"
+        g["WC3PocDockSlot"][0]=2
+        g["WC3PocDockShip"][0]="own"
+        act(0,0,13,4)
+        self.assertEqual(calls,[])
+        g["WC3PocImportEscortKey"][1]=2
+        g["WC3PocImportEscortHull"][1]="own"
         self.assertEqual(act(0,0,3,3),4)
         self.assertEqual(calls,[])
         act(0,0,13,4)
@@ -512,14 +797,37 @@ class PanelTests(unittest.TestCase):
         g["WC3PocDockConvoyCandidate"][1]="new"
         act(0,0,1,3)
         self.assertEqual(calls.pop(),("join",0,0,1))
+        g["WC3PocDockSlot"][0]=7
+        g["WC3PocShip"][7]=g["WC3PocDockShip"][0]="original"
+        act(0,0,1,3)
+        self.assertEqual(calls.pop(),("join",0,0,1))
+        g["WC3Poc_OriginalShipAtBerth"]=lambda *_:False
+        act(0,0,1,3)
+        self.assertEqual(calls,[])
+        g["WC3PocDockSlot"][0]=2
+        g["WC3PocDockShip"][0]="own"
         g["WC3PocPatrolPort"][0]=2
+        g["WC3PocPatrolShip"][0]=2
         g["WC3PocDockVoyageTarget"][0]="courier"
+        g["WC3PocDockSlot"][0]=7
+        g["WC3PocDockShip"][0]="original"
+        self.assertEqual(act(0,0,3,3),3)
+        g["WC3PocDockVoyageId"][0]=-3
+        act(0,0,13,5)
+        self.assertEqual(calls,[])
+        g["WC3PocDockSlot"][0]=2
+        g["WC3PocDockShip"][0]="own"
         self.assertEqual(act(0,0,3,3),5)
         self.assertEqual(calls.pop(),("preview",0,0,3))
         g["WC3PocDockVoyageId"][0]=-1
         act(0,0,13,5)
         self.assertEqual(calls,[])
         g["WC3PocDockVoyageId"][0]=-3
+        act(0,0,13,5)
+        self.assertEqual(calls,[("prize",0,0)])
+        calls.clear()
+        g["WC3PocDockSlot"][0]=0
+        g["WC3PocDockShip"][0]=None
         act(0,0,13,5)
         self.assertEqual(calls,[("prize",0,0)])
 
@@ -537,17 +845,18 @@ class PanelTests(unittest.TestCase):
                WC3PocCompanyMenuAttack={0:2},WC3PocCompanyMenuDefense={0:3},WC3PocAllegiance={0:1},
                WC3Poc_WarObjective=lambda _:objective[0],WC3Poc_DefensiveObjective=lambda _:3,
                WC3PocCompanyMenuQuote={0:65},WC3PocCompanyRole={1:2},WC3Poc_CompanyOutfitPrice=lambda *_:65,
-               WC3PocCompanyVariant={1:7}, WC3Poc_CompanySpecial=lambda *_:True,
+               WC3PocCompanyVariant={1:7}, WC3Poc_CompanySpecial=lambda *a:not calls.append(("special",*a)),
                WC3Poc_CompanyMenuShow=lambda *a:calls.append(("show",*a)),
                WC3Poc_CompanySupply=lambda *a:calls.append(("supply",*a)),
-               WC3Poc_CompanyCargoSupply=lambda *_:None,WC3Poc_CompanyStoreSupply=lambda *_:None,
+               WC3Poc_CompanyCargoSupply=lambda *a:calls.append(("resupply cargo",*a)),WC3Poc_CompanyStoreSupply=lambda *_:None,
+               WC3PocCompanyMenuRiceCarrier={0:"original ship"},WC3PocCarrier={0:"replacement ship"},
                WC3Poc_CompanyHire=lambda *_:None,WC3Poc_CompanyConvoy=lambda *_:None,
-               WC3Poc_CompanyConvoyStore=lambda *_:None,WC3Poc_CompanyShare=lambda *a:calls.append(("share",*a)),
+               WC3Poc_CompanyConvoyStore=lambda *_:None,WC3Poc_CompanySupplyLocal=lambda *_:True,WC3Poc_CompanyShare=lambda *a:calls.append(("share",*a)),
                WC3Poc_CompanyWarOrder=lambda *a:calls.append(("war",*a)),
                WC3Poc_CompanyFrontSupport=lambda *_:True,WC3Poc_Say=lambda *_:None,
                WC3Poc_HarborWatchOrder=lambda *_:None,WC3Poc_CompanyFit=lambda *_:None,
                WC3Poc_RouteHarborWatch=lambda *a:calls.append(("port-pin",*a)),
-               WC3Poc_RouteCompany=lambda *a:calls.append(("company-pin",*a)),
+               WC3Poc_RouteCompany=lambda *a:calls.append(("company-pin",*a)), WC3Poc_RouteInland=lambda *_:None,
                WC3PocWatchPort={0:0}, WC3PocWatchThreat={0:None}, WC3PocWatchCaptain={0:"original"},
                WC3PocCompanyMenuFrontFaction={0:1},WC3PocCompanyMenuFrontEpoch={0:4},
                WC3PocWarEpisode={1:4},WC3PocFrontAssault={1:"live front"},
@@ -565,7 +874,7 @@ class PanelTests(unittest.TestCase):
                WC3Poc_WatchAbandon=lambda *a:calls.append(("withdraw",*a)))
         g["WC3PocWorldBoundCompany"]=defaultdict(lambda:None)
         g["WC3Poc_CompanyBoundSlot"]=lambda *_:0
-        g["WC3Poc_LocalMuster"]=lambda *_:True
+        g["WC3Poc_CrewRecruitVisitor"]=lambda *_:None
         run_functions(g,[(SRC,"WC3Poc_CompanyMenuAction"),(SRC,"WC3Poc_CompanyMenuClick")])
         act=g["WC3Poc_CompanyMenuAction"]
         click=g["WC3Poc_CompanyMenuClick"]
@@ -602,6 +911,34 @@ class PanelTests(unittest.TestCase):
         objective[0]=2
         act(0,0,5)
         self.assertEqual(calls,[("war",0,1,True),("show",0,0,1,0)])
+        calls.clear()
+        # Same objective in a later campaign is not the action the player saw.
+        g["WC3PocWarEpisode"][1]=5
+        act(0,0,5)
+        self.assertNotIn(("war",0,1,True),calls)
+        # Campaign-specific scouts/cavalry cannot execute a stale quote;
+        # independent engineer work is still allowed at the same local port.
+        for variant in (6,8):
+            g["WC3PocCompanyVariant"][1]=variant
+            calls.clear()
+            act(0,0,11)
+            self.assertFalse(any(c[0]=="special" for c in calls))
+        g["WC3PocCompanyVariant"][1]=7
+        act(0,0,11)
+        self.assertIn(("special",0,0,1,2),calls)
+        g["WC3PocWarEpisode"][1]=4
+        g["WC3PocCompanyVariant"][1]=8
+        calls.clear()
+        act(0,0,11)
+        self.assertIn(("special",0,0,1,2),calls)
+        g["WC3PocCompanyVariant"][1]=7
+        calls.clear()
+        # A different merchant hull cannot satisfy an already displayed charge.
+        act(0,0,2)
+        self.assertNotIn(("resupply cargo",0,0,1),calls)
+        g["WC3PocCarrier"][0]="original ship"
+        act(0,0,2)
+        self.assertIn(("resupply cargo",0,0,1),calls)
         calls.clear()
         g["WC3PocCompanyMenuView"][0]=2
         g["WC3PocCompanyMenuOffer"][2]="replaced-share-target"
@@ -654,6 +991,104 @@ class PanelTests(unittest.TestCase):
         g["WC3PocCompanyMenuOffer"][13]="replacement encounter"
         act(0,0,13)
         self.assertEqual(calls[-2:],[("withdraw",0,0),("show",0,0,0,0)])
+
+        # Campaign donation root is bound to its quoted visitor and war.
+        g.update(WC3PocWorldLive=True, WC3PocCompanyMenuSlot={0:0},WC3PocCompanyMenuView={0:0},
+                 WC3PocCompanyMenuSupplyFaction={0:1},WC3PocFactionSeat={1:1},
+                 WC3PocCompanyMenuSupplyEpoch={0:4},WC3PocCompanyMenuSupplyGoal={0:2},
+                 WC3PocFactionCampaignGoal={1:2},WC3PocCompanyMenuSupplySite={0:1},WC3PocWorldBoundSite={0:1},
+                 WC3PocCompanyMenuSupplyVisitor={0:"captain"},WC3PocWorldBoundActor={0:"captain"},
+                 WC3PocCompanyMenuSupplyCarrier={0:"ship"},WC3PocCarrier={0:"ship"},
+                 WC3Poc_CompanyConvoy=lambda *a:calls.append(("cargo",*a)),
+                 WC3Poc_CompanyConvoyStore=lambda *a:calls.append(("store",*a)))
+        calls.clear()
+        g["WC3PocWorldBoundSite"][0]=2
+        act(0,0,6);act(0,0,7)
+        self.assertFalse(any(c[0] in ("cargo","store") for c in calls))
+        g["WC3PocWorldBoundSite"][0]=1
+        g["WC3PocWorldBoundActor"][0]="other"
+        act(0,0,7)
+        self.assertFalse(any(c[0]=="store" for c in calls))
+        g["WC3PocWorldBoundActor"][0]="captain"
+        g["WC3PocWarEpisode"][1]=5
+        act(0,0,6)
+        self.assertFalse(any(c[0]=="cargo" for c in calls))
+        g["WC3PocWarEpisode"][1]=4
+        g["WC3PocFactionCampaignGoal"][1]=3
+        act(0,0,7)
+        self.assertFalse(any(c[0]=="store" for c in calls))
+        g["WC3PocFactionCampaignGoal"][1]=2
+        g["WC3PocCarrier"][0]="replacement"
+        act(0,0,6)
+        self.assertFalse(any(c[0]=="cargo" for c in calls))
+        g["WC3PocCarrier"][0]="ship"
+        act(0,0,6);act(0,0,7)
+        self.assertEqual([c for c in calls if c[0] in ("cargo","store")],[("cargo",0,0),("store",0,0)])
+
+        # Exercise the actual view1 renderer and click with a quoted visitor.
+        buttons=[]
+        visitor=["captain"]
+        def add(*args):
+            buttons.append(args)
+            return len(buttons)
+        g.update(WC3PocWorldLive=True, WC3PocWorldBoundSite={0:1}, WC3PocCompanyUnit=defaultdict(lambda:None),
+                 WC3PocCompanyMenuHireSite=defaultdict(int), WC3PocCompanyMenuHireVisitor=defaultdict(lambda:None),
+                 WC3PocCompanyOfferPort=defaultdict(int), WC3Poc_CrewRecruitVisitor=lambda *_:visitor[0],
+                 WC3Poc_CompanyHire=lambda *a:calls.append(("hire",*a)),
+                 DialogClear=lambda *_:None,DialogSetMessage=lambda *_:None,DialogAddButton=add,
+                 WC3Poc_CompanyMusterLabel=lambda n:str(n), GetUnitName=str, I2S=str)
+        def unused(*_):
+            raise AssertionError("unexpected company view")
+        for n in ("CompanyResupplyCaption CompanySupplySeat FrontRationEligible PoliticalTradeOpen WatchGold WatchTime WatchTitle WatchTrust").split():
+            g.setdefault("WC3Poc_"+n,unused)
+        run_functions(g,[(SRC,"WC3Poc_CompanyMenuAdd"),(SRC,"WC3Poc_CompanyMenuShow")])
+        show=g["WC3Poc_CompanyMenuShow"]
+        b=g["WC3PocCompanyMenuButton"]
+        calls.clear()
+        visitor[0]=None
+        show(0,0,0,1)
+        self.assertIsNone(b[1])
+        visitor[0]="captain"
+        show(0,0,0,1)
+        old=b[1]
+        visitor[0]="replacement captain"
+        click(0,0,old)
+        self.assertEqual(calls,[])
+        old=b[1]
+        g["WC3PocWorldBoundSite"][0]=2
+        click(0,0,old)
+        self.assertEqual(calls,[])
+        ready=b[1]
+        click(0,0,ready);click(0,0,ready)
+        self.assertEqual(calls,[("hire",0,1)])
+
+        # The selected company itself can locate each live inland front.
+        # Exercise the real RouteInland, not a fake label or a journal.
+        calls.clear()
+        objective[0]=2
+        g.update(GetPlayerId=int, WC3PocCompanyRations={1:8},
+                 WC3PocCompanyKit={1:0}, WC3PocCompanyFieldWork={1:False},
+                 WC3PocPortName={2:"attack",3:"defense",4:"new target"},
+                 WC3PocFrontPostX={2:12,3:33,4:44},WC3PocFrontPostY={2:21,3:34,4:45},
+                 WC3PocWorldBoundCompany={0:"company"},
+                 WC3Poc_CompanyBoundSlot=lambda *_:1,
+                 WC3Poc_FrontRationEligible=lambda *_:False)
+        g["WC3PocCompanyUnit"][1]="company"
+        run_functions(g,[(SRC.with_name("routes.j"),"WC3Poc_RouteInland")])
+        show(0,0,1,0); old=b[20]
+        self.assertIsNotNone(old); self.assertIsNotNone(b[23])
+        g["WC3PocWarEpisode"][1]+=1
+        click(0,0,old)
+        self.assertFalse(calls)
+        old=b[20]; objective[0]=4
+        click(0,0,old)
+        self.assertFalse(calls)
+        click(0,0,b[23])
+        self.assertEqual(calls,[("ping",0,33,34,5.0)])
+        self.assertIsNone(b[20])
+        show(0,0,1,0); ready=b[20]
+        click(0,0,ready);click(0,0,ready)
+        self.assertEqual(calls,[("ping",0,33,34,5.0),("ping",0,44,45,5.0)])
 
     def test_survey_abandon_requires_current_exact_hull_and_course(self):
         calls=[]
@@ -726,7 +1161,7 @@ class PanelTests(unittest.TestCase):
         gold=[75]
         port=[2]
         block=[0]
-        g=dict(WC3PocResearchMenuSelected={0:0},WC3Poc_LocalPort=lambda _:port[0],
+        g=dict(WC3PocWorldLive=False,WC3Poc_SchoolVisitReady=lambda *_: True, WC3Poc_SchoolMark=lambda *a:calls.append(("mark",*a)), WC3Poc_StudyMarkDestination=lambda *a:calls.append(("destination",*a)), WC3PocBranchStudyDone=defaultdict(bool),WC3PocResearchMenuSelected={0:0},WC3Poc_LocalPort=lambda _:port[0],
                WC3Poc_FaithMenuAction=lambda *_:-10,
                udg_Date={0:1660},WC3PocCivicSchool={2:2,3:1},WC3PocHarborPanel={0:"home"},
                DialogDisplay=lambda *_:None, WC3PocResearchMenuPort={0:2},
@@ -753,6 +1188,16 @@ class PanelTests(unittest.TestCase):
         act(0,0,20)
         self.assertEqual(calls,[("branch",0,2,4),("show",0,0,0)])
         calls.clear()
+        act(0,0,23)
+        self.assertEqual(calls,[("mark",0,2),("show",0,0,4)])
+        calls.clear()
+        g["WC3PocBranchStudyDone"][4]=True
+        act(0,0,20)
+        self.assertEqual(calls,[("branch",0,2,4),("show",0,0,4)])
+        calls.clear()
+        act(0,0,17)
+        self.assertEqual(calls,[("destination",0,0,4),("show",0,0,4)])
+        calls.clear()
         g["WC3PocResearchMenuSelected"][0]=-3
         port[0]=3
         act(0,0,20)
@@ -773,7 +1218,7 @@ class PanelTests(unittest.TestCase):
                WC3Poc_OfficeAppoint=lambda *_:True,WC3Poc_OfficeRelease=lambda *_:None,
                WC3Poc_Say=lambda *_:None,
                WC3Poc_CivicRebuildWoodExact=lambda *_:None,WC3Poc_CivicCanRebuild=lambda *_:True,
-               WC3Poc_CivicSelectedTimber=lambda *_:None,
+               WC3Poc_CivicSelectedTimber=lambda *_:None, WC3Poc_CivicTimberActor=lambda *_:None,
                WC3PocCouncilMenuAmount={0:0},WC3PocCouncilMenuPort={0:2},
                WC3PocCouncilMenuLevel={0:1},WC3PocCivicSavings={2:7000,3:0},
                WC3PocCouncilGranaryPort={},WC3PocCouncilGranaryOwner={},WC3PocCouncilGranaryRepair={},
@@ -854,6 +1299,18 @@ class PanelTests(unittest.TestCase):
         g["WC3PocCouncilMenuTurnover"][0]=1
         act(0,0,1)
         self.assertEqual(calls,[("appoint",0,2,1),("show",0,0,4,123)])
+        calls.clear()
+        g["WC3PocCouncilMenuView"][0]=3
+        g["WC3PocCivicWoodActor"][0]="neutral council"
+        g["WC3Poc_CivicSelectedTimber"]=lambda *_:"exact timber"
+        g["WC3Poc_CivicTimberActor"]=lambda *_:"bound visitor"
+        g["WC3Poc_CivicRebuildWoodExact"]=lambda *a:calls.append(("physical",*a))
+        act(0,0,11)
+        self.assertEqual(g["WC3PocCouncilMenuWoodActor"][0],"bound visitor")
+        self.assertEqual(g["WC3PocCouncilMenuWood"][0],"exact timber")
+        g["WC3PocCouncilMenuView"][0]=5
+        act(0,0,1)
+        self.assertIn(("physical",0,2,"bound visitor","exact timber"),calls)
 
     def test_diplomacy_rejects_changed_counterparty_and_preserves_clause(self):
         calls=[]
@@ -878,6 +1335,7 @@ class PanelTests(unittest.TestCase):
         g.update(WC3Poc_DiplomacyShow=show, WC3PocWarEpisode={1:5},
                  WC3PocDiplomacyEpisode={0:5}, WC3PocDiplomacyPendingView={},
                  WC3PocDiplomacyPendingAction={}, WC3PocDiplomacyPendingLabel={},
+                 WC3PocDiplomacyOriginSite={},WC3PocDiplomacyOriginActor={},
                  WC3PocDiplomacyLabel=defaultdict(str),
                  WC3Poc_SovereigntyRead=lambda *a:calls.append(("authority",*a)))
         g["WC3Poc_OpenOriginalDiplomacy"] = lambda p:calls.append(("original diplomacy",p))
@@ -886,7 +1344,11 @@ class PanelTests(unittest.TestCase):
         g["WC3Poc_CoastOffer"]=lambda *_:0
         g["WC3Poc_CoastCommit"]=lambda *_:False
         g["WC3Poc_WorldOriginReady"]=lambda *_:False
-        run_functions(g,[(SRC,"WC3Poc_DiplomacyAction")])
+        g.update(GetPlayerId=int, Player=int, PLAYER_SLOT_STATE_PLAYING=1,
+                 GetPlayerSlotState=lambda p: int(p != 3), WC3PocWorldCouncil=4,
+                 WC3PocWorldRole={5:4}, WC3PocWorldPort={5:3},
+                 WC3Poc_OriginalRelationCommit=lambda *a:calls.append(("relation",*a)))
+        run_functions(g,[(SRC,"WC3Poc_OriginalRelationTarget"),(SRC,"WC3Poc_OriginalRelationReady"),(SRC,"WC3Poc_DiplomacyAction")])
         act=g["WC3Poc_DiplomacyAction"]
         act(0,0,4)
         self.assertEqual(calls.pop(),("show",0,0,2))
@@ -923,6 +1385,41 @@ class PanelTests(unittest.TestCase):
         act(0,0,2)
         act(0,0,1)
         self.assertEqual(calls[-2:],[("show",0,0,53),("origin",0,2)])
+        g["WC3Poc_WorldOriginReady"]=lambda *_:True
+        g["WC3PocDiplomacyView"][0]=62
+        act(0,0,1)
+        g["WC3PocWorldBoundActor"][0]="replacement"
+        act(0,0,1)
+        self.assertEqual([row for row in calls if row[0]=="origin"],[("origin",0,2)])
+        self.assertIsNone(g["WC3PocDiplomacyOriginActor"][0])
+        # Exact current council opens the original faction decision. No second
+        # diplomacy ledger, no mutation before explicitly choosing a target.
+        calls.clear()
+        def bind_relation():
+            g["WC3PocWorldBoundActor"][0] = "starter"
+            g["WC3PocDiplomacyOriginSite"][0] = 5
+            g["WC3PocDiplomacyOriginActor"][0] = "starter"
+            g["WC3PocDiplomacyView"][0] = 63
+        bind_relation()
+        act(0,0,1)
+        self.assertEqual(calls,[ ("show",0,0,64) ])
+        act(0,0,1)  # self not eligible
+        act(0,0,4)  # absent human slot not eligible
+        self.assertEqual(len(calls),1)
+        act(0,0,2)
+        self.assertEqual(calls[-1],("relation",0,1,13))
+        act(0,0,3)  # origin consumed, cannot replay a sibling choice
+        self.assertEqual(len(calls),2)
+        bind_relation()
+        act(0,0,2)
+        g["WC3PocWorldBoundActor"][0]="foreign visitor"
+        act(0,0,8)
+        self.assertEqual(calls[-1],("show",0,0,65))
+        bind_relation()
+        act(0,0,2)
+        act(0,0,8)
+        self.assertEqual(calls[-1],("relation",0,7,14))
+
 
 
         calls.clear()
@@ -1021,3 +1518,43 @@ class PanelTests(unittest.TestCase):
         self.assertEqual(calls.pop(),("personal",0,0,3,3))
         act(0,0,-10,3,8)
         self.assertEqual(calls.pop(),("grant",0,0,3,2,False))
+
+    def test_council_faith_uses_visible_research_dialog_without_school_access(self):
+        calls=[]
+        g=dict(WC3PocWorldLive=True, WC3PocWorldCouncil=4, WC3PocWorldBoundSite={0:1},
+               WC3PocWorldRole={1:4}, WC3PocResearchMenu={0:"faith-dialog"},
+               WC3PocResearchMenuSelected={0:0}, WC3PocResearchMenuPort={},
+               WC3PocResearchMenuButton=defaultdict(lambda:None),WC3PocResearchMenuGold={},WC3PocResearchMenuLumber={},
+               WC3Poc_LocalPort=lambda _:3,WC3PocCivicSchool={3:2},udg_Date={0:1660},
+               WC3PocFaith={0:0},WC3PocFaithHost={3:1},WC3PocAllegiance={0:0},WC3PocFaithSupport={0:0},
+               WC3PocFaithMenuAffiliation={},WC3PocFaithMenuHost={},WC3PocFaithMenuTier={},WC3PocFaithMenuFaction={},
+               WC3PocFaithName={1:"Community"},WC3PocFactionSeat=defaultdict(int),WC3PocFreePort={0:0},
+               WC3Poc_CommonwealthGoverns=lambda *_:False, WC3Poc_SchoolFundOffer=lambda *_:False,
+               DialogClear=lambda *a:calls.append(("clear",*a)),DialogSetMessage=lambda *a:calls.append(("title",*a)),
+               DialogAddButton=lambda d,label,shortcut:label,DialogDisplay=lambda *a:calls.append(("display",*a)),
+               WC3Poc_FaithPersonal=lambda *a:calls.append(("join",*a)),WC3Poc_Say=lambda *_:None,
+               I2S=str,ModuloInteger=lambda a,b:a%b)
+        for name in ("CivicStudyNotice","SchoolFundCredit","CivicStudyLocalPrice","PoliticalTradeOpen",
+                     "BranchStudyLocalPrice","BranchStudyInspect","BranchStudyBlock","BranchStudyStatus","SchoolVisitReady","SchoolLocation","SchoolMark","StudyDestination","StudyMarkDestination",
+                     "FaithGrant","FaithCivic","FaithHistoryRead","FaithBoard","SchoolFundOpen","CivicStudy","StudyBranch"):
+            g["WC3Poc_"+name]=lambda *_:self.fail("Unexpected school/grant action in council visit")
+        run_functions(g,[(SRC,"WC3Poc_ResearchMenuAdd"),(SRC,"WC3Poc_FaithMenuShow"),
+                         (SRC,"WC3Poc_FaithMenuAction"),(SRC,"WC3Poc_ResearchMenuShow"),(SRC,"WC3Poc_ResearchMenuAction")])
+        g["WC3Poc_ResearchMenuShow"](0,0,-10)
+        self.assertEqual(g["WC3PocResearchMenuSelected"][0],-10)
+        self.assertEqual(g["WC3PocResearchMenuPort"][0],3)
+        self.assertIn(("display",0,"faith-dialog",True),calls)
+        self.assertIsNone(g["WC3PocResearchMenuButton"][21])
+        self.assertIsNotNone(g["WC3PocResearchMenuButton"][22])
+        self.assertIn("Community",g["WC3PocResearchMenuButton"][1])
+        calls.clear();g["WC3Poc_ResearchMenuAction"](0,0,1)
+        self.assertIn(("join",0,0,3,1),calls)
+        calls.clear();g["WC3Poc_ResearchMenuAction"](0,0,21)
+        self.assertEqual(calls,[])
+        g["WC3PocResearchMenuSelected"][0]=0
+        g["WC3Poc_ResearchMenuAction"](0,0,19)
+        self.assertEqual(calls,[])
+        # A genuine school retains its research back link.
+        g["WC3PocWorldRole"][1]=5
+        g["WC3Poc_ResearchMenuShow"](0,0,-10)
+        self.assertIsNotNone(g["WC3PocResearchMenuButton"][21])

@@ -72,7 +72,7 @@ class CompanyWarRuntimeTests(unittest.TestCase):
         s.update(WC3Poc_FindPortMatching=lambda p, u, n: local[u],
                  WC3Poc_PoliticalTradeOpen=lambda p,port:opened[0], WC3Poc_MarketClosedMessage=lambda *_:"closed",
                  WC3Poc_LotUseRange=lambda *args: spent.append(args), WC3Poc_Say=lambda *_: None,
-                 WC3Poc_WarObjective=lambda _: 3)
+                 WC3Poc_WarObjective=lambda _: 3, WC3PocWorldLive=False, WC3Poc_CompanySupplyLocal=lambda *_:True)
         run_functions(s, [(SRC.with_name("merchant.j"), "WC3Poc_"+n) for n in ("LotBase","LawfulCargoAt")])
         run_functions(s, [(SRC, "WC3Poc_CompanySupplySeat"), (SRC, "WC3Poc_CompanyConvoy")])
         deliver = s["WC3Poc_CompanyConvoy"]
@@ -87,6 +87,20 @@ class CompanyWarRuntimeTests(unittest.TestCase):
         self.assertEqual(spent,[])
         self.assertEqual(s["WC3PocCargo"][1],2)
         s["WC3PocLotIllicit"][33]=False
+        s.update(WC3PocWorldLive=True, GetPlayerId=int,
+                 WC3PocWorldBoundSite={0:2}, WC3PocWorldPort={1:1,2:2},
+                 WC3PocWorldRole={1:5,2:5}, WC3PocWorldCouncil=5, WC3PocWorldMuster=6,
+                 WC3PocWorldBoundActor={0:"captain"}, WC3PocWorldBoundVessel={0:None},
+                 WC3PocWorldBoundCompany={0:None}, WC3PocPortVisitor={0:"captain"},
+                 WC3Poc_LocalPort=lambda _:s["WC3PocWorldPort"][s["WC3PocWorldBoundSite"][0]])
+        run_functions(s,[(SRC,"WC3Poc_CompanySupplyLocal")])
+        deliver(0,0)
+        self.assertEqual(spent,[])  # Cargo ship waits at seat, but council A is selected.
+        s["WC3PocWorldBoundSite"][0]=1
+        s["WC3PocPortVisitor"][0]="bystander"
+        deliver(0,0)
+        self.assertEqual(spent,[])
+        s["WC3PocPortVisitor"][0]="captain"
         deliver(0, 0)
         deliver(0, 0)
         self.assertEqual(spent, [(0, 0, 1, 1, 1, 0, 0)])
@@ -107,7 +121,7 @@ class CompanyWarRuntimeTests(unittest.TestCase):
         position, opened = [0], [True]
         s.update(WC3PocPortCount=11, WC3Poc_PoliticalTradeOpen=lambda *_:opened[0],
                  WC3Poc_FindPortMatching=lambda *_:position[0],
-                 WC3Poc_WarObjective=lambda _:3, WC3Poc_Say=lambda *_:None)
+                 WC3Poc_WarObjective=lambda _:3, WC3Poc_Say=lambda *_:None, WC3PocWorldLive=False, WC3Poc_CompanySupplyLocal=lambda *_:True)
         run_functions(s, [(SRC, "WC3Poc_"+n) for n in ("CompanySupplySeat", "CompanyConvoyStore")] +
                       [(SRC.with_name("warehouse.j"), "WC3Poc_Warehouse"+n) for n in
                        ("Remove", "KindCount", "Spend", "Row", "Access")] +
@@ -128,6 +142,20 @@ class CompanyWarRuntimeTests(unittest.TestCase):
         donate(0, 0)
         self.assertEqual(counts(), (2, 1, 3))
         s["WC3PocFactionSupplyReserve"][1] = 0
+        s.update(WC3PocWorldLive=True, GetPlayerId=int,
+                 WC3PocWorldBoundSite={0:2}, WC3PocWorldPort={1:1,2:2},
+                 WC3PocWorldRole={1:6,2:5}, WC3PocWorldCouncil=5, WC3PocWorldMuster=6,
+                 WC3PocWorldBoundActor={0:"captain"}, WC3PocWorldBoundVessel={0:None},
+                 WC3PocWorldBoundCompany={0:None}, WC3PocPortVisitor={0:"captain"},
+                 WC3Poc_LocalPort=lambda _:s["WC3PocWorldPort"][s["WC3PocWorldBoundSite"][0]])
+        run_functions(s,[(SRC,"WC3Poc_CompanySupplyLocal")])
+        donate(0,0)
+        self.assertEqual(counts(),(2,1,0))
+        s["WC3PocWorldBoundSite"][0]=1
+        s["WC3PocPortVisitor"][0]="bystander"
+        donate(0,0)
+        self.assertEqual(counts(),(2,1,0))
+        s["WC3PocPortVisitor"][0]="captain"
         donate(0, 0)
         donate(0, 0)
         self.assertEqual(counts(), (1, 1, 1))
@@ -436,9 +464,10 @@ class CompanyHireTransactionTests(unittest.TestCase):
         g["WC3PocCompanyKit"][1] = 1
         g["WC3PocPortRespect"][1] = 2
         g["WC3PocCrewPort"][1] = 1
-        wallet, spawned, writes = [60, 20], [None], []
+        wallet, spawned, writes, charges = [60, 20], [None], [], []
 
         def pay(_, gold, lumber):
+            charges.append((gold,lumber))
             if wallet[0] < gold or wallet[1] < lumber:
                 return False
             wallet[0] -= gold
@@ -448,7 +477,7 @@ class CompanyHireTransactionTests(unittest.TestCase):
         def apply(_, key):
             writes.append(("stats", g["WC3PocCompanyUnit"][key], g["WC3PocCompanyRations"][key]))
 
-        g.update(GetPlayerId=int, WC3Poc_LocalPort=lambda _: 1, WC3PocCrewCount=1,
+        g.update(WC3PocWorldLive=False, WC3Poc_CrewRecruitVisitor=lambda *_:None, GetPlayerId=int, WC3Poc_LocalPort=lambda _: 1, WC3PocCrewCount=1,
                  WC3Poc_PoliticalTradeOpen=lambda *_: True, WC3Poc_CrewAlive=lambda *_: False,
                  I2S=str, GetUnitName=str, WC3Poc_Say=lambda *_: None,
                  PATHING_TYPE_WALKABILITY=1, IsTerrainPathable=lambda *_: False,
@@ -457,15 +486,43 @@ class CompanyHireTransactionTests(unittest.TestCase):
                  WC3PocCompanyOfferLast=6, udg_Date=[1591], I2R=float,
                  WC3Poc_SponsorPetition=lambda *_: False, WC3Poc_BranchStudyReady=lambda *_: False, BlzSetUnitArmor=lambda u, v: writes.append(("armor", u, v)),
                  BlzSetUnitBaseDamage=lambda u, v, _: writes.append(("damage", u, v)),
-                 WC3Poc_DoctrineLandApply=apply, CreateUnit=lambda *_: spawned[0],
+                 WC3Poc_DoctrineLandApply=apply, CreateUnit=lambda *_: spawned[0], WC3Poc_SkinSpawn=lambda *_: spawned[0],
                  GetUnitMoveSpeed=lambda _: 270, BlzGetUnitArmor=lambda _: 2,
                  BlzGetUnitBaseDamage=lambda *_: 20, BlzSetUnitName=lambda *_: None)
-        run_functions(g, [(SRC, "WC3Poc_CompanyHire"), (SRC, "WC3Poc_CompanyName"), (SRC, "WC3Poc_CompanyRelease")])
-        g["WC3Poc_CompanyHire"](0, 1)
+        # Exercise the actual shared home-muster check, not an idle bystander.
+        g.update(WC3PocWorldLive=True, WC3PocWorldMuster=6, WC3PocWorldRole={1:5,2:6,3:6},
+                 WC3PocWorldPort={1:1,2:1,3:2},WC3PocWorldBoundSite={0:0},
+                 WC3PocWorldBoundActor={0:"muster visitor"}, WC3PocWorldBoundCompany=defaultdict(lambda:None),
+                 WC3PocWorldBoundVessel=defaultdict(lambda:None),WC3PocPortVisitor={0:"saved scratch"},
+                 WC3Poc_FindPortMatching=lambda *_:1)
+        visitor=["bystander"]
+        def local(p):
+            g["WC3PocPortVisitor"][p]=visitor[0]
+            return 1
+        g["WC3Poc_LocalPort"]=local
+        g.update(GetTriggerPlayer=lambda:0,GetEventPlayerChatString=lambda:"-company guard",
+                 StringLength=len,SubString=lambda s,a,b:s[a:b],S2I=int)
+        def unexpected(*_):
+            raise AssertionError("unrelated command path")
+        for n in ("CompanyCargoSupply CompanyConvoy CompanyConvoyStore CompanyFit CompanyFrontSupport "
+                  "CompanyOutfitPrice CompanyRationNotice CompanyRoster CompanyShare CompanyStoreSupply "
+                  "CompanySupply CompanyWarOrder HarborWatchOrder").split():
+            g["WC3Poc_"+n]=unexpected
+        run_functions(g, [(SRC.with_name("crew.j"), "WC3Poc_CrewRecruitVisitor"),
+                          (SRC, "WC3Poc_CompanyHire"), (SRC, "WC3Poc_CompanyName"),
+                          (SRC, "WC3Poc_CompanyRelease"),(SRC,"WC3Poc_CompanyChat")])
+        chat=g["WC3Poc_CompanyChat"]
+        for site in (0,1,3,2):
+            g["WC3PocWorldBoundSite"][0]=site
+            chat()
+        self.assertEqual(charges,[])
+        visitor[0]="muster visitor"
+        chat()
         self.assertEqual((wallet, writes), ([60, 20], []))
         self.assertEqual((g["WC3PocCompanyUnit"][1], g["WC3PocCompanyRations"][1]), ("transferred", 4))
+        self.assertEqual(charges,[(45,9),(-45,-9)])
         spawned[0] = "guard"
-        g["WC3Poc_CompanyHire"](0, 1)
+        chat()
         self.assertFalse(g["WC3PocCompanyFieldWork"][1])
         self.assertEqual(g["WC3PocCompanyKit"][1], 0)
         self.assertEqual(wallet, [15, 11])

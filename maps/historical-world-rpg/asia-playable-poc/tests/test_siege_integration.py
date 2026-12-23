@@ -21,12 +21,12 @@ class SiegeIntegrationTests(unittest.TestCase):
         self.units, self.orders, self.removed = {}, {}, []
         self.landed, self.guards = 0, 0
         s.update(
-            WC3PocCouncilRounds=3, WC3PocPortCount=3, WC3PocFactionCount=2,
+            WC3PocBootComplete=True, WC3PocCouncilRounds=3, WC3PocPortCount=3, WC3PocFactionCount=2,
             WC3Poc_AccordLeft=lambda *_: 0, WC3Poc_AccordTradeEnd=lambda *_: None,
             WC3Poc_WorldAnnounce=lambda *_: None, WC3Poc_AlliedRelief=lambda *_: 0,
             WC3Poc_GarrisonStrength=lambda p, f: self.guards, WC3Poc_ProvisionOriginalPost=lambda p,rival,n:n, WC3Poc_FrontGarrison=lambda p, f: self.guards,
             WC3Poc_FlotillaBonus=lambda *_: self.landed, WC3Poc_FlotillaClear=lambda *_: None,
-            WC3Poc_FlotillaDispatch=lambda *_: None, WC3Poc_ApplyFrontSupport=lambda *_: 0.0,
+            WC3Poc_FlotillaDispatch=lambda *_: None, WC3Poc_ApplyFrontSupport=lambda *_: 0.0, WC3Poc_ProvisionOriginalAssault=lambda *_:0.0,
             Player=lambda f: f, PLAYER_NEUTRAL_PASSIVE=15, PATHING_TYPE_WALKABILITY=0,
             IsTerrainPathable=lambda *_: False, IMaxBJ=max, IMinBJ=min, RMaxBJ=max, I2R=float, I2S=str,
             WC3PocFactionAttackPerService=0.15, WC3PocFactionDefensePerService=0.25, ModuloInteger=lambda a,b: a%b,
@@ -173,7 +173,7 @@ class SiegeIntegrationTests(unittest.TestCase):
             WC3Poc_Say=lambda *_:None,
         )
         run_functions(s, [(SRC / "garrison.j", "WC3Poc_" + name) for name in
-                          ("NearbyGarrison","FrontGarrison","OriginalPostSoldier","ProvisionOriginalPost")])
+                          ("NearbyGarrison","FrontGarrison","OriginalPostSoldier","OriginalPostParticipant","ProvisionOriginalPost")])
         self.tick()
         self.landed = 1
         self.tick()
@@ -206,6 +206,91 @@ class SiegeIntegrationTests(unittest.TestCase):
         self.assertEqual(s["WC3PocPoliticalOwner"][3],1)
         self.assertEqual(s["WC3PocMarketOffer"][49],1)
         self.assertEqual(s["WC3PocFactionLandService"][1],1)
+
+    def test_original_attackers_and_paid_company_share_one_supply_authority(self):
+        for mode in ("original", "company", "transferred", "only_one_lot"):
+            with self.subTest(mode=mode):
+                self.setUp()
+                g = self.s
+                owners = {"bow":0,"guard":0,"company":0}
+                raws = {"bow":"e008","guard":"h007","company":"hfoo"}
+                g["WC3PocAllegiance"][0] = 1
+                g["WC3PocFactionLandService"][2] = 12
+                g["WC3PocOriginalAssaultProvisioned"] = defaultdict(int)
+                g.update(GetPlayerId=int, GetOwningPlayer=lambda u:owners.get(u,15),
+                         GetUnitTypeId=lambda u:raws.get(u,int(u in self.units)),
+                         GetWidgetLife=lambda u:100. if u in owners or u in self.units else 0.,
+                         GetUnitX=lambda u:384. if u in owners else self.units[u][0],
+                         GetUnitY=lambda u:0. if u in owners else self.units[u][1],
+                         CreateGroup=list, GroupEnumUnitsInRange=lambda group,*_:group.extend(owners),
+                         FirstOfGroup=lambda group:group[0] if group else None,
+                         GroupRemoveUnit=lambda group,u:group.remove(u), DestroyGroup=list.clear,
+                         WC3Poc_PortVisitorValid=lambda u:u in owners, IsUnitType=lambda *_:False,
+                         UNIT_TYPE_SUMMONED=1, GetPlayerController=lambda _:1, MAP_CONTROL_USER=1,
+                         GetPlayerSlotState=lambda _:1, PLAYER_SLOT_STATE_PLAYING=1,
+                         WC3Poc_Say=lambda *_:None,
+                         WC3PocCompanyUnit=defaultdict(lambda:None,{1:"company"}),
+                         WC3PocCompanyRations=defaultdict(int,{1:6}),
+                         WC3PocCompanyFieldWork=defaultdict(bool),WC3PocCompanyRole=defaultdict(int,{1:1}),
+                         WC3PocCompanyVariant=defaultdict(int),WC3PocCompanyOfferSupport=defaultdict(int),
+                         WC3PocCompanyOfferSupportCost=defaultdict(int),
+                         WC3PocWarehouseCount=defaultdict(int,{1:2}),
+                         WC3PocWarehouseGood=defaultdict(int,{8:1,9:1}),
+                         WC3PocWarehouseBasis=defaultdict(int,{8:14,9:15}),
+                         WC3PocWarehouseOrigin=defaultdict(int,{8:2,9:3}),
+                         WC3PocMerchantScore={0:6}, WC3Poc_PoliticalTradeOpen=lambda *_:True,
+                         WC3Poc_FindPortMatching=lambda p,u,port:1 if port==1 else 0, WC3PocWorldLive=False, WC3Poc_CompanySupplyLocal=lambda *_:True)
+                run_functions(g,[(SRC/"garrison.j","WC3Poc_"+n) for n in
+                    ("OriginalPostSoldier","OriginalPostParticipant","ProvisionOriginalAssault",
+                     "OperatingCompany","FrontSupportBonus","ApplyFrontSupport")]
+                    +[(SRC/"company.j","WC3Poc_"+n) for n in
+                      ("RationBurn","CompanyFrontSupport","CompanySupplySeat","CompanyConvoyStore")]
+                    +[(SRC/"politics.j","WC3Poc_WarObjective")]
+                    +[(SRC/"warehouse.j","WC3Poc_Warehouse"+n) for n in
+                      ("Remove","KindCount","Spend","Row","Access")])
+                self.tick()
+                self.landed = 1
+                self.tick()
+                attacker=g["WC3PocFrontAssault"][1]
+                self.units[attacker]=self.orders[attacker]
+                self.tick()  # No donated reserve yet: ordinary damage only.
+                self.assertEqual(g["WC3PocFrontResistance"][1],3.0)
+                self.assertEqual(g["WC3PocFrontStage"][1],2)
+                donate=g["WC3Poc_CompanyConvoyStore"]
+                donate(0,0)
+                if mode!="only_one_lot":
+                    donate(0,0)
+                reserved=g["WC3PocFactionSupplyReserve"][1]
+                self.assertEqual(g["WC3PocWarehouseCount"][1],2-reserved)
+                if mode=="company":
+                    self.assertTrue(g["WC3Poc_CompanyFrontSupport"](0,1))
+                if mode=="transferred":
+                    owners["guard"]=1
+                stock=g["WC3PocMarketOffer"][17]
+                self.tick()
+                self.assertEqual(g["WC3PocMarketOffer"][17],stock)
+                self.assertEqual(g["WC3PocPoliticalOwner"][3],2)
+                self.assertEqual(g["WC3PocFactionLandService"][1],0)
+                if mode=="original":
+                    self.assertEqual(g["WC3PocFrontResistance"][1],0.0)
+                    self.assertEqual(g["WC3PocFactionSupplyReserve"][1],0)
+                    self.assertEqual(g["WC3PocCompanyRations"][1],6)
+                    self.assertFalse(g["WC3PocCompanyFieldWork"][1])
+                elif mode=="company":
+                    self.assertEqual(g["WC3PocFrontResistance"][1],0.0)
+                    self.assertEqual(g["WC3PocFactionSupplyReserve"][1],1)
+                    self.assertEqual(g["WC3PocCompanyRations"][1],4)
+                    self.assertTrue(g["WC3PocCompanyFieldWork"][1])
+                else:
+                    self.assertEqual(g["WC3PocFrontResistance"][1],1.0)
+                    self.assertEqual(g["WC3PocFactionSupplyReserve"][1],reserved-1)
+                    self.assertFalse(g["WC3PocCompanyFieldWork"][1])
+                # No direct resolution call can spend again after a successful
+                # provision, including if another lot arrives in the same round.
+                if mode=="original":
+                    g["WC3PocFactionSupplyReserve"][1]=1
+                    self.assertEqual(g["WC3Poc_ProvisionOriginalAssault"](3,1,2),0.0)
+                    self.assertEqual(g["WC3PocFactionSupplyReserve"][1],1)
 
     def test_supplied_reserve_extends_real_siege_at_cost_and_does_not_respawn(self):
         self.s["WC3PocLocalReserve"][3] = 2

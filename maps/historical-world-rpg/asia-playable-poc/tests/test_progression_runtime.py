@@ -15,7 +15,7 @@ class ProgressionRuntimeTests(unittest.TestCase):
         price = []
         g = dict(GetHeroLevel=lambda u:level[0], GetPlayerId=int, GetOwningPlayer=lambda u:0,
                  UNIT_TYPE_HERO="hero",UNIT_TYPE_DEAD="dead",IsUnitType=lambda u,t:True,
-                 GetWidgetLife=lambda u:0,WC3Poc_FindPortMatching=lambda p,u,port:port,
+                 GetWidgetLife=lambda u:0,WC3Poc_CrewRecruitVisitor=lambda p,i,port:"visitor",
                  WC3PocCrewPort={1:3},WC3PocCrewName={1:"hero"},WC3PocCrewLandX={1:0},WC3PocCrewLandY={1:0},
                  WC3PocPortName={3:"dock"},I2S=str,WC3Poc_FaithRelief=lambda i,k,gold:gold,
                  WC3Poc_StoryCost=lambda p,gold,wood:price.append((gold,wood)) is None,
@@ -50,3 +50,45 @@ class ProgressionRuntimeTests(unittest.TestCase):
         self.assertEqual(len(changes), 12)
         g["WC3Poc_ProgressRevive"](0,"hero",1)
         self.assertEqual(price,[(90,8)])
+
+
+    def test_live_revival_uses_real_home_muster_and_refunds_native_failure(self):
+        price=[]; messages=[]; fallen=[True]; native=[False]; actor=["visitor"]
+        g=dict(GetHeroLevel=lambda _:3,GetPlayerId=int,GetOwningPlayer=lambda _:0,
+               UNIT_TYPE_HERO="hero",UNIT_TYPE_DEAD="dead",
+               IsUnitType=lambda u,t:t=="hero" or fallen[0],
+               GetWidgetLife=lambda _:0 if fallen[0] else 100,
+               WC3PocCrewPort={1:2}, WC3PocCrewName={1:"scout"},
+               WC3PocCrewLandX={1:0},WC3PocCrewLandY={1:0},
+               WC3PocPortName={2:"home"},I2S=str,
+               WC3Poc_FaithRelief=lambda i,k,gold:gold,
+               WC3Poc_StoryCost=lambda p,gold,wood:price.append((gold,wood)) is None,
+               WC3Poc_Say=lambda p,msg:messages.append(msg),
+               WC3PocWorldLive=True,WC3PocWorldMuster=6,
+               WC3PocWorldRole={1:6,2:6,3:5},WC3PocWorldPort={1:3,2:2,3:2},
+               WC3PocWorldBoundSite={0:1},WC3PocWorldBoundActor={0:"visitor"},
+               WC3PocWorldBoundCompany=defaultdict(lambda:None),WC3PocWorldBoundVessel=defaultdict(lambda:None),
+               WC3PocPortVisitor={0:"saved scratch"},
+               WC3Poc_FindPortMatching=lambda *a:2)
+        def loc(p):
+            g["WC3PocPortVisitor"][p]=actor[0]
+            return 2
+        def revive(*a):
+            if native[0]: fallen[0]=False
+            return native[0]
+        g.update(WC3Poc_LocalPort=loc,ReviveHero=revive)
+        run_functions(g,[(SRC.with_name("crew.j"),"WC3Poc_CrewRecruitVisitor"),
+                         *[(SRC,"WC3Poc_Progress"+n) for n in ("Foundation","ReviveGold","Revive")]])
+        invoke=lambda:g["WC3Poc_ProgressRevive"](0,"scout",1)
+        invoke()
+        self.assertEqual(price,[])
+        g["WC3PocWorldBoundSite"][0]=3; invoke()
+        self.assertEqual(price,[])
+        g["WC3PocWorldBoundSite"][0]=2; actor[0]="bystander"; invoke()
+        self.assertEqual(price,[])
+        actor[0]="visitor"; invoke()
+        gold=g["WC3Poc_ProgressReviveGold"](0,"scout")
+        self.assertEqual(price,[(gold,8),(-gold,-8)])
+        self.assertEqual(g["WC3PocPortVisitor"][0],"saved scratch")
+        native[0]=True; invoke(); invoke()
+        self.assertEqual(price,[(gold,8),(-gold,-8),(gold,8)])

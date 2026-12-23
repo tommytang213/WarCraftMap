@@ -358,16 +358,31 @@ function WC3Poc_StoryMenuBoard takes player p, integer i, integer page returns n
                 set lead = 0
             endif
         endif
-        if lead > 0 then
-            set count = 1
-            if page == 1 then
-                set WC3PocStoryMenuId[i * 24 + 1] = lead
-                call WC3Poc_StoryMenuOption(i, 1, WC3PocStoryTitle[lead])
-            endif
-        endif
+        // Put the captain's own local sequel chain before unrelated offers.
         loop
             exitwhen n > WC3PocStoryCount
-            if n != lead and WC3PocStoryPort[n] == port and WC3PocStoryResult[WC3Poc_StoryResultIndex(i, n)] == 0 and WC3Poc_StoryIsOffered(n, i) then
+            if WC3Poc_StoryLocalFollowup(p, i, port, n, 0) then
+                set count = count + 1
+                if count > skip and count <= skip + 5 then
+                    set cell = count - skip
+                    set WC3PocStoryMenuId[i * 24 + cell] = n
+                    call WC3Poc_StoryMenuOption(i, cell, WC3PocStoryTitle[n])
+                endif
+            endif
+            set n = n + 1
+        endloop
+        if lead > 0 and not WC3Poc_StoryLocalFollowup(p, i, port, lead, 0) then
+            set count = count + 1
+            if count > skip and count <= skip + 5 then
+                set cell = count - skip
+                set WC3PocStoryMenuId[i * 24 + cell] = lead
+                call WC3Poc_StoryMenuOption(i, cell, WC3PocStoryTitle[lead])
+            endif
+        endif
+        set n = 1
+        loop
+            exitwhen n > WC3PocStoryCount
+            if n != lead and WC3PocStoryPort[n] == port and WC3PocStoryResult[WC3Poc_StoryResultIndex(i, n)] == 0 and WC3Poc_StoryIsOffered(n, i) and not WC3Poc_StoryLocalFollowup(p, i, port, n, 0) then
                 set count = count + 1
                 if count > skip and count <= skip + 5 then
                     set cell = count - skip
@@ -396,7 +411,21 @@ function WC3Poc_StoryMenuBoard takes player p, integer i, integer page returns n
 endfunction
 
 function WC3Poc_StoryMenuQuote takes player p, integer b, string label returns nothing
-    call WC3Poc_Say(p, label + WC3PocStoryLabel[b] + " | " + WC3PocPortName[WC3PocStoryDestination[b]] + " | " + I2S(WC3PocStoryCostGold[b]) + " gold / " + I2S(WC3PocStoryCostLumber[b]) + " lumber." + WC3Poc_StoryImpactText(b))
+    local integer n = b / 2
+    local integer prior = WC3PocStoryWorldBranch[n]
+    local string effect = WC3Poc_StoryImpactText(b)
+    call WC3Poc_Say(p, label + WC3PocStoryLabel[b] + " | " + WC3PocPortName[WC3PocStoryDestination[b]])
+    call WC3Poc_Say(p, "Pay now: " + I2S(WC3PocStoryCostGold[b]) + " gold / " + I2S(WC3PocStoryCostLumber[b]) + " lumber. Completion payout: " + I2S(WC3PocStoryRewardGold[b]) + " gold / " + I2S(WC3PocStoryRewardLumber[b]) + " lumber.")
+    call WC3Poc_Say(p, "Net after completion: " + I2S(WC3PocStoryRewardGold[b] - WC3PocStoryCostGold[b]) + " gold / " + I2S(WC3PocStoryRewardLumber[b] - WC3PocStoryCostLumber[b]) + " lumber. Trust at " + WC3PocPortName[WC3PocStoryPort[n]] + ": " + I2S(WC3PocStoryRespect[b]) + ".")
+    if WC3PocStoryImpactType[b] > 0 and WC3PocStoryImpactSettled[n] then
+        if prior == n * 2 or prior == n * 2 + 1 then
+            call WC3Poc_Say(p, "Shared outcome already settled: " + WC3PocStoryLabel[prior] + ". Your personal payout and trust remain available.")
+        else
+            call WC3Poc_Say(p, "Shared outcome already settled. Your personal payout and trust remain available.")
+        endif
+    elseif effect != "" then
+        call WC3Poc_Say(p, effect)
+    endif
 endfunction
 
 function WC3Poc_StoryMenuDetail takes player p, integer i, boolean confirmAbandon returns nothing
@@ -434,8 +463,16 @@ function WC3Poc_StoryMenuDetail takes player p, integer i, boolean confirmAbando
         endif
         call WC3Poc_StoryMenuQuote(p, 2 * n, "A: ")
         call WC3Poc_StoryMenuQuote(p, 2 * n + 1, "B: ")
-        call WC3Poc_StoryMenuOption(i, 10, "A: " + I2S(WC3PocStoryCostGold[2 * n]) + " gold / " + I2S(WC3PocStoryCostLumber[2 * n]) + " lumber to accept")
-        call WC3Poc_StoryMenuOption(i, 6, "B: " + I2S(WC3PocStoryCostGold[2 * n + 1]) + " gold / " + I2S(WC3PocStoryCostLumber[2 * n + 1]) + " lumber to accept")
+        if WC3Poc_StoryDestinationReady(WC3PocStoryDestination[2 * n]) then
+            call WC3Poc_StoryMenuOption(i, 10, "A: " + I2S(WC3PocStoryCostGold[2 * n]) + " gold / " + I2S(WC3PocStoryCostLumber[2 * n]) + " lumber to accept")
+        else
+            call WC3Poc_Say(p, "Choice A destination contact is unavailable.")
+        endif
+        if WC3Poc_StoryDestinationReady(WC3PocStoryDestination[2 * n + 1]) then
+            call WC3Poc_StoryMenuOption(i, 6, "B: " + I2S(WC3PocStoryCostGold[2 * n + 1]) + " gold / " + I2S(WC3PocStoryCostLumber[2 * n + 1]) + " lumber to accept")
+        else
+            call WC3Poc_Say(p, "Choice B destination contact is unavailable.")
+        endif
         call WC3Poc_StoryMenuOption(i, 17, "Return to local offers")
     endif
     call DialogDisplay(p, WC3PocStoryMenu[i], true)
@@ -484,6 +521,7 @@ function WC3Poc_StoryMenuAction takes player p, integer i, integer action return
             return
         elseif action == 14 then
             call WC3Poc_StoryClose(p, i, true)
+            call WC3Poc_StoryCompletionCue(p, i, shown, branch)
         elseif action == 15 then
             call WC3Poc_StoryMenuDetail(p, i, true)
             return
@@ -496,9 +534,82 @@ function WC3Poc_StoryMenuAction takes player p, integer i, integer action return
     call WC3Poc_StoryMenuBoard(p, i, 1)
 endfunction
 
+// Background advice is a local clerk's reading of the existing opening order.
+// It never books an order, changes a reward, or fabricates completion.
+function WC3Poc_OpeningOriginStoryLine takes integer i, integer port returns string
+    local integer origin = WC3PocBackground[i]
+    local integer lead = WC3PocPortOpeningFollowup[port]
+    local integer result = 0
+    if origin < 1 or origin > 3 or lead <= 0 or WC3PocStoryGateKind[lead] != 20 or WC3PocStoryPort[lead] != port then
+        return ""
+    endif
+    if not WC3Poc_StoryPlayerGateOpen(lead, i) then
+        return ""
+    endif
+    set result = WC3PocStoryResult[WC3Poc_StoryResultIndex(i, lead)]
+    if result == lead * 2 or result == lead * 2 + 1 then
+        if WC3PocStoryWorldBranch[lead] != result or WC3PocStoryWorldPlayer[lead] != i + 1 then
+            return WC3Poc_StoryReceiptText(i, lead, result)
+        endif
+    endif
+    if result == lead * 2 then
+        if port == 3 then
+            return "Your first agreement opened the public counter to short silk lengths. It was not another freight payment."
+        endif
+        return "Your first agreement opened small rice sales at the ferry landing. The choice is recorded."
+    elseif result == lead * 2 + 1 then
+        if port == 3 then
+            return "Your first agreement gave the Hangzhou weavers a standing bid for the matched silk."
+        endif
+        return "Your first agreement added the ferry order to the Hue rice trader's tally."
+    elseif result != 0 or not WC3Poc_StoryIsOffered(lead, i) then
+        return ""
+    endif
+    if port == 3 then
+        if origin == 1 then
+            return "Merchant, a public silk counter eases local buying; a sample returned to Hangzhou creates a standing bid. Which market suits your next cargo?"
+        elseif origin == 2 then
+            return "Pilot, you can settle here without another voyage, or carry the sample tally back to Hangzhou and establish a silk buyer."
+        endif
+        return "Factor, Xu needs a clear tally. Choose the local public counter or take the sample record back to the Hangzhou weavers."
+    elseif port == 9 then
+        if origin == 1 then
+            return "Merchant, a local bowl counter opens small rice sales; a return order to Hue creates demand there. Choose your next market."
+        elseif origin == 2 then
+            return "Pilot, feed the ferry crews here or return to Hue with the paid order. The latter keeps your river route active."
+        endif
+        return "Factor, the ferry keeper can record small measures here, or you can bring the paid account to Hue for the next purchase."
+    endif
+    return ""
+endfunction
+
+function WC3Poc_OpeningOriginFreightLine takes integer i, integer port, integer offer returns string
+    local integer origin = WC3PocBackground[i]
+    if origin < 1 or origin > 3 or not WC3PocDispatchOpening[offer] or WC3PocDispatchFrom[offer] != port or WC3PocDispatchFulfilled[i * 64 + offer] then
+        return ""
+    endif
+    if offer == 27 then
+        if origin == 1 then
+            return "Merchant, reserve just one dry silk bolt and the 10-gold bond. Wenzhou pays on delivery; ask Xu about the next sale."
+        elseif origin == 2 then
+            return "Pilot, Wenzhou is the receiving berth. Keep this order aboard the booked ship and speak to Xu after delivery."
+        endif
+        return "Factor, keep the silk tally intact. Xu in Wenzhou will need the checked tally before discussing the sample."
+    elseif offer == 28 then
+        if origin == 1 then
+            return "Merchant, one rice lot and the 10-gold bond are enough. The Haojing ferry keeper pays on delivery; learn about the next sale."
+        elseif origin == 2 then
+            return "Pilot, take the booked ship to Haojing with its rice. The ferry keeper can discuss the next crossing after delivery."
+        endif
+        return "Factor, preserve the rice tally through delivery. The Haojing keeper can discuss the next account once it is checked."
+    endif
+    return ""
+endfunction
+
 function WC3Poc_QuestNpcInteract takes player p, unit npc, unit actor, integer port returns boolean
     local integer i = GetPlayerId(p)
     local integer branch = 0
+    local string advice = ""
     if i < 0 or i >= 12 or not WC3PocQuestNpcReady or not WC3Poc_QuestNpcNear(p, npc, actor, port) then
         return false
     endif
@@ -508,6 +619,12 @@ function WC3Poc_QuestNpcInteract takes player p, unit npc, unit actor, integer p
     if branch != 0 and actor == WC3PocStoryTraveler[i] and port == WC3PocStoryDestination[branch] then
         call WC3Poc_StoryMenuDetail(p, i, false)
     else
+        if branch == 0 and (port == 3 or port == 9) then
+            set advice = WC3Poc_OpeningOriginStoryLine(i, port)
+            if advice != "" then
+                call WC3Poc_Say(p, advice)
+            endif
+        endif
         call WC3Poc_StoryMenuBoard(p, i, 1)
     endif
     return true
@@ -533,6 +650,103 @@ function WC3Poc_FreightAdd takes integer i, integer buttonId, string label retur
     set WC3PocFreightButton[i * 16 + buttonId] = DialogAddButton(WC3PocFreightMenu[i], label, 0)
 endfunction
 
+function WC3Poc_LedgerAdd takes integer i, integer action, string label returns nothing
+    set WC3PocLedgerButton[i * 16 + action] = DialogAddButton(WC3PocLedgerMenu[i], label, 0)
+endfunction
+
+// The starter contract's existing authority remains unchanged; the
+// world-mode controls require the same exact live wharf visit at commit.
+function WC3Poc_LedgerVisitReady takes player p, integer i, integer site, unit actor, integer port returns boolean
+    if i < 0 or i >= 12 or i != GetPlayerId(p) then
+        return false
+    elseif not WC3PocWorldLive then
+        return true
+    endif
+    return site > 0 and site == WC3PocWorldBoundSite[i] and WC3PocWorldRole[site] == WC3PocWorldWharf and actor != null and actor == WC3PocWorldBoundActor[i] and WC3PocWorldBoundVessel[i] == null and WC3PocWorldBoundCompany[i] == null and GetOwningPlayer(actor) == p and port > 0 and WC3Poc_LocalPort(p) == port
+endfunction
+
+function WC3Poc_LedgerShow takes player p, integer i, integer view, integer offer returns nothing
+    local integer n = 0
+    local integer active = WC3PocActive[i]
+    local string message = "Starter contracts"
+    local integer site = WC3PocWorldBoundSite[i]
+    local integer port = WC3PocWorldPort[site]
+    local unit actor = WC3PocWorldBoundActor[i]
+    call DialogClear(WC3PocLedgerMenu[i])
+    loop
+        exitwhen n >= 16
+        set WC3PocLedgerButton[i * 16 + n] = null
+        set n = n + 1
+    endloop
+    set WC3PocLedgerWorldSite[i] = 0
+    set WC3PocLedgerWorldPort[i] = 0
+    set WC3PocLedgerWorldActor[i] = null
+    if not WC3Poc_LedgerVisitReady(p, i, site, actor, port) then
+        call WC3Poc_Say(p, "Return to your chosen wharf to read or settle its starter contracts.")
+        set actor = null
+        return
+    endif
+    set WC3PocLedgerWorldSite[i] = site
+    set WC3PocLedgerWorldPort[i] = port
+    set WC3PocLedgerWorldActor[i] = actor
+    set actor = null
+    set WC3PocLedgerMenuVersion[i] = WC3PocLedgerVersion[i]
+    set WC3PocLedgerMenuActive[i] = active
+    set WC3PocLedgerView[i] = view
+    set WC3PocLedgerOffer[i] = offer
+    set WC3PocLedgerMenuHero[i] = WC3PocVessel[i]
+    if view == 1 and offer > 0 and offer <= 5 then
+        set message = WC3PocTitle[offer] + " | " + WC3PocBrief[offer] + " Pay: " + I2S(WC3PocGoldPay[offer]) + " gold and " + I2S(WC3PocLumberPay[offer]) + " lumber."
+        if offer == 1 or offer == 4 then
+            set WC3PocLedgerMenuHero[i] = WC3Poc_Hero(p)
+            if WC3PocLedgerMenuHero[i] != null then
+                set message = message + " | Tracked captain: " + GetUnitName(WC3PocLedgerMenuHero[i])
+            endif
+        endif
+        if (offer != 1 and offer != 4) or WC3PocLedgerMenuHero[i] != null then
+            call WC3Poc_LedgerAdd(i, 11, "Accept this starter contract")
+        endif
+        call WC3Poc_LedgerAdd(i, 12, "Back to starter contracts")
+    elseif view == 2 then
+        set message = "Abandon the active starter contract without payment?"
+        call WC3Poc_LedgerAdd(i, 11, "Confirm abandoning this contract")
+        call WC3Poc_LedgerAdd(i, 12, "Back to starter contracts")
+    elseif view == 3 then
+        set message = "Buy the starter permit for 35 gold and 15 lumber? Your next 3 payouts each gain 8 lumber."
+        call WC3Poc_LedgerAdd(i, 11, "Confirm buying the starter permit")
+        call WC3Poc_LedgerAdd(i, 12, "Back to starter contracts")
+    elseif active > 0 then
+        set message = WC3PocTitle[active] + " | In progress"
+        call WC3Poc_LedgerAdd(i, 6, "Read starter contract progress")
+        if WC3Poc_State(p, i, false) then
+            call WC3Poc_LedgerAdd(i, 7, "Claim the completed starter contract")
+        endif
+        call WC3Poc_LedgerAdd(i, 8, "Review abandoning the starter contract")
+        if (active == 1 or active == 4) and WC3PocVessel[i] != null then
+            call WC3Poc_LedgerAdd(i, 10, "Mark this contract's starting point")
+        endif
+    else
+        set n = 1
+        loop
+            exitwhen n > 5
+            if not WC3Poc_Completed(i, n) then
+                call WC3Poc_LedgerAdd(i, n, WC3PocTitle[n])
+            endif
+            set n = n + 1
+        endloop
+    endif
+    if view == 0 then
+        if WC3PocLicense[i] == 0 and WC3Poc_Remaining(i) >= 3 then
+            call WC3Poc_LedgerAdd(i, 9, "Review the starter permit")
+        elseif WC3PocLicense[i] != 0 then
+            set message = message + " | Bonus claims left: " + I2S(WC3PocBonus[i])
+        endif
+    endif
+    call DialogSetMessage(WC3PocLedgerMenu[i], message)
+    call WC3Poc_LedgerAdd(i, 0, "Back to the map")
+    call DialogDisplay(p, WC3PocLedgerMenu[i], true)
+endfunction
+
 function WC3Poc_FreightMenuShow takes player p, integer i, integer page, integer offer, boolean confirmAbandon returns nothing
     local integer port = WC3Poc_LocalPort(p)
     local integer active = WC3PocDispatchActive[i]
@@ -540,6 +754,7 @@ function WC3Poc_FreightMenuShow takes player p, integer i, integer page, integer
     local integer found = 0
     local integer slot = 0
     local integer pay = 0
+    local string advice = ""
     call DialogClear(WC3PocFreightMenu[i])
     loop
         exitwhen n >= 16
@@ -577,6 +792,12 @@ function WC3Poc_FreightMenuShow takes player p, integer i, integer page, integer
         set pay = WC3PocDispatchPay[offer]
         call DialogSetMessage(WC3PocFreightMenu[i], WC3PocDispatchTitle[offer])
         call WC3Poc_Say(p, WC3PocDispatchBrief[offer])
+        if (offer == 27 or offer == 28) and WC3PocWorldLive and WC3Poc_LedgerVisitReady(p, i, WC3PocFreightWorldSite[i], WC3PocFreightWorldActor[i], port) then
+            set advice = WC3Poc_OpeningOriginFreightLine(i, port, offer)
+            if advice != "" then
+                call WC3Poc_Say(p, advice)
+            endif
+        endif
         call WC3Poc_Say(p, "Booking window in council rounds: " + I2S(WC3Poc_DispatchTerms(p, i, offer)) + ".")
         call WC3Poc_Say(p, WC3PocPortName[WC3PocDispatchTo[offer]] + " | " + WC3PocGoodName[WC3PocDispatchGood[offer]] + " x" + I2S(WC3PocDispatchLots[offer]))
         if WC3PocDispatchStudy[offer] > 0 and not WC3PocBranchStudyDone[i * 32 + WC3PocDispatchStudy[offer]] then
@@ -614,6 +835,11 @@ function WC3Poc_FreightMenuShow takes player p, integer i, integer page, integer
             call WC3Poc_FreightAdd(i, 6, "Previous offers")
         endif
     endif
+    // Native wharf freight also reaches starter contracts while bonded
+    // freight is active. Neither opening a ledger nor returning books an order.
+    if offer == 0 and not confirmAbandon and WC3PocWorldLive and WC3Poc_LedgerVisitReady(p, i, WC3PocFreightWorldSite[i], WC3PocFreightWorldActor[i], port) and (WC3PocActive[i] > 0 or WC3Poc_Remaining(i) > 0) then
+        call WC3Poc_FreightAdd(i, 15, "Starter contracts")
+    endif
     call WC3Poc_FreightAdd(i, 14, "Back to the map")
     call DialogDisplay(p, WC3PocFreightMenu[i], true)
 endfunction
@@ -650,6 +876,12 @@ function WC3Poc_FreightMenuAction takes player p, integer i, integer action retu
         return
     endif
     set actor = null
+    if action == 15 then
+        if n >= 0 and n == active and WC3PocFreightButton[i * 16 + 12] == null and WC3PocWorldLive and WC3Poc_LedgerVisitReady(p, i, site, WC3PocFreightWorldActor[i], port) and (WC3PocActive[i] > 0 or WC3Poc_Remaining(i) > 0) then
+            call WC3Poc_LedgerShow(p, i, 0, 0)
+        endif
+        return
+    endif
     if active > 0 and active == n and WC3PocFreightDeadline[i] == WC3PocDispatchDeadline[i] and WC3PocFreightCarrier[i] == WC3PocDispatchCarrier[i] then
         if action == 7 then
             call WC3Poc_RouteFreightDelivery(p, i)
@@ -768,6 +1000,236 @@ function WC3Poc_WarehouseBulkQuote takes player p, integer i, integer port, unit
     return count
 endfunction
 
+function WC3Poc_AccessoryAdd takes integer i, integer action, string label returns nothing
+    set WC3PocAccessoryButton[i * 24 + action] = DialogAddButton(WC3PocAccessoryMenu[i], label, 0)
+endfunction
+
+function WC3Poc_AccessoryShow takes player p, integer i, integer page, integer n, integer crew, integer pending returns nothing
+    local integer maxPage = (WC3PocRelicCount + 5) / 6
+    local integer action = 0
+    local integer slot = i * 32 + n
+    local integer old = WC3PocRelicWearer[slot]
+    local integer row = 0
+    local integer port = WC3PocRelicPort[n]
+    local unit u = WC3PocCrewUnit[i * 8 + crew]
+    local unit prior = WC3PocCrewUnit[i * 8 + old]
+    local string label = ""
+    call DialogClear(WC3PocAccessoryMenu[i])
+    loop
+        exitwhen action >= 24
+        set WC3PocAccessoryButton[i * 24 + action] = null
+        set action = action + 1
+    endloop
+    set WC3PocAccessoryPage[i] = page
+    set WC3PocAccessoryId[i] = n
+    set WC3PocAccessoryCrew[i] = crew
+    set WC3PocAccessoryPending[i] = pending
+    set WC3PocAccessoryWearer[i] = old
+    set WC3PocAccessoryOwned[i] = WC3PocRelicOwned[slot]
+    set WC3PocAccessoryRefined[i] = WC3PocRelicRefined[slot]
+    set WC3PocAccessoryReplaced[i] = WC3PocRelicAtCrew[i * 8 + crew]
+    set WC3PocAccessoryUser[i] = u
+    set WC3PocAccessoryPrior[i] = prior
+    set WC3PocAccessoryWitness[i] = null
+    set WC3PocAccessoryWorldSite[i] = WC3PocWorldBoundSite[i]
+    if page == 0 then
+        call DialogSetMessage(WC3PocAccessoryMenu[i], "Inventory and equipment")
+        call WC3Poc_AccessoryAdd(i, 18, "Inspect my bags, cargo and warehouse")
+        call WC3Poc_AccessoryAdd(i, 19, "Open the accessory collection")
+    elseif n == 0 then
+        call DialogSetMessage(WC3PocAccessoryMenu[i], "Accessory collection " + I2S(page) + "/" + I2S(maxPage))
+        set action = 1
+        loop
+            set row = (page - 1) * 6 + action
+            exitwhen action > 6 or row > WC3PocRelicCount
+            set label = WC3PocRelicName[row]
+            if WC3PocRelicOwned[i * 32 + row] then
+                set label = label + " (in your collection)"
+            endif
+            call WC3Poc_AccessoryAdd(i, action, label)
+            set action = action + 1
+        endloop
+        if page > 1 then
+            call WC3Poc_AccessoryAdd(i, 7, "Previous accessory page")
+        endif
+        if page < maxPage then
+            call WC3Poc_AccessoryAdd(i, 8, "Next accessory page")
+        endif
+    else
+        set label = WC3PocRelicName[n] + " | " + WC3PocRelicGrade[n] + " | " + WC3Poc_RelicLine(i, n)
+        if pending > 0 then
+            if pending == 1 then
+                set port = WC3Poc_FindPort(p, u)
+                set label = WC3PocCrewName[crew] + ": " + WC3PocRelicName[n] + " | " + WC3PocPortName[port]
+                if old > 0 then
+                    set label = label + " | Currently worn by " + WC3PocCrewName[old]
+                endif
+                if WC3PocAccessoryReplaced[i] > 0 then
+                    set label = label + " | Returns to collection: " + WC3PocRelicName[WC3PocAccessoryReplaced[i]]
+                endif
+                set WC3PocAccessoryWitness[i] = u
+            elseif pending == 2 then
+                set port = WC3Poc_FindPort(p, prior)
+                set label = "Store accessory: " + WC3PocRelicName[n]
+                set WC3PocAccessoryWitness[i] = prior
+            else
+                if WC3PocRelicRefined[slot] == 1 then
+                    set label = "Masterwork: 120 gold, 18 lumber; research/workshop tier 3 | " + WC3Poc_RelicMasterLabel(n)
+                else
+                    set label = "Refine for 65 gold and 10 lumber: " + WC3PocRelicName[n]
+                endif
+                if WC3Poc_RelicWorkshopReady(p, i, port) then
+                    set WC3PocAccessoryWitness[i] = WC3PocPortVisitor[i]
+                endif
+            endif
+            if pending != 3 or WC3PocAccessoryWitness[i] != null then
+                call WC3Poc_AccessoryAdd(i, 20, "Confirm accessory action")
+            endif
+            call WC3Poc_AccessoryAdd(i, 21, "Cancel accessory action")
+        elseif not WC3PocRelicOwned[slot] then
+            call WC3Poc_AccessoryAdd(i, 9, "Read how to earn this accessory")
+            if WC3Poc_RelicAvailable(i, n) and WC3Poc_RelicWorkshopReady(p, i, port) and WC3Poc_PoliticalTradeOpen(p, port) then
+                set WC3PocAccessoryWitness[i] = WC3PocPortVisitor[i]
+                call WC3Poc_AccessoryAdd(i, 10, "Claim this accessory")
+            endif
+        elseif crew > 0 then
+            call WC3Poc_AccessoryAdd(i, 9, "Compare with this companion's accessory")
+            if crew != old then
+                call WC3Poc_AccessoryAdd(i, 10, "Review equip or transfer")
+            endif
+            call WC3Poc_AccessoryAdd(i, 17, "Choose another companion")
+        else
+            set action = 1
+            loop
+                exitwhen action > WC3PocCrewCount
+                if WC3Poc_CrewAlive(WC3PocCrewUnit[i * 8 + action], p) then
+                    call WC3Poc_AccessoryAdd(i, 10 + action, WC3PocCrewName[action])
+                endif
+                set action = action + 1
+            endloop
+            if old > 0 then
+                call WC3Poc_AccessoryAdd(i, 15, "Review storing the accessory")
+            endif
+            if WC3PocRelicRefined[slot] < 2 and WC3Poc_RelicWorkshopReady(p, i, port) then
+                set WC3PocAccessoryWitness[i] = WC3PocPortVisitor[i]
+                if WC3PocRelicRefined[slot] == 0 then
+                    call WC3Poc_AccessoryAdd(i, 16, "Review workshop refinement")
+                elseif WC3PocRelicRefined[slot] == 1 then
+                    call WC3Poc_AccessoryAdd(i, 16, "Review the masterwork upgrade")
+                endif
+            endif
+            call WC3Poc_AccessoryAdd(i, 17, "Back to the collection")
+        endif
+        call DialogSetMessage(WC3PocAccessoryMenu[i], label)
+    endif
+    set WC3PocAccessoryPort[i] = port
+    call WC3Poc_AccessoryAdd(i, 0, "Back to the map")
+    call DialogDisplay(p, WC3PocAccessoryMenu[i], true)
+    set u = null
+    set prior = null
+endfunction
+
+function WC3Poc_AccessoryAction takes player p, integer i, integer action returns nothing
+    local integer page = WC3PocAccessoryPage[i]
+    local integer n = WC3PocAccessoryId[i]
+    local integer c = WC3PocAccessoryCrew[i]
+    local integer pending = WC3PocAccessoryPending[i]
+    local integer slot = i * 32 + n
+    local integer old = WC3PocRelicWearer[slot]
+    local integer port = WC3PocAccessoryPort[i]
+    local unit u = WC3PocCrewUnit[i * 8 + c]
+    local unit prior = WC3PocCrewUnit[i * 8 + old]
+    if action == 0 then
+        set u = null
+        set prior = null
+        return
+    elseif page == 0 then
+        if action == 18 then
+            call WC3Poc_PanelInventory(p, i)
+        elseif action == 19 then
+            call WC3Poc_AccessoryShow(p, i, 1, 0, 0, 0)
+        endif
+    elseif n == 0 then
+        if action >= 1 and action <= 6 and (page - 1) * 6 + action <= WC3PocRelicCount then
+            call WC3Poc_AccessoryShow(p, i, page, (page - 1) * 6 + action, 0, 0)
+        elseif action == 7 and page > 1 then
+            call WC3Poc_AccessoryShow(p, i, page - 1, 0, 0, 0)
+        elseif action == 8 and page * 6 < WC3PocRelicCount then
+            call WC3Poc_AccessoryShow(p, i, page + 1, 0, 0, 0)
+        endif
+    elseif n <= WC3PocRelicCount then
+        if action == 21 then
+            call WC3Poc_AccessoryShow(p, i, page, n, c, 0)
+        elseif action == 17 then
+            if c > 0 then
+                call WC3Poc_AccessoryShow(p, i, page, n, 0, 0)
+            else
+                call WC3Poc_AccessoryShow(p, i, page, 0, 0, 0)
+            endif
+        elseif action == 9 and pending == 0 then
+            if c > 0 and u == WC3PocAccessoryUser[i] then
+                call WC3Poc_RelicCompare(p, i, n, c)
+            else
+                call WC3Poc_Say(p, WC3PocRelicSource[n] + " Claim at " + WC3PocPortName[WC3PocRelicPort[n]] + " when trade is open.")
+            endif
+        elseif WC3PocAccessoryOwned[i] == WC3PocRelicOwned[slot] and old == WC3PocAccessoryWearer[i] and prior == WC3PocAccessoryPrior[i] and WC3PocAccessoryRefined[i] == WC3PocRelicRefined[slot] and u == WC3PocAccessoryUser[i] and WC3PocRelicAtCrew[i * 8 + c] == WC3PocAccessoryReplaced[i] then
+            if not WC3PocRelicOwned[slot] then
+                if action == 10 and WC3PocAccessoryWitness[i] != null and (not WC3PocWorldLive or WC3PocAccessoryWorldSite[i] == WC3PocWorldBoundSite[i]) and WC3Poc_RelicWorkshopReady(p, i, port) and WC3PocPortVisitor[i] == WC3PocAccessoryWitness[i] then
+                    call WC3Poc_RelicClaim(p, i, n)
+                    call WC3Poc_AccessoryShow(p, i, page, n, 0, 0)
+                endif
+            elseif pending == 0 then
+                if action > 10 and action <= 10 + WC3PocCrewCount and c == 0 and WC3Poc_CrewAlive(WC3PocCrewUnit[i * 8 + action - 10], p) then
+                    call WC3Poc_AccessoryShow(p, i, page, n, action - 10, 0)
+                elseif action == 10 and c > 0 and WC3Poc_CrewAlive(u, p) then
+                    call WC3Poc_AccessoryShow(p, i, page, n, c, 1)
+                elseif action == 15 and old > 0 and WC3Poc_CrewAlive(prior, p) then
+                    call WC3Poc_AccessoryShow(p, i, page, n, 0, 2)
+                elseif action == 16 and WC3PocAccessoryWitness[i] != null and (not WC3PocWorldLive or WC3PocAccessoryWorldSite[i] == WC3PocWorldBoundSite[i]) and WC3Poc_RelicWorkshopReady(p, i, port) and WC3PocPortVisitor[i] == WC3PocAccessoryWitness[i] then
+                    call WC3Poc_AccessoryShow(p, i, page, n, 0, 3)
+                endif
+            elseif action == 20 then
+                if port > 0 and WC3PocAccessoryWitness[i] != null then
+                    if pending == 1 and WC3Poc_CrewAlive(u, p) and WC3Poc_FindPort(p, u) == port then
+                        call WC3Poc_RelicEquip(p, i, n, c)
+                    elseif pending == 2 and WC3Poc_CrewAlive(prior, p) and WC3Poc_FindPort(p, prior) == port then
+                        call WC3Poc_RelicUnequip(p, i, n)
+                    elseif pending == 3 and (not WC3PocWorldLive or WC3PocAccessoryWorldSite[i] == WC3PocWorldBoundSite[i]) and WC3Poc_RelicWorkshopReady(p, i, port) and WC3PocPortVisitor[i] == WC3PocAccessoryWitness[i] then
+                        call WC3Poc_RelicRefine(p, i, n)
+                    endif
+                endif
+                call WC3Poc_AccessoryShow(p, i, page, n, c, 0)
+            endif
+        else
+            call WC3Poc_Say(p, "Accessory or wearer changed. No action taken.")
+        endif
+    endif
+    set u = null
+    set prior = null
+endfunction
+
+function WC3Poc_AccessoryClick takes player p, integer i, button clicked returns nothing
+    local integer action = 0
+    local integer k = 0
+    if clicked == null then
+        return
+    endif
+    loop
+        exitwhen action >= 24
+        if clicked == WC3PocAccessoryButton[i * 24 + action] then
+            loop
+                exitwhen k >= 24
+                set WC3PocAccessoryButton[i * 24 + k] = null
+                set k = k + 1
+            endloop
+            call DialogDisplay(p, WC3PocAccessoryMenu[i], false)
+            call WC3Poc_AccessoryAction(p, i, action)
+            return
+        endif
+        set action = action + 1
+    endloop
+endfunction
+
 function WC3Poc_WarehouseMenuShow takes player p, integer i, integer mode returns nothing
     local integer port = WC3Poc_LocalPort(p)
     local integer row = WC3Poc_WarehouseRow(i, port)
@@ -782,6 +1244,8 @@ function WC3Poc_WarehouseMenuShow takes player p, integer i, integer mode return
         set g = g + 1
     endloop
     set WC3PocWarehouseMenuAt[i] = port
+    set WC3PocWarehouseMenuWorldSite[i] = WC3PocWorldBoundSite[i]
+    set WC3PocWarehouseMenuWorldActor[i] = WC3PocWorldBoundActor[i]
     set WC3PocWarehouseMenuMode[i] = mode
     set WC3PocWarehouseMenuShip[i] = WC3PocCarrier[i]
     if WC3PocCargoUsed[i] == 0 then
@@ -878,6 +1342,11 @@ function WC3Poc_WarehouseMenuShow takes player p, integer i, integer mode return
     else
         call DialogSetMessage(WC3PocWarehouseMenu[i], "No private warehouse available at this harbor.")
     endif
+    // The native wharf warehouse button exposes the same collection even
+    // if this captain has not unlocked private warehouse service.
+    if mode == 0 and WC3PocWorldLive and WC3Poc_RelicWorkshopReady(p, i, port) then
+        call WC3Poc_WarehouseMenuAdd(i, 6, "Open the accessory collection")
+    endif
     call WC3Poc_WarehouseMenuAdd(i, 14, "Back to the map")
     call DialogDisplay(p, WC3PocWarehouseMenu[i], true)
 endfunction
@@ -894,6 +1363,12 @@ function WC3Poc_WarehouseMenuAction takes player p, integer i, integer action re
         set carrier = WC3PocPortVisitor[i]
     endif
     if action == 14 then
+        set carrier = null
+        return
+    elseif mode == 0 and action == 6 then
+        if WC3PocWorldLive and port == WC3PocWarehouseMenuAt[i] and WC3PocWarehouseMenuWorldSite[i] == WC3PocWorldBoundSite[i] and WC3PocWarehouseMenuWorldActor[i] == WC3PocWorldBoundActor[i] and WC3Poc_RelicWorkshopReady(p, i, port) then
+            call WC3Poc_AccessoryShow(p, i, 1, 0, 0, 0)
+        endif
         set carrier = null
         return
     elseif port != WC3PocWarehouseMenuAt[i] or not WC3Poc_WarehouseAccess(p, i, port) then
@@ -1037,13 +1512,64 @@ function WC3Poc_DockRefitLabel takes player p, integer port, integer fitting, in
     return "Packet rig (92 gold / 14 lumber)"
 endfunction
 
+// A ship's own controls must never turn into another hull's registry.
+function WC3Poc_DockBoundSlot takes player p, integer i returns integer
+    local integer n = 1
+    local unit u = WC3PocWorldBoundVessel[i]
+    if u != null and WC3PocCivicSelectionCount[i] == 1 and WC3PocCivicWoodActor[i] == u and GetOwningPlayer(u) == p and WC3Poc_PortVisitorValid(u) and WC3Poc_UsesBerth(u) then
+        loop
+            exitwhen n > 7
+            if WC3PocShip[i * 8 + n] == u then
+                set u = null
+                return n
+            endif
+            set n = n + 1
+        endloop
+    endif
+    set u = null
+    return 0
+endfunction
+
+// A ship's local page must not operate a naval assignment of another hull.
+// Slot zero is the explicit captain-wide registry, not a selected vessel.
+function WC3Poc_DockNavalMatches takes integer i, integer selected, unit hull, integer n returns boolean
+    if n == 0 then
+        if WC3PocPatrolPort[i] == 0 or selected == 0 then
+            return true
+        endif
+        return selected > 0 and selected <= 7 and hull != null and WC3PocPatrolShip[i] == i * 8 + selected and WC3PocShip[i * 8 + selected] == hull and GetOwningPlayer(hull) == Player(i) and GetWidgetLife(hull) > 0.405 and GetUnitTypeId(hull) != 0
+    endif
+    if n < 0 or WC3PocImportEscortCaptain[n] != i + 1 then
+        return false
+    endif
+    if selected == 0 then
+        return true
+    endif
+    return selected > 0 and selected <= 7 and hull != null and WC3PocShip[i * 8 + selected] == hull and WC3PocImportEscortKey[n] == i * 8 + selected and WC3PocImportEscortHull[n] == hull and WC3Poc_ImportEscortValid(n)
+endfunction
+
 function WC3Poc_DockShow takes player p, integer i, integer selected, integer view returns nothing
     local integer n = 0
     local unit u = null
-    local integer yard = WC3Poc_LocalPort(p)
+    local integer yard = 0
     local integer damage = 0
     local integer assignment = WC3PocEscortAssignment[i]
     local integer patrol = WC3PocPatrolPort[i]
+    local integer bound = 0
+    if WC3PocWorldBoundVessel[i] != null then
+        set bound = WC3Poc_DockBoundSlot(p, i)
+        if bound == 0 then
+            return
+        endif
+        if selected != bound or view == 1 or view == 8 then
+            set selected = bound
+            set view = 0
+        endif
+    endif
+    if view >= 3 and view <= 5 and not WC3Poc_DockNavalMatches(i, selected, WC3PocShip[i * 8 + selected], assignment) then
+        set view = 0
+    endif
+    set yard = WC3Poc_LocalPort(p)
     call DialogClear(WC3PocDockMenu[i])
     loop
         exitwhen n >= 16
@@ -1065,6 +1591,8 @@ function WC3Poc_DockShow takes player p, integer i, integer selected, integer vi
     if view < 8 then
         set WC3PocDockOrder[i] = 0
         set WC3PocDockQuotedHull[i] = null
+        set WC3PocDockQuotedWharf[i] = 0
+        set WC3PocDockQuotedYardSite[i] = 0
     endif
     if view == 8 or view == 9 then
         set n = WC3PocDockOrder[i]
@@ -1141,7 +1669,7 @@ function WC3Poc_DockShow takes player p, integer i, integer selected, integer vi
             set yard = WC3Poc_FindPort(p, u)
             set WC3PocDockYard[i] = yard
             call DialogSetMessage(WC3PocDockMenu[i], GetUnitName(u) + " | Naval orders")
-            if yard > 0 and WC3PocShipClass[i * 8 + selected] == 2 then
+            if yard > 0 and ((selected <= 6 and WC3PocShipClass[i * 8 + selected] == 2) or (selected == 7 and WC3Poc_OriginalWarship(u) and WC3Poc_OriginalShipAtBerth(p, u, yard))) then
                 set n = 1
                 loop
                     exitwhen n > WC3PocImportCount or n > 8
@@ -1151,16 +1679,22 @@ function WC3Poc_DockShow takes player p, integer i, integer selected, integer vi
                     endif
                     set n = n + 1
                 endloop
-                call WC3Poc_DockAdd(i, 9, "Patrol this harbor")
-                call WC3Poc_DockAdd(i, 10, "Screen against the hostile flotilla")
-                if WC3Poc_RaidEligible(i, yard) then
-                    call WC3Poc_DockAdd(i, 11, "Launch an unlicensed raid")
+                if selected <= 6 then
+                    call WC3Poc_DockAdd(i, 9, "Patrol this harbor")
+                    call WC3Poc_DockAdd(i, 10, "Screen against the hostile flotilla")
+                    if WC3Poc_RaidEligible(i, yard) then
+                        call WC3Poc_DockAdd(i, 11, "Launch an unlicensed raid")
+                    endif
                 endif
             endif
         else
             call DialogSetMessage(WC3PocDockMenu[i], "Select a living escort for naval orders.")
         endif
-        call WC3Poc_DockAdd(i, 15, "Back to the ship registry")
+        if bound > 0 then
+            call WC3Poc_DockAdd(i, 15, "Back to this ship")
+        else
+            call WC3Poc_DockAdd(i, 15, "Back to the ship registry")
+        endif
     elseif view == 1 then
         call DialogSetMessage(WC3PocDockMenu[i], "Local shipyard: commission a ship")
         set n = 1
@@ -1186,10 +1720,14 @@ function WC3Poc_DockShow takes player p, integer i, integer selected, integer vi
             endif
             set n = n + 1
         endloop
-        call WC3Poc_DockAdd(i, 10, "Back to the ship registry")
+        if bound > 0 then
+            call WC3Poc_DockAdd(i, 10, "Back to this ship")
+        else
+            call WC3Poc_DockAdd(i, 10, "Back to the ship registry")
+        endif
     elseif selected > 0 and WC3PocDockShip[i] != null then
         set u = WC3PocDockShip[i]
-        if selected == 7 and WC3Poc_OriginalShipPhysicalLots(u) > 0 then
+        if WC3Poc_OriginalShipPhysicalLots(u) > 0 then
             call DialogSetMessage(WC3PocDockMenu[i], GetUnitName(u) + " | Hold capacity: " + I2S(WC3Poc_HoldCapacity(i, u)) + "\n" + "Original goods aboard reserve freight space: " + I2S(WC3Poc_OriginalShipPhysicalLots(u)))
         else
             call DialogSetMessage(WC3PocDockMenu[i], GetUnitName(u) + " | Hold capacity: " + I2S(WC3Poc_HoldCapacity(i, u)))
@@ -1202,12 +1740,17 @@ function WC3Poc_DockShow takes player p, integer i, integer selected, integer vi
         call WC3Poc_DockAdd(i, 6, "Local berth recovery")
         if selected == 7 then
             call WC3Poc_DockAdd(i, 12, "Repair this original ship")
+            if WC3Poc_OriginalWarship(u) and ((assignment == 0 and patrol == 0 and WC3Poc_OriginalShipAtBerth(p, u, WC3Poc_FindPort(p, u))) or (assignment > 0 and WC3Poc_DockNavalMatches(i, selected, u, assignment))) then
+                call WC3Poc_DockAdd(i, 11, "Escort a merchant convoy with this warship")
+            endif
             if WC3Poc_OriginalScreenReady(p, i, u, WC3Poc_FindPort(p, u)) then
                 call WC3Poc_DockAdd(i, 13, "Screen the harbor with this warship")
             endif
         else
             call WC3Poc_DockAdd(i, 12, "Refit or repair this ship")
-            call WC3Poc_DockAdd(i, 13, "Naval orders and convoy escorts")
+            if WC3Poc_DockNavalMatches(i, selected, u, assignment) then
+                call WC3Poc_DockAdd(i, 13, "Naval orders and convoy escorts")
+            endif
         endif
         set WC3PocDockYard[i] = WC3Poc_FindPort(p, u)
         if WC3PocShipVariant[i * 8 + selected] == 4 then
@@ -1217,7 +1760,9 @@ function WC3Poc_DockShow takes player p, integer i, integer selected, integer vi
         elseif WC3PocShipVariant[i * 8 + selected] == 6 then
             call WC3Poc_DockAdd(i, 4, "Guardship station duty (1 stored hardwood)")
         endif
-        call WC3Poc_DockAdd(i, 10, "Back to the ship registry")
+        if bound == 0 then
+            call WC3Poc_DockAdd(i, 10, "Back to the ship registry")
+        endif
     else
         call DialogSetMessage(WC3PocDockMenu[i], "Ship registry and cargo assignment")
         if yard > 0 then
@@ -1258,7 +1803,7 @@ function WC3Poc_DockVoyageAction takes player p, integer i, integer action, inte
     local integer selected = WC3PocDockSlot[i]
     local unit target = WC3PocDockVoyageTarget[i]
     local unit ownShip = WC3PocDockShip[i]
-    if n > 0 and n == WC3PocDockVoyageId[i] and target != null and target == WC3PocImportShip[n] and WC3PocImportEscortCaptain[n] == i + 1 then
+    if n > 0 and n == WC3PocDockVoyageId[i] and target != null and target == WC3PocImportShip[n] and WC3Poc_DockNavalMatches(i, selected, ownShip, n) then
         if view == 4 then
             if action == 13 then
                 call WC3Poc_ImportEscortEnd(n)
@@ -1276,7 +1821,7 @@ function WC3Poc_DockVoyageAction takes player p, integer i, integer action, inte
                 return 4
             endif
         endif
-    elseif n == 0 and WC3PocPatrolPort[i] > 0 and target != null and target == WC3PocPatrolRaider[i] then
+    elseif n == 0 and WC3PocPatrolPort[i] > 0 and target != null and target == WC3PocPatrolRaider[i] and WC3Poc_DockNavalMatches(i, selected, ownShip, n) then
         if view == 5 then
             if action == 13 and target == WC3PocPrizePreviewTarget[i] and WC3PocDockVoyageId[i] == -WC3PocPrizePreviewAction[i] then
                 call WC3Poc_PrizeConfirm(p, i)
@@ -1291,13 +1836,13 @@ function WC3Poc_DockVoyageAction takes player p, integer i, integer action, inte
                 return 5
             endif
         endif
-    elseif view == 3 and n == 0 and WC3PocPatrolPort[i] == 0 and selected > 0 and selected <= 6 and ownShip != null and ownShip == WC3PocShip[i * 8 + selected] and WC3PocDockYard[i] > 0 and WC3Poc_FindPort(p, ownShip) == WC3PocDockYard[i] then
+    elseif view == 3 and n == 0 and WC3PocPatrolPort[i] == 0 and selected > 0 and selected <= 7 and ownShip != null and ownShip == WC3PocShip[i * 8 + selected] and WC3PocDockYard[i] > 0 and WC3Poc_FindPort(p, ownShip) == WC3PocDockYard[i] and (selected <= 6 or (WC3Poc_OriginalWarship(ownShip) and WC3Poc_OriginalShipAtBerth(p, ownShip, WC3PocDockYard[i]))) then
         if WC3Poc_ShipSelect(p, i, selected) then
-            if action == 9 then
+            if action == 9 and selected <= 6 then
                 call WC3Poc_ShipPatrol(p)
-            elseif action == 10 then
+            elseif action == 10 and selected <= 6 then
                 call WC3Poc_ShipScreen(p)
-            elseif action == 11 then
+            elseif action == 11 and selected <= 6 then
                 call WC3Poc_ShipRaid(p)
             elseif action > 0 and action <= 8 and WC3PocDockConvoyCandidate[i * 16 + action] != null and WC3PocDockConvoyCandidate[i * 16 + action] == WC3PocImportShip[action] then
                 if WC3Poc_ImportEscortJoin(p, i, action) then
@@ -1542,18 +2087,25 @@ function WC3Poc_GrowthShow takes player p, integer i, integer n, boolean ship, i
     local integer path = 0
     local integer stage = 0
     local integer receipt = 0
+    local integer chosen = WC3PocGrowthCareerReceipt[i]
+    local unit chosenTarget = WC3PocGrowthCareerTarget[i]
     local string label = "Growth and local recovery"
     local unit u = WC3PocCrewUnit[key]
     call DialogClear(WC3PocGrowthMenu[i])
     loop
         exitwhen k >= 12
         set WC3PocGrowthButton[i * 12 + k] = null
+        if k < 4 then
+            set WC3PocGrowthDepotUnit[i * 4 + k] = null
+            set WC3PocGrowthDepotRations[i * 4 + k] = 0
+        endif
         set k = k + 1
     endloop
     set WC3PocGrowthShip[i] = ship
     set WC3PocGrowthSlot[i] = n
     set WC3PocGrowthPending[i] = pending
     set WC3PocGrowthWitness[i] = null
+    set WC3PocGrowthReviveSite[i] = 0
     set WC3PocGrowthGold[i] = 0
     set WC3PocGrowthBerth[i] = 0
     set WC3PocGrowthCareerPort[i] = 0
@@ -1576,7 +2128,7 @@ function WC3Poc_GrowthShow takes player p, integer i, integer n, boolean ship, i
             endif
         elseif IsUnitType(u, UNIT_TYPE_HERO) then
             set WC3PocGrowthEarned[i] = WC3Poc_ProgressEarned(u)
-            if pending >= 9 and pending <= 13 and WC3Poc_CareerLive(p, i, n, u) then
+            if pending >= 9 and pending <= 14 and WC3Poc_CareerLive(p, i, n, u) then
                 set path = WC3PocCareerPath[key]
                 set stage = WC3PocCareerStage[key]
                 set WC3PocGrowthCareerPath[i] = path
@@ -1601,25 +2153,55 @@ function WC3Poc_GrowthShow takes player p, integer i, integer n, boolean ship, i
                     if WC3Poc_CareerDutyAvailable(p, i, n, u, port, stage) then
                         call WC3Poc_GrowthAdd(i, 7, "Confirm this career service")
                     endif
-                elseif pending == 13 and path > 0 and stage == 3 then
+                elseif pending == 13 and path == 2 and stage == 3 then
                     set port = WC3Poc_FindPort(p, u)
                     set WC3PocGrowthCareerPort[i] = port
-                    set receipt = WC3Poc_CareerReceipt(p, i, n, u, port)
-                    set WC3PocGrowthCareerReceipt[i] = receipt
-                    if path == 1 then
-                        set label = "Pilot charter: 38 gold for 1 Ryukyu sailcloth lot"
-                        call WC3Poc_Say(p, "Deliver from your local warehouse at Quanzhou or Tayouan, once per harbor. The market must be buying sailcloth.")
-                    elseif path == 2 then
-                        set label = "Depot order: 18 gold and 1 stored rice lot for 4 rations"
-                        if receipt > 0 then
-                            set WC3PocGrowthCareerTarget[i] = WC3PocCompanyUnit[receipt]
-                            set label = GetUnitName(WC3PocGrowthCareerTarget[i]) + " | " + label
+                    set label = "Depot order: 18 gold and 1 stored rice lot for 4 rations"
+                    call WC3Poc_Say(p, "Choose a local company with 1 to 6 rations. Orders are limited to one per captain every 2 rounds.")
+                    set k = 1
+                    loop
+                        exitwhen k > 4
+                        set receipt = i * 8 + k
+                        if WC3Poc_CareerDepotTarget(p, i, n, u, port, receipt) then
+                            set WC3PocGrowthDepotUnit[i * 4 + k - 1] = WC3PocCompanyUnit[receipt]
+                            set WC3PocGrowthDepotRations[i * 4 + k - 1] = WC3PocCompanyRations[receipt]
+                            call WC3Poc_GrowthAdd(i, k, GetUnitName(WC3PocCompanyUnit[receipt]) + " | Rations: " + I2S(WC3PocCompanyRations[receipt]))
+                            set current = current + 1
                         endif
-                        call WC3Poc_Say(p, "The first eligible local company needs 1 to 6 rations. Orders are limited to one per captain every 2 rounds.")
-                    else
-                        set label = "Recognition extension: 24 gold and 4 lumber for 4 rounds"
-                        call WC3Poc_Say(p, "Return to a foreign seat that currently recognizes your commonwealth. One extension per faction.")
+                        set k = k + 1
+                    endloop
+                    if current == 0 then
+                        call WC3Poc_Say(p, "The specialist service is not available here under the current terms.")
                     endif
+                elseif (pending == 13 and path != 2 and path > 0 and stage == 3) or (pending == 14 and path == 2 and stage == 3) then
+                    set port = WC3Poc_FindPort(p, u)
+                    set WC3PocGrowthCareerPort[i] = port
+                    if path == 2 then
+                        set label = "Depot order: 18 gold and 1 stored rice lot for 4 rations"
+                        if chosenTarget != null and WC3PocCompanyUnit[chosen] == chosenTarget and WC3Poc_CareerDepotTarget(p, i, n, u, port, chosen) then
+                            set receipt = chosen
+                            set WC3PocGrowthCareerTarget[i] = chosenTarget
+                            set label = GetUnitName(chosenTarget) + " | Rations: " + I2S(WC3PocCompanyRations[chosen]) + " -> " + I2S(WC3PocCompanyRations[chosen] + 4) + "\n" + label
+                        endif
+                    else
+                        set receipt = WC3Poc_CareerReceipt(p, i, n, u, port)
+                        if path == 1 then
+                            set current = WC3Poc_CareerCharterGood(i, port)
+                            if current == 2 then
+                                set label = "Manila pilot charter: 38 gold for 1 Quanzhou porcelain lot"
+                            elseif current == 6 then
+                                set label = "Nagasaki pilot charter: 38 gold for 1 Manila hardwood lot"
+                            else
+                                set label = "Pilot charter: 38 gold for 1 Ryukyu sailcloth lot"
+                            endif
+                            call WC3Poc_Say(p, "Once per harbor, deliver the lawful cargo from the listed origin to your local warehouse while the destination market is buying it.")
+                            call WC3Poc_Say(p, "Complete the Manila survey to open its porcelain charter, and the full circuit for the Nagasaki hardwood charter.")
+                        else
+                            set label = "Recognition extension: 24 gold and 4 lumber for 4 rounds"
+                            call WC3Poc_Say(p, "Return to a foreign seat that currently recognizes your commonwealth. One extension per faction.")
+                        endif
+                    endif
+                    set WC3PocGrowthCareerReceipt[i] = receipt
                     if receipt > 0 then
                         set WC3PocGrowthCareerTerms[i] = WC3Poc_CareerTerms(i, path, port, receipt)
                         call WC3Poc_GrowthAdd(i, 7, "Confirm the specialist service")
@@ -1635,11 +2217,12 @@ function WC3Poc_GrowthShow takes player p, integer i, integer n, boolean ship, i
                 call WC3Poc_GrowthAdd(i, 8, "Cancel recovery or allocation")
             elseif pending == 4 then
                 set WC3PocGrowthGold[i] = WC3Poc_ProgressReviveGold(p, u)
-                if WC3Poc_FindPortMatching(p, null, port) == port then
-                    set WC3PocGrowthWitness[i] = WC3PocPortVisitor[i]
-                endif
+                set WC3PocGrowthWitness[i] = WC3Poc_CrewRecruitVisitor(p, i, port)
+                set WC3PocGrowthReviveSite[i] = WC3PocWorldBoundSite[i]
                 set label = WC3PocCrewName[n] + " | Recover at " + WC3PocPortName[port] + ": " + I2S(WC3PocGrowthGold[i]) + " gold / 8 lumber."
-                call WC3Poc_GrowthAdd(i, 7, "Confirm the displayed recovery or allocation")
+                if WC3PocGrowthWitness[i] != null then
+                    call WC3Poc_GrowthAdd(i, 7, "Confirm the displayed recovery or allocation")
+                endif
                 call WC3Poc_GrowthAdd(i, 8, "Cancel recovery or allocation")
             elseif WC3Poc_CrewAlive(u, p) then
                 set label = WC3PocCrewName[n] + " | Unspent points: " + I2S(WC3PocGrowthEarned[i] - spent) + " | STR/AGI/INT: " + I2S(WC3PocProgressStr[key]) + "/" + I2S(WC3PocProgressAgi[key]) + "/" + I2S(WC3PocProgressInt[key])
@@ -1684,6 +2267,7 @@ function WC3Poc_GrowthShow takes player p, integer i, integer n, boolean ship, i
     call WC3Poc_GrowthAdd(i, 0, "Back to the map")
     call DialogDisplay(p, WC3PocGrowthMenu[i], true)
     set u = null
+    set chosenTarget = null
 endfunction
 
 function WC3Poc_GrowthAction takes player p, integer i, integer action returns nothing
@@ -1691,6 +2275,8 @@ function WC3Poc_GrowthAction takes player p, integer i, integer action returns n
     local integer key = i * 8 + n
     local integer port = WC3PocCrewPort[n]
     local integer pending = WC3PocGrowthPending[i]
+    local integer target = i * 8 + action
+    local unit candidate = null
     local integer path = WC3PocCareerPath[key]
     local integer stage = WC3PocCareerStage[key]
     local boolean committed = false
@@ -1708,7 +2294,11 @@ function WC3Poc_GrowthAction takes player p, integer i, integer action returns n
         if pending == 0 and action >= 1 and action <= 4 then
             call WC3Poc_GrowthShow(p, i, n, false, action)
         elseif action == 8 then
-            call WC3Poc_GrowthShow(p, i, n, false, 0)
+            if pending == 14 and path == 2 and stage == 3 then
+                call WC3Poc_GrowthShow(p, i, n, false, 13)
+            else
+                call WC3Poc_GrowthShow(p, i, n, false, 0)
+            endif
         elseif pending == 0 and action == 5 then
             call WC3Poc_RecoveryUnstuck(p, i, n)
         elseif pending == 0 and action >= 9 and action <= 11 and WC3Poc_CareerLive(p, i, n, u) then
@@ -1719,14 +2309,24 @@ function WC3Poc_GrowthAction takes player p, integer i, integer action returns n
             elseif action == 10 and stage == 3 then
                 call WC3Poc_GrowthShow(p, i, n, false, 13)
             endif
+        elseif pending == 13 and path == 2 and stage == 3 and action >= 1 and action <= 4 then
+            set candidate = WC3PocGrowthDepotUnit[i * 4 + action - 1]
+            set port = WC3PocGrowthCareerPort[i]
+            if candidate != null and WC3PocCompanyUnit[target] == candidate and WC3PocCompanyRations[target] == WC3PocGrowthDepotRations[i * 4 + action - 1] and WC3PocGrowthCareerOwner[i] == WC3PocPoliticalOwner[port] and WC3Poc_CareerDepotTarget(p, i, n, u, port, target) then
+                set WC3PocGrowthCareerReceipt[i] = target
+                set WC3PocGrowthCareerTarget[i] = candidate
+                call WC3Poc_GrowthShow(p, i, n, false, 14)
+            else
+                call WC3Poc_GrowthShow(p, i, n, false, 13)
+            endif
         elseif action == 7 then
-            if pending >= 9 and pending <= 13 then
+            if pending >= 9 and pending <= 14 then
                 if path == WC3PocGrowthCareerPath[i] and stage == WC3PocGrowthCareerStage[i] and WC3PocGrowthCareerOwner[i] == WC3PocPoliticalOwner[WC3PocGrowthCareerPort[i]] then
                     if pending <= 11 and path == 0 and port == WC3PocGrowthCareerPort[i] then
                         set committed = WC3Poc_CareerEnroll(p, i, n, u, pending - 8)
                     elseif pending == 12 then
                         set committed = WC3Poc_CareerDuty(p, i, n, u, WC3PocGrowthCareerPort[i], stage)
-                    elseif pending == 13 then
+                    elseif (pending == 13 and path != 2) or (pending == 14 and path == 2) then
                         set committed = WC3Poc_CareerReward(p, i, n, u, WC3PocGrowthCareerPort[i], WC3PocGrowthCareerReceipt[i], WC3PocGrowthCareerTerms[i], WC3PocGrowthCareerTarget[i])
                     endif
                 endif
@@ -1735,7 +2335,7 @@ function WC3Poc_GrowthAction takes player p, integer i, integer action returns n
                 endif
             elseif pending >= 1 and pending <= 3 and WC3Poc_ProgressEarned(u) == WC3PocGrowthEarned[i] and WC3PocGrowthStr[i] == WC3PocProgressStr[key] and WC3PocGrowthAgi[i] == WC3PocProgressAgi[key] and WC3PocGrowthInt[i] == WC3PocProgressInt[key] then
                 call WC3Poc_ProgressSpend(p, u, key, pending)
-            elseif pending == 4 and WC3PocGrowthGold[i] == WC3Poc_ProgressReviveGold(p, u) and WC3PocGrowthWitness[i] != null and WC3Poc_FindPortMatching(p, null, port) == port and WC3PocPortVisitor[i] == WC3PocGrowthWitness[i] then
+            elseif pending == 4 and WC3PocGrowthGold[i] == WC3Poc_ProgressReviveGold(p, u) and WC3PocGrowthWitness[i] != null and (not WC3PocWorldLive or WC3PocGrowthReviveSite[i] == WC3PocWorldBoundSite[i]) and WC3Poc_CrewRecruitVisitor(p, i, port) == WC3PocGrowthWitness[i] then
                 call WC3Poc_ProgressRevive(p, u, n)
             else
                 call WC3Poc_Say(p, "The allocation, witness or price changed. Nothing committed.")
@@ -1744,6 +2344,7 @@ function WC3Poc_GrowthAction takes player p, integer i, integer action returns n
         endif
     endif
     set u = null
+    set candidate = null
 endfunction
 
 function WC3Poc_GrowthClick takes player p, integer i, button clicked returns nothing
@@ -1777,6 +2378,17 @@ function WC3Poc_DockAction takes player p, integer i, integer action returns not
     local integer port = WC3PocDockYard[i]
     local integer order = WC3PocDockOrder[i]
     local boolean same = refit != null and refit == WC3PocShip[key]
+    local integer wharf = WC3PocWorldBoundSite[i]
+    local integer yardSite = 0
+    local integer bound = 0
+    if action != 14 and WC3PocWorldBoundVessel[i] != null then
+        set bound = WC3Poc_DockBoundSlot(p, i)
+        if bound == 0 or selected != bound or refit != WC3PocWorldBoundVessel[i] then
+            set cargo = null
+            set refit = null
+            return
+        endif
+    endif
     if action == 14 then
         set WC3PocDockOrder[i] = 0
         set WC3PocDockQuotedHull[i] = null
@@ -1808,7 +2420,7 @@ function WC3Poc_DockAction takes player p, integer i, integer action returns not
         set port = WC3PocDockQuotedPort[i]
         set WC3PocDockOrder[i] = 0
         if action == 1 and order >= 1 and order <= 6 then
-            if port > 0 and same and WC3PocDockQuotedHull[i] == refit and WC3Poc_FindPort(p, refit) == port and (order != 4 or BlzGetUnitMaxHP(refit) - R2I(GetWidgetLife(refit)) <= WC3PocDockQuotedDamage[i]) then
+            if port > 0 and same and WC3PocDockQuotedHull[i] == refit and (WC3PocDockQuotedWharf[i] == 0 or (WC3PocDockQuotedWharf[i] == wharf and WC3PocWorldBoundActor[i] == refit and WC3Poc_LocalPort(p) == port and WC3PocDockQuotedYardSite[i] > 0 and WC3Poc_WorldServiceYardSite(p, port, refit) == WC3PocDockQuotedYardSite[i])) and WC3Poc_FindPort(p, refit) == port and (order != 4 or BlzGetUnitMaxHP(refit) - R2I(GetWidgetLife(refit)) <= WC3PocDockQuotedDamage[i]) then
                 if (order == 4 or order == 5) and WC3PocDockQuotedGold[i] != WC3Poc_DockWorkGold(p, port, order, WC3PocDockQuotedDamage[i]) then
                     call WC3Poc_Say(p, "Your shipyard quote changed. Review the updated cost before confirming.")
                 elseif WC3Poc_ShipSelect(p, i, selected) then
@@ -1834,12 +2446,18 @@ function WC3Poc_DockAction takes player p, integer i, integer action returns not
         endif
     elseif view >= 3 then
         set view = WC3Poc_DockVoyageAction(p, i, action, view)
+    elseif action == 11 and view == 0 and selected == 7 and same and WC3Poc_OriginalWarship(refit) then
+        if (WC3PocEscortAssignment[i] == 0 and WC3PocPatrolPort[i] == 0 and WC3Poc_OriginalShipAtBerth(p, refit, port)) or (WC3PocEscortAssignment[i] > 0 and WC3Poc_DockNavalMatches(i, selected, refit, WC3PocEscortAssignment[i])) then
+            set view = 3
+        endif
     elseif action == 13 and view == 0 and selected == 7 and same then
         if WC3Poc_OriginalScreenReady(p, i, refit, port) and WC3Poc_ShipSelect(p, i, selected) then
             call WC3Poc_ShipScreen(p)
         endif
     elseif action == 13 and view == 0 and selected != 7 then
-        set view = 3
+        if WC3Poc_DockNavalMatches(i, selected, refit, WC3PocEscortAssignment[i]) then
+            set view = 3
+        endif
     elseif action == 5 and view == 0 and selected > 0 and same and WC3PocShipVariant[key] == 5 and (WC3PocSurveyCourse[i] == 0 or WC3PocSurveyHull[i] == refit) then
         set view = 6
     elseif action == 4 and view == 0 and selected > 0 and same then
@@ -1855,7 +2473,14 @@ function WC3Poc_DockAction takes player p, integer i, integer action returns not
             set view = 8
         endif
     elseif action >= 1 and action <= 6 and view == 2 and (selected != 7 or action == 4) then
-        if port > 0 and same and WC3Poc_FindPort(p, refit) == port and (action != 4 or BlzGetUnitMaxHP(refit) - R2I(GetWidgetLife(refit)) <= WC3PocDockRepairDamage[i]) then
+        if wharf > 0 and WC3PocWorldRole[wharf] == WC3PocWorldWharf then
+            set yardSite = WC3Poc_WorldServiceYardSite(p, port, refit)
+        else
+            set wharf = 0
+        endif
+        if port > 0 and same and WC3Poc_FindPort(p, refit) == port and (wharf == 0 or (yardSite > 0 and WC3PocWorldBoundActor[i] == refit and WC3Poc_LocalPort(p) == port)) and (action != 4 or BlzGetUnitMaxHP(refit) - R2I(GetWidgetLife(refit)) <= WC3PocDockRepairDamage[i]) then
+            set WC3PocDockQuotedWharf[i] = wharf
+            set WC3PocDockQuotedYardSite[i] = yardSite
             set WC3PocDockOrder[i] = action
             set WC3PocDockQuotedPort[i] = port
             set WC3PocDockQuotedHull[i] = refit
@@ -1920,7 +2545,7 @@ endfunction
 function WC3Poc_CompanyBoundSlot takes player p, integer i returns integer
     local integer n = 1
     local unit u = WC3PocWorldBoundCompany[i]
-    if u != null and WC3Poc_CrewAlive(u, p) and WC3Poc_PortVisitorValid(u) then
+    if u != null and WC3PocCivicSelectionCount[i] == 1 and WC3PocCivicWoodActor[i] == u and WC3Poc_CrewAlive(u, p) and WC3Poc_PortVisitorValid(u) then
         loop
             exitwhen n > 4
             if WC3PocCompanyUnit[i * 8 + n] == u then
@@ -1932,10 +2557,6 @@ function WC3Poc_CompanyBoundSlot takes player p, integer i returns integer
     endif
     set u = null
     return 0
-endfunction
-
-function WC3Poc_LocalMuster takes integer i returns boolean
-    return not WC3PocWorldLive or WC3PocWorldRole[WC3PocWorldBoundSite[i]] == WC3PocWorldMuster
 endfunction
 
 function WC3Poc_CompanyMenuShow takes player p, integer i, integer slot, integer view returns nothing
@@ -1955,6 +2576,9 @@ function WC3Poc_CompanyMenuShow takes player p, integer i, integer slot, integer
     set WC3PocCompanyMenuUnit[i] = u
     set WC3PocCompanyMenuView[i] = view
     set WC3PocCompanyMenuUnitPort[i] = 0
+    set WC3PocCompanyMenuRiceCarrier[i] = null
+    set WC3PocCompanyMenuHireSite[i] = 0
+    set WC3PocCompanyMenuHireVisitor[i] = null
     if view != 6 then
         set WC3PocCompanyMenuFrontUnit[i] = null
     endif
@@ -1998,14 +2622,20 @@ function WC3Poc_CompanyMenuShow takes player p, integer i, integer slot, integer
         call WC3Poc_CompanyMenuAdd(i, 14, "Read attempts and full terms")
     elseif view == 1 then
         call DialogSetMessage(WC3PocCompanyMenu[i], "Muster companies (gold / lumber)")
-        set n = 1
-        loop
-            exitwhen n > WC3PocCompanyOfferLast or n > 14
-            if n <= 3 or WC3PocCompanyOfferPort[n] == port then
-                call WC3Poc_CompanyMenuAdd(i, n, WC3Poc_CompanyMusterLabel(n))
-            endif
-            set n = n + 1
-        endloop
+        if WC3PocWorldLive then
+            set WC3PocCompanyMenuHireSite[i] = WC3PocWorldBoundSite[i]
+            set WC3PocCompanyMenuHireVisitor[i] = WC3Poc_CrewRecruitVisitor(p, i, port)
+        endif
+        if not WC3PocWorldLive or WC3PocCompanyMenuHireVisitor[i] != null then
+            set n = 1
+            loop
+                exitwhen n > WC3PocCompanyOfferLast or n > 14
+                if n <= 3 or WC3PocCompanyOfferPort[n] == port then
+                    call WC3Poc_CompanyMenuAdd(i, n, WC3Poc_CompanyMusterLabel(n))
+                endif
+                set n = n + 1
+            endloop
+        endif
     elseif view == 2 and slot > 0 and WC3Poc_CrewAlive(u, p) then
         call DialogSetMessage(WC3PocCompanyMenu[i], "Share up to 3 rations with a nearby company")
         set n = 1
@@ -2033,15 +2663,18 @@ function WC3Poc_CompanyMenuShow takes player p, integer i, integer slot, integer
         endif
         set WC3PocCompanyMenuAttack[i] = WC3Poc_WarObjective(WC3PocAllegiance[i])
         set WC3PocCompanyMenuDefense[i] = WC3Poc_DefensiveObjective(WC3PocAllegiance[i])
+        set WC3PocCompanyMenuRiceCarrier[i] = WC3PocCarrier[i]
         call WC3Poc_CompanyMenuAdd(i, 2, "Resupply from unbonded ship cargo")
         call WC3Poc_CompanyMenuAdd(i, 3, "Resupply from the private warehouse")
         call WC3Poc_CompanyMenuAdd(i, 4, "Share rations with another company")
         if WC3PocCompanyMenuAttack[i] > 0 then
             call WC3Poc_CompanyMenuAdd(i, 5, "Assault: " + WC3PocPortName[WC3PocCompanyMenuAttack[i]])
             call WC3Poc_CompanyMenuAdd(i, 7, "Reinforce inland post: " + WC3PocPortName[WC3PocCompanyMenuAttack[i]])
+            call WC3Poc_CompanyMenuAdd(i, 20, "Mark the offensive inland post")
         endif
         if WC3PocCompanyMenuDefense[i] > 0 then
             call WC3Poc_CompanyMenuAdd(i, 6, "Relieve: " + WC3PocPortName[WC3PocCompanyMenuDefense[i]])
+            call WC3Poc_CompanyMenuAdd(i, 23, "Mark the defensive inland post")
         endif
         call WC3Poc_CompanyMenuAdd(i, 8, "Assign this company to the harbor watch")
         call WC3Poc_CompanyMenuAdd(i, 12, "Mark this company on the minimap")
@@ -2083,11 +2716,20 @@ function WC3Poc_CompanyMenuShow takes player p, integer i, integer slot, integer
             endif
             set n = n + 1
         endloop
-        if WC3Poc_LocalMuster(i) then
+        if not WC3PocWorldLive or WC3Poc_CrewRecruitVisitor(p, i, port) != null then
             call WC3Poc_CompanyMenuAdd(i, 5, "Recruit at a muster harbor")
         endif
-        call WC3Poc_CompanyMenuAdd(i, 6, "Supply the campaign from the market")
-        call WC3Poc_CompanyMenuAdd(i, 7, "Supply the campaign from your warehouse")
+        set n = WC3PocAllegiance[i]
+        set WC3PocCompanyMenuSupplySite[i] = WC3PocWorldBoundSite[i]
+        set WC3PocCompanyMenuSupplyVisitor[i] = WC3PocWorldBoundActor[i]
+        set WC3PocCompanyMenuSupplyFaction[i] = n
+        set WC3PocCompanyMenuSupplyEpoch[i] = WC3PocWarEpisode[n]
+        set WC3PocCompanyMenuSupplyGoal[i] = WC3PocFactionCampaignGoal[n]
+        set WC3PocCompanyMenuSupplyCarrier[i] = WC3PocCarrier[i]
+        if not WC3PocWorldLive or (WC3Poc_CompanySupplySeat(n, port) and WC3PocFactionSeat[n] == port and WC3Poc_CompanySupplyLocal(p, i, port)) then
+            call WC3Poc_CompanyMenuAdd(i, 6, "Donate carried rice to the campaign")
+            call WC3Poc_CompanyMenuAdd(i, 7, "Supply the campaign from your warehouse")
+        endif
         if WC3PocFieldSupplyTarget[i] > 0 then
             call WC3Poc_CompanyMenuAdd(i, 19, "Discard the sealed rice shipment (no refund)")
         endif
@@ -2121,6 +2763,7 @@ function WC3Poc_CompanyMenuAction takes player p, integer i, integer action retu
     local integer unitPort = WC3PocCompanyMenuUnitPort[i]
     local integer faction = WC3PocAllegiance[i]
     local boolean sameUnitPort = exact != null and unitPort > 0 and WC3Poc_FindPort(p, exact) == unitPort
+    local boolean sameWar = faction == WC3PocCompanyMenuFrontFaction[i] and WC3PocWarEpisode[faction] == WC3PocCompanyMenuFrontEpoch[i]
     local integer bound = 0
     if action != 22 and WC3PocWorldBoundCompany[i] != null then
         set bound = WC3Poc_CompanyBoundSlot(p, i)
@@ -2151,18 +2794,22 @@ function WC3Poc_CompanyMenuAction takes player p, integer i, integer action retu
             set view = 3
         endif
     elseif view == 1 then
-        if samePlace and port > 0 and action > 0 and action <= WC3PocCompanyOfferLast and WC3Poc_LocalMuster(i) then
+        if samePlace and port > 0 and action > 0 and action <= WC3PocCompanyOfferLast and action <= 14 and (not WC3PocWorldLive or (WC3PocCompanyMenuHireSite[i] == WC3PocWorldBoundSite[i] and WC3PocCompanyMenuHireVisitor[i] != null and WC3PocCompanyMenuHireVisitor[i] == WC3Poc_CrewRecruitVisitor(p, i, port))) then
             call WC3Poc_CompanyHire(p, action)
         endif
     elseif slot == 0 and view == 0 then
         if action > 0 and action <= 4 and offered == WC3PocCompanyUnit[i * 8 + action] and WC3Poc_CrewAlive(offered, p) then
             set slot = action
-        elseif action == 5 and WC3Poc_LocalMuster(i) then
+        elseif action == 5 and (not WC3PocWorldLive or (samePlace and WC3Poc_CrewRecruitVisitor(p, i, port) != null)) then
             set view = 1
-        elseif action == 6 and samePlace and port > 0 then
-            call WC3Poc_CompanyConvoy(p, i)
-        elseif action == 7 and samePlace and port > 0 then
-            call WC3Poc_CompanyConvoyStore(p, i)
+        elseif (action == 6 or action == 7) and samePlace and port > 0 then
+            if not WC3PocWorldLive or (faction == WC3PocCompanyMenuSupplyFaction[i] and WC3PocFactionSeat[faction] == port and WC3PocWarEpisode[faction] == WC3PocCompanyMenuSupplyEpoch[i] and WC3PocFactionCampaignGoal[faction] == WC3PocCompanyMenuSupplyGoal[i] and WC3PocCompanyMenuSupplySite[i] == WC3PocWorldBoundSite[i] and WC3PocCompanyMenuSupplyVisitor[i] == WC3PocWorldBoundActor[i] and WC3Poc_CompanySupplyLocal(p, i, port)) then
+                if action == 6 and (not WC3PocWorldLive or WC3PocCompanyMenuSupplyCarrier[i] == WC3PocCarrier[i]) then
+                    call WC3Poc_CompanyConvoy(p, i)
+                elseif action == 7 then
+                    call WC3Poc_CompanyConvoyStore(p, i)
+                endif
+            endif
         elseif action == 8 then
             set view = 3
         elseif action == 9 then
@@ -2195,21 +2842,35 @@ function WC3Poc_CompanyMenuAction takes player p, integer i, integer action retu
             set view = 0
         elseif action == 1 and sameUnitPort and WC3Poc_BuyPrice(i, unitPort, unitPort * 16 + 1) <= WC3PocCompanyMenuRice[i] then
             call WC3Poc_CompanySupply(p, key)
-        elseif action == 2 and sameUnitPort then
+        elseif action == 2 and sameUnitPort and WC3PocCompanyMenuRiceCarrier[i] != null and WC3PocCompanyMenuRiceCarrier[i] == WC3PocCarrier[i] then
             call WC3Poc_CompanyCargoSupply(p, i, key)
         elseif action == 3 and sameUnitPort then
             call WC3Poc_CompanyStoreSupply(p, key)
         elseif action == 4 then
             set view = 2
-        elseif action == 5 and sameUnitPort and WC3PocCompanyMenuAttack[i] == unitPort and WC3Poc_WarObjective(WC3PocAllegiance[i]) == unitPort then
+        elseif action == 5 and sameUnitPort and sameWar and WC3PocCompanyMenuAttack[i] == unitPort and WC3Poc_WarObjective(WC3PocAllegiance[i]) == unitPort then
             call WC3Poc_CompanyWarOrder(p, key, true)
-        elseif action == 6 and sameUnitPort and WC3PocCompanyMenuDefense[i] == unitPort and WC3Poc_DefensiveObjective(WC3PocAllegiance[i]) == unitPort then
+        elseif action == 6 and sameUnitPort and sameWar and WC3PocCompanyMenuDefense[i] == unitPort and WC3Poc_DefensiveObjective(WC3PocAllegiance[i]) == unitPort then
             call WC3Poc_CompanyWarOrder(p, key, false)
-        elseif action == 7 and WC3PocCompanyMenuAttack[i] > 0 and WC3Poc_WarObjective(WC3PocAllegiance[i]) == WC3PocCompanyMenuAttack[i] then
+        elseif action == 7 and sameWar and WC3PocCompanyMenuAttack[i] > 0 and WC3Poc_WarObjective(WC3PocAllegiance[i]) == WC3PocCompanyMenuAttack[i] then
             if WC3Poc_CompanyFrontSupport(p, key) then
                 call WC3Poc_Say(p, "Reinforcements pledged. Keep that company at the contested inland post until the next council review.")
             else
                 call WC3Poc_Say(p, "Reinforcements require an active offensive front, the exact company at the post and enough rations. Only one order per review.")
+            endif
+        elseif (action == 20 or action == 23) and sameWar then
+            if (action == 20 and WC3PocCompanyMenuAttack[i] > 0 and WC3Poc_WarObjective(faction) == WC3PocCompanyMenuAttack[i]) or (action == 23 and WC3PocCompanyMenuDefense[i] > 0 and WC3Poc_DefensiveObjective(faction) == WC3PocCompanyMenuDefense[i]) then
+                call WC3Poc_RouteInland(p, action == 23)
+                // Return to the map so the selected company can be moved normally.
+                set bound = 0
+                loop
+                    exitwhen bound >= 24
+                    set WC3PocCompanyMenuButton[i * 24 + bound] = null
+                    set bound = bound + 1
+                endloop
+                set exact = null
+                set offered = null
+                return
             endif
         elseif action == 16 and sameUnitPort and faction == WC3PocCompanyMenuFrontFaction[i] then
             if WC3Poc_FieldSupplyPickup(p, i, key, unitPort, WC3PocCompanyMenuAttack[i], WC3PocCompanyMenuFrontEpoch[i], WC3PocCompanyMenuFrontUnit[i]) then
@@ -2236,7 +2897,7 @@ function WC3Poc_CompanyMenuAction takes player p, integer i, integer action retu
         elseif action == 11 then
             if WC3PocCompanyVariant[key] == 7 then
                 call WC3Poc_CompanySpecial(p, i, key, unitPort)
-            else
+            elseif sameWar then
                 call WC3Poc_CompanySpecial(p, i, key, WC3PocCompanyMenuAttack[i])
             endif
         elseif (action == 9 or action == 10) and sameUnitPort and WC3Poc_CompanyOutfitPrice(p, WC3PocCompanyRole[key]) <= WC3PocCompanyMenuQuote[i] then
@@ -2327,7 +2988,9 @@ function WC3Poc_FaithMenuShow takes player p, integer i, integer selection, inte
         endif
         call WC3Poc_ResearchMenuAdd(i, 11, "View affiliation history")
         call WC3Poc_ResearchMenuAdd(i, 12, "Read local communities and influence")
-        call WC3Poc_ResearchMenuAdd(i, 21, "Back to research")
+        if not WC3PocWorldLive or WC3PocWorldRole[WC3PocWorldBoundSite[i]] != WC3PocWorldCouncil then
+            call WC3Poc_ResearchMenuAdd(i, 21, "Back to research")
+        endif
     endif
 endfunction
 
@@ -2387,7 +3050,7 @@ function WC3Poc_ResearchMenuShow takes player p, integer i, integer selection re
             call WC3Poc_Say(p, "A local school scholarship is available. It does not stack with another tuition discount.")
         endif
         call WC3Poc_CivicStudyNotice(p, tier)
-        if WC3PocResearchStage[i] < tier and WC3Poc_PoliticalTradeOpen(p, port) then
+        if WC3PocResearchStage[i] < tier and WC3Poc_SchoolVisitReady(p, i, port) then
             set WC3PocResearchMenuSelected[i] = -tier - 1
             set WC3PocResearchMenuGold[i] = WC3Poc_CivicStudyLocalPrice(p, tier, port)
             set WC3PocResearchMenuLumber[i] = WC3PocTechLumber[tier]
@@ -2401,8 +3064,14 @@ function WC3Poc_ResearchMenuShow takes player p, integer i, integer selection re
         call DialogSetMessage(WC3PocResearchMenu[i], WC3PocBranchStudyName[selection] + " | " + WC3PocPortName[studyPort])
         call WC3Poc_BranchStudyInspect(p, selection)
         call WC3Poc_Say(p, "Current gold / lumber tuition: " + I2S(WC3PocResearchMenuGold[i]) + "/" + I2S(WC3PocResearchMenuLumber[i]))
-        if port == studyPort and WC3Poc_BranchStudyBlock(p, i, selection, year) == 0 then
+        if port == studyPort and WC3Poc_SchoolVisitReady(p, i, port) and WC3Poc_BranchStudyBlock(p, i, selection, year) == 0 then
             call WC3Poc_ResearchMenuAdd(i, 20, "Fund institution (gold / lumber): " + I2S(WC3PocResearchMenuGold[i]) + "/" + I2S(WC3PocResearchMenuLumber[i]))
+        endif
+        if WC3Poc_StudyDestination(i, selection) > 0 then
+            call WC3Poc_ResearchMenuAdd(i, 17, "Mark the newly unlocked service")
+        endif
+        if WC3Poc_SchoolLocation(studyPort) > 0 then
+            call WC3Poc_ResearchMenuAdd(i, 23, "Mark this institution's school")
         endif
         call WC3Poc_ResearchMenuAdd(i, 21, "Back to research")
     else
@@ -2427,7 +3096,8 @@ function WC3Poc_ResearchMenuAction takes player p, integer i, integer action ret
     local integer port = WC3Poc_LocalPort(p)
     local integer year = udg_Date[0]
     local integer tier = WC3PocCivicSchool[port]
-    if action == 22 then
+    local boolean councilOrigin = WC3PocWorldLive and WC3PocWorldRole[WC3PocWorldBoundSite[i]] == WC3PocWorldCouncil
+    if action == 22 or (councilOrigin and (selection > -10 or action == 21)) then
         return
     elseif selection <= -10 then
         set selection = WC3Poc_FaithMenuAction(p, i, selection, port, action)
@@ -2437,9 +3107,17 @@ function WC3Poc_ResearchMenuAction takes player p, integer i, integer action ret
         set selection = -1
     elseif action > 0 and action < 19 and action <= WC3PocBranchStudyCount and selection == 0 then
         set selection = action
-    elseif action == 20 and port > 0 and port == WC3PocResearchMenuPort[i] then
+    elseif action == 17 and selection > 0 and selection <= WC3PocBranchStudyCount then
+        call WC3Poc_StudyMarkDestination(p, i, selection)
+    elseif action == 23 and selection > 0 and selection <= WC3PocBranchStudyCount then
+        call WC3Poc_SchoolMark(p, WC3PocBranchStudyPort[selection])
+    elseif action == 20 and port > 0 and port == WC3PocResearchMenuPort[i] and WC3Poc_SchoolVisitReady(p, i, port) then
         if selection > 0 and selection <= WC3PocBranchStudyCount and port == WC3PocBranchStudyPort[selection] and WC3Poc_BranchStudyBlock(p, i, selection, year) == 0 and WC3Poc_BranchStudyLocalPrice(p, selection, year) <= WC3PocResearchMenuGold[i] and WC3PocBranchStudyLumber[selection] <= WC3PocResearchMenuLumber[i] then
             call WC3Poc_StudyBranch(p, port, selection)
+            if WC3PocBranchStudyDone[i * 32 + selection] then
+                call WC3Poc_ResearchMenuShow(p, i, selection)
+                return
+            endif
         elseif tier > 0 and selection == -tier - 1 and WC3Poc_PoliticalTradeOpen(p, port) and WC3Poc_CivicStudyLocalPrice(p, tier, port) <= WC3PocResearchMenuGold[i] and WC3PocTechLumber[tier] <= WC3PocResearchMenuLumber[i] then
             call WC3Poc_CivicStudy(p, port)
         endif
@@ -2560,7 +3238,7 @@ function WC3Poc_CouncilMenuShow takes player p, integer i, integer view, integer
                     call WC3Poc_CouncilMenuAdd(i, 2, "Reconstruct (35 gold / 8 lumber)")
                     call WC3Poc_CouncilMenuAdd(i, 3, "Reconstruct with 1 stored hardwood (35 gold / 6 lumber)")
                     if WC3Poc_CivicSelectedTimber(p, i, port) != null then
-                        call WC3Poc_CouncilMenuAdd(i, 11, "Reconstruct with a selected original timber item")
+                        call WC3Poc_CouncilMenuAdd(i, 11, "Reconstruct with 1 timber item carried by the visitor")
                     endif
                     if WC3Poc_CommonwealthGoverns(i, port) then
                         set WC3PocCouncilMenuPublicGold[i] = WC3PocPolityFormRepairGold[WC3PocCommonwealthForm[i]]
@@ -2696,7 +3374,7 @@ function WC3Poc_CouncilMenuAction takes player p, integer i, integer action retu
         elseif action == 11 and WC3Poc_CivicCanRebuild(p, port) then
             set WC3PocCouncilMenuWood[i] = WC3Poc_CivicSelectedTimber(p, i, port)
             if WC3PocCouncilMenuWood[i] != null then
-                set WC3PocCouncilMenuWoodActor[i] = WC3PocCivicWoodActor[i]
+                set WC3PocCouncilMenuWoodActor[i] = WC3Poc_CivicTimberActor(p, i, port)
                 set view = 5
             endif
         endif
@@ -2937,6 +3615,15 @@ function WC3Poc_OriginalAccessionClick takes player p, integer i returns nothing
     set u = null
 endfunction
 
+function WC3Poc_OriginalRelationTarget takes player p, integer n returns boolean
+    return n >= 1 and n <= 12 and n != GetPlayerId(p) + 1 and (n > 6 or GetPlayerSlotState(Player(n - 1)) == PLAYER_SLOT_STATE_PLAYING)
+endfunction
+
+function WC3Poc_OriginalRelationReady takes player p, integer i returns boolean
+    local integer site = WC3PocDiplomacyOriginSite[i]
+    return i >= 0 and i < 6 and GetPlayerId(p) == i and site > 0 and site == WC3PocWorldBoundSite[i] and WC3PocDiplomacyOriginActor[i] != null and WC3PocDiplomacyOriginActor[i] == WC3PocWorldBoundActor[i] and WC3PocWorldRole[site] == WC3PocWorldCouncil and WC3Poc_LocalPort(p) == WC3PocWorldPort[site]
+endfunction
+
 function WC3Poc_DiplomacyShow takes player p, integer i, integer view returns nothing
     local integer n = 0
     local integer port = WC3Poc_LocalPort(p)
@@ -2954,6 +3641,12 @@ function WC3Poc_DiplomacyShow takes player p, integer i, integer view returns no
         set n = n + 1
     endloop
     set WC3PocDiplomacyView[i] = view
+    // Only the council entry or early wharf origin establishes a visit.
+    // Arrival at the original relation root uses the same exact council.
+    if WC3PocWorldLive and (view == 0 or view == 62 or view == 63) then
+        set WC3PocDiplomacyVisitSite[i] = WC3PocWorldBoundSite[i]
+        set WC3PocDiplomacyVisitActor[i] = WC3PocWorldBoundActor[i]
+    endif
     if view != 53 then
         set WC3PocDiplomacyPendingView[i] = 0
         set WC3PocDiplomacyPendingAction[i] = 0
@@ -3007,6 +3700,29 @@ function WC3Poc_DiplomacyShow takes player p, integer i, integer view returns no
             call WC3Poc_DiplomacyAdd(i, 1, "Confirm accession with " + GetHeroProperName(legacy))
         endif
         call WC3Poc_DiplomacyAdd(i, 2, "Keep the seal and current loyalties")
+    elseif view == 63 then
+        call DialogSetMessage(WC3PocDiplomacyMenu[i], "Original faction relations")
+        if WC3Poc_OriginalRelationReady(p, i) then
+            call WC3Poc_DiplomacyAdd(i, 1, "Offer an alliance")
+            call WC3Poc_DiplomacyAdd(i, 2, "Choose a faction to declare war on")
+        endif
+    elseif view == 64 or view == 65 then
+        call DialogSetMessage(WC3PocDiplomacyMenu[i], "Choose the other faction")
+        if WC3Poc_OriginalRelationReady(p, i) then
+            set n = 1
+            loop
+                exitwhen n > 12
+                if WC3Poc_OriginalRelationTarget(p, n) then
+                    if view == 64 then
+                        call WC3Poc_DiplomacyAdd(i, n, "Offer alliance to " + GetPlayerName(Player(n - 1)))
+                    else
+                        call WC3Poc_DiplomacyAdd(i, n, "Declare war on " + GetPlayerName(Player(n - 1)))
+                    endif
+                endif
+                set n = n + 1
+            endloop
+        endif
+        call WC3Poc_DiplomacyAdd(i, 13, "Back to faction relations")
     elseif view >= 4 and view != 62 then
         call WC3Poc_PolityMenuShow(p, i, view, port)
         if view == 10 then
@@ -3080,7 +3796,7 @@ function WC3Poc_DiplomacyShow takes player p, integer i, integer view returns no
         call WC3Poc_DiplomacyAdd(i, 9, "Three-council coastal compact")
         call WC3Poc_DiplomacyAdd(i, 8, "Read local sovereignty and trade control")
     endif
-    if view > 0 and view != 53 and view != 62 then
+    if view > 0 and view != 53 and view < 62 then
         call WC3Poc_DiplomacyAdd(i, 13, "Back to diplomacy")
     endif
     call WC3Poc_DiplomacyAdd(i, 14, "Back to the map")
@@ -3096,7 +3812,26 @@ function WC3Poc_DiplomacyAction takes player p, integer i, integer action return
     local boolean committing = false
     local boolean current = port == WC3PocDiplomacyPort[i] and WC3PocPoliticalOwner[port] == WC3PocDiplomacyOwner[i] and f == WC3PocDiplomacyFaction[i] and WC3PocCoastalWar[f] == WC3PocDiplomacyRival[i] and WC3Poc_AllyOf(f) == WC3PocDiplomacyAlly[i] and WC3PocWarEpisode[f] == WC3PocDiplomacyEpisode[i]
     if action == 14 then
+        set WC3PocDiplomacyOriginSite[i] = 0
+        set WC3PocDiplomacyOriginActor[i] = null
         set WC3PocDiplomacyPendingAction[i] = 0
+        return
+    endif
+    if view >= 63 and view <= 65 then
+        if not WC3Poc_OriginalRelationReady(p, i) then
+            set WC3PocDiplomacyOriginSite[i] = 0
+            set WC3PocDiplomacyOriginActor[i] = null
+            return
+        endif
+        if view == 63 and (action == 1 or action == 2) then
+            call WC3Poc_DiplomacyShow(p, i, 63 + action)
+        elseif (view == 64 or view == 65) and action == 13 then
+            call WC3Poc_DiplomacyShow(p, i, 63)
+        elseif (view == 64 or view == 65) and WC3Poc_OriginalRelationTarget(p, action) then
+            set WC3PocDiplomacyOriginSite[i] = 0
+            set WC3PocDiplomacyOriginActor[i] = null
+            call WC3Poc_OriginalRelationCommit(p, Player(action - 1), view - 51)
+        endif
         return
     endif
     if view == 53 then
@@ -3105,10 +3840,16 @@ function WC3Poc_DiplomacyAction takes player p, integer i, integer action return
         set action = WC3PocDiplomacyPendingAction[i]
         set WC3PocDiplomacyPendingAction[i] = 0
         if not committing then
+            set WC3PocDiplomacyOriginSite[i] = 0
+            set WC3PocDiplomacyOriginActor[i] = null
             call WC3Poc_DiplomacyShow(p, i, view)
             return
         endif
     elseif current and action >= 1 and ((view == 1 and action <= 5) or (view == 62 and action <= 3 and WC3Poc_WorldOriginReady(p, i, WC3PocWorldBoundSite[i], WC3PocWorldBoundActor[i])) or (view == 2 and action <= 7) or (view == 3 and action <= 6)) then
+        if view == 62 then
+            set WC3PocDiplomacyOriginSite[i] = WC3PocWorldBoundSite[i]
+            set WC3PocDiplomacyOriginActor[i] = WC3PocWorldBoundActor[i]
+        endif
         set WC3PocDiplomacyPendingView[i] = view
         set WC3PocDiplomacyPendingAction[i] = action
         set WC3PocDiplomacyPendingLabel[i] = WC3PocDiplomacyLabel[i * 16 + action]
@@ -3116,11 +3857,13 @@ function WC3Poc_DiplomacyAction takes player p, integer i, integer action return
         return
     endif
     if view == 62 then
-        if committing and current and action >= 1 and action <= 3 and WC3Poc_WorldOriginReady(p, i, WC3PocWorldBoundSite[i], WC3PocWorldBoundActor[i]) then
+        if committing and current and action >= 1 and action <= 3 and WC3PocDiplomacyOriginSite[i] == WC3PocWorldBoundSite[i] and WC3PocDiplomacyOriginActor[i] == WC3PocWorldBoundActor[i] and WC3Poc_WorldOriginReady(p, i, WC3PocWorldBoundSite[i], WC3PocWorldBoundActor[i]) then
             call WC3Poc_ChooseOrigin(p, action)
         elseif action != 14 then
             call WC3Poc_Say(p, "The background offer is no longer available here.")
         endif
+        set WC3PocDiplomacyOriginSite[i] = 0
+        set WC3PocDiplomacyOriginActor[i] = null
         return
     elseif action == 13 then
         set view = 0
@@ -3211,11 +3954,16 @@ endfunction
 
 function WC3Poc_DiplomacyClick takes player p, integer i, button clicked returns nothing
     local integer n = 0
+    local integer k = 0
     if clicked != null then
         loop
             exitwhen n >= 16
             if clicked == WC3PocDiplomacyButton[i * 16 + n] then
-                set WC3PocDiplomacyButton[i * 16 + n] = null
+                loop
+                    exitwhen k >= 16
+                    set WC3PocDiplomacyButton[i * 16 + k] = null
+                    set k = k + 1
+                endloop
                 call DialogDisplay(p, WC3PocDiplomacyMenu[i], false)
                 call WC3Poc_DiplomacyAction(p, i, n)
                 return
@@ -3286,6 +4034,14 @@ function WC3Poc_ChartMenuShow takes player p, integer i, boolean confirm returns
             endloop
         endif
         call WC3Poc_ChartMenuAdd(i, 10, "Read my charts and recovered clues")
+        // The native wharf chart command also reaches the early origin
+        // decision without spending another native shop stock slot.
+        if site > 0 and visitor != null and WC3Poc_WorldOriginReady(p, i, site, visitor) then
+            call WC3Poc_ChartMenuAdd(i, 14, "Choose a starting background")
+        endif
+        if WC3PocWorldLive and site > 0 and visitor != null then
+            call WC3Poc_ChartMenuAdd(i, 15, "Widen camera view")
+        endif
     endif
     call WC3Poc_ChartMenuAdd(i, 0, "Back to the map")
     call DialogDisplay(p, WC3PocChartMenu[i], true)
@@ -3314,6 +4070,17 @@ function WC3Poc_ChartMenuAction takes player p, integer i, integer action return
         return false
     elseif action == 10 and not WC3PocChartMenuConfirm[i] then
         call WC3Poc_ExploreJournal(p, i)
+    elseif action == 14 and not WC3PocChartMenuConfirm[i] then
+        if localVisit and site > 0 and WC3Poc_WorldOriginReady(p, i, site, visitor) then
+            call WC3Poc_DiplomacyShow(p, i, 62)
+            set u = null
+            set visitor = null
+            return true
+        endif
+    elseif action == 15 and not WC3PocChartMenuConfirm[i] then
+        if WC3PocWorldLive and site > 0 and localVisit then
+            call WC3Poc_OriginalCameraReset(p)
+        endif
     elseif (action == 7 or (action >= 1 and action <= WC3PocExploreCount and active == 0 and WC3PocChartMenuClue[i] == 0 and WC3PocExploreOrigin[action] == port)) and not WC3PocChartMenuConfirm[i] then
         if localVisit then
             if action == 7 then
@@ -3322,14 +4089,16 @@ function WC3Poc_ChartMenuAction takes player p, integer i, integer action return
                 call WC3Poc_ExploreStartFor(p, i, action, visitor)
             endif
         endif
-    elseif active > 0 and active == WC3PocChartMenuClue[i] and next == WC3Poc_ExploreNextPort(i, active) and u == WC3PocChartMenuScout[i] and (not WC3PocWorldLive or localVisit) then
+    // A captain's existing chart can be read or released while traveling;
+    // only a new clue, recorded discovery or physical search needs a visit.
+    elseif active > 0 and active == WC3PocChartMenuClue[i] and next == WC3Poc_ExploreNextPort(i, active) and u == WC3PocChartMenuScout[i] then
         if WC3PocChartMenuConfirm[i] then
             if action == 12 then
                 call WC3Poc_ExploreCancel(p, i)
             endif
         elseif action == 8 and u != null and GetOwningPlayer(u) == p and GetWidgetLife(u) > 0.405 and not IsUnitType(u, UNIT_TYPE_DEAD) then
             call WC3Poc_RoutePing(p, next, WC3PocExploreTitle[active], u)
-        elseif action == 9 and (not WC3PocWorldLive or (visitor == u and port == next)) then
+        elseif action == 9 and (not WC3PocWorldLive or (localVisit and visitor == u and port == next)) then
             call WC3Poc_ExploreSearch(p, i)
         elseif action == 11 then
             set confirm = true
@@ -3357,7 +4126,7 @@ function WC3Poc_ChartMenuClick takes player p, integer i, button clicked returns
             endloop
             call DialogDisplay(p, WC3PocChartMenu[i], false)
             set confirm = WC3Poc_ChartMenuAction(p, i, action)
-            if action != 0 and action != 10 then
+            if action != 0 and action != 10 and action != 15 and (action != 14 or not confirm) then
                 call WC3Poc_ChartMenuShow(p, i, confirm)
             endif
             return
@@ -3405,27 +4174,37 @@ function WC3Poc_CrewMenuShow takes player p, integer i, integer n, integer pendi
     set WC3PocCrewMenuKit[i] = WC3PocCrewKit[key]
     set WC3PocCrewMenuPending[i] = pending
     set WC3PocCrewMenuWitness[i] = null
+    set WC3PocCrewMenuRecruitSite[i] = 0
     if n <= 0 then
         call DialogSetMessage(WC3PocCrewMenu[i], "Companion roster")
         set action = 1
         loop
             exitwhen action > WC3PocCrewCount
-            call WC3Poc_CrewMenuAdd(i, action, WC3PocCrewName[action])
+            if not WC3PocWorldLive or WC3PocCrewUnit[i * 8 + action] != null or WC3Poc_CrewRecruitVisitor(p, i, WC3PocCrewPort[action]) != null then
+                call WC3Poc_CrewMenuAdd(i, action, WC3PocCrewName[action])
+            endif
             set action = action + 1
         endloop
     elseif pending != 0 then
         set WC3PocCrewMenuGold[i] = WC3Poc_CrewMenuQuote(key, pending, false)
         set WC3PocCrewMenuLumber[i] = WC3Poc_CrewMenuQuote(key, pending, true)
-        if WC3Poc_FindPortMatching(p, u, home) == home then
+        if pending == 5 then
+            set WC3PocCrewMenuWitness[i] = WC3Poc_CrewRecruitVisitor(p, i, home)
+            set WC3PocCrewMenuRecruitSite[i] = WC3PocWorldBoundSite[i]
+        elseif WC3Poc_FindPortMatching(p, u, home) == home then
             set WC3PocCrewMenuWitness[i] = WC3PocPortVisitor[i]
         endif
         call DialogSetMessage(WC3PocCrewMenu[i], WC3PocCrewName[n] + ": " + I2S(WC3PocCrewMenuGold[i]) + " gold / " + I2S(WC3PocCrewMenuLumber[i]) + " lumber.")
-        call WC3Poc_CrewMenuAdd(i, 20, "Confirm companion action")
+        if pending != 5 or WC3PocCrewMenuWitness[i] != null then
+            call WC3Poc_CrewMenuAdd(i, 20, "Confirm companion action")
+        endif
         call WC3Poc_CrewMenuAdd(i, 21, "Cancel companion action")
     else
         call DialogSetMessage(WC3PocCrewMenu[i], WC3PocCrewName[n] + " | " + WC3PocPortName[home])
         if u == null then
-            call WC3Poc_CrewMenuAdd(i, 5, "Review recruitment: " + I2S(WC3PocCrewRespect[n]) + " standing")
+            if not WC3PocWorldLive or WC3Poc_CrewRecruitVisitor(p, i, home) != null then
+                call WC3Poc_CrewMenuAdd(i, 5, "Review recruitment: " + I2S(WC3PocCrewRespect[n]) + " standing")
+            endif
         elseif WC3Poc_CrewAlive(u, p) then
             if WC3PocCrewPersonal[key] == 0 then
                 call WC3Poc_CrewMenuAdd(i, 6, "Accept the companion's request")
@@ -3465,7 +4244,9 @@ function WC3Poc_CrewMenuAction takes player p, integer i, integer action returns
         set u = null
         return
     elseif n == 0 and action >= 1 and action <= WC3PocCrewCount then
-        call WC3Poc_CrewMenuShow(p, i, action, 0)
+        if not WC3PocWorldLive or WC3PocCrewUnit[i * 8 + action] != null or WC3Poc_CrewRecruitVisitor(p, i, WC3PocCrewPort[action]) != null then
+            call WC3Poc_CrewMenuShow(p, i, action, 0)
+        endif
     elseif n > 0 and n <= WC3PocCrewCount and action == 17 then
         call WC3Poc_CrewMenuShow(p, i, 0, 0)
     elseif n > 0 and n <= WC3PocCrewCount and u == WC3PocCrewMenuUnit[i] then
@@ -3474,7 +4255,7 @@ function WC3Poc_CrewMenuAction takes player p, integer i, integer action returns
         elseif action == 21 and pending != 0 then
             call WC3Poc_CrewMenuShow(p, i, n, 0)
         elseif action == 20 and (pending == 5 or (pending >= 11 and pending <= 16)) then
-            if WC3PocCrewMenuGold[i] == WC3Poc_CrewMenuQuote(key, pending, false) and WC3PocCrewMenuLumber[i] == WC3Poc_CrewMenuQuote(key, pending, true) and WC3PocCrewMenuWitness[i] != null and WC3Poc_FindPortMatching(p, u, home) == home and WC3PocCrewMenuWitness[i] == WC3PocPortVisitor[i] and WC3PocCrewMenuCoat[i] == WC3PocCrewCoat[key] and WC3PocCrewMenuKit[i] == WC3PocCrewKit[key] then
+            if WC3PocCrewMenuGold[i] == WC3Poc_CrewMenuQuote(key, pending, false) and WC3PocCrewMenuLumber[i] == WC3Poc_CrewMenuQuote(key, pending, true) and WC3PocCrewMenuWitness[i] != null and ((pending == 5 and (not WC3PocWorldLive or WC3PocCrewMenuRecruitSite[i] == WC3PocWorldBoundSite[i]) and WC3PocCrewMenuWitness[i] == WC3Poc_CrewRecruitVisitor(p, i, home)) or (pending != 5 and WC3Poc_FindPortMatching(p, u, home) == home and WC3PocCrewMenuWitness[i] == WC3PocPortVisitor[i])) and WC3PocCrewMenuCoat[i] == WC3PocCrewCoat[key] and WC3PocCrewMenuKit[i] == WC3PocCrewKit[key] then
                 if pending == 5 and u == null then
                     call WC3Poc_CrewRecruit(p, n, key)
                 elseif pending != 5 and WC3Poc_CrewAlive(u, p) then
@@ -3484,7 +4265,7 @@ function WC3Poc_CrewMenuAction takes player p, integer i, integer action returns
                 call WC3Poc_Say(p, "Companion, location or quote changed. No action taken.")
             endif
             call WC3Poc_CrewMenuShow(p, i, n, 0)
-        elseif pending == 0 and ((action == 5 and u == null) or (action >= 11 and action <= 16 and WC3Poc_CrewAlive(u, p))) then
+        elseif pending == 0 and ((action == 5 and u == null and (not WC3PocWorldLive or WC3Poc_CrewRecruitVisitor(p, i, home) != null)) or (action >= 11 and action <= 16 and WC3Poc_CrewAlive(u, p))) then
             call WC3Poc_CrewMenuShow(p, i, n, action)
         elseif pending == 0 and WC3Poc_CrewAlive(u, p) then
             if action == 10 then
@@ -3521,230 +4302,6 @@ function WC3Poc_CrewMenuClick takes player p, integer i, button clicked returns 
             endloop
             call DialogDisplay(p, WC3PocCrewMenu[i], false)
             call WC3Poc_CrewMenuAction(p, i, action)
-            return
-        endif
-        set action = action + 1
-    endloop
-endfunction
-
-function WC3Poc_AccessoryAdd takes integer i, integer action, string label returns nothing
-    set WC3PocAccessoryButton[i * 24 + action] = DialogAddButton(WC3PocAccessoryMenu[i], label, 0)
-endfunction
-
-function WC3Poc_AccessoryShow takes player p, integer i, integer page, integer n, integer crew, integer pending returns nothing
-    local integer maxPage = (WC3PocRelicCount + 5) / 6
-    local integer action = 0
-    local integer slot = i * 32 + n
-    local integer old = WC3PocRelicWearer[slot]
-    local integer row = 0
-    local integer port = WC3PocRelicPort[n]
-    local unit u = WC3PocCrewUnit[i * 8 + crew]
-    local unit prior = WC3PocCrewUnit[i * 8 + old]
-    local string label = ""
-    call DialogClear(WC3PocAccessoryMenu[i])
-    loop
-        exitwhen action >= 24
-        set WC3PocAccessoryButton[i * 24 + action] = null
-        set action = action + 1
-    endloop
-    set WC3PocAccessoryPage[i] = page
-    set WC3PocAccessoryId[i] = n
-    set WC3PocAccessoryCrew[i] = crew
-    set WC3PocAccessoryPending[i] = pending
-    set WC3PocAccessoryWearer[i] = old
-    set WC3PocAccessoryOwned[i] = WC3PocRelicOwned[slot]
-    set WC3PocAccessoryRefined[i] = WC3PocRelicRefined[slot]
-    set WC3PocAccessoryReplaced[i] = WC3PocRelicAtCrew[i * 8 + crew]
-    set WC3PocAccessoryUser[i] = u
-    set WC3PocAccessoryPrior[i] = prior
-    set WC3PocAccessoryWitness[i] = null
-    if page == 0 then
-        call DialogSetMessage(WC3PocAccessoryMenu[i], "Inventory and equipment")
-        call WC3Poc_AccessoryAdd(i, 18, "Inspect my bags, cargo and warehouse")
-        call WC3Poc_AccessoryAdd(i, 19, "Open the accessory collection")
-    elseif n == 0 then
-        call DialogSetMessage(WC3PocAccessoryMenu[i], "Accessory collection " + I2S(page) + "/" + I2S(maxPage))
-        set action = 1
-        loop
-            set row = (page - 1) * 6 + action
-            exitwhen action > 6 or row > WC3PocRelicCount
-            set label = WC3PocRelicName[row]
-            if WC3PocRelicOwned[i * 32 + row] then
-                set label = label + " (in your collection)"
-            endif
-            call WC3Poc_AccessoryAdd(i, action, label)
-            set action = action + 1
-        endloop
-        if page > 1 then
-            call WC3Poc_AccessoryAdd(i, 7, "Previous accessory page")
-        endif
-        if page < maxPage then
-            call WC3Poc_AccessoryAdd(i, 8, "Next accessory page")
-        endif
-    else
-        set label = WC3PocRelicName[n] + " | " + WC3PocRelicGrade[n] + " | " + WC3Poc_RelicLine(i, n)
-        if pending > 0 then
-            if pending == 1 then
-                set port = WC3Poc_FindPort(p, u)
-                set label = WC3PocCrewName[crew] + ": " + WC3PocRelicName[n] + " | " + WC3PocPortName[port]
-                if old > 0 then
-                    set label = label + " | Currently worn by " + WC3PocCrewName[old]
-                endif
-                if WC3PocAccessoryReplaced[i] > 0 then
-                    set label = label + " | Returns to collection: " + WC3PocRelicName[WC3PocAccessoryReplaced[i]]
-                endif
-                set WC3PocAccessoryWitness[i] = u
-            elseif pending == 2 then
-                set port = WC3Poc_FindPort(p, prior)
-                set label = "Store accessory: " + WC3PocRelicName[n]
-                set WC3PocAccessoryWitness[i] = prior
-            else
-                if WC3PocRelicRefined[slot] == 1 then
-                    set label = "Masterwork: 120 gold, 18 lumber; research/workshop tier 3 | " + WC3Poc_RelicMasterLabel(n)
-                else
-                    set label = "Refine for 65 gold and 10 lumber: " + WC3PocRelicName[n]
-                endif
-                if WC3Poc_FindPortMatching(p, null, port) == port then
-                    set WC3PocAccessoryWitness[i] = WC3PocPortVisitor[i]
-                endif
-            endif
-            call WC3Poc_AccessoryAdd(i, 20, "Confirm accessory action")
-            call WC3Poc_AccessoryAdd(i, 21, "Cancel accessory action")
-        elseif not WC3PocRelicOwned[slot] then
-            call WC3Poc_AccessoryAdd(i, 9, "Read how to earn this accessory")
-            if WC3Poc_RelicAvailable(i, n) and WC3Poc_FindPortMatching(p, null, port) == port and WC3Poc_PoliticalTradeOpen(p, port) then
-                set WC3PocAccessoryWitness[i] = WC3PocPortVisitor[i]
-                call WC3Poc_AccessoryAdd(i, 10, "Claim this accessory")
-            endif
-        elseif crew > 0 then
-            call WC3Poc_AccessoryAdd(i, 9, "Compare with this companion's accessory")
-            if crew != old then
-                call WC3Poc_AccessoryAdd(i, 10, "Review equip or transfer")
-            endif
-            call WC3Poc_AccessoryAdd(i, 17, "Choose another companion")
-        else
-            set action = 1
-            loop
-                exitwhen action > WC3PocCrewCount
-                if WC3Poc_CrewAlive(WC3PocCrewUnit[i * 8 + action], p) then
-                    call WC3Poc_AccessoryAdd(i, 10 + action, WC3PocCrewName[action])
-                endif
-                set action = action + 1
-            endloop
-            if old > 0 then
-                call WC3Poc_AccessoryAdd(i, 15, "Review storing the accessory")
-            endif
-            if WC3PocRelicRefined[slot] == 0 then
-                call WC3Poc_AccessoryAdd(i, 16, "Review workshop refinement")
-            elseif WC3PocRelicRefined[slot] == 1 then
-                call WC3Poc_AccessoryAdd(i, 16, "Review the masterwork upgrade")
-            endif
-            call WC3Poc_AccessoryAdd(i, 17, "Back to the collection")
-        endif
-        call DialogSetMessage(WC3PocAccessoryMenu[i], label)
-    endif
-    set WC3PocAccessoryPort[i] = port
-    call WC3Poc_AccessoryAdd(i, 0, "Back to the map")
-    call DialogDisplay(p, WC3PocAccessoryMenu[i], true)
-    set u = null
-    set prior = null
-endfunction
-
-function WC3Poc_AccessoryAction takes player p, integer i, integer action returns nothing
-    local integer page = WC3PocAccessoryPage[i]
-    local integer n = WC3PocAccessoryId[i]
-    local integer c = WC3PocAccessoryCrew[i]
-    local integer pending = WC3PocAccessoryPending[i]
-    local integer slot = i * 32 + n
-    local integer old = WC3PocRelicWearer[slot]
-    local integer port = WC3PocAccessoryPort[i]
-    local unit u = WC3PocCrewUnit[i * 8 + c]
-    local unit prior = WC3PocCrewUnit[i * 8 + old]
-    if action == 0 then
-        set u = null
-        set prior = null
-        return
-    elseif page == 0 then
-        if action == 18 then
-            call WC3Poc_PanelInventory(p, i)
-        elseif action == 19 then
-            call WC3Poc_AccessoryShow(p, i, 1, 0, 0, 0)
-        endif
-    elseif n == 0 then
-        if action >= 1 and action <= 6 and (page - 1) * 6 + action <= WC3PocRelicCount then
-            call WC3Poc_AccessoryShow(p, i, page, (page - 1) * 6 + action, 0, 0)
-        elseif action == 7 and page > 1 then
-            call WC3Poc_AccessoryShow(p, i, page - 1, 0, 0, 0)
-        elseif action == 8 and page * 6 < WC3PocRelicCount then
-            call WC3Poc_AccessoryShow(p, i, page + 1, 0, 0, 0)
-        endif
-    elseif n <= WC3PocRelicCount then
-        if action == 21 then
-            call WC3Poc_AccessoryShow(p, i, page, n, c, 0)
-        elseif action == 17 then
-            if c > 0 then
-                call WC3Poc_AccessoryShow(p, i, page, n, 0, 0)
-            else
-                call WC3Poc_AccessoryShow(p, i, page, 0, 0, 0)
-            endif
-        elseif action == 9 and pending == 0 then
-            if c > 0 and u == WC3PocAccessoryUser[i] then
-                call WC3Poc_RelicCompare(p, i, n, c)
-            else
-                call WC3Poc_Say(p, WC3PocRelicSource[n] + " Claim at " + WC3PocPortName[WC3PocRelicPort[n]] + " when trade is open.")
-            endif
-        elseif WC3PocAccessoryOwned[i] == WC3PocRelicOwned[slot] and old == WC3PocAccessoryWearer[i] and prior == WC3PocAccessoryPrior[i] and WC3PocAccessoryRefined[i] == WC3PocRelicRefined[slot] and u == WC3PocAccessoryUser[i] and WC3PocRelicAtCrew[i * 8 + c] == WC3PocAccessoryReplaced[i] then
-            if not WC3PocRelicOwned[slot] then
-                if action == 10 and WC3PocAccessoryWitness[i] != null and WC3Poc_FindPortMatching(p, null, port) == port and WC3PocPortVisitor[i] == WC3PocAccessoryWitness[i] then
-                    call WC3Poc_RelicClaim(p, i, n)
-                    call WC3Poc_AccessoryShow(p, i, page, n, 0, 0)
-                endif
-            elseif pending == 0 then
-                if action > 10 and action <= 10 + WC3PocCrewCount and c == 0 and WC3Poc_CrewAlive(WC3PocCrewUnit[i * 8 + action - 10], p) then
-                    call WC3Poc_AccessoryShow(p, i, page, n, action - 10, 0)
-                elseif action == 10 and c > 0 and WC3Poc_CrewAlive(u, p) then
-                    call WC3Poc_AccessoryShow(p, i, page, n, c, 1)
-                elseif action == 15 and old > 0 and WC3Poc_CrewAlive(prior, p) then
-                    call WC3Poc_AccessoryShow(p, i, page, n, 0, 2)
-                elseif action == 16 then
-                    call WC3Poc_AccessoryShow(p, i, page, n, 0, 3)
-                endif
-            elseif action == 20 then
-                if port > 0 and WC3PocAccessoryWitness[i] != null then
-                    if pending == 1 and WC3Poc_CrewAlive(u, p) and WC3Poc_FindPort(p, u) == port then
-                        call WC3Poc_RelicEquip(p, i, n, c)
-                    elseif pending == 2 and WC3Poc_CrewAlive(prior, p) and WC3Poc_FindPort(p, prior) == port then
-                        call WC3Poc_RelicUnequip(p, i, n)
-                    elseif pending == 3 and WC3Poc_FindPortMatching(p, null, port) == port and WC3PocPortVisitor[i] == WC3PocAccessoryWitness[i] then
-                        call WC3Poc_RelicRefine(p, i, n)
-                    endif
-                endif
-                call WC3Poc_AccessoryShow(p, i, page, n, c, 0)
-            endif
-        else
-            call WC3Poc_Say(p, "Accessory or wearer changed. No action taken.")
-        endif
-    endif
-    set u = null
-    set prior = null
-endfunction
-
-function WC3Poc_AccessoryClick takes player p, integer i, button clicked returns nothing
-    local integer action = 0
-    local integer k = 0
-    if clicked == null then
-        return
-    endif
-    loop
-        exitwhen action >= 24
-        if clicked == WC3PocAccessoryButton[i * 24 + action] then
-            loop
-                exitwhen k >= 24
-                set WC3PocAccessoryButton[i * 24 + k] = null
-                set k = k + 1
-            endloop
-            call DialogDisplay(p, WC3PocAccessoryMenu[i], false)
-            call WC3Poc_AccessoryAction(p, i, action)
             return
         endif
         set action = action + 1
@@ -3991,82 +4548,14 @@ function WC3Poc_OldClueClick takes player p, integer i, button clicked returns n
     endloop
 endfunction
 
-function WC3Poc_LedgerAdd takes integer i, integer action, string label returns nothing
-    set WC3PocLedgerButton[i * 16 + action] = DialogAddButton(WC3PocLedgerMenu[i], label, 0)
-endfunction
-
-function WC3Poc_LedgerShow takes player p, integer i, integer view, integer offer returns nothing
-    local integer n = 0
-    local integer active = WC3PocActive[i]
-    local string message = "Starter contracts"
-    call DialogClear(WC3PocLedgerMenu[i])
-    loop
-        exitwhen n >= 16
-        set WC3PocLedgerButton[i * 16 + n] = null
-        set n = n + 1
-    endloop
-    set WC3PocLedgerMenuVersion[i] = WC3PocLedgerVersion[i]
-    set WC3PocLedgerMenuActive[i] = active
-    set WC3PocLedgerView[i] = view
-    set WC3PocLedgerOffer[i] = offer
-    set WC3PocLedgerMenuHero[i] = WC3PocVessel[i]
-    if view == 1 and offer > 0 and offer <= 5 then
-        set message = WC3PocTitle[offer] + " | " + WC3PocBrief[offer] + " Pay: " + I2S(WC3PocGoldPay[offer]) + " gold and " + I2S(WC3PocLumberPay[offer]) + " lumber."
-        if offer == 1 or offer == 4 then
-            set WC3PocLedgerMenuHero[i] = WC3Poc_Hero(p)
-            if WC3PocLedgerMenuHero[i] != null then
-                set message = message + " | Tracked captain: " + GetUnitName(WC3PocLedgerMenuHero[i])
-            endif
-        endif
-        if (offer != 1 and offer != 4) or WC3PocLedgerMenuHero[i] != null then
-            call WC3Poc_LedgerAdd(i, 11, "Accept this starter contract")
-        endif
-        call WC3Poc_LedgerAdd(i, 12, "Back to starter contracts")
-    elseif view == 2 then
-        set message = "Abandon the active starter contract without payment?"
-        call WC3Poc_LedgerAdd(i, 11, "Confirm abandoning this contract")
-        call WC3Poc_LedgerAdd(i, 12, "Back to starter contracts")
-    elseif view == 3 then
-        set message = "Buy the starter permit for 35 gold and 15 lumber? Your next 3 payouts each gain 8 lumber."
-        call WC3Poc_LedgerAdd(i, 11, "Confirm buying the starter permit")
-        call WC3Poc_LedgerAdd(i, 12, "Back to starter contracts")
-    elseif active > 0 then
-        set message = WC3PocTitle[active] + " | In progress"
-        call WC3Poc_LedgerAdd(i, 6, "Read starter contract progress")
-        if WC3Poc_State(p, i, false) then
-            call WC3Poc_LedgerAdd(i, 7, "Claim the completed starter contract")
-        endif
-        call WC3Poc_LedgerAdd(i, 8, "Review abandoning the starter contract")
-        if (active == 1 or active == 4) and WC3PocVessel[i] != null then
-            call WC3Poc_LedgerAdd(i, 10, "Mark this contract's starting point")
-        endif
-    else
-        set n = 1
-        loop
-            exitwhen n > 5
-            if not WC3Poc_Completed(i, n) then
-                call WC3Poc_LedgerAdd(i, n, WC3PocTitle[n])
-            endif
-            set n = n + 1
-        endloop
-    endif
-    if view == 0 then
-        if WC3PocLicense[i] == 0 and WC3Poc_Remaining(i) >= 3 then
-            call WC3Poc_LedgerAdd(i, 9, "Review the starter permit")
-        elseif WC3PocLicense[i] != 0 then
-            set message = message + " | Bonus claims left: " + I2S(WC3PocBonus[i])
-        endif
-    endif
-    call DialogSetMessage(WC3PocLedgerMenu[i], message)
-    call WC3Poc_LedgerAdd(i, 0, "Back to the map")
-    call DialogDisplay(p, WC3PocLedgerMenu[i], true)
-endfunction
-
 function WC3Poc_LedgerAction takes player p, integer i, integer action returns nothing
     local integer view = WC3PocLedgerView[i]
     local integer offer = WC3PocLedgerOffer[i]
     local integer active = WC3PocActive[i]
     if action == 0 then
+        return
+    elseif not WC3Poc_LedgerVisitReady(p, i, WC3PocLedgerWorldSite[i], WC3PocLedgerWorldActor[i], WC3PocLedgerWorldPort[i]) then
+        call WC3Poc_Say(p, "Return to your chosen wharf to read or settle its starter contracts.")
         return
     elseif action == 12 then
         call WC3Poc_LedgerShow(p, i, 0, 0)
@@ -4151,12 +4640,59 @@ function WC3Poc_RewardLabel takes integer sponsor, integer choice returns string
     return ""
 endfunction
 
+// The same commendation ledger is used at the physical council or Manila
+// yard. A local quote cannot travel to a different visitor or service.
+function WC3Poc_RewardVisitReady takes player p, integer i, integer port, boolean yard returns boolean
+    local integer site = 0
+    local unit prior = null
+    local boolean ready = false
+    if not WC3PocWorldLive then
+        return true
+    endif
+    set site = WC3PocRewardOriginSite[i]
+    if site > 0 and port > 0 and site == WC3PocWorldBoundSite[i] and WC3PocRewardOriginActor[i] != null and WC3PocRewardOriginActor[i] == WC3PocWorldBoundActor[i] and WC3PocWorldPort[site] == port and ((yard and WC3PocWorldRole[site] == WC3PocWorldYard) or (not yard and WC3PocWorldRole[site] == WC3PocWorldCouncil)) then
+        set prior = WC3PocPortVisitor[i]
+        set ready = WC3Poc_LocalPort(p) == port
+        set WC3PocPortVisitor[i] = prior
+        set prior = null
+    endif
+    return ready
+endfunction
+
+// The last actual map-selected ship, not the obsolete registry selection,
+// determines which commissioned hull can receive a country fitting.
+function WC3Poc_RewardMapHullKey takes player p, integer i, integer port, boolean yard returns integer
+    local unit hull = WC3PocWorldSelectedShip[i]
+    local unit prior = null
+    local integer n = 1
+    local integer found = 0
+    if hull == null or GetOwningPlayer(hull) != p or not WC3Poc_PortVisitorValid(hull) or not WC3Poc_UsesBerth(hull) or (yard and WC3PocRewardOriginActor[i] != hull) then
+        set hull = null
+        return 0
+    endif
+    set prior = WC3PocPortVisitor[i]
+    if WC3Poc_FindPortMatching(p, hull, port) == port then
+        loop
+            exitwhen n > 6 or found != 0
+            if WC3PocShip[i * 8 + n] == hull then
+                set found = i * 8 + n
+            endif
+            set n = n + 1
+        endloop
+    endif
+    set WC3PocPortVisitor[i] = prior
+    set prior = null
+    set hull = null
+    return found
+endfunction
+
 function WC3Poc_RecordsShow takes player p, integer i, integer view, integer page returns nothing
     local integer n = 0
     local integer count = 0
     local integer cell = 0
     local integer skip = (page - 1) * 6
     local string label = ""
+    local integer rewardPort = 0
     call DialogClear(WC3PocRecordsMenu[i])
     loop
         exitwhen n >= 16
@@ -4176,6 +4712,8 @@ function WC3Poc_RecordsShow takes player p, integer i, integer view, integer pag
         call WC3Poc_RecordsAdd(i, 2, "Mark Guangzhou's sea berth")
         call WC3Poc_RecordsAdd(i, 3, "Charted destinations")
         call WC3Poc_RecordsAdd(i, 4, "Read local and active opportunities")
+        call WC3Poc_RecordsAdd(i, 5, "Dated chronicle")
+        call WC3Poc_RecordsAdd(i, 6, "My completed stories")
         call WC3Poc_RecordsAdd(i, 10, "Restore the original camera view")
         call WC3Poc_RecordsAdd(i, 13, "Bulletins, traditions and war maps")
     elseif view == 4 then
@@ -4189,18 +4727,22 @@ function WC3Poc_RecordsShow takes player p, integer i, integer view, integer pag
         call WC3Poc_RecordsAdd(i, 7, "Mark the defensive inland post")
     elseif view == 5 then
         set n = WC3Poc_OriginalSponsor(i)
+        set rewardPort = WC3Poc_CountryCommendationPort(i, n)
+        set WC3PocRewardOriginSite[i] = WC3PocWorldBoundSite[i]
+        set WC3PocRewardOriginActor[i] = WC3PocWorldBoundActor[i]
         call DialogSetMessage(WC3PocRecordsMenu[i], "Country commendations")
         call WC3Poc_RecordsAdd(i, 5, "Check rank, privileges and requirements")
-        if not WC3PocCountryCommendation[i] and WC3Poc_CountryCommendationPort(i, n) > 0 then
-            if n == 7 or n == 10 or n == 11 then
+        if not WC3PocCountryCommendation[i] and rewardPort > 0 then
+            if (n == 7 or n == 10 or n == 11) and WC3Poc_RewardVisitReady(p, i, rewardPort, false) then
                 call WC3Poc_RecordsAdd(i, 1, WC3Poc_RewardLabel(n, 0))
                 if n == 7 then
                     call WC3Poc_RecordsAdd(i, 2, WC3Poc_RewardLabel(n, 1))
                 elseif n == 10 then
                     call WC3Poc_RecordsAdd(i, 3, WC3Poc_RewardLabel(n, 2))
-                else
-                    call WC3Poc_RecordsAdd(i, 4, WC3Poc_RewardLabel(n, 3))
                 endif
+            endif
+            if n == 11 and WC3Poc_RewardVisitReady(p, i, 8, true) then
+                call WC3Poc_RecordsAdd(i, 4, WC3Poc_RewardLabel(n, 3))
             endif
         endif
     elseif view == 6 then
@@ -4280,7 +4822,13 @@ function WC3Poc_RecordsShow takes player p, integer i, integer view, integer pag
             call WC3Poc_RecordsAdd(i, 8, "Next record page")
         endif
     endif
-    call WC3Poc_RecordsAdd(i, 0, "Back to the logbook")
+    if view == 5 then
+        call WC3Poc_RecordsAdd(i, 0, "Back to the map")
+    elseif view == 6 then
+        call WC3Poc_RecordsAdd(i, 0, "Country commendations")
+    else
+        call WC3Poc_RecordsAdd(i, 0, "Back to the logbook")
+    endif
     call DialogDisplay(p, WC3PocRecordsMenu[i], true)
 endfunction
 
@@ -4291,8 +4839,11 @@ function WC3Poc_RecordsAction takes player p, integer i, integer action returns 
     local integer sponsor = 0
     local integer port = 0
     local integer key = 0
+    local integer prior = 0
     if action == 0 and view == 6 then
         call WC3Poc_RecordsShow(p, i, 5, 1)
+    elseif action == 0 and view == 5 then
+        return
     elseif action == 0 then
         call DialogDisplay(p, WC3PocHarborPanel[i], true)
     elseif view == 0 then
@@ -4302,6 +4853,10 @@ function WC3Poc_RecordsAction takes player p, integer i, integer action returns 
             call WC3Poc_RecordsShow(p, i, 3, 1)
         elseif action == 4 then
             call WC3Poc_NextAction(p, WC3Poc_LocalPort(p))
+        elseif action == 5 then
+            call WC3Poc_RecordsShow(p, i, 1, IMaxBJ(1, WC3PocRecordsChroniclePage[i]))
+        elseif action == 6 then
+            call WC3Poc_RecordsShow(p, i, 2, IMaxBJ(1, WC3PocRecordsStoryPage[i]))
         elseif action == 10 then
             call WC3Poc_OriginalCameraReset(p)
         elseif action == 13 then
@@ -4334,15 +4889,23 @@ function WC3Poc_RecordsAction takes player p, integer i, integer action returns 
             if action == 4 then
                 set port = 8
             endif
+            if not WC3Poc_RewardVisitReady(p, i, port, action == 4) then
+                call WC3Poc_Say(p, "Your commendation offer changed. Check your country rank again.")
+                return
+            endif
             set WC3PocRewardSponsor[i] = sponsor
             set WC3PocRewardChoice[i] = action - 1
             set WC3PocRewardVisit[i] = port
             set WC3PocRewardKey[i] = 0
             set WC3PocRewardHull[i] = null
             if sponsor == 10 or action == 4 then
-                set key = WC3PocShipSelected[i]
+                if WC3PocWorldLive then
+                    set key = WC3Poc_RewardMapHullKey(p, i, port, action == 4)
+                else
+                    set key = WC3PocShipSelected[i]
+                endif
                 if key <= i * 8 or key > i * 8 + 6 or WC3PocShip[key] == null or GetOwningPlayer(WC3PocShip[key]) != p then
-                    call WC3Poc_Say(p, "Select your intended ship in the dock before confirming a commendation.")
+                    call WC3Poc_Say(p, "Select your intended ship on the map, then return to claim its commendation.")
                     return
                 endif
                 set WC3PocRewardKey[i] = key
@@ -4358,10 +4921,17 @@ function WC3Poc_RecordsAction takes player p, integer i, integer action returns 
             if WC3PocRewardChoice[i] == 3 and port > 0 then
                 set port = 8
             endif
-            if sponsor != WC3PocRewardSponsor[i] or port == 0 or port != WC3PocRewardVisit[i] or (key > 0 and (key != WC3PocShipSelected[i] or WC3PocRewardHull[i] != WC3PocShip[key])) then
+            if sponsor != WC3PocRewardSponsor[i] or port == 0 or port != WC3PocRewardVisit[i] or not WC3Poc_RewardVisitReady(p, i, port, WC3PocRewardChoice[i] == 3) or (key > 0 and (WC3PocRewardHull[i] != WC3PocShip[key] or (WC3PocWorldLive and key != WC3Poc_RewardMapHullKey(p, i, port, WC3PocRewardChoice[i] == 3)) or (not WC3PocWorldLive and key != WC3PocShipSelected[i]))) then
                 call WC3Poc_Say(p, "Your commendation offer changed. Check your country rank again.")
             else
+                // Keep the public reward handler and its payment rules, but
+                // pass the exact map-selected hull through its existing key.
+                set prior = WC3PocShipSelected[i]
+                if WC3PocWorldLive and key > 0 then
+                    set WC3PocShipSelected[i] = key
+                endif
                 call WC3Poc_CountryCommendation(p, WC3PocRewardChoice[i])
+                set WC3PocShipSelected[i] = prior
             endif
         endif
         call WC3Poc_RecordsShow(p, i, 5, 1)
@@ -4400,10 +4970,76 @@ function WC3Poc_RecordsClick takes player p, integer i, button clicked returns n
     endloop
 endfunction
 
+// These pages are transactions at a physical service, not portable menus.
+function WC3Poc_LocalServicePageExpired takes player p, integer i, dialog page returns boolean
+    local integer site = 0
+    local integer role = 0
+    local unit priorVisitor = null
+    local boolean expired = false
+    if not WC3PocWorldLive or page == null then
+        return false
+    endif
+    if WC3PocWorldBoundVessel[i] != null and (page == WC3PocDockMenu[i] or page == WC3PocGrowthMenu[i] or page == WC3PocPrizeMenu[i]) then
+        return WC3Poc_DockBoundSlot(p, i) == 0
+    endif
+    if WC3PocWorldBoundCompany[i] != null and page == WC3PocCompanyMenu[i] then
+        return WC3Poc_CompanyBoundSlot(p, i) == 0
+    endif
+    set site = WC3PocWorldBoundSite[i]
+    set role = WC3PocWorldRole[site]
+    if page == WC3PocRecordsMenu[i] then
+        if WC3PocRecordsView[i] == 5 or WC3PocRecordsView[i] == 6 then
+            if site <= 0 or (role != WC3PocWorldCouncil and role != WC3PocWorldYard) then
+                return true
+            endif
+            return not WC3Poc_RewardVisitReady(p, i, WC3PocWorldPort[site], role == WC3PocWorldYard)
+        endif
+        return false
+    elseif page == WC3PocDiplomacyMenu[i] then
+        if site <= 0 or site != WC3PocDiplomacyVisitSite[i] or WC3PocDiplomacyVisitActor[i] == null or WC3PocDiplomacyVisitActor[i] != WC3PocWorldBoundActor[i] then
+            return true
+        endif
+        if WC3PocDiplomacyView[i] == 62 or (WC3PocDiplomacyView[i] == 53 and WC3PocDiplomacyPendingView[i] == 62) then
+            set expired = role != WC3PocWorldWharf
+        else
+            set expired = role != WC3PocWorldCouncil
+        endif
+    elseif page == WC3PocFreightMenu[i] then
+        // Quotes and active freight orders belong to the original wharf
+        // visitor; the ship's portable chart is a different page.
+        set expired = site <= 0 or role != WC3PocWorldWharf or site != WC3PocFreightWorldSite[i] or WC3PocFreightWorldActor[i] == null or WC3PocFreightWorldActor[i] != WC3PocWorldBoundActor[i] or WC3PocFreightAt[i] != WC3PocWorldPort[site]
+    elseif page == WC3PocMarketMenu[i] or page == WC3PocWarehouseMenu[i] then
+        set expired = site <= 0 or role != WC3PocWorldWharf
+    elseif page == WC3PocCouncilMenu[i] then
+        set expired = site <= 0 or role != WC3PocWorldCouncil
+    elseif page == WC3PocResearchMenu[i] then
+        // Faith services also use the school page at the council.
+        set expired = site <= 0 or (role != WC3PocWorldSchool and role != WC3PocWorldCouncil)
+    else
+        return false
+    endif
+    if expired then
+        return true
+    endif
+    // LocalPort writes a visitor scratch used by actual transactions.
+    // A visual refresh must not rebind it or acquire trade authority.
+    set priorVisitor = WC3PocPortVisitor[i]
+    set expired = WC3Poc_LocalPort(p) != WC3PocWorldPort[site]
+    set WC3PocPortVisitor[i] = priorVisitor
+    set priorVisitor = null
+    return expired
+endfunction
+
 function WC3Poc_PanelRoute takes player p, dialog source, button pressed returns nothing
     local integer i = GetPlayerId(p)
     local integer mode = 0
     if i < 0 or i >= 12 then
+        set p = null
+        return
+    endif
+    // Before the next refresh tick, a stale quote must not dispatch.
+    if WC3Poc_LocalServicePageExpired(p, i, source) then
+        call DialogDisplay(p, source, false)
         set p = null
         return
     endif

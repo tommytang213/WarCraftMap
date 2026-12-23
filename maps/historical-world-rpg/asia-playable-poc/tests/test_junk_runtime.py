@@ -31,7 +31,7 @@ class MerchantJunkTests(unittest.TestCase):
             WC3Poc_StoryCost=self.pay, WC3Poc_Say=lambda *_: None,
             BlzGetUnitMaxHP=lambda _: self.hp, BlzSetUnitMaxHP=lambda u, n: setattr(self, "hp", n),
             SetWidgetLife=lambda u, n: setattr(self, "life", n),
-            CreateUnit=lambda *_: "junk", GetUnitName=lambda u: self.name,
+            CreateUnit=lambda *_: "junk", WC3Poc_SkinSpawn=lambda *_:"junk", GetUnitName=lambda u: self.name,
             BlzGetUnitBaseDamage=lambda u, attack: self.damage,
             BlzSetUnitBaseDamage=lambda u, n, attack: setattr(self, "damage", n), udg_Date=[1591, 1, 1],
             GetUnitMoveSpeed=lambda _: self.speed, SetUnitMoveSpeed=lambda u, n: setattr(self, "speed", n),
@@ -41,6 +41,7 @@ class MerchantJunkTests(unittest.TestCase):
             RMaxBJ=max, IsPlayerAlly=lambda *_: False,
 
             I2R=float, R2I=int, I2S=str, IMinBJ=min, IMaxBJ=max, RMinBJ=min, WC3PocEscortDamagePerService=1.25,
+            udg_KeJiLeiXing={0:123}, GetPlayerTechCount=lambda *_:0,
         )
         names = ("ShipName", "Shipyard", "ShipCommission", "DockWorkGold", "Refit", "InstallDeepHold", "InstallBracing", "InstallRig", "RegisterShip", "VeteranBonus", "ConvoySpeedBonus", "VeteranUpdate", "VeteranFreight")
         self.s["WC3Poc_OriginalShipPhysicalLots"] = lambda *_: 0

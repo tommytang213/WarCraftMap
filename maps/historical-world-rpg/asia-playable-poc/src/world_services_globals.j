@@ -22,9 +22,16 @@
     dialog array WC3PocWorldContextPage
     integer array WC3PocWorldContextSite
     unit array WC3PocWorldContextActor
+    unit array WC3PocWorldContextYardHull
+    integer array WC3PocWorldContextYardSite
     button array WC3PocWorldContextAction
     framehandle WC3PocWorldPrompt = null
     unit array WC3PocWorldPromptActor
+    unit array WC3PocWorldPromptBankVisitor
+    unit array WC3PocWorldPromptMarketVisitor
+    unit array WC3PocWorldSelectedMarketVisitor
+    boolean WC3PocWorldMarketInspect = false
+    integer array WC3PocWorldPromptKind
     integer array WC3PocWorldBoundSite
     unit array WC3PocWorldBoundActor
     integer array WC3PocWorldLastLocation

@@ -1,7 +1,7 @@
 // Asia bag ownership is independent of physical item and typed gear custody.
 // Each bag owns a disjoint 30-cell range. Capacity upgrades never move items.
 function WC3Poc_BagTier takes integer heroIndex, integer bag returns integer
-    if heroIndex <= 0 or heroIndex > 192 or bag < 1 or bag > 6 then
+    if heroIndex <= 0 or heroIndex > 336 or bag < 1 or bag > 6 then
         return 0
     endif
     return WC3PocBagTier[heroIndex * 8 + bag]
@@ -45,8 +45,9 @@ function WC3Poc_BagDealAllowed takes player p, integer i, integer site, unit her
     local integer port = WC3PocWorldPort[site]
     local unit merchant = WC3PocWorldSite[site]
     local boolean allowed = false
-    // Eligibility is checked again at payment, not only when drawing a quote.
-    if WC3PocInvInputReady and WC3PocInvViewRoot != null and i >= 0 and i < 12 and i == GetPlayerId(p) and site > 0 and (port == 1 or port == 2 or port == 6) and merchant != null and GetOwningPlayer(merchant) == Player(PLAYER_NEUTRAL_PASSIVE) and WC3PocWorldRole[site] == WC3PocWorldOutfitter and site == WC3PocWorldBoundSite[i] and hero != null and WC3PocWorldBoundActor[i] == hero and GetOwningPlayer(hero) == p and IsUnitType(hero, UNIT_TYPE_HERO) and WC3Poc_LocalPort(p) == port then
+    // A live exact registered outfitter is the authority; no duplicate port allowlist.
+    // LocalPort also rechecks the selected visitor, actual merchant and range at payment.
+    if WC3PocInvInputReady and WC3PocInvViewRoot != null and i >= 0 and i < 12 and i == GetPlayerId(p) and WC3PocWorldLive and WC3PocWorldObject != null and site > 0 and site <= WC3PocWorldCount and port > 0 and port <= WC3PocPortCount and merchant != null and LoadInteger(WC3PocWorldObject, GetHandleId(merchant), 0) == site and GetOwningPlayer(merchant) == Player(PLAYER_NEUTRAL_PASSIVE) and WC3PocWorldRole[site] == WC3PocWorldOutfitter and site == WC3PocWorldBoundSite[i] and hero != null and WC3PocWorldBoundActor[i] == hero and WC3PocWorldBoundCompany[i] == null and WC3PocWorldBoundVessel[i] == null and WC3PocCivicSelectionCount[i] == 1 and (WC3PocCivicWoodActor[i] == merchant or WC3PocCivicWoodActor[i] == hero) and GetOwningPlayer(hero) == p and IsUnitType(hero, UNIT_TYPE_HERO) and WC3Poc_PortVisitorValid(hero) and WC3Poc_LocalPort(p) == port then
         set allowed = WC3Poc_PoliticalTradeOpen(p, port)
     endif
     set merchant = null

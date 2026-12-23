@@ -82,9 +82,19 @@ function WC3Poc_ImportEscortValid takes integer n returns boolean
     local integer i = WC3PocImportEscortCaptain[n] - 1
     local integer key = WC3PocImportEscortKey[n]
     local unit u = WC3PocImportEscortHull[n]
-    local boolean valid = i >= 0 and i < 12 and key > i * 8 and key <= i * 8 + 6 and u != null and u == WC3PocShip[key] and WC3PocShipClass[key] == 2 and WC3PocPatrolPort[i] == 0 and GetUnitTypeId(u) != 0 and GetOwningPlayer(u) == Player(i) and GetWidgetLife(u) > 0.405 and not IsUnitHidden(u) and not IsUnitLoaded(u)
+    local boolean valid = i >= 0 and i < 12 and key > i * 8 and key <= i * 8 + 7 and u != null and u == WC3PocShip[key] and GetUnitTypeId(u) != 0 and GetOwningPlayer(u) == Player(i) and GetWidgetLife(u) > 0.405 and not IsUnitHidden(u) and not IsUnitLoaded(u) and WC3PocPatrolPort[i] == 0 and ((key <= i * 8 + 6 and WC3PocShipClass[key] == 2) or (key == i * 8 + 7 and WC3Poc_OriginalWarship(u)))
     set u = null
     return valid
+endfunction
+
+// Existing original escort access follows the exact enrolled hull at sea.
+function WC3Poc_ImportOriginalEscortActive takes integer i, unit hull returns boolean
+    local integer n = 0
+    if i < 0 or i >= 12 or hull == null or WC3PocShip[i * 8 + 7] != hull then
+        return false
+    endif
+    set n = WC3PocEscortAssignment[i]
+    return n > 0 and WC3PocImportEscortCaptain[n] == i + 1 and WC3PocImportEscortKey[n] == i * 8 + 7 and WC3PocImportEscortHull[n] == hull and WC3Poc_ImportEscortValid(n)
 endfunction
 
 function WC3Poc_ImportEscortJoin takes player p, integer i, integer n returns boolean
@@ -96,7 +106,7 @@ function WC3Poc_ImportEscortJoin takes player p, integer i, integer n returns bo
     if n > 0 and n <= WC3PocImportCount then
         set port = WC3PocImportSource[n]
         set convoy = WC3PocImportShip[n]
-        if WC3PocPatrolPort[i] == 0 and WC3Poc_ImportLive(convoy) and not WC3PocImportThreatTried[n] and WC3PocImportEscortCaptain[n] == 0 and WC3PocEscortAssignment[i] == 0 and WC3Poc_PoliticalTradeOpen(p, port) and WC3Poc_PoliticalTradeOpen(p, WC3PocImportTarget[n]) and escort != null and WC3Poc_FindPortMatching(p, escort, port) == port and WC3Poc_ImportEscortNear(escort, convoy, 520.0) then
+        if WC3PocPatrolPort[i] == 0 and WC3Poc_ImportLive(convoy) and not WC3PocImportThreatTried[n] and WC3PocImportEscortCaptain[n] == 0 and WC3PocEscortAssignment[i] == 0 and WC3Poc_PoliticalTradeOpen(p, port) and WC3Poc_PoliticalTradeOpen(p, WC3PocImportTarget[n]) and escort != null and WC3Poc_FindPortMatching(p, escort, port) == port and (key != i * 8 + 7 or WC3Poc_OriginalShipAtBerth(p, escort, port)) and WC3Poc_ImportEscortNear(escort, convoy, 520.0) then
             set WC3PocImportEscortCaptain[n] = i + 1
             set WC3PocImportEscortKey[n] = key
             set WC3PocImportEscortHull[n] = escort
@@ -140,7 +150,10 @@ function WC3Poc_ImportEscortSettle takes integer n, unit convoy, boolean arrived
         set p = Player(captain - 1)
         if arrived and WC3Poc_ImportEscortValid(n) and WC3PocImportEscortSamples[n] >= 2 and WC3Poc_ImportThreatBeaten(n) and WC3Poc_ImportEscortNear(WC3PocImportEscortHull[n], convoy, 420.0) and WC3Poc_PoliticalTradeOpen(p, port) and WC3Poc_PoliticalTradeOpen(p, WC3PocImportSource[n]) then
             call WC3Poc_StoryCost(p, -36, 0)
-            call WC3Poc_ConvoyService(p, WC3PocImportEscortKey[n], WC3PocImportEscortHull[n])
+            // Original armed hulls share the convoy reward, not the new fleet's XP.
+            if WC3PocImportEscortKey[n] != (captain - 1) * 8 + 7 then
+                call WC3Poc_ConvoyService(p, WC3PocImportEscortKey[n], WC3PocImportEscortHull[n])
+            endif
             set WC3PocPortRespect[(captain - 1) * 32 + port] = WC3PocPortRespect[(captain - 1) * 32 + port] + 2
             call WC3Poc_Say(p, "Convoy delivered: 36 gold and 2 destination trust. The convoy retained its own cargo.")
         else
@@ -362,8 +375,29 @@ function WC3Poc_ImportChat takes nothing returns nothing
     set p = null
 endfunction
 
+// Do not allow a captured or dead escort to regain its assignment before
+// the next five-second convoy tick. Only the enrolled exact hull matters.
+function WC3Poc_ImportEscortLost takes nothing returns nothing
+    local integer i = 0
+    local integer n = 0
+    local unit changed = GetTriggerUnit()
+    if changed != null then
+        loop
+            exitwhen i >= 12
+            set n = WC3PocEscortAssignment[i]
+            if n > 0 and WC3PocImportEscortCaptain[n] == i + 1 and WC3PocImportEscortHull[n] == changed and (GetOwningPlayer(changed) != Player(i) or GetWidgetLife(changed) <= 0.405 or GetUnitTypeId(changed) == 0) then
+                call WC3Poc_ImportEscortEnd(n)
+                call WC3Poc_Say(Player(i), "Convoy escort cancelled: the assigned hull is unavailable.")
+            endif
+            set i = i + 1
+        endloop
+    endif
+    set changed = null
+endfunction
+
 function WC3Poc_ImportInit takes nothing returns nothing
     local trigger chat = CreateTrigger()
+    local trigger hullLoss = CreateTrigger()
     local integer i = 0
     // @IMPORT_CATALOG@
     loop
@@ -374,6 +408,10 @@ function WC3Poc_ImportInit takes nothing returns nothing
         set i = i + 1
     endloop
     call TriggerAddAction(chat, function WC3Poc_ImportChat)
+    call TriggerRegisterAnyUnitEventBJ(hullLoss, EVENT_PLAYER_UNIT_DEATH)
+    call TriggerRegisterAnyUnitEventBJ(hullLoss, EVENT_PLAYER_UNIT_CHANGE_OWNER)
+    call TriggerAddAction(hullLoss, function WC3Poc_ImportEscortLost)
+    set hullLoss = null
     call TimerStart(CreateTimer(), 5.0, true, function WC3Poc_ImportTick)
     set chat = null
 endfunction

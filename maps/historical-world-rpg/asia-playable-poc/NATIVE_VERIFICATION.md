@@ -16,9 +16,11 @@ cannot replace this check.
 
 The previous handoff darkened the map and blocked selection without a
 visible interactive view. Reproducing and clearing that specific failure in
-Reforged is a handoff gate, not something an offline test or a prior waiver
-can satisfy. Also keep the isolated settlement command-card fixture below
-separate from the normal-candidate test.
+Reforged would establish client behavior; an offline test cannot do so.
+The owner subsequently waived native execution as a handoff requirement,
+including save/reload. This runbook is retained for future authorized
+verification, not a prerequisite for the offline handoff. Keep the isolated
+settlement command-card fixture separate from the normal-candidate test.
 
 Timebox the first observation to 90 minutes of ordinary play, not the
 whole acceptance suite. Use no cheats, debug grants or accelerated clock.
@@ -27,8 +29,12 @@ Record first times and outcomes, not just whether a control exists.
 1. Start with an original captain at a normal difficulty. Verify the
    original setup remains reachable. Select and command the starting
    captain and original ship before, during and after the first marker.
-   Neither selecting a unit nor simply walking into a port should mask
-   the world, pause the game, move the unit or open a panel.
+   Selecting an ordinary ship or hero and simply walking into a port must
+   never mask the world, pause the game, move the unit or open a service
+   panel. Selecting an actual registered building or quest NPC with a
+   nearby eligible visitor may open only that contact’s nonmodal local
+   view: no automatic transaction or selection lock. Selecting it again
+   with a distant or different visitor must not confirm a stale action.
 2. At a real wharf, access local freight with the tested in-world control.
    Verify the expected view is visible, selecting Back returns to live
    play, and you can immediately select and issue orders to another unit.
@@ -85,11 +91,11 @@ resumed action still works.
 
 Record result as **passed**, **failed**, or **not run** for each witness,
 with reproduction and expected vs observed results for failures. Record
-blocking conditions plainly. Do not hand off for routine QA. The earlier waiver predates the observed
-input blocker and is not approval to ship an unverified fix. Deliver only
-after exact-source offline checks, independent review and the applicable
-native blocker checks pass. Untested save or multiplayer cases must still
-be labeled not run.
+blocking conditions plainly. Do not hand off for routine QA. The owner
+subsequently waived native execution for handoff; the earlier input incident
+remains unverified in the client. Deliver only after exact-source offline
+checks and independent review. Untested native startup, control rendering,
+save/reload and multiplayer cases must still be labeled not run.
 
 Receipt v32 checks all 26 dispatch slots, all 45 dated outcomes, exact
 specialist institutions, autonomous member orders, and variants/fittings
@@ -109,8 +115,8 @@ are not evidence that a Reforged save reloaded these states.
 Receipt version 37 includes both opening freight contracts in the 28-slot
 closed and fulfilled ledgers. The comparator distinguishes 28-slot v37
 from 26-slot v34–v36 and rejects a fulfilled voyage whose booking is open.
-It also checks all 49 dated events and verifies that saved story outcomes
-match their own branch IDs, including the extension beyond story 255.
+Version 38 explicitly checks all 49 dated events. The v37 recorder was used with both 48 and 49, so the comparator accepts either known count only for v37. Version 38 verifies that saved story outcomes
+match their own branch IDs, including the continuation to story 263. Old v37 receipts remain readable with their original bounds.
 
 ## Isolated settlement command-card check
 
@@ -150,3 +156,53 @@ protection, Escape, stale buttons, per-player drawing, paid bag custody,
 contract confirmation, the first ashore hint, land and sea logistics, and
 the 3 late careers, and delayed historical consequences. Game natives are mocked. This is additional
 offline evidence, not a pass for the native launch or reload gates.
+
+### Generalized native contact command-card fixture (not normal release)
+
+The opt-in `.native-talk-fixture.w3x` now installs role-specific, zero-cost
+non-pawnable input tokens on registered **new** neutral `nvil` contacts.
+Quest contact and outfitter each have 1 native action. Wharf has 6 (buy,
+sell, freight, warehouse, charts, this ship’s yard service); new yard has 2 (commission and hull
+services); council has 5 (council, diplomacy, faction relations, military,
+faith); school 1 (research); muster 2 (companions and recruitment).
+These open the existing local handlers with the actual native seller and
+buying unit. They do not mint items, spend money, alter eligibility or
+create a second service authority. The fixture attempts stock setup only
+on eligible new contacts without the two shop abilities. If registration
+fails, added abilities are rolled back and contextual controls remain.
+
+Do not instrument unknown or original `h00Y` shipyard command cards; the
+fixture excludes them. Test each role and the native customer's empty/full
+inventory, 2 nearby eligible customers, wrong owner/role, cancellation and
+repeat purchase. Ensure no token survives and original service purchases
+are unaffected. Selection does not auto-open the contextual panel on a
+fixture site where stock setup was attempted; explicit fallback remains.
+A stock registration success is not evidence the native button is visible.
+The actual native customer selection and event ordering remain unverified.
+
+### Acquired original hull native-service proof
+
+The standard paid-bag world build and the generalized private fixture now
+reuse the existing starter hull action on 6 reviewed acquired original hull types. Their exact packed abilities are
+identical to or a strict subset of the starter hull's existing set; none
+introduces another Channel order. A verified selected owned hull gets the
+same ability once, with its exact handle recorded. When cast, the actual
+selected hull uses the shared original dock service at a valid berth or the
+same read-only hull/cargo report at sea. No new ship object, fitting,
+movement or cargo transfer is created. If an acquired hull changes to one
+with a known conflicting ability, its acquired-hull addition is removed;
+existing ship abilities are not changed. Failed registration rolls the
+new ability back. Native visibility is still not proven by this approach.
+
+The original h00Y shipyards keep their original 7 abilities, 3 initial
+unit-stock choices and industry investment. The exact original script adds
+stock at industry levels 3 and 6, on certain other level-10 yards, and the
+extra port-2 native customer. Explicit card positions already include the
+industrial value, investment and certain unit stocks; other positions
+are inherited/default, so a free slot cannot be demonstrated for a new
+native token. Do not overwrite a native command or rent a duplicate yard.
+The selected vessel's actual service route instead uses the existing
+registered original yard and requires the same valid berth/owner/access.
+Other original hulls with a known or unknown command-card conflict retain
+the exact selected-hull contextual control; native command-card acceptance
+is still an open requirement. These are offline proof boundaries.

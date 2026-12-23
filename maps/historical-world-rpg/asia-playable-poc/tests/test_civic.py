@@ -64,6 +64,7 @@ class CivicCatalogTests(unittest.TestCase):
                  WC3PocTechLumber={2:12},WC3PocTechTrust={2:3},WC3PocPortRespect={6:3},
                  WC3PocResearchStage={0:0}, WC3Poc_FaithRelief=lambda p,k,b:b-relief[0],
                  WC3Poc_Say=lambda p,msg:messages.append(msg), WC3Poc_StoryCost=pay, IMaxBJ=max, WC3Poc_SchoolFundCredit=lambda *_:0)
+        g["WC3Poc_SchoolVisitReady"] = lambda *_: True  # Economy model; physical visit checked separately.
         run_functions(g, [(HERE/"src/civic.j", "WC3Poc_"+n)
                           for n in ("PilotageCredit","CivicStudyPrice","CivicStudyNotice","CivicStudyLocalPrice","CivicStudy")])
         price, study=g["WC3Poc_CivicStudyPrice"],g["WC3Poc_CivicStudy"]
@@ -132,6 +133,7 @@ class CivicCatalogTests(unittest.TestCase):
         ):
             g["WC3Poc_" + name] = unrelated_command
 
+        g["WC3Poc_SchoolVisitReady"] = lambda *_: True  # Economy model; physical visit checked separately.
         run_functions(g, [
             (HERE / "src" / source, "WC3Poc_" + name)
             for source, names in (
@@ -147,6 +149,11 @@ class CivicCatalogTests(unittest.TestCase):
         self.assertEqual(payments, [])
         self.assertEqual(g["WC3PocResearchStage"][0], 1)
         g["WC3PocOriginalDeclaredWar"][7] = False
+        g["WC3Poc_SchoolVisitReady"]=lambda *_:False
+        chat()
+        self.assertEqual(payments, [])
+        self.assertEqual(g["WC3PocResearchStage"][0], 1)
+        g["WC3Poc_SchoolVisitReady"]=lambda *_:True
         chat()
         self.assertEqual(payments, [(0, 73, 12)])
         self.assertEqual(g["WC3PocResearchStage"][0], 2)

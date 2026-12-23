@@ -49,6 +49,7 @@ class BranchResearchTests(unittest.TestCase):
         g.update(udg_Date=[1613], IMaxBJ=max, GetPlayerId=int, I2S=str, WC3Poc_Say=lambda *_:None,
                  WC3Poc_StoryCost=pay, WC3Poc_PoliticalTradeOpen=lambda p,n:n in open_ports)
         g["WC3Poc_BranchStudyLocalPrice"] = lambda p,n,y:g["WC3Poc_BranchStudyPrice"](n,y)
+        g["WC3Poc_SchoolVisitReady"] = lambda *_: True  # Economy model; physical visit checked separately.
         run_functions(g, [(SRC,"WC3Poc_"+n) for n in ("BranchStudyPrice","BranchStudyReady","BranchStudyBlock","StudyBranch")])
         study, ready = g["WC3Poc_StudyBranch"],g["WC3Poc_BranchStudyReady"]
         study(0,8,3)

@@ -1,10 +1,25 @@
 // Paid storage uses a sparse table above the original worn-equipment range.
 // Equipment keeps its old logical keys and is never counted as bag capacity.
 function WC3Poc_PaidCell takes integer index, integer slot returns integer
-    if index <= 0 or index > 192 or slot < 0 or slot >= 180 then
+    if index <= 0 or index > 336 or slot < 0 or slot >= 180 then
         return 0
     endif
     return 6144 + (index - 1) * 180 + slot
+endfunction
+
+// Preserve the preexisting equipment keys for the first 12 hero records
+// of every player. Extra records use a range above all paid bag cells.
+function WC3Poc_PaidGearCell takes integer index, integer slot returns integer
+    if index <= 0 or index > 336 or slot < 0 or slot >= 6 then
+        return 0
+    endif
+    if index <= 192 then
+        if ModuloInteger(index - 1, 16) >= 12 then
+            return 0
+        endif
+        return index * 32 + 24 + slot
+    endif
+    return 66624 + (index - 193) * 6 + slot
 endfunction
 
 function WC3Poc_PaidRead takes integer cell returns item

@@ -94,11 +94,23 @@ function WC3Poc_RelicApply takes unit u, integer i, integer n, integer direction
     endif
 endfunction
 
+// Workshop transactions use the active, exact wharf visitor in world mode.
+// The legacy map retains its original port witness lookup.
+function WC3Poc_RelicWorkshopReady takes player p, integer i, integer port returns boolean
+    local integer site = WC3PocWorldBoundSite[i]
+    if i < 0 or i >= 12 or i != GetPlayerId(p) or port <= 0 then
+        return false
+    elseif not WC3PocWorldLive then
+        return WC3Poc_FindPortMatching(p, null, port) == port
+    endif
+    return site > 0 and WC3PocWorldPort[site] == port and WC3PocWorldRole[site] == WC3PocWorldWharf and WC3PocWorldBoundVessel[i] == null and WC3PocWorldBoundCompany[i] == null and WC3PocWorldBoundActor[i] != null and WC3Poc_LocalPort(p) == port and WC3PocPortVisitor[i] == WC3PocWorldBoundActor[i]
+endfunction
+
 function WC3Poc_RelicClaim takes player p, integer i, integer n returns nothing
     local integer port = WC3PocRelicPort[n]
     if WC3PocRelicOwned[i * 32 + n] then
         call WC3Poc_Say(p, "That accessory is already in your collection.")
-    elseif not WC3Poc_RelicAvailable(i, n) or WC3Poc_FindPortMatching(p, null, port) == 0 or not WC3Poc_PoliticalTradeOpen(p, port) then
+    elseif not WC3Poc_RelicAvailable(i, n) or not WC3Poc_RelicWorkshopReady(p, i, port) or not WC3Poc_PoliticalTradeOpen(p, port) then
         call WC3Poc_Say(p, WC3PocRelicSource[n] + " Claim at " + WC3PocPortName[port] + " when trade is open.")
     else
         set WC3PocRelicOwned[i * 32 + n] = true
@@ -172,7 +184,7 @@ function WC3Poc_RelicRefine takes player p, integer i, integer n returns nothing
     local integer stage = WC3PocRelicRefined[slot]
     if not WC3PocRelicOwned[slot] or stage < 0 or stage >= 2 then
         call WC3Poc_Say(p, "Only an owned accessory with workshop work remaining can be upgraded.")
-    elseif WC3PocResearchStage[i] < 2 or WC3PocCivicLevel[port] < 2 or WC3Poc_FindPortMatching(p, null, port) != port or not WC3Poc_PoliticalTradeOpen(p, port) then
+    elseif WC3PocResearchStage[i] < 2 or WC3PocCivicLevel[port] < 2 or not WC3Poc_RelicWorkshopReady(p, i, port) or not WC3Poc_PoliticalTradeOpen(p, port) then
         call WC3Poc_Say(p, "Refinement requires research tier 2 and an open tier 2 workshop at the original claim port.")
     elseif c != 0 and (not WC3Poc_CrewAlive(u, p) or WC3PocRelicAtCrew[key] != n or WC3Poc_FindPortMatching(p, u, port) != port) then
         call WC3Poc_Say(p, "Bring the living wearer to the original workshop, or store the accessory first.")

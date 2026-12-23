@@ -12,16 +12,22 @@ class BagProgressionTests(unittest.TestCase):
         self.wallet = [100]
         self.open = [True]
         self.local = [1]
-        self.owners = {"A": 0, "B": 0, "merchant": 15}
+        self.owners = {"A": 0, "B": 0, "merchant": 15, "merchant2":15, "merchant4":15, "merchant7":15, "fake":15}
         self.ledger = {}
+        self.registered = {"merchant":1, "merchant2":2, "merchant4":4, "merchant7":7}
         self.paid = []
         self.g = dict(
             WC3PocInvInputReady=True, WC3PocInvViewRoot="inventory",
             WC3PocBagTier=defaultdict(int), WC3PocBagBusy=defaultdict(bool),
-            WC3PocWorldPort=defaultdict(int, {1: 1, 2: 2, 9: 8}),
-            WC3PocWorldSite=defaultdict(lambda: None, {1: "merchant", 2: "merchant", 9: "merchant"}),
-            WC3PocWorldRole=defaultdict(int, {1: 7, 2: 7, 9: 7}), WC3PocWorldOutfitter=7,
+            WC3PocWorldLive=True, WC3PocWorldCount=9, WC3PocWorldObject="registered", WC3PocPortCount=11,
+            GetHandleId=lambda u:u, LoadInteger=lambda _,u,k:self.registered.get(u,0),
+            WC3PocWorldPort=defaultdict(int, {1: 1, 2: 2, 4:4, 7:7,9: 8}),
+            WC3PocWorldSite=defaultdict(lambda: None, {1: "merchant", 2: "merchant2", 4:"merchant4", 7:"merchant7", 9: "fake"}),
+            WC3PocWorldRole=defaultdict(int, {1: 7, 2: 7, 4:7, 7:7, 9: 7}), WC3PocWorldOutfitter=7,
             WC3PocWorldBoundSite={0: 1}, WC3PocWorldBoundActor={0: "A"},
+            WC3PocWorldBoundCompany={0:None}, WC3PocWorldBoundVessel={0:None},
+            WC3PocCivicSelectionCount={0:1},WC3PocCivicWoodActor={0:"merchant"},
+            WC3Poc_PortVisitorValid=lambda _:True,
             ModuloInteger=lambda a,b: a % b, GetPlayerId=int, Player=int,
             PLAYER_NEUTRAL_PASSIVE=15, UNIT_TYPE_HERO=1, PLAYER_STATE_RESOURCE_GOLD=1,
             GetOwningPlayer=self.owners.get, IsUnitType=lambda u,_:u in ("A","B"),
@@ -67,6 +73,13 @@ class BagProgressionTests(unittest.TestCase):
         self.owners["merchant"]=1
         self.assertFalse(self.buy(0,0,1,"A",1,0,18))
         self.owners["merchant"]=15
+        for field in ("WC3PocWorldBoundCompany","WC3PocWorldBoundVessel"):
+            self.g[field][0]="B"
+            self.assertFalse(self.buy(0,0,1,"A",1,0,18))
+            self.g[field][0]=None
+        self.g["WC3Poc_PortVisitorValid"]=lambda _:False
+        self.assertFalse(self.buy(0,0,1,"A",1,0,18))
+        self.g["WC3Poc_PortVisitorValid"]=lambda _:True
         self.wallet[0]=17
         self.assertFalse(self.buy(0,0,1,"A",1,0,18))
         self.assertEqual(self.paid,[])
@@ -87,25 +100,61 @@ class BagProgressionTests(unittest.TestCase):
         self.assertTrue(self.buy(0,0,1,"A",1,0,18))
         self.assertEqual(self.paid,[(0,18,0)])
 
-    def test_outfitter_clicks_quote_and_cancel_or_buy_then_upgrade(self):
+    def _vendor_setup(self):
         labels=[]
         self.g.update(WC3PocBagButton=defaultdict(lambda:None),WC3PocBagMenu={0:"vendor"},
             WC3PocBagQuoteSite=defaultdict(int),WC3PocBagQuoteHero=defaultdict(lambda:None),
             WC3PocBagQuoteBag=defaultdict(int),WC3PocBagQuoteTier=defaultdict(int),
-            WC3PocBagQuotePrice=defaultdict(int),WC3PocPortName={1:"Guangzhou"}, I2S=str,
+            WC3PocBagQuotePrice=defaultdict(int),WC3PocPortName={1:"Guangzhou",4:"Hangzhou",7:"Hue",9:"fake"}, I2S=str,
             GetUnitName=str, GetObjectName=str, WC3Poc_SupplyVendorRaw=lambda *_:0,
             WC3Poc_SupplyGold=lambda *_:0, WC3Poc_SupplyBuy=lambda *_:False, WC3Poc_UiDialogClear=lambda *_:None, WC3Poc_UiDialogTitle=lambda *_:None,
-            WC3Poc_UiDisplay=lambda *_:None, WC3Poc_Say=lambda *_:None,
+            WC3PocUiPage={0:None}, WC3Poc_UiDisplay=lambda p,d,v:self.g["WC3PocUiPage"].__setitem__(p,d if v else None), WC3Poc_Say=lambda *_:None,
             WC3Poc_UiDialogButton=lambda page,label,key: labels.append(label) or len(labels))
         run_functions(self.g, [(SOURCE.with_name("satchel_vendor.j"), "WC3Poc_BagVendor"+n)
-                               for n in ("Add","Clear","Show","Click")])
+                               for n in ("Add","Clear","Maintain","Show","Click")])
         show=self.g["WC3Poc_BagVendorShow"]
         click=self.g["WC3Poc_BagVendorClick"]
         button=self.g["WC3PocBagButton"].__getitem__
+        return show,click,button,labels
+
+    def test_opening_port_outfitters_quote_and_purchase_and_reject_unregistered_imposter(self):
+        for site, port, merchant in ((4,4,"merchant4"),(7,7,"merchant7")):
+            with self.subTest(port=port):
+                self.setUp()
+                show,click,button,labels = self._vendor_setup()
+                self.local[0]=port
+                self.g["WC3PocWorldBoundSite"][0]=site
+                self.g["WC3PocCivicWoodActor"][0]=merchant
+                show(0,0,site,"A",0)
+                self.assertEqual(self.g["WC3PocUiPage"][0],"vendor")
+                click(0,0,button(1))
+                self.assertEqual(self.g["WC3PocBagQuotePrice"][0],18)
+                quote=button(7)
+                # Unregister after quoting: despite identical displayed role,
+                # owner and port the stale site cannot accept the purchase.
+                del self.registered[merchant]
+                click(0,0,quote)
+                self.assertEqual(self.paid,[])
+                self.assertEqual(self.ledger,{})
+                self.registered[merchant]=site
+                show(0,0,site,"A",0)
+                click(0,0,button(1))
+                quote=button(7)
+                click(0,0,quote)
+                self.assertEqual(self.paid,[(0,18,0)])
+                self.assertTrue(self.slot(self.ledger["A"],5))
+        self.g["WC3PocWorldBoundSite"][0]=9
+        self.g["WC3PocCivicWoodActor"][0]="fake"
+        self.local[0]=8
+        self.assertFalse(self.buy(0,0,9,"A",2,0,27))
+        self.assertEqual(self.paid,[(0,18,0)])
+
+    def test_outfitter_clicks_quote_and_cancel_or_buy_then_upgrade(self):
+        show,click,button,labels = self._vendor_setup()
         show(0,0,1,"A",0)
         click(0,0,button(1))
         quoted=button(7)
-        self.assertIn("6 bag slots",labels[-2])
+        self.assertIn("6 個行囊格" if getattr(self,"packed_locale",False) else "6 bag slots",labels[-2])
         click(1,0,quoted)
         self.assertEqual(self.paid,[])
         click(0,0,button(0))
@@ -124,12 +173,31 @@ class BagProgressionTests(unittest.TestCase):
         click(0,0,quoted)
         click(0,0,quoted)
         self.assertEqual(self.paid,[(0,18,0)])
-        self.assertIn("6 current slots",labels[-7])
+        self.assertIn("6 格現有空間" if getattr(self,"packed_locale",False) else "6 current slots",labels[-7])
         click(0,0,button(1))
-        self.assertIn("12 bag slots",labels[-2])
+        self.assertIn("12 個行囊格" if getattr(self,"packed_locale",False) else "12 bag slots",labels[-2])
         click(0,0,button(7))
         self.assertEqual(self.paid,[(0,18,0),(0,31,0)])
         self.assertTrue(self.slot(self.ledger["A"],11))
+        # The selected visitor can change before the next refresh. Payment
+        # rejects the old offer immediately; the maintenance tick closes it.
+        click(0,0,button(1))
+        stale=button(7)
+        self.g["WC3PocCivicWoodActor"][0]="B"
+        click(0,0,stale)
+        self.assertEqual(self.paid,[(0,18,0),(0,31,0)])
+        self.assertIsNone(self.g["WC3PocUiPage"][0])
+        self.g["WC3PocCivicWoodActor"][0]="merchant"
+        show(0,0,1,"A",0)
+        click(0,0,button(1))
+        stale=button(7)
+        self.g["WC3PocCivicSelectionCount"][0]=2
+        self.g["WC3Poc_BagVendorMaintain"](0,0)
+        self.assertIsNone(self.g["WC3PocUiPage"][0])
+        self.assertEqual(self.g["WC3PocBagQuotePrice"][0],0)
+        self.assertIsNone(button(7))
+        click(0,0,stale)
+        self.assertEqual(len(self.paid),2)
 
     def test_medium_and_large_purchase_sizes_keep_disjoint_ranges(self):
         self.wallet[0]=250

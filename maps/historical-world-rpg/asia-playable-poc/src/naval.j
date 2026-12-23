@@ -26,6 +26,7 @@ function WC3Poc_OriginalShipDock takes player p, unit exact, integer expectedPor
     local integer i = GetPlayerId(p)
     local integer other = 0
     local integer slot = 0
+    local integer convoy = 0
     if i < 0 or i >= 12 or not WC3Poc_OriginalShipAtBerth(p, exact, expectedPort) then
         return false
     endif
@@ -41,7 +42,8 @@ function WC3Poc_OriginalShipDock takes player p, unit exact, integer expectedPor
         endloop
         set other = other + 1
     endloop
-    if WC3PocShip[i * 8 + 7] != exact and WC3Poc_ShipAssigned(i, i * 8 + 7, WC3PocShip[i * 8 + 7]) then
+    set convoy = WC3PocEscortAssignment[i]
+    if WC3PocShip[i * 8 + 7] != exact and ((WC3PocPatrolPort[i] != 0 and WC3PocPatrolShip[i] == i * 8 + 7) or (convoy > 0 and WC3PocImportEscortKey[convoy] == i * 8 + 7)) then
         return false
     endif
     call SaveBoolean(WC3PocOriginalHullCustody, GetHandleId(exact), 1, true)
@@ -79,15 +81,18 @@ function WC3Poc_OriginalShipChanged takes nothing returns nothing
 endfunction
 
 function WC3Poc_FindFreeShip takes player p returns integer
-    local integer i = GetPlayerId(p) * 8
+    local integer i = GetPlayerId(p)
+    local integer base = i * 8
     local integer s = 1
     local unit u = null
     loop
         exitwhen s > 6
-        set u = WC3PocShip[i + s]
-        if u == null or GetUnitTypeId(u) == 0 or GetWidgetLife(u) <= 0.405 or GetOwningPlayer(u) != p then
+        set u = WC3PocShip[base + s]
+        // Preserve the exact patrol slot until the encounter is cleaned up.
+        // Even a removed hull can still have a live enemy/campaign assignment.
+        if (WC3PocPatrolPort[i] == 0 or WC3PocPatrolShip[i] != base + s) and (u == null or GetUnitTypeId(u) == 0 or GetWidgetLife(u) <= 0.405 or GetOwningPlayer(u) != p) then
             set u = null
-            return i + s
+            return base + s
         endif
         set s = s + 1
     endloop
@@ -836,7 +841,7 @@ function WC3Poc_ShipTimer takes nothing returns nothing
             if WC3PocPatrolCampaign[i] != 0 and (not WC3Poc_ScreenValid(i, WC3PocPatrolCampaign[i], WC3PocPatrolPort[i]) or (WC3PocPatrolShip[i] == i * 8 + 7 and (u == null or not WC3Poc_OriginalWarship(u)))) then
                 call WC3Poc_EndPatrol(i)
                 call WC3Poc_Say(Player(i), "The campaign or supply presence changed. Screening ended without reward.")
-            elseif WC3PocPatrolSeconds[i] <= 0 or u == null or GetUnitTypeId(u) == 0 or GetOwningPlayer(u) != Player(i) then
+            elseif WC3PocPatrolSeconds[i] <= 0 or u == null or GetUnitTypeId(u) == 0 or GetWidgetLife(u) <= 0.405 or GetOwningPlayer(u) != Player(i) then
                 call WC3Poc_EndPatrol(i)
                 call WC3Poc_Say(Player(i), "Patrol ended without settlement.")
             endif

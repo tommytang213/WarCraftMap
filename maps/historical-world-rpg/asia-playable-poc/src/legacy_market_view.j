@@ -1,17 +1,11 @@
 // Read the exact vanilla sale table. No order, dialog, item or payout is changed.
-function WC3Poc_InspectLegacyMarket takes player p, unit actor, unit stall returns boolean
+function WC3Poc_LegacyMarketReady takes player p, unit actor, unit stall returns boolean
     local integer i = GetPlayerId(p)
     local integer market = 0
     local integer other = 0
-    local integer slot = 0
-    local integer good = 0
-    local integer premium = 0
-    local boolean quoted = false
     local real x = 0.0
     local real y = 0.0
     local unit competing = null
-    local item cargo = null
-    local string label = ""
     if i < 0 or i >= 6 or stall == null or GetUnitTypeId(stall) != 'h03U' or GetWidgetLife(stall) <= 0.405 or IsUnitHidden(stall) or actor == null or GetOwningPlayer(actor) != p or not WC3Poc_PortVisitorValid(actor) then
         return false
     endif
@@ -37,6 +31,23 @@ function WC3Poc_InspectLegacyMarket takes player p, unit actor, unit stall retur
         endif
         set other = other + 1
     endloop
+    set competing = null
+    return true
+endfunction
+
+function WC3Poc_InspectLegacyMarket takes player p, unit actor, unit stall returns boolean
+    local integer i = GetPlayerId(p)
+    local integer market = 0
+    local integer slot = 0
+    local integer good = 0
+    local integer premium = 0
+    local boolean quoted = false
+    local item cargo = null
+    local string label = ""
+    if not WC3Poc_LegacyMarketReady(p, actor, stall) then
+        return false
+    endif
+    set market = GetUnitUserData(stall)
     call WC3Poc_Say(p, "Original market: buy and sell physical goods here. Freight contracts are at the wharf. Merchant standing: " + I2S(WC3PocMerchantScore[i]))
     loop
         exitwhen slot >= UnitInventorySize(actor) or slot >= 6
@@ -58,6 +69,5 @@ function WC3Poc_InspectLegacyMarket takes player p, unit actor, unit stall retur
         call WC3Poc_Say(p, "No original goods in this unit can be quoted here. No items or money moved.")
     endif
     set cargo = null
-    set competing = null
     return true
 endfunction

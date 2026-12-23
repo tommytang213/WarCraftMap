@@ -9,6 +9,46 @@ SRC = Path(__file__).resolve().parents[1] / "src" / "naval.j"
 
 
 class NavalScreenTests(unittest.TestCase):
+    def test_lost_patrol_slot_cannot_be_reused_until_its_encounter_ends(self):
+        # A hull removed without a death event (or already dead before a
+        # delayed cleanup callback) remains the exact assignment until timer
+        # cleanup. A new hull must never inherit the encounter.
+        fields=("PatrolPort PatrolShip PatrolCampaign PatrolRaid PatrolPublicWatch "
+                "PatrolRaider PrizeLastHit PrizeObservedTarget PrizePreviewTarget "
+                "PrizePreviewShip PrizePreviewCarrier PrizePreviewAction PatrolSeconds "
+                "PatrolAuthority CampaignChallenger Ship")
+        g={f"WC3Poc{k}":defaultdict(int) for k in fields.split()}
+        for k,v in {"PatrolPort":{0:3,1:7},"PatrolShip":{0:1,1:9},
+                    "PatrolCampaign":{0:2},"PatrolRaider":{0:"guard",1:"other guard"},
+                    "PatrolSeconds":{0:20,1:20},"CampaignChallenger":{2:1},
+                    "Ship":{1:"lost",2:None,9:"other ship"}}.items():
+            g["WC3Poc"+k].update(v)
+        life={"lost":0,"guard":10,"other guard":10,"other ship":10}
+        alive={"lost":1,"guard":1,"other guard":1,"other ship":1}
+        owner={"lost":0,"guard":15,"other guard":15,"other ship":1}
+        removed=[]
+        g.update(WC3PocBootComplete=True, GetPlayerId=int, Player=int,GetWidgetLife=lambda u:life[u],
+                 GetUnitTypeId=lambda u:alive.get(u,0),
+                 GetOwningPlayer=owner.get,RemoveUnit=removed.append,
+                 WC3Poc_ScreenValid=lambda *_:True, WC3Poc_OriginalWarship=lambda _:True,
+                 WC3Poc_Say=lambda *_:None)
+        run_functions(g,[(SRC,n) for n in ("WC3Poc_FindFreeShip","WC3Poc_EndPatrol","WC3Poc_ShipTimer")])
+        free=g["WC3Poc_FindFreeShip"];tick=g["WC3Poc_ShipTimer"]
+        self.assertEqual(free(0),2)
+        tick()
+        self.assertEqual(g["WC3PocPatrolPort"][0],0)
+        self.assertEqual(g["WC3PocCampaignChallenger"][2],0)
+        self.assertEqual(removed,["guard"])
+        self.assertEqual(g["WC3PocPatrolPort"][1],7)
+        self.assertEqual(free(0),1)
+        # Removed handle with zero unit type is also reserved pending cleanup.
+        g["WC3PocPatrolPort"][0]=3;g["WC3PocPatrolShip"][0]=1
+        g["WC3PocPatrolRaider"][0]=None;g["WC3PocPatrolSeconds"][0]=20
+        alive["lost"]=0
+        self.assertEqual(free(0),2)
+        tick()
+        self.assertEqual(free(0),1)
+
     def test_active_defender_can_disperse_exact_flotilla_once(self):
         fields = ("Allegiance PoliticalOwner CoastalWar FactionCampaignGoal "
                   "CampaignChallenger PoliticalPressure PortRespect FactionSeaService")
@@ -119,13 +159,17 @@ class NavalScreenTests(unittest.TestCase):
     def test_native_slot_is_reserved_for_its_own_sortie_not_another_convoy(self):
         env = dict(WC3PocShip={7:"native",1:"new"}, WC3PocEscortAssignment={0:1},
                    WC3PocPatrolPort={0:3}, WC3PocPatrolShip={0:7},
-                   WC3PocImportEscortHull={1:"native"})
+                   WC3PocImportEscortHull={1:"native"}, WC3PocImportEscortKey={1:1})
         run_functions(env, [(SRC.with_name("ship_assignment.j"),"WC3Poc_ShipAssigned")])
         assigned=env["WC3Poc_ShipAssigned"]
         self.assertTrue(assigned(0,7,"native"))
         self.assertFalse(assigned(0,7,"different native"))
         self.assertFalse(assigned(0,1,"new"))
         env["WC3PocPatrolPort"][0]=0
+        self.assertFalse(assigned(0,7,"native"))
+        env["WC3PocImportEscortKey"][1]=7
+        self.assertTrue(assigned(0,7,"native"))
+        env["WC3PocImportEscortHull"][1]="different"
         self.assertFalse(assigned(0,7,"native"))
 
     def test_native_screen_settles_only_for_exact_armed_hull_without_commissioned_xp(self):

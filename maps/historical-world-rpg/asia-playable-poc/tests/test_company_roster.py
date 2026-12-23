@@ -66,7 +66,7 @@ class CompanyRosterTests(unittest.TestCase):
         s["WC3PocResearchStage"][i] = row["study"]
         s["WC3PocPortRespect"][i*32+port] = row["trust"]
         s.update(
-            GetPlayerId=int, Player=int, GetUnitTypeId=lambda _:1, GetWidgetLife=lambda _:100,
+            WC3PocWorldLive=False, WC3Poc_CrewRecruitVisitor=lambda *_:None, GetPlayerId=int, Player=int, GetUnitTypeId=lambda _:1, GetWidgetLife=lambda _:100,
             IsPlayerAlly=lambda *_:current["allied"], WC3Poc_Say=lambda _, message:notices.append(message), WC3PocCrewCount=4,
             WC3Poc_LocalPort=lambda _:current["port"], WC3Poc_PoliticalTradeOpen=lambda *_:current["open"],
             WC3Poc_CrewAlive=lambda u, p:u is not None, WC3Poc_BranchStudyReady=lambda *_:current["research"],
@@ -159,6 +159,7 @@ class CompanyRosterTests(unittest.TestCase):
                  IsUnitHidden=lambda u:False, IsUnitLoaded=lambda u:False,
                  GetOwningPlayer=lambda u:i)
         s["WC3Poc_BranchStudyLocalPrice"] = lambda p,n,y:s["WC3Poc_BranchStudyPrice"](n,y)
+        s["WC3Poc_SchoolVisitReady"] = lambda *_: True  # Economy model; physical visit checked separately.
         run_functions(s, [(SRC / file, "WC3Poc_" + n) for file, names in (
             ("country_identity.j", "OriginalSponsor SponsorPetition"),
             ("institutions.j", "BranchStudyPrice BranchStudyBlock BranchStudyReady StudyBranch"),

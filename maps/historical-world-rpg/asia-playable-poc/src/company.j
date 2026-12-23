@@ -59,6 +59,12 @@ function WC3Poc_CompanyHire takes player p, integer offer returns nothing
         call WC3Poc_Say(p, "Recruit from a friendly or neutral harbor with 2 local trust.")
         return
     endif
+    // A company must be raised by the actual local muster visitor, not
+    // by any other owned unit at a qualifying harbor.
+    if WC3PocWorldLive and WC3Poc_CrewRecruitVisitor(p, i, port) == null then
+        call WC3Poc_Say(p, "Muster companies at Guangzhou, Quanzhou, Ryukyu or Manila.")
+        return
+    endif
     loop
         exitwhen n > WC3PocCrewCount
         exitwhen WC3PocCrewPort[n] == port
@@ -428,6 +434,20 @@ function WC3Poc_CompanySupplySeat takes integer faction, integer seat returns bo
     return faction > 0 and seat > 0 and WC3PocPoliticalOwner[seat] == faction and WC3PocCoastalWar[faction] != 0 and WC3PocFactionCampaignGoal[faction] > 0 and WC3Poc_WarObjective(faction) == WC3PocFactionCampaignGoal[faction]
 endfunction
 
+// Donations from shared land-company desks require the exact active seat
+// visit. Legacy standalone play retains its original port witnesses.
+function WC3Poc_CompanySupplyLocal takes player p, integer i, integer seat returns boolean
+    local integer site = 0
+    if not WC3PocWorldLive then
+        return true
+    endif
+    if i < 0 or i >= 12 or i != GetPlayerId(p) or seat <= 0 then
+        return false
+    endif
+    set site = WC3PocWorldBoundSite[i]
+    return site > 0 and WC3PocWorldPort[site] == seat and (WC3PocWorldRole[site] == WC3PocWorldCouncil or WC3PocWorldRole[site] == WC3PocWorldMuster) and WC3PocWorldBoundVessel[i] == null and WC3PocWorldBoundCompany[i] == null and WC3PocWorldBoundActor[i] != null and WC3Poc_LocalPort(p) == seat and WC3PocPortVisitor[i] == WC3PocWorldBoundActor[i]
+endfunction
+
 function WC3Poc_CompanyConvoy takes player p, integer i returns nothing
     local integer faction = WC3PocAllegiance[i]
     local integer seat = WC3PocFactionSeat[faction]
@@ -440,6 +460,8 @@ function WC3Poc_CompanyConvoy takes player p, integer i returns nothing
     endif
     if not WC3Poc_CompanySupplySeat(faction, seat) then
         call WC3Poc_Say(p, "Your commission has no active offensive campaign to supply.")
+    elseif not WC3Poc_CompanySupplyLocal(p, i, seat) then
+        call WC3Poc_Say(p, "Visit your open faction seat to donate campaign rice.")
     elseif not WC3Poc_PoliticalTradeOpen(p, seat) then
         call WC3Poc_Say(p, WC3Poc_MarketClosedMessage(p, seat))
     elseif WC3PocFactionSupplyReserve[faction] >= 3 then
@@ -522,7 +544,7 @@ function WC3Poc_CompanyConvoyStore takes player p, integer i returns nothing
     local integer row = WC3Poc_WarehouseRow(i, seat)
     if not WC3Poc_CompanySupplySeat(faction, seat) then
         call WC3Poc_Say(p, "Your commission has no active offensive campaign to supply.")
-    elseif not WC3Poc_WarehouseAccess(p, i, seat) or WC3Poc_FindPortMatching(p, null, seat) != seat then
+    elseif not WC3Poc_CompanySupplyLocal(p, i, seat) or not WC3Poc_WarehouseAccess(p, i, seat) or (not WC3PocWorldLive and WC3Poc_FindPortMatching(p, null, seat) != seat) then
         call WC3Poc_Say(p, "Visit your open faction seat to use rice in your private warehouse.")
     elseif WC3PocFactionSupplyReserve[faction] >= 3 then
         call WC3Poc_Say(p, "The campaign reserve is full.")

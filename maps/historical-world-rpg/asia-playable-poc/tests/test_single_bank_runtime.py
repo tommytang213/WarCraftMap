@@ -20,7 +20,7 @@ class SingleBankRuntime(unittest.TestCase):
             IsUnitAlly=lambda u,p:state["ally"], WC3Poc_PortVisitorValid=lambda u:u=="captain",
             GetUnitX=lambda u:state["distance"] if u=="captain" else 0., GetUnitY=lambda u:0.,
             WC3Poc_FinanceStatement=lambda p:statements.append((p,bank["cash"],bank["original"])))
-        run_functions(env, [(ROOT/"src/world_services.j","WC3Poc_InspectOriginalBank")])
+        run_functions(env, [(ROOT/"src/world_services.j","WC3Poc_OriginalBankReady"),(ROOT/"src/world_services.j","WC3Poc_InspectOriginalBank")])
         quote=env["WC3Poc_InspectOriginalBank"]
         self.assertTrue(quote(0,"captain","original bank"))
         self.assertEqual(statements,[(0,540,500)])

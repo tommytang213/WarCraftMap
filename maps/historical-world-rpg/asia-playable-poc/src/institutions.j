@@ -135,7 +135,7 @@ function WC3Poc_StudyBranch takes player p, integer port, integer n returns noth
     set block = WC3Poc_BranchStudyBlock(p, i, n, year)
     if block == 1 then
         call WC3Poc_Say(p, "You already funded this specialist institution.")
-    elseif port != WC3PocBranchStudyPort[n] or block == 6 then
+    elseif port != WC3PocBranchStudyPort[n] or block == 6 or not WC3Poc_SchoolVisitReady(p, i, port) then
         call WC3Poc_Say(p, "Use the listed school in an open harbor.")
     elseif block != 0 then
         call WC3Poc_Say(p, "Fund the listed prerequisites and earn local trust. Specialist research is available up to 10 years early.")

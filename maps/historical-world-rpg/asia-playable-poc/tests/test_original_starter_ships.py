@@ -32,7 +32,7 @@ class StarterShipIntegration(unittest.TestCase):
     def test_at_sea_uses_that_hulls_physical_goods_and_exact_freight_then_docks_same_hull(self):
         state = {"owner": 0, "docked": False, "cargo": "other ship", "valid": True}
         views, messages, manifests = [], [], []
-        env = dict(WC3PocStarterHull={0:"starter"}, GetPlayerId=int,
+        env = dict(WC3PocStarterHull={0:"starter"}, GetPlayerId=int, WC3PocCivicWoodActor={0:"starter"}, WC3PocCivicSelectionCount={0:1},
             GetOwningPlayer=lambda u:state["owner"], WC3Poc_PortVisitorValid=lambda u:state["valid"],
             WC3Poc_UsesBerth=lambda u:True, IsUnitType=lambda *_:False, UNIT_TYPE_HERO=1,
             WC3Poc_WorldHelmSlot=lambda p,i,u:7 if state["docked"] else 0,
@@ -43,7 +43,7 @@ class StarterShipIntegration(unittest.TestCase):
             GetItemName=str, WC3PocCarrier={0:state["cargo"]}, WC3PocCargoUsed={0:3},
             WC3Poc_Manifest=manifests.append, WC3Poc_StarterSailingLead=lambda *_: None,
             WC3Poc_OriginalShipPhysicalLots=lambda _: 1)
-        run_functions(env,[(ROOT/"src/world_services.j","WC3Poc_StarterHullAction")])
+        run_functions(env,[(ROOT/"src/world_services.j","WC3Poc_"+n) for n in ("WorldHullReport","WorldHullReadReady","StarterHullAction")])
         use=env["WC3Poc_StarterHullAction"]
         self.assertTrue(use(0,0,"starter"))
         packed = getattr(self, "packed_locale", False)
@@ -62,6 +62,27 @@ class StarterShipIntegration(unittest.TestCase):
         state["owner"]=1
         self.assertFalse(use(0,0,"starter"))
         self.assertEqual(views,[(0,0,"starter")])
+        # Non-starting original hull receives the same read-only exact
+        # manifest without using the startup hint or invoking port services.
+        state.update(owner=0,docked=False)
+        env["WC3PocCivicWoodActor"][0]="newly awarded hull"
+        env["WC3PocCarrier"][0]="newly awarded hull"
+        ready=env["WC3Poc_WorldHullReadReady"]
+        report=env["WC3Poc_WorldHullReport"]
+        self.assertTrue(ready(0,0,"newly awarded hull"))
+        self.assertFalse(ready(0,0,"starter"))
+        self.assertTrue(report(0,0,"newly awarded hull"))
+        self.assertEqual(manifests,[0,0])
+        self.assertEqual(views,[(0,0,"starter")])
+        self.assertIn("newly awarded hull | 船身狀況 73/100" if packed else "newly awarded hull | Hull condition 73/100",messages)
+        env["WC3PocCivicSelectionCount"][0]=2
+        self.assertFalse(ready(0,0,"newly awarded hull"))
+        env["WC3PocCivicSelectionCount"][0]=1
+        state["owner"]=1
+        self.assertFalse(ready(0,0,"newly awarded hull"))
+        self.assertFalse(report(0,0,"newly awarded hull"))
+        self.assertEqual(manifests,[0,0])
+
 
     def test_first_lead_uses_own_origin_and_a_live_open_wharf(self):
         pings, notes = [], []
@@ -124,6 +145,45 @@ class StarterShipIntegration(unittest.TestCase):
         self.assertTrue(env["WC3PocStarterLeadSeen"][0])
         self.assertTrue(env["WC3PocStarterLeadSeen"][1])
 
+    def test_inherited_start_choice_pins_real_wharf_without_reselection(self):
+        from collections import defaultdict
+        pings, notes=[],[]
+        positions={"ship0":(-4912,3472),"ship1":(-4912,3472),"ship2":(-9424,-17520),"ship3":(0,0)}
+        owners={"ship0":0,"ship1":5,"ship2":2,"ship3":3}
+        seen=defaultdict(bool)
+        state={"live":False,"open":True}
+        hulls=defaultdict(lambda:None,{0:"ship0",1:"ship1",2:"ship2",3:"ship3"})
+        branch=defaultdict(int,{2:7})
+        env=dict(Player=int,GetPlayerId=int,WC3PocBootComplete=True,WC3PocWorldLive=False,
+                 WC3PocStarterLeadSeen=seen,WC3PocStarterHull=hulls,WC3PocCurrentBranch=branch,
+                 WC3PocStarterCaptainLeadSeen=defaultdict(bool),WC3PocStarterCaptain=defaultdict(lambda:None),
+                 WC3PocWorldSelectedHero=defaultdict(lambda:None), WC3Poc_StarterCaptainLead=lambda *_:None,
+                 GetOwningPlayer=owners.get,WC3Poc_PortVisitorValid=bool,
+                 GetUnitX=lambda u:positions[u][0],GetUnitY=lambda u:positions[u][1],
+                 WC3Poc_PoliticalTradeOpen=lambda p,n:state["open"],
+                 WC3PocWorldCount=2,WC3PocWorldPort={1:4,2:7},WC3PocWorldWharf=2,
+                 WC3PocWorldRole={1:2,2:2},WC3PocWorldSite={1:1,2:2},
+                 WC3Poc_WorldSiteAt=lambda u:u if state["live"] else 0,
+                 WC3PocPortBerthX={4:1072,7:-9552},WC3PocPortBerthY={4:-2576,7:-17520},
+                 WC3PocPortName={4:"Hangzhou",7:"Hue"},WC3PocWorldName={1:"Hangzhou Customs",2:"Hue Customs"},
+                 PingMinimapForPlayer=lambda *a:pings.append(a),WC3Poc_Say=lambda *a:notes.append(a))
+        run_functions(env,[(ROOT/"src/world_services.j","WC3Poc_"+name)
+                           for name in ("StarterSailingLead","StarterSelectionLead","StarterArrivalTick")])
+        tick=env["WC3Poc_StarterArrivalTick"]
+        tick()
+        env["WC3PocWorldLive"]=True
+        tick()
+        self.assertEqual(pings,[])
+        state["live"]=True
+        tick();tick()
+        self.assertEqual(pings,[(0,1072,-2576,5.)])
+        self.assertTrue(seen[0])
+        self.assertFalse(seen[1]);self.assertFalse(seen[2]);self.assertFalse(seen[3])
+        self.assertEqual(branch[2],7)
+        env["WC3Poc_StarterSelectionLead"](0,0,"ship0")
+        self.assertEqual(len(pings),1)
+        self.assertTrue(notes[0][1].startswith("Hangzhou | Hangzhou Customs"))
+
     def test_first_ashore_hint_uses_real_contact_and_no_quest_mutation(self):
         from collections import defaultdict
         marks, notes = [], []
@@ -131,14 +191,18 @@ class StarterShipIntegration(unittest.TestCase):
         seen, branch = defaultdict(bool), defaultdict(int)
         env = dict(GetPlayerId=int, WC3PocStarterCaptainLeadSeen=seen, WC3PocWorldLive=True, WC3PocBootComplete=True,
                    Player=int, WC3PocCurrentBranch=branch,
+                   WC3PocStarterLeadSeen=defaultdict(bool), WC3PocStarterHull=defaultdict(lambda:None),
+                   WC3Poc_StarterSelectionLead=lambda *_:None,
                    WC3PocStarterCaptain=defaultdict(lambda:None,{0:"captain",1:"unselected"}),
                    WC3PocWorldSelectedHero=defaultdict(lambda:None,{0:"captain"}),
                    GetOwningPlayer=lambda u:state["owner"], WC3Poc_PortVisitorValid=bool,
                    WC3Poc_FindPort=lambda p,u:state["port"], WC3PocQuestNpcUnit={1:"contact"},
-                   WC3Poc_WorldSiteAt=lambda u:2 if u == state["contact"] else 0,
-                   WC3PocWorldRole={2:1}, WC3PocWorldQuest=1, WC3PocWorldPort={2:1},
+                   WC3Poc_WorldSiteAt=lambda u:2 if u == state["contact"] else (3 if u=="outfitter" else 0),
+                   WC3PocWorldRole={1:7,2:1,3:7}, WC3PocWorldQuest=1, WC3PocWorldOutfitter=7,
+                   WC3PocWorldPort={1:4,2:1,3:1}, WC3PocWorldCount=3, WC3PocWorldSite={1:"remote",2:"contact",3:"outfitter"},
+                   WC3Poc_PoliticalTradeOpen=lambda *_:True,
                    GetUnitX=lambda u:3, GetUnitY=lambda u:4, WC3PocPortName={1:"Guangzhou"},
-                   WC3PocWorldName={2:"Harbor clerk"}, PingMinimapForPlayer=lambda *a:marks.append(a),
+                   WC3PocWorldName={2:"Harbor clerk",3:"Outfitter"}, PingMinimapForPlayer=lambda *a:marks.append(a),
                    WC3Poc_Say=lambda p,s:notes.append(s))
         run_functions(env, [(ROOT/"src/world_services.j","WC3Poc_"+name)
                             for name in ("StarterCaptainLead","StarterArrivalTick")])
@@ -165,6 +229,9 @@ class StarterShipIntegration(unittest.TestCase):
         self.assertEqual(marks,[(0,3,4,5.)])
         self.assertEqual(branch[0],0)
         self.assertIn("Guangzhou | Harbor clerk",notes[0])
+        self.assertEqual(len(notes),2)
+        self.assertTrue(notes[1].startswith("Outfitter:"))
+        self.assertEqual(marks,[(0,3,4,5.)])
 
     def test_packed_captain_audit_rejects_a_copy_and_a_binding_before_arrival(self):
         from verify_private_candidate import verify_starter_captain_arrival

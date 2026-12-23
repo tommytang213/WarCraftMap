@@ -1,10 +1,10 @@
 # Asia playable POC: acceptance coverage
 
-**Current disposition: integrated stories, markets, fleet, crew, civic, exploration, factions and freight checkpoint; not accepted for the expanded brief.**
+**Current disposition: Asia-integrated private candidate under final offline acceptance. Native gameplay and save/reload are explicitly not run.**
 The supplied private Warcraft III base is not an implementation witness for a
 locked campaign mechanic. The new JASS implements the Harbor Ledger, optional localized branching stories, and a
 bounded coastal market with mixed cargo, ship commissioning/refits, patrols,
-companions, basic equipment sets, civic charters, local banks and trade works,
+companions, basic equipment sets, civic charters, the original bank and trade works,
 6 cache routes, political trade jurisdictions and earned hero growth, not
 the full Age of Sail campaign runtime. No native playthrough, save/reload, balance, or
 multiplayer result is claimed here.
@@ -32,12 +32,12 @@ their own runtime, not proof that a JASS map executes the mechanic.
 | Geography, world representation, regional traversal and discovery | 11 named approaches with discoverable chart records and authored itineraries; no native route evidence | Reuse East/Southeast Asia, India and Pacific geographic data as applicable; adapt physical waypoints and map guidance | Travel between named distinct ports over valid routes; discover route/chart/landmark, unlock map knowledge, reject invalid crossings, and preserve player state through any included transition. |
 | World hierarchy; settlements, political offices, administration, local defense, capture | 11 steward charters, named resident officials, eligible companion appointment and 3 tiers of works. Capture restores the resident administrator, changes trade jurisdiction, and does not alter inherited city units | Reuse regional settlement/polity IDs; adapt controllership, defense and admin UI | Civilians/authority/defenses respond consistently to governance, conflict and capture; capture changes controller and service permissions; remote orders respect authority. |
 | AI territorial warfare; controller traditions; religion and faith | Autonomous wars require funded inland occupation, reached on 3 verified overland routes or after a flotilla lands. Camps use scripted opposition and end on capture, truce, or exhaustion. Up to 2 nearby supplied companies defend when commissioned by the current controller. Capture affects local services. 2 optional networks have mixed local communities and dynamic influence, with narrow, bounded gold relief, grants and recorded conversions. Player land and naval training increase with every qualifying victory. Faction land experience raises future post resistance or supplied assault damage; faction naval experience from war screening improves newly spawned guards and flotillas. Full world army AI and faith policy remain open. | Reuse doctrine/catalogue scenarios; adapt local AI/state effects | AI performs bounded autonomous warfare and persists outcomes; different controllers and faiths produce distinct specified effects, not merely display labels. |
-| Economy, playable markets, standing, trade, logistics and production | 11 differentiated limited markets, 6 goods, unit-bound mixed cargo, per-port prices and supply/demand, standing modifiers, same-port banking and private provenance-preserving warehouses, works output and bounded local revenue. 22 ordinary rotating freight dispatches and 4 regional licensed dispatches reserve mixed cargo and settle only with the exact carrier; individual land company rice supply is wired to market stock. Wider army logistics remain open. | Reuse regional goods/markets and economic fixtures; adapt transactions/services | Buy/sell across markets with differentiated prices and stock, run mixed cargo and supply, demonstrate standing/service gates and real production effects without balance exploits. |
+| Economy, playable markets, standing, trade, logistics and production | 11 differentiated limited markets, 6 goods, unit-bound mixed cargo, per-port prices and supply/demand, standing modifiers, same-port banking and private provenance-preserving warehouses, works output and bounded local revenue. 22 ordinary rotating freight dispatches and 4 regional licensed dispatches reserve mixed cargo and settle only with the exact carrier; individual land company rice supply is wired to market stock. Original and commissioned formations share actual reserves, rice supply and campaign outcomes; global army logistics are outside this map. | Reuse regional goods/markets and economic fixtures; adapt transactions/services | Buy/sell across markets with differentiated prices and stock, run mixed cargo and supply, demonstrate standing/service gates and real production effects without balance exploits. |
 | Technology, institutions and history | 3 common research tiers gate industry improvements; 10 specialist institutions unlock country recruits, a specialist ship, or licensed freight; 8 reactive local gazettes and 49 dated milestones can modify prices; each milestone records its resolved branch | Reuse chronology, event bindings and costs; adapt unlock/effects | Prerequisite/eligibility/cost gating; research actually changes gameplay and survives reload; trigger distinct history outcomes on documented conditions. |
-| Diplomacy, negotiated peace, piracy/privateering/free polities | Truces, tribute, alliances, embargoes, exact hull capture, captives and ransoms, pirate-haven services, named-target expiring letters of marque, and a 2-port commonwealth with shared treasury are implemented. Full multilateral treaties are not claimed. | Adapt WarCraft country-interaction, piracy and settlement-war contracts | Assert positive and negative authority cases for peace, war, privateering and independent state changes; costs and consequences visible and persistent. |
-| Treasure, local random side quests, contributions, quest guidance | Five contracts plus 243 optional stories with 486 authored branches, one-time rewards, recorded outcomes and local trust. 6 exact-scout cache routes (3 with an intermediate stop) and chart records. Rotating freight offers and private mapped journey pins; 11 authored rotating notices with a seeded starting phase; live quiet and urgent petitions are available at all 11 harbors. | Reuse regional quest/treasure catalogue and fixture logic; adapt actor and journal integration | Find a clue and resolve treasure condition; intentionally seed repeatable tests for varied settlement offers, deterministic payout and no duplicate claim; update journal/map and grant concrete contribution reward. |
-| Saving, commands, modal UI and recovery | Private 5-page in-game logbook and normal game memory; native persistence unverified | Reuse command/help and compatibility expectations; adapt only interfaces suitable for the POC save model | In Warcraft III Reforged, start and resume a nontrivial session and compare hero, gear, fleets, regional knowledge, quests and economy before/after. Commands discoverable inside game; management screens follow pause policy and resume safely. |
-| Presentation, density, performance and release workflow | Preserved base terrain, with 115 authored art archive members and 36 skin bindings checked in the private world-gear build; 57 service sites checked against packed map data. Native placement, model rendering, and discoverability remain unverified | Use stock/cleared assets and approved Asia content; adapt physical presentation and fixture harness | Named regions and ports differ in terrain, goods, ships, people, quests and discoveries. Enumerate authored playable entries and play distinct connected routes; measure load, responsiveness and sustained AI activity against recorded targets. |
+| Diplomacy, negotiated peace, piracy/privateering/free polities | Truces, tribute, alliances, embargoes, exact hull capture, captives and ransoms, pirate-haven services, named-target expiring letters of marque, and a 2-port commonwealth with shared treasury are implemented. The three-council coastal compact has separate local assents, final ratification, reciprocal non-stacking market credit, and war/seat-change invalidation. Global multilateral diplomacy is outside this Asia derivative. | Adapt WarCraft country-interaction, piracy and settlement-war contracts | Assert positive and negative authority cases for peace, war, privateering and independent state changes; costs and consequences visible and persistent. |
+| Treasure, local random side quests, contributions, quest guidance | Five contracts plus 263 optional stories with 526 authored branches, one-time rewards, recorded outcomes and local trust. 6 exact-scout cache routes (3 with an intermediate stop) and chart records. Rotating freight offers and private mapped journey pins; 11 authored rotating notices with a seeded starting phase; live quiet and urgent petitions are available at all 11 harbors. | Reuse regional quest/treasure catalogue and fixture logic; adapt actor and journal integration | Find a clue and resolve treasure condition; intentionally seed repeatable tests for varied settlement offers, deterministic payout and no duplicate claim; update journal/map and grant concrete contribution reward. |
+| Saving, controls, nonmodal UI and recovery | Private 5-page in-game logbook and normal game memory; native persistence unverified | Reuse command/help and compatibility expectations; adapt only interfaces suitable for the POC save model | In Warcraft III Reforged, start and resume a nontrivial session and compare hero, gear, fleets, regional knowledge, quests and economy before/after. Normal actions accessible through exact local NPC, building, hero or vessel; no global launcher or typed commands. Management screens are nonmodal and closing must restore ordinary selection. |
+| Presentation, density, performance and release workflow | Preserved base terrain, with 115 authored art archive members and 36 skin bindings checked in the private world-gear build; 59 service sites checked against packed map data. Native placement, model rendering, and discoverability remain unverified | Use stock/cleared assets and approved Asia content; adapt physical presentation and fixture harness | Named regions and ports differ in terrain, goods, ships, people, quests and discoveries. Enumerate authored playable entries and play distinct connected routes; measure load, responsiveness and sustained AI activity against recorded targets. |
 | Reusable framework, integration and packaging | Separate package, custom source and archive validation; no equivalent system adapter proven | Reuse shared contracts and conformance fixtures; preserve separation | Trace requirements to actual adapters, fixture assertions and exact packaged artifact; validate private source hash, changed members/unchanged baseline, and exact native artifact. |
 
 ## Original-map integration
@@ -48,13 +48,16 @@ preservation on its own does not pass this gate.
 
 ## Evidence required before delivery
 
-Use the [native Reforged verification runbook](NATIVE_VERIFICATION.md). For
-a private handoff, steps 1, 2 and 4 and an independent review of the exact
-revision are required. The reported darkened screen and blocked selection
-are an additional release blocker: verify on the exact candidate that the
-original opening, local service entry, closing the view, and ordinary unit
-selection work in Reforged. Offline evidence does not clear this incident.
-Record any other unrun native checks separately; do not count them as passed.
+For a private handoff, steps 1, 2 and 4, an independent review of the
+exact revision, and a deterministic archive rebuild are required. The owner
+subsequently waived native Reforged gameplay and native save/reload as
+handoff requirements. Use the [native Reforged verification runbook](NATIVE_VERIFICATION.md)
+only for future separately authorized verification. The earlier darkened
+screen and blocked selection incident prompted the removal of the global
+launcher and rerouting through actual local contacts and hull commands;
+offline evidence does not prove client rendering or clear the old incident
+in Reforged. Record all unrun native checks, including multiplayer, separately
+and do not count them as passed. Do not ask the player to perform routine QA.
 
 1. Record the source commit and exact output SHA-256. Inventory what is reachable
    in the map (locations, actors, ships, items, encounter/quest variants) and
@@ -1488,3 +1491,410 @@ covers the third circuit from the ship action handler, rejecting skipped,
 closed, or stale stops and ownership transfer without awarding twice.
 No abstract provision model, direct portal travel, or native verification
 is claimed.
+
+### Shared settlement attribution
+
+A captain may complete their personal local commission after another
+captain has already settled the town's shared outcome. This still records
+the chosen personal branch, trust and payment once, but never prints the
+unearned shared-world narrative in its completion or journal entry. The
+first shared resolution records the actual captain and branch. A stale
+reconstruction episode cannot gain attribution retrospectively when another
+captain completes it. Private-only branches retain their full outcome text.
+Source and packed handler checks cover opposing and matching branches.
+
+### Original infantry and the shared offensive front
+
+Two eligible original infantry from an active faction can now support its
+contested inland assault. Their captain must place actual living, visible,
+unsummoned troops at the post. The attacking column must already have its
+ordinary rice supply, be physically present and still need help overcoming
+resistance. If no commissioned company or sortie is contributing, the
+posted infantry can consume 1 additional existing campaign-reserve lot and
+add 1 resistance damage. The war brief explains the cost. The reserve may
+be filled via the existing exact rice donation, not a duplicated stock.
+No personal reward or new experience credit, extra unit, civilian rice debit,
+native attack-stat change, or automatic capture occurs. In each of four
+modeled runs the actual council, warehouse donation, original troop
+classification and shared company support act on one live front. The
+company has priority; transferred infantry or only enough rice for ordinary
+supply gives no additional support. Native combat and display remain untested.
+
+### Inherited item and neutral action text
+
+The private base also stores inherited item names, tips, extended tips and
+descriptions in a separate item profile, not only the map script or native
+ability profile. The rebuilt world-gear candidate now corrects 1,226 of
+those visible fields to Traditional Chinese and both Simplified Chinese
+neutral customer-selection fields. Item text retains numerical modifiers,
+the original two-digit trade-name prefix consumed by the legacy market,
+format tokens, section identifiers, artwork, hotkeys and button positions.
+Proper-name spelling and intentional forms such as 干戚, 于慎行, 沉 and
+占卦 are not indiscriminately converted. The exact private archive
+verifier checks the two localized profile members against the pinned
+original; the mechanical map script and object data remain unchanged.
+This is a scoped text correction, not a claim of native display or that
+the entire original game client is localized.
+
+### Native silk and porcelain sales affect the same local demand
+
+The 8 inherited market stalls mapped inside verified named coastal city
+regions now share a bounded demand effect with the modernized wharf. A
+genuine sale of original silk or porcelain, settled with a positive native
+premium, satisfies 1 lot of the matching harbor demand when any remains,
+at most once per commodity and council round across all captains. Current
+merchant standing is still awarded by its existing rules, including the
+3-market cap. The existing native cash, item, charges and market prices
+are not rewritten, and the receipt cannot mint cargo, restock goods, reserve
+freight or pay again. Unmapped stalls, nonmatching goods and fake items
+have no demand effect. The compiler verifies the exact initializers,
+named city region and goods table, rather than assigning a nearby city.
+The new demand affects normal marginal wharf bids through existing rules.
+This is a one-way bridge, not conversion of the original physical item.
+
+### Outfitter purchases are tied to the active selection
+
+The backpack and supply outfitter binds its quote to an exact living
+captain at the actual shop. Changing to an unrelated unit, selecting
+multiple units, or binding a different company or vessel immediately
+invalidates payment, even if the earlier captain remains standing at
+the shop. The list and confirmation close and discard their exact
+button and price handles at the next context refresh (or when the
+player closes the page). Selection of the shop or its visiting
+captain remains valid. A stale click cannot buy or upgrade a bag,
+consume a supply or charge the earlier character. Actual source and
+packed modeled vendor click tests cover purchase, upgrade, cancellation,
+selection change, automatic dismissal and repeated stale clicks.
+
+### Full hero roster equipment capacity
+
+The old expansion ledger allowed only 12 characters per player, even
+though 12 distinct original stock hires and 4 expansion companions plus
+the starting captain may need separate records. Paid-world storage now
+allows 24 exact hero records per player. The first 12 retain their
+existing index and every old bag and worn-item key. Additional heroes have
+disjoint record, bag and worn-equipment keys; high keys use the paid sparse
+table rather than exceeding native array bounds. Gear effects, periodic
+rest, and abandoned-hero item recovery traverse the same expanded roster.
+A bounded allocation cannot take the 25th hero's money; existing heroes
+retain their own record. Tests check all 288 records across 12 players,
+all 51,840 logical paid storage positions, 1,728 physical worn-item keys,
+and an extra hero wearing and recovering its exact item without cloning.
+This preserves old key assignments but does not establish cross-version
+save compatibility or native performance.
+
+### Shared current-visitor authority
+
+Expanded local service pages use the common local-port check. A bound
+wharf, school, warehouse or council visit no longer retains authority
+after selecting an unrelated unit or multiple units, even if its
+original visitor is still nearby. Exact ship and company pages likewise
+require the actor that opened them. A contact or its actual visitor
+remains a legitimate single selection; the original unbound path still
+works where appropriate. Quest accept/return checks also reject an old
+contact session when selection changes. A wharf chart inquiry may prefer
+a different scout only when the player selects the wharf or that scout,
+not silently rebind a selected carrier. The coupled Guangzhou witness now
+uses the real local-port and quest-session handlers, verifies no stale
+trade debit or quest payout while another unit is selected, and proves
+normal exact-visitor continuation. Both local authority and exact vessel
+guards run against the packed script. Native event ordering is not claimed.
+
+**Additional inherited ability vocabulary, 22 Dec:** The second scoped pass
+corrects 298 more visible lines in the exact prior HumanAbilityFunc profile,
+including combat and equipment words such as 眩暈, 劍, 槍, and 鏈. No neutral
+ability line changes from the prior build. The prior and final packed JASS,
+lobby, object data, upgrade and item profiles are byte-identical. Both
+item and ability paths preserve rawcodes, non-display fields, numeric
+tokens and formatting. 620 source tests and 51 modeled packed checks passed;
+native localization and opening remain unverified.
+
+**Original research discoverability:** Eight inherited research descriptions
+now explain actual verified native effects and the connected expansion
+mechanics on the existing research buttons. Building Craft describes the
+engineer recovery benefit; the four tradition tracks distinguish original
+unit life/attack from commissioned-unit attack, and naval tradition names
+the pilotage credit. The build verifies the exact 14 native UpgradeData
+effect families before replacing text. Existing names, upgrades, cost, level
+and object data remain unchanged. 622 source and 51 modeled packed checks
+passed; native opening remains unverified.
+
+**Original local quest reputation:** Five genuine native quest completions
+(two local trade deliveries and three combat quest turn-ins) now contribute
+to the same expansion port trust ledger at Guangzhou, Quanzhou and
+Nagasaki. The base functions and exact original receiver locations are
+verified against named city regions; only post-settlement observers are
+inserted. Each original player gains the local recognition once per quest,
+not another gold, item, XP, or religious affiliation award. Two distinct
+Quanzhou completions with Warehouse Accounts research now meet its
+existing warehouse trust requirement, while closure, a different player,
+or missing research still prevent access. 625 source and 52 modeled
+packed checks passed, with native re-entry/save unrun.
+
+**Equipment comparison in the selected captain's sheet:** Selecting an
+eligible bag item for equipping now shows its actual conditional effect
+and the currently worn piece's conditional effect in the existing detail
+line, alongside the existing item/slot confirmation. Selecting a worn
+piece for stowing shows its effect. The display covers all 12 authored
+gear types; no generic rarity score or extra stat is awarded. It reads
+the exact same item handles as the transaction, clears a stale staged
+comparison, and does not move or spend anything. 627 source and 53
+modeled packed checks passed. Native text fit and selection are unverified.
+
+**Packed script declaration order:** The original Asia script has no direct
+forward function references. The earlier integrated candidate introduced
+2 references from the existing local-origin diplomacy handler to a later
+world-service helper. The builder now relocates exactly 3 unchanged
+helper definitions and preserves every earlier function body and call
+site. The new archive verifier rejects duplicates, direct forward
+references, and unresolved authored function symbols, ignoring quoted
+strings, rawcodes, comments and external native calls. It checked 2,859
+map function declarations and 7,557 direct map-script references in
+the exact candidate. 631 source and 53 modeled packed checks passed;
+this is structural verification, not pjass compilation, and does not
+establish the cause or resolution of the actual Reforged startup incident.
+
+The unchanged exact archive also passed argument-count checks for 6,212
+resolved direct map calls and 1,345 map callback references. The checker
+counts nested argument lists without treating commas in quoted strings
+as delimiters. No mismatch was found in the private original or candidate.
+632 source checks pass; the prior packed gameplay checks remain applicable
+to the same unchanged archive bytes. Native API types and runtime remain
+outside this check.
+
+**Actual inherited timber item and starter sequence:** The pinned original's
+trade table and item profiles identify I014 as red wine and I00H as timber.
+The Portuguese captain first delivers wine and receives a gold reward and
+a request for timber; a subsequent timber delivery grants a new ship and
+an item. The original conditions, debits, dialogue and rewards were correct
+and are retained. The expansion had attached its timber-related follow-up
+receipt to the wine quest and used the wine rawcode for physical civic
+reconstruction. The receipt is now attached only after the actual timber
+delivery awards the ship and item, and reconstruction uses real timber.
+Red wine, unrelated quest items and a charged stack cannot fund physical
+reconstruction. The archive verifier compares all 8 native quest function
+bodies with the exact original plus only the appropriate receipt. The
+original archive remains untouched. Native play and item collection unrun.
+
+**Physical reconstruction through the actual council:** The physical timber
+action now uses the council's exact bound visitor when the player selects
+the council building. Previously the selected neutral building could not
+own the player's timber, so the option was hidden. The same shared
+current-local-port check revalidates the visitor and the selected council
+or that visitor, distance, ownership, and the exact item before payment.
+An unrelated or multiple selection, changed visitor, or departure cannot
+consume an earlier quoted item. The prior direct actor path remains valid
+when no local service is bound. Modeled source and packed controls cover
+a council selection, stale selection, out-of-range visitor and actual
+successful reconstruction without consuming wine or duplicating charges.
+633 source and 54 packed checks passed; native UI remains unverified.
+
+**Original and acquired vessels at sea:** The existing contextual ship
+control now offers a read-only hull and cargo report for any singly
+selected owned living naval unit, not only the original starting hull.
+At a valid berth the existing ship-service route keeps priority; when
+that route is unavailable, inspection uses the selected hull's real
+inventory and exact freight manifest without spending, moving, or binding
+cargo. The native starter command delegates to the same report after
+its own exact starter-handle check. Later original reward and purchased
+ships need no new command-card ability that could conceal their existing
+skills. A changed selection, foreign or dead ship cannot dispatch the
+report through a stale prompt. 633 source and 54 modeled packed checks
+passed; actual native prompt rendering remains unverified.
+
+**World guidance rather than typed commands:** 41 authored Traditional
+Chinese notices now point directly to the relevant wharf, ship, hero,
+local contact, shipyard, school, or existing journal. This includes
+ordinary market quote/manifest notices, chapter/quest tracking, ship
+commissioning, charting and story traveler guidance. The command aliases
+remain valid for compatibility, but these messages no longer ask the
+player to type them. No handler, command token, reward or map data
+changed. Other optional legacy help text still needs review. 634 source
+and 54 modeled packed checks passed; native controls still unverified.
+
+**Remaining ordinary command guidance:** The follow-up pass replaces the
+remaining 57 ordinary typed-command guidance messages (including the
+dynamic war briefing's assault/relief fragments) with natural instructions
+and status text for existing council, company, warehouse, ship, inventory,
+and journal functions. All four catalogs used by the paid world build are
+now free of ordinary chat-command references in visible translations; only
+the explicitly labeled optional solo damage-protection diagnostic retains
+its command. Input aliases remain unchanged. The translated war briefing
+continues to distinguish attack from relief. 635 source and 54 modeled
+packed checks passed; native presentation and full click play remain unrun.
+
+**Inherited diplomacy and camera after removal of the launcher:** The old
+command adapter was present, but its original diplomacy opener had no
+reachable world click. The original camera adjustment was also stranded in
+an old records page. The actual wharf now offers the original camera
+adjustment, and the actual council offers the original faction relations.
+The latter uses the same nonmodal contextual panel, with named target
+buttons after choosing alliance or war. Exact original action bodies are
+witnessed after the existing war-receipt bridge, extracted into one shared
+commit function, and called by both inherited command dialogs and new local
+buttons. The same unilateral alliance and bilateral war behavior is retained;
+the original player slots, self exclusion, and target availability still apply.
+The new council path verifies the same visitor/site on each step and consumes
+all sibling buttons before dispatch. The original native dialog remains
+available through its compatibility command, never through an expansion
+control. Twelve inherited display notices now point to the actual wharf,
+council or nearby original clue reply, rather than requiring chat input.
+635 source and 54 packed modeled checks passed; native presentation unrun.
+
+**Optional journal on an actual hero:** The launcher removal left the
+read-only captain's records reachable only through a compatibility command.
+The existing single contextual control now offers 船長日誌 only for the
+exact selected owned living, visible, non-illusion hero, when no equipment
+sheet is open. Selection alone opens nothing. The same optional records
+page now links directly to the dated chronicle and the owner's closed
+stories. All actual transactions still start at their own locations or
+units. The synchronized prompt snapshots both actor and action family;
+a stale reply, ship or journal label cannot dispatch a different family
+for the same actor after its circumstances change. The packed control
+checks exercise the same actor's journal-to-clue and clue-to-journal
+transitions, closing a sheet, and rejecting a fallen hero. No native
+rendering evidence is claimed.
+
+**Residual original native labels:** Reviewed the actual packed spell and
+item names after the previous Traditional Chinese pass. A further 162
+visible HumanAbilityFunc lines (including original inventory slot names,
+ship crew cabins, captain abilities and combat text) and 2 original item
+balance labels now use Traditional Chinese. The new vocabulary is scoped to
+visible fields and witnessed terms. Ambiguous characters in proper names,
+quoted classical wording, original trade prefixes, order strings, rawcodes,
+button positions, art paths and numeric effects are unchanged. The exact map
+script and AbilityData table are byte-identical with the previous candidate;
+no new gameplay or native rendering claim.
+
+**Original yard access without stock displacement:** The real wharf now
+provides a local `本船船塢服務` action for any eligible moored original or
+commissioned hull. This uses the exact existing hull and an actual
+registered, currently accessible shipyard at that same port; closed ports,
+missing/foreign yards and distant or wrong visitors do not expose it.
+No original shop button is displaced and no duplicate yard is created.
+The existing shipyard dock handler owns every binding, repair and fitting.
+The wharf-origin repair/refit confirmation remembers the originating
+wharf, exact hull and actual yard site: a changed selection, closed port or
+replaced yard invalidates the quote before payment. The separate native
+command-card development fixture also exposes this same action from the
+wharf via a sixth zero-cost input token. It is a local route for original
+hulls whose native card has no safely witnessed free command slot. Native
+button visibility and live control behavior are not verified.
+
+**Mixed-fleet merchant escort:** Original armed hulls (the same 6 verified
+native warship types used for port screening) may register at their actual
+berth and select a live merchant convoy through their local ship service.
+Civilian originals do not acquire patrol, privateering or escort powers.
+The existing convoy route, cargo and destination settlement remain shared:
+the exact enrolled hull earns the normal delivery gold and trust once,
+but old ships do not acquire commissioned-ship XP. Capture or death
+cancels that exact enrollment immediately even between periodic checks.
+An active original-hull slot cannot be rebound to another ship.
+661 source and 82 modeled packed checks passed; native Reforged not run.
+The original escort's exact active enrollment also opens its voyage page
+while at sea, without pretending another ship's berth exists or re-registering
+its hull. A lost, foreign or replaced enrollment is rejected again at use.
+This control is covered by both source and packed models.
+A selected ship's local voyage page can operate only its own matching escort
+enrollment. The panel hides another hull's order and rechecks the exact
+registry key, captain, hull and valid assignment at commit; the explicit
+captain-wide registry remains available. Cross-hull original/commissioned
+withdrawal attempts fail in the source and packed fixtures.
+The same local authority applies to patrol/prize pages: a different ship
+cannot preview, cancel or commit another ship's boarding decision. The
+exact current patrol key, live owned hull, and existing prize preview
+checks still govern the real transaction; captain-wide registry remains
+available. Both source and packed controls cover the wrong-hull case.
+
+**Physical research visits:** Both civic and specialist tuition now use
+the exact bound registered school, same local living visitor and open
+harbor at commit. Being at the same city, a different service, an absent
+school, changed selection, or a far-away visitor is insufficient even
+through legacy chat aliases. Other faith policy remains at the council.
+Specialist detail can mark the actual registered school's position;
+missing/hidden/wrong-port sites produce no fake marker. This shares
+existing tuition and unlock logic without changing prices or progression.
+662 source and 83 modeled packed checks passed; native gameplay not run.
+After successful specialist tuition the funded detail stays open and can
+mark its actual unlocked wharf or muster. Only a matching reciprocal
+institution/dispatch/company catalog relationship and live registered
+service are eligible. Marker does not book freight, hire troops, spend
+resources, or waive sponsor/rank/other transaction conditions; verified in
+the same tuition model and packed replay. All 662 source / 83 packed
+checks passed; native client not run.
+
+**Personal story continuation:** The actual destination clerk prioritizes
+eligible personal branch-linked sequels before unrelated notices and puts
+remaining offers on the same pages without duplicating entries. A successful
+click-to-settle completion announces the exact available follow-up title at
+that clerk. Wrong parent result, another player, closed harbor, missing or
+departed clerk session and already-completed sequel cannot produce a cue.
+No automatic acceptance, reward or travel. The 4 opening parent choices
+and both sequel outcomes were modeled in the source and exact packed
+story tests; 662 source / 83 packed checks passed. Native Reforged not run.
+
+**Informed story commissions:** Before accepting each branch, the real
+clerk displays destination, actual upfront cost, completion payout, net
+gold/lumber and trust at the origin harbor. Public effects are described
+only while unclaimed; a later captain sees the actual shared outcome
+already chosen, with personal payout and trust still available. Personal
+warehouse/freight privileges retain their own description. This is
+read-only quotation of existing settlement data, not a changed reward or
+cost. Actual 4 sequel catalogs (8 branches), prior third-party settlement,
+and personal benefit are covered in source and packed replay; 663 source /
+84 packed checks passed. Native gameplay not run.
+
+**Committed traveler ownership:** The exact outgoing traveler now ends
+its former captain's paid local commission using the existing
+abandonment cost/trust rule when ownership is lost. Recapture cannot
+revive it; a different captain can pay for their own commission without
+inheriting the old one. Death clears every exact stale binding
+defensively and never closes another traveler's commission. Unchanged
+ownership does not cancel. The commitment notice explains the rule in
+Traditional Chinese. 664 source / 85 modeled packed checks passed;
+native gameplay not run.
+
+**Native command on acquired hulls:** The normal paid-bag world build
+now reuses the existing starter command on the 6 exact compatible
+acquired original classes, not only the isolated shop proof map.
+Preserves the original starter route, selection/ownership checks,
+existing hull abilities and exact selected-hull contextual fallback.
+Incompatible hulls retain the old service path. Failed registry insertion
+rolls back the acquired ability, and an observed conflicting command
+removes only the registered addition. No extra shop item or settlement
+stock is installed by this change. 665 source / 89 exact modeled packed
+checks passed, including actual native cast dispatcher with stubbed
+game natives. The separate shop-token proof map remains unverified in
+Reforged; no native visual or gameplay success is claimed.
+
+## Final Asia offline scope witness
+
+The intended normal paid-bag world candidate has 11 port approaches,
+59 registered service anchors, 263 optional stories (526 written branches),
+49 dated openings, 9 recruitable company profiles, 6 commissioned vessel
+classes, 10 specialist institutions, 26 freight dispatch definitions,
+12 physical equipment types, and 115 authored art members with 36 checked
+skin bindings. The original calendar runs beyond the last authored date.
+These are source/archive counts, not a measured native playthrough.
+
+The latest focused packed replay additionally exercises the real three
+independent coastal council assents (invalidated by changed war or seat
+authority, one ratification payment, reciprocal credit), public faith
+grants and personal conversion gates, and 2 divergent early-to-late
+campaign paths with the same wallet and journal. It reads the actual
+segmented packed story/history catalogs after modeled boot. Results:
+665 source checks, 94 exact packed-script checks. Combined campaign
+fixtures use explicit seed conditions and clock advances, not a native
+pacing or save/reload claim.
+
+No global launcher is installed. Main local services use the exact
+selected contact and eligible visitor with a nonmodal contextual view.
+Native starter and 6 compatible acquired hull commands are installed;
+the separate experimental shop-token proof is not in the normal build
+because attempted native stock registration cannot establish visibility
+or preserve direct selection in all cases. Original h00Y yard stock is
+unchanged. Original level 100 remains, with late mastery rather than an
+unsafe cap increase. Global geography, general-purpose world-only
+mechanics and privileged developer-only controls are outside this
+Asia derivative. The owner's native-test waiver does not imply native
+rendering, gameplay, reload, or multiplayer has passed.

@@ -73,8 +73,10 @@ class GuangzhouInWorldLoop(unittest.TestCase):
                    WC3PocWorldLive=True, WC3PocWorldPort=defaultdict(int,{1:1,2:1,3:1}),
                    WC3PocWorldRole={1:1,2:2,3:7}, WC3PocWorldOutfitter=7, WC3PocWorldQuest=1, WC3PocWorldWharf=2,
                    WC3PocWorldYard=3, WC3PocWorldCouncil=4, WC3PocWorldSchool=5, WC3PocWorldMuster=6,
+                   WC3PocWorldObject="registry",WC3PocWorldCount=3,LoadInteger=lambda _,h,k:h,GetHandleId=lambda u:{"clerk":1,"wharf":2,"outfitter":3}[u],
                    WC3PocWorldSite={1:"clerk",2:"wharf",3:"outfitter"}, WC3PocWorldName={1:"clerk",2:"wharf",3:"outfitter"},
                    WC3PocWorldBoundSite=defaultdict(int), WC3PocWorldBoundActor=defaultdict(lambda:None),
+                   WC3PocCivicSelectionCount={0:1}, WC3PocCivicWoodActor={0:"hero"},
                    WC3PocWorldBoundCompany=defaultdict(lambda:None), WC3PocWorldBoundVessel=defaultdict(lambda:None),
                    WC3PocWorldLastLocation={}, WC3PocWorldLastRole={}, WC3PocWorldLastContact={},
                    WC3PocWorldContextSite={}, WC3PocWorldContextActor={},
@@ -85,19 +87,20 @@ class GuangzhouInWorldLoop(unittest.TestCase):
                    WC3Poc_StoryMenuDetail=lambda *a:visits.append(("return",*a)),
                    WC3Poc_MarketMenuShow=lambda *a:visits.append(("market",*a)),
                    WC3Poc_MarketClosedMessage=lambda *_:"closed",
-                   WC3Poc_LocalPort=lambda _:1, WC3Poc_CountryCommendationPort=lambda *_:0,
+                   WC3Poc_FindPort=lambda *_:0, WC3Poc_LocalPort=lambda _:1, WC3Poc_ExactVesselPort=lambda *_:0, WC3Poc_CountryCommendationPort=lambda *_:0,
                    WC3Poc_OriginalSponsor=lambda *_:0, WC3Poc_WorldHasSchool=lambda *_:False,
-                   WC3Poc_WorldDockVessel=lambda *_:False, WC3Poc_WorldOriginReady=lambda *_:False)
+                   WC3Poc_WorldDockVessel=lambda *_:False, WC3Poc_WorldServiceYardSite=lambda *_:0, WC3Poc_WorldOriginReady=lambda *_:False)
         for name in ("FreightMenuShow","WarehouseMenuShow","AccessoryShow","LedgerShow","ChartMenuShow",
                      "DockShow","CrewMenuShow","RecordsShow","CouncilMenuShow","CompanyMenuShow",
-                     "DiplomacyShow","ResearchMenuShow","FaithMenuShow"):
+                     "DiplomacyShow","ResearchMenuShow","FaithMenuShow","OriginalCameraReset"):
             env["WC3Poc_"+name]=lambda *_:None
         if paid:
             env.update(WC3PocWorldSelectedHero={0:"hero"},UNIT_TYPE_HERO="hero",
                        IsUnitType=lambda u,t:u in ("hero","other") and t=="hero",
                        WC3Poc_BagVendorShow=lambda *_:None,
                        WC3Poc_WorldBestActor=lambda *_:None)
-        run_functions(env,[(SRC/"ports.j","WC3Poc_QuestNpc"+f) for f in ("Near","SessionPort")]+
+        env["WC3Poc_OpeningOriginStoryLine"]=lambda *_:""
+        run_functions(env,[(SRC/"ports.j","WC3Poc_StoryDestinationReady"),(SRC/"ports.j","WC3Poc_LocalPort")]+[(SRC/"ports.j","WC3Poc_QuestNpc"+f) for f in ("Near","SessionPort")]+
                       [(SRC/"panel.j","WC3Poc_QuestNpcInteract")]+
                       [(world_script,"WC3Poc_World"+f) for f in ("ActorAllowed","Open","Action")])
         for fld in ("MarketMenuVisitor","MarketMenuButton","MarketMenuBack","MarketBulkBasis",
@@ -117,8 +120,6 @@ class GuangzhouInWorldLoop(unittest.TestCase):
                    WC3Poc_CommonwealthTradeRevenue=lambda *_:None, WC3Poc_LotUseRange=lambda *_:None,
                    WC3Poc_MarketClosedMessage=lambda *_:"closed")
         env["WC3Poc_FindPort"]=lambda p,actor:scene.find(p,actor,scene.positions.get(actor,0))
-        env["WC3Poc_LocalPort"]=lambda p:1 if env["WC3PocWorldBoundSite"][p]>0 and (
-            env["WC3PocWorldBoundActor"][p] != "ship" or (xy["ship"][0]-700)**2 <= 32400) else 0
         run_functions(env,[(SRC/"merchant.j","WC3Poc_"+f) for f in ("LotBase","LotAdd","QuoteKey")]+
                       [(SRC/"market.j","WC3Poc_"+f) for f in ("Trade","MarketPeekPort")]+
                       [(SRC/"panel.j","WC3Poc_"+f) for f in ("MarketMenuShow","MarketWorldCurrent","MarketBulkQuote","MarketBulkShow","MarketBulkCommit")])
@@ -128,6 +129,7 @@ class GuangzhouInWorldLoop(unittest.TestCase):
         env["WC3PocCurrentStory"][0]=1  # Chosen visible offer.
         env["WC3Poc_StoryPick"](0,0,0)
         self.assertEqual(env["WC3PocStoryTraveler"][0],"hero")
+        env["WC3PocCivicWoodActor"][0]="ship"
         self.assertTrue(world(0,2,"ship"))
         political_trade_open = env["WC3Poc_PoliticalTradeOpen"]
         env["WC3Poc_PoliticalTradeOpen"] = lambda *_: False
@@ -142,6 +144,10 @@ class GuangzhouInWorldLoop(unittest.TestCase):
         self.assertFalse(env["WC3Poc_MarketBulkCommit"](0,0,1))
         self.assertEqual(len(scene.costs),1)
         xy["ship"]=(700,0)
+        env["WC3PocCivicWoodActor"][0]="other"
+        self.assertFalse(env["WC3Poc_MarketBulkCommit"](0,0,1))
+        self.assertEqual(len(scene.costs),1)
+        env["WC3PocCivicWoodActor"][0]="ship"
         self.assertTrue(env["WC3Poc_MarketBulkCommit"](0,0,1))
         self.assertEqual(env["WC3PocCargo"][1],1)
         self.assertEqual(env["WC3PocMarketOffer"][17],4)
@@ -151,8 +157,13 @@ class GuangzhouInWorldLoop(unittest.TestCase):
         env["WC3Poc_StoryClose"](0,0,True)
         self.assertEqual(len(scene.costs),2)  # Wharf cannot close the land story.
         self.assertFalse(world(0,1,"other"))
+        env["WC3PocCivicWoodActor"][0]="hero"
         self.assertTrue(world(0,1,"hero"))
         self.assertEqual(visits[-1],("return",0,0,False))
+        env["WC3PocCivicWoodActor"][0]="other"
+        env["WC3Poc_StoryClose"](0,0,True)
+        self.assertEqual(len(scene.costs),2)
+        env["WC3PocCivicWoodActor"][0]="hero"
         env["WC3Poc_StoryClose"](0,0,True)
         env["WC3Poc_StoryClose"](0,0,True)
         self.assertEqual(scene.costs,[(0,rout["costGold"],rout["costLumber"]), (0,8,0),
@@ -165,6 +176,7 @@ class GuangzhouInWorldLoop(unittest.TestCase):
         env["WC3PocCurrentBranch"][0]=4
         env["WC3PocStoryDestination"][4]=1
         env["WC3PocStoryTraveler"][0]="ship"
+        env["WC3PocCivicWoodActor"][0]="clerk"
         self.assertTrue(world(0,1,"ship"))
 
         # Exercise the generated candidate's actual StoryMenuClick and action
@@ -180,6 +192,7 @@ class GuangzhouInWorldLoop(unittest.TestCase):
                  k in ("GetHandleId","IsItemOwned","IsItemVisible","SetItemVisible","SaveInteger",
                        "LoadInteger","LoadBoolean","SaveBoolean")}
         env.update(inv_ctx)
+        env["WC3PocWorldObject"]={("clerk",0):1,("wharf",0):2,("outfitter",0):3}
         env.update(WC3PocGearUiBag=defaultdict(lambda:-1), WC3PocGearUiSlot=defaultdict(lambda:-1),
                    WC3PocGearUiPort=defaultdict(int), WC3PocGearUiWorn=defaultdict(lambda:None),
                    WC3PocGearUiItem=defaultdict(lambda:None), WC3PocGearUiShown=defaultdict(lambda:None),
@@ -227,13 +240,15 @@ class GuangzhouInWorldLoop(unittest.TestCase):
                        WC3PocInvInputReady=True, WC3PocInvViewRoot="inventory",
                        PLAYER_NEUTRAL_PASSIVE=15, WC3PocPortName={1:"Guangzhou"},
                        WC3Poc_UiDialogClear=lambda *_:None, WC3Poc_UiDialogTitle=lambda *_:None,
-                       WC3Poc_UiDialogButton=lambda *a:object(), WC3Poc_UiDisplay=lambda *a:visits.append(a),
+                       WC3Poc_UiDialogButton=lambda *a:object(),
+                       WC3PocUiPage=defaultdict(lambda:None),
+                       WC3Poc_UiDisplay=lambda p,d,v:(visits.append((p,d,v)),env["WC3PocUiPage"].__setitem__(p,d if v else None)),
                        WC3Poc_SupplyVendorRaw=lambda *_:0,WC3Poc_SupplyGold=lambda *_:0, WC3Poc_SupplyBuy=lambda *_:False,
                        SaveItemHandle=lambda t,k,n,v:t.__setitem__((k,n),v), LoadItemHandle=lambda t,k,n:t.get((k,n)),
                        RemoveSavedHandle=lambda t,k,n:t.pop((k,n),None),RemoveSavedBoolean=lambda t,k,n:t.pop((k,n),None))
             helper += [(custody,"WC3Poc_"+n) for n in (
                 "BagTier","BagCapacity","BagSlotUnlocked","BagNextTier","BagPrice","BagDealAllowed","BagCommit",
-                "PaidCell","PaidRead","PaidWrite","PaidBusy","PaidSetBusy")]
+                "PaidHeroIndex","PaidGearCell","PaidCell","PaidRead","PaidWrite","PaidBusy","PaidSetBusy")]
             helper += [(SRC/"satchel_vendor.j","WC3Poc_BagVendor"+n) for n in ("Add","Clear","Show","Click")]
         run_functions(env,[(custody,"WC3Poc_Satchel"+n) for n in ("IndexForHero","Index","AtCell","Item")]+
                       [(rewards,"WC3Poc_Satchel"+n) for n in
@@ -243,9 +258,11 @@ class GuangzhouInWorldLoop(unittest.TestCase):
             xy["hero"]=(650,0)
             # The cargo ship stays on its own wharf. The distinct outfitter
             # takes the captain who physically reaches it, never the ship.
+            env["WC3PocCivicWoodActor"][0]="ship"
             self.assertTrue(world(0,2,"ship"))
             self.assertFalse(env["WC3Poc_WorldAction"](0,0,13))
             self.assertFalse(world(0,3,"ship"))
+            env["WC3PocCivicWoodActor"][0]="hero"
             self.assertTrue(world(0,3,"hero"))
             self.assertEqual(env["WC3PocBagQuoteHero"][0],"hero")
             self.assertEqual(env["WC3Poc_SatchelFirstFree"](1),0)
@@ -261,12 +278,14 @@ class GuangzhouInWorldLoop(unittest.TestCase):
             self.assertEqual(env["WC3PocCargo"][1],original_cargo)
             self.assertEqual(env["WC3PocCarrier"][0],"ship")
             xy["hero"]=(8,1)
+            env["WC3PocCivicWoodActor"][0]="clerk"
             self.assertTrue(world(0,1,"ship") if env["WC3Poc_WorldActorAllowed"](0,1,"ship") else world(0,1,"hero"))
         env["WC3PocSatchelRewardMenuHero"][0]=env["WC3Poc_SatchelRewardHero"](0,0,1)
         self.assertEqual(env["WC3PocSatchelRewardMenuHero"][0],"hero")
         with TemporaryDirectory() as tmp:
             panel=Path(tmp)/"candidate-panel.j"
             panel.write_bytes(wire((SRC/"panel.j").read_bytes()))
+            env["WC3Poc_StoryCompletionCue"] = lambda *_:None  # Branch-linked cue covered by exact story integration fixture.
             run_functions(env,[(panel,"WC3Poc_StoryMenu"+n) for n in ("Click","Action")])
         click=env["WC3Poc_StoryMenuClick"]
         env["WC3PocStoryMenuButton"][18]="claim"

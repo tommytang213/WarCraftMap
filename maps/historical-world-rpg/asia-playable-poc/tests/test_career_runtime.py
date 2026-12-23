@@ -13,7 +13,7 @@ class CareerRuntimeTests(unittest.TestCase):
             "CareerPath CareerStage CareerCharterPaid CareerSupplyAfter CareerRecognitionExtended "
             "CrewPort CrewOath ExploreCharted MarketOffer OfferCap PoliticalOwner PortRespect "
             "WarehouseCount WarehouseGood WarehouseOrigin WarehouseBasis MarketDemand CompanyRations "
-            "FactionSeat CoastalWar RecognitionUntil"
+            "FactionSeat CoastalWar RecognitionUntil SurveyDone"
         ).split()}
         g["WC3PocCareerHero"] = defaultdict(lambda: None)
         g["WC3PocCrewUnit"] = {1:"hero"}
@@ -47,7 +47,7 @@ class CareerRuntimeTests(unittest.TestCase):
             WC3Poc_RecognitionLeft=lambda i,f:max(0,g["WC3PocRecognitionUntil"][i*16+f]-g["WC3PocCouncilRounds"]),
         )
         funcs = ("CareerLive","CareerEnroll","CareerDutyPort","CareerDutyAvailable","CareerDuty",
-                 "CareerReceipt","CareerTerms","CareerReward")
+                 "CareerDepotTarget","CareerCharterGood","CareerCharterOrigin","CareerReceipt","CareerTerms","CareerReward")
         run_functions(g,[(SRC/"progression.j","WC3Poc_"+name) for name in funcs] +
                       [(SRC/"warehouse.j","WC3Poc_Warehouse"+name) for name in
                        ("Row","KindCount","Remove","Spend")])
@@ -97,6 +97,64 @@ class CareerRuntimeTests(unittest.TestCase):
             self.assertEqual(g["WC3PocMarketDemand"][port*16+4],1)
         self.assertEqual(self.payments,[(-38,0),(-38,0)])
 
+    def test_actual_survey_circuits_unlock_distinct_local_navigator_charters(self):
+        g=self.g
+        self.assertTrue(self.enroll(0,0,1,"hero",1))
+        for stage,port in enumerate((6,5,11)):
+            self.live["hero_port"]=port
+            g["WC3PocExploreCharted"][port]=True
+            self.assertTrue(self.duty(0,0,1,"hero",port,stage))
+        # Prepare real legal lots at the distinct destinations. Both need
+        # a physical cutter's completed return circuit, not just charting.
+        for port,good,origin in ((8,2,2),(11,6,8)):
+            g["WC3PocMarketDemand"][port*16+good]=2
+            self.store(port,good,port) # wrong origin
+            self.store(port,good,origin)
+            self.live["hero_port"]=port
+            self.assertEqual(self.receipt(0,0,1,"hero",port),0)
+        for name in ("SurveySerial SurveyCourse SurveyKey SurveyHull SurveyOutbound SurveySecond Ship ShipSelected ShipClass ShipVariant ShipFreight BranchStudyDone").split():
+            g["WC3Poc"+name]=defaultdict(int)
+        g["WC3PocShip"][1]="cutter"
+        g["WC3PocShipSelected"][0]=1
+        g["WC3PocShipClass"][1]=2
+        g["WC3PocShipVariant"][1]=5
+        g["WC3PocBranchStudyDone"].update({2:True,7:True,10:True})
+        g["WC3PocExploreCharted"].update({2:True,5:True,6:True,8:True,11:True})
+        position=[6]; service=[]
+        g.update(I2S=str, GetPlayerId=int, GetOwningPlayer=lambda _:0, GetWidgetLife=lambda _:100,
+                 WC3Poc_CoastalHonor=lambda *_:False,WC3Poc_ShipAssigned=lambda *_:False,
+                 WC3Poc_ExactVesselPort=lambda *_:position[0], WC3PocPortName=defaultdict(str),
+                 WC3PocBranchStudyName=defaultdict(str),WC3PocBranchStudyPort=defaultdict(int),
+                 WC3Poc_VeteranUpdate=lambda k:service.append(k))
+        run_functions(g,[(SRC/"survey.j","WC3Poc_"+n) for n in
+                         ("SurveyStop","SurveyNext","SurveyHullValid","SurveyCancel","SurveyGold","SurveyStart","SurveyCheck")]+
+                      [(SRC/"naval.j","WC3Poc_ConvoyService")])
+        start,check=g["WC3Poc_SurveyStart"],g["WC3Poc_SurveyCheck"]
+        for course,stop in ((1,5),(2,8),(3,11)):
+            self.assertTrue(start(0,0,course))
+            position[0]=stop; self.assertTrue(check(0,0))
+            if course==2:
+                self.live["hero_port"]=8
+                self.assertEqual(self.receipt(0,0,1,"hero",8),0)
+            if course==3:
+                position[0]=2;self.assertTrue(check(0,0))
+                self.live["hero_port"]=11
+                self.assertEqual(self.receipt(0,0,1,"hero",11),0)
+            position[0]=6;self.assertTrue(check(0,0))
+        self.assertEqual(g["WC3PocShipFreight"][1],4)
+        self.assertEqual(service,[1,1,1,1])
+        for port,good in ((8,2),(11,6)):
+            self.live["hero_port"]=port
+            self.assertEqual(self.receipt(0,0,1,"hero",port),2)
+            self.assertFalse(self.reward(0,0,1,"hero",port,1,12,None))
+            self.assertTrue(self.reward(0,0,1,"hero",port,2,12,None))
+            self.assertFalse(self.reward(0,0,1,"hero",port,2,12,None))
+            self.assertEqual(g["WC3PocMarketDemand"][port*16+good],1)
+            self.assertEqual(g["WC3PocWarehouseCount"][port],1)
+            self.assertEqual(g["WC3PocWarehouseOrigin"][port*8],port)
+        self.assertEqual(g["WC3PocShipFreight"][1],4)
+        self.assertEqual(self.payments,[(30,4),(50,6),(75,10),(-38,0),(-38,0)])
+
     def test_quartermaster_uses_exact_company_pays_once_and_uses_real_rice(self):
         g=self.g
         self.assertTrue(self.enroll(0,0,1,"hero",2))
@@ -109,19 +167,34 @@ class CareerRuntimeTests(unittest.TestCase):
             self.assertEqual(g["WC3PocMarketOffer"][k],1)
             self.assertEqual(g["WC3PocWarehouseCount"][port],0)
         self.live["hero_port"]=2
-        g["WC3PocCompanyUnit"][1]="first"
-        g["WC3PocCompanyRations"][1]=5
+        g["WC3PocCompanyUnit"].update({1:"first",2:"second",3:"distant"})
+        g["WC3PocCompanyRations"].update({1:5,2:6,3:3})
         self.store(2,1,2)
         self.assertEqual(self.receipt(0,0,1,"hero",2),1)
-        g["WC3PocCompanyUnit"][1]="replacement"
-        self.assertFalse(self.reward(0,0,1,"hero",2,1,5,"first"))
-        self.assertTrue(self.reward(0,0,1,"hero",2,1,5,"replacement"))
+        eligible=g["WC3Poc_CareerDepotTarget"]
+        self.assertTrue(eligible(0,0,1,"hero",2,2))
+        self.assertFalse(eligible(0,0,1,"hero",2,9))
+        g["WC3PocCompanyUnit"][2]="replacement"
+        self.assertFalse(self.reward(0,0,1,"hero",2,2,6,"second"))
+        self.assertFalse(self.reward(0,0,1,"hero",2,2,5,"replacement"))
+        self.live["hero_port"]=1
+        self.assertFalse(self.reward(0,0,1,"hero",2,2,6,"replacement"))
+        self.live["hero_port"]=2
+        before=g["WC3Poc_FindPortMatching"]
+        g["WC3Poc_FindPortMatching"]=lambda p,u,port:0 if u=="replacement" else before(p,u,port)
+        self.assertFalse(self.reward(0,0,1,"hero",2,2,6,"replacement"))
+        g["WC3Poc_FindPortMatching"]=before
+        self.assertTrue(self.reward(0,0,1,"hero",2,2,6,"replacement"))
+        self.assertEqual([g["WC3PocCompanyRations"][1],g["WC3PocCompanyRations"][2]],[5,10])
         self.store(2,1,2)
-        g["WC3PocCompanyRations"][1]=2
-        self.assertFalse(self.reward(0,0,1,"hero",2,1,2,"replacement"))
+        self.assertFalse(self.reward(0,0,1,"hero",2,1,5,"first"))
         self.assertEqual(self.payments,[(18,0)])
         self.assertEqual(g["WC3PocWarehouseCount"][2],1)
-        self.assertEqual(self.cared,[(0,1)])
+        self.assertEqual(self.cared,[(0,2)])
+        g["WC3PocCouncilRounds"]+=2
+        self.assertFalse(eligible(0,0,1,"hero",2,2))
+        self.assertTrue(self.reward(0,0,1,"hero",2,1,5,"first"))
+        self.assertEqual(g["WC3PocCompanyRations"][1],9)
 
     def test_envoy_prices_permission_and_binds_real_recognition_term(self):
         g=self.g

@@ -155,14 +155,14 @@ endfunction
 
 function WC3Poc_InvViewClose takes player p returns nothing
     local integer i = GetPlayerId(p)
-    if i >= 12 or WC3PocInvViewRoot == null or not WC3PocInvViewVisible[i] then
+    if i < 0 or i >= 12 or not WC3PocInvViewVisible[i] then
         return
     endif
     call WC3Poc_InvQuoteClear(i)
     set WC3PocInvViewVisible[i] = false
     set WC3PocInvViewHeroToken[i] = null
     set WC3PocInvViewCell[i] = -1
-    if GetLocalPlayer() == p then
+    if WC3PocInvViewRoot != null and GetLocalPlayer() == p then
         call BlzFrameSetVisible(WC3PocInvViewRoot, false)
     endif
 endfunction
@@ -171,8 +171,11 @@ function WC3Poc_InvViewOpen takes player p returns nothing
     local integer i = GetPlayerId(p)
     if i < 0 or i >= 12 then
         return
-    elseif WC3PocInvViewRoot == null then
+    elseif WC3PocInvViewRoot == null or not WC3PocInvInputReady then
         call WC3Poc_Say(p, "The equipment panel is unavailable. Your original inventory still works.")
+        return
+    elseif WC3Poc_InvSelectedHero(p) == null then
+        // A ship or ground selection must never open an empty overlay.
         return
     endif
     call WC3Poc_UiDismiss(p)
@@ -243,14 +246,16 @@ endfunction
 function WC3Poc_InvViewRefreshOpen takes nothing returns nothing
     local integer i = 0
     local boolean showBag = false
+    local unit hero = null
     loop
         exitwhen i >= 12
-        set showBag = WC3Poc_InvSelectedHero(Player(i)) != null and GetUnitAbilityLevel(WC3Poc_InvSelectedHero(Player(i)), 'ZQ01') == 0
+        set hero = WC3Poc_InvSelectedHero(Player(i))
+        set showBag = hero != null and WC3PocInvInputReady and GetUnitAbilityLevel(hero, 'ZQ01') == 0
         if WC3PocInvLauncher != null and GetLocalPlayer() == Player(i) then
             call BlzFrameSetVisible(WC3PocInvLauncher, showBag)
         endif
         if WC3PocInvViewVisible[i] then
-            if WC3PocUiPage[i] == null then
+            if hero != null and WC3PocInvInputReady and WC3PocInvViewRoot != null and WC3PocUiPage[i] == null then
                 call WC3Poc_InvViewRender(Player(i))
             else
                 call WC3Poc_InvViewClose(Player(i))
@@ -258,6 +263,7 @@ function WC3Poc_InvViewRefreshOpen takes nothing returns nothing
         endif
         set i = i + 1
     endloop
+    set hero = null
 endfunction
 
 function WC3Poc_InvViewArt takes string name, string leaf, real x, real y, real w, real h, integer depth returns framehandle

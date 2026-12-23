@@ -38,6 +38,28 @@ def fixture_guard(raw_ids, native):
         b"GetItemTypeId(" + native + b"())=='" + raw + b"'" for raw in sorted(raw_ids)
     ) + b" then\nreturn\nendif\n"
 
+# Use compact, bounded-depth comparisons for the large native stock catalog.
+# The original fixture_guard remains the exact witness of preexisting small
+# item gates; do not alter any original event body or native event argument.
+COMPACT_GUARD_NAME = b"WC3Poc_NativeGuardedItem"
+def compact_guard_helper(raw_ids):
+    ids = tuple(sorted(raw_ids))
+    if not ids or len(ids) != len(set(ids)) or any(
+        type(raw) is not bytes or not re.fullmatch(rb"[A-Za-z0-9]{4}", raw) for raw in ids
+    ):
+        raise ValueError("invalid compact guard item IDs")
+    lines = [b"function " + COMPACT_GUARD_NAME + b" takes integer raw returns boolean"]
+    for offset in range(0, len(ids), 8):
+        conditions = b" or ".join(b"raw == '" + raw + b"'" for raw in ids[offset:offset+8])
+        lines += [b"    if " + conditions + b" then", b"        return true", b"    endif"]
+    lines += [b"    return false", b"endfunction", b""]
+    return b"\n".join(lines)
+
+def compact_fixture_guard(native):
+    if native not in (b"GetManipulatedItem", b"GetSoldItem"):
+        raise ValueError("unrecognized item event native")
+    return b"if " + COMPACT_GUARD_NAME + b"(GetItemTypeId(" + native + b"())) then\nreturn\nendif\n"
+
 
 def guard_fixture(script, raw_ids, *, expected=ACTION_SHA):
     """Guard only isolated new object types; do not modify default map assembly."""

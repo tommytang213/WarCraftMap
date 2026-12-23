@@ -18,6 +18,10 @@ class SchoolFundRuntime(unittest.TestCase):
         self.naval = 0
         self.relief = 0
         self.can_pay = True
+        self.school_live = True
+        self.pings=[]
+        self.positions = {"school":0,"student0":10,"student1":15,"muster":222,"wharf":333}
+        self.owners = {"school":15,"student0":0,"student1":1,"muster":15,"wharf":15}
         g = dict(GetPlayerId=int, Player=int, I2S=str, IMinBJ=min, IMaxBJ=max,
                  udg_KeJiLeiXing={0: 99}, udg_Date=[1650], WC3PocBranchStudyCount=1, GetPlayerTechCount=lambda *_: self.naval,
                  WC3Poc_FaithRelief=lambda p, kind, base: base-self.relief,
@@ -38,8 +42,23 @@ class SchoolFundRuntime(unittest.TestCase):
             g["WC3Poc"+name]=defaultdict(int,data)
         for name in ("FaithPersonal","FaithGrant","FaithCivic","FaithHistoryRead","FaithBoard"):
             g["WC3Poc_"+name] = lambda *_: self.fail("unexpected faith action")
+        g.update(WC3PocWorldLive=True, WC3PocWorldSchool=5, WC3PocWorldCouncil=4, WC3PocWorldMuster=6, WC3PocWorldWharf=2,
+                 WC3PocWorldYard=2, WC3PocWorldOutfitter=7, WC3PocWorldCount=3,
+                 WC3PocWorldObject={"school":1,"muster":2,"wharf":3}, WC3PocWorldRole={1:5,2:6,3:2}, WC3PocWorldPort={1:1,2:2,3:2},
+                 WC3PocWorldSite={1:"school",2:"muster",3:"wharf"}, WC3PocWorldName={1:"School",2:"Muster",3:"Wharf"}, WC3PocPortName={1:"Harbor",2:"Other town"}, WC3PocBranchStudyCompany={1:4}, WC3PocCompanyOfferLast=4, WC3PocCompanyOfferStudy={4:2}, WC3PocBranchStudyForCompany={4:1}, WC3PocCompanyOfferPort={4:2}, WC3PocDispatchCount=1, WC3PocDispatchStudy={1:1}, WC3PocDispatchFrom={1:2}, PingMinimapForPlayer=lambda *a:self.pings.append(a), WC3PocWorldBoundSite={0:1,1:1},
+                 WC3PocWorldBoundActor={0:"student0",1:"student1"},
+                 WC3PocWorldBoundCompany={0:None,1:None}, WC3PocWorldBoundVessel={0:None,1:None},
+                 WC3PocCivicSelectionCount={0:1,1:1}, WC3PocCivicWoodActor={0:"student0",1:"school"},
+                 WC3PocOriginalYard={1:None}, PLAYER_NEUTRAL_PASSIVE=15,
+                 LoadInteger=lambda table,k,_:table.get(k,0), GetHandleId=lambda u:u,
+                 GetUnitTypeId=lambda u:1 if u else 0, GetWidgetLife=lambda _:100,
+                 IsUnitHidden=lambda u:u=="school" and not self.school_live, GetOwningPlayer=self.owners.get,
+                 WC3Poc_PortVisitorValid=lambda u:u in ("student0","student1"),
+                 WC3Poc_FindPortMatching=lambda p,u,port:port, WC3Poc_UsesBerth=lambda _:False,
+                 WC3Poc_PortDistance=lambda *_:0, WC3Poc_OriginalYardAccess=lambda *_:False,
+                 IsUnitType=lambda *_:True, UNIT_TYPE_HERO=1, GetUnitX=self.positions.get, GetUnitY=lambda _:0)
         g["ModuloInteger"] = lambda i,n: i%n
-        run_functions(g, [(SRC/"commonwealth.j","WC3Poc_SchoolFundClear")] + [(SRC/"institutions.j", "WC3Poc_"+n) for n in (
+        run_functions(g, [(SRC/"world_services.j","WC3Poc_"+n) for n in ("WorldSiteAt","WorldActorAllowed","SchoolVisitReady","ServiceLocation","SchoolLocation","SchoolMark","StudyDestination","StudyMarkDestination")] + [(SRC/"commonwealth.j","WC3Poc_SchoolFundClear")] + [(SRC/"institutions.j", "WC3Poc_"+n) for n in (
             "BranchStudyPrice","BranchStudyBlock","BranchStudyLocalPrice","StudyBranch","SchoolFundSite","SchoolFundAvailable","SchoolFundOffer","SchoolFundOpen",
             "SchoolFundCredit")] + [(SRC/"civic.j", "WC3Poc_"+n) for n in (
             "PilotageCredit","CivicStudyPrice","CivicStudyLocalPrice","CivicStudy"
@@ -52,6 +71,61 @@ class SchoolFundRuntime(unittest.TestCase):
         self.payments.append((p,gold,wood))
         self.balances[p]-=gold
         return True
+
+    def test_tuition_requires_exact_school_not_a_harbor_bystander(self):
+        g=self.s
+        civic=g["WC3Poc_CivicStudy"]
+        branch=g["WC3Poc_StudyBranch"]
+        for field,value in (
+            ("WC3PocWorldBoundSite",0),("WC3PocWorldBoundVessel","other"),
+            ("WC3PocCivicSelectionCount",2),("WC3PocCivicWoodActor","wrong"),
+        ):
+            with self.subTest(field=field):
+                old=g[field][1]; g[field][1]=value
+                civic(1,1)
+                self.assertEqual(self.payments,[])
+                g[field][1]=old
+        for role in (2,4):
+            g["WC3PocWorldRole"][1]=role
+            civic(1,1); branch(0,1,1)
+            self.assertEqual(self.payments,[])
+        g["WC3PocWorldRole"][1]=5
+        self.positions["student1"]=161
+        civic(1,1)
+        self.assertEqual(self.payments,[])
+        self.positions["student1"]=15
+        self.school_live=False
+        civic(1,1); branch(0,1,1)
+        self.assertEqual(self.payments,[])
+        g["WC3Poc_SchoolMark"](1,1)
+        self.assertEqual(self.pings,[])
+        self.school_live=True
+        g["WC3Poc_SchoolMark"](1,2)
+        self.assertEqual(self.pings,[])
+        g["WC3Poc_SchoolMark"](1,1)
+        self.assertEqual(self.pings,[(1,0,0,5.0)])
+        g["WC3Poc_StudyMarkDestination"](0,0,1)
+        self.assertEqual(len(self.pings),1)
+        civic(1,1); branch(0,1,1)
+        self.assertEqual(self.payments,[(1,85,12),(0,99,18)])
+        g["WC3Poc_StudyMarkDestination"](0,0,1)
+        self.assertEqual(self.pings[-1],(0,222,0,5.0))
+        g["WC3PocBranchStudyForCompany"][4]=2
+        g["WC3Poc_StudyMarkDestination"](0,0,1)
+        self.assertEqual(len(self.pings),2)
+        g["WC3PocBranchStudyForCompany"][4]=1
+        g["WC3Poc_StudyMarkDestination"](1,0,1)
+        self.assertEqual(len(self.pings),2)
+        g["WC3PocBranchStudyCompany"][1]=0
+        g["WC3PocBranchStudyTrade"][1]=1
+        g["WC3Poc_StudyMarkDestination"](0,0,1)
+        self.assertEqual(self.pings[-1],(0,333,0,5.0))
+        g["WC3PocDispatchStudy"][1]=0
+        g["WC3Poc_StudyMarkDestination"](0,0,1)
+        self.assertEqual(len(self.pings),3)
+        self.assertEqual(self.payments,[(1,85,12),(0,99,18)])
+        self.assertEqual(g["WC3PocResearchStage"][1],2)
+        self.assertTrue(g["WC3PocBranchStudyDone"][1])
 
     def test_preview_cancel_stale_office_and_exact_one_time_public_and_private_debits(self):
         g=self.s

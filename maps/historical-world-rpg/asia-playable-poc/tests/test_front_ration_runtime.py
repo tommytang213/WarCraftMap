@@ -62,6 +62,7 @@ class FrontRationTests(unittest.TestCase):
             WC3Poc_PoliticalTradeOpen=lambda _, port: port == 1,
             WC3Poc_SchoolFundCredit=lambda *_: 0, WC3Poc_StoryCost=tuition,
         )
+        g["WC3Poc_SchoolVisitReady"] = lambda *_: True  # Economy model; physical visit checked separately.
         run_functions(g, [(institutions, "WC3Poc_" + name) for name in
                           ("BranchStudyPrice", "BranchStudyBlock", "BranchStudyLocalPrice", "StudyBranch")])
         study = g["WC3Poc_StudyBranch"]
@@ -92,7 +93,7 @@ class FrontRationTests(unittest.TestCase):
             WC3PocWarehouseCount={1: 2}, WC3PocWarehouseGood={8: 1, 9: 1},
             WC3PocWarehouseBasis={8: 19, 9: 22}, WC3PocWarehouseOrigin={8: 1, 9: 5},
             WC3Poc_WarObjective=lambda _: 4,
-            WC3Poc_FindPortMatching=lambda p, u, port: port if in_range[0] else 0,
+            WC3Poc_FindPortMatching=lambda p, u, port: port if in_range[0] else 0, WC3PocWorldLive=False, WC3Poc_CompanySupplyLocal=lambda *_:True,
         )
         run_functions(g, [(SRC, "WC3Poc_" + name) for name in ("CompanySupplySeat", "CompanyConvoyStore")] +
                       [(SRC.with_name("warehouse.j"), "WC3Poc_Warehouse" + name)

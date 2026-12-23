@@ -534,3 +534,17 @@ This does not change the historical outcome, the world map, or the original
 clock. The new largest interval between authored dated openings is
 1628-10-01 to 1633-06-01, about 3.73 unpaused calendar hours, not native
 playtime. The previous 1635–1639 interval is now split.
+
+### Early freight paths continue into local institutions
+
+The first one-bolt silk and one-lot rice deliveries open a local decision, and
+each of its two actual personal outcomes now leads to a second commission at
+the same settlement where the first agreement closed. Wenzhou's counter can
+order timber for a shelter or add a quay watch; Hangzhou's accepted sample can
+open local sailcloth stock or a purchase at Wenzhou. Haojing's ferry bowls can
+fund a landing watch or a Guangzhou sailcloth order; Hue's paid ferry account
+can expand the local rice counter or open a Haojing timber order. These are
+fictional local commissions. Each uses the existing exact traveler, payment,
+market/defense and first-world-settlement rules; another captain's receipt,
+an abandoned branch or an uncompleted delivery cannot unlock the next step.
+The local clerk describes the actual submitted plan, not a shared market result that another captain may have established differently. No repeated or separate bonus balance is introduced.

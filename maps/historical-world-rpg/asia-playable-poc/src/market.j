@@ -54,24 +54,28 @@ endfunction
 function WC3Poc_HoldCapacity takes integer i, unit carrier returns integer
     local integer n = i * 8 + 1
     local integer extra = 0
+    local integer physical = 0
     if carrier != null and GetOwningPlayer(carrier) == Player(i) and GetUnitTypeId(carrier) != 0 and GetWidgetLife(carrier) > 0.405 then
+        // Every eligible hull shares its actual physical trade goods with
+        // the freight allocation. Never unload goods or erase a booked lot.
+        set physical = WC3Poc_OriginalShipPhysicalLots(carrier)
         loop
             exitwhen n > i * 8 + 6
             if WC3PocShip[n] == carrier then
                 if WC3PocShipClass[n] != 3 then
-                    return 12
+                    return 12 - physical
                 endif
                 if WC3PocShipMerchantFit[n] == 1 then
                     set extra = 3
                 endif
                 if WC3PocShipVariant[n] == 4 then
-                    return 22 + extra
+                    return 22 + extra - physical
                 endif
-                return 16 + extra
+                return 16 + extra - physical
             endif
             set n = n + 1
         endloop
-        return 12 - WC3Poc_OriginalShipPhysicalLots(carrier)
+        return 12 - physical
     endif
     return 12
 endfunction

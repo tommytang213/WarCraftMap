@@ -32,9 +32,9 @@ class DeedAftermathTests(unittest.TestCase):
         import json
         stories = {r["id"]:r for r in json.loads((SRC.parent/"scenario/ports.json").read_text())["stories"]}
         chosen = {n:stories[n] for n in stories_to_load}
-        fields = ("StoryGateKind StoryGateValue StoryPort StoryTitle StoryResult StoryDestination "
+        fields = ("StoryGateKind StoryGateValue StoryPort StoryTitle StoryResult StoryDestination StoryLabel "
                   "StoryOutcome StoryImpactType StoryImpactGood StoryRespect StoryRewardGold "
-                  "StoryRewardLumber StoryImpactSettled StoryWorldBranch OfferCap DemandCap "
+                  "StoryRewardLumber StoryImpactSettled StoryWorldBranch StoryWorldPlayer OfferCap DemandCap "
                   "MarketOffer MarketDemand PoliticalDefense CivilianSignalWatch GoodName PortName CurrentStory CurrentBranch "
                   "StoryTraveler QuestNpcActor PortRespect StoryRepairDeadline StoryRepairEpisode")
         g = {"WC3Poc"+key:defaultdict(int) for key in fields.split()}
@@ -58,7 +58,7 @@ class DeedAftermathTests(unittest.TestCase):
             g["WC3PocStoryGateValue"][n] = value if isinstance(value, int) else 2*value["story"] + value["side"]
             for idx,r in enumerate(row["routes"]):
                 branch = n*2+idx
-                for field,key in (("StoryDestination","destination"),("StoryOutcome","outcome"),
+                for field,key in (("StoryDestination","destination"),("StoryOutcome","outcome"),("StoryLabel","label"),
                                   ("StoryRespect","reputation"),("StoryRewardGold","rewardGold"),
                                   ("StoryRewardLumber","rewardLumber")):
                     g["WC3Poc"+field][branch] = r[key]
@@ -67,7 +67,7 @@ class DeedAftermathTests(unittest.TestCase):
             g["WC3PocStoryPort"][n] = row["port"]
             g["WC3PocStoryTitle"][n] = row["title"]
         run_functions(g, [(SRC/"ports.j","WC3Poc_"+name) for name in
-                          ("StoryPlayerGateOpen","StoryImpactText","StoryApplyImpact","StoryClose")])
+                          ("StoryPlayerGateOpen","StoryImpactText","StoryApplyImpact","StoryReceiptText","StoryClose")])
         check, close = g["WC3Poc_StoryPlayerGateOpen"], g["WC3Poc_StoryClose"]
 
         def settle(p,n,b,*,substitute=False):

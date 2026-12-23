@@ -63,6 +63,75 @@ function WC3Poc_WorldActorAllowed takes player p, integer site, unit actor retur
     return dx * dx + dy * dy <= 25600.0
 endfunction
 
+// Tuition is paid only during a live visit to the exact registered school.
+// The general harbor finder is intentionally not an authorization source.
+function WC3Poc_SchoolVisitReady takes player p, integer i, integer port returns boolean
+    local integer site = 0
+    local unit actor = null
+    local boolean ready = false
+    if not WC3PocWorldLive or i < 0 or i >= 12 or GetPlayerId(p) != i or port <= 0 or WC3PocWorldBoundCompany[i] != null or WC3PocWorldBoundVessel[i] != null then
+        return false
+    endif
+    set site = WC3PocWorldBoundSite[i]
+    set actor = WC3PocWorldBoundActor[i]
+    set ready = site > 0 and WC3PocWorldRole[site] == WC3PocWorldSchool and WC3PocWorldPort[site] == port and actor != null and WC3PocCivicSelectionCount[i] == 1 and (WC3PocCivicWoodActor[i] == actor or WC3PocCivicWoodActor[i] == WC3PocWorldSite[site]) and WC3Poc_WorldActorAllowed(p, site, actor) and WC3Poc_PoliticalTradeOpen(p, port)
+    set actor = null
+    return ready
+endfunction
+
+function WC3Poc_ServiceLocation takes integer port, integer role returns integer
+    local integer site = 1
+    if not WC3PocWorldLive or port <= 0 or port > WC3PocPortCount then
+        return 0
+    endif
+    loop
+        exitwhen site > WC3PocWorldCount
+        if WC3PocWorldRole[site] == role and WC3PocWorldPort[site] == port and WC3Poc_WorldSiteAt(WC3PocWorldSite[site]) == site then
+            return site
+        endif
+        set site = site + 1
+    endloop
+    return 0
+endfunction
+
+function WC3Poc_SchoolLocation takes integer port returns integer
+    return WC3Poc_ServiceLocation(port, WC3PocWorldSchool)
+endfunction
+
+// Resolve only the actual reciprocal catalog link; this is navigation,
+// never a freight booking, troop hire or waiver of their own requirements.
+function WC3Poc_StudyDestination takes integer i, integer n returns integer
+    local integer company = 0
+    local integer freight = 0
+    if i < 0 or i >= 12 or n <= 0 or n > WC3PocBranchStudyCount or not WC3PocBranchStudyDone[i * 32 + n] then
+        return 0
+    endif
+    set company = WC3PocBranchStudyCompany[n]
+    set freight = WC3PocBranchStudyTrade[n]
+    if company > 0 and company <= WC3PocCompanyOfferLast and WC3PocBranchStudyForCompany[company] == n then
+        return WC3Poc_ServiceLocation(WC3PocCompanyOfferPort[company], WC3PocWorldMuster)
+    elseif freight > 0 and freight <= WC3PocDispatchCount and WC3PocDispatchStudy[freight] == n then
+        return WC3Poc_ServiceLocation(WC3PocDispatchFrom[freight], WC3PocWorldWharf)
+    endif
+    return 0
+endfunction
+
+function WC3Poc_StudyMarkDestination takes player p, integer i, integer n returns nothing
+    local integer site = WC3Poc_StudyDestination(i, n)
+    if GetPlayerId(p) == i and site > 0 then
+        call PingMinimapForPlayer(p, GetUnitX(WC3PocWorldSite[site]), GetUnitY(WC3PocWorldSite[site]), 5.0)
+        call WC3Poc_Say(p, WC3PocPortName[WC3PocWorldPort[site]] + " | " + WC3PocWorldName[site])
+    endif
+endfunction
+
+function WC3Poc_SchoolMark takes player p, integer port returns nothing
+    local integer site = WC3Poc_SchoolLocation(port)
+    if site > 0 then
+        call PingMinimapForPlayer(p, GetUnitX(WC3PocWorldSite[site]), GetUnitY(WC3PocWorldSite[site]), 5.0)
+        call WC3Poc_Say(p, WC3PocPortName[port] + " | " + WC3PocWorldName[site])
+    endif
+endfunction
+
 function WC3Poc_WorldBestActor takes player p, integer site, boolean readyShip, boolean needHero returns unit
     local group scan = null
     local unit u = null
@@ -169,11 +238,43 @@ function WC3Poc_WorldOriginReady takes player p, integer i, integer site, unit a
     return i >= 0 and i < 12 and GetPlayerId(p) == i and WC3PocWorldRole[site] == WC3PocWorldWharf and WC3PocBackground[i] == 0 and WC3PocCouncilRounds < 3 and WC3Poc_WorldActorAllowed(p, site, actor)
 endfunction
 
+// A moored visitor can consult the working yard through the wharf. This
+// finds the actual registered yard for that same port, not a new service.
+function WC3Poc_WorldServiceYardSite takes player p, integer port, unit actor returns integer
+    local integer n = 1
+    local integer i = GetPlayerId(p)
+    local boolean commissioned = false
+    if i < 0 or i >= 12 or actor == null or GetOwningPlayer(actor) != p or not WC3Poc_UsesBerth(actor) or port <= 0 or not WC3Poc_PoliticalTradeOpen(p, port) then
+        return 0
+    endif
+    loop
+        exitwhen n > 6 or commissioned
+        set commissioned = WC3PocShip[i * 8 + n] == actor
+        set n = n + 1
+    endloop
+    // Original ships have a tighter 120-unit repair berth than the general
+    // wharf. Do not offer a paid service outside that actual berth.
+    if not commissioned and not WC3Poc_OriginalShipAtBerth(p, actor, port) then
+        return 0
+    endif
+    set n = 1
+    loop
+        exitwhen n > WC3PocWorldCount
+        if WC3PocWorldPort[n] == port and WC3PocWorldRole[n] == WC3PocWorldYard and WC3Poc_WorldActorAllowed(p, n, actor) then
+            return n
+        endif
+        set n = n + 1
+    endloop
+    return 0
+endfunction
+
 function WC3Poc_WorldSiteView takes player p, integer i, integer site, unit actor returns nothing
     local integer role = WC3PocWorldRole[site]
     local integer port = WC3PocWorldPort[site]
     local integer n = 0
     local dialog page = WC3PocWorldContextPage[i]
+    local unit yardHull = null
+    local integer yardSite = 0
     call WC3Poc_UiDialogClear(page)
     loop
         exitwhen n > 15
@@ -182,6 +283,8 @@ function WC3Poc_WorldSiteView takes player p, integer i, integer site, unit acto
     endloop
     set WC3PocWorldContextSite[i] = site
     set WC3PocWorldContextActor[i] = actor
+    set WC3PocWorldContextYardHull[i] = null
+    set WC3PocWorldContextYardSite[i] = 0
     call WC3Poc_UiDialogTitle(page, WC3PocPortName[port] + " | " + WC3PocWorldName[site])
     if role == WC3PocWorldWharf then
         if WC3PocCargoUsed[i] <= 0 or WC3PocCarrier[i] == actor then
@@ -198,6 +301,23 @@ function WC3Poc_WorldSiteView takes player p, integer i, integer site, unit acto
             call WC3Poc_WorldActionAdd(i, 15, "Starter contracts")
         endif
         call WC3Poc_WorldActionAdd(i, 5, "Charts and clues")
+        call WC3Poc_WorldActionAdd(i, 6, "Widen camera view")
+        // Cargo stays assigned to its own hull. A separate last-selected
+        // ship may be serviced without borrowing or selling the carrier's cargo.
+        set yardHull = WC3PocWorldSelectedShip[i]
+        if yardHull == null or not WC3Poc_WorldActorAllowed(p, site, yardHull) then
+            set yardHull = actor
+        endif
+        set yardSite = WC3Poc_WorldServiceYardSite(p, port, yardHull)
+        if yardSite == 0 and yardHull != actor then
+            set yardHull = actor
+            set yardSite = WC3Poc_WorldServiceYardSite(p, port, actor)
+        endif
+        if yardSite > 0 then
+            set WC3PocWorldContextYardHull[i] = yardHull
+            set WC3PocWorldContextYardSite[i] = yardSite
+            call WC3Poc_WorldActionAdd(i, 7, "This ship's yard service" + " | " + GetUnitName(yardHull))
+        endif
         if WC3Poc_WorldOriginReady(p, i, site, actor) then
             call WC3Poc_WorldActionAdd(i, 13, "Choose a starting background")
         endif
@@ -215,6 +335,9 @@ function WC3Poc_WorldSiteView takes player p, integer i, integer site, unit acto
     elseif role == WC3PocWorldCouncil then
         call WC3Poc_WorldActionAdd(i, 8, "Port council and treasury")
         call WC3Poc_WorldActionAdd(i, 9, "Diplomacy and commissions")
+        if i < 6 then
+            call WC3Poc_WorldActionAdd(i, 10, "Original faction relations")
+        endif
         call WC3Poc_WorldActionAdd(i, 11, "Campaign supply and orders")
         call WC3Poc_WorldActionAdd(i, 13, "Faith and community")
         if WC3Poc_CountryCommendationPort(i, WC3Poc_OriginalSponsor(i)) == port then
@@ -228,6 +351,7 @@ function WC3Poc_WorldSiteView takes player p, integer i, integer site, unit acto
     endif
     call WC3Poc_WorldActionAdd(i, 0, "Back to the map")
     call WC3Poc_UiDisplay(p, page, true)
+    set yardHull = null
     set page = null
 endfunction
 
@@ -282,7 +406,7 @@ function WC3Poc_WorldHelmSlot takes player p, integer i, unit actor returns inte
         endif
         set n = n + 1
     endloop
-    if WC3Poc_OriginalShipAtBerth(p, actor, WC3Poc_ExactVesselPort(p, actor)) then
+    if WC3Poc_ImportOriginalEscortActive(i, actor) or WC3Poc_OriginalShipAtBerth(p, actor, WC3Poc_ExactVesselPort(p, actor)) then
         return 7
     endif
     return 0
@@ -290,18 +414,23 @@ endfunction
 
 function WC3Poc_WorldHelmOpen takes player p, integer i, unit actor returns boolean
     local integer slot = WC3Poc_WorldHelmSlot(p, i, actor)
+    local integer view = 0
     if slot == 0 then
         return false
     endif
-    if slot == 7 and not WC3Poc_OriginalShipDock(p, actor, WC3Poc_ExactVesselPort(p, actor)) then
-        return false
+    if slot == 7 then
+        if WC3Poc_ImportOriginalEscortActive(i, actor) then
+            set view = 3
+        elseif not WC3Poc_OriginalShipDock(p, actor, WC3Poc_ExactVesselPort(p, actor)) then
+            return false
+        endif
     endif
     set WC3PocWorldBoundSite[i] = 0
     set WC3PocWorldBoundActor[i] = null
     set WC3PocWorldBoundCompany[i] = null
     set WC3PocWorldBoundVessel[i] = actor
     set WC3PocShipSelected[i] = i * 8 + slot
-    call WC3Poc_DockShow(p, i, slot, 0)
+    call WC3Poc_DockShow(p, i, slot, view)
     return true
 endfunction
 
@@ -335,18 +464,13 @@ function WC3Poc_StarterSailingLead takes player p, integer i, unit ship returns 
 endfunction
 
 // Keep the original hull's real inventory, passengers and voyage state.
-function WC3Poc_StarterHullAction takes player p, integer i, unit ship returns boolean
-    local integer slot = 0
+function WC3Poc_WorldHullReport takes player p, integer i, unit ship returns boolean
     local integer n = 0
     local integer size = 0
     local integer stock = 0
     local item cargo = null
-    if i < 0 or i >= 6 or GetPlayerId(p) != i or ship == null or ship != WC3PocStarterHull[i] or GetOwningPlayer(ship) != p or not WC3Poc_PortVisitorValid(ship) or not WC3Poc_UsesBerth(ship) or IsUnitType(ship, UNIT_TYPE_HERO) then
+    if i < 0 or i >= 12 or GetPlayerId(p) != i or ship == null or GetOwningPlayer(ship) != p or not WC3Poc_PortVisitorValid(ship) or not WC3Poc_UsesBerth(ship) or IsUnitType(ship, UNIT_TYPE_HERO) then
         return false
-    endif
-    set slot = WC3Poc_WorldHelmSlot(p, i, ship)
-    if slot == 7 and WC3Poc_WorldHelmOpen(p, i, ship) then
-        return true
     endif
     call WC3Poc_Say(p, GetUnitName(ship) + " | " + "Hull condition " + I2S(R2I(GetWidgetLife(ship))) + "/" + I2S(BlzGetUnitMaxHP(ship)))
     set stock = WC3Poc_OriginalShipPhysicalLots(ship)
@@ -366,10 +490,28 @@ function WC3Poc_StarterHullAction takes player p, integer i, unit ship returns b
         call WC3Poc_Manifest(p)
     else
         call WC3Poc_Say(p, "This ship has no freight on its manifest.")
-        call WC3Poc_StarterSailingLead(p, i, ship)
+        if i < 6 and ship == WC3PocStarterHull[i] then
+            call WC3Poc_StarterSailingLead(p, i, ship)
+        endif
     endif
     set cargo = null
     return true
+endfunction
+
+// The existing contextual prompt may inspect a sailing hull without
+// granting a berth, order, repair or freight transaction.
+function WC3Poc_WorldHullReadReady takes player p, integer i, unit ship returns boolean
+    return i >= 0 and i < 12 and GetPlayerId(p) == i and WC3PocCivicSelectionCount[i] == 1 and WC3PocCivicWoodActor[i] == ship and ship != null and GetOwningPlayer(ship) == p and WC3Poc_PortVisitorValid(ship) and WC3Poc_UsesBerth(ship) and not IsUnitType(ship, UNIT_TYPE_HERO)
+endfunction
+
+function WC3Poc_StarterHullAction takes player p, integer i, unit ship returns boolean
+    if i < 0 or i >= 6 or GetPlayerId(p) != i or ship == null or ship != WC3PocStarterHull[i] or GetOwningPlayer(ship) != p or not WC3Poc_PortVisitorValid(ship) or not WC3Poc_UsesBerth(ship) or IsUnitType(ship, UNIT_TYPE_HERO) then
+        return false
+    endif
+    if WC3Poc_WorldHelmSlot(p, i, ship) == 7 and WC3Poc_WorldHelmOpen(p, i, ship) then
+        return true
+    endif
+    return WC3Poc_WorldHullReport(p, i, ship)
 endfunction
 
 function WC3Poc_StarterHullCast takes nothing returns nothing
@@ -413,6 +555,8 @@ function WC3Poc_WorldAction takes player p, integer i, integer action returns bo
     local integer port = WC3PocWorldPort[site]
     local integer role = WC3PocWorldRole[site]
     local unit actor = WC3PocWorldContextActor[i]
+    local unit yardHull = null
+    local integer yardSite = 0
     if not WC3Poc_WorldActorAllowed(p, site, actor) then
         set actor = null
         return false
@@ -420,6 +564,24 @@ function WC3Poc_WorldAction takes player p, integer i, integer action returns bo
     if action == 0 then
         set actor = null
         return true
+    elseif role == WC3PocWorldWharf and action == 6 and WC3Poc_LocalPort(p) == port then
+        call WC3Poc_OriginalCameraReset(p)
+    elseif role == WC3PocWorldWharf and action == 7 then
+        set yardHull = WC3PocWorldContextYardHull[i]
+        set yardSite = WC3PocWorldContextYardSite[i]
+        if yardHull == null or yardSite <= 0 or WC3PocWorldBoundSite[i] != site or WC3PocWorldBoundActor[i] != actor or WC3PocCivicSelectionCount[i] != 1 or (WC3PocCivicWoodActor[i] != WC3PocWorldSite[site] and WC3PocCivicWoodActor[i] != yardHull) or not WC3Poc_WorldActorAllowed(p, site, yardHull) or WC3Poc_WorldServiceYardSite(p, port, yardHull) != yardSite then
+            set yardHull = null
+            set actor = null
+            return false
+        endif
+        set WC3PocWorldBoundActor[i] = yardHull
+        if not WC3Poc_WorldDockVessel(p, i, port, yardHull) then
+            set WC3PocWorldBoundActor[i] = actor
+            set yardHull = null
+            set actor = null
+            return false
+        endif
+        set yardHull = null
     elseif role == WC3PocWorldWharf and action == 13 then
         if WC3PocWorldBoundSite[i] != site or WC3PocWorldBoundActor[i] != actor or not WC3Poc_WorldOriginReady(p, i, site, actor) then
             set actor = null
@@ -432,7 +594,7 @@ function WC3Poc_WorldAction takes player p, integer i, integer action returns bo
             set actor = null
             return false
         endif
-        if WC3Poc_WorldActorAllowed(p, site, WC3PocExploreScout[i]) then
+        if (WC3PocCivicWoodActor[i] == WC3PocWorldSite[site] or WC3PocCivicWoodActor[i] == WC3PocExploreScout[i]) and WC3Poc_WorldActorAllowed(p, site, WC3PocExploreScout[i]) then
             set WC3PocWorldBoundActor[i] = WC3PocExploreScout[i]
         endif
         call WC3Poc_ChartMenuShow(p, i, false)
@@ -484,10 +646,14 @@ function WC3Poc_WorldAction takes player p, integer i, integer action returns bo
             call WC3Poc_CouncilMenuShow(p, i, 0, 0)
         elseif action == 9 then
             call WC3Poc_DiplomacyShow(p, i, 0)
+        elseif action == 10 and i < 6 then
+            set WC3PocDiplomacyOriginSite[i] = site
+            set WC3PocDiplomacyOriginActor[i] = actor
+            call WC3Poc_DiplomacyShow(p, i, 63)
         elseif action == 11 then
             call WC3Poc_CompanyMenuShow(p, i, 0, 0)
         elseif action == 13 then
-            call WC3Poc_FaithMenuShow(p, i, 0, port)
+            call WC3Poc_ResearchMenuShow(p, i, -10)
         elseif action == 14 and WC3Poc_CountryCommendationPort(i, WC3Poc_OriginalSponsor(i)) == port then
             call WC3Poc_RecordsShow(p, i, 5, 1)
         else
@@ -520,7 +686,9 @@ function WC3Poc_WorldRoute takes nothing returns nothing
                     set sibling = sibling + 1
                 endloop
                 call WC3Poc_UiDisplay(p, WC3PocWorldContextPage[i], false)
-                if WC3PocWorldContextSite[i] != WC3PocWorldBoundSite[i] or WC3PocWorldContextActor[i] != WC3PocWorldBoundActor[i] or not WC3Poc_WorldAction(p, i, n) then
+                // Selection can change between a click and the next prompt tick.
+                // Revalidate it synchronously before any child page is opened.
+                if WC3PocWorldContextSite[i] <= 0 or WC3PocCivicSelectionCount[i] != 1 or (WC3PocCivicWoodActor[i] != WC3PocWorldContextActor[i] and WC3PocCivicWoodActor[i] != WC3PocWorldSite[WC3PocWorldContextSite[i]]) or WC3PocWorldContextSite[i] != WC3PocWorldBoundSite[i] or WC3PocWorldContextActor[i] != WC3PocWorldBoundActor[i] or not WC3Poc_WorldActorAllowed(p, WC3PocWorldContextSite[i], WC3PocWorldContextActor[i]) or not WC3Poc_WorldAction(p, i, n) then
                     call WC3Poc_Say(p, "Return to this site with your original traveler or ship.")
                 endif
                 exitwhen true
@@ -532,7 +700,7 @@ function WC3Poc_WorldRoute takes nothing returns nothing
     set selected = null
 endfunction
 
-function WC3Poc_InspectOriginalBank takes player p, unit actor, unit bank returns boolean
+function WC3Poc_OriginalBankReady takes player p, unit actor, unit bank returns boolean
     local integer i = GetPlayerId(p)
     local real dx = 0.0
     local real dy = 0.0
@@ -541,7 +709,11 @@ function WC3Poc_InspectOriginalBank takes player p, unit actor, unit bank return
     endif
     set dx = GetUnitX(actor) - GetUnitX(bank)
     set dy = GetUnitY(actor) - GetUnitY(bank)
-    if dx * dx + dy * dy > 50176.0 then
+    return dx * dx + dy * dy <= 50176.0
+endfunction
+
+function WC3Poc_InspectOriginalBank takes player p, unit actor, unit bank returns boolean
+    if not WC3Poc_OriginalBankReady(p, actor, bank) then
         return false
     endif
     // The bank's stock and original handlers still perform every transfer.
@@ -589,6 +761,7 @@ function WC3Poc_StarterCaptainLead takes player p, integer i, unit captain retur
     local integer port = 0
     local unit contact = null
     local integer site = 0
+    local integer vendor = 1
     if i < 0 or i >= 6 or GetPlayerId(p) != i or WC3PocStarterCaptainLeadSeen[i] or not WC3PocWorldLive or WC3PocCurrentBranch[i] != 0 or captain == null or captain != WC3PocStarterCaptain[i] or GetOwningPlayer(captain) != p or not WC3Poc_PortVisitorValid(captain) then
         return
     endif
@@ -601,13 +774,27 @@ function WC3Poc_StarterCaptainLead takes player p, integer i, unit captain retur
     if site > 0 and WC3PocWorldRole[site] == WC3PocWorldQuest and WC3PocWorldPort[site] == port then
         call PingMinimapForPlayer(p, GetUnitX(contact), GetUnitY(contact), 5.0)
         call WC3Poc_Say(p, WC3PocPortName[port] + " | " + WC3PocWorldName[site] + ": " + "Bring your captain to the marked contact for local work.")
+        // The first actual port can also point the hero to its outfitter.
+        // Keep the quest marker; this is a local direction, not a purchase.
+        if WC3Poc_PoliticalTradeOpen(p, port) then
+            loop
+                exitwhen vendor > WC3PocWorldCount
+                if WC3PocWorldRole[vendor] == WC3PocWorldOutfitter and WC3PocWorldPort[vendor] == port and WC3Poc_WorldSiteAt(WC3PocWorldSite[vendor]) == vendor then
+                    call WC3Poc_Say(p, WC3PocWorldName[vendor] + ": " + "Visit the nearby outfitter with this captain to buy and enlarge travel bags.")
+                    exitwhen true
+                endif
+                set vendor = vendor + 1
+            endloop
+        endif
         set WC3PocStarterCaptainLeadSeen[i] = true
     endif
     set contact = null
 endfunction
 
-// A captain can reach a port without another selection event. Recheck only
-// captains that have been selected, independently of the contextual frame.
+// The original choice can create a starter hull before service selection
+// hooks exist. Pin its first real wharf once it appears at the inherited
+// origin; the same lead is shared with manual selection. Ashore guidance
+// remains tied to the selected original captain.
 function WC3Poc_StarterArrivalTick takes nothing returns nothing
     local integer i = 0
     if not WC3PocWorldLive then
@@ -615,6 +802,9 @@ function WC3Poc_StarterArrivalTick takes nothing returns nothing
     endif
     loop
         exitwhen i >= 6
+        if not WC3PocStarterLeadSeen[i] and WC3PocStarterHull[i] != null and WC3PocCurrentBranch[i] == 0 then
+            call WC3Poc_StarterSelectionLead(Player(i), i, WC3PocStarterHull[i])
+        endif
         if not WC3PocStarterCaptainLeadSeen[i] and WC3PocStarterCaptain[i] != null and WC3PocWorldSelectedHero[i] == WC3PocStarterCaptain[i] then
             call WC3Poc_StarterCaptainLead(Player(i), i, WC3PocStarterCaptain[i])
         endif
@@ -627,6 +817,7 @@ function WC3Poc_WorldSelect takes nothing returns nothing
     local integer i = GetPlayerId(p)
     local unit target = GetTriggerUnit()
     local integer site = WC3Poc_WorldSiteAt(target)
+    local unit visitor = null
     if i >= 0 and i < 12 then
         // Native selection is still available while a contact panel is open.
         // Leaving the contact or its visitor should close that panel without
@@ -634,7 +825,21 @@ function WC3Poc_WorldSelect takes nothing returns nothing
         if WC3PocWorldContextPage[i] != null and WC3PocUiPage[i] == WC3PocWorldContextPage[i] and target != WC3PocWorldContextActor[i] and target != WC3PocWorldSite[WC3PocWorldContextSite[i]] then
             call WC3Poc_UiDisplay(p, WC3PocWorldContextPage[i], false)
         endif
-        if site <= 0 and target != null and GetOwningPlayer(target) == p then
+        // Selecting the actual contact at reachable distance can open its
+        // local choices directly. Never open over a logbook or another view;
+        // distant/multiple selection only offers normal map selection.
+        if site > 0 and WC3PocWorldLive and WC3PocCivicSelectionCount[i] == 1 and WC3PocCivicWoodActor[i] == target and WC3PocUiPage[i] == null then
+            set visitor = WC3Poc_WorldSelectActor(p, site)
+            if visitor != null then
+                call WC3Poc_WorldOpen(p, site, visitor)
+            endif
+        elseif site <= 0 and target != null and GetOwningPlayer(target) == p then
+            if WC3PocWorldMarketInspect then
+                set WC3PocWorldSelectedMarketVisitor[i] = null
+                if WC3PocCivicSelectionCount[i] == 1 and WC3PocCivicWoodActor[i] == target and WC3Poc_PortVisitorValid(target) and UnitInventorySize(target) > 0 then
+                    set WC3PocWorldSelectedMarketVisitor[i] = target
+                endif
+            endif
             if WC3Poc_UsesBerth(target) then
                 set WC3PocWorldSelectedShip[i] = target
                 call WC3Poc_StarterSelectionLead(p, i, target)
@@ -644,8 +849,44 @@ function WC3Poc_WorldSelect takes nothing returns nothing
             endif
         endif
     endif
+    set visitor = null
     set target = null
     set p = null
+endfunction
+
+// A contact page is a live visit, not an enduring menu. Deselecting,
+// losing or moving the visitor, losing the site, or rebinding authority
+// closes only that player's context and invalidates its advertised actions.
+function WC3Poc_WorldMaintainContext takes player p, integer i returns nothing
+    local integer site = WC3PocWorldContextSite[i]
+    local unit actor = WC3PocWorldContextActor[i]
+    local unit selected = WC3PocCivicWoodActor[i]
+    local integer n = 0
+    if WC3PocWorldContextPage[i] != null and WC3PocUiPage[i] == WC3PocWorldContextPage[i] then
+        if site <= 0 or WC3PocCivicSelectionCount[i] != 1 or (selected != actor and selected != WC3PocWorldSite[site]) or WC3PocWorldBoundSite[i] != site or WC3PocWorldBoundActor[i] != actor or not WC3Poc_WorldActorAllowed(p, site, actor) then
+            loop
+                exitwhen n > 15
+                set WC3PocWorldContextAction[i * 16 + n] = null
+                set n = n + 1
+            endloop
+            set WC3PocWorldContextSite[i] = 0
+            set WC3PocWorldContextActor[i] = null
+            call WC3Poc_UiDisplay(p, WC3PocWorldContextPage[i], false)
+        endif
+    endif
+    // The local visit continues through its transaction pages. Close an
+    // abandoned service rather than leaving a misleading, unusable price list.
+    if WC3Poc_LocalServicePageExpired(p, i, WC3PocUiPage[i]) then
+        call WC3Poc_UiDisplay(p, WC3PocUiPage[i], false)
+    endif
+    set actor = null
+    set selected = null
+endfunction
+
+// Read-only personal notes on the actual selected living hero. Never open
+// automatically, and never bind services or mutate the original captain.
+function WC3Poc_WorldJournalReady takes player p, integer i, unit actor returns boolean
+    return i >= 0 and i < 12 and GetPlayerId(p) == i and not WC3PocInvViewVisible[i] and WC3PocCivicSelectionCount[i] == 1 and WC3PocCivicWoodActor[i] == actor and WC3Poc_CrewAlive(actor, p) and IsUnitType(actor, UNIT_TYPE_HERO) and not IsUnitHidden(actor) and not IsUnitLoaded(actor) and not IsUnitIllusion(actor)
 endfunction
 
 function WC3Poc_WorldUpdatePrompt takes nothing returns nothing
@@ -653,38 +894,61 @@ function WC3Poc_WorldUpdatePrompt takes nothing returns nothing
     local player p = null
     local unit actor = null
     local integer site = 0
+    local integer kind = 0
     local string label = ""
-    if WC3PocWorldPrompt == null or not WC3PocWorldLive then
+    if not WC3PocWorldLive then
         return
     endif
     loop
         exitwhen i >= 12
         set p = Player(i)
+        call WC3Poc_WorldMaintainContext(p, i)
         set actor = WC3PocCivicWoodActor[i]
         set label = ""
-        if WC3PocCivicSelectionCount[i] == 1 and actor != null then
+        set kind = 0
+        set WC3PocWorldPromptBankVisitor[i] = null
+        set WC3PocWorldPromptMarketVisitor[i] = null
+        if WC3PocWorldPrompt != null and WC3PocCivicSelectionCount[i] == 1 and actor != null then
             set site = WC3Poc_WorldSiteAt(actor)
             if site > 0 then
                 set label = WC3PocWorldName[site]
+                set kind = 1
+            elseif WC3Poc_OriginalBankReady(p, WC3PocWorldSelectedHero[i], actor) then
+                set label = "Bank statement"
+                set kind = 6
+                set WC3PocWorldPromptBankVisitor[i] = WC3PocWorldSelectedHero[i]
+            elseif WC3PocWorldMarketInspect and WC3Poc_LegacyMarketReady(p, WC3PocWorldSelectedMarketVisitor[i], actor) then
+                set label = "Market quote"
+                set kind = 7
+                set WC3PocWorldPromptMarketVisitor[i] = WC3PocWorldSelectedMarketVisitor[i]
             elseif WC3Poc_OldClueForHero(p, i, actor) > 0 then
                 set label = "Reply here"
-            elseif WC3Poc_WorldHelmSlot(p, i, actor) > 0 then
+                set kind = 2
+            elseif WC3Poc_WorldHelmSlot(p, i, actor) > 0 or WC3Poc_WorldHullReadReady(p, i, actor) then
                 set label = "This ship"
+                set kind = 3
             elseif WC3Poc_WorldCompanySlot(p, i, actor) > 0 then
                 set label = "This company"
+                set kind = 4
+            elseif WC3Poc_WorldJournalReady(p, i, actor) then
+                set label = "Captain's journal"
+                set kind = 5
             endif
         endif
         // Snapshot the actor offered by this label on every peer. A click
         // arriving before the next refresh must not open a different actor.
         set WC3PocWorldPromptActor[i] = null
+        set WC3PocWorldPromptKind[i] = kind
         if label != "" then
             set WC3PocWorldPromptActor[i] = actor
         endif
-        if GetLocalPlayer() == p then
-            if label != "" then
-                call BlzFrameSetText(WC3PocWorldPrompt, label)
+        if WC3PocWorldPrompt != null then
+            if GetLocalPlayer() == p then
+                if label != "" then
+                    call BlzFrameSetText(WC3PocWorldPrompt, label)
+                endif
+                call BlzFrameSetVisible(WC3PocWorldPrompt, label != "")
             endif
-            call BlzFrameSetVisible(WC3PocWorldPrompt, label != "")
         endif
         set i = i + 1
     endloop
@@ -700,7 +964,7 @@ function WC3Poc_WorldPromptClick takes nothing returns nothing
     local integer reply = 0
     if i >= 0 and i < 12 and WC3PocWorldLive and WC3PocCivicSelectionCount[i] == 1 and WC3PocWorldPromptActor[i] != null and WC3PocWorldPromptActor[i] == WC3PocCivicWoodActor[i] and BlzGetTriggerFrame() == WC3PocWorldPrompt then
         set site = WC3Poc_WorldSiteAt(WC3PocCivicWoodActor[i])
-        if site > 0 then
+        if WC3PocWorldPromptKind[i] == 1 and site > 0 then
             set traveler = WC3Poc_WorldSelectActor(p, site)
             if not WC3Poc_WorldOpen(p, site, traveler) then
                 if WC3PocWorldRole[site] == WC3PocWorldOutfitter then
@@ -709,13 +973,23 @@ function WC3Poc_WorldPromptClick takes nothing returns nothing
                     call WC3Poc_Say(p, "Bring your captain or the assigned ship to this location first.")
                 endif
             endif
-        else
+        elseif WC3PocWorldPromptKind[i] == 2 and site == 0 then
             set reply = WC3Poc_OldClueForHero(p, i, WC3PocCivicWoodActor[i])
             if reply > 0 then
                 call WC3Poc_OldClueShow(p, i, reply)
-            elseif not WC3Poc_WorldHelmOpen(p, i, WC3PocCivicWoodActor[i]) then
-                call WC3Poc_WorldCompanyOpen(p, i, WC3PocCivicWoodActor[i])
             endif
+        elseif WC3PocWorldPromptKind[i] == 3 and site == 0 then
+            if not WC3Poc_WorldHelmOpen(p, i, WC3PocCivicWoodActor[i]) and WC3Poc_WorldHullReadReady(p, i, WC3PocCivicWoodActor[i]) then
+                call WC3Poc_WorldHullReport(p, i, WC3PocCivicWoodActor[i])
+            endif
+        elseif WC3PocWorldPromptKind[i] == 4 and site == 0 then
+            call WC3Poc_WorldCompanyOpen(p, i, WC3PocCivicWoodActor[i])
+        elseif WC3PocWorldPromptKind[i] == 6 and site == 0 and WC3PocWorldPromptBankVisitor[i] != null and WC3PocWorldPromptBankVisitor[i] == WC3PocWorldSelectedHero[i] then
+            call WC3Poc_InspectOriginalBank(p, WC3PocWorldPromptBankVisitor[i], WC3PocCivicWoodActor[i])
+        elseif WC3PocWorldPromptKind[i] == 7 and site == 0 and WC3PocWorldMarketInspect and WC3PocWorldPromptMarketVisitor[i] != null and WC3PocWorldPromptMarketVisitor[i] == WC3PocWorldSelectedMarketVisitor[i] then
+            call WC3Poc_InspectLegacyMarket(p, WC3PocWorldPromptMarketVisitor[i], WC3PocCivicWoodActor[i])
+        elseif WC3PocWorldPromptKind[i] == 5 and site == 0 and WC3Poc_WorldJournalReady(p, i, WC3PocCivicWoodActor[i]) and WC3Poc_OldClueForHero(p, i, WC3PocCivicWoodActor[i]) == 0 then
+            call WC3Poc_RecordsShow(p, i, 0, 1)
         endif
     endif
     set traveler = null
@@ -832,15 +1106,18 @@ function WC3Poc_WorldServicesInit takes nothing returns nothing
         call BlzFrameSetAbsPoint(WC3PocWorldPrompt, FRAMEPOINT_BOTTOM, 0.413, 0.159)
         call BlzFrameSetSize(WC3PocWorldPrompt, 0.19, 0.034)
         call BlzFrameSetVisible(WC3PocWorldPrompt, false)
-        if BlzTriggerRegisterFrameEvent(use, WC3PocWorldPrompt, FRAMEEVENT_CONTROL_CLICK) != null and TriggerAddAction(use, function WC3Poc_WorldPromptClick) != null then
-            call TimerStart(CreateTimer(), 0.25, true, function WC3Poc_WorldUpdatePrompt)
-        else
+        if BlzTriggerRegisterFrameEvent(use, WC3PocWorldPrompt, FRAMEEVENT_CONTROL_CLICK) == null or TriggerAddAction(use, function WC3Poc_WorldPromptClick) == null then
             call BlzDestroyFrame(WC3PocWorldPrompt)
             set WC3PocWorldPrompt = null
         endif
     endif
     if WC3PocWorldPrompt == null and use != null then
         call DestroyTrigger(use)
+    endif
+    // Even if the optional prompt frame fails, direct contact pages still
+    // need to expire when their exact visitor leaves or selection changes.
+    if WC3PocWorldLive then
+        call TimerStart(CreateTimer(), 0.25, true, function WC3Poc_WorldUpdatePrompt)
     endif
     loop
         exitwhen i >= 12

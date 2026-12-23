@@ -32,8 +32,12 @@ class LegacyPhysicalFreight(unittest.TestCase):
         self.inventory.extend(["rice crate"]*3)
         self.assertEqual(hold(0,"legacy hull"),10)
 
-    def test_other_units_keep_existing_capacity_and_only_owner_can_bind_legacy_hull(self):
+    def test_commissioned_and_original_hulls_share_physical_cargo_capacity(self):
         hold=self.env["WC3Poc_HoldCapacity"]
+        self.assertEqual(hold(0,"new packet"),9)
+        self.assertEqual(hold(0,"new junk"),22)
+        self.assertEqual(hold(0,"legacy hull"),9)
+        self.inventory.clear()
         self.assertEqual(hold(0,"new packet"),12)
         self.assertEqual(hold(0,"new junk"),25)
         self.assertEqual(hold(0,"captain"),12)

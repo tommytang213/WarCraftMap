@@ -73,7 +73,9 @@ function WC3Poc_CivicStudy takes player p, integer port returns nothing
     local integer n = WC3PocCivicSchool[port]
     local integer usual = WC3Poc_CivicStudyPrice(p, n)
     local integer gold = WC3Poc_CivicStudyLocalPrice(p, n, port)
-    if n == 0 then
+    if not WC3Poc_SchoolVisitReady(p, i, port) then
+        call WC3Poc_Say(p, "Use the listed school in an open harbor.")
+    elseif n == 0 then
         call WC3Poc_Say(p, "This council does not host a research institution.")
     elseif WC3PocResearchStage[i] >= n then
         call WC3Poc_Say(p, WC3PocTechTitle[n] + " is already funded.")
@@ -170,18 +172,41 @@ function WC3Poc_CivicRebuild takes player p, integer port returns nothing
     endif
 endfunction
 
-function WC3Poc_CivicSelectedTimber takes player p, integer i, integer port returns item
+// A council click selects the building, not the exact visiting unit.
+// Use the same current-visitor check as every other localized service.
+function WC3Poc_CivicTimberActor takes player p, integer i, integer port returns unit
     local unit carrier = WC3PocCivicWoodActor[i]
+    local integer site = WC3PocWorldBoundSite[i]
+    if i != GetPlayerId(p) or WC3PocCivicSelectionCount[i] != 1 then
+        set carrier = null
+        return null
+    endif
+    if site > 0 then
+        if WC3PocWorldRole[site] != WC3PocWorldCouncil or WC3PocWorldBoundCompany[i] != null or WC3PocWorldBoundVessel[i] != null or WC3Poc_LocalPort(p) != port then
+            set carrier = null
+            return null
+        endif
+        set carrier = WC3PocWorldBoundActor[i]
+    endif
+    if carrier == null or GetOwningPlayer(carrier) != p or GetUnitTypeId(carrier) == 0 or GetWidgetLife(carrier) <= 0.405 or WC3Poc_FindPortMatching(p, carrier, port) != port then
+        set carrier = null
+        return null
+    endif
+    return carrier
+endfunction
+
+function WC3Poc_CivicSelectedTimber takes player p, integer i, integer port returns item
+    local unit carrier = WC3Poc_CivicTimberActor(p, i, port)
     local item wood = null
     local integer slot = 0
-    if WC3PocCivicSelectionCount[i] != 1 or carrier == null or GetOwningPlayer(carrier) != p or GetUnitTypeId(carrier) == 0 or GetWidgetLife(carrier) <= 0.405 or WC3Poc_FindPortMatching(p, carrier, port) != port then
+    if carrier == null then
         set carrier = null
         return null
     endif
     loop
         exitwhen slot >= UnitInventorySize(carrier)
         set wood = UnitItemInSlot(carrier, slot)
-        exitwhen wood != null and GetItemTypeId(wood) == 'I014' and GetItemCharges(wood) <= 1
+        exitwhen wood != null and GetItemTypeId(wood) == 'I00H' and GetItemCharges(wood) <= 1
         set wood = null
         set slot = slot + 1
     endloop
@@ -193,8 +218,8 @@ function WC3Poc_CivicRebuildWoodExact takes player p, integer port, unit actor, 
     local integer i = GetPlayerId(p)
     if not WC3Poc_CivicCanRebuild(p, port) then
         call WC3Poc_Say(p, "Early reconstruction needs the steward, disrupted works, open services and no active blockade.")
-    elseif actor == null or actor != WC3PocCivicWoodActor[i] or exact == null or exact != WC3Poc_CivicSelectedTimber(p, i, port) then
-        call WC3Poc_Say(p, "No single original timber item in your selected unit's bag. Ledger freight is not accepted here.")
+    elseif actor == null or actor != WC3Poc_CivicTimberActor(p, i, port) or exact == null or exact != WC3Poc_CivicSelectedTimber(p, i, port) then
+        call WC3Poc_Say(p, "The current visitor has no single original timber item. Ledger freight is not accepted here.")
     elseif WC3Poc_StoryCost(p, 35, 6) then
         call RemoveItem(exact)
         set WC3PocPortRepairUntil[port] = WC3PocCouncilRounds
@@ -206,7 +231,7 @@ endfunction
 
 function WC3Poc_CivicRebuildWood takes player p, integer port returns nothing
     local integer i = GetPlayerId(p)
-    call WC3Poc_CivicRebuildWoodExact(p, port, WC3PocCivicWoodActor[i], WC3Poc_CivicSelectedTimber(p, i, port))
+    call WC3Poc_CivicRebuildWoodExact(p, port, WC3Poc_CivicTimberActor(p, i, port), WC3Poc_CivicSelectedTimber(p, i, port))
 endfunction
 
 function WC3Poc_CivicRebuildStore takes player p, integer port returns nothing

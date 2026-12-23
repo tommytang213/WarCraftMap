@@ -27,6 +27,10 @@ class ImportTrafficTests(unittest.TestCase):
             self.s["WC3Poc"+k].update(value)
         self.present, self.x, self.order, self.removes = False, -1000.0, True, 0
         self.escort_x=-1000.0
+        self.escort_raw = 1
+        self.escort_owner = 0
+        self.at_berth = True
+        self.changed = "escort"
         self.raider_life=330.0
         self.raider_spawns=0
         self.raider_removals=0
@@ -40,7 +44,8 @@ class ImportTrafficTests(unittest.TestCase):
         self.s["WC3PocImportCount"]=1
         self.s.update(
             WC3PocCouncilRounds=7, Player=int, PLAYER_NEUTRAL_PASSIVE=15, PLAYER_NEUTRAL_AGGRESSIVE=12, IMaxBJ=max, PATHING_TYPE_FLOATABILITY=0,
-            GetUnitTypeId=lambda u: 1 if self.present or u in ("escort", "raider") else 0, GetOwningPlayer=lambda u: 0 if u == "escort" else 12 if u == "raider" else 15,
+            GetUnitTypeId=lambda u: self.escort_raw if u == "escort" else 1 if self.present or u == "raider" else 0, GetOwningPlayer=lambda u: self.escort_owner if u == "escort" else 12 if u == "raider" else 15,
+            GetTriggerUnit=lambda: self.changed, WC3Poc_OriginalShipAtBerth=lambda *_: self.at_berth,
             GetWidgetLife=lambda u: self.raider_life if u == "raider" else 100.0, IsUnitHidden=lambda _: False, IsUnitLoaded=lambda _: False,
             IsTerrainPathable=lambda *_: False, I2S=str, CreateUnit=self.create, RemoveUnit=self.remove,
             IssuePointOrder=lambda *_: self.order, SetUnitAcquireRange=lambda *_: None,
@@ -54,9 +59,9 @@ class ImportTrafficTests(unittest.TestCase):
             WC3Poc_Say=lambda *_: None, WC3Poc_FindPortMatching=lambda p,u,n: n if p==0 else 0,
             WC3Poc_PoliticalTradeOpen=lambda *_: True,
         )
-        run_functions(self.s, [(SRC.with_name("ports.j"), "WC3Poc_ConvoyRiskCutoff")])
+        run_functions(self.s, [(SRC.with_name("ports.j"), "WC3Poc_ConvoyRiskCutoff"), (SRC.with_name("naval.j"), "WC3Poc_OriginalWarship")])
         run_functions(self.s, [(SRC, "WC3Poc_" + n) for n in
-                               ("ImportOpen", "ImportLive", "ImportClose", "ImportDelay", "ImportDelayLabel", "ImportSail", "ImportStep", "ImportEscortEnd", "ImportEscortNear", "ImportEscortValid", "ImportEscortJoin", "ImportEscortStep", "ImportEscortSettle", "ImportThreatClear", "ImportThreatStart", "ImportThreatBeaten")])
+                               ("ImportOpen", "ImportLive", "ImportClose", "ImportDelay", "ImportDelayLabel", "ImportSail", "ImportStep", "ImportEscortEnd", "ImportEscortNear", "ImportEscortValid", "ImportEscortJoin", "ImportEscortStep", "ImportEscortSettle", "ImportThreatClear", "ImportThreatStart", "ImportThreatBeaten", "ImportEscortLost")])
         self.step = self.s["WC3Poc_ImportStep"]
         self.sail = self.s["WC3Poc_ImportSail"]
 
@@ -231,6 +236,54 @@ class ImportTrafficTests(unittest.TestCase):
         self.assertEqual(g["WC3PocMarketOffer"][145],2)
         self.assertEqual(g["WC3PocEscortAssignment"][0],0)
 
+    def test_original_exact_armed_hull_earns_convoy_not_commissioned_xp(self):
+        g=self.s
+        g["WC3PocShip"][1]=None
+        g["WC3PocShip"][7]="escort"
+        g["WC3PocShipSelected"][0]=7
+        join=g["WC3Poc_ImportEscortJoin"]
+        self.assertTrue(self.sail(1))
+        self.escort_raw="h003"
+        self.assertFalse(join(0,0,1))
+        self.escort_raw="h01S"
+        self.at_berth=False
+        self.assertFalse(join(0,0,1))
+        self.at_berth=True
+        self.assertTrue(join(0,0,1))
+        self.step(1)
+        self.x=self.escort_x=500
+        self.step(1)
+        self.step(1)
+        self.assertEqual(self.paid,[(0,-36,0)])
+        self.assertEqual(self.service,[])
+        self.assertEqual(g["WC3PocPortRespect"][9],2)
+        self.assertEqual(g["WC3PocMarketOffer"][145],2)
+        self.assertEqual(g["WC3PocEscortAssignment"][0],0)
+
+    def test_original_capture_and_recapture_between_ticks_never_earns_reward(self):
+        g=self.s
+        g["WC3PocShip"][1]=None
+        g["WC3PocShip"][7]="escort"
+        g["WC3PocShipSelected"][0]=7
+        self.escort_raw="h01S"
+        self.assertTrue(self.sail(1))
+        self.assertTrue(g["WC3Poc_ImportEscortJoin"](0,0,1))
+        self.changed="other"
+        g["WC3Poc_ImportEscortLost"]()
+        self.assertEqual(g["WC3PocEscortAssignment"][0],1)
+        self.changed="escort"
+        self.escort_owner=1
+        g["WC3Poc_ImportEscortLost"]()
+        self.assertEqual(g["WC3PocEscortAssignment"][0],0)
+        self.escort_owner=0
+        g["WC3Poc_ImportEscortLost"]()
+        self.step(1)
+        self.x=self.escort_x=500
+        self.step(1)
+        self.assertEqual(g["WC3PocMarketOffer"][145],2)
+        self.assertEqual(self.paid,[])
+        self.assertEqual(self.service,[])
+
     def test_lost_escort_and_missed_route_no_payout_but_valid_cargo_arrives(self):
         for failure in ("distance","replaced"):
             with self.subTest(failure=failure):
@@ -323,7 +376,7 @@ class ImportTrafficTests(unittest.TestCase):
         b = story["id"] * 2
         s.update(GetPlayerId=int, IMinBJ=min, WC3PocStoryImpactType={b:6}, WC3PocStoryImpactGood={b:0},
                  WC3PocStoryDestination={b:src}, WC3PocStoryImpactSettled=defaultdict(bool),
-                 WC3PocStoryWorldBranch={}, WC3PocGoodName={})
+                 WC3PocStoryWorldBranch={}, WC3PocStoryWorldPlayer={}, WC3PocGoodName={})
         run_functions(s,[(SRC.with_name("ports.j"),"WC3Poc_"+n) for n in ("StoryImpactText","StoryApplyImpact")])
         s["WC3Poc_StoryApplyImpact"](0, story["id"], b)
         self.assertFalse(s["WC3PocCivilianSignalWatch"][dst])

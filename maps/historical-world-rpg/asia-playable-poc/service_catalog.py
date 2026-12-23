@@ -2,7 +2,10 @@
 import json
 
 MARKER = b"    // @WORLD_SERVICE_SITE_CATALOG@"
-OUTFITTERS = ((1, -6224, -7264), (2, -480, -7904), (6, 10016, -4960))
+# Existing early arrivals at Hangzhou and Hue get a physical outfitter too;
+# these anchors passed the same dry 3x3 terrain/berth readback as other shops.
+OUTFITTERS = ((1, -6224, -7264), (2, -480, -7904), (4, 784, -2352),
+              (6, 10016, -4960), (7, -9712, -17424))
 
 ROLES = {1: "Harbor quest contact", 2: "Wharf and customs", 3: "Local shipyard", 4: "Harbor council", 5: "Harbor school", 6: "Harbor muster post"}
 
@@ -44,12 +47,15 @@ def compile_services(data, contacts, ports, source, *, schools, muster, paid_bag
     if seen != expected:
         raise ValueError("world service coverage differs from supported harbor roles")
     if paid_bags:
+        if len({p for p, _, _ in OUTFITTERS}) != len(OUTFITTERS):
+            raise ValueError("duplicate outfitter port")
         for p, x, y in OUTFITTERS:
             a = ports[p-1]
             if (x, y) in coordinates or (a["x"]-x)**2 + (a["y"]-y)**2 > 352**2:
                 raise ValueError("outfitter duplicates another site or is out of its own port")
             if min((a[key+"X"]-x)**2 + (a[key+"Y"]-y)**2 for key in ("berth", "roadstead")) < 144**2:
                 raise ValueError("outfitter intrudes on a naval route")
+            coordinates.add((x, y))
             rows.append(f'    call WC3Poc_WorldPlace({p}, 7, {x}.0, {y}.0, 270.0, "Wharf outfitter")')
     rows.append(f"    set WC3PocWorldExpected = {len(expected) + (len(OUTFITTERS) if paid_bags else 0)}")
     return source.replace(MARKER, "\n".join(rows).encode("ascii"), 1)

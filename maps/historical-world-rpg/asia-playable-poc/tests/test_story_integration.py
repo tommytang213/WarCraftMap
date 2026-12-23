@@ -18,7 +18,7 @@ class StoryIntegrationTests(unittest.TestCase):
                   "StoryCostGold StoryCostLumber StoryRewardGold StoryRewardLumber StoryGateKind StoryGateValue "
                   "StoryDestination StoryLabel StoryOutcome StoryRespect StoryResult StoryTitle PortVisitor PortName "
                   "PoliticalOwner OccupationOwner OccupationChoice CoastalWar PiracyRiskUntil CivicLevel FreeFormerFaction HistoryOutcome PortRespect OfferCap "
-                  "MarketOffer DemandCap MarketDemand PoliticalDefense StoryImpactSettled StoryWorldBranch StoryImpactType StoryImpactGood GoodName StoryRepairDeadline StoryRepairEpisode PortRepairEpisode PortRepairUntil")
+                  "MarketOffer DemandCap MarketDemand PoliticalDefense StoryImpactSettled StoryWorldBranch StoryWorldPlayer StoryImpactType StoryImpactGood GoodName StoryRepairDeadline StoryRepairEpisode PortRepairEpisode PortRepairUntil")
         self.s = {f"WC3Poc{field}": defaultdict(int) for field in fields.split()}
         for field in ("StoryPreferredTraveler", "StoryTraveler", "PortVisitor"):
             self.s[f"WC3Poc{field}"] = defaultdict(lambda: None)
@@ -53,10 +53,11 @@ class StoryIntegrationTests(unittest.TestCase):
             self.s["WC3PocStoryImpactGood"][b] = impact["good"]
             self.s["WC3PocStoryImpactType"][b] = {"offer":1,"demand":2,"defense":3,"repair":4,"signal":5,"pilotWatch":6}[impact["kind"]]
         self.s["WC3Poc_TownPetitionChoice"] = lambda *_:0
-        self.s.update(WC3PocQuestNpcReady=False, WC3PocQuestNpcActor=defaultdict(lambda:None), WC3Poc_QuestNpcSessionPort=lambda p,i:0)
+        self.s.update(WC3PocQuestNpcReady=False, WC3PocQuestNpcActor=defaultdict(lambda:None), WC3Poc_QuestNpcSessionPort=lambda p,i:0,
+                      WC3Poc_StoryDestinationReady=lambda *_:True)
         run_functions(self.s, [(SRC / "accord_keys.j", "WC3Poc_Accord"+n) for n in ("Pair","Key")])
         run_functions(self.s, [(SRC / "ports.j", f"WC3Poc_{name}") for name in
-                              ("StoryGateOpen","StoryPlayerGateOpen","StoryImpactText","StoryApplyImpact","StoryPick","StoryClose")])
+                              ("StoryGateOpen","StoryPlayerGateOpen","StoryImpactText","StoryApplyImpact","StoryReceiptText","StoryPick","StoryClose")])
 
     def find(self,p,bound,port):
         self.s["WC3PocPortVisitor"][p] = None
@@ -70,6 +71,64 @@ class StoryIntegrationTests(unittest.TestCase):
     def cost(self,p,g,l):
         self.costs.append((p,g,l))
         return True
+
+    def test_unavailable_destination_removes_only_that_paid_choice(self):
+        options=[]
+        self.s["WC3PocCurrentStory"][0]=self.n
+        self.s["WC3PocStoryDestination"][self.n*2]=3
+        self.s["WC3PocStoryDestination"][self.n*2+1]=4
+        self.s.update(WC3PocQuestNpcReady=True, WC3PocStoryBrief={self.n:"brief"},
+            WC3PocStoryMenu={0:"menu"},WC3PocStoryMenuShown={},WC3PocStoryMenuBranch={},
+            WC3Poc_StoryMenuClear=lambda *_:options.clear(),WC3Poc_StoryMenuBoard=lambda *_:None,
+            WC3Poc_StoryMenuOption=lambda i,cell,label:options.append(cell),
+            WC3Poc_StoryMenuQuote=lambda *_:None,WC3Poc_StoryDestinationReady=lambda port:port==4,
+            DialogSetMessage=lambda *_:None,DialogDisplay=lambda *_:None)
+        run_functions(self.s,[(SRC/"panel.j","WC3Poc_StoryMenuDetail")])
+        self.s["WC3Poc_StoryMenuDetail"](0,0,False)
+        self.assertNotIn(10,options)
+        self.assertIn(6,options)
+        self.assertIn(17,options)
+        self.assertFalse(self.costs)
+        self.assertEqual(self.s["WC3PocCurrentBranch"][0],0)
+
+    def test_missing_destination_contact_blocks_payment_and_rechecks_restored_site(self):
+        port=self.s["WC3PocStoryDestination"][self.n*2+1]
+        state={"present":False,"hidden":False,"owner":15,"role":1,"registered":True,"alive":True}
+        self.s.update(WC3PocQuestNpcReady=True,WC3Poc_QuestNpcSessionPort=lambda *_:3,
+            WC3PocPortCount=11,WC3PocWorldObject="registry",WC3PocWorldCount=1,
+            WC3PocQuestNpcUnit=defaultdict(lambda:None),WC3PocWorldSite={1:"destination"},
+            WC3PocWorldPort={1:port},WC3PocWorldRole={1:1},WC3PocWorldQuest=1,
+            PLAYER_NEUTRAL_PASSIVE=15,
+            LoadInteger=lambda *a:1 if state["registered"] else 0,GetHandleId=lambda _:91,
+            IsUnitHidden=lambda _:state["hidden"],
+            GetUnitTypeId=lambda u:1 if u!="destination" or state["present"] else 0,
+            GetWidgetLife=lambda u:10.0 if u!="destination" or state["alive"] else 0.0,
+            GetOwningPlayer=lambda u:state["owner"] if u=="destination" else self.owners.get(u))
+        self.s["WC3PocWorldRole"][1]=1
+        self.s["WC3PocQuestNpcActor"][0]="p0b"
+        self.s["WC3PocCurrentStory"][0]=self.n
+        run_functions(self.s,[(SRC/"ports.j","WC3Poc_StoryDestinationReady")])
+        pick=self.s["WC3Poc_StoryPick"]
+        pick(0,0,1)
+        self.assertEqual(self.costs,[])
+        self.s["WC3PocQuestNpcUnit"][port]="destination"
+        state["present"]=True
+        for key,invalid,valid in (("hidden",True,False),("owner",0,15),("registered",False,True),("alive",False,True)):
+            state[key]=invalid
+            pick(0,0,1)
+            self.assertEqual(self.costs,[])
+            self.assertEqual(self.s["WC3PocCurrentBranch"][0],0)
+            state[key]=valid
+        self.s["WC3PocWorldRole"][1]=2
+        pick(0,0,1)
+        self.assertEqual(self.costs,[])
+        self.s["WC3PocWorldRole"][1]=1
+        pick(0,0,1)
+        self.assertEqual(len(self.costs),1)
+        self.assertEqual(self.s["WC3PocCurrentBranch"][0],self.n*2+1)
+        self.assertEqual(self.s["WC3PocStoryTraveler"][0],"p0b")
+        pick(0,0,1)
+        self.assertEqual(len(self.costs),1)
 
     def test_npc_binding_blocks_legacy_acceptance_and_wrong_payout(self):
         self.s["WC3PocQuestNpcReady"] = True
@@ -114,6 +173,62 @@ class StoryIntegrationTests(unittest.TestCase):
         self.assertEqual(self.bonds,[(0,"p0b",1)])
         self.assertEqual(self.s["WC3PocDemandCap"][65], 1)
 
+    def test_paid_story_ends_once_on_exact_traveler_transfer_and_recapture(self):
+        g, n = self.s, self.n
+        current = ["p0b", 0]
+        g.update(GetTriggerUnit=lambda:current[0], GetChangingUnitPrevOwner=lambda:current[1])
+        run_functions(g, [(SRC/"ports.j", "WC3Poc_"+name) for name in ("StoryOwnerChanged","StoryDeath")])
+        script = (SRC/"ports.j").read_text()
+        self.assertIn("call TriggerRegisterAnyUnitEventBJ(transfers, EVENT_PLAYER_UNIT_CHANGE_OWNER)", script)
+        self.assertIn("call TriggerAddAction(transfers, function WC3Poc_StoryOwnerChanged)", script)
+        self.positions["p2a"] = 3
+        self.owners["p2a"] = 2
+        for captain, actor in ((0,"p0b"), (2,"p2a")):
+            g["WC3PocCurrentStory"][captain] = n
+            g["WC3PocStoryPreferredTraveler"][captain] = actor
+            g["WC3Poc_StoryPick"](captain,captain,0)
+        self.assertEqual(len(self.costs),2)
+        # A same-owner event must not terminate a valid commission.
+        g["WC3Poc_StoryOwnerChanged"]()
+        self.assertEqual(g["WC3PocCurrentBranch"][0],n*2)
+        self.owners["p0b"] = 1
+        g["WC3Poc_StoryOwnerChanged"]()
+        g["WC3Poc_StoryOwnerChanged"]()
+        self.assertEqual(g["WC3PocStoryResult"][n],-1)
+        self.assertEqual(g["WC3PocPortRespect"][3],-1)
+        self.assertIsNone(g["WC3PocStoryTraveler"][0])
+        self.assertEqual(g["WC3PocCurrentBranch"][2],n*2)
+        g["WC3PocCurrentStory"][1] = n
+        g["WC3PocStoryPreferredTraveler"][1] = "p0b"
+        g["WC3Poc_StoryPick"](1,1,0)
+        self.assertEqual(g["WC3PocStoryTraveler"][1],"p0b")
+        current[1] = 1
+        self.owners["p0b"] = 0
+        g["WC3Poc_StoryOwnerChanged"]()
+        g["WC3Poc_StoryDeath"]()
+        self.assertEqual(g["WC3PocStoryResult"][256+n],-1)
+        self.assertEqual(g["WC3PocPortRespect"][35],-1)
+        self.assertEqual(g["WC3PocCurrentBranch"][0],0)
+        self.assertEqual(g["WC3PocCurrentBranch"][1],0)
+        self.assertEqual(g["WC3PocCurrentBranch"][2],n*2)
+        self.assertEqual(len(self.costs),3)
+        self.assertFalse(self.bonds)
+        self.assertFalse(g["WC3PocStoryImpactSettled"][n])
+        self.assertEqual(g["WC3PocOfferCap"][49],0)
+        # Defensive cleanup of duplicate stale commitments from an older save.
+        for captain in (0,1):
+            g["WC3PocCurrentStory"][captain] = n
+            g["WC3PocCurrentBranch"][captain] = n*2
+            g["WC3PocStoryTraveler"][captain] = "p0b"
+        g["WC3Poc_StoryDeath"]()
+        g["WC3Poc_StoryDeath"]()
+        self.assertEqual(g["WC3PocCurrentBranch"][0],0)
+        self.assertEqual(g["WC3PocCurrentBranch"][1],0)
+        self.assertEqual(g["WC3PocPortRespect"][3],-2)
+        self.assertEqual(g["WC3PocPortRespect"][35],-2)
+        self.assertEqual(g["WC3PocStoryTraveler"][2],"p2a")
+        self.assertEqual(len(self.costs),3)
+
     def test_offer_expires_before_payment_when_war_ends(self):
         self.s["WC3PocCurrentStory"][0] = self.n
         self.s["WC3PocCoastalWar"][2] = 0
@@ -130,6 +245,33 @@ class StoryIntegrationTests(unittest.TestCase):
         self.assertEqual(self.s["WC3PocOfferCap"][49],1)
         self.assertEqual(self.s["WC3PocStoryResult"][self.n],self.n*2)
         self.assertEqual(self.s["WC3PocStoryResult"][256+self.n],self.n*2)
+
+    def test_personal_receipt_never_claims_another_captains_world_outcome(self):
+        marker = ("這次協議並未改變港口局勢" if getattr(self,"packed_locale",False)
+                  else "no new shared harbor change")
+        for later_side in (0, 1):
+            with self.subTest(later_side=later_side):
+                self.setUp()
+                g, n = self.s, self.n
+                # Player 1 is first; zero is not a sentinel for their attribution.
+                for player, side, traveler in ((1, 0, "p1a"), (0, later_side, "p0a")):
+                    g["WC3PocCurrentStory"][player] = n
+                    g["WC3Poc_StoryPick"](player, player, side)
+                    self.positions[traveler] = g["WC3PocStoryDestination"][2*n+side]
+                    g["WC3Poc_StoryClose"](player, player, True)
+                self.assertEqual(g["WC3PocStoryWorldBranch"][n], 2*n)
+                self.assertEqual(g["WC3PocStoryWorldPlayer"][n], 2)
+                self.assertEqual(len(self.costs), 4)
+                self.assertIn((1,g["WC3PocStoryOutcome"][2*n]),self.messages)
+                self.assertNotIn((0,g["WC3PocStoryOutcome"][2*n+later_side]),self.messages)
+                self.assertTrue(any(p==0 and marker in m for p,m in self.messages))
+                g["WC3PocStoryCount"] = n
+                run_functions(g,[(SRC/"ports.j","WC3Poc_PortRecordedStory")])
+                self.messages.clear()
+                g["WC3Poc_PortRecordedStory"](0,0,n)
+                g["WC3Poc_PortRecordedStory"](1,1,n)
+                self.assertIn(marker,self.messages[0][1])
+                self.assertEqual(self.messages[1],(1,g["WC3PocStoryTitle"][n]+": "+g["WC3PocStoryOutcome"][2*n]))
 
     def test_risk_notice_closes_before_payment_and_stays_bound_after_choice(self):
         g = self.s
@@ -184,6 +326,8 @@ class StoryIntegrationTests(unittest.TestCase):
         s["WC3Poc_StoryClose"](1,1,True)
         self.assertEqual(s["WC3PocPortRepairUntil"][3],current-2)
         self.assertTrue(s["WC3PocStoryImpactSettled"][n])
+        self.assertIn("no new shared harbor change",s["WC3Poc_StoryReceiptText"](0,n,2*n))
+        self.assertEqual(s["WC3Poc_StoryReceiptText"](1,n,2*n),s["WC3PocStoryOutcome"][2*n])
 
     def test_journal_pages_list_only_the_requesting_captains_closed_stories(self):
         g = self.s
@@ -350,24 +494,265 @@ class StoryIntegrationTests(unittest.TestCase):
         events = json.loads((HERE / "scenario/chronicle.json").read_text())
         regions = json.loads((HERE.parent / "age-of-sail-world/scenario/historical-events.json").read_text())
         ids = [row["id"] for row in events]
-        scripts = (
-            (compile_ports(catalog, (SRC / "ports.j").read_bytes(), ids), "WC3PocStory"),
-            (compile_history(events, (SRC / "history.j").read_bytes(), regions, 11, 6, catalog["stories"]), "WC3PocHistory"),
-        )
+        packed = getattr(self, "packed_story_script", None)
+        if packed:
+            def rows(family):
+                text = packed.read_bytes()
+                bodies = re.findall(rb"(?ms)^function WC3Poc_Load" + family + rb"\d+ takes nothing returns nothing\n(.*?)^endfunction", text)
+                self.assertTrue(bodies, family)
+                return b"\n".join(bodies)
+            scripts = ((rows(b"PortRows"), "WC3PocStory"), (rows(b"HistoryRows"), "WC3PocHistory"))
+        else:
+            scripts = (
+                (compile_ports(catalog, (SRC / "ports.j").read_bytes(), ids), "WC3PocStory"),
+                (compile_history(events, (SRC / "history.j").read_bytes(), regions, 11, 6, catalog["stories"]), "WC3PocHistory"),
+            )
         g = self.s
         for source, prefix in scripts:
-            for kind, index, literal in re.findall(r"set (WC3Poc\w+)\[(\d+)\] = (.+)", source.decode("ascii")):
+            for kind, index, literal in re.findall(r"set (WC3Poc\w+)\[(\d+)\] = (.+)", source.decode("utf-8")):
                 if kind.startswith(prefix):
                     g.setdefault(kind, defaultdict(int))[int(index)] = json.loads(literal)
         for name in ("HistoryAsk", "HistoryBid", "HistoryUntil", "HistoryOccurredOn",
                      "GazetteAskNow", "GazetteBidNow"):
             g["WC3Poc" + name] = defaultdict(int)
         g["WC3PocHistoryCount"] = len(ids)
+        if packed:
+            # Catalog rows above model completed boot; packed boot itself has
+            # its own direct guard and phase tests.
+            g["WC3PocBootComplete"] = True
         g["WC3Poc_GarrisonStrength"] = lambda *_: 0
         g["WC3Poc_WorldAnnounce"] = lambda msg: self.messages.append((None, msg))
-        run_functions(g, [(SRC / "history.j", "WC3Poc_History" + suffix)
+        run_functions(g, [(packed or SRC / "history.j", "WC3Poc_History" + suffix)
                           for suffix in ("Prepared", "LegacyReady", "Date", "Tick")])
         return ids
+
+    def test_choice_quote_reveals_actual_payout_trust_and_settled_public_effect(self):
+        import re
+        g=self.s
+        packed=getattr(self,"packed_story_script",None)
+        if packed:
+            for name,index,literal in re.findall(r"set (WC3PocStory\w+)\[(\d+)\] = (.+)",packed.read_text()):
+                try:
+                    value=json.loads(literal)
+                except (ValueError,TypeError):
+                    continue
+                g.setdefault(name,defaultdict(int))[int(index)]=value
+            locale=json.loads((HERE/"scenario/zh-Hant-HK.json").read_text())
+        else:
+            self.load_compiled_campaign()
+            locale={}
+        locale_text=lambda s:locale.get(s,s)
+        run_functions(g,[(SRC/"panel.j","WC3Poc_StoryMenuQuote")])
+        quote=g["WC3Poc_StoryMenuQuote"]
+        for n in range(260,264):
+            for b in (n*2,n*2+1):
+                with self.subTest(branch=b):
+                    g["WC3PocStoryImpactSettled"][n]=False
+                    prior=len(self.messages)
+                    quote(0,b,"A: ")
+                    lines=[m for _,m in self.messages[prior:]]
+                    pay=(locale_text("Pay now: ")+str(g["WC3PocStoryCostGold"][b])+locale_text(" gold / ")+str(g["WC3PocStoryCostLumber"][b])+locale_text(" lumber. Completion payout: ")+str(g["WC3PocStoryRewardGold"][b])+locale_text(" gold / ")+str(g["WC3PocStoryRewardLumber"][b])+locale_text(" lumber."))
+                    net=(locale_text("Net after completion: ")+str(g["WC3PocStoryRewardGold"][b]-g["WC3PocStoryCostGold"][b])+locale_text(" gold / ")+str(g["WC3PocStoryRewardLumber"][b]-g["WC3PocStoryCostLumber"][b])+locale_text(" lumber. Trust at "))
+                    self.assertIn(pay,lines)
+                    self.assertTrue(any(line.startswith(net) and line.endswith(str(g["WC3PocStoryRespect"][b])+locale_text(".")) for line in lines))
+                    self.assertEqual(lines[-1],g["WC3Poc_StoryImpactText"](b))
+                    if b>n*2:
+                        # A prior captain chose the opposite world outcome; this
+                        # captain's personal reward stays unchanged.
+                        g["WC3PocStoryImpactSettled"][n]=True
+                        g["WC3PocStoryWorldBranch"][n]=n*2
+                        g["WC3PocStoryWorldPlayer"][n]=2
+                        prior=len(self.messages)
+                        quote(0,b,"B: ")
+                        settled=[m for _,m in self.messages[prior:]]
+                        self.assertIn(pay,settled)
+                        self.assertEqual(settled[-1],locale_text("Shared outcome already settled: ")+g["WC3PocStoryLabel"][n*2]+locale_text(". Your personal payout and trust remain available."))
+                        self.assertNotIn(g["WC3Poc_StoryImpactText"](b),settled)
+        # Personal warehouse access continues to be described independently.
+        g["WC3PocStoryImpactSettled"][215]=True
+        quote(0,430,"A: ")
+        self.assertEqual(self.messages[-1][1],g["WC3Poc_StoryImpactText"](430))
+        self.assertEqual(self.costs,[])
+
+    def test_opening_freight_choices_lead_to_exact_second_commissions(self):
+        import re
+        for parent,order in ((258,27),(259,28)):
+            for first in (0,1):
+                for second in (0,1):
+                    with self.subTest(parent=parent,first=first,second=second):
+                        self.setUp()
+                        g=self.s
+                        self.load_compiled_campaign() if not getattr(self,"packed_story_script",None) else None
+                        packed=getattr(self,"packed_story_script",None)
+                        if packed:
+                            # Replay numeric and text catalog from the actual archive,
+                            # not a separately-compiled source copy.
+                            for name,index,literal in re.findall(r"set (WC3PocStory\w+)\[(\d+)\] = (.+)",packed.read_text()):
+                                try:
+                                    value=json.loads(literal)
+                                except (ValueError,TypeError):
+                                    continue
+                                g.setdefault(name,defaultdict(int))[int(index)]=value
+                        g["WC3PocDispatchOpening"]=defaultdict(bool,{order:True})
+                        g["WC3PocDispatchFulfilled"]=defaultdict(bool)
+                        n=260 + (parent-258)*2+first
+                        other=260 + (parent-258)*2+(1-first)
+                        gate=g["WC3Poc_StoryPlayerGateOpen"]
+                        self.assertFalse(gate(parent,0))
+                        self.assertFalse(gate(n,0))
+                        g["WC3PocDispatchFulfilled"][order]=True
+                        self.assertTrue(gate(parent,0))
+                        self.assertFalse(gate(parent,1))
+                        self.assertFalse(gate(n,0))
+                        def play(story,side):
+                            branch=story*2+side
+                            actor="p0a"
+                            start=len(self.costs)
+                            self.positions[actor]=g["WC3PocStoryPort"][story]
+                            g["WC3PocCurrentStory"][0]=story
+                            g["WC3Poc_StoryPick"](0,0,side)
+                            self.assertEqual(g["WC3PocCurrentBranch"][0],branch)
+                            dest=g["WC3PocStoryDestination"][branch]
+                            self.positions[actor]=dest
+                            kind=g["WC3PocStoryImpactType"][branch]
+                            good=g["WC3PocStoryImpactGood"][branch]
+                            key=dest*16+good
+                            g["WC3PocOfferCap"][key]=g["WC3PocDemandCap"][key]=4
+                            g["WC3PocMarketOffer"][key]=g["WC3PocMarketDemand"][key]=2
+                            g["WC3PocPoliticalDefense"][dest]=2
+                            g["WC3Poc_StoryClose"](0,0,True)
+                            self.assertEqual(g["WC3PocStoryResult"][g["WC3Poc_StoryResultIndex"](0,story)],branch)
+                            self.assertEqual(self.costs[start:],[(0,g["WC3PocStoryCostGold"][branch],g["WC3PocStoryCostLumber"][branch]),(0,-g["WC3PocStoryRewardGold"][branch],-g["WC3PocStoryRewardLumber"][branch])])
+                            self.assertEqual(g["WC3PocOfferCap"][key],4+(kind==1))
+                            self.assertEqual(g["WC3PocDemandCap"][key],4+(kind==2))
+                            self.assertEqual(g["WC3PocPoliticalDefense"][dest],2+(kind==3))
+                            self.assertEqual(g["WC3PocStoryWorldBranch"][story],branch)
+                            self.assertEqual(g["WC3PocStoryWorldPlayer"][story],1)
+                            # A repeated completion or another player's shared
+                            # impact cannot change the economy or issue a payout.
+                            g["WC3Poc_StoryClose"](0,0,True)
+                            g["WC3Poc_StoryApplyImpact"](1,story,branch)
+                            self.assertEqual(len(self.costs),start+2)
+                            self.assertEqual(g["WC3PocOfferCap"][key],4+(kind==1))
+                            self.assertEqual(g["WC3PocDemandCap"][key],4+(kind==2))
+                            self.assertEqual(g["WC3PocPoliticalDefense"][dest],2+(kind==3))
+                            return dest
+                        self.assertEqual(play(parent,first),g["WC3PocStoryPort"][n])
+                        self.assertTrue(gate(n,0))
+                        self.assertFalse(gate(other,0))
+                        self.assertFalse(gate(n,1))
+                        # Reopen the actual local-board path at the finished branch's
+                        # destination. More than five ordinary offers must not bury
+                        # either captain's own next commission.
+                        local = g["WC3PocStoryPort"][n]
+                        visible=[]
+                        session={0:local,1:local}
+                        open_port=[True]
+                        g.update(WC3PocQuestNpcReady=True,WC3Poc_QuestNpcSessionPort=lambda p,i:session[i] if p==i else 0,
+                                 WC3Poc_PoliticalTradeOpen=lambda *_:open_port[0],
+                                 WC3PocStoryCount=len(json.loads((HERE/"scenario/ports.json").read_text())["stories"]),
+                                 WC3Poc_LocalPort=lambda _:local,
+                                 WC3PocQuestNpcPort={0:local,1:local}, WC3Poc_StoryGiftOption=lambda *_:None,
+                                 WC3PocPortOpeningFollowup=defaultdict(int),
+                                 WC3PocStoryMenu={0:"menu0",1:"menu1"},
+                                 WC3Poc_StoryMenuClear=lambda i:(visible.clear(),[g["WC3PocStoryMenuId"].__setitem__(i*24+k,0) for k in range(1,18)]),
+                                 WC3Poc_StoryMenuOption=lambda i,k,label:visible.append((k,label)),
+                                 DialogSetMessage=lambda *_:None,DialogDisplay=lambda *_:None,
+                                 WC3Poc_UiTitle=lambda *_:None,WC3Poc_UiDisplay=lambda *_:None,
+                                 WC3Poc_UiDialogTitle=lambda *_:None,WC3Poc_UiDialogDisplay=lambda *_:None)
+                        for suffix in ("StoryMenuAt","StoryMenuPage","StoryMenuShown","StoryMenuBranch","StoryMenuId"):
+                            g["WC3Poc"+suffix]=defaultdict(int)
+                        g["WC3Poc_StoryIsOffered"]=lambda k,i:gate(k,i) if g["WC3PocStoryGateKind"][k] in (12,20) else True
+                        run_functions(g,[(SRC/"ports.j","WC3Poc_StoryLocalFollowup"),(SRC/"ports.j","WC3Poc_StoryCompletionCue"),(SRC/"panel.j","WC3Poc_StoryMenuBoard")])
+                        board=g["WC3Poc_StoryMenuBoard"]; cue=g["WC3Poc_StoryCompletionCue"]
+                        before=list(self.costs)
+                        cue(0,0,parent,parent*2+first)
+                        self.assertTrue(self.messages[-1][1].endswith(g["WC3PocStoryTitle"][n]))
+                        board(0,0,1)
+                        self.assertEqual(g["WC3PocStoryMenuId"][1],n)
+                        self.assertIn(7,[k for k,_ in visible])
+                        page1={g["WC3PocStoryMenuId"][k] for k in range(1,6)}
+                        board(0,0,2)
+                        self.assertTrue(page1.isdisjoint({g["WC3PocStoryMenuId"][k] for k in range(1,6)}))
+                        self.assertNotIn(other,[g["WC3PocStoryMenuId"][k] for k in range(1,6)])
+                        board(1,1,1)
+                        self.assertNotIn(n,[g["WC3PocStoryMenuId"][24+k] for k in range(1,6)])
+                        # Wrong parent, moved visitor, closed site, or completed sequel
+                        # may not manufacture a continuation cue.
+                        num=len(self.messages)
+                        cue(0,0,parent,parent*2+(1-first))
+                        session[0]=0; cue(0,0,parent,parent*2+first)
+                        session[0]=local;open_port[0]=False;cue(0,0,parent,parent*2+first)
+                        open_port[0]=True
+                        g["WC3PocStoryResult"][g["WC3Poc_StoryResultIndex"](0,n)]=n*2
+                        cue(0,0,parent,parent*2+first)
+                        self.assertEqual(len(self.messages),num)
+                        g["WC3PocStoryResult"][g["WC3Poc_StoryResultIndex"](0,n)]=0
+                        self.assertEqual(self.costs,before)
+                        g["WC3PocQuestNpcReady"]=False
+                        g["WC3Poc_PoliticalTradeOpen"]=lambda *_:True
+                        # A later captain's own contract can unlock the same sequel
+                        # even if another captain established the opposite market.
+                        # The actual displayed brief must speak of submitted plans,
+                        # not assert that the earlier shared effect was applied.
+                        neutral={
+                            260:"Xu has your counter proposal and points to the wet stones.",
+                            261:"The Hangzhou weavers have your sample tally.",
+                            262:"The ferry keeper has your proposal for rice by the bowl.",
+                            263:"The Hue rice trader has the ferry tally you brought.",
+                        }
+                        brief=json.loads((HERE/"scenario/ports.json").read_text())["stories"][n-1]["brief"]
+                        self.assertTrue(brief.startswith(neutral[n]))
+                        expected=json.loads((HERE/"scenario/zh-Hant-HK.json").read_text())[brief] if packed else brief
+                        self.assertEqual(g["WC3PocStoryBrief"][n],expected)
+                        other_player_index=g["WC3Poc_StoryResultIndex"](1,parent)
+                        g["WC3PocStoryResult"][other_player_index]=parent*2+first
+                        g["WC3PocStoryWorldBranch"][parent]=parent*2+(1-first)
+                        g["WC3PocStoryWorldPlayer"][parent]=1
+                        self.assertTrue(gate(n,1))
+                        self.assertFalse(gate(other,1))
+                        self.assertEqual(g["WC3PocStoryBrief"][n],expected)
+                        play(n,second)
+
+    def test_early_port_stories_change_real_shared_state_only_once(self):
+        g=self.s
+        packed=getattr(self,"packed_story_script",None)
+        if packed:
+            import re
+            for name,index,value in re.findall(r"set (WC3PocStory(?:Destination|ImpactType|ImpactGood))\[(\d+)\] = (\d+)",packed.read_text(encoding="utf-8",errors="replace")):
+                g[name][int(index)]=int(value)
+        else:
+            self.load_compiled_campaign()
+        cases={1:((3,0),(2,6)),2:((1,1),(2,1)),3:((3,0),(2,6)),
+               4:((2,2),(1,2)),8:((3,0),(3,0)),9:((2,6),(1,6)),
+               14:((3,0),(0,0)),16:((3,0),(2,6)),20:((3,0),(2,6)),
+               21:((3,0),(2,6)),26:((3,0),(1,6))}
+        for n, branches in cases.items():
+            for side,(kind,good) in enumerate(branches):
+                with self.subTest(story=n,side=side):
+                    b=n*2+side
+                    dst=g["WC3PocStoryDestination"][b]
+                    k=dst*16+good
+                    self.assertEqual(g["WC3PocStoryImpactType"][b],kind)
+                    self.assertEqual(g["WC3PocStoryImpactGood"][b],good)
+                    g["WC3PocStoryImpactSettled"][n]=False
+                    g["WC3PocStoryWorldBranch"][n]=0
+                    g["WC3PocOfferCap"][k]=g["WC3PocDemandCap"][k]=4
+                    g["WC3PocMarketOffer"][k]=g["WC3PocMarketDemand"][k]=2
+                    g["WC3PocPoliticalDefense"][dst]=2
+                    apply=g["WC3Poc_StoryApplyImpact"]
+                    apply(0,n,b)
+                    self.assertEqual(g["WC3PocOfferCap"][k],4+(kind==1))
+                    self.assertEqual(g["WC3PocDemandCap"][k],4+(kind==2))
+                    self.assertEqual(g["WC3PocMarketOffer"][k],2+(kind==1))
+                    self.assertEqual(g["WC3PocMarketDemand"][k],2+(kind==2))
+                    self.assertEqual(g["WC3PocPoliticalDefense"][dst],2+(kind==3))
+                    self.assertEqual(g["WC3PocStoryWorldBranch"][n],b if kind else 0)
+                    apply(1,n,b)
+                    self.assertEqual(g["WC3PocOfferCap"][k],4+(kind==1))
+                    self.assertEqual(g["WC3PocDemandCap"][k],4+(kind==2))
+                    self.assertEqual(g["WC3PocPoliticalDefense"][dst],2+(kind==3))
+        self.assertEqual(self.costs,[])
 
     def test_compiled_cargo_choices_change_dated_markets_only_in_their_own_branch(self):
         ids = self.load_compiled_campaign()

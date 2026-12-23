@@ -22,3 +22,12 @@ chat shortcuts keep calling the same original semantics. Never synthesize
 a chat event, execute an original quest trigger with the wrong event
 context, reset a destroyed trigger, duplicate its rewards, or publish
 private script extracts or map archives.
+
+After removing the global launcher, the original faction relation and camera
+adapters were stranded. Both now have direct contextual actions at the actual
+council and wharf respectively. The council uses a nonmodal local target
+screen and shares the exact original alliance/war mutation, including the
+existing receipt bridge; it does not open the old native modal dialog.
+The old command aliases and their original dialogs remain available.
+The original starting and clue guidance now explains the corresponding
+click actions. Native rendering remains unverified.

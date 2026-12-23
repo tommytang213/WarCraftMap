@@ -18,14 +18,18 @@ from warcraft_campaign import MpqReader
 
 sys.path.insert(0, str(HERE))
 from original_captain import NATIVE_MEMBERS, verify_starter_actions
+from legacy_locale_hk import (LEGACY_ITEM_TEXT, LEGACY_NEUTRAL_ABILITY_TEXT,
+                             localize_legacy_ability_text, localize_legacy_item_text,
+                             verify_item_profile_scope)
 from original_vessels import _unit_rows
 from authored_art import PREFIX
 from art.civic.make_outfitter import build_outfitter
 from skin_bindings import build_catalog
 from service_catalog import OUTFITTERS
 from original_yards import YARDS
-from build import BASE_SHA, MAP_NAME
+from build import BASE_SHA, MAP_NAME, verify_legacy_timber_items, record_legacy_wood_delivery
 from supplies_codegen import compile_supplies
+from jass_order import verify_order
 from satchel_item_catalog import read_gear_catalog
 
 
@@ -196,7 +200,10 @@ def verify_world_entry_points(jass):
     site = route.find(b"WC3PocWorldContextSite[i] != WC3PocWorldBoundSite[i]")
     actor = route.find(b"WC3PocWorldContextActor[i] != WC3PocWorldBoundActor[i]")
     action = route.find(b"WC3Poc_WorldAction(p, i, n)")
-    require(0 <= live < consume < close < site < actor < action,
+    selection = route.find(b"WC3PocCivicSelectionCount[i] != 1")
+    selected_visitor = route.find(b"WC3PocCivicWoodActor[i] != WC3PocWorldContextActor[i]")
+    visitor = route.find(b"not WC3Poc_WorldActorAllowed(p, WC3PocWorldContextSite[i], WC3PocWorldContextActor[i])")
+    require(0 <= live < consume < close < selection < selected_visitor < site < actor < visitor < action,
             "packed local entry point has no current one-visit dispatch guard")
     return {"globalHarborLauncher": "absent", "localServiceBindings": "present",
             "localDispatchGuard": "present", "promptActorGuard": "present",
@@ -375,8 +382,8 @@ def verify_opening_locale(jass, locale):
     witnesses = (
         (b"StarterSailingLead", "Moor at the marked berth, then select the wharf to inspect local freight."),
         (b"StarterCaptainLead", "Bring your captain to the marked contact for local work."),
-        (b"StarterHullAction", "Hull condition "),
-        (b"StarterHullAction", "This ship has no freight on its manifest."),
+        (b"WorldHullReport", "Hull condition "),
+        (b"WorldHullReport", "This ship has no freight on its manifest."),
         (b"RouteStartingHarbor", "Guangzhou's ship berth is marked. Open Local stories once you arrive."),
         (b"RouteStartingHarbor", "Take a land unit to the marked approach, then open Local stories."),
         (b"NextAction", ". Open Local stories to track or finish it."),
@@ -468,11 +475,33 @@ def verify(candidate, expected_sha, ports, recruits=(), fronts=(), marches=(), f
     mpq, actual_sha = verify_bound_archive(candidate, expected_sha, "candidate SHA-256 mismatch")
     jass, w3e, wpm = (mpq.read(name) for name in
                       ("war3map.j", "war3map.w3e", "war3map.wpm"))
+    script_order = verify_order(jass)
     base_archive = None
+    legacy_locale = None
     if base is not None:
         base_archive, _ = verify_bound_archive(base, BASE_SHA, "base map SHA-256 mismatch")
         require(base_archive.read("war3map.w3e") == w3e and base_archive.read("war3map.wpm") == wpm,
                 "packed terrain or pathing differs from the exact inherited map")
+        if b"function WC3Poc_BootStep " in jass:
+            original_script = base_archive.read("war3map.j")
+            verify_legacy_timber_items(original_script, base_archive.read(LEGACY_ITEM_TEXT))
+            expected_script = record_legacy_wood_delivery(original_script)
+            for quest in (b"2", b"3"):
+                for tail in (b"", b"_______u"):
+                    for suffix in (b"Conditions", b"Actions"):
+                        name = b"Trig_P_XINSHOURENWU" + quest + b"S" + tail + suffix
+                        pattern = rb"(?ms)^function " + name + rb" takes[^\n]*\n.*?^endfunction$"
+                        expected = re.findall(pattern, expected_script)
+                        actual = re.findall(pattern, jass)
+                        require(len(expected)==1 and expected==actual,"packed original wine/timber quest changed outside the receipt")
+        if b"function WC3Poc_BagVendorShow " in jass:
+            base_items, packed_items_text = base_archive.read(LEGACY_ITEM_TEXT), mpq.read(LEGACY_ITEM_TEXT)
+            base_neutral, packed_neutral = base_archive.read(LEGACY_NEUTRAL_ABILITY_TEXT), mpq.read(LEGACY_NEUTRAL_ABILITY_TEXT)
+            require(packed_items_text == localize_legacy_item_text(base_items) and
+                    packed_neutral == localize_legacy_ability_text(base_neutral),
+                    "packed inherited profile text differs from scoped localization")
+            legacy_locale = {"itemFieldsChanged": verify_item_profile_scope(base_items, packed_items_text),
+                             "neutralAbilityFieldsChanged": verify_item_profile_scope(base_neutral, packed_neutral)}
     lobby=verify_lobby_identity(jass,mpq.read("war3map.w3i"),base_archive.read("war3map.w3i") if base_archive else None)
     goals = verify_original_goal_bindings(jass)
     if b"function WC3Poc_BootStep " in jass:
@@ -553,12 +582,22 @@ def verify(candidate, expected_sha, ports, recruits=(), fronts=(), marches=(), f
 
     vendor_points = re.findall(rb"(?m)^\s*call WC3Poc_WorldPlace\((\d+), 7, (-?\d+)\.0, (-?\d+)\.0, ", jass)
     if b"function WC3Poc_BagVendorShow " in jass:
-        require(sorted(int(port) for port, _, _ in vendor_points) == [1, 2, 6], "paid world lacks 3 actual outfitter sites")
+        require(sorted(int(port) for port, _, _ in vendor_points) == [1, 2, 4, 6, 7], "paid world lacks 5 actual outfitter sites, including both opening ports")
         require(b"set WC3PocWorldSkin[7] = 'ZHB7'" in jass, "outfitter skin not bound")
         model = mpq.read(r"war3mapImported\HarborTrials\wharf_outfitter.mdx")
         require(model.startswith(b"MDLX") and b"HarborOutfitter\0" in model, "outfitter model is absent or misnamed")
+        clerk_points = {row["port"]: (row["x"], row["y"]) for row in site_data["sites"] if row["role"] == 1}
         for port, x, y in vendor_points:
-            require(clear_dry(*front_cell(int(x), int(y))), f"outfitter at port {int(port)} lacks clear dry approach")
+            number = int(port)
+            target = front_cell(int(x), int(y))
+            require(clear_dry(*target), f"outfitter at port {number} lacks clear dry approach")
+            # The two actual early voyage arrivals must have a short, clear
+            # 3-by-3 dry corridor from their verified quest contact, not
+            # merely a valid isolated placement. Other shops retain their
+            # existing local dry approach checks.
+            if number in (4, 7):
+                require(land_front_reachable(front_cell(*clerk_points[number]), target, clear_dry, max_steps=32),
+                        f"opening outfitter at port {number} lacks a walkable corridor from its clerk")
     else:
         require(not vendor_points, "outfitter without paid inventory authority")
 
@@ -641,6 +680,10 @@ def verify(candidate, expected_sha, ports, recruits=(), fronts=(), marches=(), f
         if b"function WC3Poc_SkinSpawn " in jass and b"function WC3Poc_BagVendorShow " in jass:
             manifest = json.loads((HERE / "art/paid-supplies-manifest.json").read_text(encoding="utf-8"))
             packed_art = verify_packed_art(mpq.read, jass, manifest, paid=True)
+            from native_hull_controls import verify_hull_wiring, verify_acquired_hull_witness
+            verify_hull_wiring(jass)
+            verify_acquired_hull_witness(mpq.read("war3map.w3u"))
+            world_entry_points["acquiredHullNativeCommand"] = "six witnessed classes; native not run"
             gear = json.loads((HERE / "scenario/harbor-gear.json").read_text(encoding="utf-8"))
             supplies = json.loads((HERE / "scenario/harbor-supplies.json").read_text(encoding="utf-8"))
             packed_items = verify_paid_supply_binding(mpq.read,jass,gear,supplies)
@@ -648,7 +691,7 @@ def verify(candidate, expected_sha, ports, recruits=(), fronts=(), marches=(), f
     if starts:
         starter_cards = verify_starter_actions(*(mpq.read(n) for n in NATIVE_MEMBERS), mpq.read("war3map.w3u"))
     return {"candidateSha256": actual_sha, "lobbyIdentity": lobby, "portPointsChecked": len(points), "recruitSpawnsChecked": len(recruits), "landFrontsChecked": len(fronts), "overlandMarchesChecked": len(marches),
-            "navalMooringsChecked": len(naval_points), "connectedMoorings": reachable, "startingWaterLanes": starts, "starterCommandCards": starter_cards, "worldEntryPoints": world_entry_points, "packedBoot": packed_boot, "packedArt": packed_art, "packedItems": packed_items, "serviceSitesChecked": service_sites, "localizedOpeningMessages": localized_opening, "openingFreightCorridors":open_freight, "convoyStaticCorridors": corridors, "surveyStaticCorridors": surveys, "archiveJassTerrainPathing": "pass", "originalNonTerminalGoalsChecked": goals, "calendarPacing": calendar_pacing(jass), "nativeReforged": "not_run"}
+            "navalMooringsChecked": len(naval_points), "connectedMoorings": reachable, "startingWaterLanes": starts, "starterCommandCards": starter_cards, "worldEntryPoints": world_entry_points, "packedBoot": packed_boot, "packedArt": packed_art, "packedItems": packed_items, "serviceSitesChecked": service_sites, "localizedOpeningMessages": localized_opening, "openingFreightCorridors":open_freight, "convoyStaticCorridors": corridors, "surveyStaticCorridors": surveys, "archiveJassTerrainPathing": "pass", "mapScriptOrder": script_order, "originalNonTerminalGoalsChecked": goals, "calendarPacing": calendar_pacing(jass), "legacyProfileLocale": legacy_locale, "nativeReforged": "not_run"}
 
 
 if __name__ == "__main__":

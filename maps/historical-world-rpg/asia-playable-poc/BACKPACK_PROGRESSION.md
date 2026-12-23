@@ -5,7 +5,7 @@ satchel does not silently become a set of purchased containers. Start a
 fresh game when switching map revisions. Native save/reload and visual
 controls are not verified.
 
-- In the integration build, Guangzhou, Quanzhou and Ryukyu each have a
+- In the integration build, Guangzhou, Quanzhou, Hangzhou, Ryukyu, and Hue each have a
   separate outfitter stall with an awning, packs and baskets. Walk the captain
   to 碼頭行裝商 and use the local interaction; the captain can also right-click
   the stall from nearby. The wharf does not buy bags, and a ship does not

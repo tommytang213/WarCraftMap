@@ -126,7 +126,11 @@
           "rewardLumber": 0,
           "reputation": 3,
           "label": "Donate a replacement bell frame",
-          "outcome": "Wen pays for the frame. The fishers run the bell themselves."
+          "outcome": "Wen pays for the frame. The fishers run the bell themselves, and the quay watch keeps the signal working on every tide.",
+          "impact": {
+            "kind": "defense",
+            "good": 0
+          }
         },
         {
           "destination": 9,
@@ -136,7 +140,11 @@
           "rewardLumber": 5,
           "reputation": 1,
           "label": "Buy a spare from Haojing",
-          "outcome": "Wen rings the smaller bell twice at each turn because the sound does not carry."
+          "outcome": "Wen rings the smaller bell twice because the sound does not carry. The Haojing carpenter posts a standing order for timber to make replacement frames.",
+          "impact": {
+            "kind": "demand",
+            "good": 6
+          }
         }
       ]
     },
@@ -154,7 +162,11 @@
           "rewardLumber": 8,
           "reputation": 4,
           "label": "Pay for a public recheck",
-          "outcome": "The tally is read aloud and both owners are cleared."
+          "outcome": "The tally is read aloud and both owners are cleared. The rice brokers set aside a regular lot for sale using separately stamped manifests.",
+          "impact": {
+            "kind": "offer",
+            "good": 1
+          }
         },
         {
           "destination": 2,
@@ -164,7 +176,11 @@
           "rewardLumber": 0,
           "reputation": -2,
           "label": "Sell the disputed claim",
-          "outcome": "The broker buys the claim as it stands. Zhao still has two owners and only one cleared slip."
+          "outcome": "The broker buys the claim as it stands. Zhao still has two owners and only one cleared slip; the Quanzhou broker now seeks a regular rice order under his own name.",
+          "impact": {
+            "kind": "demand",
+            "good": 1
+          }
         }
       ]
     },
@@ -182,7 +198,11 @@
           "rewardLumber": 0,
           "reputation": 4,
           "label": "Fit buckets on the public quay",
-          "outcome": "The watch crews rotate at the new line and the quay remains open to everyone."
+          "outcome": "The watch crews rotate at the new line and the quay remains open to everyone. The bucket stations become part of the nightly patrol.",
+          "impact": {
+            "kind": "defense",
+            "good": 0
+          }
         },
         {
           "destination": 9,
@@ -192,7 +212,11 @@
           "rewardLumber": 1,
           "reputation": 0,
           "label": "Reroute supplies through a private berth",
-          "outcome": "The warehouse owner pays but quay crews will still need to borrow his buckets."
+          "outcome": "The warehouse owner pays but quay crews still borrow his buckets. His Haojing agent posts a regular timber order for private storage racks.",
+          "impact": {
+            "kind": "demand",
+            "good": 6
+          }
         }
       ]
     },
@@ -210,7 +234,11 @@
           "rewardLumber": 0,
           "reputation": 3,
           "label": "Repack and deliver an inspected chest",
-          "outcome": "The buyer counts the bowls and pays the honest total. Lin keeps a chipped bowl for his table."
+          "outcome": "The buyer counts the bowls and pays the honest total. Lin keeps a chipped bowl for his table; the Manila buyer posts future inspected porcelain orders.",
+          "impact": {
+            "kind": "demand",
+            "good": 2
+          }
         },
         {
           "destination": 2,
@@ -220,7 +248,11 @@
           "rewardLumber": 0,
           "reputation": -2,
           "label": "Sell the unopened chest locally",
-          "outcome": "The buyer pays without opening it. The foreman refuses to seal the sale."
+          "outcome": "The buyer pays without opening the chest. The foreman refuses to seal the sale; Quanzhou's broker keeps a separate shelf for openly inspected local porcelain.",
+          "impact": {
+            "kind": "offer",
+            "good": 2
+          }
         }
       ]
     },
@@ -322,7 +354,11 @@
           "rewardLumber": 0,
           "reputation": 4,
           "label": "Deliver a wrapped copy to Hangzhou",
-          "outcome": "The tow crews get the warning in time. Fen pays for keeping the letter dry."
+          "outcome": "The tow crews get the warning in time. Fen pays for keeping the letter dry, and the Hangzhou watch adopts the warning flag on bad-weather days.",
+          "impact": {
+            "kind": "defense",
+            "good": 0
+          }
         },
         {
           "destination": 3,
@@ -332,7 +368,11 @@
           "rewardLumber": 0,
           "reputation": 1,
           "label": "Warn the local crews only",
-          "outcome": "The local crews stop loading. Upstream crews receive no letter today."
+          "outcome": "The local crews stop loading. Upstream crews receive no letter today; Wenzhou's night watch adds a local warning round before loading begins.",
+          "impact": {
+            "kind": "defense",
+            "good": 0
+          }
         }
       ]
     },
@@ -350,7 +390,11 @@
           "rewardLumber": 0,
           "reputation": 4,
           "label": "Build the common gangway",
-          "outcome": "Both banks can cross. Gao posts the repair bill at the bridge."
+          "outcome": "Both banks can cross. Gao posts the repair bill at the bridge, and the Hangzhou carpenters keep a standing order for planks that need replacing.",
+          "impact": {
+            "kind": "demand",
+            "good": 6
+          }
         },
         {
           "destination": 3,
@@ -360,7 +404,11 @@
           "rewardLumber": 0,
           "reputation": -2,
           "label": "Supply a guild-only ramp",
-          "outcome": "The Wenzhou branch pays more. Public carriers still take the long way."
+          "outcome": "The Wenzhou branch pays more. Public carriers still take the long way; the guild timber supplier keeps spare inspected wood on the local market.",
+          "impact": {
+            "kind": "offer",
+            "good": 6
+          }
         }
       ]
     },
@@ -490,7 +538,11 @@
           "rewardLumber": 5,
           "reputation": 3,
           "label": "Exchange a shared copy at Nagasaki",
-          "outcome": "Two captains annotate uncertain turns in different ink and pay Nami for copying."
+          "outcome": "Two captains annotate uncertain turns in different ink and pay Nami for copying. Nagasaki pilots keep a copy at the public lookout for every voyage.",
+          "impact": {
+            "kind": "defense",
+            "good": 0
+          }
         },
         {
           "destination": 6,
@@ -546,7 +598,11 @@
           "rewardLumber": 4,
           "reputation": 4,
           "label": "Pay for public drain fittings",
-          "outcome": "The landing can be cleaned without halting the loading crews."
+          "outcome": "The landing can be cleaned without halting the loading crews. The Hue watch checks the drain on each round before the quay opens.",
+          "impact": {
+            "kind": "defense",
+            "good": 0
+          }
         },
         {
           "destination": 9,
@@ -556,7 +612,11 @@
           "rewardLumber": 0,
           "reputation": -1,
           "label": "Sell the fittings to a Macao agent",
-          "outcome": "Mai blocks off the wet stretch and can only reopen the dry side."
+          "outcome": "Mai blocks off the wet stretch and can only reopen the dry side. The Haojing agent posts a timber order for boards to fit his new pipes.",
+          "impact": {
+            "kind": "demand",
+            "good": 6
+          }
         }
       ]
     },
@@ -658,7 +718,11 @@
           "rewardLumber": 5,
           "reputation": 4,
           "label": "Build a shared loading platform",
-          "outcome": "Mila paints a public rotation. The factor himself pays a turn of the wood bill."
+          "outcome": "Mila paints a public rotation. The factor himself pays a turn of the wood bill; the Manila watch clears the common platform on every shift.",
+          "impact": {
+            "kind": "defense",
+            "good": 0
+          }
         },
         {
           "destination": 10,
@@ -668,7 +732,11 @@
           "rewardLumber": 0,
           "reputation": -1,
           "label": "Reroute the waiting cargo",
-          "outcome": "The factor pays for using his own berth. The Manila list remains in force."
+          "outcome": "The factor pays for using his own berth. The Manila list remains in force; his Pasalun office posts standing timber orders to maintain the private platform.",
+          "impact": {
+            "kind": "demand",
+            "good": 6
+          }
         }
       ]
     },
@@ -686,7 +754,11 @@
           "rewardLumber": 0,
           "reputation": 4,
           "label": "Pay for a joint inspection",
-          "outcome": "The dry store stays open and the damp one closes in front of both keepers."
+          "outcome": "The dry store stays open and the damp one closes in front of both keepers. Rui assigns the Haojing watch to inspect the dry powder store on every round.",
+          "impact": {
+            "kind": "defense",
+            "good": 0
+          }
         },
         {
           "destination": 1,
@@ -696,7 +768,11 @@
           "rewardLumber": 0,
           "reputation": -2,
           "label": "Sell the old assurance in Guangzhou",
-          "outcome": "A trader buys the paper. Rui still keeps both warehouses under watch."
+          "outcome": "A trader buys the paper. Rui still keeps both warehouses under watch; the Guangzhou trader posts a standing timber order to raise goods off the store floor.",
+          "impact": {
+            "kind": "demand",
+            "good": 6
+          }
         }
       ]
     },
@@ -826,7 +902,11 @@
           "rewardLumber": 2,
           "reputation": 4,
           "label": "Finish the watch hut shutters",
-          "outcome": "The watch logs stay dry. Aki pays without waiting for the port steward."
+          "outcome": "The watch logs stay dry. Aki pays without waiting for the port steward, and the Nagasaki watch reopens its weatherbound post on every shift.",
+          "impact": {
+            "kind": "defense",
+            "good": 0
+          }
         },
         {
           "destination": 6,
@@ -836,7 +916,11 @@
           "rewardLumber": 0,
           "reputation": -1,
           "label": "Protect the export sale",
-          "outcome": "The visiting buyer accepts the trimmed cargo. The watch crews hang mats over the window."
+          "outcome": "The visiting buyer accepts the trimmed cargo. The watch crews hang mats over the window; the Ryukyu merchant maintains a small shelf of surplus slats.",
+          "impact": {
+            "kind": "offer",
+            "good": 6
+          }
         }
       ]
     },
@@ -2529,7 +2613,7 @@
         "value": 0
       },
       "title": "A Second Entry in the Timber Book",
-      "brief": "The first timber consignment already paid out. The Tainan clerk offers a new job: keep the quay supplied or introduce its sawyers to a new buyer.",
+      "brief": "Your first timber delivery earned a new ship. The Tainan clerk offers a new job: keep the quay supplied or introduce its sawyers to a new buyer.",
       "routes": [
         {
           "destination": 5,
@@ -2539,7 +2623,7 @@
           "rewardLumber": 0,
           "reputation": 4,
           "label": "Arrange a standing timber supply for the local quay",
-          "outcome": "The sawyers agree to reserve part of their output for Tainan. The first timber consignment is not paid a second time.",
+          "outcome": "The sawyers agree to reserve part of their output for Tainan. Your original ship reward is not granted a second time.",
           "impact": {
             "kind": "offer",
             "good": 6
@@ -10399,6 +10483,178 @@
           }
         }
       ]
-    }
+    },
+      {
+        "id": 260,
+        "port": 3,
+        "gate": {
+          "kind": "priorStory",
+          "value": {
+            "story": 258,
+            "side": 0
+          }
+        },
+        "title": "The Counter after the Rain",
+        "brief": "Xu has your counter proposal and points to the wet stones. A carpenter suggests a roof; a shipmaster asks for a watch at the public counter.",
+        "routes": [
+          {
+            "destination": 3,
+            "costGold": 12,
+            "rewardGold": 24,
+            "costLumber": 2,
+            "rewardLumber": 0,
+            "reputation": 2,
+            "label": "Order a dry shelter from the Wenzhou carpenters",
+            "outcome": "The carpenters set aside space above the wet stones and post a further order for timber.",
+            "impact": {
+              "kind": "demand",
+              "good": 6
+            }
+          },
+          {
+            "destination": 3,
+            "costGold": 17,
+            "rewardGold": 28,
+            "costLumber": 1,
+            "rewardLumber": 0,
+            "reputation": 3,
+            "label": "Hire the quay watch to protect the open counter",
+            "outcome": "The watch keeps a path clear for small buyers and adds another guarded post at the quay.",
+            "impact": {
+              "kind": "defense",
+              "good": 0
+            }
+          }
+        ]
+      },
+      {
+        "id": 261,
+        "port": 4,
+        "gate": {
+          "kind": "priorStory",
+          "value": {
+            "story": 258,
+            "side": 1
+          }
+        },
+        "title": "A Sample on the Loom",
+        "brief": "The Hangzhou weavers have your sample tally. For the next cargo they must choose whether to prepare packing cloth locally or seek an order from Wenzhou sailmakers.",
+        "routes": [
+          {
+            "destination": 4,
+            "costGold": 10,
+            "rewardGold": 22,
+            "costLumber": 1,
+            "rewardLumber": 0,
+            "reputation": 2,
+            "label": "Fund local cloth weaving for packing the orders",
+            "outcome": "The loom workers reserve extra cloth for sale to cargo crews in Hangzhou.",
+            "impact": {
+              "kind": "offer",
+              "good": 4
+            }
+          },
+          {
+            "destination": 3,
+            "costGold": 15,
+            "rewardGold": 30,
+            "costLumber": 0,
+            "rewardLumber": 0,
+            "reputation": 3,
+            "label": "Take a repeat packing-cloth order to Wenzhou",
+            "outcome": "The Wenzhou sailmakers record a standing purchase order for cloth needed by these crews.",
+            "impact": {
+              "kind": "demand",
+              "good": 4
+            }
+          }
+        ]
+      },
+      {
+        "id": 262,
+        "port": 9,
+        "gate": {
+          "kind": "priorStory",
+          "value": {
+            "story": 259,
+            "side": 0
+          }
+        },
+        "title": "A Lamp at the Last Crossing",
+        "brief": "The ferry keeper has your proposal for rice by the bowl. The late ferry needs a clear landing, and two local groups propose different ways to support the crossing.",
+        "routes": [
+          {
+            "destination": 9,
+            "costGold": 13,
+            "rewardGold": 23,
+            "costLumber": 2,
+            "rewardLumber": 0,
+            "reputation": 3,
+            "label": "Put a watcher beside the Haojing landing lamp",
+            "outcome": "A watcher is posted by the landing; the night quay has another defended position.",
+            "impact": {
+              "kind": "defense",
+              "good": 0
+            }
+          },
+          {
+            "destination": 1,
+            "costGold": 11,
+            "rewardGold": 25,
+            "costLumber": 1,
+            "rewardLumber": 0,
+            "reputation": 2,
+            "label": "Carry a ferry sail order to Guangzhou",
+            "outcome": "The Guangzhou sail market posts an order for cloth to keep the crossing boats in service.",
+            "impact": {
+              "kind": "demand",
+              "good": 4
+            }
+          }
+        ]
+      },
+      {
+        "id": 263,
+        "port": 7,
+        "gate": {
+          "kind": "priorStory",
+          "value": {
+            "story": 259,
+            "side": 1
+          }
+        },
+        "title": "The Next Sack's Seal",
+        "brief": "The Hue rice trader has the ferry tally you brought. River crews ask her about smaller sacks for the next purchase or a sturdier pier downstream.",
+        "routes": [
+          {
+            "destination": 7,
+            "costGold": 11,
+            "rewardGold": 21,
+            "costLumber": 1,
+            "rewardLumber": 0,
+            "reputation": 2,
+            "label": "Reserve extra rice stock for the local crews",
+            "outcome": "The trader puts another measure of rice on the Hue public counter for smaller river crews.",
+            "impact": {
+              "kind": "offer",
+              "good": 1
+            }
+          },
+          {
+            "destination": 9,
+            "costGold": 16,
+            "rewardGold": 30,
+            "costLumber": 2,
+            "rewardLumber": 0,
+            "reputation": 3,
+            "label": "Bring a pier timber order to the Haojing carpenter",
+            "outcome": "The carpenter accepts the commission and posts an extra timber purchase order at Haojing.",
+            "impact": {
+              "kind": "demand",
+              "good": 6
+            }
+          }
+        ]
+      }
   ]
 }

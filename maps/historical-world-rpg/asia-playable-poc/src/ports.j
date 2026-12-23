@@ -141,11 +141,17 @@ function WC3Poc_LocalPort takes player p returns integer
     if WC3PocWorldBoundCompany[i] != null then
         set actor = null
         set contact = null
+        if WC3PocCivicSelectionCount[i] != 1 or WC3PocCivicWoodActor[i] != WC3PocWorldBoundCompany[i] then
+            return 0
+        endif
         return WC3Poc_FindPortMatching(p, WC3PocWorldBoundCompany[i], 0)
     endif
     if WC3PocWorldBoundVessel[i] != null then
         set actor = null
         set contact = null
+        if WC3PocCivicSelectionCount[i] != 1 or WC3PocCivicWoodActor[i] != WC3PocWorldBoundVessel[i] then
+            return 0
+        endif
         return WC3Poc_ExactVesselPort(p, WC3PocWorldBoundVessel[i])
     endif
     if site <= 0 then
@@ -155,7 +161,7 @@ function WC3Poc_LocalPort takes player p returns integer
     endif
     // Work at the stated site with the exact actor. Do not fall through
     // to a distant companion or switch ports while a job quote is open.
-    if port <= 0 or contact == null or GetWidgetLife(contact) <= 0.405 or GetUnitTypeId(contact) == 0 or IsUnitHidden(contact) then
+    if port <= 0 or contact == null or WC3PocCivicSelectionCount[i] != 1 or (WC3PocCivicWoodActor[i] != actor and WC3PocCivicWoodActor[i] != contact) or GetWidgetLife(contact) <= 0.405 or GetUnitTypeId(contact) == 0 or IsUnitHidden(contact) then
         set actor = null
         set contact = null
         return 0
@@ -385,6 +391,7 @@ function WC3Poc_StoryApplyImpact takes player p, integer n, integer b returns no
     endif
     set WC3PocStoryImpactSettled[n] = true
     set WC3PocStoryWorldBranch[n] = b
+    set WC3PocStoryWorldPlayer[n] = GetPlayerId(p) + 1
     if kind == 1 then
         set WC3PocOfferCap[k] = WC3PocOfferCap[k] + 1
         set WC3PocMarketOffer[k] = IMinBJ(WC3PocOfferCap[k], WC3PocMarketOffer[k] + 1)
@@ -404,6 +411,14 @@ function WC3Poc_StoryApplyImpact takes player p, integer n, integer b returns no
         endif
     endif
     call WC3Poc_Say(p, "The first resolution changed the harbor." + WC3Poc_StoryImpactText(b))
+endfunction
+
+// Keep the personal result distinct from the globally settled consequence.
+function WC3Poc_StoryReceiptText takes integer i, integer n, integer b returns string
+    if WC3PocStoryImpactType[b] == 0 or (WC3PocStoryWorldBranch[n] == b and WC3PocStoryWorldPlayer[n] == i + 1) then
+        return WC3PocStoryOutcome[b]
+    endif
+    return WC3PocStoryLabel[b] + ": Your commission was settled; no new shared harbor change resulted from your agreement."
 endfunction
 
 // The shared dispatcher registers these exact handles after placing all NPCs.
@@ -432,13 +447,37 @@ endfunction
 function WC3Poc_QuestNpcSessionPort takes player p, integer i returns integer
     local integer port = WC3PocQuestNpcPort[i]
     local integer site = WC3PocWorldBoundSite[i]
-    if WC3PocWorldLive and (site <= 0 or WC3PocWorldRole[site] != WC3PocWorldQuest or WC3PocWorldSite[site] != WC3PocQuestNpcUnit[port] or WC3PocWorldBoundActor[i] != WC3PocQuestNpcActor[i]) then
+    if WC3PocWorldLive and (site <= 0 or WC3PocWorldRole[site] != WC3PocWorldQuest or WC3PocWorldSite[site] != WC3PocQuestNpcUnit[port] or WC3PocWorldBoundActor[i] != WC3PocQuestNpcActor[i] or WC3PocCivicSelectionCount[i] != 1 or (WC3PocCivicWoodActor[i] != WC3PocQuestNpcActor[i] and WC3PocCivicWoodActor[i] != WC3PocQuestNpcUnit[port])) then
         return 0
     endif
     if WC3Poc_QuestNpcNear(p, WC3PocQuestNpcUnit[port], WC3PocQuestNpcActor[i], port) then
         return port
     endif
     return 0
+endfunction
+
+// A local continuation must depend on this captain's actual completed
+// branch that ended at this very clerk, not someone else's world result.
+function WC3Poc_StoryLocalFollowup takes player p, integer i, integer port, integer n, integer parentBranch returns boolean
+    local integer required = WC3PocStoryGateValue[n]
+    return WC3PocQuestNpcReady and n > 0 and n <= WC3PocStoryCount and port > 0 and WC3PocStoryGateKind[n] == 12 and required >= 2 and (parentBranch == 0 or required == parentBranch) and WC3PocStoryPort[n] == port and WC3PocStoryDestination[required] == port and WC3PocStoryResult[WC3Poc_StoryResultIndex(i, n)] == 0 and WC3Poc_StoryIsOffered(n, i) and WC3Poc_QuestNpcSessionPort(p, i) == port and WC3Poc_PoliticalTradeOpen(p, port)
+endfunction
+
+function WC3Poc_StoryCompletionCue takes player p, integer i, integer completed, integer branch returns nothing
+    local integer n = 1
+    local integer port = 0
+    if completed <= 0 or branch < 2 or WC3PocCurrentBranch[i] != 0 or WC3PocStoryResult[WC3Poc_StoryResultIndex(i, completed)] != branch then
+        return
+    endif
+    set port = WC3PocStoryDestination[branch]
+    loop
+        exitwhen n > WC3PocStoryCount
+        if WC3Poc_StoryLocalFollowup(p, i, port, n, branch) then
+            call WC3Poc_Say(p, "The clerk has a follow-up: " + WC3PocStoryTitle[n])
+            return
+        endif
+        set n = n + 1
+    endloop
 endfunction
 
 function WC3Poc_StoryPreview takes player p, integer i, integer n returns boolean
@@ -476,6 +515,25 @@ function WC3Poc_StoryStory takes player p, integer i, integer n returns nothing
     endif
 endfunction
 
+// Partial world placement can leave a destination unregistered. The
+// original non-world compatibility mode has no destination NPC requirement.
+function WC3Poc_StoryDestinationReady takes integer port returns boolean
+    local unit npc = null
+    local integer site = 0
+    if not WC3PocQuestNpcReady then
+        return true
+    endif
+    if port < 1 or port > WC3PocPortCount or WC3PocWorldObject == null then
+        return false
+    endif
+    set npc = WC3PocQuestNpcUnit[port]
+    if npc == null or GetUnitTypeId(npc) == 0 or GetWidgetLife(npc) <= 0.405 or IsUnitHidden(npc) or GetOwningPlayer(npc) != Player(PLAYER_NEUTRAL_PASSIVE) then
+        return false
+    endif
+    set site = LoadInteger(WC3PocWorldObject, GetHandleId(npc), 0)
+    return site > 0 and site <= WC3PocWorldCount and WC3PocWorldSite[site] == npc and WC3PocWorldPort[site] == port and WC3PocWorldRole[site] == WC3PocWorldQuest
+endfunction
+
 function WC3Poc_StoryPick takes player p, integer i, integer side returns nothing
     local integer n = WC3PocCurrentStory[i]
     local integer b = n * 2 + side
@@ -500,6 +558,8 @@ function WC3Poc_StoryPick takes player p, integer i, integer side returns nothin
         endif
     elseif not WC3Poc_StoryPlayerGateOpen(n, i) then
         call WC3Poc_Say(p, "Harbor conditions changed before you committed. Nothing charged.")
+    elseif not WC3Poc_StoryDestinationReady(WC3PocStoryDestination[b]) then
+        call WC3Poc_Say(p, "The destination contact is unavailable. Nothing charged.")
     elseif not WC3Poc_StoryCost(p, WC3PocStoryCostGold[b], WC3PocStoryCostLumber[b]) then
         call WC3Poc_Say(p, "Your reserves cannot fund that choice. Nothing charged.")
     else
@@ -512,7 +572,7 @@ function WC3Poc_StoryPick takes player p, integer i, integer side returns nothin
         endif
         set WC3PocStoryTraveler[i] = WC3PocPortVisitor[i]
         set WC3PocStoryPreferredTraveler[i] = null
-        call WC3Poc_Say(p, "Committed: " + WC3PocStoryLabel[b] + ". Bring " + GetUnitName(WC3PocStoryTraveler[i]) + " to " + WC3PocPortName[WC3PocStoryDestination[b]] + " and speak to the contact there. Abandoning forfeits expenses and local trust.")
+        call WC3Poc_Say(p, "Committed: " + WC3PocStoryLabel[b] + ". Bring " + GetUnitName(WC3PocStoryTraveler[i]) + " to " + WC3PocPortName[WC3PocStoryDestination[b]] + " and speak to the contact there. Abandoning or losing ownership of the traveler forfeits expenses and local trust.")
     endif
     set preferred = null
 endfunction
@@ -549,8 +609,8 @@ function WC3Poc_StoryClose takes player p, integer i, boolean finish returns not
             set WC3PocStoryResult[WC3Poc_StoryResultIndex(i, n)] = b
             set WC3PocPortRespect[key] = WC3PocPortRespect[key] + WC3PocStoryRespect[b]
             call WC3Poc_StoryCost(p, -WC3PocStoryRewardGold[b], -WC3PocStoryRewardLumber[b])
-            call WC3Poc_Say(p, WC3PocStoryOutcome[b])
             call WC3Poc_StoryApplyImpact(p, n, b)
+            call WC3Poc_Say(p, WC3Poc_StoryReceiptText(i, n, b))
             call WC3Poc_CrewBondCredit(p, traveler, 1)
             call WC3Poc_Say(p, "Payout: " + I2S(WC3PocStoryRewardGold[b]) + " gold / " + I2S(WC3PocStoryRewardLumber[b]) + " lumber. Local trust is now " + I2S(WC3PocPortRespect[key]) + ".")
         else
@@ -653,7 +713,7 @@ function WC3Poc_PortRecordedStory takes player p, integer i, integer n returns n
     if n > 0 and n <= WC3PocStoryCount then
         set b = WC3PocStoryResult[WC3Poc_StoryResultIndex(i, n)]
         if b > 0 then
-            call WC3Poc_Say(p, WC3PocStoryTitle[n] + ": " + WC3PocStoryOutcome[b])
+            call WC3Poc_Say(p, WC3PocStoryTitle[n] + ": " + WC3Poc_StoryReceiptText(i, n, b))
         elseif b == -1 then
             call WC3Poc_Say(p, WC3PocStoryTitle[n] + " was abandoned.")
         else
@@ -728,18 +788,36 @@ function WC3Poc_StoryDeath takes nothing returns nothing
     local integer i = 0
     loop
         exitwhen i >= 12
-        if WC3PocStoryTraveler[i] == u then
+        if u != null and WC3PocStoryTraveler[i] == u and WC3PocCurrentBranch[i] != 0 then
             call WC3Poc_StoryClose(Player(i), i, false)
-            exitwhen true
         endif
         set i = i + 1
     endloop
     set u = null
 endfunction
 
+// A paid commission belongs to its captain and exact traveler. Losing
+// ownership ends it under the same sunk-cost rule as the traveler's death.
+function WC3Poc_StoryOwnerChanged takes nothing returns nothing
+    local unit u = GetTriggerUnit()
+    local player former = GetChangingUnitPrevOwner()
+    local integer i = GetPlayerId(former)
+    if u != null and i >= 0 and i < 12 and GetOwningPlayer(u) != former then
+        if WC3PocStoryTraveler[i] == u and WC3PocCurrentBranch[i] != 0 then
+            call WC3Poc_StoryClose(former, i, false)
+        endif
+        if WC3PocStoryPreferredTraveler[i] == u then
+            set WC3PocStoryPreferredTraveler[i] = null
+        endif
+    endif
+    set u = null
+    set former = null
+endfunction
+
 function WC3Poc_PortsInit takes nothing returns nothing
     local trigger chat = CreateTrigger()
     local trigger deaths = CreateTrigger()
+    local trigger transfers = CreateTrigger()
     local integer i = 0
     // @PORT_STORY_CATALOG@
     set WC3PocStorySeed = GetRandomInt(0, 2)
@@ -753,6 +831,9 @@ function WC3Poc_PortsInit takes nothing returns nothing
     call TriggerAddAction(chat, function WC3Poc_PortChat)
     call TriggerRegisterAnyUnitEventBJ(deaths, EVENT_PLAYER_UNIT_DEATH)
     call TriggerAddAction(deaths, function WC3Poc_StoryDeath)
+    call TriggerRegisterAnyUnitEventBJ(transfers, EVENT_PLAYER_UNIT_CHANGE_OWNER)
+    call TriggerAddAction(transfers, function WC3Poc_StoryOwnerChanged)
     set chat = null
     set deaths = null
+    set transfers = null
 endfunction

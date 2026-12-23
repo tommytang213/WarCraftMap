@@ -10,6 +10,22 @@ function WC3Poc_BagVendorClear takes integer i returns nothing
         set WC3PocBagButton[i * 12 + n] = null
         set n = n + 1
     endloop
+    set WC3PocBagQuoteSite[i] = 0
+    set WC3PocBagQuoteHero[i] = null
+    set WC3PocBagQuoteBag[i] = 0
+    set WC3PocBagQuoteTier[i] = 0
+    set WC3PocBagQuotePrice[i] = 0
+endfunction
+
+// The vendor list and payment quote belong to a live local visit.
+function WC3Poc_BagVendorMaintain takes player p, integer i returns nothing
+    if i < 0 or i >= 12 or WC3PocBagMenu[i] == null or WC3PocBagQuoteSite[i] == 0 then
+        return
+    endif
+    if WC3PocUiPage[i] != WC3PocBagMenu[i] or not WC3Poc_BagDealAllowed(p, i, WC3PocBagQuoteSite[i], WC3PocBagQuoteHero[i]) then
+        call WC3Poc_UiDisplay(p, WC3PocBagMenu[i], false)
+        call WC3Poc_BagVendorClear(i)
+    endif
 endfunction
 
 function WC3Poc_BagVendorShow takes player p, integer i, integer site, unit hero, integer chosen returns nothing
@@ -20,9 +36,6 @@ function WC3Poc_BagVendorShow takes player p, integer i, integer site, unit hero
     local integer raw = 0
     local string label = ""
     call WC3Poc_BagVendorClear(i)
-    set WC3PocBagQuoteSite[i] = 0
-    set WC3PocBagQuoteHero[i] = null
-    set WC3PocBagQuoteBag[i] = 0
     if not WC3PocInvInputReady or WC3PocInvViewRoot == null then
         call WC3Poc_Say(p, "The travel inventory is not available. The outfitter has not charged you.")
         return
@@ -89,7 +102,7 @@ function WC3Poc_BagVendorClick takes player p, integer i, button pressed returns
     local integer chosen = 0
     local integer prior = 0
     local integer price = 0
-    if pressed == null or i < 0 or i >= 12 or GetPlayerId(p) != i then
+    if pressed == null or i < 0 or i >= 12 or GetPlayerId(p) != i or WC3PocBagMenu[i] == null or WC3PocUiPage[i] != WC3PocBagMenu[i] then
         return
     endif
     loop
@@ -102,9 +115,6 @@ function WC3Poc_BagVendorClick takes player p, integer i, button pressed returns
             set price = WC3PocBagQuotePrice[i]
             call WC3Poc_UiDisplay(p, WC3PocBagMenu[i], false)
             call WC3Poc_BagVendorClear(i)
-            set WC3PocBagQuoteSite[i] = 0
-            set WC3PocBagQuoteHero[i] = null
-            set WC3PocBagQuoteBag[i] = 0
             if n == 7 and chosen >= 8 then
                 if WC3Poc_SupplyBuy(p, i, site, hero, chosen, price) then
                     call WC3Poc_Say(p, "Your supply is packed.")

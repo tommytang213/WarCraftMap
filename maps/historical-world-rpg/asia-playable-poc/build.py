@@ -15,23 +15,31 @@ from authored_art import load_bundle, patch_service_art
 from art.civic.make_outfitter import ATLAS_PATH as OUTFITTER_ATLAS, build_outfitter
 from company_catalog import compile_companies
 from import_pack import append_imports, key as import_key, metadata as import_metadata
-from legacy_locale_hk import LEGACY_UPGRADE_TEXT, localize_legacy_unit_text, localize_legacy_upgrade_text
+from legacy_locale_hk import (LEGACY_UPGRADE_TEXT, LEGACY_ITEM_TEXT, LEGACY_NEUTRAL_ABILITY_TEXT,
+                              localize_legacy_unit_text, localize_legacy_upgrade_text,
+                              localize_legacy_extended_ability_text, localize_legacy_item_text, verify_item_profile_scope, verify_legacy_upgrade_effects)
 from skin_bindings import append_model_skins, build_catalog, compile_spawn_bindings
 from institution_catalog import compile_institutions
 from legacy_controls import add_original_controls
 from locale_tc import localize, read_catalog
-from original_captain import NATIVE_MEMBERS, extend_captain_logbook
+from jass_order import move_origin_helpers, move_school_helpers, verify_order
+from original_captain import NATIVE_MEMBERS, ABILITY_FUNC, extend_captain_logbook
 from original_goal_text import align_original_goal_text
+from original_control_guidance import localize_original_control_guidance, share_original_relation_commit
 from original_hires import compile_original_hires, verify_original_hire_positions, wire_shop_gear
 from original_hangzhou import bind_hangzhou_dispatch, record_hangzhou_opening
+from original_local_quests import record_original_local_quests
 from original_residences import bind_named_residence_lookup, capture_named_residences
 from original_start_ships import bind_starter_hulls
+from native_hull_controls import (verify_acquired_hull_witness, wire_hull_source,
+                                  verify_hull_wiring, GLOBALS as NATIVE_HULL_GLOBALS)
 from original_traditions import original_tradition_hook, shared_attack_projection
+from original_market_ports import bind_market_ports
 from original_yards import bind_original_yard_sites, capture_original_yards, verify_original_yard_investment
 from original_vessels import _unit_rows, compile_berths, verify_native_post_soldiers, verify_native_warships, verify_tradition_consumers
-from satchel_event_audit import fixture_guard, guard_fixture
+from satchel_event_audit import fixture_guard, guard_fixture, compact_guard_helper, compact_fixture_guard
 from supplies_codegen import compile_supplies, SUPPLY_IDS, SUPPLY_ART
-from paid_bag_codegen import paid_custody, paid_equipment, paid_rewards, paid_world, paid_panel, paid_inventory_ui, paid_supply_ui
+from paid_bag_codegen import paid_custody, paid_equipment, paid_rewards, paid_world, paid_panel, paid_inventory_ui, paid_supply_ui, paid_gear_effects
 from satchel_item_catalog import compile_fixture, compile_gear, IDS, GEAR_IDS
 from satchel_ui_codegen import inject as inject_satchel_ui
 from satchel_reward_ui_codegen import wire as wire_satchel_rewards
@@ -113,7 +121,7 @@ def compile_doctrine(doc: dict, jass: bytes) -> bytes:
 RANK_STEPS = ("NANJUE", "ZIJUE", "BOJUE", "HOUJUE", "GONGJUE")
 
 
-def verify_original_bank_witness(script: bytes, *, item_guard=()) -> None:
+def verify_original_bank_witness(script: bytes, *, item_guard=(), compact_item_guard=False) -> None:
     """Require exact native deposit/withdrawal/reporting routines; never call them."""
     routines = {
         b"Trig_CUNKUAN500Actions": "01174c18429e496d6b67ac53fae483cb6823bef3a5c68d62bd874791ae0ae99e",
@@ -122,6 +130,8 @@ def verify_original_bank_witness(script: bytes, *, item_guard=()) -> None:
     }
     if len(re.findall(rb"(?m)^integer array udg_ChunKuang$", script)) != 1:
         raise ValueError("original savings ledger witness changed")
+    if compact_item_guard and (not item_guard or script.count(compact_guard_helper(item_guard)) != 1):
+        raise ValueError("native compact item guard helper witness changed")
     for name, expected in routines.items():
         matched = re.findall(rb"(?m)^function " + name + rb" takes[^\n]*\n.*?^endfunction$", script, re.S)
         if len(matched) != 1:
@@ -129,7 +139,7 @@ def verify_original_bank_witness(script: bytes, *, item_guard=()) -> None:
         routine = matched[0]
         if item_guard and name != b"Trig_ShuaXingChunKuangActions":
             opening, body = routine.split(b"\n", 1)
-            guard = fixture_guard(item_guard, b"GetManipulatedItem")
+            guard = compact_fixture_guard(b"GetManipulatedItem") if compact_item_guard else fixture_guard(item_guard, b"GetManipulatedItem")
             if not body.startswith(guard):
                 raise ValueError("native bank lost protection from unrelated new items")
             routine = opening + b"\n" + body[len(guard):]
@@ -232,7 +242,7 @@ def record_original_promotions(script: bytes) -> bytes:
 
 
 def record_legacy_market_sale(script: bytes, item_guard=()) -> bytes:
-    """Append a read-only receipt to the exact native pawn transaction."""
+    """Observe the settled native pawn transaction without changing its payout or item."""
     expected = (
         (b"Trig_MaiChuShangPingConditions", "36f610cafececc8f823a4a9bd5e1390b575354c7d956747be6335190e8dde76d"),
         (b"Trig_MaiChuShangPingActions", "23261b9c1f760ec74b9fc794f0c20ef745a4459be474fdc2831064accf342c38"),
@@ -257,24 +267,40 @@ def record_legacy_market_sale(script: bytes, item_guard=()) -> bytes:
         + marker))
 
 
+def verify_legacy_timber_items(script: bytes, profiles: bytes) -> None:
+    """Verify the separate native wine and timber goods before binding a receipt."""
+    for good, raw, name in ((1, b"I014", "01红酒"), (2, b"I00H", "02木材")):
+        row = b"set udg_WuPingLeiXing[%d]='%s'" % (good, raw)
+        if len(re.findall(rb"(?m)^" + re.escape(row) + rb"$", script)) != 1:
+            raise ValueError("native wine/timber trade identity changed")
+        parts = re.findall(rb"(?ms)^\[" + raw + rb"\]\n(.*?)(?=^\[|\Z)", profiles)
+        if len(parts) != 1 or re.findall(rb"(?m)^Name=([^\r\n]+)$",parts[0]) != [name.encode()]:
+            raise ValueError("native wine/timber item profile changed")
+
+
 def record_legacy_wood_delivery(script: bytes) -> bytes:
-    """Observe only the two legacy turn-ins after their physical item is removed."""
-    take = b"call RemoveItem(YDWEGetItemOfTypeFromUnitBJNull(GetTriggerUnit(),'I014'))"
-    reward = b"call AdjustPlayerStateBJ(180,GetOwningPlayer(GetTriggerUnit()),PLAYER_STATE_RESOURCE_GOLD)"
+    """Observe the actual third quest: timber in exchange for a new hull.
+
+    The previous quest legitimately consumes wine and asks for timber in its
+    completion dialogue. Do not change its condition, debit or gold reward.
+    """
+    check = b"GetItemTypeId(YDWEGetItemOfTypeFromUnitBJNull(GetTriggerUnit(),'I00H'))=='I00H'"
+    take = b"call RemoveItem(YDWEGetItemOfTypeFromUnitBJNull(GetTriggerUnit(),'I00H'))"
+    ship = b"call CreateNUnitsAtLoc(1,'h01B',GetOwningPlayer(GetTriggerUnit()),udg_dian11,bj_UNIT_FACING)"
+    item = b"call CreateItemLoc('I05B',udg_dian11)"
+    close = b"call DestroyTrigger(GetTriggeringTrigger())"
     note = b"call WC3Poc_ObserveLegacyWood(GetOwningPlayer(GetTriggerUnit()))"
     for suffix in (b"", b"_______u"):
-        root = b"Trig_P_XINSHOURENWU2S" + suffix
-        cond = root + b"Conditions"
-        action = root + b"Actions"
-        condition = re.search(rb"(?ms)^function " + cond + rb" takes nothing returns boolean\n(.*?)^endfunction$", script)
-        actions = list(re.finditer(rb"(?ms)^function " + action + rb" takes nothing returns nothing\n(.*?)^endfunction$", script))
-        if not condition or b"GetItemTypeId" not in condition[1] or b"'I014'" not in condition[1] or len(actions) != 1:
-            raise ValueError("legacy wood delivery witness changed")
+        root = b"Trig_P_XINSHOURENWU3S" + suffix
+        conditions = list(re.finditer(rb"(?ms)^function " + root + rb"Conditions takes nothing returns boolean\n(.*?)^endfunction$", script))
+        actions = list(re.finditer(rb"(?ms)^function " + root + rb"Actions takes nothing returns nothing\n(.*?)^endfunction$", script))
+        if len(conditions) != 1 or conditions[0][1].count(check) != 1 or len(actions) != 1:
+            raise ValueError("legacy timber delivery condition witness changed")
         start, end = actions[0].span(1)
         body = script[start:end]
-        if body.count(take) != 1 or body.count(reward) != 1 or body.index(take) >= body.index(reward) or note in body:
-            raise ValueError("legacy wood delivery is not an exact original debit and reward")
-        script = script[:start] + body.replace(reward, reward + b"\n" + note) + script[end:]
+        if any(body.count(seam) != 1 for seam in (take, ship, item, close)) or not body.index(take)<body.index(ship)<body.index(item)<body.index(close) or note in body:
+            raise ValueError("legacy timber delivery is not an exact original debit and hull award")
+        script = script[:start]+body.replace(close,note+b"\n"+close,1)+script[end:]
     return script
 
 
@@ -320,10 +346,10 @@ def _member_index(archive: MpqReader, name: str) -> int:
     return idx
 
 
-def replace_members(archive: MpqReader, replacements: dict[str, bytes], *, native_talk_fixture=False) -> bytes:
-    localized_upgrade_members = (LEGACY_UPGRADE_TEXT,) if LEGACY_UPGRADE_TEXT in replacements else ()
-    fixture_member = ("war3map.w3t",) if native_talk_fixture else ()
-    if set(replacements).difference(localized_upgrade_members) not in (set(MEMBERS + fixture_member), set(MEMBERS + NATIVE_MEMBERS + fixture_member)):
+def replace_members(archive: MpqReader, replacements: dict[str, bytes], *, native_talk_fixture=False, native_service_stock=False) -> bytes:
+    localized_profile_members = tuple(n for n in (LEGACY_UPGRADE_TEXT, LEGACY_ITEM_TEXT, LEGACY_NEUTRAL_ABILITY_TEXT) if n in replacements)
+    fixture_member = ("war3map.w3t",) if native_talk_fixture or native_service_stock else ()
+    if set(replacements).difference(localized_profile_members) not in (set(MEMBERS + fixture_member), set(MEMBERS + (ABILITY_FUNC,) + fixture_member), set(MEMBERS + NATIVE_MEMBERS + fixture_member)):
         raise ValueError("unexpected map replacement member")
     base, data = archive.base, archive.data
     if base != 512 or data[:4] != b"HM3W":
@@ -347,7 +373,7 @@ def replace_members(archive: MpqReader, replacements: dict[str, bytes], *, nativ
     out = bytearray(data)
     out[:base] = wrapper.ljust(base, b"\0")
     blocks = list(archive.blocks)
-    for name in MEMBERS + tuple(n for n in NATIVE_MEMBERS if n in replacements) + localized_upgrade_members + fixture_member:
+    for name in MEMBERS + tuple(n for n in NATIVE_MEMBERS if n in replacements) + localized_profile_members + fixture_member:
         payload = replacements[name]
         idx = _member_index(archive, name)
         if not payload or not blocks[idx][3] & FILE_EXISTS:
@@ -493,10 +519,13 @@ def build(source: Path, output: Path, src: Path = HERE / "src", authored_assets:
     if paid_bags:
         panel = paid_panel(panel)
         world_source = paid_world(world_source)
+        verify_acquired_hull_witness(units)
+    anchor_order = b"function WC3Poc_WorldServiceOrder takes nothing returns nothing"
+    world_source = replace_once(world_source, anchor_order,
+        (src / "legacy_market_view.j").read_bytes().strip() + b"\n\n" + anchor_order)
     if world_gear:
-        anchor_order = b"function WC3Poc_WorldServiceOrder takes nothing returns nothing"
-        world_source = replace_once(world_source, anchor_order,
-            (src / "legacy_market_view.j").read_bytes().strip() + b"\n\n" + anchor_order)
+        world_source = replace_once(world_source, b"    set WC3PocWorldObject = InitHashtable()",
+            b"    set WC3PocWorldMarketInspect = true\n    set WC3PocWorldObject = InitHashtable()")
         world_source = replace_once(world_source,
             b"        call WC3Poc_InspectOriginalBank(p, actor, yard)",
             b"        if not WC3Poc_InspectLegacyMarket(p, actor, yard) then\n"
@@ -534,12 +563,14 @@ def build(source: Path, output: Path, src: Path = HERE / "src", authored_assets:
             custody = paid_custody(custody, (src / "satchel_bags.j").read_bytes(), (src / "satchel_paid_cells.j").read_bytes())
             equipment = paid_equipment(equipment)
             equipment_files[0] = paid_rewards(equipment_files[0])
+            equipment_files[1] = paid_gear_effects(equipment_files[1])
         vendor = [(src / "satchel_vendor.j").read_bytes()] if paid_bags else []
         extensions[at:at+1] = [custody, equipment, *([supply_code] if paid_bags else []), *equipment_files, satchel, sheet, *vendor]
         gameplay = replace_once(gameplay, b"    call WC3Poc_PanelInit()", b"    call WC3Poc_SatchelInit()\n    call WC3Poc_PanelInit()")
     if paid_bags:
         gameplay = replace_once(gameplay, b"    call WC3Poc_SatchelInit()", b"    call WC3Poc_SatchelInit()\n    call WC3Poc_SupplyInit()")
     gameplay = replace_once(gameplay, anchor, b"\n\n".join([*extensions, anchor]))
+    gameplay = move_school_helpers(move_origin_helpers(gameplay))
     locale = read_catalog(src.parent / "scenario" / "zh-Hant-HK.json")
     if satchel_fixture or world_gear:
         bag_locale = read_catalog(src.parent / "scenario" / (
@@ -583,11 +614,13 @@ def build(source: Path, output: Path, src: Path = HERE / "src", authored_assets:
         custody_globals = (src / "satchel_custody_globals.j").read_bytes()
         declarations += b"\n" + (remove_test_declarations(custody_globals) if world_gear else custody_globals)
     if paid_bags:
+        declarations += b"\n" + NATIVE_HULL_GLOBALS
         declarations += b"\n    hashtable WC3PocPaidCells = null\n    integer array WC3PocBagTier\n    boolean array WC3PocBagBusy\n    dialog array WC3PocBagMenu\n    button array WC3PocBagButton\n    integer array WC3PocBagQuoteSite\n    unit array WC3PocBagQuoteHero\n    integer array WC3PocBagQuoteBag\n    integer array WC3PocBagQuoteTier\n    integer array WC3PocBagQuotePrice\n    integer array WC3PocBagPage\n    framehandle array WC3PocBagPageButton\n    boolean array WC3PocSupplyBusy\n    boolean array WC3PocSupplyTradeBusy\n    item array WC3PocSupplyQuote\n    integer array WC3PocSupplyQuoteLoc\n    framehandle WC3PocSupplyUseButton = null"
     if world_gear:
-        declarations += WORLD_BOOT_GLOBALS + b"\n    unit array WC3PocNamedResidence\n    integer array WC3PocTraditionLastAttack\n    boolean array WC3PocLegacyMarketCredit\n    integer array WC3PocLegacyMarketCount\n    boolean array WC3PocLegacyHangzhouOpened"
+        declarations += WORLD_BOOT_GLOBALS + b"\n    unit array WC3PocNamedResidence\n    integer array WC3PocTraditionLastAttack\n    boolean array WC3PocLegacyMarketCredit\n    integer array WC3PocLegacyMarketCount\n    integer array WC3PocLegacyDemandRound\n    boolean array WC3PocLegacyHangzhouOpened\n    boolean array WC3PocOriginalQuestReceipt"
         declarations = replace_once(declarations, b"    integer array WC3PocCivicSavings\n", b"")
     base_script = before.read("war3map.j")
+    verify_legacy_timber_items(base_script, before.read(LEGACY_ITEM_TEXT))
     if world_gear:
         verify_original_yard_investment(base_script)
         base_script = align_original_goal_text(capture_named_residences(capture_original_yards(base_script)))
@@ -601,21 +634,39 @@ def build(source: Path, output: Path, src: Path = HERE / "src", authored_assets:
     legacy_observer = (src / "legacy_wood.j").read_bytes()
     combined = record_original_diplomacy(record_original_promotions(add_original_controls(inject_jass(base_script, declarations, gameplay))))
     if world_gear:
-        legacy_observer += b"\n" + (src / "legacy_market.j").read_bytes() + b"\n" + (src / "legacy_hangzhou.j").read_bytes()
-        combined = record_hangzhou_opening(record_legacy_market_sale(combined, fixture_ids))
+        legacy_observer += b"\n" + bind_market_ports(base_script, (src / "legacy_market.j").read_bytes()) + b"\n" + (src / "legacy_hangzhou.j").read_bytes() + b"\n" + (src / "legacy_local_quests.j").read_bytes()
+        combined = record_original_local_quests(record_hangzhou_opening(record_legacy_market_sale(combined, fixture_ids)))
     combined = replace_once(combined, b"\nendglobals\n",
                             b"\nendglobals\n\n" + legacy_observer.strip() + b"\n")
     if world_gear:
         combined = original_tradition_hook(combined, (src / "original_tradition_lane.j").read_bytes())
+    final_jass = record_legacy_wood_delivery(combined)
+    final_jass = share_original_relation_commit(final_jass)
+    if world_gear:
+        final_jass = localize_original_control_guidance(final_jass)
+        if paid_bags:
+            final_jass = wire_hull_source(final_jass, (src / "world_native_hulls.j").read_bytes())
+            verify_hull_wiring(final_jass)
+        verify_order(final_jass)
     replacements = {
-        "war3map.j": record_legacy_wood_delivery(combined),
+        "war3map.j": final_jass,
         "war3map.w3i": map_info_name(before.read("war3map.w3i")),
         "war3map.w3u": units_rebuilt,
     }
     if paid_bags:
         replacements.update(extend_captain_logbook(*(before.read(n) for n in NATIVE_MEMBERS)))
     if world_gear:
+        verify_legacy_upgrade_effects(before.read(r"Units\UpgradeData.slk"))
         replacements[LEGACY_UPGRADE_TEXT] = localize_legacy_upgrade_text(before.read(LEGACY_UPGRADE_TEXT))
+        ability_before = replacements.get(ABILITY_FUNC, before.read(ABILITY_FUNC))
+        replacements[ABILITY_FUNC] = localize_legacy_extended_ability_text(ability_before)
+        verify_item_profile_scope(ability_before, replacements[ABILITY_FUNC])
+        original_items = before.read(LEGACY_ITEM_TEXT)
+        replacements[LEGACY_ITEM_TEXT] = localize_legacy_item_text(original_items)
+        verify_item_profile_scope(original_items, replacements[LEGACY_ITEM_TEXT])
+        neutral_before = before.read(LEGACY_NEUTRAL_ABILITY_TEXT)
+        replacements[LEGACY_NEUTRAL_ABILITY_TEXT] = localize_legacy_extended_ability_text(neutral_before)
+        verify_item_profile_scope(neutral_before, replacements[LEGACY_NEUTRAL_ABILITY_TEXT])
     payload = replace_members(before, replacements)
     output.parent.mkdir(parents=True, exist_ok=True)
     imports_receipt = None
@@ -664,7 +715,7 @@ def build(source: Path, output: Path, src: Path = HERE / "src", authored_assets:
         output.unlink()
         raise
     return {"baseSha256": BASE_SHA, "mapSha256": digest(payload), "bytes": len(payload),
-            "changedMembers": list(MEMBERS), "preservedArchiveBlockRecords": len(before.blocks) - len(changed),
+            "changedMembers": list(replacements), "preservedArchiveBlockRecords": len(before.blocks) - len(changed),
             "authoredImports": imports_receipt, "authoredSkins": len(skins),
             "language": "zh-Hant-HK", "untranslatedStrings": len(untranslated),
             "nativeReforged": "not_run", **({"paidBagsInternal": True} if paid_bags else {}), **({"fixtureOnly": True} if satchel_fixture else {}),

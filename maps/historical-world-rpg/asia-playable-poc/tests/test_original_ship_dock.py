@@ -9,7 +9,7 @@ SRC = Path(__file__).resolve().parents[1] / "src" / "naval.j"
 class OriginalShipDockTests(unittest.TestCase):
     def setUp(self):
         fields = ("Ship ShipSelected ShipClass ShipXP ShipBraced ShipRigged ShipDrilled ShipMerchantFit "
-                  "PreferredCarrier Carrier CargoUsed DispatchActive DispatchCarrier BranchStudyDone PatrolPort")
+                  "PreferredCarrier Carrier CargoUsed DispatchActive DispatchCarrier BranchStudyDone PatrolPort PatrolShip EscortAssignment ImportEscortKey")
         s = {f"WC3Poc{k}":defaultdict(int) for k in fields.split()}
         self.owner={"original":0,"fleet":0,"other":1,"shore":0}
         self.life=94
@@ -65,6 +65,24 @@ class OriginalShipDockTests(unittest.TestCase):
         self.assertTrue(self.dock(0,"original",1))
         self.assertEqual((self.s["WC3PocShip"][1],self.s["WC3PocShip"][7],self.life),("fleet","original",94))
         self.assertEqual(self.costs,[])
+
+    def test_dock_does_not_rebind_a_slot_during_patrol_cleanup(self):
+        self.assertTrue(self.dock(0,"original",1))
+        self.s["WC3PocPatrolPort"][0]=1
+        self.s["WC3PocPatrolShip"][0]=7
+        self.owner["spare"]=0
+        self.assertFalse(self.dock(0,"spare",1))
+        self.s["WC3PocShip"][7]=None
+        self.assertFalse(self.dock(0,"spare",1))
+        self.s["WC3PocPatrolPort"][0]=0
+        self.assertTrue(self.dock(0,"spare",1))
+        self.s["WC3PocEscortAssignment"][0]=1
+        self.s["WC3PocImportEscortKey"][1]=7
+        self.assertFalse(self.dock(0,"original",1))
+        self.s["WC3PocShip"][7]=None
+        self.assertFalse(self.dock(0,"original",1))
+        self.s["WC3PocEscortAssignment"][0]=0
+        self.assertTrue(self.dock(0,"original",1))
 
     def test_paid_repair_respects_same_owner_berth_combat_and_bonded_freight(self):
         self.assertTrue(self.dock(0,"original",1))

@@ -169,6 +169,7 @@ function WC3Poc_FrontRound takes integer f, integer rival, integer port, boolean
     local integer stage = WC3PocFrontStage[f]
     local integer length = WC3PocMarchCount[WC3Poc_MarchKey(f, port)]
     local real damage = 1.0
+    local real companySupport = 0.0
     local integer defenders = 0
     local unit a = WC3PocFrontAssault[f]
     if stage == 0 then
@@ -233,7 +234,11 @@ function WC3Poc_FrontRound takes integer f, integer rival, integer port, boolean
     endif
     if WC3PocFrontResistance[f] > 0.0 then
         set damage = damage + WC3Poc_EffectiveService(WC3PocFactionLandService[f]) * WC3PocFactionAttackPerService
-        set damage = damage + WC3Poc_ApplyFrontSupport(f, port, WC3PocFrontResistance[f], damage)
+        set companySupport = WC3Poc_ApplyFrontSupport(f, port, WC3PocFrontResistance[f], damage)
+        set damage = damage + companySupport
+        if companySupport == 0.0 and WC3PocFrontResistance[f] > damage then
+            set damage = damage + WC3Poc_ProvisionOriginalAssault(port, f, rival)
+        endif
         set WC3PocFrontResistance[f] = RMaxBJ(0.0, WC3PocFrontResistance[f] - damage)
         if WC3PocFrontResistance[f] == 0.0 and WC3Poc_ReserveWave(f, rival, port) then
             set WC3PocFrontResistance[f] = 1.0

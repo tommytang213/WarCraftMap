@@ -25,7 +25,7 @@ class NativePostGuard(unittest.TestCase):
                    IsUnitType=lambda u,_:u=="summon",UNIT_TYPE_SUMMONED=1,GetOwningPlayer=owners.get,GetPlayerId=int,
                    GetPlayerController=lambda p:1 if p in active else 2,MAP_CONTROL_USER=1,
                    GetPlayerSlotState=lambda _:1,PLAYER_SLOT_STATE_PLAYING=1,WC3Poc_Say=lambda *a:messages.append(a))
-        run_functions(env, [(SRC,"WC3Poc_"+n) for n in ("OriginalPostSoldier","ProvisionOriginalPost")])
+        run_functions(env, [(SRC,"WC3Poc_"+n) for n in ("OriginalPostSoldier","OriginalPostParticipant","ProvisionOriginalPost")])
         guard=env["WC3Poc_ProvisionOriginalPost"]
         self.assertEqual(guard(5,2,2),2)
         self.assertEqual(guard(5,1,0),0)

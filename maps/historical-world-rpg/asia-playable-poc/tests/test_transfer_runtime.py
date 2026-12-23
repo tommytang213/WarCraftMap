@@ -72,6 +72,9 @@ class TransferTests(unittest.TestCase):
             WC3PocDockView={0: 0}, WC3PocDockYard={0: 5}, WC3PocDockOrder={0: 0},
             WC3PocSurveyCourse={0: 0}, WC3PocShipVariant={2: 0},
             WC3PocDockQuotedPort={}, WC3PocDockQuotedHull={}, WC3PocDockQuotedGold={},
+            WC3PocWorldBoundSite={0:0}, WC3PocWorldRole={}, WC3PocWorldWharf=2, WC3PocWorldBoundActor={},
+            WC3PocWorldBoundVessel={0:None}, WC3Poc_DockBoundSlot=lambda *_:0,
+            WC3PocDockQuotedWharf=defaultdict(int), WC3PocDockQuotedYardSite=defaultdict(int), WC3Poc_WorldServiceYardSite=lambda *_:0,
             WC3PocDockQuotedDamage={}, WC3PocDockRepairDamage={0: 0}, WC3PocDockOffer={},
             WC3PocDockButton=defaultdict(lambda: None), WC3PocDockMenu={0: "dock"},
             WC3Poc_DockShow=lambda *_: None, DialogDisplay=lambda *_: None,
@@ -79,7 +82,7 @@ class TransferTests(unittest.TestCase):
             **{name: lambda *_: self.fail("unexpected dock action") for name in (
                 "WC3Poc_GrowthShow WC3Poc_PrizeMenuShow WC3Poc_LocalPort WC3Poc_DockYardOffer "
                 "WC3Poc_ShipCommission WC3Poc_DockWorkGold WC3Poc_Refit WC3Poc_DockSurveyAction "
-                "WC3Poc_DockVoyageAction WC3Poc_OriginalScreenReady WC3Poc_ShipScreen "
+                "WC3Poc_DockVoyageAction WC3Poc_DockNavalMatches WC3Poc_OriginalScreenReady WC3Poc_OriginalWarship WC3Poc_OriginalShipAtBerth WC3Poc_ShipScreen "
                 "WC3Poc_ShipSpecial WC3Poc_OriginalShipDock"
             ).split()},
         )

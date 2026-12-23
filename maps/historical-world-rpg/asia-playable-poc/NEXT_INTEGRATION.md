@@ -5,8 +5,7 @@ Use this alongside [handoff scope](HANDOFF_SCOPE.md) and the
 evidence, but a named design from the main campaign is not a working
 Asia mechanic. Keep the user-facing labels honest about the distinction.
 Do not add global travel, foreign assets or a second ledger to imitate an
-operation whose prerequisites are absent. The following are open, not
-part of the current private build's claims.
+operation whose prerequisites are absent. The following records the development sequence; implemented rows are not open tasks.
 
 | Priority | Reuse now | Close next and verify |
 | --- | --- | --- |
@@ -37,10 +36,10 @@ current quote; an obsolete price is not silently accepted.
    while other work proceeds only on a separate patch. Do not confuse a
    review of a previous revision with the exact version handed off.
 3. Fix confirmed serious findings and run complete offline verification on
-   the final revision. The older handoff waived general native verification;
-   it did not clear the later startup blocker. Do not say that blocker is
-   fixed or deliver a replacement until native evidence confirms it. Do not
-   use Tommy's gaming PC or make routine QA his job.
+   the final revision. The owner subsequently waived native execution as
+   a handoff requirement. Do not claim the earlier startup incident cleared
+   on a native client; identify the offline mitigation and native checks not
+   run. Do not use Tommy's gaming PC or make routine QA his job.
 
 The original **補給強化** research also improves ordinary company
 resupply. If the company has fewer than 5 rations, the same single rice
@@ -62,3 +61,14 @@ there is room under the 2-defender cap and the port has a reserve and
 surplus rice, the port spends 1 local rice lot to field their defense
 for the round. It does not recruit, move, upgrade or award XP to the units
 and does not take the last market rice.
+
+The current private candidate now offers the first real wharf from each
+original starting hull even when it appears before the selection listeners.
+Selecting an actual registered contact with an eligible nearby visitor
+opens its own nonmodal local choices immediately; the contextual prompt
+remains available if another page is open or the visitor must approach.
+Selection never confirms a transaction. Multiple selections, distant
+visitors, stale actions, and a currently open unrelated journal cannot
+silently open or dispatch another contact's page. Packed mocked selection,
+visitor, and starter scenarios pass; actual native selection/rendering
+remain unverified.

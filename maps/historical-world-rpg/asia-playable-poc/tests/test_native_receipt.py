@@ -501,6 +501,22 @@ class NativeReceiptTests(unittest.TestCase):
                     late.replace("259=519,0","259=519,1")):
             with self.assertRaisesRegex(ValueError, "personal story outcome"):
                 last_snapshot(bad)
+        # v38 matches the actual 49-milestone catalog and exact story
+        # chunk boundaries, including retained v37 compatibility above.
+        v38 = v37.replace("9:0:"+"0,"*48+"0","9:0:"+"0,"*49+"0").replace("99:0:37,96","99:0:38,96")
+        self.assertTrue(last_snapshot(v38))
+        predecessor=v37.replace("9:0:"+"0,"*48+"0","9:0:"+"0,"*49+"0")
+        self.assertTrue(last_snapshot(predecessor))
+        with self.assertRaisesRegex(ValueError,"dated campaign"):
+            last_snapshot(v37.replace("9:0:"+"0,"*48+"0","9:0:"+"0,"*50+"0"))
+        v38late=v38.replace("99:0:38,96","7:260:259=519,260=520,0\n[#40] 7:263:261=522,263=-1,0\n[#40] 99:0:38,98")
+        self.assertEqual(last_snapshot(v38late)[7,260],"259=519,260=520,0")
+        self.assertEqual(last_snapshot(v38late)[7,263],"261=522,263=-1,0")
+        for wrong in (v38late.replace("7:263:","7:264:"),v38late.replace("261=522","260=520"),v38late.replace("263=-1","263=519")):
+            with self.assertRaisesRegex(ValueError,"personal story outcome"):
+                last_snapshot(wrong)
+        with self.assertRaisesRegex(ValueError,"dated campaign"):
+            last_snapshot(v38.replace("9:0:"+"0,"*49+"0","9:0:"+"0,"*48+"0"))
         for field in ("3,3,1,1,0,0", "2,3,1,1,0,0", "3,3,1,1,1,1"):
             with self.assertRaisesRegex(ValueError, "survey receipt"):
                 last_snapshot(v36.replace("3,3,1,1,1,0",field))

@@ -48,6 +48,31 @@ endfunction
                     self.assertIn(route["label"], translations)
                     self.assertIn(route["outcome"], translations)
 
+    def test_in_world_guidance_does_not_require_typed_commands(self):
+        scenario = Path(__file__).resolve().parents[1]/"scenario"
+        translations = read_catalog(scenario/"zh-Hant-HK.json")
+        examples={
+            "No harbor market in range. Use -market cargo for totals or -market manifest for lot records.":"船隻",
+            "Use -market notes N to compare your recorded bids for good N.":"碼頭",
+            "This harbor isn't charted yet. Visit it and use -chart visit followed by its number.":"海圖",
+            "Move a unit close to a harbor landing to see local stories. -port journal records closed stories.":"聯絡人",
+            "-ship use <number> selects a commissioned ship. Refit at its yard: -ship hull / rig / drill / repair. -ship patrol starts an escort fight.":"船廠",
+        }
+        for source, location in examples.items():
+            self.assertIn(location, translations[source])
+            self.assertNotRegex(translations[source], r"(?<![A-Za-z0-9])-[a-z]{2,20}\b")
+
+    def test_only_explicit_solo_diagnostic_help_keeps_command_text(self):
+        scenario = Path(__file__).resolve().parents[1]/"scenario"
+        import re
+        for name in ("zh-Hant-HK.json", "satchel-world-zh-Hant-HK.json",
+                     "harbor-gear-zh-Hant-HK.json", "legacy-market-zh-Hant-HK.json"):
+            translations = read_catalog(scenario/name)
+            remaining = {key for key,value in translations.items()
+                         if re.search(r"(?<![A-Za-z0-9])-[a-z]{2,20}\b",value)}
+            expected = {"Solo recovery: -god on or -god off. It affects damage only and resets on load."} if name=="zh-Hant-HK.json" else set()
+            self.assertEqual(remaining,expected,name)
+
     def test_condition_words_inside_player_facing_strings_are_not_code(self):
         source = b'    call WC3Poc_Say(p, "The cargo pays if it arrives.")\n'
         line = "貨物抵達後才可領賞。"
@@ -154,15 +179,15 @@ class PackedOpeningLocaleTests(unittest.TestCase):
         a,b,c,d,e,f,g,h = locale.values()
         guides = handler("RouteStartingHarbor",e,f)+handler("NextAction",g,h)
         script = (handler("StarterSailingLead",a) + handler("StarterCaptainLead",b)
-                  + handler("StarterHullAction",c,d) + guides)
+                  + handler("WorldHullReport",c,d) + guides)
         self.assertEqual(verify_opening_locale(script,locale),8)
         wrong = (handler("StarterSailingLead",a,b) + handler("StarterCaptainLead",a)
-                 + handler("StarterHullAction",c,d) + guides)
+                 + handler("WorldHullReport",c,d) + guides)
         with self.assertRaisesRegex(ValueError, "StarterCaptainLead"):
             verify_opening_locale(wrong,locale)
-        untranslated = handler("StarterHullAction",c,d,"Hull condition ")
-        with self.assertRaisesRegex(ValueError, "StarterHullAction"):
-            verify_opening_locale(script.replace(handler("StarterHullAction",c,d),untranslated),locale)
+        untranslated = handler("WorldHullReport",c,d,"Hull condition ")
+        with self.assertRaisesRegex(ValueError, "WorldHullReport"):
+            verify_opening_locale(script.replace(handler("WorldHullReport",c,d),untranslated),locale)
         with self.assertRaisesRegex(ValueError, "NextAction"):
             verify_opening_locale(script.replace(handler("NextAction",g,h),
                 handler("NextAction",g,"請開啟主選單交貨。")),locale)

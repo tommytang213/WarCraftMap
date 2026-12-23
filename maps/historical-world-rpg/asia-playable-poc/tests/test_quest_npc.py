@@ -18,7 +18,7 @@ class QuestNpc(unittest.TestCase):
             WC3Poc_PortVisitorValid=lambda u:u in ('actor','boat','other'), WC3Poc_UsesBerth=lambda u:u=='boat',
             GetUnitX=lambda u:self.pos[u][0],GetUnitY=lambda u:self.pos[u][1],
             WC3Poc_PortDistance=self.distance, WC3Poc_StoryMenuDetail=lambda *a:self.events.append(('detail',*a)),
-            WC3Poc_StoryMenuBoard=lambda *a:self.events.append(('board',*a)))
+            WC3Poc_OpeningOriginStoryLine=lambda *_:"", WC3Poc_Say=lambda *_:None, WC3Poc_StoryMenuBoard=lambda *a:self.events.append(('board',*a)))
         run_functions(self.s, [(ROOT/'src/ports.j','WC3Poc_QuestNpc'+n) for n in ('Near','SessionPort')]+
             [(ROOT/'src/panel.j','WC3Poc_QuestNpcInteract')])
         self.talk=self.s['WC3Poc_QuestNpcInteract']

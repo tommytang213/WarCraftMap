@@ -22,13 +22,13 @@ class PortCatalogTests(unittest.TestCase):
         result = compile_ports(self.data, self.src, self.milestones)
         self.assertNotIn(PORT_MARKER, result)
         self.assertIn(b"set WC3PocPortCount = 11", result)
-        self.assertIn(b"set WC3PocStoryCount = 259", result)
+        self.assertIn(b"set WC3PocStoryCount = 263", result)
         for row in self.data["stories"]:
             for side, route in enumerate(row["routes"]):
                 b = row["id"] * 2 + side
                 for k, val in (("Destination", route["destination"]), ("Respect", route["reputation"])):
                     self.assertEqual(result.count(f"set WC3PocStory{k}[{b}] = {val}\n".encode()), 1)
-        self.assertEqual(result.count(b"set WC3PocStoryOutcome["), 518)
+        self.assertEqual(result.count(b"set WC3PocStoryOutcome["), 526)
         self.assertIn(self.milestone_binding(169, "poc_manila_clove_arbitration"), result)
         self.assertIn(self.milestone_binding(170, "poc_nagasaki_tally"), result)
         self.assertIn(self.milestone_binding(174, "poc_ambon_news_haojing"), result)
@@ -40,7 +40,7 @@ class PortCatalogTests(unittest.TestCase):
             self.assertIn(f"set WC3PocStoryGateValue[{story_id}] = {route}\n".encode(), compiled)
             self.assertIn(f"set WC3PocStoryPort[{story_id}] = {port}\n".encode(), compiled)
             self.assertIn(f"set WC3PocPortOpeningFollowup[{port}] = {story_id}\n".encode(), compiled)
-        self.data["stories"][-1]["port"] = 7
+        self.data["stories"][258]["port"] = 7
         with self.assertRaisesRegex(ValueError, "receiving wharf"):
             compile_ports(self.data, self.src, self.milestones)
 
@@ -282,7 +282,7 @@ class PortCatalogTests(unittest.TestCase):
     def test_shared_story_impact_applies_at_destination_once_across_players(self):
         from collections import defaultdict
         from jass_subset import run_functions
-        fields = ("StoryImpactType StoryImpactGood StoryDestination StoryImpactSettled StoryWorldBranch "
+        fields = ("StoryImpactType StoryImpactGood StoryDestination StoryImpactSettled StoryWorldBranch StoryWorldPlayer "
                   "OfferCap DemandCap MarketOffer MarketDemand PoliticalDefense GoodName PortRepairUntil PiracyRiskUntil CivilianSignalWatch StoryRepairDeadline StoryRepairEpisode PortRepairEpisode")
         s = {f"WC3Poc{k}": defaultdict(int) for k in fields.split()}
         s.update(IMinBJ=min, IMaxBJ=max, GetPlayerId=int, WC3PocCouncilRounds=25, WC3Poc_Say=lambda *_: None)

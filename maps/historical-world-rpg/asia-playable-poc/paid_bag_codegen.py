@@ -22,9 +22,33 @@ def cells(script):
         script = re.sub(name + rb"\[([^\]\n]+)\]", rb"WC3Poc_Paid" + stem + rb"(\1)", script)
     return script
 
+PAID_HERO_INDEX = b"""// Expand the paid inventory to 24 exact records per player without
+// renumbering any of the original 12 records or their bag keys.
+function WC3Poc_PaidHeroIndex takes integer i, integer ordinal returns integer
+    if i < 0 or i >= 12 or ordinal < 0 or ordinal >= 24 then
+        return 0
+    elseif ordinal < 12 then
+        return i * 16 + ordinal + 1
+    endif
+    return 193 + i * 12 + ordinal - 12
+endfunction
+
+"""
+
+
 def paid_custody(custody, bags, storage):
+    custody = function_body(custody, b"SatchelIndexForHero", lambda x:
+        change_once(change_once(change_once(x, b"local integer k = i * 16 + 1",
+            b"local integer k = 0\n    local integer ordinal = 0"),
+            b"exitwhen k > i * 16 + 12", b"exitwhen ordinal >= 24\n        set k = WC3Poc_PaidHeroIndex(i, ordinal)"),
+            b"set k = k + 1", b"set ordinal = ordinal + 1"))
+    custody = function_body(custody, b"SatchelRecoverySource", lambda x:
+        change_once(change_once(change_once(x, b"local integer n = i * 16 + 1",
+            b"local integer n = 0\n    local integer ordinal = 0"),
+            b"exitwhen n > i * 16 + 12", b"exitwhen ordinal >= 24\n        set n = WC3Poc_PaidHeroIndex(i, ordinal)"),
+            b"set n = n + 1", b"set ordinal = ordinal + 1"))
     custody = function_body(custody, b"SatchelAtCell", lambda x:
-        change_once(x, b"cell >= 6144", b"cell >= 40704"))
+        change_once(x, b"cell >= 6144", b"cell >= 67488"))
     custody = function_body(custody, b"SatchelItem", lambda x:
         change_once(x, b"slot >= 24", b"slot >= 180"))
     custody = function_body(custody, b"SatchelStow", lambda x:
@@ -34,7 +58,7 @@ def paid_custody(custody, bags, storage):
     custody = function_body(custody, b"SatchelRecoverySource", lambda x:
         change_once(change_once(x, b"exitwhen slot >= 30", b"exitwhen slot >= 186"),
             b"set cell = 32 * n + slot",
-            b"if slot < 180 then\n                    set cell = WC3Poc_PaidCell(n, slot)\n                else\n                    set cell = 32 * n + 24 + slot - 180\n                endif"))
+            b"if slot < 180 then\n                    set cell = WC3Poc_PaidCell(n, slot)\n                else\n                    set cell = WC3Poc_PaidGearCell(n, slot - 180)\n                endif"))
     custody = function_body(custody, b"SatchelRecover", lambda x:
         change_once(change_once(change_once(x, b"slot >= 24", b"slot >= 180"),
             b"dest * 32 + slot", b"WC3Poc_PaidCell(dest, slot)"),
@@ -43,12 +67,23 @@ def paid_custody(custody, bags, storage):
         change_once(x, b"    if WC3PocSatchelItems", b"    if WC3PocPaidCells == null then\n        set WC3PocPaidCells = InitHashtable()\n    endif\n    if WC3PocSatchelItems"))
     custody = cells(custody)
     pivot = b"// Bag and gear share"
-    return change_once(custody, pivot, bags + b"\n" + storage + b"\n" + pivot)
+    return PAID_HERO_INDEX + change_once(custody, pivot, bags + b"\n" + storage + b"\n" + pivot)
 
 def paid_equipment(equipment):
+    equipment = equipment.replace(b"index * 32 + 24 + slot", b"WC3Poc_PaidGearCell(index, slot)")
     return cells(change_once(change_once(equipment,
         b"local integer bagCell = index * 32 + bag", b"local integer bagCell = WC3Poc_PaidCell(index, bag)"),
         b"bag < 0 or bag >= 24", b"not WC3Poc_BagSlotUnlocked(index, bag)"))
+
+def paid_gear_effects(source):
+    source = change_once(source, b"index * 32 + 24 + slot", b"WC3Poc_PaidGearCell(index, slot)")
+    return function_body(source, b"GearRestTick", lambda x:
+        change_once(change_once(change_once(change_once(x, b"local integer index = 0",
+            b"local integer index = 0\n    local integer ordinal = 0"),
+            b"set index = i * 16 + 1", b"set ordinal = 0"),
+            b"exitwhen index > i * 16 + 12", b"exitwhen ordinal >= 24\n                set index = WC3Poc_PaidHeroIndex(i, ordinal)"),
+            b"set index = index + 1", b"set ordinal = ordinal + 1"))
+
 
 def paid_rewards(rewards):
     routed = change_once(change_once(change_once(rewards, b"exitwhen n >= 24", b"exitwhen n >= 180"),
@@ -68,6 +103,8 @@ def paid_world(world):
     else
         call WC3Poc_WorldSiteView(p, i, site, actor)
     endif"""))
+    world = change_once(world, b"        call WC3Poc_WorldMaintainContext(p, i)",
+        b"        call WC3Poc_WorldMaintainContext(p, i)\n        call WC3Poc_BagVendorMaintain(p, i)")
     return change_once(world, b"            set WC3PocWorldContextPage[i] = DialogCreate()",
         b"            set WC3PocWorldContextPage[i] = DialogCreate()\n            set WC3PocBagMenu[i] = DialogCreate()")
 

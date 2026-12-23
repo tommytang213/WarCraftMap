@@ -89,11 +89,14 @@ class ExploreRuntimeTests(unittest.TestCase):
                         Clue="First stop", WaypointText="Second stop", Gold=55, Lumber=8).items():
             g["WC3PocExplore"+k][4] = v
         view = {"port":3, "visitor":"scout", "scout_port":3}
-        payments, pins, buttons = [], [], []
+        payments, pins, buttons, origins, camera = [], [], [], [], []
+        origin_ready = [True]
         bound_sites = {3: 13, 4: 14, 2: 12}
         g.update(WC3PocWorldLive=world, WC3PocWorldWharf=2,
                  WC3PocWorldRole={n:2 for n in bound_sites.values()},
-                 WC3PocWorldBoundActor={0:"scout"}, WC3PocWorldBoundSite={0:13 if world else 0})
+                 WC3PocWorldBoundActor={0:"scout"}, WC3PocWorldBoundSite={0:13 if world else 0},
+                 WC3Poc_WorldOriginReady=lambda p,i,site,actor: p == 0 and i == 0 and site == 13 and actor == "scout" and origin_ready[0],
+                 WC3Poc_DiplomacyShow=lambda *a: origins.append(a), WC3Poc_OriginalCameraReset=lambda p:camera.append(p))
         def match(p, u, port):
             if u is not None:
                 return port if p == 0 and u == "scout" and view["scout_port"] == port else 0
@@ -116,6 +119,40 @@ class ExploreRuntimeTests(unittest.TestCase):
         button_at = g["WC3PocChartMenuButton"].__getitem__
         active = g["WC3PocExploreActive"]
         show(0,0,False)
+        if world:
+            camera_button = button_at(15)
+            self.assertIsNotNone(camera_button)
+            g["WC3PocWorldBoundSite"][0] = 14
+            click(0,0,camera_button)
+            self.assertEqual(camera,[])
+            g["WC3PocWorldBoundSite"][0] = 13
+            show(0,0,False)
+            camera_button = button_at(15)
+            g["WC3PocWorldBoundActor"][0] = "other"
+            click(0,0,camera_button)
+            self.assertEqual(camera,[])
+            g["WC3PocWorldBoundActor"][0] = "scout"
+            show(0,0,False)
+            camera_button = button_at(15)
+            click(0,0,camera_button);click(0,0,camera_button)
+            self.assertEqual(camera,[0])
+            self.assertIsNone(button_at(15))
+            self.assertEqual(active[0],0)
+            show(0,0,False)
+            origin = button_at(14)
+            self.assertIsNotNone(origin)
+            # A valid local wharf chart enters the same existing origin page.
+            click(0,0,origin)
+            self.assertEqual(origins,[(0,0,62)])
+            self.assertIsNone(button_at(14))
+            show(0,0,False)
+            origin = button_at(14)
+            origin_ready[0] = False
+            click(0,0,origin)
+            self.assertEqual(origins,[(0,0,62)])
+            self.assertIsNone(button_at(14))
+            # A later/remote visit must not reopen the early decision.
+            self.assertFalse(payments)
         stale = button_at(4)
         click(1,1,stale)
         self.assertFalse(active[1])
@@ -133,6 +170,29 @@ class ExploreRuntimeTests(unittest.TestCase):
         self.assertEqual(active[0],4)
         click(0,0,button_at(8))
         self.assertEqual(pins,[(0,4,"Seal","scout")])
+        if world:
+            view["port"] = 0
+            view["scout_port"] = 0
+            click(0,0,button_at(8))
+            self.assertEqual(pins,[(0,4,"Seal","scout")]*2)
+            self.assertIsNone(button_at(9))
+            self.assertIsNone(button_at(15))
+            self.assertEqual(active[0],4)
+            self.assertFalse(payments)
+            click(0,0,button_at(11))
+            self.assertTrue(g["WC3PocChartMenuConfirm"][0])
+            self.assertIsNone(button_at(15))
+            click(0,0,button_at(13))
+            self.assertEqual(active[0],4)
+            click(0,0,button_at(11))
+            click(0,0,button_at(12))
+            self.assertEqual(active[0],0)
+            self.assertFalse(payments)
+            self.assertTrue(g["WC3PocExploreCharted"][3])
+            view["port"] = view["scout_port"] = 3
+            show(0,0,False)
+            click(0,0,button_at(4))
+            self.assertEqual(active[0],4)
         view["scout_port"] = 2
         if world:
             self.assertIsNone(button_at(9))

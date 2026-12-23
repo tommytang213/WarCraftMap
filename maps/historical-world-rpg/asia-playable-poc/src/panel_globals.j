@@ -28,6 +28,8 @@
     dialog array WC3PocWarehouseMenu
     button array WC3PocWarehouseMenuButton
     integer array WC3PocWarehouseMenuAt
+    integer array WC3PocWarehouseMenuWorldSite
+    unit array WC3PocWarehouseMenuWorldActor
     integer array WC3PocWarehouseMenuMode
     unit array WC3PocWarehouseMenuShip
     dialog array WC3PocDockMenu
@@ -37,6 +39,8 @@
     integer array WC3PocDockPort
     integer array WC3PocDockOrder
     integer array WC3PocDockQuotedPort
+    integer array WC3PocDockQuotedWharf
+    integer array WC3PocDockQuotedYardSite
     integer array WC3PocDockQuotedGold
     integer array WC3PocDockQuotedDamage
     unit array WC3PocDockQuotedHull
@@ -53,11 +57,20 @@
     unit array WC3PocCompanyMenuOffer
     unit array WC3PocCompanyMenuUnit
     integer array WC3PocCompanyMenuPort
+    integer array WC3PocCompanyMenuHireSite
+    unit array WC3PocCompanyMenuHireVisitor
+    integer array WC3PocCompanyMenuSupplySite
+    unit array WC3PocCompanyMenuSupplyVisitor
+    integer array WC3PocCompanyMenuSupplyFaction
+    integer array WC3PocCompanyMenuSupplyEpoch
+    integer array WC3PocCompanyMenuSupplyGoal
+    unit array WC3PocCompanyMenuSupplyCarrier
     integer array WC3PocCompanyMenuSlot
     integer array WC3PocCompanyMenuView
     integer array WC3PocCompanyMenuQuote
     integer array WC3PocCompanyMenuUnitPort
     integer array WC3PocCompanyMenuRice
+    unit array WC3PocCompanyMenuRiceCarrier
     integer array WC3PocCompanyMenuAttack
     integer array WC3PocCompanyMenuFrontFaction
     integer array WC3PocCompanyMenuFrontEpoch
@@ -95,6 +108,10 @@
     string array WC3PocDiplomacyLabel
     integer array WC3PocDiplomacyPendingView
     integer array WC3PocDiplomacyPendingAction
+    integer array WC3PocDiplomacyOriginSite
+    integer array WC3PocDiplomacyVisitSite
+    unit array WC3PocDiplomacyVisitActor
+    unit array WC3PocDiplomacyOriginActor
     string array WC3PocDiplomacyPendingLabel
     integer array WC3PocDiplomacyEpisode
     integer array WC3PocDiplomacyCoastSerial
@@ -134,6 +151,7 @@
     integer array WC3PocCrewMenuGold
     integer array WC3PocCrewMenuLumber
     unit array WC3PocCrewMenuWitness
+    integer array WC3PocCrewMenuRecruitSite
     dialog array WC3PocAccessoryMenu
     button array WC3PocAccessoryButton
     integer array WC3PocAccessoryPage
@@ -141,6 +159,7 @@
     integer array WC3PocAccessoryCrew
     integer array WC3PocAccessoryPending
     integer array WC3PocAccessoryPort
+    integer array WC3PocAccessoryWorldSite
     integer array WC3PocAccessoryWearer
     integer array WC3PocAccessoryRefined
     integer array WC3PocAccessoryReplaced
@@ -167,6 +186,7 @@
     dialog array WC3PocGrowthMenu
     button array WC3PocGrowthButton
     unit array WC3PocGrowthUnit
+    integer array WC3PocGrowthReviveSite
     unit array WC3PocGrowthWitness
     integer array WC3PocGrowthSlot
     integer array WC3PocGrowthPending
@@ -185,6 +205,8 @@
     integer array WC3PocRewardVisit
     integer array WC3PocRewardKey
     unit array WC3PocRewardHull
+    integer array WC3PocRewardOriginSite
+    unit array WC3PocRewardOriginActor
     integer array WC3PocRecordsView
     integer array WC3PocRecordsPage
     integer array WC3PocRecordsChroniclePage
@@ -228,12 +250,17 @@
     integer array WC3PocLedgerMenuActive
     integer array WC3PocLedgerView
     unit array WC3PocLedgerMenuHero
+    integer array WC3PocLedgerWorldSite
+    integer array WC3PocLedgerWorldPort
+    unit array WC3PocLedgerWorldActor
     integer array WC3PocGrowthCareerPath
     integer array WC3PocGrowthCareerStage
     integer array WC3PocGrowthCareerPort
     integer array WC3PocGrowthCareerOwner
     integer array WC3PocGrowthCareerReceipt
     integer array WC3PocGrowthCareerTerms
+    unit array WC3PocGrowthDepotUnit
+    integer array WC3PocGrowthDepotRations
     unit array WC3PocGrowthCareerTarget
     hashtable WC3PocUiMetadata = null
     framehandle WC3PocUiHeading = null

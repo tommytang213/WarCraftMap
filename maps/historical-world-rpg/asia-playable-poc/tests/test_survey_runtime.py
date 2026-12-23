@@ -108,6 +108,7 @@ class SurveyRuntimeTests(unittest.TestCase):
                      WC3PocPortRespect=defaultdict(int,{11:9,43:9}),
                      WC3PocSchoolFundDonor=defaultdict(int),
                      WC3Poc_BranchStudyLocalPrice=lambda p,n,y:state["WC3Poc_BranchStudyPrice"](n,y))
+        state["WC3Poc_SchoolVisitReady"] = lambda *_: True  # Economy model; physical visit checked separately.
         run_functions(state,[(inst_src,"WC3Poc_"+n) for n in ("BranchStudyPrice","BranchStudyBlock","StudyBranch")])
         study=state["WC3Poc_StudyBranch"]
         cash[0]=300

@@ -75,7 +75,7 @@ function WC3Poc_ProgressRevive takes player p, unit u, integer n returns nothing
         call WC3Poc_Say(p, "No eligible recruit of yours in that slot.")
     elseif not IsUnitType(u, UNIT_TYPE_DEAD) or GetWidgetLife(u) > 0.405 then
         call WC3Poc_Say(p, "This recruit is not fallen.")
-    elseif WC3Poc_FindPortMatching(p, null, port) != port then
+    elseif WC3Poc_CrewRecruitVisitor(p, GetPlayerId(p), port) == null then
         call WC3Poc_Say(p, "Send another living unit to " + WC3PocPortName[port] + " to recover this recruit.")
     else
         set gold = WC3Poc_ProgressReviveGold(p, u)
@@ -234,6 +234,46 @@ function WC3Poc_CareerDuty takes player p, integer i, integer n, unit u, integer
     return true
 endfunction
 
+// The player can quote any actual local understocked formation, not just the
+// first entry in the company registry. Shared cooldown and stock are unchanged.
+function WC3Poc_CareerDepotTarget takes player p, integer i, integer n, unit u, integer port, integer receipt returns boolean
+    local integer key = i * 8 + n
+    local unit company = null
+    local boolean available = false
+    if port <= 0 or receipt <= i * 8 or receipt > i * 8 + 4 or WC3PocCareerPath[key] != 2 or WC3PocCareerStage[key] != 3 or not WC3Poc_CareerLive(p, i, n, u) or WC3Poc_FindPortMatching(p, u, port) != port or not WC3Poc_PoliticalTradeOpen(p, port) then
+        return false
+    endif
+    set company = WC3PocCompanyUnit[receipt]
+    set available = WC3PocCareerSupplyAfter[i] <= WC3PocCouncilRounds and WC3Poc_WarehouseAccess(p, i, port) and WC3Poc_WarehouseKindCount(WC3Poc_WarehouseRow(i, port), 1) > 0 and WC3PocCompanyRations[receipt] >= 1 and WC3PocCompanyRations[receipt] <= 6 and WC3Poc_CrewAlive(company, p) and WC3Poc_FindPortMatching(p, company, port) == port
+    set company = null
+    return available
+endfunction
+
+// Actual completed cutter surveys qualify a Navigator for additional
+// established regional cargo lanes. No extra survey prize is generated.
+function WC3Poc_CareerCharterGood takes integer i, integer port returns integer
+    if port == 2 or port == 5 then
+        return 4
+    elseif port == 8 and WC3PocSurveyDone[i * 4 + 2] then
+        return 2
+    elseif port == 11 and WC3PocSurveyDone[i * 4 + 3] then
+        return 6
+    endif
+    return 0
+endfunction
+
+function WC3Poc_CareerCharterOrigin takes integer i, integer port returns integer
+    local integer good = WC3Poc_CareerCharterGood(i, port)
+    if good == 4 then
+        return 6
+    elseif good == 2 then
+        return 2
+    elseif good == 6 then
+        return 8
+    endif
+    return 0
+endfunction
+
 // Receipt is a warehouse row position plus one, a company key, or a faction.
 function WC3Poc_CareerReceipt takes player p, integer i, integer n, unit u, integer port returns integer
     local integer key = i * 8 + n
@@ -242,25 +282,24 @@ function WC3Poc_CareerReceipt takes player p, integer i, integer n, unit u, inte
     local integer slot = 0
     local integer box = row * 8
     local integer f = WC3PocPoliticalOwner[port]
-    local unit company = null
+    local integer good = WC3Poc_CareerCharterGood(i, port)
+    local integer origin = WC3Poc_CareerCharterOrigin(i, port)
     if port <= 0 or WC3PocCareerStage[key] != 3 or not WC3Poc_CareerLive(p, i, n, u) or WC3Poc_FindPortMatching(p, u, port) != port or not WC3Poc_PoliticalTradeOpen(p, port) then
         return 0
     endif
-    if path == 1 and (port == 2 or port == 5) and not WC3PocCareerCharterPaid[i * 32 + port] and WC3PocMarketDemand[port * 16 + 4] > 0 and WC3Poc_WarehouseAccess(p, i, port) then
+    if path == 1 and good > 0 and not WC3PocCareerCharterPaid[i * 32 + port] and WC3PocMarketDemand[port * 16 + good] > 0 and WC3Poc_WarehouseAccess(p, i, port) then
         loop
             exitwhen slot >= WC3PocWarehouseCount[row]
-            if WC3PocWarehouseGood[box + slot] == 4 and WC3PocWarehouseOrigin[box + slot] == 6 and WC3PocWarehouseBasis[box + slot] > 0 then
+            if WC3PocWarehouseGood[box + slot] == good and WC3PocWarehouseOrigin[box + slot] == origin and WC3PocWarehouseBasis[box + slot] > 0 then
                 return slot + 1
             endif
             set slot = slot + 1
         endloop
-    elseif path == 2 and WC3PocCareerSupplyAfter[i] <= WC3PocCouncilRounds and WC3Poc_WarehouseAccess(p, i, port) and WC3Poc_WarehouseKindCount(row, 1) > 0 then
+    elseif path == 2 then
         set slot = i * 8 + 1
         loop
             exitwhen slot > i * 8 + 4
-            set company = WC3PocCompanyUnit[slot]
-            if WC3PocCompanyRations[slot] >= 1 and WC3PocCompanyRations[slot] <= 6 and WC3Poc_CrewAlive(company, p) and WC3Poc_FindPortMatching(p, company, port) == port then
-                set company = null
+            if WC3Poc_CareerDepotTarget(p, i, n, u, port, slot) then
                 return slot
             endif
             set slot = slot + 1
@@ -268,7 +307,6 @@ function WC3Poc_CareerReceipt takes player p, integer i, integer n, unit u, inte
     elseif path == 3 and f > 0 and WC3PocFactionSeat[f] == port and not WC3PocCareerRecognitionExtended[i * 16 + f] and WC3Poc_RecognitionLeft(i, f) > 0 then
         return f
     endif
-    set company = null
     return 0
 endfunction
 
@@ -284,7 +322,17 @@ endfunction
 function WC3Poc_CareerReward takes player p, integer i, integer n, unit u, integer port, integer receipt, integer terms, unit company returns boolean
     local integer path = WC3PocCareerPath[i * 8 + n]
     local integer row = WC3Poc_WarehouseRow(i, port)
-    if receipt <= 0 or receipt != WC3Poc_CareerReceipt(p, i, n, u, port) or terms != WC3Poc_CareerTerms(i, path, port, receipt) then
+    local integer good = WC3Poc_CareerCharterGood(i, port)
+    if receipt <= 0 then
+        return false
+    elseif path == 2 then
+        if not WC3Poc_CareerDepotTarget(p, i, n, u, port, receipt) then
+            return false
+        endif
+    elseif receipt != WC3Poc_CareerReceipt(p, i, n, u, port) then
+        return false
+    endif
+    if terms != WC3Poc_CareerTerms(i, path, port, receipt) then
         return false
     endif
     if path == 1 then
@@ -292,9 +340,15 @@ function WC3Poc_CareerReward takes player p, integer i, integer n, unit u, integ
             return false
         endif
         set WC3PocCareerCharterPaid[i * 32 + port] = true
-        set WC3PocMarketDemand[port * 16 + 4] = WC3PocMarketDemand[port * 16 + 4] - 1
+        set WC3PocMarketDemand[port * 16 + good] = WC3PocMarketDemand[port * 16 + good] - 1
         call WC3Poc_WarehouseRemove(row, receipt - 1)
-        call WC3Poc_Say(p, "Pilot charter settled: 38 gold, one lawful Ryukyu sailcloth lot delivered.")
+        if good == 2 then
+            call WC3Poc_Say(p, "Manila pilot charter settled: 38 gold for one lawful Quanzhou porcelain lot.")
+        elseif good == 6 then
+            call WC3Poc_Say(p, "Nagasaki pilot charter settled: 38 gold for one lawful Manila hardwood lot.")
+        else
+            call WC3Poc_Say(p, "Pilot charter settled: 38 gold, one lawful Ryukyu sailcloth lot delivered.")
+        endif
     elseif path == 2 then
         if company == null or WC3PocCompanyUnit[receipt] != company or not WC3Poc_StoryCost(p, 18, 0) then
             return false

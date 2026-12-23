@@ -37,6 +37,7 @@
     integer array WC3PocStoryImpactGood
     boolean array WC3PocStoryImpactSettled
     integer array WC3PocStoryWorldBranch
+    integer array WC3PocStoryWorldPlayer
     integer array WC3PocStoryGateKind
     integer array WC3PocStoryGateValue
     boolean array WC3PocOriginalDeclaredWar

@@ -196,6 +196,40 @@ class MerchantRuntimeTests(unittest.TestCase):
                         s["WC3PocMarketOffer"][key] -= 1
                         self.assertGreater(paid, bid(0, 1, key), (cap, stock, need, demand))
 
+    def test_commissioned_cargo_shares_physical_space_without_destroying_reserved_goods(self):
+        s=self.s
+        physical=["crate","crate","crate"]
+        s.update(WC3PocShip=defaultdict(lambda:None,{1:"carrier"}),WC3PocShipClass={1:1},
+                 WC3PocShipMerchantFit={},WC3PocShipVariant={},Player=int,GetOwningPlayer=lambda _:0,
+                 GetUnitTypeId=lambda _:1,GetWidgetLife=lambda _:100.,WC3Poc_UsesBerth=lambda _:True,
+                 UnitInventorySize=lambda _:len(physical),UnitItemInSlot=lambda _,n:physical[n],
+                 GetItemTypeId=lambda _:100,udg_WuPingLeiXing=defaultdict(int,{0:100}))
+        run_functions(s,[(SRC/"market.j","WC3Poc_"+n) for n in ("OriginalShipPhysicalLots","HoldCapacity")])
+        self.prices(1,ask=5,bid=3)
+        self.cash=1000
+        for _ in range(9):
+            self.trade(1,True)
+        before=(self.cash,s["WC3PocMarketOffer"][20],s["WC3PocCargoUsed"][0],physical[:])
+        self.trade(1,True)
+        self.assertEqual((self.cash,s["WC3PocMarketOffer"][20],s["WC3PocCargoUsed"][0],physical),before)
+        # An original pickup after freight was booked never erases any lot.
+        physical.extend(["crate","crate"])
+        self.trade(1,True)
+        self.assertEqual(s["WC3PocCargoUsed"][0],9)
+        self.assertEqual(self.cash,before[0])
+        self.assertEqual(physical,["crate"]*5)
+        # A legal discharge still works even when temporarily above capacity.
+        self.trade(1,False)
+        self.assertEqual(s["WC3PocCargoUsed"][0],8)
+        self.assertEqual(physical,["crate"]*5)
+        physical.pop()
+        self.trade(1,True)
+        self.assertEqual(s["WC3PocCargoUsed"][0],8)
+        physical.pop()
+        self.trade(1,True)
+        self.assertEqual(s["WC3PocCargoUsed"][0],9)
+        self.assertEqual(physical,["crate"]*3)
+
     def test_max_hold_has_no_per_good_ledger_overlap(self):
         self.prices(1, ask=5, bid=3)
         s = self.s
@@ -248,11 +282,11 @@ class MerchantRuntimeTests(unittest.TestCase):
         fields = ("StoryRotation StoryPort StoryTitle StoryOutcome StoryDestination CurrentStory CurrentBranch "
                   "StoryTraveler StoryPreferredTraveler QuestNpcActor StoryCostGold StoryCostLumber "
                   "StoryRewardGold StoryRewardLumber StoryRespect StoryLabel StoryImpactType StoryImpactGood "
-                  "StoryRepairDeadline StoryRepairEpisode StoryImpactSettled StoryWorldBranch")
+                  "StoryRepairDeadline StoryRepairEpisode StoryImpactSettled StoryWorldBranch StoryWorldPlayer")
         s.update({"WC3Poc"+name:defaultdict(int) for name in fields.split()})
         s.update(WC3PocStoryCount=259, WC3PocQuestNpcReady=True,
                  GetUnitTypeId=lambda _:1, WC3Poc_CrewBondCredit=lambda *_:None,
-                 WC3Poc_QuestNpcSessionPort=lambda *_:location[0])
+                 WC3Poc_QuestNpcSessionPort=lambda *_:location[0],WC3Poc_StoryDestinationReady=lambda *_:True)
         traveler = "same original captain"
         s["WC3PocQuestNpcActor"][0] = traveler
         s["WC3PocStoryPort"][n] = story["port"]
@@ -274,7 +308,7 @@ class MerchantRuntimeTests(unittest.TestCase):
 
         s["WC3Poc_FindPortMatching"] = find
         run_functions(s,[(SRC/"ports.j","WC3Poc_"+name) for name in
-                         ("StoryIsOffered","StoryPreview","StoryPick","StoryImpactText","StoryApplyImpact","StoryClose")])
+                         ("StoryIsOffered","StoryPreview","StoryPick","StoryImpactText","StoryApplyImpact","StoryReceiptText","StoryClose")])
         market = f"WC3Poc{impact.capitalize()}Cap"
         key = route["destination"]*16+route["impact"]["good"]
         cap, paid = s[market][key], self.cash
@@ -866,6 +900,7 @@ class MerchantRuntimeTests(unittest.TestCase):
                     s["WC3PocPortVisitor"][0]="career-hull"
                     s["WC3PocPortName"].update({i:f"port {i}" for i in range(1,12)})
                     s["WC3Poc_BranchStudyLocalPrice"] = lambda p,n,y: s["WC3Poc_BranchStudyPrice"](n,y)
+                    s["WC3Poc_SchoolVisitReady"] = lambda *_: True  # Economy model; physical visit checked separately.
                     run_functions(s, [(seed,v) for v in ("SeedMarkets","SeedRoutes","SeedStudies")] +
                                   [(SRC/file,"WC3Poc_"+name) for file,names in (
                                       ("country_identity.j","OriginalSponsor"),

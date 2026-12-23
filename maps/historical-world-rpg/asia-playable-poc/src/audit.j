@@ -467,6 +467,6 @@ function WC3Poc_Audit takes player p returns nothing
     call WC3Poc_AuditSurvey(p, i)
     call WC3Poc_AuditGranaryStorage(p)
     call WC3Poc_AuditRow(p, 50, 0, I2S(WC3PocGrainCaptain[1]) + "," + I2S(WC3PocGrainNext[1]) + "," + I2S(WC3PocExchangeSteward[2]) + "," + I2S(WC3PocExchangeUntil[2]) + "," + I2S(WC3Poc_BoolAsInt(WC3Poc_ExchangeActive(2))))
-    call WC3Poc_AuditRow(p, 99, 0, "37," + I2S(WC3PocAuditRows))
+    call WC3Poc_AuditRow(p, 99, 0, "38," + I2S(WC3PocAuditRows))
     set u = null
 endfunction

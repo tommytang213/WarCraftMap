@@ -440,7 +440,7 @@ function WC3Poc_WarBrief takes player p, integer faction returns nothing
     local integer rival = WC3PocCoastalWar[faction]
     local integer port = WC3Poc_WarObjective(faction)
     local integer attacker = faction
-    local string role = "assault"
+    local string role = "Assign an assault"
     local integer defenders = 0
     local integer stage = 0
     local integer left = 0
@@ -450,7 +450,7 @@ function WC3Poc_WarBrief takes player p, integer faction returns nothing
     endif
     if WC3PocPoliticalOwner[port] == faction then
         set attacker = rival
-        set role = "relief"
+        set role = "Assign relief"
     endif
     call WC3Poc_Say(p, "War objective: " + WC3PocPortName[port] + " | pressure " + I2S(WC3PocPoliticalPressure[port]) + "/9 | attacker treasury " + I2S(WC3PocFactionWarChest[attacker]) + " | campaign rounds left " + I2S(IMaxBJ(0, 6 - WC3PocFactionExhaustion[attacker])) + ".")
     set stage = WC3PocFrontStage[attacker]
@@ -458,7 +458,7 @@ function WC3Poc_WarBrief takes player p, integer faction returns nothing
     if WC3PocFactionWarChest[attacker] / 2 < left then
         call WC3Poc_Say(p, "At 2 treasury per round, the current treasury funds only " + I2S(WC3PocFactionWarChest[attacker] / 2) + " more rounds.")
     endif
-    call WC3Poc_Say(p, "Use -route war to mark the harbor, -route front for the inland post, or -company " + role + " N with a supplied local company.")
+    call WC3Poc_Say(p, "Use the route records to mark the harbor or inland post. " + role + " with a supplied local company.")
     if WC3Poc_FlotillaBonus(attacker, port) == 1 then
         call WC3Poc_Say(p, "The supply flotilla reached the roadstead: +1 pressure on supplied council rounds.")
     elseif WC3PocFactionFlotilla[attacker] != null then
@@ -476,6 +476,7 @@ function WC3Poc_WarBrief takes player p, integer faction returns nothing
     endif
     if attacker == faction then
         call WC3Poc_Say(p, "Rice reserve: " + I2S(WC3PocFactionSupplyReserve[faction]) + "/3. If empty, each round draws 1 rice lot from the faction seat. Deliver unreserved rice there with -company convoy.")
+        call WC3Poc_Say(p, "Two original infantry at the inland post can use 1 extra reserve rice lot to aid an assault, only if the supplied column still faces resistance and has no company support.")
     endif
 endfunction
 

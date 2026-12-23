@@ -23,8 +23,11 @@ def fixture():
         "WorldRoute": "if WC3PocUiPage[i] == WC3PocWorldContextPage[i] then\n"
                       "set WC3PocWorldContextAction[i * 16 + sibling] = null\n"
                       "call WC3Poc_UiDisplay(p, WC3PocWorldContextPage[i], false)\n"
-                      "if WC3PocWorldContextSite[i] != WC3PocWorldBoundSite[i] or "
+                      "if WC3PocWorldContextSite[i] <= 0 or WC3PocCivicSelectionCount[i] != 1 or "
+                      "(WC3PocCivicWoodActor[i] != WC3PocWorldContextActor[i] and WC3PocCivicWoodActor[i] != WC3PocWorldSite[WC3PocWorldContextSite[i]]) or "
+                      "WC3PocWorldContextSite[i] != WC3PocWorldBoundSite[i] or "
                       "WC3PocWorldContextActor[i] != WC3PocWorldBoundActor[i] or "
+                      "not WC3Poc_WorldActorAllowed(p, WC3PocWorldContextSite[i], WC3PocWorldContextActor[i]) or "
                       "not WC3Poc_WorldAction(p, i, n) then\nendif\nendif",
         "WorldAction": "set allowed = WC3Poc_WorldActorAllowed(p, site, actor)\n"
                        "call WC3Poc_FreightMenuShow(p, i, 1, 0, false)",
@@ -57,6 +60,14 @@ class PackedWorldEntryPointTests(unittest.TestCase):
             with self.subTest(start=start), self.assertRaisesRegex(ValueError, "one-visit dispatch"):
                 verify_world_entry_points(original.replace(start, b"// " + start))
 
+
+    def test_packed_route_requires_current_selection_and_visitor(self):
+        original=fixture()
+        for condition in (b"WC3PocCivicSelectionCount[i] != 1",
+                          b"WC3PocCivicWoodActor[i] != WC3PocWorldContextActor[i]",
+                          b"not WC3Poc_WorldActorAllowed(p, WC3PocWorldContextSite[i], WC3PocWorldContextActor[i])"):
+            with self.subTest(condition=condition), self.assertRaisesRegex(ValueError, "one-visit dispatch"):
+                verify_world_entry_points(original.replace(condition,b"false",1))
 
     def test_packed_actor_snapshot_and_click_guard_must_be_live(self):
         original = fixture()

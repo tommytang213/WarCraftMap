@@ -93,9 +93,64 @@ function WC3Poc_GearUiHint takes integer i returns string
     return ""
 endfunction
 
+// Compact comparison uses the same typed effects as the damage/rest handlers.
+// It never moves a piece and never claims a generic stat increase.
+function WC3Poc_GearUiEffect takes item it returns string
+    local integer raw = 0
+    if it == null then
+        return "Empty gear slot comparison"
+    endif
+    set raw = GetItemTypeId(it)
+    if raw == 'ZE01' then
+        return "Received normal ranged damage -10%"
+    elseif raw == 'ZE02' then
+        return "Normal melee +2 against nonbuildings"
+    elseif raw == 'ZE03' then
+        return "Received normal damage while moving -6%"
+    elseif raw == 'ZE04' then
+        return "Received normal melee damage -12%"
+    elseif raw == 'ZE05' then
+        return "Normal melee +8% capped at 6 against nonbuildings"
+    elseif raw == 'ZE06' then
+        return "Open port out-of-combat rest: health +2 per 4s"
+    elseif raw == 'ZE07' then
+        return "Own health below 40%: received normal melee -10%"
+    elseif raw == 'ZE08' then
+        return "Normal ranged +2 against nonbuildings"
+    elseif raw == 'ZE09' then
+        return "Received normal ranged damage -6% while idle"
+    elseif raw == 'ZE0A' then
+        return "Received normal ranged damage -10%"
+    elseif raw == 'ZE0B' then
+        return "Normal melee +1 or +6 below enemy 40% health against nonbuildings"
+    elseif raw == 'ZE0C' then
+        return "Open port out-of-combat rest: mana +3 per 4s"
+    endif
+    return ""
+endfunction
+
+function WC3Poc_GearUiComparison takes player p, integer i, unit hero returns string
+    local integer slot = WC3PocGearUiSlot[i]
+    local integer bag = WC3PocGearUiBag[i]
+    local item incoming = WC3PocGearUiItem[i]
+    local item worn = WC3PocGearUiWorn[i]
+    local string comparison = ""
+    if hero != null and slot >= 0 and slot < 6 and WC3PocGearUiPort[i] > 0 and WC3Poc_SatchelGearItem(p, hero, slot) == worn then
+        if incoming != null and bag >= 0 and WC3Poc_SatchelItem(p, hero, bag) == incoming and WC3Poc_SatchelGearSlot(incoming) == slot then
+            set comparison = "Incoming gear: " + WC3Poc_GearUiEffect(incoming) + " / Current gear: " + WC3Poc_GearUiEffect(worn)
+        elseif incoming == null and worn != null then
+            set comparison = "Current gear effect: " + WC3Poc_GearUiEffect(worn)
+        endif
+    endif
+    set incoming = null
+    set worn = null
+    return comparison
+endfunction
+
 function WC3Poc_GearUiDraw takes player p, integer i, unit hero returns nothing
     local integer n = 0
     local string art = ""
+    local string comparison = ""
     local item it = null
     local boolean near = false
     local integer port = 0
@@ -126,6 +181,16 @@ function WC3Poc_GearUiDraw takes player p, integer i, unit hero returns nothing
         endif
         set n = n + 1
     endloop
+    if near then
+        set comparison = WC3Poc_GearUiComparison(p, i, hero)
+        if comparison != "" then
+            if GetLocalPlayer() == p then
+                call BlzFrameSetText(WC3PocInvViewDetail, comparison)
+            endif
+        elseif WC3PocGearUiPort[i] != 0 then
+            call WC3Poc_GearUiClear(i)
+        endif
+    endif
     set it = null
 endfunction
 

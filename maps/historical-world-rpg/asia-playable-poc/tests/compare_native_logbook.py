@@ -237,7 +237,7 @@ def last_snapshot(text):
         active[label] = data
         if label == (99, 0):
             version = parts[0]
-            if version not in {str(n) for n in range(15, 38)}:
+            if version not in {str(n) for n in range(15, 39)}:
                 raise ValueError("incomplete native audit output")
             if (42, 0) in active and len(active[42, 0].split(",")[0]) != (25 if int(version) >= 33 else 21 if int(version) >= 29 else 15):
                 raise ValueError("accessory slots do not match receipt version")
@@ -294,9 +294,10 @@ def last_snapshot(text):
                 for (kind, end), row in active.items():
                     if kind != 7:
                         continue
-                    if end not in {*range(10, 251, 10), 259} or not re.fullmatch(r"(?:[1-9]\d{0,2}=(?:-1|[1-9]\d{0,2}),)+0", row):
+                    story_count = 263 if int(version) >= 38 else 259
+                    if end not in {*range(10, story_count + 1, 10), story_count} or not re.fullmatch(r"(?:[1-9]\d{0,2}=(?:-1|[1-9]\d{0,2}),)+0", row):
                         raise ValueError("invalid personal story outcome row")
-                    previous = (end // 10) * 10 if end == 259 else end - 10
+                    previous = (end // 10) * 10 if end % 10 else end - 10
                     for entry in row.split(",")[:-1]:
                         story, branch = map(int, entry.split("="))
                         if not previous < story <= end or branch not in (-1, story * 2, story * 2 + 1):
@@ -306,8 +307,10 @@ def last_snapshot(text):
             if int(version) < 30 and fleet:
                 raise ValueError("fleet fitting rows require receipt version 30")
             if int(version) >= 30:
-                milestones = 48 if int(version) >= 37 else 45 if int(version) >= 32 else 44
-                if not re.fullmatch(r"(?:[0-4],){" + str(milestones) + r"}0", active[(9, 0)]):
+                # Two audited v37 builds used the same receipt version with
+                # different catalog lengths. Preserve both, not arbitrary sizes.
+                milestones = (49,) if int(version) >= 38 else (48,49) if int(version) == 37 else (45,) if int(version) >= 32 else (44,)
+                if not any(re.fullmatch(r"(?:[0-4],){" + str(count) + r"}0", active[(9, 0)]) for count in milestones):
                     raise ValueError("incomplete dated campaign witness")
                 if fleet != {n for k,n in active if k == 5}:
                     raise ValueError("fleet fittings disagree with living hulls")

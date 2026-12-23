@@ -39,7 +39,7 @@ class LegacyPostProvision(unittest.TestCase):
             self.assertEqual((x,y,radius,filter_),(384.,64.,240.,None))
             group.extend(units)
         g["GroupEnumUnitsInRange"]=scan
-        run_functions(g,[(SRC,"WC3Poc_"+n) for n in ("OriginalPostSoldier","ProvisionOriginalPost")])
+        run_functions(g,[(SRC,"WC3Poc_"+n) for n in ("OriginalPostSoldier","OriginalPostParticipant","ProvisionOriginalPost")])
         act=g["WC3Poc_ProvisionOriginalPost"]
         self.assertEqual(act(3,2,1),1) # Wrong faction; company and summoned are not replacements.
         units["original bow"][1]=2

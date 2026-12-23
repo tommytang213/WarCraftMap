@@ -128,7 +128,7 @@ class RouteTests(unittest.TestCase):
         s["WC3PocFrontPostX"][9],s["WC3PocFrontPostY"][9]=-4380.,-9400.
         for n in ("CountryCommendation","CountryCommendationPort","CountryRankRead","DeedRead","DoctrineRead",
                   "GazetteRead","HistoryPage","LegacyTraditionView","LocalPort","NextAction","OriginalCameraReset",
-                  "OriginalSponsor","PortRecordedStory","RecordsShow","StoryResultIndex"):
+                  "OriginalSponsor","PortRecordedStory","RecordsShow","StoryResultIndex","RewardVisitReady","RewardMapHullKey"):
             s["WC3Poc_"+n]=lambda *a,n=n:self.fail("Unexpected records action: "+n)
         run_functions(s,[(SRC.with_name("panel.j"),"WC3Poc_Records"+n) for n in ("Click","Action")])
         click=s["WC3Poc_RecordsClick"]
